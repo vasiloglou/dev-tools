@@ -140,6 +140,8 @@ def test_the_index_shows_which_script_runs_which():
         assert f"- run_by: {runner}\n" in entry(run)
     rules = entry("components.rules")
     assert "- runs: components.index, phase.state\n" in rules and "- also_runs: components.index, phase.state\n" in rules
+    assert "- runs: components.rules\n" in entry("handoff.notes")
+    assert "- run_by: handoff.notes\n" in rules
     review = index(ROOT, "review", "--all").stdout
     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
     assert "## Run-time loads an entry states and the code does not show (2)\n" in review

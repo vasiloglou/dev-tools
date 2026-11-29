@@ -372,13 +372,14 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
 
 ### components.rules
-- does: Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py)
+- does: Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py) It also judges an observed hand-off population and verifies the three required rules against their examples.
 - verbs: rule check, component rules, layers, forbidden imports, which areas may import which, gnd check, guarded rules, rules json, layers toml, starter rules, test rules on examples, suggest rules, near misses, check plans of a phase, new violation since base, remedy, import loop rule, canonical component has a test, private module rule
 - status: canonical
 - modules: skills/components/scripts/rules_check.py
 - uses: (none)
 - used_by: (none)
 - runs: components.index, phase.state
+- run_by: handoff.notes
 - part_of: subsystem.rule_check
 - also_runs: components.index, phase.state
 - tests: tests/test_tools.py
@@ -388,14 +389,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## Moving work between assistants and machines
 
 ### handoff.notes
-- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py)
+- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py) The writer binds a byte-preserving inventory to the note. The receiver checks it and reports optional verified prose and GND findings.
 - verbs: hand off, handoff note, take over, takeover ready, continue on another machine, switch assistant, carry ignored files, pull ignored files, what would be lost, list handoffs, doctor, snapshot of the checkout, key files, ignored inventory, hand-off level, show note, secret in note, slash commands in note, paused phase, rsync over ssh, tracked files never replaced
 - status: canonical
 - modules: skills/dev-handoff/scripts/handoff.py
 - uses: (none)
 - used_by: (none)
+- runs: components.rules
 - tests: tests/test_handoff.py
-- notes: Read in full at 3963a46 (notes/phase-3-reading of component-index), and its phase-1-r3 and r4 repairs (e2b2762, 22d6258). takeover checks and reports the branch already checked out; it does not switch or fetch. It is not ready while an ignored path the note was written with, other than a key file, does not exist here, or while a line of the note's ignored list cannot be parsed; it checks existence only, never that a file can be read, and checks each path as the note wrote it, redacting one that looks like a key only in the report. A missing key file is reported in missing_keys and does not block. write keeps every line it generates to one line: a value that holds a line break (the remote's path, the base, --from, the project's setup command) is JSON-escaped, so it cannot print a snapshot marker or the ignored-files heading on a line of its own (the review of vasiloglou/dev-tools#37, F1). carry and pull are dry runs until --yes and never replace a file the receiving checkout tracks; a pull from another host sends this script over ssh on stdin.
+- notes: Read in full at 3963a46 (notes/phase-3-reading of component-index), and its phase-1-r3 and r4 repairs (e2b2762, 22d6258). takeover checks and reports the branch already checked out; it does not switch or fetch. It is not ready while an ignored path the note was written with, other than a key file, does not exist here, or while the new inventory cannot be verified. It uses path existence for readiness and can report folder counts through GND, redacting one that looks like a key only in the report. A missing key file is reported in missing_keys and does not block. write keeps every line it generates to one line: a value that holds a line break (the remote's path, the base, --from, the project's setup command) is JSON-escaped, so it cannot print a snapshot marker or the ignored-files heading on a line of its own (the review of vasiloglou/dev-tools#37, F1). carry and pull are dry runs until --yes and never replace a file the receiving checkout tracks; a pull from another host sends this script over ssh on stdin.
 
 ## The milestone workflow
 
@@ -471,7 +473,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-29, held-by-checks phase 1 (issue 39): the load is now read from the code (plugins.release runs plugins.build); the flow is as described
 
 ### subsystem.rule_check
-- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py
+- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules.
 - verbs: rule check flow, judge rules over facts
 - status: canonical
 - components: components.rules, components.index, phase.state

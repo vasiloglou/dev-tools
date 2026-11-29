@@ -402,3 +402,12 @@ What a pass here does not show, beside the limits below:
   does not.
 - **The rule is only as good as its sentence.** GND checks the facts against what was
   written, not against what was meant.
+
+## Hand-off populations
+
+`rules_check.py check --handoff POPULATION --format json` judges a receiver's
+facts with the three shipped rules in `handoff-rules.json` beside this file.
+A violation reports the rule and remedy. `rules_check.py test --handoff --require`
+exits 0 when each required rule produces both expected example verdicts.
+The hand-off command uses the installed GND executable. The tested pin is
+`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.5.2`.

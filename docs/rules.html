@@ -23,7 +23,7 @@
 
 <main>
 <div class="page-head"><div class="wrap">
-  <p class="eyebrow">Project rules · optional, a trial</p>
+  <p class="eyebrow">Project rules and hand-off rules</p>
   <h1>The index says what the code is. GND says whether that is allowed.</h1>
   <p class="lede">The component index knows which part of your code uses which. It has no way to say that the core must not import the command line. A project that wants such rules writes them down once, and dev-tools hands the facts and the rules to GND, a separate checker, to judge. This page says what GND adds, what it costs, and what a pass does not show.</p>
 </div></div>
@@ -34,7 +34,7 @@
       <h2>What GND is</h2>
       <p><a href="https://github.com/vasiloglou/gnd-public">GND</a> is a separate open-source project from the same author. It checks a set of facts against a set of rules. For each rule it says that the rule holds, that it is broken and which facts break it, or that it cannot be decided.</p>
       <p>The checking is deterministic. The same facts and the same rules give the same answer every time, and no language model takes part in it.</p>
-      <p>GND was built to check what agents produce in data applications, and it does much more than dev-tools asks of it. dev-tools uses one command, <code>gnd check</code>.</p>
+      <p>GND was built to check what agents produce in data applications, and it does much more than dev-tools asks of it. Hand-off verification also uses <code>gnd extract</code> and <code>gnd verify</code>.</p>
     </div>
     <div class="prose">
       <h2>Why dev-tools does not judge the rules itself</h2>
@@ -327,7 +327,7 @@ python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
 
 <section><div class="wrap narrow">
   <h2>Where it stands</h2>
-  <p>This check is a trial. It has run on two codebases and no project has adopted it yet. The agent is told to use it where you asked for it and not to add it to a project unasked.</p>
+  <p>The hand-off checker judges path presence, folder counts and waived paths. A fresh receiver can still check the inventory using Python and git. The component rules check is a trial. It has run on two codebases and no project has adopted it yet. The agent is told to use it where you asked for it and not to add it to a project unasked.</p>
   <p>What has not been shown yet is the part that matters most: an owner acting on a finding, and someone writing a rule of their own from the guide.</p>
   <div class="next">
     <a class="btn primary" href="components.html">Back to the component index</a>
