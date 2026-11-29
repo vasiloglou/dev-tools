@@ -1,0 +1,208 @@
+{
+  "base": "7ade622",
+  "claims": [],
+  "created": "2026-11-29T21:04:46.508964+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/held-by-checks/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "908c8988b4114bf9dec878bbddb95db52a081d4285ced70e6d6fa81bd6235581"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "df2f07b88782da0a085d236748f2d22a298e7131dabce42c98ca3ffb4eb6d475"
+    },
+    {
+      "path": ".devtools/components/graph.md",
+      "sha256": "308a4b9f32eea89bffefe66dd5061f270015a689a0b2fd4b141a92de4d049420"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "ed1ad441c4963fde5b602387f0ec88b6065cd54b53708b4945ae4dfeb65779fc"
+    },
+    {
+      "path": ".devtools/project.md",
+      "sha256": "e1554bb72cdd8418689674d0c161ecab9d1f75de3de6fcea2fcb0090133c4dbe"
+    },
+    {
+      "path": ".github/workflows/gates.yml",
+      "sha256": "4bee3cc38fc1b725aa964c998f033c970b95c27e685856e78e9af1c3cdbb24f4"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/README.md",
+      "sha256": "8347d8f7e543ae876e127378fd4c237c0bc7c9a9c110f8e36eacaa886be90bd4"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/notes/phase-3-corpus/check.py",
+      "sha256": "5bdb1d2eb2367dbc9f7cbb28ea068361112fe690aa274f19966fc2ad632d457c"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/notes/phase-3-spec-gate.md",
+      "sha256": "febf044bbe3892418047b7ea639bad5330636edfcaed89dc013fe04e8f64dbc0"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/notes/phase-3-spec.md",
+      "sha256": "12db09e72517d2a767774952bd5bfe3259fe806c699ae7cd56d785ae61422333"
+    },
+    {
+      "path": "README.md",
+      "sha256": "e67bded8d16d8c66d42bc457aea4052a2ca5c90396f91abd4df3a4756b6c644e"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "0a6c8dc4148eed841498d2c2be544947a62f8f50c381b2e64bcd7ce40461cf34"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "f202e1a53bc2d15c4775873d91fb05420ad0f4e864041b751562bfcf6fe3fb62"
+    },
+    {
+      "path": "docs/components.html",
+      "sha256": "94c58b91933b4319b719fd5675e54485a55e5ec12dd9a2054c264e837316111c"
+    },
+    {
+      "path": "docs/rules.html",
+      "sha256": "86002acae15489371286e7caaf242ddde3cfb3a9c6bf41e33e332d9aa0f23249"
+    },
+    {
+      "path": "examples/components-check.yml",
+      "sha256": "6dd53e488aedf724e819d019f90002464674d751d1f47cd7b17e0459670911fc"
+    },
+    {
+      "path": "examples/phase-project.devtools.toml",
+      "sha256": "012aecff00570eda62cb13b099c1492cadc2fe84c29a6bff717fe5d7b37279a8"
+    },
+    {
+      "path": "examples/rules-check.yml",
+      "sha256": "18edada29b99ff3c22b8cecb437b1705527a01c0f977d751fd544d188f8f3943"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "aa1f6bff76841382b5a07d04225beae43661add14b5a0c1db3a9a0f81200dd74"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/components/SKILL.md",
+      "sha256": "be1cb8d7a6a3f7b37b14de3eb44150357907d06c693982e804a87acf3bb5dd4a"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/components/references/rules.md",
+      "sha256": "b027478e714a0bd1e8803a3d752e91d34b31bed53130d5b6c01f946548edef57"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/components/references/search-rules.json",
+      "sha256": "9e4d91223300d7042ea5e095cff90979b220d05f12855faa5d36057bf3bf3505"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/components/scripts/components_index.py",
+      "sha256": "f7ad2345ebe383aa924fb7106336a5825f95ee55b7f55dc0f614ce481f3af2ed"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/components/scripts/rules_check.py",
+      "sha256": "94a905b0596b655e848e52d8deeb20280196ee1b1754143026e3edd8f9891f3e"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/process-phase/references/agent-delegation.md",
+      "sha256": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/process-phase/references/spec-note-contract.md",
+      "sha256": "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "1221d6c216fe0f18410acf8919f1c4be2ec3b3de790ea151dbcd32176f85dae5"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/components/SKILL.md",
+      "sha256": "b38bdf5dd990e93fbbf6d1ddac2c081a98e12437e01ca469d61cf6bed5b090a9"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/components/references/rules.md",
+      "sha256": "b027478e714a0bd1e8803a3d752e91d34b31bed53130d5b6c01f946548edef57"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/components/references/search-rules.json",
+      "sha256": "9e4d91223300d7042ea5e095cff90979b220d05f12855faa5d36057bf3bf3505"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/components/scripts/components_index.py",
+      "sha256": "f7ad2345ebe383aa924fb7106336a5825f95ee55b7f55dc0f614ce481f3af2ed"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/components/scripts/rules_check.py",
+      "sha256": "94a905b0596b655e848e52d8deeb20280196ee1b1754143026e3edd8f9891f3e"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/implement.md",
+      "sha256": "ba1b25672d6838f25844ed0b929a9b940fa328dcc15f870afee128f7343de365"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/plan.md",
+      "sha256": "1590f7b0814152080bd4bf5d3fb74a0756e2806ad02b4d83ef85bfb569b41900"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "1263d977f145a6f39f2e2d967d03d35b4631fcb9e54b67b034da76b65361ffb6"
+    },
+    {
+      "path": "skills/components/SKILL.md",
+      "sha256": "55c33be62e2bb8861a7ede86a32ff2482bd8d32edb181a44bc6687082285d363"
+    },
+    {
+      "path": "skills/components/references/rules.md",
+      "sha256": "93bb0875fdeb76d5873fddce28333cb22d9f3875957921bc2f41f4dec095df91"
+    },
+    {
+      "path": "skills/components/references/search-rules.json",
+      "sha256": "9e4d91223300d7042ea5e095cff90979b220d05f12855faa5d36057bf3bf3505"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "f7ad2345ebe383aa924fb7106336a5825f95ee55b7f55dc0f614ce481f3af2ed"
+    },
+    {
+      "path": "skills/components/scripts/rules_check.py",
+      "sha256": "94a905b0596b655e848e52d8deeb20280196ee1b1754143026e3edd8f9891f3e"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/agent-delegation.md",
+      "sha256": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/spec-note-contract.md",
+      "sha256": "04cc2505ec39fcfbe6ec8a089d6269aa413b75225dc03ec4979b9454a8cfa76c"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "88804aaf3e20b53748fd4d8678f8e049d86644895cd854eb2daafb6258e20eab"
+    },
+    {
+      "path": "skills/phase/process-phase/references/plan.md",
+      "sha256": "544b1c5d47aac58b623fa0643cd32cfca9a145e50d97559ce82353b961137078"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "1263d977f145a6f39f2e2d967d03d35b4631fcb9e54b67b034da76b65361ffb6"
+    },
+    {
+      "path": "tests/test_ci_local.py",
+      "sha256": "016cae7dcca07863d37d0758a8afc71ed431cb20ba2e4b92e3e8fd2a6be2806a"
+    },
+    {
+      "path": "tests/test_own_index.py",
+      "sha256": "8ce7a78a60e074ed9b2be99edc81523090f2cb5e157a05ea6c11a0bc6e5d5c62"
+    },
+    {
+      "path": "tests/test_search_requirement.py",
+      "sha256": "5a080fa209ebb2070a66e065c1b2cf8f43f9eff7d46a1767b4fd66e0ccc32d25"
+    }
+  ],
+  "head": "820d0a940f82bcaab26fe46a261eda271d91e428",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review phase 3 against the approved spec and P3.1\u2013P3.12. Inspect the three Git views, GND baseline and override judgments, receipt semantics, plan lookup and coder-brief delivery for correctness and regressions. Use source inspection and benign data; do not develop or reproduce exploits.",
+  "subject": "phase",
+  "version": 1
+}
