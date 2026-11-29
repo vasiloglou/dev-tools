@@ -9,3 +9,6 @@ __pycache__/
 # Working notes about the projects this was extracted from; kept local, never committed.
 # Anchored to the root, so a milestone's notes/ under .planning/ is committed.
 /notes/
+
+# Per-machine answer to the agent-version question.
+/.devtools/coders.local.json

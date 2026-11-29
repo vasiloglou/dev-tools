@@ -149,12 +149,15 @@ def main():
     parser.add_argument("--max-added", type=int, required=True)
     parser.add_argument("--base", default="HEAD")
     parser.add_argument("--ignore", action="append", default=[])
+    parser.add_argument("--json", action="store_true", help="emit counts and violations for the round ledger")
     args = parser.parse_args()
     root = Path(os.fsdecode(git("rev-parse", "--show-toplevel").rstrip(b"\n")))
-    revision = git("rev-parse", "--verify", args.base + "^{commit}").decode().strip()
-    project, commands, log = project_checks(root, revision)
-    if log:
-        args.ignore.append(log.relative_to(root).as_posix())
+    # A private trial measures the coder's scope without adding evidence to its patch.
+    if not args.json:
+        revision = git("rev-parse", "--verify", args.base + "^{commit}").decode().strip()
+        project, commands, log = project_checks(root, revision)
+        if log:
+            args.ignore.append(log.relative_to(root).as_posix())
 
     paths, added, counts = set(), 0, {}
     # Disable rename folding so each changed path is checked independently.
@@ -180,6 +183,9 @@ def main():
                   if not any(fnmatch.fnmatch(p, pattern) for pattern in args.allow)]
     if added > args.max_added:
         violations.append("added %d lines exceeds max-added %d" % (added, args.max_added))
+    if args.json:
+        print(json.dumps(dict(files=len(paths), added=added, violations=violations)))
+        return int(bool(violations))
     if violations:
         print("\n".join(violations))
     else:

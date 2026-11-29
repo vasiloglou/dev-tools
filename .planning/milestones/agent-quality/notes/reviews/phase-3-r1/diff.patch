@@ -1,0 +1,1271 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index d15fa00..13bd0dd 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -23,6 +23,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - adopt existing copies: sync.copies
+ - advance phase: phase.state
+ - after_apply: sync.copies
++- agent versions: coders.attribution
+ - allow baseline: components.index
+ - allowlist: phase.codex_gate
+ - apply sync: sync.copies
+@@ -291,6 +292,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - untracked files: phase.codex_gate
+ - upstream commit: sync.copies
+ - validate catalog: components.index
++- version cadence: coders.attribution
+ - what would be lost: handoff.notes
+ - where an entry ends: components.index
+ - which areas may import which: components.rules
+@@ -301,8 +303,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The plugins
+ 
+ ### coders.attribution
+-- does: Stamp coder trailers, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component (coders_tool.py)
+-- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites
++- does: Stamp coder trailers, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, and ask when agent versions are due for confirmation (coders_tool.py)
++- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence
+ - status: canonical
+ - modules: skills/coders/scripts/coders_tool.py
+ - uses: (none)
+@@ -397,7 +399,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The milestone workflow
+ 
+ ### review.rounds
+-- does: Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run starts the other tool as a read-only reviewer once the bytes match, status checks the run, the findings ledger and which files are unreviewed, post, sanitize (review_tool.py)
++- does: Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run starts the other tool as a read-only reviewer once the bytes match, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py)
+ - verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples
+ - status: canonical
+ - modules: skills/milestone/process-phase/scripts/review_tool.py
+@@ -422,7 +424,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is one envelope with exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value checked for its type; the settings envelope after the parser); does and verbs still true
+ 
+ ### phase.coder_pool
+-- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, and give each account's model, effort and env (coder_pool.py show)
++- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, give each account's model, effort and env, and expose configured coder models including unavailable tools (coder_pool.py show)
+ - verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, gemini coder, claude fallback, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/coder_pool.py
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 36f4a8f..7a12273 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -8,32 +8,38 @@ Name the coder on a commit and count the lines attributed to each coder.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `Refused` | class(ValueError) | 30 | A part of a coder trailer does not match the grammar. |
+-| `git(root, *args)` | function | 34 | (no docstring) |
+-| `load_settings(root)` | function | 42 | (no docstring) |
+-| `parse_trailer(value, tools) -> dict` | function | 71 | (no docstring) |
+-| `coder_name(parsed)` | function | 99 | (no docstring) |
+-| `coder_of(trailers, coauthors, settings)` | function | 103 | (no docstring) |
+-| `trailer_fields(block)` | function | 118 | (no docstring) |
+-| `sibling_json(root, script, *args)` | function | 127 | (no docstring) |
+-| `stamp(root, args, settings)` | function | 134 | (no docstring) |
+-| `counted(path, settings)` | function | 174 | (no docstring) |
+-| `zpaths(raw)` | function | 178 | (no docstring) |
+-| `octopus_paths(root, commit, parents)` | function | 182 | (no docstring) |
+-| `changed_paths(root, sha, parents)` | function | 194 | (no docstring) |
+-| `check_rows(root, base, pending, settings)` | function | 205 | (no docstring) |
+-| `component_map(root, settings, required)` | function | 251 | (no docstring) |
+-| `history_coders(root, head, settings)` | function | 268 | (no docstring) |
+-| `who_rows(root, paths, by, settings)` | function | 279 | (no docstring) |
+-| `repairs_field(value)` | function | 318 | (no docstring) |
+-| `revisions(root, since)` | function | 324 | Select commit events while preserving access to older lines for attribution. |
+-| `file_changes(root, before, after)` | function | 342 | Yield both pathnames and modes, including a detected rename. |
+-| `blame_intervals(root, revision, path)` | function | 354 | (no docstring) |
+-| `text_sizes(root, empty, revision, paths)` | function | 363 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
+-| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 378 | (no docstring) |
+-| `report_rows(root, since, by, settings)` | function | 391 | (no docstring) |
+-| `print_report(report)` | function | 486 | (no docstring) |
+-| `main(argv)` | function | 498 | (no docstring) |
++| `Refused` | class(ValueError) | 34 | A part of a coder trailer does not match the grammar. |
++| `git(root, *args)` | function | 38 | (no docstring) |
++| `load_settings(root)` | function | 46 | (no docstring) |
++| `parse_trailer(value, tools) -> dict` | function | 80 | (no docstring) |
++| `coder_name(parsed)` | function | 108 | (no docstring) |
++| `coder_of(trailers, coauthors, settings)` | function | 112 | (no docstring) |
++| `trailer_fields(block)` | function | 127 | (no docstring) |
++| `sibling_json(root, script, *args)` | function | 136 | (no docstring) |
++| `stamp(root, args, settings)` | function | 143 | (no docstring) |
++| `counted(path, settings)` | function | 183 | (no docstring) |
++| `zpaths(raw)` | function | 187 | (no docstring) |
++| `octopus_paths(root, commit, parents)` | function | 191 | (no docstring) |
++| `changed_paths(root, sha, parents)` | function | 203 | (no docstring) |
++| `check_rows(root, base, pending, settings)` | function | 214 | (no docstring) |
++| `component_map(root, settings, required)` | function | 260 | (no docstring) |
++| `history_coders(root, head, settings)` | function | 277 | (no docstring) |
++| `who_rows(root, paths, by, settings)` | function | 288 | (no docstring) |
++| `repairs_field(value)` | function | 327 | (no docstring) |
++| `revisions(root, since)` | function | 333 | Select commit events while preserving access to older lines for attribution. |
++| `file_changes(root, before, after)` | function | 351 | Yield both pathnames and modes, including a detected rename. |
++| `blame_intervals(root, revision, path)` | function | 363 | (no docstring) |
++| `text_sizes(root, empty, revision, paths)` | function | 372 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
++| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 387 | (no docstring) |
++| `report_rows(root, since, by, settings)` | function | 400 | (no docstring) |
++| `print_report(report)` | function | 495 | (no docstring) |
++| `version_probe(command, timeout)` | function | 510 | (no docstring) |
++| `stamp_path(root)` | function | 520 | (no docstring) |
++| `write_answer(path, today, answer)` | function | 531 | (no docstring) |
++| `read_answer(path, today)` | function | 547 | (no docstring) |
++| `version_roles(root, driver, settings)` | function | 562 | (no docstring) |
++| `versions(root, args, settings)` | function | 579 | (no docstring) |
++| `main(argv)` | function | 618 | (no docstring) |
+ 
+ ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
+ Components: components.index
+@@ -235,23 +241,24 @@ review_tool.py: the independent review of the milestone workflow (process-phase
+ | `load_brief(path) -> tuple[Path, dict]` | function | 481 | (no docstring) |
+ | `changed_files(root, out, brief) -> list[str]` | function | 489 | (no docstring) |
+ | `pick_reviewer(args, settings) -> str` | function | 500 | (no docstring) |
+-| `command(name, settings) -> tuple[list[str], str]` | function | 511 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
+-| `preconditions(name) -> list[str]` | function | 525 | (no docstring) |
+-| `cmd_run(args, settings) -> int` | function | 536 | (no docstring) |
+-| `watch(root, out) -> int` | function | 567 | (no docstring) |
+-| `rounds(paths) -> list[Path]` | function | 602 | (no docstring) |
+-| `alive(pid) -> bool` | function | 614 | (no docstring) |
+-| `run_state(run) -> str` | function | 622 | (no docstring) |
+-| `split_row(line) -> list[str]` | function | 629 | The cells of a table row, with or without its outer pipes. |
+-| `ledger_rows(text) -> list[dict]` | function | 637 | The rows of the findings table: from its Id header to the next heading or table, |
+-| `says_none(text) -> bool` | function | 662 | (no docstring) |
+-| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 666 | (no docstring) |
+-| `cmd_status(args, settings) -> int` | function | 706 | (no docstring) |
+-| `run_gh(args) -> str` | function | 778 | (no docstring) |
+-| `pr_view(number) -> dict` | function | 788 | (no docstring) |
+-| `cmd_post(args, settings) -> int` | function | 794 | (no docstring) |
+-| `cmd_sanitize(args, settings) -> int` | function | 839 | (no docstring) |
+-| `main(argv) -> int` | function | 869 | (no docstring) |
++| `cmd_reviewer(args, settings) -> int` | function | 514 | Print the effective reviewer role without starting a reviewer. |
++| `command(name, settings) -> tuple[list[str], str]` | function | 525 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
++| `preconditions(name) -> list[str]` | function | 539 | (no docstring) |
++| `cmd_run(args, settings) -> int` | function | 550 | (no docstring) |
++| `watch(root, out) -> int` | function | 581 | (no docstring) |
++| `rounds(paths) -> list[Path]` | function | 616 | (no docstring) |
++| `alive(pid) -> bool` | function | 628 | (no docstring) |
++| `run_state(run) -> str` | function | 636 | (no docstring) |
++| `split_row(line) -> list[str]` | function | 643 | The cells of a table row, with or without its outer pipes. |
++| `ledger_rows(text) -> list[dict]` | function | 651 | The rows of the findings table: from its Id header to the next heading or table, |
++| `says_none(text) -> bool` | function | 676 | (no docstring) |
++| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 680 | (no docstring) |
++| `cmd_status(args, settings) -> int` | function | 720 | (no docstring) |
++| `run_gh(args) -> str` | function | 792 | (no docstring) |
++| `pr_view(number) -> dict` | function | 802 | (no docstring) |
++| `cmd_post(args, settings) -> int` | function | 808 | (no docstring) |
++| `cmd_sanitize(args, settings) -> int` | function | 853 | (no docstring) |
++| `main(argv) -> int` | function | 883 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
+ Components: phase.coder_pool
+@@ -285,8 +292,8 @@ coder_pool.py: the coding assistants Implement may use, and how many at once (pr
+ | `detect(which) -> dict` | function | 370 | Map each known tool to its PATH location (None when absent). |
+ | `coder_accounts(config, tool) -> list` | function | 375 | One pool entry per account of a coder. A coder with no model or effort of its own |
+ | `resolve(config, installed) -> dict` | function | 400 | The coder pool and its parallel limits, with what was dropped or replaced as warnings. |
+-| `render(resolved) -> str` | function | 437 | (no docstring) |
+-| `main(argv) -> int` | function | 454 | (no docstring) |
++| `render(resolved) -> str` | function | 443 | (no docstring) |
++| `main(argv) -> int` | function | 460 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.codex_gate — `skills/phase/process-phase/scripts/codex_gate.py`
+ Components: phase.codex_gate
+diff --git a/.gitignore b/.gitignore
+index 8f2cd78..c38e855 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -9,3 +9,6 @@ __pycache__/
+ # Working notes about the projects this was extracted from; kept local, never committed.
+ # Anchored to the root, so a milestone's notes/ under .planning/ is committed.
+ /notes/
++
++# Per-machine answer to the agent-version question.
++/.devtools/coders.local.json
+diff --git a/.planning/milestones/agent-quality/notes/phase-3-gate.md b/.planning/milestones/agent-quality/notes/phase-3-gate.md
+new file mode 100644
+index 0000000..f3c8c29
+--- /dev/null
++++ b/.planning/milestones/agent-quality/notes/phase-3-gate.md
+@@ -0,0 +1,6 @@
++# Phase 3 owner gate
++
++Delegated approval (auto=true), 2026-11-29, under the owner’s named milestone invocation. The owner gate uses the prose and cadence corpus. Due at the interval boundary; publication and provider runs have their own authority. The spec sets the scope, review instrument, budget and compatibility decisions.
++
++- `5be6ef9089e564c8a924c43d2d4eed24ce07a84b1c08c8caf808f36e66d53060`  `.planning/milestones/agent-quality/notes/phase-3-spec.md`
++- `e8dafb2e0834b768ec5b8f8d4d81c383a66ef52af96cf6218ce6742e1a1d68ea`  `tests/coders_corpus/versions.json`
+diff --git a/.planning/milestones/agent-quality/notes/phase-3-spec.md b/.planning/milestones/agent-quality/notes/phase-3-spec.md
+new file mode 100644
+index 0000000..2b631dd
+--- /dev/null
++++ b/.planning/milestones/agent-quality/notes/phase-3-spec.md
+@@ -0,0 +1,23 @@
++# Phase 3 spec — ask about agent versions
++
++Delegated approval (auto=true), 2026-11-29. Base 43a691d. Records 001–003, plan sections 0, 2, 4, 5, 6, 9 and 10; no earlier question assigns this phase another decision. The spec and executable outcome corpus are the gate instruments. Budget one independent Claude Code subscription diff review and at most one follow-up for a blocking repair. No model calls are part of the version probe.
++
++| Obligation | Interface and proof |
++|---|---|
++| C4, P3.1/P3.5/P3.7, D10 | versions --due gives a table and exit 3 with no stamp or age of at least 14 UTC calendar days. A fresh stamp gives exit 0 and no output or probe. versions --answered keep, update or later atomically saves the answer and date, with no installation. Test the fresh, boundary and stale cases. |
++| P3.2, D18 | coder_pool.py show --json gains a top-level configured_coders list of tool/model rows before PATH filtering. Preserve all prior fields and the human-readable rendering. Show the fallback if actually selected. Test unavailable configured tools and distinct driver, reviewer and coder rows. |
++| P3.2b | versions --driver codex or claude identifies the current driving tool, defaulting to reliable harness environment markers when omitted. The driver has no asserted model. The milestone review helper exposes a read-only reviewer command returning its own tool, model and source (built-in or configured). Use its actual installed/synced settings, including auto reviewer selection opposite the driver. A layout with no pool or no reviewer simply lacks that role. |
++| P3.3/P3.4, D11, K6 | Once per unique tool run only --version and, for known npm packages, npm view PACKAGE version, each with a short timeout. Missing, failed or slow probes give unknown; --no-latest suppresses registry probes. Display suggested update commands only. No CLI account, path or raw CLI output is a table value. |
++| P3.6 | .devtools/coders.local.json is ignored. Reuse the pool’s linked-worktree rule: a worktree with no stamp reads and writes the shared main checkout stamp. Tests cover independent and shared stamps and temporary adjacent file replacement. |
++| Section 5, C9 | All four workflow entry points check due first when coders is installed, ask only when due, allow a keep/update/later answer and continue after probe errors. The skill, examples as needed, README and page describe the behaviour. Capture an actual table in a disposable checkout. |
++| C8, section 9 | Focused attribution tests, full repository suite, plugin build, strict index, changed check. Run the built tool with --due, --answered keep, --due while capturing stdout and exits in a disposable checkout. The real owner's answer remains theirs. |
++
++The settings add interval_days (positive integer, default 14), version_timeout_seconds (positive number, default 4), and review_script (project-relative override, otherwise adjacent to the phase or milestone skills). Each row comprises role, tool, model, model_source, installed, latest, update_command and last_answered. The optional --json form emits the same rows; the ordinary form is a table. The date stamp has version 1, date and answer. Invalid stamp contents exit 2 with a cause and the workflow continues. At exactly the configured interval the question is due. One question per answered interval per project checkout family. Concurrent replacement leaves a complete stamp, with the last completed answer winning.
++
++Searches for “installed tools” and “local_config_path” and inspection of coder_pool.resolve, local_config_path, review_tool.load_settings and pick_reviewer confirmed the anchors. Reuse the pool and review helper as subprocesses; each owns its configuration. The caller asks those scripts for role metadata. Reuse the version token grammar and timed CLI subprocess pattern. A missing pool leaves the driver and reviewer visible when available.
++
++S0.1 marks a built-in model and leaves an unknown driver model unnamed. S0.2 has no rate. S0.3 reads JSON from both helpers and writes structured stamp data. S0.4 uses a fixture checkout and fake CLIs and npm. S0.5 filters process output to version tokens, tool and model fields. S0.6 limits probes to version display and registry reads. S0.7 does not apply to this phase. S0.8 introduces standard-library imports only. S0.9 preserves the rendered pool output and all old keys; the existing pool tests run in the full gate.
++
++**A script change comes with a test** — the corpus, real sibling helper calls and fake probe log. **The plugins are rebuilt, and released under a new version** — bump, rebuild and check. **A wording change says what prompted it** — D10 asks at the start of work. **Shared skills stay general** — the interval is a project setting. **Both agents read the same file** — each names its own driver and handles the same exit codes. **Captures on the site are real output** — a measured run in a fresh checkout. **The page that describes it is updated too** — docs/coders.html and README.
++
++Estimated 100–170 implementation lines and 75–130 test lines. Provider model discovery and upgrades themselves are outside scope. D18 distinguishes role provenance and D11 admits network failure as unknown.
+diff --git a/README.md b/README.md
+index 0d5f178..5bf0cbc 100644
+--- a/README.md
++++ b/README.md
+@@ -278,7 +278,7 @@ The site has the same account with the lanes side by side:
+ | `skills/phase/pytest/phase_selection.py` | A pytest plugin: `pytest --phase NN` runs one phase's acceptance tests, and plain `pytest` leaves out phases that are not complete. |
+ | `agents/` | Helper agents the phase workflow's steps hand work to (test writer, researcher, implementer, verifier, code reviewer). Phase workflow only: the milestone workflow's review runs in a different tool. |
+ | `skills/milestone/` | The milestone workflow: `start-milestone`, `process-milestone`, `process-phase`, and `review-pr` for a pull request. `process-phase/scripts/review_tool.py` writes a review brief, runs the reviewer in the other tool in the background, and reports which files a finished review covers; for a PR, which `review-pr` asks it for, it reviews the diff at its head and posts the result only with the owner's approval. |
+-| `skills/coders/` | Commit attribution, the check for missing or malformed coder trailers, standing lines by coder and component, and the history of repaired and rewritten lines. See the [coder guide](https://vasiloglou.github.io/dev-tools/coders.html). |
++| `skills/coders/` | Commit attribution, the check for missing or malformed coder trailers, standing lines by coder and component, the history of repaired and rewritten lines, and a periodic question about configured agents and versions. See the [coder guide](https://vasiloglou.github.io/dev-tools/coders.html). |
+ | `skills/components/` | The component index: the skill (consult, update, build, review) and `scripts/components_index.py`, which generates, checks and searches it, drafts entries for unclaimed files, checks a change before a PR, lists leads for a review, and writes the index as facts. `scripts/rules_check.py` is optional and a trial: it checks a project's own rules about its components (layers, and rules it writes) with GND, and reports only what a change added. |
+ | `skills/handle-issue/` | How an agent handles a GitHub issue in either workflow: reproduces and classes it, checks the component index, and routes it to a test-first fix in its own pull request, an amendment to the plan, or a reply. It drafts every comment, label, close and new issue and posts only with the owner's approval. |
+ | `skills/dev-handoff/`, `skills/dev-takeover/` | Moving unfinished work on a branch to another assistant, account, developer or machine, in either workflow. `dev-handoff/scripts/handoff.py` writes and checks the branch's note, lists and copies the files git ignores between checkouts, lists the hand-offs a machine can take over, and reports whether a checkout and its machine are ready to continue. It commits, pushes and deletes nothing. |
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 20f4951..0e24a92 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.11
++0.1.12
+diff --git a/docs/coders.html b/docs/coders.html
+index 5c4a494..a8a26ce 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -57,6 +57,13 @@ group	inferred	lines_written	lines_standing	repaired_lines	repairs_charged	repai
+ codex/default	False	3	2	1	1	0	0	0	0	0	1/1 (100.0%)
+ human	False	4	3	0	0	1	1	0	1	0	0/1 (0.0%)</pre></div>
+   <p class="caption">Two authors, one spelling repair and one rewrite in a four-commit fixture. Standing lines describe its final commit.</p>
++  <h2>When to check the agents</h2>
++  <p>At the start of a workflow, a missing answer or an answer at least 14 days old prompts the owner to update, keep the current versions, or ask again later. Each row identifies a role. The default reviewer model belongs to the reviewer alone. The registry lookup has a timeout and can be skipped with <code>--no-latest</code>.</p>
++  <div class="terminal"><pre>$ coders versions --driver codex --due
++role	tool	model	model_source	installed	latest	last_answered	update_command
++driver	codex	—	session	0.172.0	0.172.0	—	npm install -g @openai/codex@latest
++reviewer	claude	opus	built-in	2.1.322	2.1.332	—	npm install -g @anthropic-ai/claude-code@latest</pre></div>
++  <p class="caption">Captured on 2026-11-29 in a fresh project with the milestone plugin. The command exited 3. Recording a fixture answer of keep made the next check exit 0 silently.</p>
+   <h2>Reading the counts</h2>
+   <p>The default exclusions cover planning files and generated component indexes. Configure additional paths in <code>coders_tool.settings.json</code>. Files without historical attribution contribute to <code>unknown</code>. An optional mapping marks credited co-authors as inferred. The table measures lines and depends on the committer’s attribution and Git’s ability to follow moves.</p>
+ </div></section>
+diff --git a/examples/milestone-project.devtools.toml b/examples/milestone-project.devtools.toml
+index 7ffcb31..e10323a 100644
+--- a/examples/milestone-project.devtools.toml
++++ b/examples/milestone-project.devtools.toml
+@@ -100,5 +100,6 @@ dest = ".claude/skills/dev-takeover"
+ # values = { planning_dir = ".planning" }
+ 
+ [[sync]]
++# Ignore .devtools/coders.local.json in the project for the local version-answer stamp.
+ source = "skills/coders"
+ dest = ".claude/skills/coders"
+diff --git a/examples/phase-project.devtools.toml b/examples/phase-project.devtools.toml
+index 33450c4..474795e 100644
+--- a/examples/phase-project.devtools.toml
++++ b/examples/phase-project.devtools.toml
+@@ -147,6 +147,7 @@ dest = ".claude/skills/dev-takeover"
+ # dest = ".github/workflows/rules-check.yml"
+ 
+ [[sync]]
++# Ignore .devtools/coders.local.json in the project for the local version-answer stamp.
+ source = "skills/coders"
+ dest = ".claude/skills/coders"
+ 
+diff --git a/plugins/dvt-milestone/.claude-plugin/plugin.json b/plugins/dvt-milestone/.claude-plugin/plugin.json
+index 61e9ac1..5b20989 100644
+--- a/plugins/dvt-milestone/.claude-plugin/plugin.json
++++ b/plugins/dvt-milestone/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-milestone",
+-  "version": "0.1.11",
++  "version": "0.1.12",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-milestone/skills/coders/SKILL.md b/plugins/dvt-milestone/skills/coders/SKILL.md
+index d963445..c37998f 100644
+--- a/plugins/dvt-milestone/skills/coders/SKILL.md
++++ b/plugins/dvt-milestone/skills/coders/SKILL.md
+@@ -53,3 +53,11 @@ Run `coders report [--since COMMIT|YYYY-MM-DD] [--by coder|component] [--json]`.
+ A lowercase fix subject with an ASCII space after the colon, or a valid `Repairs` trailer identifies a repair. For a reproduced finding, obtain the trailer with `coders stamp --repairs ROUND/FN` and put it in the same final paragraph as the author trailer. Repeat the option for multiple findings. The report counts each distinct finding id once overall and once in each affected actor group. A malformed Repairs reference in the selected history exits 2. A single repair can affect several coders. Removed lines are charged to their previous writers, and a repair that only adds lines has no charged writer. Other removed lines are rewrites, split by whether the complete author identity stayed the same. The repair share is the fraction of all removed lines classified as repaired. A zero denominator is undefined.
+ 
+ Git supplies renamed paths, edit ranges and prior line ownership. A merge contributes an integration event only on its resolution paths, measured against the first parent. Counts measure commit events; a line can change more than once. Unmarked defect corrections are counted under the commit classification their author supplied.
++
++## Agent versions
++
++Use `coders versions --driver TOOL` to see which CLI and model each role uses. A missing executable or a registry that cannot answer shows unknown. The driver row claims no model, and built-in reviewer defaults are marked. The pool lists configured coders even when absent from PATH. Use `--no-latest` for an offline table.
++
++The four workflow entry points call `versions --due`. Exit 3 requests an answer and a fresh stamp exits 0 silently. Record the owner's answer with `versions --answered keep`, `update` or `later`. Each answer starts a fresh interval. Version checks may run CLI version flags and npm registry reads. Update commands in the table describe npm-managed installations; execute a command only on the owner's explicit approval. Add `.devtools/coders.local.json` to the project's Git ignore rules. A linked worktree uses the main checkout's stamp when it has none of its own.
++
++`interval_days` defaults to 14. `version_timeout_seconds` defaults to 4 per probe. `review_script` overrides the adjacent milestone review helper with a project-relative path. Neither a pool nor a reviewer script is required to show the driving tool.
+diff --git a/plugins/dvt-milestone/skills/coders/scripts/coders_tool.py b/plugins/dvt-milestone/skills/coders/scripts/coders_tool.py
+index 52127b2..8da4bff 100644
+--- a/plugins/dvt-milestone/skills/coders/scripts/coders_tool.py
++++ b/plugins/dvt-milestone/skills/coders/scripts/coders_tool.py
+@@ -5,6 +5,7 @@ import argparse
+ from collections import Counter, defaultdict
+ from datetime import datetime, timezone
+ import json
++import math
+ import os
+ from pathlib import Path
+ import re
+@@ -20,6 +21,9 @@ DEFAULT_SETTINGS = {
+     "coauthor_map": {},
+     "pool_script": "",
+     "index_script": "",
++    "review_script": "",
++    "interval_days": 14,
++    "version_timeout_seconds": 4,
+ }
+ TOOL = r"[a-z][a-z0-9-]*"
+ MODEL = r"[A-Za-z0-9][A-Za-z0-9._:/-]*"
+@@ -59,7 +63,12 @@ def load_settings(root):
+     for name, coder in settings["coauthor_map"].items():
+         if not name or not isinstance(coder, str) or coder_name(parse_trailer(coder, settings["tools"])) != coder:
+             raise ValueError("coauthor_map: expected coder names")
+-    for key, relative in [("pool_script", "process-phase/scripts/coder_pool.py"),
++    if type(settings["interval_days"]) is not int or settings["interval_days"] < 1:
++        raise ValueError("interval_days: expected a positive integer")
++    timeout = settings["version_timeout_seconds"]
++    if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
++        raise ValueError("version_timeout_seconds: expected a positive, finite timeout")
++    for key, relative in [("review_script", "process-phase/scripts/review_tool.py"), ("pool_script", "process-phase/scripts/coder_pool.py"),
+                           ("index_script", "components/scripts/components_index.py")]:
+         value = settings[key]
+         if not isinstance(value, str) or Path(value).is_absolute():
+@@ -495,6 +504,117 @@ def print_report(report):
+               f"{share['numerator']}/{share['denominator']} ({rate})", sep="\t")
+ 
+ 
++PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code", "gemini": "@google/gemini-cli"}
++
++
++def version_probe(command, timeout):
++    try:
++        process = subprocess.run(command, capture_output=True, timeout=timeout)
++    except (OSError, subprocess.TimeoutExpired):
++        return "unknown"
++    if process.returncode:
++        return "unknown"
++    return next((s for s in os.fsdecode(process.stdout).split() if re.fullmatch(VERSION, s)), "unknown")
++
++
++def stamp_path(root):
++    relative = Path(".devtools/coders.local.json")
++    local = root / relative
++    if local.is_file() or not (root / ".git").is_file():
++        return local
++    # The common metadata dir also works for main checkouts with a separate Git directory.
++    worktrees = git(root, "worktree", "list", "--porcelain", "-z").split(b"\0")
++    main = next((line[9:] for line in worktrees if line.startswith(b"worktree ")), None)
++    return Path(os.fsdecode(main)) / relative if main else local
++
++
++def write_answer(path, today, answer):
++    path.parent.mkdir(parents=True, exist_ok=True)
++    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False, encoding="utf-8") as tmp:
++        name = Path(tmp.name)
++        try:
++            json.dump(dict(version=1, date=today.isoformat(), answer=answer), tmp)
++            tmp.write("\n")
++        except BaseException:
++            name.unlink(missing_ok=True)
++            raise
++    try:
++        os.replace(name, path)
++    finally:
++        name.unlink(missing_ok=True)
++
++
++def read_answer(path, today):
++    if not path.exists():
++        return None
++    try:
++        data = json.loads(path.read_text(encoding="utf-8"))
++        if type(data["version"]) is not int or data["version"] != 1 or data["answer"] not in ("keep", "update", "later"):
++            raise ValueError
++        day = datetime.strptime(data["date"], "%Y-%m-%d").date()
++        if day > today or day.isoformat() != data["date"]:
++            raise ValueError
++        return day
++    except (TypeError, KeyError, ValueError) as exc:
++        raise ValueError("invalid version answer stamp in .devtools/coders.local.json") from exc
++
++
++def version_roles(root, driver, settings):
++    roles = []
++    if driver:
++        roles.append(dict(role="driver", tool=driver, model="", model_source="session"))
++    if settings["pool_script"].is_file():
++        pool = sibling_json(root, settings["pool_script"], "show", "--json")
++        names = [(r["tool"], r["model"]) for r in pool["configured_coders"]]
++        names.extend((r["tool"], r["model"]) for r in pool["coders"]["pool"])
++        for tool, model in dict.fromkeys(names):
++            roles.append(dict(role="coder", tool=tool, model=model or "default",
++                              model_source="configured" if model else "CLI default"))
++    if settings["review_script"].is_file():
++        selection = ["--driver", driver] if driver else []
++        roles.append(sibling_json(root, settings["review_script"], "reviewer", *selection))
++    return roles
++
++
++def versions(root, args, settings):
++    today = datetime.now(timezone.utc).date()
++    path = stamp_path(root)
++    if args.answered:
++        write_answer(path, today, args.answered)
++        return 0
++    previous = read_answer(path, today)
++    if args.due and previous and (today - previous).days < settings["interval_days"]:
++        return 0
++    driver = args.driver
++    if driver is None:
++        if os.environ.get("CLAUDECODE"):
++            driver = "claude"
++        elif any(k.startswith("CODEX_") for k in os.environ):
++            driver = "codex"
++    rows = version_roles(root, driver, settings)
++    probes = {}
++    for row in rows:
++        tool = row["tool"]
++        if not re.fullmatch(TOOL, tool) or (row["model"] and not re.fullmatch(MODEL, row["model"])):
++            raise ValueError("invalid tool or model in version role configuration")
++        if tool not in probes:
++            limit = settings["version_timeout_seconds"]
++            installed = version_probe([tool, "--version"], limit)
++            package = PACKAGE_NAMES.get(tool)
++            latest = version_probe(["npm", "view", package, "version"], limit) if package and not args.no_latest else "unknown"
++            update = f"npm install -g {package}@latest" if package else ""
++            probes[tool] = dict(installed=installed, latest=latest, update_command=update)
++        row.update(probes[tool], last_answered=previous.isoformat() if previous else None)
++    if args.json:
++        print(json.dumps(rows))
++    else:
++        columns = ("role", "tool", "model", "model_source", "installed", "latest", "last_answered", "update_command")
++        print("\t".join(columns))
++        for row in rows:
++            print("\t".join(row.get(k) or "—" for k in columns))
++    return 3 if args.due else 0
++
++
+ def main(argv=None):
+     parser = argparse.ArgumentParser(description=__doc__)
+     sub = parser.add_subparsers(dest="cmd", required=True)
+@@ -521,10 +641,19 @@ def main(argv=None):
+     p.add_argument("--since")
+     p.add_argument("--by", choices=["coder", "component"], default="coder")
+     p.add_argument("--json", action="store_true")
++    p = sub.add_parser("versions")
++    cadence = p.add_mutually_exclusive_group()
++    cadence.add_argument("--due", action="store_true")
++    cadence.add_argument("--answered", choices=["keep", "update", "later"])
++    p.add_argument("--driver", choices=["codex", "claude"])
++    p.add_argument("--no-latest", action="store_true")
++    p.add_argument("--json", action="store_true")
+     args = parser.parse_args(argv)
+     try:
+         root = Path(os.fsdecode(git(Path.cwd(), "rev-parse", "--show-toplevel").removesuffix(b"\n")))
+         settings = load_settings(root)
++        if args.cmd == "versions":
++            return versions(root, args, settings)
+         if args.cmd == "stamp":
+             print(stamp(root, args, settings))
+         elif args.cmd == "report":
+diff --git a/plugins/dvt-milestone/skills/process-milestone/SKILL.md b/plugins/dvt-milestone/skills/process-milestone/SKILL.md
+index 7a736eb..9a69ab0 100644
+--- a/plugins/dvt-milestone/skills/process-milestone/SKILL.md
++++ b/plugins/dvt-milestone/skills/process-milestone/SKILL.md
+@@ -7,6 +7,14 @@ description: Execute or resume a named development milestone through its phases,
+ 
+ # Process Milestone
+ 
++At the start of work, when the project takes the `coders` skill, run
++`python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++substituting the current driving tool. Exit 0 continues silently. On exit 3 show
++the table and ask the owner whether to update, keep the current agents, or ask
++again later. Record the owner's response with `versions --answered update|keep|later`.
++Run an update only with the owner's explicit choice of tool and command. A probe
++error is reported and work continues. A nested phase uses the same answer stamp.
++
+ Coordinate a whole milestone using [process-phase](../process-phase/SKILL.md).
+ The phase skill remains the normative execution protocol; this skill selects
+ ready phases, preserves milestone-wide authorization and owns the final question
+diff --git a/plugins/dvt-milestone/skills/process-phase/SKILL.md b/plugins/dvt-milestone/skills/process-phase/SKILL.md
+index 82bd7fe..702b5cc 100644
+--- a/plugins/dvt-milestone/skills/process-phase/SKILL.md
++++ b/plugins/dvt-milestone/skills/process-phase/SKILL.md
+@@ -7,6 +7,14 @@ description: Executes one phase of a milestone plan under that milestone's own p
+ 
+ # Process Phase
+ 
++At the start of work, when the project takes the `coders` skill, run
++`python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++substituting the current driving tool. Exit 0 continues silently. On exit 3 show
++the table and ask the owner whether to update, keep the current agents, or ask
++again later. Record the owner's response with `versions --answered update|keep|later`.
++Run an update only with the owner's explicit choice of tool and command. A probe
++error is reported and work continues. A nested phase uses the same answer stamp.
++
+ **Project hook.** If `.devtools/project.md` exists in the project,
+ read it first. The project owns it; it names the project's review instrument,
+ test and gate commands, standing design rules and any project-specific record
+diff --git a/plugins/dvt-milestone/skills/process-phase/scripts/review_tool.py b/plugins/dvt-milestone/skills/process-phase/scripts/review_tool.py
+index bbd4b96..77861fd 100755
+--- a/plugins/dvt-milestone/skills/process-phase/scripts/review_tool.py
++++ b/plugins/dvt-milestone/skills/process-phase/scripts/review_tool.py
+@@ -501,6 +501,9 @@ def pick_reviewer(args, settings) -> str:
+     name = args.reviewer or settings["reviewer"]
+     if name != "auto":
+         return name
++    driver = getattr(args, "driver", None)
++    if driver:
++        return "codex" if driver == "claude" else "claude"
+     if os.environ.get("CLAUDECODE"):
+         return "codex"
+     if any(key.startswith("CODEX_") for key in os.environ):
+@@ -508,6 +511,17 @@ def pick_reviewer(args, settings) -> str:
+     raise Stop("reviewer = auto, and neither Claude Code nor Codex is running this: pass --reviewer")
+ 
+ 
++def cmd_reviewer(args, settings) -> int:
++    """Print the effective reviewer role without starting a reviewer."""
++    tool = pick_reviewer(args, settings)
++    key = tool + "_model"
++    explicit = read_json(SETTINGS_FILE) if SETTINGS_FILE.is_file() else {}
++    model = settings[key]
++    source = "configured" if key in explicit and model else "built-in"
++    print(json.dumps(dict(role="reviewer", tool=tool, model=model or "default", model_source=source)))
++    return 0
++
++
+ def command(name: str, settings: dict) -> tuple[list[str], str]:
+     """The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to."""
+     if name == "codex":
+@@ -877,6 +891,9 @@ def main(argv=None) -> int:
+     brief.add_argument("--claim", action="append", default=[])
+     brief.add_argument("--base")
+     brief.add_argument("--pr", type=int)
++    role = sub.add_parser("reviewer", help="show the effective reviewer role as JSON")
++    role.add_argument("--driver", choices=("codex", "claude"))
++    role.set_defaults(reviewer=None)
+     run = sub.add_parser("run", help="start the reviewer in the other harness")
+     run.add_argument("dir")
+     run.add_argument("--reviewer", choices=("codex", "claude"))
+@@ -899,7 +916,7 @@ def main(argv=None) -> int:
+         if args.command == "_watch":
+             return watch(repo_root(), Path(args.dir))
+         settings = load_settings()
+-        return {"brief": cmd_brief, "run": cmd_run, "status": cmd_status, "post": cmd_post,
++        return {"brief": cmd_brief, "reviewer": cmd_reviewer, "run": cmd_run, "status": cmd_status, "post": cmd_post,
+                 "sanitize": cmd_sanitize}[args.command](args, settings)
+     except Stop as error:
+         print(f"error: {error}", file=sys.stderr)
+diff --git a/plugins/dvt-milestone/skills/start-milestone/SKILL.md b/plugins/dvt-milestone/skills/start-milestone/SKILL.md
+index b13ca53..b93005c 100644
+--- a/plugins/dvt-milestone/skills/start-milestone/SKILL.md
++++ b/plugins/dvt-milestone/skills/start-milestone/SKILL.md
+@@ -7,6 +7,14 @@ description: Prepare or resume a development milestone plan, turning requirement
+ 
+ # Start Milestone
+ 
++At the start of work, when the project takes the `coders` skill, run
++`python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++substituting the current driving tool. Exit 0 continues silently. On exit 3 show
++the table and ask the owner whether to update, keep the current agents, or ask
++again later. Record the owner's response with `versions --answered update|keep|later`.
++Run an update only with the owner's explicit choice of tool and command. A probe
++error is reported and work continues. A nested phase uses the same answer stamp.
++
+ Prepare a milestone for execution under this repository's development protocol.
+ This skill owns planning; [process-phase](../process-phase/SKILL.md) owns numbered
+ phase execution and its owner gates.
+diff --git a/plugins/dvt-phase/.claude-plugin/plugin.json b/plugins/dvt-phase/.claude-plugin/plugin.json
+index 567c28d..ec736d2 100644
+--- a/plugins/dvt-phase/.claude-plugin/plugin.json
++++ b/plugins/dvt-phase/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-phase",
+-  "version": "0.1.11",
++  "version": "0.1.12",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-phase/skills/coders/SKILL.md b/plugins/dvt-phase/skills/coders/SKILL.md
+index 4c48ddc..33afbfb 100644
+--- a/plugins/dvt-phase/skills/coders/SKILL.md
++++ b/plugins/dvt-phase/skills/coders/SKILL.md
+@@ -53,3 +53,11 @@ Run `coders report [--since COMMIT|YYYY-MM-DD] [--by coder|component] [--json]`.
+ A lowercase fix subject with an ASCII space after the colon, or a valid `Repairs` trailer identifies a repair. For a reproduced finding, obtain the trailer with `coders stamp --repairs ROUND/FN` and put it in the same final paragraph as the author trailer. Repeat the option for multiple findings. The report counts each distinct finding id once overall and once in each affected actor group. A malformed Repairs reference in the selected history exits 2. A single repair can affect several coders. Removed lines are charged to their previous writers, and a repair that only adds lines has no charged writer. Other removed lines are rewrites, split by whether the complete author identity stayed the same. The repair share is the fraction of all removed lines classified as repaired. A zero denominator is undefined.
+ 
+ Git supplies renamed paths, edit ranges and prior line ownership. A merge contributes an integration event only on its resolution paths, measured against the first parent. Counts measure commit events; a line can change more than once. Unmarked defect corrections are counted under the commit classification their author supplied.
++
++## Agent versions
++
++Use `coders versions --driver TOOL` to see which CLI and model each role uses. A missing executable or a registry that cannot answer shows unknown. The driver row claims no model, and built-in reviewer defaults are marked. The pool lists configured coders even when absent from PATH. Use `--no-latest` for an offline table.
++
++The four workflow entry points call `versions --due`. Exit 3 requests an answer and a fresh stamp exits 0 silently. Record the owner's answer with `versions --answered keep`, `update` or `later`. Each answer starts a fresh interval. Version checks may run CLI version flags and npm registry reads. Update commands in the table describe npm-managed installations; execute a command only on the owner's explicit approval. Add `.devtools/coders.local.json` to the project's Git ignore rules. A linked worktree uses the main checkout's stamp when it has none of its own.
++
++`interval_days` defaults to 14. `version_timeout_seconds` defaults to 4 per probe. `review_script` overrides the adjacent milestone review helper with a project-relative path. Neither a pool nor a reviewer script is required to show the driving tool.
+diff --git a/plugins/dvt-phase/skills/coders/scripts/coders_tool.py b/plugins/dvt-phase/skills/coders/scripts/coders_tool.py
+index 52127b2..8da4bff 100644
+--- a/plugins/dvt-phase/skills/coders/scripts/coders_tool.py
++++ b/plugins/dvt-phase/skills/coders/scripts/coders_tool.py
+@@ -5,6 +5,7 @@ import argparse
+ from collections import Counter, defaultdict
+ from datetime import datetime, timezone
+ import json
++import math
+ import os
+ from pathlib import Path
+ import re
+@@ -20,6 +21,9 @@ DEFAULT_SETTINGS = {
+     "coauthor_map": {},
+     "pool_script": "",
+     "index_script": "",
++    "review_script": "",
++    "interval_days": 14,
++    "version_timeout_seconds": 4,
+ }
+ TOOL = r"[a-z][a-z0-9-]*"
+ MODEL = r"[A-Za-z0-9][A-Za-z0-9._:/-]*"
+@@ -59,7 +63,12 @@ def load_settings(root):
+     for name, coder in settings["coauthor_map"].items():
+         if not name or not isinstance(coder, str) or coder_name(parse_trailer(coder, settings["tools"])) != coder:
+             raise ValueError("coauthor_map: expected coder names")
+-    for key, relative in [("pool_script", "process-phase/scripts/coder_pool.py"),
++    if type(settings["interval_days"]) is not int or settings["interval_days"] < 1:
++        raise ValueError("interval_days: expected a positive integer")
++    timeout = settings["version_timeout_seconds"]
++    if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
++        raise ValueError("version_timeout_seconds: expected a positive, finite timeout")
++    for key, relative in [("review_script", "process-phase/scripts/review_tool.py"), ("pool_script", "process-phase/scripts/coder_pool.py"),
+                           ("index_script", "components/scripts/components_index.py")]:
+         value = settings[key]
+         if not isinstance(value, str) or Path(value).is_absolute():
+@@ -495,6 +504,117 @@ def print_report(report):
+               f"{share['numerator']}/{share['denominator']} ({rate})", sep="\t")
+ 
+ 
++PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code", "gemini": "@google/gemini-cli"}
++
++
++def version_probe(command, timeout):
++    try:
++        process = subprocess.run(command, capture_output=True, timeout=timeout)
++    except (OSError, subprocess.TimeoutExpired):
++        return "unknown"
++    if process.returncode:
++        return "unknown"
++    return next((s for s in os.fsdecode(process.stdout).split() if re.fullmatch(VERSION, s)), "unknown")
++
++
++def stamp_path(root):
++    relative = Path(".devtools/coders.local.json")
++    local = root / relative
++    if local.is_file() or not (root / ".git").is_file():
++        return local
++    # The common metadata dir also works for main checkouts with a separate Git directory.
++    worktrees = git(root, "worktree", "list", "--porcelain", "-z").split(b"\0")
++    main = next((line[9:] for line in worktrees if line.startswith(b"worktree ")), None)
++    return Path(os.fsdecode(main)) / relative if main else local
++
++
++def write_answer(path, today, answer):
++    path.parent.mkdir(parents=True, exist_ok=True)
++    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False, encoding="utf-8") as tmp:
++        name = Path(tmp.name)
++        try:
++            json.dump(dict(version=1, date=today.isoformat(), answer=answer), tmp)
++            tmp.write("\n")
++        except BaseException:
++            name.unlink(missing_ok=True)
++            raise
++    try:
++        os.replace(name, path)
++    finally:
++        name.unlink(missing_ok=True)
++
++
++def read_answer(path, today):
++    if not path.exists():
++        return None
++    try:
++        data = json.loads(path.read_text(encoding="utf-8"))
++        if type(data["version"]) is not int or data["version"] != 1 or data["answer"] not in ("keep", "update", "later"):
++            raise ValueError
++        day = datetime.strptime(data["date"], "%Y-%m-%d").date()
++        if day > today or day.isoformat() != data["date"]:
++            raise ValueError
++        return day
++    except (TypeError, KeyError, ValueError) as exc:
++        raise ValueError("invalid version answer stamp in .devtools/coders.local.json") from exc
++
++
++def version_roles(root, driver, settings):
++    roles = []
++    if driver:
++        roles.append(dict(role="driver", tool=driver, model="", model_source="session"))
++    if settings["pool_script"].is_file():
++        pool = sibling_json(root, settings["pool_script"], "show", "--json")
++        names = [(r["tool"], r["model"]) for r in pool["configured_coders"]]
++        names.extend((r["tool"], r["model"]) for r in pool["coders"]["pool"])
++        for tool, model in dict.fromkeys(names):
++            roles.append(dict(role="coder", tool=tool, model=model or "default",
++                              model_source="configured" if model else "CLI default"))
++    if settings["review_script"].is_file():
++        selection = ["--driver", driver] if driver else []
++        roles.append(sibling_json(root, settings["review_script"], "reviewer", *selection))
++    return roles
++
++
++def versions(root, args, settings):
++    today = datetime.now(timezone.utc).date()
++    path = stamp_path(root)
++    if args.answered:
++        write_answer(path, today, args.answered)
++        return 0
++    previous = read_answer(path, today)
++    if args.due and previous and (today - previous).days < settings["interval_days"]:
++        return 0
++    driver = args.driver
++    if driver is None:
++        if os.environ.get("CLAUDECODE"):
++            driver = "claude"
++        elif any(k.startswith("CODEX_") for k in os.environ):
++            driver = "codex"
++    rows = version_roles(root, driver, settings)
++    probes = {}
++    for row in rows:
++        tool = row["tool"]
++        if not re.fullmatch(TOOL, tool) or (row["model"] and not re.fullmatch(MODEL, row["model"])):
++            raise ValueError("invalid tool or model in version role configuration")
++        if tool not in probes:
++            limit = settings["version_timeout_seconds"]
++            installed = version_probe([tool, "--version"], limit)
++            package = PACKAGE_NAMES.get(tool)
++            latest = version_probe(["npm", "view", package, "version"], limit) if package and not args.no_latest else "unknown"
++            update = f"npm install -g {package}@latest" if package else ""
++            probes[tool] = dict(installed=installed, latest=latest, update_command=update)
++        row.update(probes[tool], last_answered=previous.isoformat() if previous else None)
++    if args.json:
++        print(json.dumps(rows))
++    else:
++        columns = ("role", "tool", "model", "model_source", "installed", "latest", "last_answered", "update_command")
++        print("\t".join(columns))
++        for row in rows:
++            print("\t".join(row.get(k) or "—" for k in columns))
++    return 3 if args.due else 0
++
++
+ def main(argv=None):
+     parser = argparse.ArgumentParser(description=__doc__)
+     sub = parser.add_subparsers(dest="cmd", required=True)
+@@ -521,10 +641,19 @@ def main(argv=None):
+     p.add_argument("--since")
+     p.add_argument("--by", choices=["coder", "component"], default="coder")
+     p.add_argument("--json", action="store_true")
++    p = sub.add_parser("versions")
++    cadence = p.add_mutually_exclusive_group()
++    cadence.add_argument("--due", action="store_true")
++    cadence.add_argument("--answered", choices=["keep", "update", "later"])
++    p.add_argument("--driver", choices=["codex", "claude"])
++    p.add_argument("--no-latest", action="store_true")
++    p.add_argument("--json", action="store_true")
+     args = parser.parse_args(argv)
+     try:
+         root = Path(os.fsdecode(git(Path.cwd(), "rev-parse", "--show-toplevel").removesuffix(b"\n")))
+         settings = load_settings(root)
++        if args.cmd == "versions":
++            return versions(root, args, settings)
+         if args.cmd == "stamp":
+             print(stamp(root, args, settings))
+         elif args.cmd == "report":
+diff --git a/plugins/dvt-phase/skills/process-phase/SKILL.md b/plugins/dvt-phase/skills/process-phase/SKILL.md
+index 16a8b18..a7d9df4 100644
+--- a/plugins/dvt-phase/skills/process-phase/SKILL.md
++++ b/plugins/dvt-phase/skills/process-phase/SKILL.md
+@@ -10,6 +10,14 @@ allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bas
+ 
+ # process-phase
+ 
++At the start of work, when the project takes the `coders` skill, run
++`python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++substituting the current driving tool. Exit 0 continues silently. On exit 3 show
++the table and ask the owner whether to update, keep the current agents, or ask
++again later. Record the owner's response with `versions --answered update|keep|later`.
++Run an update only with the owner's explicit choice of tool and command. A probe
++error is reported and work continues. A nested phase uses the same answer stamp.
++
+ Run one approved roadmap phase through `.planning/`, with tests first. Use
+ `phase_tool.py` for all status transitions; never hand-edit phase status fields.
+ Explicit invocation only; ad-hoc fixes do not start a roadmap phase.
+diff --git a/plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py b/plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py
+index 66149ce..3bce123 100644
+--- a/plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py
++++ b/plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py
+@@ -430,7 +430,13 @@ def resolve(config: dict, installed: dict) -> dict:
+     capacity = len(pool) * limits["max_sessions_per_account"]
+     coders = {"pool": pool, "fallback": fallback, **limits, "capacity": capacity,
+               "effective_tracks": min(limits["max_tracks"], capacity)}
+-    return {"installed": {name: path for name, path in installed.items() if path},
++    configured = []
++    for name in dict.fromkeys(candidates):
++        if name in KNOWN_TOOLS:
++            defaults = table(config, "tools", name)
++            model = table(config, "coders", name).get("model", defaults.get("model", ""))
++            configured.append({"tool": name, "model": model})
++    return {"configured_coders": configured, "installed": {name: path for name, path in installed.items() if path},
+             "coders": coders, "warnings": warnings}
+ 
+ 
+diff --git a/skills/coders/SKILL.md b/skills/coders/SKILL.md
+index 647df77..b86f129 100644
+--- a/skills/coders/SKILL.md
++++ b/skills/coders/SKILL.md
+@@ -51,3 +51,11 @@ Run `coders report [--since COMMIT|YYYY-MM-DD] [--by coder|component] [--json]`.
+ A lowercase fix subject with an ASCII space after the colon, or a valid `Repairs` trailer identifies a repair. For a reproduced finding, obtain the trailer with `coders stamp --repairs ROUND/FN` and put it in the same final paragraph as the author trailer. Repeat the option for multiple findings. The report counts each distinct finding id once overall and once in each affected actor group. A malformed Repairs reference in the selected history exits 2. A single repair can affect several coders. Removed lines are charged to their previous writers, and a repair that only adds lines has no charged writer. Other removed lines are rewrites, split by whether the complete author identity stayed the same. The repair share is the fraction of all removed lines classified as repaired. A zero denominator is undefined.
+ 
+ Git supplies renamed paths, edit ranges and prior line ownership. A merge contributes an integration event only on its resolution paths, measured against the first parent. Counts measure commit events; a line can change more than once. Unmarked defect corrections are counted under the commit classification their author supplied.
++
++## Agent versions
++
++Use `coders versions --driver TOOL` to see which CLI and model each role uses. A missing executable or a registry that cannot answer shows unknown. The driver row claims no model, and built-in reviewer defaults are marked. The pool lists configured coders even when absent from PATH. Use `--no-latest` for an offline table.
++
++The four workflow entry points call `versions --due`. Exit 3 requests an answer and a fresh stamp exits 0 silently. Record the owner's answer with `versions --answered keep`, `update` or `later`. Each answer starts a fresh interval. Version checks may run CLI version flags and npm registry reads. Update commands in the table describe npm-managed installations; execute a command only on the owner's explicit approval. Add `.devtools/coders.local.json` to the project's Git ignore rules. A linked worktree uses the main checkout's stamp when it has none of its own.
++
++`interval_days` defaults to 14. `version_timeout_seconds` defaults to 4 per probe. `review_script` overrides the adjacent milestone review helper with a project-relative path. Neither a pool nor a reviewer script is required to show the driving tool.
+diff --git a/skills/coders/scripts/coders_tool.py b/skills/coders/scripts/coders_tool.py
+index 52127b2..8da4bff 100644
+--- a/skills/coders/scripts/coders_tool.py
++++ b/skills/coders/scripts/coders_tool.py
+@@ -5,6 +5,7 @@ import argparse
+ from collections import Counter, defaultdict
+ from datetime import datetime, timezone
+ import json
++import math
+ import os
+ from pathlib import Path
+ import re
+@@ -20,6 +21,9 @@ DEFAULT_SETTINGS = {
+     "coauthor_map": {},
+     "pool_script": "",
+     "index_script": "",
++    "review_script": "",
++    "interval_days": 14,
++    "version_timeout_seconds": 4,
+ }
+ TOOL = r"[a-z][a-z0-9-]*"
+ MODEL = r"[A-Za-z0-9][A-Za-z0-9._:/-]*"
+@@ -59,7 +63,12 @@ def load_settings(root):
+     for name, coder in settings["coauthor_map"].items():
+         if not name or not isinstance(coder, str) or coder_name(parse_trailer(coder, settings["tools"])) != coder:
+             raise ValueError("coauthor_map: expected coder names")
+-    for key, relative in [("pool_script", "process-phase/scripts/coder_pool.py"),
++    if type(settings["interval_days"]) is not int or settings["interval_days"] < 1:
++        raise ValueError("interval_days: expected a positive integer")
++    timeout = settings["version_timeout_seconds"]
++    if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
++        raise ValueError("version_timeout_seconds: expected a positive, finite timeout")
++    for key, relative in [("review_script", "process-phase/scripts/review_tool.py"), ("pool_script", "process-phase/scripts/coder_pool.py"),
+                           ("index_script", "components/scripts/components_index.py")]:
+         value = settings[key]
+         if not isinstance(value, str) or Path(value).is_absolute():
+@@ -495,6 +504,117 @@ def print_report(report):
+               f"{share['numerator']}/{share['denominator']} ({rate})", sep="\t")
+ 
+ 
++PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code", "gemini": "@google/gemini-cli"}
++
++
++def version_probe(command, timeout):
++    try:
++        process = subprocess.run(command, capture_output=True, timeout=timeout)
++    except (OSError, subprocess.TimeoutExpired):
++        return "unknown"
++    if process.returncode:
++        return "unknown"
++    return next((s for s in os.fsdecode(process.stdout).split() if re.fullmatch(VERSION, s)), "unknown")
++
++
++def stamp_path(root):
++    relative = Path(".devtools/coders.local.json")
++    local = root / relative
++    if local.is_file() or not (root / ".git").is_file():
++        return local
++    # The common metadata dir also works for main checkouts with a separate Git directory.
++    worktrees = git(root, "worktree", "list", "--porcelain", "-z").split(b"\0")
++    main = next((line[9:] for line in worktrees if line.startswith(b"worktree ")), None)
++    return Path(os.fsdecode(main)) / relative if main else local
++
++
++def write_answer(path, today, answer):
++    path.parent.mkdir(parents=True, exist_ok=True)
++    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False, encoding="utf-8") as tmp:
++        name = Path(tmp.name)
++        try:
++            json.dump(dict(version=1, date=today.isoformat(), answer=answer), tmp)
++            tmp.write("\n")
++        except BaseException:
++            name.unlink(missing_ok=True)
++            raise
++    try:
++        os.replace(name, path)
++    finally:
++        name.unlink(missing_ok=True)
++
++
++def read_answer(path, today):
++    if not path.exists():
++        return None
++    try:
++        data = json.loads(path.read_text(encoding="utf-8"))
++        if type(data["version"]) is not int or data["version"] != 1 or data["answer"] not in ("keep", "update", "later"):
++            raise ValueError
++        day = datetime.strptime(data["date"], "%Y-%m-%d").date()
++        if day > today or day.isoformat() != data["date"]:
++            raise ValueError
++        return day
++    except (TypeError, KeyError, ValueError) as exc:
++        raise ValueError("invalid version answer stamp in .devtools/coders.local.json") from exc
++
++
++def version_roles(root, driver, settings):
++    roles = []
++    if driver:
++        roles.append(dict(role="driver", tool=driver, model="", model_source="session"))
++    if settings["pool_script"].is_file():
++        pool = sibling_json(root, settings["pool_script"], "show", "--json")
++        names = [(r["tool"], r["model"]) for r in pool["configured_coders"]]
++        names.extend((r["tool"], r["model"]) for r in pool["coders"]["pool"])
++        for tool, model in dict.fromkeys(names):
++            roles.append(dict(role="coder", tool=tool, model=model or "default",
++                              model_source="configured" if model else "CLI default"))
++    if settings["review_script"].is_file():
++        selection = ["--driver", driver] if driver else []
++        roles.append(sibling_json(root, settings["review_script"], "reviewer", *selection))
++    return roles
++
++
++def versions(root, args, settings):
++    today = datetime.now(timezone.utc).date()
++    path = stamp_path(root)
++    if args.answered:
++        write_answer(path, today, args.answered)
++        return 0
++    previous = read_answer(path, today)
++    if args.due and previous and (today - previous).days < settings["interval_days"]:
++        return 0
++    driver = args.driver
++    if driver is None:
++        if os.environ.get("CLAUDECODE"):
++            driver = "claude"
++        elif any(k.startswith("CODEX_") for k in os.environ):
++            driver = "codex"
++    rows = version_roles(root, driver, settings)
++    probes = {}
++    for row in rows:
++        tool = row["tool"]
++        if not re.fullmatch(TOOL, tool) or (row["model"] and not re.fullmatch(MODEL, row["model"])):
++            raise ValueError("invalid tool or model in version role configuration")
++        if tool not in probes:
++            limit = settings["version_timeout_seconds"]
++            installed = version_probe([tool, "--version"], limit)
++            package = PACKAGE_NAMES.get(tool)
++            latest = version_probe(["npm", "view", package, "version"], limit) if package and not args.no_latest else "unknown"
++            update = f"npm install -g {package}@latest" if package else ""
++            probes[tool] = dict(installed=installed, latest=latest, update_command=update)
++        row.update(probes[tool], last_answered=previous.isoformat() if previous else None)
++    if args.json:
++        print(json.dumps(rows))
++    else:
++        columns = ("role", "tool", "model", "model_source", "installed", "latest", "last_answered", "update_command")
++        print("\t".join(columns))
++        for row in rows:
++            print("\t".join(row.get(k) or "—" for k in columns))
++    return 3 if args.due else 0
++
++
+ def main(argv=None):
+     parser = argparse.ArgumentParser(description=__doc__)
+     sub = parser.add_subparsers(dest="cmd", required=True)
+@@ -521,10 +641,19 @@ def main(argv=None):
+     p.add_argument("--since")
+     p.add_argument("--by", choices=["coder", "component"], default="coder")
+     p.add_argument("--json", action="store_true")
++    p = sub.add_parser("versions")
++    cadence = p.add_mutually_exclusive_group()
++    cadence.add_argument("--due", action="store_true")
++    cadence.add_argument("--answered", choices=["keep", "update", "later"])
++    p.add_argument("--driver", choices=["codex", "claude"])
++    p.add_argument("--no-latest", action="store_true")
++    p.add_argument("--json", action="store_true")
+     args = parser.parse_args(argv)
+     try:
+         root = Path(os.fsdecode(git(Path.cwd(), "rev-parse", "--show-toplevel").removesuffix(b"\n")))
+         settings = load_settings(root)
++        if args.cmd == "versions":
++            return versions(root, args, settings)
+         if args.cmd == "stamp":
+             print(stamp(root, args, settings))
+         elif args.cmd == "report":
+diff --git a/skills/milestone/process-milestone/SKILL.md b/skills/milestone/process-milestone/SKILL.md
+index 2b5bf22..9be54ad 100644
+--- a/skills/milestone/process-milestone/SKILL.md
++++ b/skills/milestone/process-milestone/SKILL.md
+@@ -5,6 +5,14 @@ description: Execute or resume a named development milestone through its phases,
+ 
+ # Process Milestone
+ 
++At the start of work, when the project takes the `coders` skill, run
++`python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++substituting the current driving tool. Exit 0 continues silently. On exit 3 show
++the table and ask the owner whether to update, keep the current agents, or ask
++again later. Record the owner's response with `versions --answered update|keep|later`.
++Run an update only with the owner's explicit choice of tool and command. A probe
++error is reported and work continues. A nested phase uses the same answer stamp.
++
+ Coordinate a whole milestone using [process-phase](../process-phase/SKILL.md).
+ The phase skill remains the normative execution protocol; this skill selects
+ ready phases, preserves milestone-wide authorization and owns the final question
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index 53d8f0f..23dfe71 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -5,6 +5,14 @@ description: Executes one phase of a milestone plan under that milestone's own p
+ 
+ # Process Phase
+ 
++At the start of work, when the project takes the `coders` skill, run
++`python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++substituting the current driving tool. Exit 0 continues silently. On exit 3 show
++the table and ask the owner whether to update, keep the current agents, or ask
++again later. Record the owner's response with `versions --answered update|keep|later`.
++Run an update only with the owner's explicit choice of tool and command. A probe
++error is reported and work continues. A nested phase uses the same answer stamp.
++
+ **Project hook.** If `references/project.md` exists in this skill's directory,
+ read it first. The project owns it; it names the project's review instrument,
+ test and gate commands, standing design rules and any project-specific record
+diff --git a/skills/milestone/process-phase/scripts/review_tool.py b/skills/milestone/process-phase/scripts/review_tool.py
+index bbd4b96..77861fd 100755
+--- a/skills/milestone/process-phase/scripts/review_tool.py
++++ b/skills/milestone/process-phase/scripts/review_tool.py
+@@ -501,6 +501,9 @@ def pick_reviewer(args, settings) -> str:
+     name = args.reviewer or settings["reviewer"]
+     if name != "auto":
+         return name
++    driver = getattr(args, "driver", None)
++    if driver:
++        return "codex" if driver == "claude" else "claude"
+     if os.environ.get("CLAUDECODE"):
+         return "codex"
+     if any(key.startswith("CODEX_") for key in os.environ):
+@@ -508,6 +511,17 @@ def pick_reviewer(args, settings) -> str:
+     raise Stop("reviewer = auto, and neither Claude Code nor Codex is running this: pass --reviewer")
+ 
+ 
++def cmd_reviewer(args, settings) -> int:
++    """Print the effective reviewer role without starting a reviewer."""
++    tool = pick_reviewer(args, settings)
++    key = tool + "_model"
++    explicit = read_json(SETTINGS_FILE) if SETTINGS_FILE.is_file() else {}
++    model = settings[key]
++    source = "configured" if key in explicit and model else "built-in"
++    print(json.dumps(dict(role="reviewer", tool=tool, model=model or "default", model_source=source)))
++    return 0
++
++
+ def command(name: str, settings: dict) -> tuple[list[str], str]:
+     """The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to."""
+     if name == "codex":
+@@ -877,6 +891,9 @@ def main(argv=None) -> int:
+     brief.add_argument("--claim", action="append", default=[])
+     brief.add_argument("--base")
+     brief.add_argument("--pr", type=int)
++    role = sub.add_parser("reviewer", help="show the effective reviewer role as JSON")
++    role.add_argument("--driver", choices=("codex", "claude"))
++    role.set_defaults(reviewer=None)
+     run = sub.add_parser("run", help="start the reviewer in the other harness")
+     run.add_argument("dir")
+     run.add_argument("--reviewer", choices=("codex", "claude"))
+@@ -899,7 +916,7 @@ def main(argv=None) -> int:
+         if args.command == "_watch":
+             return watch(repo_root(), Path(args.dir))
+         settings = load_settings()
+-        return {"brief": cmd_brief, "run": cmd_run, "status": cmd_status, "post": cmd_post,
++        return {"brief": cmd_brief, "reviewer": cmd_reviewer, "run": cmd_run, "status": cmd_status, "post": cmd_post,
+                 "sanitize": cmd_sanitize}[args.command](args, settings)
+     except Stop as error:
+         print(f"error: {error}", file=sys.stderr)
+diff --git a/skills/milestone/start-milestone/SKILL.md b/skills/milestone/start-milestone/SKILL.md
+index 09f6056..2fcc903 100644
+--- a/skills/milestone/start-milestone/SKILL.md
++++ b/skills/milestone/start-milestone/SKILL.md
+@@ -5,6 +5,14 @@ description: Prepare or resume a development milestone plan, turning requirement
+ 
+ # Start Milestone
+ 
++At the start of work, when the project takes the `coders` skill, run
++`python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++substituting the current driving tool. Exit 0 continues silently. On exit 3 show
++the table and ask the owner whether to update, keep the current agents, or ask
++again later. Record the owner's response with `versions --answered update|keep|later`.
++Run an update only with the owner's explicit choice of tool and command. A probe
++error is reported and work continues. A nested phase uses the same answer stamp.
++
+ Prepare a milestone for execution under this repository's development protocol.
+ This skill owns planning; [process-phase](../process-phase/SKILL.md) owns numbered
+ phase execution and its owner gates.
+diff --git a/skills/phase/process-phase/SKILL.md b/skills/phase/process-phase/SKILL.md
+index 73805fd..2c049c5 100644
+--- a/skills/phase/process-phase/SKILL.md
++++ b/skills/phase/process-phase/SKILL.md
+@@ -8,6 +8,14 @@ allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bas
+ 
+ # process-phase
+ 
++At the start of work, when the project takes the `coders` skill, run
++`python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++substituting the current driving tool. Exit 0 continues silently. On exit 3 show
++the table and ask the owner whether to update, keep the current agents, or ask
++again later. Record the owner's response with `versions --answered update|keep|later`.
++Run an update only with the owner's explicit choice of tool and command. A probe
++error is reported and work continues. A nested phase uses the same answer stamp.
++
+ Run one approved roadmap phase through `.planning/`, with tests first. Use
+ `phase_tool.py` for all status transitions; never hand-edit phase status fields.
+ Explicit invocation only; ad-hoc fixes do not start a roadmap phase.
+diff --git a/skills/phase/process-phase/scripts/coder_pool.py b/skills/phase/process-phase/scripts/coder_pool.py
+index 66149ce..3bce123 100644
+--- a/skills/phase/process-phase/scripts/coder_pool.py
++++ b/skills/phase/process-phase/scripts/coder_pool.py
+@@ -430,7 +430,13 @@ def resolve(config: dict, installed: dict) -> dict:
+     capacity = len(pool) * limits["max_sessions_per_account"]
+     coders = {"pool": pool, "fallback": fallback, **limits, "capacity": capacity,
+               "effective_tracks": min(limits["max_tracks"], capacity)}
+-    return {"installed": {name: path for name, path in installed.items() if path},
++    configured = []
++    for name in dict.fromkeys(candidates):
++        if name in KNOWN_TOOLS:
++            defaults = table(config, "tools", name)
++            model = table(config, "coders", name).get("model", defaults.get("model", ""))
++            configured.append({"tool": name, "model": model})
++    return {"configured_coders": configured, "installed": {name: path for name, path in installed.items() if path},
+             "coders": coders, "warnings": warnings}
+ 
+ 
+diff --git a/tests/coders_corpus/versions.json b/tests/coders_corpus/versions.json
+new file mode 100644
+index 0000000..6bb8d10
+--- /dev/null
++++ b/tests/coders_corpus/versions.json
+@@ -0,0 +1 @@
++{"interval_days":14,"due":[{"age":null,"exit":3},{"age":0,"exit":0},{"age":13,"exit":0},{"age":14,"exit":3},{"age":15,"exit":3}],"answers":["keep","update","later"]}
+diff --git a/tests/test_coders.py b/tests/test_coders.py
+index c8e78f9..cc45774 100644
+--- a/tests/test_coders.py
++++ b/tests/test_coders.py
+@@ -496,3 +496,89 @@ def test_report_fix_subject_separator(repo):
+     commit(repo, "fix(scope)!: normal separator", GOOD)
+     result = json.loads(tool(repo, "report", "--json").stdout)
+     assert result["repairs"] == 1
++
++
++def test_versions_due_corpus(repo, local_tool, tmp_path, monkeypatch):
++    from datetime import datetime, timezone, timedelta
++
++    expected = json.loads((ROOT / "tests/coders_corpus/versions.json").read_text())
++    logs = tmp_path / "calls"
++    for name in ("codex", "npm"):
++        fake = tmp_path / name
++        fake.write_text(f'#!/bin/sh\necho "{name} $*" >> "{logs}"\necho 1.2.3\n')
++        fake.chmod(0o755)
++    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
++    path = repo / ".devtools/coders.local.json"
++    path.parent.mkdir()
++    today = datetime.now(timezone.utc).date()
++    for case in expected["due"]:
++        if case["age"] is not None:
++            date = (today - timedelta(days=case["age"])).isoformat()
++            path.write_text(json.dumps({"version":1,"date":date,"answer":"keep"}))
++        logs.write_text("")
++        result = tool(repo, "versions", "--driver", "codex", "--due", "--json", code=case["exit"], script=local_tool)
++        if case["exit"] == 3:
++            row, = json.loads(result.stdout)
++            assert (row["role"], row["installed"], row["latest"]) == ("driver", "1.2.3", "1.2.3")
++            assert logs.read_text().splitlines() == ["codex --version", "npm view @openai/codex version"]
++        else:
++            assert not result.stdout and not result.stderr and not logs.read_text()
++    for answer in expected["answers"]:
++        tool(repo, "versions", "--answered", answer, script=local_tool)
++        assert json.loads(path.read_text()) == {"version":1,"answer":answer,"date":today.isoformat()}
++
++
++def test_version_roles_and_timeout(repo, local_tool, tmp_path, monkeypatch):
++    import shutil
++
++    tools = tmp_path / "commands"
++    tools.mkdir()
++    (tools / "git").symlink_to(shutil.which("git"))
++    (tools / "claude").write_text("#!/bin/sh\necho '2.3.4 (Claude Code)'\n")
++    (tools / "claude").chmod(0o755)
++    log = tmp_path / "registry"
++    (tools / "npm").write_text(f'#!/bin/sh\necho "$*" >> "{log}"\nexec /bin/sleep 5\n')
++    (tools / "npm").chmod(0o755)
++    monkeypatch.setenv("PATH", str(tools))
++    pool = repo / "pool.py"
++    review = repo / "review.py"
++    shutil.copy(ROOT / "skills/phase/process-phase/scripts/coder_pool.py", pool)
++    shutil.copy(ROOT / "skills/milestone/process-phase/scripts/review_tool.py", review)
++    (repo / ".devtools").mkdir()
++    (repo / ".devtools/coders.toml").write_text('[roles]\ncoders=["gemini"]\n[coders.gemini]\nmodel="custom"\n')
++    configure(local_tool, pool_script="pool.py", review_script="review.py", version_timeout_seconds=1.5)
++    rows = json.loads(tool(repo, "versions", "--driver", "codex", "--json", script=local_tool).stdout)
++    by_role = {(row["role"], row["tool"]): row for row in rows}
++    assert by_role["coder", "gemini"]["model"] == "custom"
++    assert by_role["coder", "gemini"]["installed"] == "unknown"
++    assert by_role["reviewer", "claude"]["model"] == "opus"
++    assert by_role["reviewer", "claude"]["model_source"] == "built-in"
++    assert by_role["coder", "claude"]["model"] == "default"
++    assert by_role["driver", "codex"]["model"] == ""
++    assert all(row["latest"] == "unknown" for row in rows)
++    assert len(log.read_text().splitlines()) == 3
++    review.with_suffix(".settings.json").write_text('{"reviewer":"claude","claude_model":"custom-review"}')
++    configure(local_tool, review_script="review.py")
++    log.unlink()
++    rows = json.loads(tool(repo, "versions", "--driver", "codex", "--no-latest", "--json", script=local_tool).stdout)
++    assert [r["role"] for r in rows] == ["driver", "reviewer"]
++    assert rows[-1]["model"] == "custom-review" and rows[-1]["model_source"] == "configured"
++    assert not log.exists()
++
++
++def test_version_stamp_shared_across_worktrees(repo, local_tool, tmp_path):
++    commit(repo, "base", GOOD)
++    linked = tmp_path / "linked"
++    git(repo, "worktree", "add", "--detach", str(linked), "HEAD")
++    tool(linked, "versions", "--answered", "later", script=local_tool)
++    shared = repo / ".devtools/coders.local.json"
++    assert json.loads(shared.read_text())["answer"] == "later"
++    assert not (linked / ".devtools/coders.local.json").exists()
++    assert not tool(linked, "versions", "--due", script=local_tool).stdout
++    (linked / ".devtools").mkdir()
++    private = linked / ".devtools/coders.local.json"
++    private.write_text("corrupt")
++    assert "stamp" in tool(linked, "versions", "--due", code=2, script=local_tool).stderr
++    tool(linked, "versions", "--answered", "keep", script=local_tool)
++    assert json.loads(private.read_text())["answer"] == "keep"
++    assert json.loads(shared.read_text())["answer"] == "later"

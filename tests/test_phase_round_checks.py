@@ -44,6 +44,35 @@ def test_untracked_round_refuses_then_accepts_the_repaired_component_map(tmp_pat
     assert "exited 0" in log.read_text().splitlines()[1] and len(log.read_text().splitlines()) == 2
 
 
+def test_private_scope_measurement_and_supervisor_acceptance_on_the_same_round(tmp_path):
+    root = new_project(tmp_path)
+    assert phase(root, "setup")[0] == 0
+    assert phase(root, "init", "--phase", "1")[0] == 0
+    commit(root)
+    source = root / "src/widget/uncataloged.py"
+    source.write_text("count = 1\n")
+    evidence = next((root / ".planning/phases").glob("01-*/01-EVIDENCE"))
+    log = evidence / "round-checks.log"
+    args = ["--allow", "src/widget/uncataloged.py", "--max-added", "1",
+            "--ignore", (evidence.relative_to(root) / "*").as_posix()]
+    original = index_bytes(root)
+    code, measured = tool(root, *args, "--json", script=GATE)
+    assert code == 0 and json.loads(measured) == {"files": 1, "added": 1, "violations": []}
+    assert not log.exists() and original == index_bytes(root)
+
+    code, accepted = tool(root, *args, script=GATE)
+    assert code == 1 and "no component: src/widget/uncataloged.py" in accepted
+    recorded = log.read_bytes()
+    assert b"components exited 1" in recorded and original == index_bytes(root)
+    assert tool(root, *args, "--json", script=GATE) == (0, measured)
+    assert log.read_bytes() == recorded and original == index_bytes(root)
+    # Private attribution does not need a writable supervisor log or discover its destination.
+    retained = log.rename(log.with_suffix(".saved"))
+    log.symlink_to(retained.name)
+    assert tool(root, *args, "--json", script=GATE) == (0, measured)
+    assert retained.read_bytes() == recorded and original == index_bytes(root)
+
+
 def test_plain_git_checkout_keeps_round_output_without_a_phase_or_catalog(tmp_path):
     subprocess.run(["git", "init", "-qb", "main"], cwd=tmp_path, check=True)
     (tmp_path / "package.py").write_text("count = 1\n")

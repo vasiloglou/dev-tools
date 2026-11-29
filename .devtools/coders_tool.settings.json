@@ -1,0 +1,13 @@
+{
+  "exclude": [
+    ".planning/",
+    ".devtools/components/",
+    "docs/components/",
+    "plugins/"
+  ],
+  "coauthor_map": {
+    "Claude Opus 5.5": "claude/claude-opus-5-5",
+    "Claude Fable 5.1": "claude/claude-fable-5-1",
+    "Claude Fable 5.2": "claude/claude-fable-5-2"
+  }
+}

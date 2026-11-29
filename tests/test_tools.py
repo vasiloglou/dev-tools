@@ -1824,6 +1824,8 @@ def test_scope_check_ignores_the_supervisors_own_files(project):
     gate = ".claude/skills/process-phase/scripts/codex_gate.py"
     code, out = tool(project, "--allow", "src/widget/*", "--max-added", "2", script=gate)
     assert code == 1 and "outside allowlist" in out and "added 4 lines" in out
+    code, out = tool(project, "--json", "--allow", "src/widget/*", "--max-added", "2", script=gate)
+    assert code == 1 and json.loads(out)["added"] == 4 and json.loads(out)["violations"]
     code, out = tool(project, "--allow", "src/widget/*", "--ignore", ".planning/phases/*-EVIDENCE/*",
                      "--max-added", "2", script=gate)
     assert code == 0 and out.strip() == "ok 1 files, 1 added"
@@ -1913,7 +1915,7 @@ def test_with_no_configured_coder_on_path_the_pool_is_claude(project):
     assert code == 0 and out.startswith(
         "coders:\n  claude/default: model= effort= risk=any\n  (fallback: Claude Code coder)\nparallel:\n")
     assert "effective_tracks: 4" in out and "warning: coders: codex not on PATH, dropped" in out
-    assert "warning: coders: other is not one of claude, codex, gemini, dropped" in out
+    assert "warning: coders: other is not one of claude, codex, gemini, qwen, kimi, dropped" in out
     assert "warning: coders: no configured coder on PATH; falling back to the Claude Code coder (claude -p)" in out
     assert json.loads(pool(project, ["claude"], "--json")[1])["coders"]["fallback"] is True
     code, out = pool(project, ["gemini"])

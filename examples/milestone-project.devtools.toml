@@ -98,3 +98,8 @@ dest = ".claude/skills/dev-takeover"
 # source = "skills/milestone/process-phase"
 # dest = ".agents/skills/process-phase"
 # values = { planning_dir = ".planning" }
+
+[[sync]]
+# Ignore .devtools/coders.local.json in the project for the local version-answer stamp.
+source = "skills/coders"
+dest = ".claude/skills/coders"

@@ -23,6 +23,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - adopt existing copies: sync.copies
 - advance phase: phase.state
 - after_apply: sync.copies
+- agent versions: coders.attribution
 - allow baseline: components.index
 - allowlist: phase.codex_gate
 - also_runs: components.index
@@ -40,6 +41,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - carry ignored files: handoff.notes
 - changed paths: phase.codex_gate
 - changed since base: components.index
+- check commit attribution: coders.attribution
 - check copies: sync.copies
 - check index stale: components.index
 - check plans: phase.state
@@ -47,6 +49,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - check plugins stale: plugins.build
 - check round diff: phase.codex_gate
 - check strict: sync.copies
+- check task commits: coders.attribution
 - claims to test: review.rounds
 - claude fallback: phase.coder_pool
 - claude reviewer: review.rounds
@@ -62,6 +65,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - coding assistants: phase.coder_pool
 - coding round gate: phase.codex_gate
 - compare before replacing: sync.copies
+- compare trials: coders.attribution
 - complete phase: phase.state
 - completed phases: phase.test_selection
 - component catalog: components.index
@@ -141,7 +145,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - import graph: components.index
 - import loop rule: components.rules
 - import loops: components.index
+- import trial result: coders.attribution
 - independent review: review.rounds
+- inferred co-author: coders.attribution
 - init phase folder: phase.state
 - inserted phase: phase.test_selection
 - install skills: sync.copies
@@ -152,10 +158,12 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - judge rules over facts: subsystem.rule_check
 - key decisions to decisions md: migrate.from_gsd
 - key files: handoff.notes
+- kimi coder: phase.coder_pool
 - layers: components.rules
 - layers toml: components.rules
 - ledger validation: review.rounds
 - line budget: phase.codex_gate
+- lines by coder: coders.attribution
 - lines only the project has: sync.copies
 - link without its target: components.index
 - list components by area: components.index
@@ -167,6 +175,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - marketplace json: plugins.build
 - max added: phase.codex_gate
 - max tracks: phase.coder_pool
+- measure scope refusals: phase.codex_gate
 - merge toml settings: phase.coder_pool
 - migrate gsd: migrate.from_gsd
 - migration check: phase.state
@@ -218,10 +227,12 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - push release tag: plugins.release
 - pytest phase option: phase.test_selection
 - pytest plugin: phase.test_selection
+- qwen coder: phase.coder_pool
 - raise version: plugins.release
 - rebuild plugins: plugins.build
 - receipt: sync.copies
 - receipt only: sync.copies
+- record rounds: coders.attribution
 - refuse a baseline: components.index
 - regenerate plugins: plugins.build
 - release flow: subsystem.release
@@ -231,7 +242,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - remedy: components.rules
 - remove stale plugin files: plugins.build
 - removed names still described: components.index
+- report repairs: coders.attribution
+- report rewrites: coders.attribution
 - requirements coverage: phase.state
+- reserve trial: coders.attribution
 - restarted phase numbering: migrate.from_gsd
 - review brief: review.rounds
 - review round: review.rounds
@@ -256,6 +270,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - search components: components.index
 - secret in note: handoff.notes
 - select acceptance tests: phase.test_selection
+- select pool model: coders.attribution
 - sessions per account: phase.coder_pool
 - settings files: sync.copies
 - sha256 repository: components.index
@@ -267,6 +282,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - source encoding: components.index
 - spec_from_file_location: components.index
 - stale local main: components.index
+- stamp coder: coders.attribution
 - standing check for code fitted to its examples: review.rounds
 - starter catalog: components.index
 - starter config: sync.copies
@@ -291,6 +307,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - toml without tomllib: phase.coder_pool
 - track cap: subsystem.phase_status
 - tracked files never replaced: handoff.notes
+- trial policy: phase.coder_pool
 - unanswered reread line: components.index
 - unassigned baseline: components.index
 - unassigned modules: components.index
@@ -300,6 +317,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - untracked files: phase.codex_gate
 - upstream commit: sync.copies
 - validate catalog: components.index
+- version cadence: coders.attribution
 - what would be lost: handoff.notes
 - where an entry ends: components.index
 - which areas may import which: components.rules
@@ -309,8 +327,19 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ## The plugins
 
+### coders.attribution
+- does: Stamp coder trailers from explicit or model-selected pool entries, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, record coding rounds, verify their task commits, and run and compare isolated secondary trials (coders_tool.py)
+- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits, select pool model, reserve trial, import trial result, compare trials
+- status: canonical
+- modules: skills/coders/scripts/coders_tool.py
+- uses: (none)
+- used_by: (none)
+- runs: components.index, phase.coder_pool, phase.codex_gate, review.rounds
+- also_runs: components.index, phase.coder_pool, phase.codex_gate, review.rounds
+- tests: tests/test_coders.py, tests/test_plugins.py
+
 ### plugins.build
-- does: Build the dvt-phase and dvt-milestone plugins in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
+- does: Build the dvt-phase and dvt-milestone plugins including their shared coder attribution skill in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
 - verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvt-phase, dvt-milestone, installed from plugin note, plugin agents, file modes, remove stale plugin files
 - status: canonical
 - modules: devtools/build_plugins.py
@@ -370,7 +399,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.rules
-- run_by: components.rules, phase.codex_gate
+- run_by: coders.attribution, components.rules, phase.codex_gate
 - part_of: subsystem.rule_check
 - also_runs: components.rules
 - tests: tests/test_tools.py, tests/test_index_cache.py
@@ -408,12 +437,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The milestone workflow
 
 ### review.rounds
-- does: Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run starts the other tool as a read-only reviewer once the bytes match, status checks the run, the findings ledger and which files are unreviewed, post, sanitize (review_tool.py)
+- does: Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run starts the other tool as a read-only reviewer once the bytes match, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py)
 - verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/review_tool.py
 - uses: (none)
 - used_by: (none)
+- run_by: coders.attribution
 - tests: tests/test_review_tool.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is a Stop, exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value of the settings checked for its type); does and verbs still true
@@ -436,26 +466,27 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is one envelope with exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value checked for its type; the settings envelope after the parser); does and verbs still true
 
 ### phase.coder_pool
-- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, and give each account's model, effort and env (coder_pool.py show)
-- verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, gemini coder, claude fallback, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib
+- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
+- verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, gemini coder, qwen coder, kimi coder, claude fallback, trial policy, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib
 - status: canonical
 - modules: skills/phase/process-phase/scripts/coder_pool.py
 - uses: (none)
 - used_by: (none)
-- run_by: phase.state
+- run_by: coders.attribution, phase.state
 - part_of: subsystem.phase_status
 - tests: tests/test_tools.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). show exits 0 even with an empty pool (nothing on PATH gives effective_tracks 0); bad limits warn and use 4, bad TOML exits 1. A linked worktree without a local file of its own reads the main checkout's. It carries its own small TOML reader for a Python without tomllib. phase_tool.py runs show --json (subsystem.phase_status).
 - reread: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's fallback sentence only); does and verbs still true
 
 ### phase.codex_gate
-- does: Check a coding round's changed paths against an allowlist and its added lines against a budget. Run applicable project checks on the round’s working tree and record their exits in the phase evidence folder (codex_gate.py)
-- verbs: coding round gate, changed paths, allowlist, added lines, line budget, max added, outside allowlist, untracked files, ignore supervisor files, git numstat, check round diff, round evidence
+- does: Check a coding round's changed paths and added-line budget, report counts and violations as JSON, run applicable project checks on the working tree and log their exits in phase evidence (codex_gate.py)
+- verbs: coding round gate, changed paths, allowlist, added lines, line budget, max added, outside allowlist, untracked files, ignore supervisor files, git numstat, check round diff, round evidence, measure scope refusals
 - status: canonical
 - modules: skills/phase/process-phase/scripts/codex_gate.py
 - uses: (none)
 - used_by: (none)
 - runs: components.index, components.rules, phase.state
+- run_by: coders.attribution
 - also_runs: components.index, components.rules
 - tests: tests/test_tools.py, tests/test_phase_round_checks.py
 
@@ -499,4 +530,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: phase.state -> phase.coder_pool
 - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
-- reread: 2026-11-29, held-by-checks phase 1 (issue 39): the call is now read from the code (phase.state runs phase.coder_pool, through a name bound in track_cap); the flow is as described
+- reread: 2026-11-29, agent-quality phase 6: phase_tool.py still consumes coders.effective_tracks; the optional top-level trials policy has a separate phase-wide run cap. The component index detects the phase.state call to phase.coder_pool through the name bound in track_cap.

@@ -26,13 +26,13 @@ review is optional, not part of every write round. The validation policy in
 
 Coders and parallelism are per developer. Resolve them once per Implement session with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/coder_pool.py show` (`--json` for a script). A project with neither file below gets the team defaults at the end of this list. The command merges the team file `.devtools/coders.toml` with the developer's local, gitignored `.devtools/coders.local.toml` (a worktree without one reads the main checkout's) and prints:
 
-- **`coders:`** the pool, one line per `tool/account`, in preference order, with its `model`, `effort`, `risk` and `env`, and its `stuck_model` when it has one. Each line is a pool you can send tracks to. Prefix the account's `env` to every command of that pool, resume included; a track keeps its account for all its rounds.
-- **`parallel:`** `max_tracks`, `max_sessions_per_account`, `capacity` and `effective_tracks = min(max_tracks, capacity)`. At most `max_sessions_per_account` concurrent sessions per account and at most `effective_tracks` tracks in total.
+- **`coders:`** the pool, one line per selected model and account, in preference order, with its `model`, `effort`, `risk` and `env`, and its `stuck_model` when it has one. Each line is a pool you can send tracks to. Prefix the account's `env` to every command of that pool, resume included; a track keeps its account for all its rounds.
+- **`parallel:`** `max_tracks`, `max_sessions_per_account`, `capacity` and `effective_tracks = min(max_tracks, capacity)`. Models on the same tool/account share its limit. At most `max_sessions_per_account` concurrent sessions per account and at most `effective_tracks` tracks in total.
 - **Assignment.** High-risk and critical-path tracks (goldens, project invariants) go to the first pool entry with `risk = any`; a pool with `risk = medium` takes medium-risk tracks only, and a task stuck there after 2 rounds moves to the first `any` pool (record the move in the SUMMARY).
-- **Fallback.** When no configured coder is on PATH, the pool is `claude`. Tell the user in one line and continue with §2.2's Claude Code coder. When the pool is empty (`claude` missing too), stop and ask the user. Check each coder once before its first task (`codex --version`, `gemini --version`, `claude --version`).
+- **Fallback.** When no configured coder is on PATH, the pool is `claude`. Tell the user in one line and continue with §2.2's Claude Code coder. When the pool is empty (`claude` missing too), stop and ask the user. Check each coder once before its first task with its `--version` flag.
 - Team defaults: `coders = ["codex"]`, 4 tracks, 4 sessions per account. Accounts, homes and other personal paths go in the local file only.
 
-Both files have the same shape, and every part is optional. Tables merge; a value or a list in the local file replaces the team's. The two paths are settings in `.devtools/coder_pool.settings.json` in the project. Never put keys or tokens in either file.
+In `roles.coders`, use a tool name for its configured default or `tool/model` for a specific model. An explicit model uses the Coded-By model grammar and inherits its tool’s accounts, effort and risk. Repeating the same selection produces one entry per account. An invalid model suffix on a known tool exits 1 as a configuration error. Both files have the same shape, and every part is optional. Tables merge; a value or a list in the local file replaces the team's. The two paths are settings in `.devtools/coder_pool.settings.json` in the project. Never put keys or tokens in either file.
 
 ```toml
 [roles]
@@ -132,6 +132,28 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brie
   - For a follow-up, use the same checked `-p` call with the round 2 prompt file. The CLI has no `resume`, so the prompt carries the failure or review list together with the original task.
   - Configure gemini with `risk = "medium"` for medium-risk tracks only (§1.1).
 
+#### qwen
+
+In the track worktree, use the selected provider's trusted environment for the OpenAI-compatible route (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` equal to the pool model). The prove runs set `QWEN_HOME` to an isolated directory for each coder. Set `brief` to this round's stamped prompt file. The guard supplies the checked bytes on standard input.
+
+```sh
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brief --check "$brief" --run qwen --bare --auth-type openai -m "$model" --approval-mode auto-edit \
+  --max-session-turns 8 --max-wall-time 240s --output-format stream-json \
+  -p "Complete the brief on standard input." > "$transcript" 2>&1
+```
+
+This route ran with DeepSeek, Qwen and GLM models. Qwen reports exit 55 when its wall-time budget expires. A follow-up is a fresh invocation with the original brief and the focused failure in the input file. Record the model from the stream's initialization event. The process needs provider network access. Run the scope gate and the brief's tests after it exits.
+
+#### kimi
+
+Run in the track worktree using the CLI's configured provider. Set `brief` to this round's stamped prompt file. The guard passes the complete checked prompt as one argument, including trailing newlines.
+
+```sh
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brief --check "$brief" --run kimi --output-format stream-json -p '{brief}' > "$transcript" 2>&1 </dev/null
+```
+
+The measured run used the configured default model. Use this invocation for a Kimi entry selecting the CLI default. A named Kimi model needs its own successful prove run before using that route. Record the actual model when reported, or `default` when unknown. Omit interactive approval flags in prompt mode. Use a fresh prompt containing the brief and failure for a corrective round. The CLI has network access. Check scope and run the task's tests before retaining the work.
+
 #### Claude Code (fallback, or when configured)
 
 ```bash
@@ -150,6 +172,12 @@ cd <track-worktree> && python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/c
 - It has network access (the API needs it), so the per-round scope check (§2.3) is the guard, as for gemini. It does not commit.
 - Its transcripts go under `NN-EVIDENCE/codex/` (gitignored, listed in `MANIFEST.md`, §5).
 
+### Optional trials beside a primary task
+
+At the start of Implement, read the developer-local trials table from `coder_pool.py show --json`. Preview the task ids with `coders trial --phase-dir FOLDER --task ID --primary TOOL/MODEL` and tell the owner which tasks, coders and evidence directories were selected. With no trial roster, continue directly to the primary round. A local selection within the cap authorizes the run.
+
+Give the trial the same frozen base, unchanged brief, allowlist, added-line budget and focused test as the primary. Use the trial invocation in the coders skill with this section's coder argv. For Qwen use `{model}` as the argument to `-m` and feed the brief on stdin. For Kimi's proved default use `{brief}` as its prompt argument. A trial may run beside the primary while its reservation counts against the phase cap. After the primary is between tasks, import the result with `trial --phase-dir FOLDER --import-result PATH` and record the manifest. Primary rounds and task commits use only retained primary work. The trial's patch is evidence and is never applied or merged.
+
 ### 2.3 Focused verification and scope
 
 For each fix, first reproduce the defect with a focused failing test. Run that
@@ -161,6 +189,16 @@ full suite automatically after each task, merge or handoff.
 Before accepting a delegated fix, read the round's diff, including untracked files. Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/codex_gate.py --base <round-start-commit> --allow <file> … --ignore '.planning/phases/NN-<slug>/NN-EVIDENCE/*' --max-added <budget>` in the track worktree. For a synced project in a subdirectory, run the gate from the project directory and give repository-relative allow and ignore patterns. The scope and line-budget checks honor those patterns (`*` also matches `/`). The component catalog, required searches and configured project rules check the working tree, including unstaged files. The gate prints their outcomes and appends the same line to the active phase's `NN-EVIDENCE/round-checks.log` when project checks apply. Then run `git status --short` and `check --testlock NN`. Preserve unrelated work.
 An unexpected edit needs inspection, not an indiscriminate reset or cleanup.
 The only full regression run belongs at the end of Verify, after focused fixes.
+
+When the project takes coders, also run the scope gate with the same allowlist, budget and ignore patterns and add `--json`. This read-only measurement supplies the scope exit and `added` count for attribution, including on refusal. Use the full round command above to decide acceptance and record the project checks. Measure seconds from the start of the coder round. After its focused test and the decision about retaining edits, the supervisor runs this command from the phase worktree for every round, including corrective and stuck-task rounds:
+
+```sh
+coders round --phase-dir "$phase_folder" --task "$task_id" --coder "$actual_tool_model" \
+  --round "$round_number" --outcome "$outcome" --scope-exit "$scope_exit" \
+  --added "$added" --seconds "$seconds" --kept
+```
+
+Use a project-unique id such as NN-MM-T1 in every round and commit for that task. Choose accepted, scope-refused, test-failed or failed. Use `--discarded` when none of the round's edits survive. If later work discards an earlier round's edits, repeat that row with `--replace --discarded` before the task commit. If the supervisor edits the task itself, including when it takes over discarded work, treat that edit as the next primary round. Measure elapsed seconds, run the same scope gate and focused tests, and log the supervisor's actual tool/model and retention decision before committing. Include its trailer alongside any earlier coder whose edits survived. Stage the phase's coders-rounds.jsonl after collecting the track results. SUMMARY still records stuck-task approvals.
 
 ### 2.4 Corrective work
 
@@ -187,13 +225,19 @@ general rule, with that input as its focused test, never a wider pattern.
 Without such an input it is style. A reviewer must not create another full-suite,
 replay, oracle-validation or evidence-review round.
 
+When a project uses coders, a commit fixing a reproduced review finding carries the trailer from `stamp --repairs ROUND/FN` alongside its coder trailer. Repeat the option for each finding repaired in the commit.
+
 ### 2.6 Commit
 
 Commit after the focused tests and the round check in §2.3 exit 0. Cite the round check log in the SUMMARY, including any optional checks it reported as skipped. Stage the task files and new unit tests with `git add <task files + new tests/unit/**>`, then run `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
 
+When the project takes the coders skill, the supervisor obtains `line` first with `stamp --from-pool TOOL/ACCOUNT`. Add `--pool-model CONFIGURED_MODEL` when multiple models share the account. Use `--model ACTUAL_MODEL` when the round ran a different model. For supervisor edits, use `stamp --tool TOOL --model MODEL`. For each coder whose primary work was kept, add its stamped line with a separate `--trailer` argument. Add the line from `stamp --task TASK_ID` as one more trailer on the task commit. Immediately run the coder check with `--base HEAD~1`. Follow the coders skill if it refuses.
+
 ## 3. Locked acceptance tests
 
 `check --testlock NN` covers every file in `tests/acceptance/pNN_<slug>/` (helpers too) and every declared fixture. If a locked test looks wrong, stop and show the evidence. The only way forward: a DEC (test id, problem, replacement) → the user approves → you (not codex) edit the test → `phase_tool.py testlock --phase NN --write --relock --dec DEC-NNN` → its own commit `test(NN): re-lock acceptance tests (DEC-NNN)`, never bundled into a `feat` commit.
+
+For a project using coders, the supervisor stamps the re-lock commit with its own tool and model, adds the resulting trailer, then checks `--base HEAD~1`.
 
 **Oracle correction.** When an independent check shows that a locked test's helper or expected value is wrong while the product is right (a counterexample run on real data, attached), the supervisor writes the DEC with the counterexample. Such DECs are batched: the user approves them together at the next status line, then there is one re-lock and one commit. A change to what the product must do (a contract change) is never an oracle correction. It keeps the per-DEC gate.
 
@@ -213,6 +257,7 @@ Commit after the focused tests and the round check in §2.3 exit 0. Cite the rou
 
 - Record material deviations briefly. One that changes a LOCKED CX, a thesis or a test needs a human gate. DISCRETION choices get a one-line rationale.
 - Per plan, write `NN-MM-SUMMARY.md` (`templates/SUMMARY.md`): commits, focused tests/results, material deviations and unresolved failures. Do not create per-round evidence packets. Commit `docs(NN-MM): summary`.
+- For a counted WIP commit in a project using coders, stamp the coder or coders who wrote the staged work and immediately check `--base HEAD~1`. Resolve unknown authorship with the owner before committing.
 - To pause, fill `.continue-here.md` (include the coder session id and its pool) and commit `wip(NN): pause at NN-MM-T<k>`.
 - When the phase continues with another assistant, on another machine or in a later session, also write the branch's hand-off note with the `dev-handoff` skill, where the project has it: a coder session id does not resolve elsewhere, so the note carries the running jobs, the spend so far and the user's instructions for this phase.
 - To leave: required acceptance/focused results are current and green, `check --testlock NN` clean, then `advance --to implemented`. Verify reuses these results and performs the one final full regression run; no fresh verifier is mandatory.

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coder attribution · dev-tools</title>
+<meta name="description" content="Check commit attribution and inspect the lines credited to each coder.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html">dev<span>-</span>tools</a>
+  <nav>
+    <a href="why.html">Why</a>
+    <a href="phase.html">Phase workflow</a>
+    <a href="milestone.html">Milestone workflow</a>
+    <a href="components.html">Component index</a>
+    <a href="handoff.html">Hand-offs</a>
+    <a href="adopt.html">Add it to your project</a>
+    <a href="contribute.html">Contribute</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="page-head"><div class="wrap">
+  <h1>Who wrote the lines in this component?</h1>
+  <p class="lede">Each counted commit names the tool and model that wrote it. The coders skill reads those statements alongside Git blame to show which lines remain at HEAD.</p>
+</div></div>
+<section><div class="wrap">
+  <h2>Record the writer</h2>
+  <p>Run <code>coders_tool.py stamp --tool TOOL --model MODEL</code> and put its output in the commit’s trailer block. A person can use <code>stamp --human</code>. A supervisor uses <code>--from-pool</code> to credit the selected coder. Multiple trailers credit a joint change.</p>
+  <h2>Check and inspect</h2>
+  <p>Use <code>check --base COMMIT</code> when adopting the gate partway through a project. Exit 1 identifies commits needing a correction. Exit 2 identifies a check that could not run. Use <code>who --by component</code> with a component index, or group by file or folder. Add <code>--json</code> for the rows.</p>
+  <div class="terminal"><pre>$ coders check --all
+check: 2 commit(s) checked, 0 refused
+
+$ coders who --by file
+group	coder	lines
+parser.py	codex/default	2
+parser.py	human	2</pre></div>
+  <p class="caption">Captured in a two-commit fixture. Here <code>coders</code> abbreviates the installed Python script.</p>
+  <h2>Attribution in dev-tools</h2>
+  <div class="terminal"><pre>$ coders check --base d878631
+check: 2 commit(s) checked after d878631, 0 refused
+
+$ coders who --by component skills/coders/scripts/coders_tool.py
+group	coder	lines
+coders.attribution	codex/gpt-6.2-astra	357
+coders.attribution	claude/claude-fable-5-1 (inferred)	3</pre></div>
+  <p class="caption">Captured at commit <code>2d0c8f9</code> with the project’s component index.</p>
+  <h2>Repairs and rewrites</h2>
+  <p><code>report --since COMMIT</code> measures additions and replacements after a commit. Use <code>--by component</code> to group them. A fix commit or a <code>Repairs</code> trailer marks a repair. Other replacements are rewrites. The repair share gives repaired lines divided by all removed lines, and stays undefined when none were removed.</p>
+  <div class="terminal"><pre>$ coders report
+since: all history; repairs: 1; findings: 0
+unknown standing lines: 0
+group	inferred	lines_written	lines_standing	repaired_lines	repairs_charged	repairs_made	lines_repaired_by	findings	self_rewrites	other_rewrites	repair_share
+codex/default	False	3	2	1	1	0	0	0	0	0	1/1 (100.0%)
+human	False	4	3	0	0	1	1	0	1	0	0/1 (0.0%)</pre></div>
+  <p class="caption">Two authors, one spelling repair and one rewrite in a four-commit fixture. Standing lines describe its final commit.</p>
+  <h2>When to check the agents</h2>
+  <p>At the start of a workflow, a missing answer or an answer at least 14 days old prompts the owner to update, keep the current versions, or ask again later. Each row identifies a role. The default reviewer model belongs to the reviewer alone. The registry lookup has a timeout and can be skipped with <code>--no-latest</code>.</p>
+  <div class="terminal"><pre>$ coders versions --driver codex --due
+role	tool	selection	model	model_source	installed	latest	last_answered	update_command
+driver	codex	—	—	session	0.172.0	0.172.0	—	npm install -g @openai/codex@latest
+reviewer	claude	—	opus	built-in	2.1.322	2.1.332	—	npm install -g @anthropic-ai/claude-code@latest</pre></div>
+  <p class="caption">Captured on 2026-11-29 in a fresh project with the milestone plugin. The command exited 3. Recording a fixture answer of keep made the next check exit 0 silently.</p>
+  <h2>Stamping a named model</h2>
+  <p>Several pool entries can share one account. Use <code>stamp --from-pool TOOL/ACCOUNT --pool-model CONFIGURED_MODEL</code> to select one. If a corrective round used a different model, add <code>--model ACTUAL_MODEL</code>. The trailer names the tool and model that wrote the work.</p>
+  <h2>Coding rounds</h2>
+  <p>One fixture task switched models after a scope refusal. The first coder owns the first-round opportunity. Both coders participated in the same task. A supervisor who finishes a task records its own round under the same rules.</p>
+  <div class="terminal"><pre>primary rounds: 2, tasks: 1
+coder	tasks	rounds	scope refusals	rounds/task	first acceptance
+claude/stuck	1	1	0	1/1 (1.00)	0/0 (undefined)
+codex/m	1	1	1	1/1 (1.00)	0/1 (0.00)</pre></div>
+  <p class="caption">Rounds section from <code>coders report --phase-dir .planning/phases/04-quality</code> in a disposable checkout.</p>
+  <h2>Comparing a trial with its primary</h2>
+  <p>One Qwen trial implemented the same adjacent-runs brief as the primary. Its CLI, scope gate and test all exited 0. The supervisor imported the result after verifying the primary checkout’s dirty files and index.</p>
+  <div class="terminal"><pre>trial coder	runs	success	paired tasks	primary added	trial added	unmeasured
+qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
+  <p class="caption">Trial section from the phase 6 scratch repository. The comparison covers one task and counts added lines in each implementation.</p>
+  <h2>Reading the counts</h2>
+  <p>The default exclusions cover planning files and generated component indexes. Configure additional paths in <code>coders_tool.settings.json</code>. Files without historical attribution contribute to <code>unknown</code>. An optional mapping marks credited co-authors as inferred. The table measures lines and depends on the committer’s attribution and Git’s ability to follow moves.</p>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>dev-tools · development-process skills for Claude Code and Codex</span>
+  <span><a href="why.html">Why it exists</a> · <a href="contribute.html">Contribute</a> · <a href="https://github.com/vasiloglou/dev-tools">Source on GitHub</a></span>
+</div></footer>
+</body>
+</html>

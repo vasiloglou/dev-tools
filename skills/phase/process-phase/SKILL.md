@@ -8,6 +8,14 @@ allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bas
 
 # process-phase
 
+At the start of work, when the project takes the `coders` skill, run
+`python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+substituting the current driving tool. Exit 0 continues silently. On exit 3 show
+the table and ask the owner whether to update, keep the current agents, or ask
+again later. Record the owner's response with `versions --answered update|keep|later`.
+Run an update only with the owner's explicit choice of tool and command. A probe
+error is reported and work continues. A nested phase uses the same answer stamp.
+
 Run one approved roadmap phase through `.planning/`, with tests first. Use
 `phase_tool.py` for all status transitions; never hand-edit phase status fields.
 Explicit invocation only; ad-hoc fixes do not start a roadmap phase.
@@ -152,6 +160,8 @@ silent paid calls.
 
 Keep a concise task/plan summary, check the lock, and advance to `implemented`
 when required focused/acceptance tests pass.
+
+Where the project takes the `coders` skill, stamp counted commits and check their attribution. Specify names the test writer, Implement names each task coder, and Close checks the phase range.
 
 Details: `references/implement.md`; template: `templates/SUMMARY.md`.
 

@@ -203,3 +203,48 @@ def test_starter_rules_pass_their_own_test_in_each_plugin(installed, plugin):
     assert done.returncode == 0 and " 0 wrong" in done.stdout, done.stdout + done.stderr
     skipped = "skip: plan_names_the_components_it_touches: a rule about plans"
     assert (skipped in done.stdout) == (plugin == "dvt-milestone"), done.stdout
+
+
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+@pytest.mark.parametrize("layout", ["plugin", "sync"])
+def test_coder_commands_from_each_delivered_layout(tmp_path, monkeypatch, workflow, layout):
+    project = tmp_path / "project"
+    project.mkdir()
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "empty-config"))
+    subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+    fake = tmp_path / "codex"
+    fake.write_text("#!/bin/sh\necho codex-cli 9.9.9\n")
+    fake.chmod(0o755)
+    import os
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    if layout == "plugin":
+        skills = tmp_path / "cache" / "skills"
+        shutil.copytree(ROOT / "plugins" / ("dvt-" + workflow), skills.parent)
+        assert (skills / "coders/SKILL.md").is_file()
+        assert (skills / "coders/scripts/coders_tool.py").read_bytes() == (ROOT / "skills/coders/scripts/coders_tool.py").read_bytes()
+    else:
+        skills = project / ".claude/skills"
+        shutil.copyfile(ROOT / f"examples/{workflow}-project.devtools.toml", project / ".devtools.toml")
+        sync = run(project, ROOT / "devtools/sync.py", "apply", "--project", str(project))
+        assert sync.returncode == 0, sync.stderr
+    (project / "fixture.py").write_text("answer = 42\n")
+    subprocess.run(["git", "add", "fixture.py"], cwd=project, check=True)
+    subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=f@example.invalid",
+                    "commit", "-qm", "fixture\n\nCoded-By: human"], cwd=project, check=True)
+    tool = skills / "coders/scripts/coders_tool.py"
+    assert run(project, tool, "who", "--json").returncode == 0
+    has_index = layout == "plugin" or workflow == "phase"
+    if has_index:
+        index = skills / "components/scripts/components_index.py" if layout == "plugin" else project / "scripts/components_index.py"
+        init = run(project, index, "init")
+        assert init.returncode == 0, init.stderr
+        assert run(project, index, "write").returncode == 0
+    result = run(project, tool, "who", "--by", "component", "--json")
+    assert result.returncode == (0 if has_index else 2), result.stderr
+    if not has_index:
+        assert "index_script" in result.stderr
+    stamp = run(project, tool, "stamp", "--from-pool", "codex", "--model", "m1")
+    if workflow == "phase":
+        assert stamp.stdout == "Coded-By: codex/m1; cli=9.9.9\n", stamp.stderr
+    else:
+        assert stamp.returncode == 2 and "pool_script" in stamp.stderr

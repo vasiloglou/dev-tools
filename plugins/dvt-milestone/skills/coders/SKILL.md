@@ -1,0 +1,94 @@
+---
+name: coders
+description: Record who wrote a change, check commit attribution and show which coder wrote the lines in each file or component.
+---
+
+> **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+
+# Name the coder
+
+Use `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py` from the project root. The examples below abbreviate that command as `coders`.
+
+Before committing counted files, take the trailer from `coders stamp`. The driving agent names the tool and model of its own session. Read the session model identifier in either harness. Ask the owner if it is unavailable. For acceptance tests from a delegated writer, name that writer's model. For work from the coder pool the supervisor uses the entry that wrote it.
+
+```
+coders stamp --tool TOOL --model MODEL
+coders stamp --from-pool TOOL/ACCOUNT --model MODEL
+coders stamp --from-pool TOOL/ACCOUNT --pool-model CONFIGURED_MODEL --model ACTUAL_MODEL
+coders stamp --human
+```
+
+The tool/account and optional `--pool-model` select one pool entry locally. Set the selector when several models share one account. Qwen and Kimi are accepted tool names by default. Only the tool, model and optional effort and CLI version appear in the trailer. An explicit model or effort overrides the entry, including a switch to a stuck-task model. When the entry has no model, pass the one in the transcript or the literal `default` when the transcript gives none. Reports group all such defaults for a tool together. For a joint change, take one trailer per coder.
+
+## Check a commit
+
+`check --base BASE` checks counted changes reachable from HEAD after the base. `check --all` includes root commits. A conflict resolution or extra counted edit in a merge needs a trailer. Git 2.36 or later is required for two-parent merges. Reconstruction of an octopus merge uses a temporary clone. Exit 0 accepts the range, exit 1 identifies refused commits, and exit 2 reports a check that could not run.
+
+For an ordinary task, run the stamp first. On success, commit the staged files with the printed line as the argument to `git commit --trailer`. Immediately run `check --base HEAD~1`. Repair a refused attribution while the commit is still HEAD.
+
+For a record commit:
+
+1. Stage the intended files by path. Write the complete commit message to a file, with the printed coder trailer and the closing `Record: PATH` line together in its last paragraph.
+2. Run `coders check --base BASE --pending MESSAGE_FILE`. Quote the command and exit in the record. Stage the record last.
+3. Commit using `git commit -F MESSAGE_FILE`. Run `coders check --base BASE` against the new HEAD before reporting completion. Repair a local refusal and repeat the check.
+
+The gate verifies what the committer declares. Authorship remains the committer's statement.
+
+## Count lines at HEAD
+
+`coders who [PATH ...] [--by component|file|folder] [--json]` counts lines in regular text files. Git blame follows moves and whitespace changes where it can. The component map comes from the current working tree. Without an index the default grouping is by file. The same line can belong to a group of joint coders or joint components. It contributes one line to that group. An unmapped line is `unknown`. An opted-in historical co-author mapping is marked inferred. JSON output is an array. Diagnostics go to standard error.
+
+## Project settings
+
+Use `.devtools/coders_tool.settings.json` in the project. Each key is optional.
+
+- `exclude` lists exact paths and directory prefixes ending in a slash. The defaults exclude .planning/, .devtools/components/ and docs/components/. Supply the full list when overriding it.
+- `tools` lists tool names accepted in addition to the special trailer `human`.
+- `coauthor_map` maps the display name of a historical Git co-author to a tool/model. The default map is empty.
+- `index_script` and `pool_script` are project-relative paths. By default the tool looks in the sibling components and process-phase skills. A pool stamp needs the pool script. An explicit component grouping needs the index script.
+
+## Count repairs and rewrites
+
+Run `coders report [--since COMMIT|YYYY-MM-DD] [--by coder|component] [--json]`. The bound limits commit events. Standing lines always describe HEAD. A date starts at midnight UTC. A component group comes from the current index.
+
+A lowercase fix subject with an ASCII space after the colon, or a valid `Repairs` trailer identifies a repair. For a reproduced finding, obtain the trailer with `coders stamp --repairs ROUND/FN` and put it in the same final paragraph as the author trailer. Repeat the option for multiple findings. The report counts each distinct finding id once overall and once in each affected actor group. A malformed Repairs reference in the selected history exits 2. A single repair can affect several coders. Removed lines are charged to their previous writers, and a repair that only adds lines has no charged writer. Other removed lines are rewrites, split by whether the complete author identity stayed the same. The repair share is the fraction of all removed lines classified as repaired. A zero denominator is undefined.
+
+Git supplies renamed paths, edit ranges and prior line ownership. A merge contributes an integration event only on its resolution paths, measured against the first parent. Counts measure commit events; a line can change more than once. Unmarked defect corrections are counted under the commit classification their author supplied.
+
+## Agent versions
+
+Use `coders versions --driver TOOL` to see which CLI and model each role uses. A missing executable or a registry that cannot answer shows unknown. The driver row claims no model, and built-in reviewer defaults are marked. The pool lists configured coders even when absent from PATH. Use `--no-latest` for an offline table.
+
+The four workflow entry points call `versions --due`. Exit 3 requests an answer and a fresh stamp exits 0 silently. Record the owner's answer with `versions --answered keep`, `update` or `later`. Each answer starts a fresh interval. Version checks may run CLI version flags and npm registry reads. Update commands in the table describe npm-managed installations; execute a command only on the owner's explicit approval. Add `.devtools/coders.local.json` to the project's Git ignore rules. A linked worktree uses the main checkout's stamp when it has none of its own.
+
+`interval_days` defaults to 14. `version_timeout_seconds` defaults to 4 per probe. `review_script` overrides the adjacent milestone review helper with a project-relative path. Neither a pool nor a reviewer script is required to show the driving tool.
+
+## Coding rounds
+
+The phase supervisor records each scope gate and retention decision with `round --phase-dir FOLDER --task ID --coder TOOL/MODEL --round N --outcome accepted|scope-refused|test-failed|failed --scope-exit N --added N --seconds N` and one of `--kept` or `--discarded`. Use the actual model after a switch. A supervisor edit is a primary round with its own scope gate and retention decision, including a takeover after discarded rounds. Round numbers start at one. The default run is primary. A trial run uses `--run trial/TOOL/MODEL --discarded`. Use `--replace` to correct the same task, run and round.
+
+The committed file is FOLDER/coders-rounds.jsonl, one JSON object per line with version 1, task, run, round, coder, outcome, scope_exit, added, seconds and kept. FOLDER is a direct child of the project setting `phases_dir` (default .planning/phases). Obtain the project-unique task trailer from `stamp --task NN-MM-T1`. Each task with retained work gets one commit with that trailer and one author trailer per contributing coder. At phase close use `check --base BASE --phase-dir FOLDER`. The check searches reachable history for the task commit, including after a cherry-pick. It also checks that task trailers in the selected history range have a primary ledger row. A broad range can include a task recorded in another phase.
+
+The report adds primary round counts when a ledger exists. Use `--phase-dir FOLDER` to select one phase. The Git history bound applies to commit metrics. Each participating coder gets one task credit. Only round one's coder gets the first-round opportunity. A run's final outcome comes from its highest numbered round.
+
+## Isolated trials in the phase workflow
+
+The developer opts in with an untracked local `.devtools/coders.local.toml`:
+
+```toml
+[trials]
+coders = ["qwen/qwen4-max"]
+primaries = ["codex"]
+every = 5
+max_runs_per_phase = 3
+```
+
+The team file cannot enable trials. Without a local table Implement starts none. A bare coder name selects its CLI default. The first slash separates a tool and a named model. A primary tool matches its models, or list the exact primary tool/model. A task is sampled when its SHA-256 as an integer is divisible by `every`. Zero selects on request only. `--request` bypasses sampling; the primary filter and cap still apply.
+
+Preview with `coders trial --phase-dir FOLDER --task ID --primary TOOL/MODEL`. Its JSON lists the eligible coders and planned directories within the remaining capacity. The phase supervisor launches each selected coder using the same flags, plus `--coder TOOL/MODEL --base SHA --brief FILE --command JSON_ARGV --test JSON_ARGV --allow PATH --max-added N`. Repeat `--allow` for other permitted paths. Use the exact base of the primary task. Supply trusted command arguments following Implement's proven coder recipes. The executable must name the selected tool. Use a separate `-m` or `--model` and `{model}` argument for its named model. Use `{brief}` as a complete argument for a CLI that takes the brief in argv. Otherwise the tool receives the brief bytes on standard input. Set the required provider environment before launching. The scope and test commands run with the local process environment for paths, locale and Python settings.
+
+The runner announces the evidence location, reserves one task/coder slot across linked tracks and runs in a private, detached Git working tree fetched from the specified commit. The working tree is removed afterward. A working directory isolates ordinary project edits; the CLI still has its normal host permissions. A coder failure, timeout, scope refusal or scope-gate error ends the run. The task test uses a copy of the scored tree so its outputs cannot enter the next round. On this POSIX path a supervisor interrupt or termination also stops its active child process group. A completed failed test permits one follow-up using the same model, brief and test output. Use `--one-round` to disallow it. The per-process `--timeout` defaults to 300 seconds. A reservation survives an interrupted run so retrying cannot silently spend twice. A slot is local to this Git checkout family; imported historical runs also count in a new checkout.
+
+The result JSON and binary-capable patch appear together under the phase's evidence folder. Before committing, keep this trial evidence gitignored, as with other raw coder evidence. Per-round transcripts are private files under `coders-trial-logs` in the Git common directory, followed by the printed project-relative evidence path and `round-N.log`. Their digests are in the result. Archive them with the phase's other ignored transcripts between tasks as needed. Only the primary supervisor writes the phase ledger, using `coders trial --phase-dir FOLDER --import-result PATH`. Reimporting identical rows is safe. It verifies the patch digest and imports all rounds atomically. Commit the ledger and any project-required manifest by path.
+
+Version 2 trial rows include the CLI, scope and test exits and `trial: true`. A test that never ran is recorded as `not run`. The comparison uses the last round, reports the runs that ended with both gates exiting 0, and sums line additions over tasks with both a primary and a trial. The success denominator counts measured runs. Version 1 trial rows lack a test exit and are counted separately as unmeasured. The `scope_script` setting can point to a project-relative copy of codex_gate.py.

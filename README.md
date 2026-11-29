@@ -185,7 +185,7 @@ claude plugin install dvt-phase@dvt
 
 `dvt-phase` holds the phase workflow, its helper agents and the component index;
 `dvt-milestone` holds the milestone workflow, `review-pr` and the component index. Both
-hold `handle-issue`, `dev-handoff` and `dev-takeover`. Their
+hold `coders`, `handle-issue`, `dev-handoff` and `dev-takeover`. Their
 skills and agents are named after the plugin: `/dvt-phase:process-phase`,
 `dvt-phase:phase-implementer`, `/dvt-milestone:review-pr`. `--scope project` records the
 plugin in the project's `.claude/settings.json`, so every teammate gets it.
@@ -281,6 +281,7 @@ The site has the same account with the lanes side by side:
 | `skills/phase/pytest/phase_selection.py` | A pytest plugin: `pytest --phase NN` runs one phase's acceptance tests, and plain `pytest` leaves out phases that are not complete. |
 | `agents/` | Helper agents the phase workflow's steps hand work to (test writer, researcher, implementer, verifier, code reviewer). Phase workflow only: the milestone workflow's review runs in a different tool. |
 | `skills/milestone/` | The milestone workflow: `start-milestone`, `process-milestone`, `process-phase`, and `review-pr` for a pull request. `process-phase/scripts/review_tool.py` writes a review brief, runs the reviewer in the other tool in the background, and reports which files a finished review covers; for a PR, which `review-pr` asks it for, it reviews the diff at its head and posts the result only with the owner's approval. |
+| `skills/coders/` | Commit attribution, the check for missing or malformed coder trailers, standing lines by coder and component, the history of repaired and rewritten lines, a periodic question about configured agents and versions, and opt-in phase-workflow trials with separate evidence and per-coder comparisons. See the [coder guide](https://vasiloglou.github.io/dev-tools/coders.html). |
 | `skills/components/` | The component index: the skill (consult, update, build, review) and `scripts/components_index.py`, which generates, checks and searches it, drafts entries for unclaimed files, checks a change before a PR, lists leads for a review, and writes the index as facts. `scripts/rules_check.py` also judges the shipped hand-off rules with GND and checks a project's own rules about its components (layers, and rules it writes) with GND, and reports only what a change added. |
 | `skills/handle-issue/` | How an agent handles a GitHub issue in either workflow: reproduces and classes it, checks the component index, and routes it to a test-first fix in its own pull request, an amendment to the plan, or a reply. It drafts every comment, label, close and new issue and posts only with the owner's approval. |
 | `skills/dev-handoff/`, `skills/dev-takeover/` | Moving unfinished work on a branch to another assistant, account, developer or machine, in either workflow. `dev-handoff/scripts/handoff.py` writes and checks the branch's note, lists and copies the files git ignores between checkouts, lists the hand-offs a machine can take over, and reports whether a checkout and its machine are ready to continue. It commits, pushes and deletes nothing. |

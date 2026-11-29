@@ -1,0 +1,2174 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index ea4834e..ea5e27c 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -62,6 +62,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - coding assistants: phase.coder_pool
+ - coding round gate: phase.codex_gate
+ - compare before replacing: sync.copies
++- compare trials: coders.attribution
+ - complete phase: phase.state
+ - completed phases: phase.test_selection
+ - component catalog: components.index
+@@ -140,6 +141,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - import graph: components.index
+ - import loop rule: components.rules
+ - import loops: components.index
++- import trial result: coders.attribution
+ - independent review: review.rounds
+ - inferred co-author: coders.attribution
+ - init phase folder: phase.state
+@@ -236,6 +238,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - report repairs: coders.attribution
+ - report rewrites: coders.attribution
+ - requirements coverage: phase.state
++- reserve trial: coders.attribution
+ - restarted phase numbering: migrate.from_gsd
+ - review brief: review.rounds
+ - review round: review.rounds
+@@ -290,6 +293,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - toml without tomllib: phase.coder_pool
+ - track cap: subsystem.phase_status
+ - tracked files never replaced: handoff.notes
++- trial policy: phase.coder_pool
+ - unanswered reread line: components.index
+ - unassigned baseline: components.index
+ - unassigned modules: components.index
+@@ -309,8 +313,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The plugins
+ 
+ ### coders.attribution
+-- does: Stamp coder trailers from explicit or model-selected pool entries, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, and record coding rounds and verify their task commits (coders_tool.py)
+-- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits, select pool model
++- does: Stamp coder trailers from explicit or model-selected pool entries, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, record coding rounds, verify their task commits, and run and compare isolated secondary trials (coders_tool.py)
++- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits, select pool model, reserve trial, import trial result, compare trials
+ - status: canonical
+ - modules: skills/coders/scripts/coders_tool.py
+ - uses: (none)
+@@ -430,8 +434,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is one envelope with exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value checked for its type; the settings envelope after the parser); does and verbs still true
+ 
+ ### phase.coder_pool
+-- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, and expose configured models including unavailable tools (coder_pool.py show)
+-- verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, gemini coder, qwen coder, kimi coder, claude fallback, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib
++- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
++- verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, gemini coder, qwen coder, kimi coder, claude fallback, trial policy, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/coder_pool.py
+ - uses: (none)
+@@ -489,4 +493,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: phase.state -> phase.coder_pool
+ - notes: A run-time call, which the import graph cannot see: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
+-- reread: 2026-11-29, agent-quality phase 5: phase_tool.py still reads coders.effective_tracks from show --json. Selecting multiple models on one tool/account now shares its session limit, so the plan-wave warning uses the available account capacity.
++- reread: 2026-11-29, agent-quality phase 6: phase_tool.py still consumes coders.effective_tracks; the optional top-level trials policy has a separate phase-wide run cap.
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 99aff2e..8e31ce1 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -8,47 +8,59 @@ Name the coder on a commit and count the lines attributed to each coder.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `Refused` | class(ValueError) | 35 | A part of a coder trailer does not match the grammar. |
+-| `git(root, *args)` | function | 39 | (no docstring) |
+-| `load_settings(root)` | function | 47 | (no docstring) |
+-| `parse_trailer(value, tools) -> dict` | function | 84 | (no docstring) |
+-| `coder_name(parsed)` | function | 112 | (no docstring) |
+-| `coder_of(trailers, coauthors, settings)` | function | 116 | (no docstring) |
+-| `trailer_fields(block)` | function | 131 | (no docstring) |
+-| `sibling_json(root, script, *args)` | function | 140 | (no docstring) |
+-| `stamp(root, args, settings)` | function | 147 | (no docstring) |
+-| `counted(path, settings)` | function | 195 | (no docstring) |
+-| `zpaths(raw)` | function | 199 | (no docstring) |
+-| `octopus_paths(root, commit, parents)` | function | 203 | (no docstring) |
+-| `changed_paths(root, sha, parents)` | function | 215 | (no docstring) |
+-| `check_rows(root, base, pending, settings, phase_tasks)` | function | 226 | (no docstring) |
+-| `component_map(root, settings, required)` | function | 279 | (no docstring) |
+-| `history_coders(root, head, settings)` | function | 296 | (no docstring) |
+-| `who_rows(root, paths, by, settings)` | function | 307 | (no docstring) |
+-| `repairs_field(value)` | function | 346 | (no docstring) |
+-| `revisions(root, since)` | function | 352 | Select commit events while preserving access to older lines for attribution. |
+-| `file_changes(root, before, after)` | function | 370 | Yield both pathnames and modes, including a detected rename. |
+-| `blame_intervals(root, revision, path)` | function | 382 | (no docstring) |
+-| `text_sizes(root, empty, revision, paths)` | function | 391 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
+-| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 406 | (no docstring) |
+-| `report_rows(root, since, by, settings)` | function | 419 | (no docstring) |
+-| `print_report(report)` | function | 514 | (no docstring) |
+-| `version_probe(command, timeout)` | function | 530 | (no docstring) |
+-| `stamp_path(root)` | function | 540 | (no docstring) |
+-| `write_answer(path, today, answer)` | function | 555 | (no docstring) |
+-| `read_answer(path, today)` | function | 571 | (no docstring) |
+-| `version_roles(root, driver, settings)` | function | 586 | (no docstring) |
+-| `versions(root, args, settings)` | function | 611 | (no docstring) |
+-| `task_id(value)` | function | 656 | (no docstring) |
+-| `round_path(root, phase, settings)` | function | 662 | (no docstring) |
+-| `validate_round(row, tools)` | function | 673 | (no docstring) |
+-| `read_rounds(path, tools)` | function | 697 | (no docstring) |
+-| `write_round(root, args, settings)` | function | 713 | (no docstring) |
+-| `read_phase_rounds(root, phase, settings)` | function | 744 | (no docstring) |
+-| `check_round_commits(root, phase, phase_tasks, settings)` | function | 753 | (no docstring) |
+-| `round_report(phases)` | function | 798 | (no docstring) |
+-| `print_round_report(report)` | function | 829 | (no docstring) |
+-| `main(argv)` | function | 841 | (no docstring) |
++| `Refused` | class(ValueError) | 41 | A part of a coder trailer does not match the grammar. |
++| `git(root, *args)` | function | 45 | (no docstring) |
++| `load_settings(root)` | function | 53 | (no docstring) |
++| `parse_trailer(value, tools) -> dict` | function | 91 | (no docstring) |
++| `coder_name(parsed)` | function | 119 | (no docstring) |
++| `coder_of(trailers, coauthors, settings)` | function | 123 | (no docstring) |
++| `trailer_fields(block)` | function | 138 | (no docstring) |
++| `sibling_json(root, script, *args)` | function | 147 | (no docstring) |
++| `stamp(root, args, settings)` | function | 154 | (no docstring) |
++| `counted(path, settings)` | function | 202 | (no docstring) |
++| `zpaths(raw)` | function | 206 | (no docstring) |
++| `octopus_paths(root, commit, parents)` | function | 210 | (no docstring) |
++| `changed_paths(root, sha, parents)` | function | 222 | (no docstring) |
++| `check_rows(root, base, pending, settings, phase_tasks)` | function | 233 | (no docstring) |
++| `component_map(root, settings, required)` | function | 286 | (no docstring) |
++| `history_coders(root, head, settings)` | function | 303 | (no docstring) |
++| `who_rows(root, paths, by, settings)` | function | 314 | (no docstring) |
++| `repairs_field(value)` | function | 353 | (no docstring) |
++| `revisions(root, since)` | function | 359 | Select commit events while preserving access to older lines for attribution. |
++| `file_changes(root, before, after)` | function | 377 | Yield both pathnames and modes, including a detected rename. |
++| `blame_intervals(root, revision, path)` | function | 389 | (no docstring) |
++| `text_sizes(root, empty, revision, paths)` | function | 398 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
++| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 413 | (no docstring) |
++| `report_rows(root, since, by, settings)` | function | 426 | (no docstring) |
++| `print_report(report)` | function | 521 | (no docstring) |
++| `version_probe(command, timeout)` | function | 537 | (no docstring) |
++| `stamp_path(root)` | function | 547 | (no docstring) |
++| `write_answer(path, today, answer)` | function | 562 | (no docstring) |
++| `read_answer(path, today)` | function | 578 | (no docstring) |
++| `version_roles(root, driver, settings)` | function | 593 | (no docstring) |
++| `versions(root, args, settings)` | function | 618 | (no docstring) |
++| `task_id(value)` | function | 663 | (no docstring) |
++| `round_path(root, phase, settings)` | function | 669 | (no docstring) |
++| `validate_round(row, tools)` | function | 680 | (no docstring) |
++| `read_rounds(path, tools)` | function | 711 | (no docstring) |
++| `write_round(root, args, settings)` | function | 727 | (no docstring) |
++| `store_rounds(root, path, incoming, settings, replace, idempotent)` | function | 735 | (no docstring) |
++| `read_phase_rounds(root, phase, settings)` | function | 763 | (no docstring) |
++| `check_round_commits(root, phase, phase_tasks, settings)` | function | 772 | (no docstring) |
++| `round_report(phases)` | function | 817 | (no docstring) |
++| `print_round_report(report)` | function | 848 | (no docstring) |
++| `measured_outcome(cli, scope, test)` | function | 863 | (no docstring) |
++| `trial_folder(phase, task, coder)` | function | 883 | (no docstring) |
++| `trial_candidates(policy, task, primary, request)` | function | 891 | (no docstring) |
++| `available_trials(root, phase, task, roster, cap, ledger, reserve)` | function | 902 | Serialize cap and duplicate checks across all tracks of this checkout family. |
++| `trial_argv(raw, label)` | function | 923 | (no docstring) |
++| `trial_process(argv, tree, env, data, timeout)` | function | 930 | Keep provider output private. Stop the process group when its time expires. |
++| `trial_git(tree, env, *args)` | function | 952 | (no docstring) |
++| `execute_trial(root, args, settings, base, command, test, brief, log_dir)` | function | 960 | (no docstring) |
++| `import_trial(root, phase, path, settings)` | function | 1014 | (no docstring) |
++| `trial(root, args, settings)` | function | 1048 | (no docstring) |
++| `trial_report(phases)` | function | 1113 | (no docstring) |
++| `main(argv)` | function | 1139 | (no docstring) |
+ 
+ ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
+ Components: components.index
+@@ -297,12 +309,13 @@ coder_pool.py: the coding assistants Implement may use, and how many at once (pr
+ | `find_root(explicit) -> Path` | function | 327 | The checkout holding the working directory (a linked worktree is its own root). |
+ | `local_config_path(root) -> Path` | function | 338 | The developer's file: this checkout's, or the main checkout's for a linked worktree |
+ | `load_config(root) -> dict` | function | 354 | (no docstring) |
+-| `table(config, *names) -> dict` | function | 358 | config[a][b]..., which must be a table; {} when it is absent. |
+-| `detect(which) -> dict` | function | 370 | Map each known tool to its PATH location (None when absent). |
+-| `coder_accounts(config, tool, model) -> list` | function | 375 | One pool entry per account of a coder. A coder with no model or effort of its own |
+-| `resolve(config, installed) -> dict` | function | 400 | The coder pool and its parallel limits, with what was dropped or replaced as warnings. |
+-| `render(resolved) -> str` | function | 450 | (no docstring) |
+-| `main(argv) -> int` | function | 467 | (no docstring) |
++| `table(config, *names) -> dict` | function | 368 | config[a][b]..., which must be a table; {} when it is absent. |
++| `detect(which) -> dict` | function | 380 | Map each known tool to its PATH location (None when absent). |
++| `coder_accounts(config, tool, model) -> list` | function | 385 | One pool entry per account of a coder. A coder with no model or effort of its own |
++| `trial_policy(config)` | function | 410 | (no docstring) |
++| `resolve(config, installed) -> dict` | function | 430 | The coder pool and its parallel limits, with what was dropped or replaced as warnings. |
++| `render(resolved) -> str` | function | 483 | (no docstring) |
++| `main(argv) -> int` | function | 504 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.codex_gate — `skills/phase/process-phase/scripts/codex_gate.py`
+ Components: phase.codex_gate
+diff --git a/.planning/milestones/agent-quality/notes/phase-6-gate.md b/.planning/milestones/agent-quality/notes/phase-6-gate.md
+new file mode 100644
+index 0000000..c1be44b
+--- /dev/null
++++ b/.planning/milestones/agent-quality/notes/phase-6-gate.md
+@@ -0,0 +1,6 @@
++# Phase 6 owner gate
++
++Delegated approval (auto=true), 2026-11-29, under the owner’s named milestone invocation. Approve the trial data corpus, isolated working tree and single live qwen/qwen4-max run. The spec sets the scope, review instrument, budget and compatibility decisions.
++
++- `a047fecd6b894f846b0541997ad75bd73a6bceebbad130c9cf534caff4709b61`  `.planning/milestones/agent-quality/notes/phase-6-spec.md`
++- `71614d5de9b0c42bb9af4f334a47ab1a1b9c8f39f7a056ab379664ce4ffbad82`  `tests/test_coders.py`
+diff --git a/.planning/milestones/agent-quality/notes/phase-6-spec.md b/.planning/milestones/agent-quality/notes/phase-6-spec.md
+new file mode 100644
+index 0000000..33274be
+--- /dev/null
++++ b/.planning/milestones/agent-quality/notes/phase-6-spec.md
+@@ -0,0 +1,18 @@
++# Phase 6 spec — isolated secondary trials
++
++Delegated spec gate, 2026-11-29, at 0a818f2. Records 005 and 006 discharge the dependencies. The owner authorized one paid trial of qwen/qwen4-max only. The measured trial disables follow-up. One independent Claude subscription review covers the phase diff, with at most one follow-up for blocking repairs. The original milestone close has its own independent review.
++
++| Obligation | Observable contract |
++|---|---|
++| P6.1, C7, S0.7 | Start a disposable detached Git working tree at the supplied task base with private refs and index. Fetch that commit locally into a fresh repository without a configured remote. The coder receives the original brief via stdin or an exact argument placeholder. Capture all tracked and nonignored untracked changes in one binary-capable patch, plus one JSON result. Announce their directory before execution. Cleanup on success, refusal, failure and timeout. Compare primary HEAD, index tree, every pre-existing dirty file and worktree registrations in a dirty fixture. |
++| P6.2–P6.4b, D13–14, D19 | Only the developer’s local TOML may enable trials. No local table means no selection, launch, evidence or reservation. Local coders are tool/model or tool (default). Primaries default to codex, every defaults to 0 (on request only), cap defaults to 3. Validate all local settings. SHA-256 of the task id modulo every chooses tasks. Request overrides sampling only. A Git-common-directory SQLite reservation acquired before launch serializes tracks and survives interruption. One slot per phase/task/coder, including a follow-up. Fail closed on ambiguous retry. |
++| P6.5–P6.5c, D15 | Run the supervisor's exact argv without a shell, then the shipped scope gate measured against the task base and the task test on scope success. Record numeric exits when run and the literal “not run” otherwise. On a nonzero coder exit, timeout or scope failure, stop. Only a completed failing task test qualifies for one follow-up with its failure and the original brief. Tests exercise fake coders and timeout cleanup. |
++| P6.6, S0.1–3 | A separate, idempotent supervisor import verifies the result schema and patch digest, then atomically imports its trial rounds together. Version 1 primary and legacy round rows remain readable. Version 2 measured trial rows retain trial, CLI, scope and test exits. The last round supplies the run outcome. Report trials by secondary coder with paired primary/trial added lines, completed trials and numerator/denominator/rate. A missing primary is unknown. Never infer test success on older unmeasured trials. |
++| S0.4–6, S0.8–9 | Fake PATH tools and real fixture Git histories in tests. No provider calls in tests. The one live run uses the phase 5 Qwen route and an isolated local configuration in a scratch repository. Result and ledger store public identifiers, measurements and digests only. Raw coder output and patch are local evidence. Use standard library and subprocesses to reach sibling tools. Preserve old human pool output without a local trial table. |
++| C8–9 | Full and focused tests, plugin build and version bump, strict/changed component checks, actual trial before/after evidence and captured report. Update both workflow pages, README, coders skill and Implement. |
++
++The trial interface previews a task with --phase-dir, --task and --primary. --request opts into that task within the cap. To run a previewed coder supply --coder, --base, --brief, --command and --test (JSON argument lists), one or more --allow paths and --max-added. --timeout is seconds per process, --one-round disables the conditional follow-up. The supervisor supplies the coder command from Implement and the project's test command. The launcher binds the executable to the selected tool, expands {model} and {brief}, and never invokes a shell. The no-configuration path also works in a standalone coders installation without a pool. The phase owns its evidence directory and the common reservation namespace. The tool prints the planned path before starting. Run --import-result with --phase-dir between primary tasks. Invalid inputs exit 2; completed measured failures are data. Reservations and imported historical rows count against the cap. Paths within accepted evidence are validated before reads or writes.
++
++Component searches identified phase.codex_gate, phase.coder_pool and coders.attribution. Reuse the existing scope script's JSON and phase-4 atomic ledger writer. The trial worker owns process supervision, isolated Git state and evidence. The reporter reads canonical structured rows.
++
++**A script change comes with a test** — disposable trial fixtures cover selection, accounting, runner outcomes, state comparisons and import. **The plugins are rebuilt, and released under a new version** — bump, rebuild and check. **A wording change says what prompted it** — C7 requires announcing the destination and separate import. **Shared skills stay general** — local opt-in and configurable paths. **Both agents read the same file** — shared coders CLI and phase reference. **Captures on the site are real output** — capture the authorized live trial. **The page that describes it is updated too** — coders, phase, milestone and README.
+diff --git a/.planning/milestones/agent-quality/notes/phase-6-trial.md b/.planning/milestones/agent-quality/notes/phase-6-trial.md
+new file mode 100644
+index 0000000..b369d1c
+--- /dev/null
++++ b/.planning/milestones/agent-quality/notes/phase-6-trial.md
+@@ -0,0 +1,65 @@
++# Phase 6 paid trial
++
++One owner-authorized qwen/qwen4-max run, with --request, --one-round and a local cap of 1. The scratch brief requested adjacent run-length counts over a one-shot iterable. The primary used itertools.groupby and the trial supplied its own implementation. Both empty-input and nonadjacent-repeat tests initially failed on the fixture stub. The supervisor's test was python3 -B -m unittest -q. The only permitted path was runs.py and the maximum was fourteen added lines.
++
++The phase plugin's installed coders_tool.py previewed 06-01-T1 for codex/gpt-6.2-astra before the launch. The trial used the exact phase 5 Qwen command with the selected model, its configured DashScope route, an isolated Qwen configuration and the unchanged brief on stdin. The Qwen stream identified qwen4-max. The launched script SHA-256 was 8ac961f2915d4359cf9c6b7af482f91a0f4432d11e6100c8a04baf7987558bac. Later fixture-only changes cover a missing test executable and input validation. There was no second provider call.
++
++## Measured result
++
++```json
++{
++  "version": 1,
++  "task": "06-01-T1",
++  "coder": "qwen/qwen4-max",
++  "primary": "codex/gpt-6.2-astra",
++  "base": "108c1a852b927989bbe027a7c2b0f98dc88ac478",
++  "brief_sha256": "d896a0fa50c50c948e75c1fa5bd1cab6716ff238e0cd9148704b6f848fa3fa72",
++  "patch_sha256": "75eed59e2099c46dcf3e94b5773d74124d264edab99257fa64ac1681d096a7a3",
++  "transcript_sha256": [
++    "5e54ca9e83e8d2b37dea3bc5ff218725b8566812c5272e0a590aaddc7cb6ad60"
++  ],
++  "rounds": [
++    {
++      "version": 2,
++      "trial": true,
++      "task": "06-01-T1",
++      "coder": "qwen/qwen4-max",
++      "run": "trial/qwen/qwen4-max",
++      "round": 1,
++      "cli_exit": 0,
++      "scope_exit": 0,
++      "test_exit": 0,
++      "kept": false,
++      "added": 7,
++      "outcome": "accepted",
++      "seconds": 29
++    }
++  ]
++}
++```
++
++## Primary state before and after
++
++The supervisor measured git rev-parse HEAD, git write-tree, all refs, registered worktrees and SHA-256 of each staged, unstaged or untracked file. The after comparison excluded exactly the result JSON and patch in the previewed directory. It compared the actual maps before importing. Both measurements were equal, including the existing modified rounds file, staged primary source and untracked note. The raw transcripts belong to the local evidence cache.
++
++```json
++{
++  "head": "108c1a852b927989bbe027a7c2b0f98dc88ac478",
++  "index": "c12561de060f9001ea2045fe05d5a74d2d94e046",
++  "files": {
++    ".devtools/coders.local.toml": "311fd77e717d7887f126e05bce193e340e797f4dc50ca018199143c75eb22464",
++    ".planning/phases/06-compression/coders-rounds.jsonl": "cfc8650e507b11698f56e340e932ab236c44b78718123c5a96963b6331cc64c4",
++    "local-note": "77634a07f3a13b2aa6b573fc2e8924975babe990479b8ba93682aca1b21e82b3",
++    "runs.py": "9176880ee6ee891054625aa2750459034da8fd7d4471df5ad88de80445774f04"
++  },
++  "refs_sha256": "75fda95eac89f476a5e4bba4b3f6b1fcd8b70c2a4bddf454daf5e1c9a9afaa07",
++  "worktrees_sha256": "ebfea1e16c8067295c1353ff299834846ee6951912f3c99c3051ce10dfc205be"
++}
++```
++
++## Report after separate import
++
++```text
++trial coder	runs	success	paired tasks	primary added	trial added	unmeasured
++qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0
++```
+diff --git a/README.md b/README.md
+index 5bf0cbc..6e5612f 100644
+--- a/README.md
++++ b/README.md
+@@ -278,7 +278,7 @@ The site has the same account with the lanes side by side:
+ | `skills/phase/pytest/phase_selection.py` | A pytest plugin: `pytest --phase NN` runs one phase's acceptance tests, and plain `pytest` leaves out phases that are not complete. |
+ | `agents/` | Helper agents the phase workflow's steps hand work to (test writer, researcher, implementer, verifier, code reviewer). Phase workflow only: the milestone workflow's review runs in a different tool. |
+ | `skills/milestone/` | The milestone workflow: `start-milestone`, `process-milestone`, `process-phase`, and `review-pr` for a pull request. `process-phase/scripts/review_tool.py` writes a review brief, runs the reviewer in the other tool in the background, and reports which files a finished review covers; for a PR, which `review-pr` asks it for, it reviews the diff at its head and posts the result only with the owner's approval. |
+-| `skills/coders/` | Commit attribution, the check for missing or malformed coder trailers, standing lines by coder and component, the history of repaired and rewritten lines, and a periodic question about configured agents and versions. See the [coder guide](https://vasiloglou.github.io/dev-tools/coders.html). |
++| `skills/coders/` | Commit attribution, the check for missing or malformed coder trailers, standing lines by coder and component, the history of repaired and rewritten lines, a periodic question about configured agents and versions, and opt-in phase-workflow trials with separate evidence and per-coder comparisons. See the [coder guide](https://vasiloglou.github.io/dev-tools/coders.html). |
+ | `skills/components/` | The component index: the skill (consult, update, build, review) and `scripts/components_index.py`, which generates, checks and searches it, drafts entries for unclaimed files, checks a change before a PR, lists leads for a review, and writes the index as facts. `scripts/rules_check.py` is optional and a trial: it checks a project's own rules about its components (layers, and rules it writes) with GND, and reports only what a change added. |
+ | `skills/handle-issue/` | How an agent handles a GitHub issue in either workflow: reproduces and classes it, checks the component index, and routes it to a test-first fix in its own pull request, an amendment to the plan, or a reply. It drafts every comment, label, close and new issue and posts only with the owner's approval. |
+ | `skills/dev-handoff/`, `skills/dev-takeover/` | Moving unfinished work on a branch to another assistant, account, developer or machine, in either workflow. `dev-handoff/scripts/handoff.py` writes and checks the branch's note, lists and copies the files git ignores between checkouts, lists the hand-offs a machine can take over, and reports whether a checkout and its machine are ready to continue. It commits, pushes and deletes nothing. |
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 71d6a66..c34958a 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.14
++0.1.15
+diff --git a/docs/coders.html b/docs/coders.html
+index 4145584..d08a1d9 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -73,6 +73,11 @@ coder	tasks	rounds	scope refusals	rounds/task	first acceptance
+ claude/stuck	1	1	0	1/1 (1.00)	0/0 (undefined)
+ codex/m	1	1	1	1/1 (1.00)	0/1 (0.00)</pre></div>
+   <p class="caption">Rounds section from <code>coders report --phase-dir .planning/phases/04-quality</code> in a disposable checkout.</p>
++  <h2>Comparing a trial with its primary</h2>
++  <p>One Qwen trial implemented the same adjacent-runs brief as the primary. Its CLI, scope gate and test all exited 0. The supervisor imported the result after verifying the primary checkout’s dirty files and index.</p>
++  <div class="terminal"><pre>trial coder	runs	success	paired tasks	primary added	trial added	unmeasured
++qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
++  <p class="caption">Trial section from the phase 6 scratch repository. The comparison covers one task and counts added lines in each implementation.</p>
+   <h2>Reading the counts</h2>
+   <p>The default exclusions cover planning files and generated component indexes. Configure additional paths in <code>coders_tool.settings.json</code>. Files without historical attribution contribute to <code>unknown</code>. An optional mapping marks credited co-authors as inferred. The table measures lines and depends on the committer’s attribution and Git’s ability to follow moves.</p>
+ </div></section>
+diff --git a/docs/milestone.html b/docs/milestone.html
+index adba06f..96605d3 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -295,7 +295,7 @@ review_tool.py status notes/reviews</pre>
+     <tr><td>Hands-off mode</td><td>No. Four approvals per phase</td><td>Yes, <code>auto=true</code>, per milestone</td></tr>
+   </table></div>
+   <h2>Who wrote the change?</h2>
+-  <p>With the <a href="coders.html">coders skill</a>, counted commits name their writer. The phase records the attribution check and checks the finished commit before completion.</p>
++  <p>Secondary coder trials run in the phase workflow, where a task has its own brief and base commit. With the <a href="coders.html">coders skill</a>, counted milestone commits name their writer. The phase records the attribution check and checks the finished commit before completion.</p>
+   <div class="next">
+     <a class="btn primary" href="adopt.html">Add it to your project</a>
+     <a class="btn" href="phase.html">See the phase workflow</a>
+diff --git a/docs/phase.html b/docs/phase.html
+index 6905dcf..5ee827a 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -451,6 +451,8 @@ parallel:
+   capacity: 1
+   effective_tracks: 1</pre></div>
+   <p class="caption">Captured from <code>coder_pool.py show</code> with the two models selected and <code>max_sessions_per_account = 1</code>.</p>
++  <h3>Try a secondary coder on the same task</h3>
++  <p>A developer can enable trials in the local coder configuration. The supervisor announces sampled tasks, gives each trial the primary brief and base commit, and checks its scope and tests in a disposable working tree. A cap limits runs across tracks. The supervisor imports the result between tasks. <a href="coders.html">See the measured trial.</a></p>
+   <h2 id="parallel">Plans that run side by side</h2>
+   <p>Independent plans share a wave and run at the same time, each in its own working copy. That only works when they touch different files. Before you approve the plans, one check reads them together. It lists two plans of one wave that name the same file, a plan that depends on one in a later wave, and a plan whose list of tests differs from what its tasks claim.</p>
+ <div class="term"><div class="bar"><i></i><i></i><i></i><b>a scratch project · two plans in one wave</b><em>captured</em></div>
+diff --git a/plugins/dvt-milestone/.claude-plugin/plugin.json b/plugins/dvt-milestone/.claude-plugin/plugin.json
+index f863787..7649049 100644
+--- a/plugins/dvt-milestone/.claude-plugin/plugin.json
++++ b/plugins/dvt-milestone/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-milestone",
+-  "version": "0.1.14",
++  "version": "0.1.15",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-milestone/skills/coders/SKILL.md b/plugins/dvt-milestone/skills/coders/SKILL.md
+index e79d5fa..8c7c15d 100644
+--- a/plugins/dvt-milestone/skills/coders/SKILL.md
++++ b/plugins/dvt-milestone/skills/coders/SKILL.md
+@@ -70,3 +70,25 @@ The phase supervisor records each scope gate and retention decision with `round
+ The committed file is FOLDER/coders-rounds.jsonl, one JSON object per line with version 1, task, run, round, coder, outcome, scope_exit, added, seconds and kept. FOLDER is a direct child of the project setting `phases_dir` (default .planning/phases). Obtain the project-unique task trailer from `stamp --task NN-MM-T1`. Each task with retained work gets one commit with that trailer and one author trailer per contributing coder. At phase close use `check --base BASE --phase-dir FOLDER`. The check searches reachable history for the task commit, including after a cherry-pick. It also checks that task trailers in the selected history range have a primary ledger row. A broad range can include a task recorded in another phase.
+ 
+ The report adds primary round counts when a ledger exists. Use `--phase-dir FOLDER` to select one phase. The Git history bound applies to commit metrics. Each participating coder gets one task credit. Only round one's coder gets the first-round opportunity. A run's final outcome comes from its highest numbered round.
++
++## Isolated trials in the phase workflow
++
++The developer opts in with an untracked local `.devtools/coders.local.toml`:
++
++```toml
++[trials]
++coders = ["qwen/qwen4-max"]
++primaries = ["codex"]
++every = 5
++max_runs_per_phase = 3
++```
++
++The team file cannot enable trials. Without a local table Implement starts none. A bare coder name selects its CLI default. The first slash separates a tool and a named model. A primary tool matches its models, or list the exact primary tool/model. A task is sampled when its SHA-256 as an integer is divisible by `every`. Zero selects on request only. `--request` bypasses sampling; the primary filter and cap still apply.
++
++Preview with `coders trial --phase-dir FOLDER --task ID --primary TOOL/MODEL`. Its JSON lists the eligible coders and planned directories within the remaining capacity. The phase supervisor launches each selected coder using the same flags, plus `--coder TOOL/MODEL --base SHA --brief FILE --command JSON_ARGV --test JSON_ARGV --allow PATH --max-added N`. Repeat `--allow` for other permitted paths. Use the exact base of the primary task. Supply trusted command arguments following Implement's proven coder recipes. The executable must name the selected tool. Use a separate `-m` or `--model` and `{model}` argument for its named model. Use `{brief}` as a complete argument for a CLI that takes the brief in argv. Otherwise the tool receives the brief bytes on standard input. Set the required provider environment before launching. The scope and test commands run with the local process environment for paths, locale and Python settings.
++
++The runner announces the evidence location, reserves one task/coder slot across linked tracks and runs in a private, detached Git working tree fetched from the specified commit. The working tree is removed afterward. A working directory isolates ordinary project edits; the CLI still has its normal host permissions. A coder failure, timeout or scope refusal ends the run. A completed failed test permits one follow-up using the same model, brief and test output. Use `--one-round` to disallow it. The per-process `--timeout` defaults to 300 seconds. A reservation survives an interrupted run so retrying cannot silently spend twice. A slot is local to this Git checkout family; imported historical runs also count in a new checkout.
++
++The result JSON and binary-capable patch appear together under the phase's evidence folder. Before committing, keep this trial evidence gitignored, as with other raw coder evidence. Per-round transcripts are private files under `coders-trial-logs` in the Git common directory, followed by the printed project-relative evidence path and `round-N.log`. Their digests are in the result. Archive them with the phase's other ignored transcripts between tasks as needed. Only the primary supervisor writes the phase ledger, using `coders trial --phase-dir FOLDER --import-result PATH`. Reimporting identical rows is safe. It verifies the patch digest and imports all rounds atomically. Commit the ledger and any project-required manifest by path.
++
++Version 2 trial rows include the CLI, scope and test exits and `trial: true`. A test that never ran is recorded as `not run`. The comparison uses the last round, reports the runs that ended with both gates exiting 0, and sums line additions over tasks with both a primary and a trial. Version 1 trial rows lack a test exit and are counted as unmeasured. The `scope_script` setting can point to a project-relative copy of codex_gate.py.
+diff --git a/plugins/dvt-milestone/skills/coders/scripts/coders_tool.py b/plugins/dvt-milestone/skills/coders/scripts/coders_tool.py
+index e01e6f5..36c867c 100644
+--- a/plugins/dvt-milestone/skills/coders/scripts/coders_tool.py
++++ b/plugins/dvt-milestone/skills/coders/scripts/coders_tool.py
+@@ -3,15 +3,20 @@ from __future__ import annotations
+ 
+ import argparse
+ from collections import Counter, defaultdict
++from contextlib import closing
+ from datetime import datetime, timezone
++import hashlib
+ import json
+ import math
+ import os
+ from pathlib import Path
+ import re
++import signal
++import sqlite3
+ import subprocess
+ import sys
+ import tempfile
++import time
+ 
+ 
+ HERE = Path(__file__).resolve()
+@@ -22,6 +27,7 @@ DEFAULT_SETTINGS = {
+     "pool_script": "",
+     "index_script": "",
+     "review_script": "",
++    "scope_script": "",
+     "phases_dir": ".planning/phases",
+     "interval_days": 14,
+     "version_timeout_seconds": 4,
+@@ -69,7 +75,8 @@ def load_settings(root):
+     timeout = settings["version_timeout_seconds"]
+     if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
+         raise ValueError("version_timeout_seconds: expected a positive, finite timeout")
+-    for key, relative in [("review_script", "process-phase/scripts/review_tool.py"), ("pool_script", "process-phase/scripts/coder_pool.py"),
++    for key, relative in [("scope_script", "process-phase/scripts/codex_gate.py"),
++                          ("review_script", "process-phase/scripts/review_tool.py"), ("pool_script", "process-phase/scripts/coder_pool.py"),
+                           ("index_script", "components/scripts/components_index.py")]:
+         value = settings[key]
+         if not isinstance(value, str) or Path(value).is_absolute():
+@@ -674,9 +681,10 @@ def validate_round(row, tools):
+     if not isinstance(row, dict):
+         raise ValueError("round must be an object")
+     version = row.get("version")
+-    if type(version) is not int or version != 1:
++    if type(version) is not int or version not in (1, 2):
+         raise ValueError(f"unsupported rounds version {version!r}")
+-    if row.keys() != ROUND_FIELDS:
++    extra = {"trial", "test_exit", "cli_exit"} if version == 2 else set()
++    if row.keys() != ROUND_FIELDS | extra:
+         raise ValueError("missing or unknown round fields")
+     task_id(row["task"])
+     coder = row["coder"]
+@@ -684,10 +692,16 @@ def validate_round(row, tools):
+         raise ValueError("coder must be a tool/model or human")
+     if row["run"] not in ("primary", "trial/" + coder):
+         raise ValueError("run must be primary or trial/TOOL/MODEL for this coder")
+-    for field in ("round", "scope_exit", "added", "seconds"):
++    numeric = ("round", "added", "seconds") if version == 2 else ("round", "scope_exit", "added", "seconds")
++    for field in numeric:
+         if type(row[field]) is not int or row[field] < int(field == "round"):
+             raise ValueError(f"invalid {field}")
+-    if row["outcome"] not in ROUND_OUTCOMES or (row["scope_exit"] != 0) != (row["outcome"] == "scope-refused"):
++    if version == 2:
++        if row["trial"] is not True or row["run"] == "primary" or row["round"] > 2:
++            raise ValueError("invalid measured trial round")
++        if row["outcome"] != measured_outcome(row["cli_exit"], row["scope_exit"], row["test_exit"]):
++            raise ValueError("trial outcome inconsistent with exits")
++    elif row["outcome"] not in ROUND_OUTCOMES or (row["scope_exit"] != 0) != (row["outcome"] == "scope-refused"):
+         raise ValueError("outcome inconsistent with scope exit")
+     if type(row["kept"]) is not bool or row["kept"] and row["run"] != "primary":
+         raise ValueError("only primary work may be kept")
+@@ -714,7 +728,11 @@ def write_round(root, args, settings):
+     path = round_path(root, args.phase_dir, settings)
+     row = {field: getattr(args, field) for field in ROUND_FIELDS - {"version"}}
+     row["version"] = 1
+-    key = validate_round(row, settings["tools"])
++    store_rounds(root, path, [row], settings, replace=args.replace)
++    print(json.dumps(row, sort_keys=True))
++
++
++def store_rounds(root, path, incoming, settings, replace=False, idempotent=False):
+     common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
+     with (common / "coders-rounds.lock").open("a+b") as lock:
+         if os.name == "nt":
+@@ -725,9 +743,11 @@ def write_round(root, args, settings):
+             import fcntl
+             fcntl.flock(lock, fcntl.LOCK_EX)
+         rows = read_rounds(path, settings["tools"])
+-        if key in rows and not args.replace:
+-            raise ValueError(f"duplicate round {key}; use --replace")
+-        rows[key] = row
++        for row in incoming:
++            key = validate_round(row, settings["tools"])
++            if key in rows and not replace and not (idempotent and rows[key] == row):
++                raise ValueError(f"duplicate round {key}; use --replace")
++            rows[key] = row
+         temporary = None
+         try:
+             with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8") as out:
+@@ -738,7 +758,6 @@ def write_round(root, args, settings):
+         finally:
+             if temporary is not None:
+                 temporary.unlink(missing_ok=True)
+-    print(json.dumps(row, sort_keys=True))
+ 
+ 
+ def read_phase_rounds(root, phase, settings):
+@@ -838,6 +857,285 @@ def print_round_report(report):
+         print(row["coder"], row["tasks"], row["rounds"], row["scope_refusals"], *rates, sep="\t")
+ 
+ 
++NOT_RUN = "not run"
++
++
++def measured_outcome(cli, scope, test):
++    if type(cli) is not int:
++        raise ValueError("invalid trial CLI exit")
++    if cli:
++        if (scope, test) != (NOT_RUN, NOT_RUN):
++            raise ValueError("a failed coder does not run the gates")
++        return "timeout" if cli == 124 else "failed"
++    if type(scope) is not int:
++        raise ValueError("invalid trial scope exit")
++    if scope:
++        if test != NOT_RUN:
++            raise ValueError("test must be not run after a scope refusal")
++        return "scope-refused"
++    if test == NOT_RUN:
++        return "test-not-run"
++    if type(test) is not int:
++        raise ValueError("invalid trial test exit")
++    return "test-failed" if test else "accepted"
++
++
++def trial_folder(phase, task, coder):
++    suffix = hashlib.sha256(coder.encode()).hexdigest()[:24]
++    path = phase / (phase.name.split("-")[0] + "-EVIDENCE") / "trials" / task_id(task) / suffix
++    if path.resolve() != path:
++        raise ValueError("trial evidence directory must not be a symbolic link")
++    return path
++
++
++def trial_candidates(policy, task, primary, request):
++    primary_tool = primary.partition("/")[0]
++    if not any(p in (primary, primary_tool) for p in policy["primaries"]):
++        return []
++    every = policy["every"]
++    if not request and (not every or int.from_bytes(hashlib.sha256(task.encode()).digest(), "big") % every):
++        return []
++    names = [c if "/" in c else c + "/default" for c in policy["coders"]]
++    return list(dict.fromkeys(names))
++
++
++def available_trials(root, phase, task, roster, cap, ledger, reserve=None):
++    """Serialize cap and duplicate checks across all tracks of this checkout family."""
++    phase_key = phase.relative_to(root).as_posix()
++    common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
++    db_path = common / "coders-trials.sqlite3"
++    prior = {(r["task"], r["coder"]) for r in ledger.values() if r["run"] != "primary"}
++    def choices():
++        return [c for c in roster if (task, c) not in prior][:max(0, cap - len(prior))]
++    if reserve is None and not db_path.exists():
++        return choices()
++    with closing(sqlite3.connect(db_path, timeout=30)) as db:
++        db.execute("BEGIN IMMEDIATE")
++        db.execute("CREATE TABLE IF NOT EXISTS runs (phase TEXT, task TEXT, coder TEXT, PRIMARY KEY(phase,task,coder))")
++        prior.update(db.execute("SELECT task,coder FROM runs WHERE phase=?", (phase_key,)))
++        selected = choices()
++        if reserve in selected:
++            db.execute("INSERT INTO runs VALUES (?,?,?)", (phase_key, task, reserve))
++        db.commit()
++        return selected
++
++
++def trial_argv(raw, label):
++    value = json.loads(raw or "null")
++    if not isinstance(value, list) or not value or not all(isinstance(v, str) and "\0" not in v for v in value):
++        raise ValueError(f"{label} must be a nonempty JSON argv array")
++    return value
++
++
++def trial_process(argv, tree, env, data, timeout):
++    """Keep provider output private. Stop the process group when its time expires."""
++    try:
++        proc = subprocess.Popen(argv, cwd=tree, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++                                stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
++    except OSError as exc:
++        return NOT_RUN, str(exc).encode()
++    try:
++        output, _ = proc.communicate(data, timeout=timeout)
++        return proc.returncode, output
++    except subprocess.TimeoutExpired:
++        if os.name == "nt":
++            proc.kill()
++        else:
++            try:
++                os.killpg(proc.pid, signal.SIGKILL)
++            except ProcessLookupError:
++                pass
++        output, _ = proc.communicate()
++        return 124, output
++
++
++def trial_git(tree, env, *args):
++    cmd = ["git", *GIT_CONFIG, "-c", "core.hooksPath=" + os.devnull, *args]
++    p = subprocess.run(cmd, cwd=tree, env=env, capture_output=True)
++    if p.returncode:
++        raise ValueError("trial git " + args[0] + " failed: " + os.fsdecode(p.stderr).strip())
++    return p.stdout
++
++
++def execute_trial(root, args, settings, base, command, test, brief, log_dir):
++    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
++    # The provider process alone needs provider credentials.
++    local_env = {k: env[k] for k in ("PATH", "HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL",
++                 "VIRTUAL_ENV", "PYTHONPATH", "PYTHONDONTWRITEBYTECODE", "SystemRoot", "TEMP", "TMP", "PATHEXT") if k in env}
++    model = args.coder.partition("/")[2]
++    rounds, logs = [], []
++    log_dir.mkdir(mode=0o700, parents=True, exist_ok=False)
++    prompt = brief
++    with tempfile.TemporaryDirectory(prefix="coders-trial-") as tmp:
++        tree = Path(tmp)
++        trial_git(tree, local_env, "init", "-q")
++        trial_git(tree, local_env, "fetch", "--quiet", "--no-tags", "--depth=1", "--", str(root), base)
++        trial_git(tree, local_env, "checkout", "--quiet", "--detach", base)
++        for number in range(1, 2 if args.one_round else 3):
++            started = time.monotonic()
++            argv = [model if arg == "{model}" else prompt.decode(errors="replace") if arg == "{brief}" else arg for arg in command]
++            cli, output = trial_process(argv, tree, env, b"" if "{brief}" in command else prompt, args.timeout)
++            if cli == NOT_RUN:
++                cli = 127
++            with (log_dir / f"round-{number}.log").open("xb") as log:
++                log.write(output)
++            logs.append(hashlib.sha256(output).hexdigest())
++            scope = test_exit = NOT_RUN
++            added = 0
++            if cli == 0:
++                gate = [sys.executable, str(settings["scope_script"]), "--base", base,
++                        "--max-added", str(args.max_added), "--json"]
++                for path in args.allow:
++                    gate.extend(["--allow", path])
++                scope, counts = trial_process(gate, tree, local_env, b"", args.timeout)
++                if scope in (0, 1):
++                    added = json.loads(counts)["added"]
++            # The private index captures new files, deletions and committed edits together.
++            trial_git(tree, local_env, "add", "-A", "--", ".")
++            patch = trial_git(tree, local_env, "diff", "--cached", "--binary", "--full-index", "--no-ext-diff",
++                              "--no-textconv", base, "--")
++            if scope == NOT_RUN:
++                stats = trial_git(tree, local_env, "diff", "--cached", "--no-renames", "--numstat", "-z", base, "--")
++                added = sum(int(n) for entry in stats.split(b"\0") if entry
++                            for n in [entry.split(b"\t", 1)[0]] if n != b"-")
++            if scope == 0:
++                test_exit, failure = trial_process(test, tree, local_env, b"", args.timeout)
++            outcome = measured_outcome(cli, scope, test_exit)
++            rounds.append(dict(version=2, trial=True, task=args.task, coder=args.coder,
++                               run="trial/" + args.coder, round=number, cli_exit=cli, scope_exit=scope,
++                               test_exit=test_exit, kept=False, added=added, outcome=outcome,
++                               seconds=round(time.monotonic() - started)))
++            if outcome != "test-failed" or test_exit in (124, 127):
++                break
++            prompt = brief + b"\n\nFocused test output:\n" + failure
++    return rounds, logs, patch
++
++
++def import_trial(root, phase, path, settings):
++    path = root / path
++    if path.resolve() != path or phase not in path.parents or path.name != "result.json":
++        raise ValueError("expected a trial result in the selected phase")
++    result = json.loads(path.read_text(encoding="utf-8"))
++    fields = {"version", "task", "coder", "primary", "base", "brief_sha256", "patch_sha256", "transcript_sha256", "rounds"}
++    if not isinstance(result, dict) or result.keys() != fields:
++        raise ValueError("invalid trial result fields")
++    if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", result["base"]):
++        raise ValueError("invalid trial base object id")
++    if not re.fullmatch(r"[a-f0-9]{64}", result["brief_sha256"]):
++        raise ValueError("invalid trial brief digest")
++    folder = trial_folder(phase, result["task"], result["coder"])
++    if path.parent != folder or type(result["version"]) is not int or result["version"] != 1:
++        raise ValueError("invalid trial result location or version")
++    patch = folder / "trial.patch"
++    if patch.is_symlink() or hashlib.sha256(patch.read_bytes()).hexdigest() != result["patch_sha256"]:
++        raise ValueError("trial patch digest mismatch")
++    rows = result["rounds"]
++    if not isinstance(rows, list) or len(rows) not in (1, 2):
++        raise ValueError("expected one or two trial rounds")
++    digests = result["transcript_sha256"]
++    if not isinstance(digests, list) or len(digests) != len(rows) or not all(re.fullmatch(r"[a-f0-9]{64}", h) for h in digests):
++        raise ValueError("invalid trial transcript digests")
++    for i, row in enumerate(rows, 1):
++        validate_round(row, settings["tools"])
++        if (row["version"], row["task"], row["coder"], row["round"]) != (2, result["task"], result["coder"], i):
++            raise ValueError("trial result and round identities disagree")
++    if len(rows) == 2 and (rows[0]["outcome"] != "test-failed" or rows[0]["test_exit"] in (124, 127)):
++        raise ValueError("only a failing test gets a follow-up")
++    store_rounds(root, phase / ROUND_FILE, rows, settings, idempotent=True)
++    return dict(imported=len(rows))
++
++
++def trial(root, args, settings):
++    phase = round_path(root, args.phase_dir, settings).parent
++    if args.import_result:
++        return import_trial(root, phase, args.import_result, settings)
++    task_id(args.task)
++    if not args.primary:
++        raise ValueError("--primary is required")
++    if not settings["pool_script"].is_file():
++        return dict(selected=[])
++    policy = sibling_json(root, settings["pool_script"], "show", "--json").get("trials")
++    if not policy:
++        return dict(selected=[])
++    roster = trial_candidates(policy, args.task, args.primary, args.request)
++    if not roster or not policy["max_runs_per_phase"]:
++        return dict(selected=[])
++    ledger = read_rounds(phase / ROUND_FILE, settings["tools"])
++    def available(reserve=None):
++        return available_trials(root, phase, args.task, roster, policy["max_runs_per_phase"], ledger, reserve)
++    if args.coder is not None:
++        if "/" not in args.coder:
++            args.coder += "/default"
++        roster = [c for c in roster if c == args.coder]
++    selected = available()
++    if args.coder is None:
++        return dict(selected=selected, directories=[str(trial_folder(phase, args.task, c).relative_to(root)) for c in selected])
++    if args.coder not in selected:
++        return dict(selected=[])
++    parse_trailer(args.coder, settings["tools"])
++    command, test = trial_argv(args.command, "--command"), trial_argv(args.test, "--test")
++    tool, model = args.coder.split("/", 1)
++    if command[0] != tool:
++        raise ValueError("trial command must invoke the selected tool")
++    model_args = [command[i + 1:i + 2] for i, arg in enumerate(command) if arg in ("-m", "--model")]
++    if (model != "default" and model_args != [["{model}"]]) or (model == "default" and model_args):
++        raise ValueError("use one -m or --model {model} for a named model, none for the CLI default")
++    if any(arg.startswith("--model=") or arg.startswith("-m") and not arg.startswith("--") and arg != "-m" for arg in command):
++        raise ValueError("use separate arguments for the model selector")
++    if not args.allow or args.max_added is None or args.max_added < 0 or args.timeout <= 0:
++        raise ValueError("supply --allow, a nonnegative --max-added and a positive --timeout")
++    if not args.base or not args.brief or not settings["scope_script"].is_file():
++        raise ValueError("trial needs a base, a brief and the scope gate")
++    base = git(root, "rev-parse", "--verify", "--end-of-options", args.base + "^{commit}").decode().strip()
++    brief = (root / args.brief).read_bytes()
++    if "{brief}" in command:
++        brief.decode()
++    folder = trial_folder(phase, args.task, args.coder)
++    if folder.exists() or args.coder not in available(args.coder):
++        return dict(selected=[])
++    print("trial evidence: " + str(folder.relative_to(root)), file=sys.stderr, flush=True)
++    folder.parent.mkdir(parents=True, exist_ok=True)
++    common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
++    log_dir = common / "coders-trial-logs" / folder.relative_to(root)
++    rounds, logs, patch = execute_trial(root, args, settings, base, command, test, brief, log_dir)
++    result = dict(version=1, task=args.task, coder=args.coder, primary=args.primary, base=base,
++                  brief_sha256=hashlib.sha256(brief).hexdigest(), patch_sha256=hashlib.sha256(patch).hexdigest(),
++                  transcript_sha256=logs, rounds=rounds)
++    with tempfile.TemporaryDirectory(dir=folder.parent) as staged:
++        stage = Path(staged) / "run"
++        stage.mkdir()
++        (stage / "trial.patch").write_bytes(patch)
++        (stage / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
++        stage.rename(folder)
++    return dict(selected=[args.coder], result=str((folder / "result.json").relative_to(root)))
++
++
++def trial_report(phases):
++    counts = defaultdict(Counter)
++    for ledger in phases.values():
++        last = {}
++        for row in ledger.values():
++            key = (row["task"], row["run"])
++            if key not in last or row["round"] > last[key]["round"]:
++                last[key] = row
++        for (task, run), row in last.items():
++            if run == "primary":
++                continue
++            c = counts[row["coder"]]
++            c["runs"] += 1
++            c["ok"] += int(row.get("test_exit") == 0 and row["scope_exit"] == 0)
++            c["unmeasured"] += int(row["version"] == 1)
++            primary = last.get((task, "primary"))
++            if primary:
++                c["paired"] += 1
++                c["primary"] += primary["added"]
++                c["trial"] += row["added"]
++    return [dict(coder=coder, runs=c["runs"], unmeasured=c["unmeasured"], paired=c["paired"],
++                 paired_primary_added=c["primary"], paired_trial_added=c["trial"],
++                 success=dict(numerator=c["ok"], denominator=c["runs"], rate=c["ok"] / c["runs"]))
++            for coder, c in sorted(counts.items())]
++
++
+ def main(argv=None):
+     parser = argparse.ArgumentParser(description=__doc__)
+     sub = parser.add_subparsers(dest="cmd", required=True)
+@@ -879,6 +1177,15 @@ def main(argv=None):
+     kept.add_argument("--kept", action="store_true")
+     kept.add_argument("--discarded", dest="kept", action="store_false")
+     p.add_argument("--replace", action="store_true")
++    p = sub.add_parser("trial", help="preview or run a local opt-in coder trial, or import its result")
++    p.add_argument("--phase-dir", required=True)
++    for name in ("task", "primary", "coder", "base", "brief", "command", "test", "import-result"):
++        p.add_argument("--" + name)
++    p.add_argument("--request", action="store_true")
++    p.add_argument("--one-round", action="store_true")
++    p.add_argument("--allow", action="append")
++    p.add_argument("--max-added", type=int)
++    p.add_argument("--timeout", type=int, default=300)
+     p = sub.add_parser("versions")
+     cadence = p.add_mutually_exclusive_group()
+     cadence.add_argument("--due", action="store_true")
+@@ -892,7 +1199,9 @@ def main(argv=None):
+         settings = load_settings(root)
+         if args.cmd == "versions":
+             return versions(root, args, settings)
+-        if args.cmd == "round":
++        if args.cmd == "trial":
++            print(json.dumps(trial(root, args, settings)))
++        elif args.cmd == "round":
+             write_round(root, args, settings)
+         elif args.cmd == "stamp":
+             print(stamp(root, args, settings))
+@@ -901,12 +1210,22 @@ def main(argv=None):
+             report = report_rows(root, args.since, args.by, settings)
+             if phases:
+                 report["rounds"] = round_report(phases)
++                trials = trial_report(phases)
++                if trials:
++                    report["trials"] = trials
+             if args.json:
+                 print(json.dumps(report))
+             else:
+                 print_report(report)
+                 if phases:
+                     print_round_report(report["rounds"])
++                if "trials" in report:
++                    print("trial coder\truns\tsuccess\tpaired tasks\tprimary added\ttrial added\tunmeasured")
++                    for row in report["trials"]:
++                        rate = row["success"]
++                        share = f"{rate['numerator']}/{rate['denominator']} ({rate['rate']:.1%})"
++                        print(row["coder"], row["runs"], share, row["paired"], row["paired_primary_added"],
++                              row["paired_trial_added"], row["unmeasured"], sep="\t")
+         elif args.cmd == "check":
+             phase_tasks = set() if args.phase_dir else None
+             rows, n = check_rows(root, args.base, args.pending, settings, phase_tasks)
+@@ -935,7 +1254,7 @@ def main(argv=None):
+             if git(root, "status", "--porcelain", "-z"):
+                 print("note: the working tree differs from HEAD; components are the working tree's", file=out)
+         return 0
+-    except (ValueError, OSError, KeyError, TypeError) as exc:
++    except (ValueError, OSError, KeyError, TypeError, sqlite3.Error) as exc:
+         print(f"coders: {exc}", file=sys.stderr)
+         return 2
+ 
+diff --git a/plugins/dvt-phase/.claude-plugin/plugin.json b/plugins/dvt-phase/.claude-plugin/plugin.json
+index 45271c1..3201d09 100644
+--- a/plugins/dvt-phase/.claude-plugin/plugin.json
++++ b/plugins/dvt-phase/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-phase",
+-  "version": "0.1.14",
++  "version": "0.1.15",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-phase/skills/coders/SKILL.md b/plugins/dvt-phase/skills/coders/SKILL.md
+index 3e24a8e..64b5799 100644
+--- a/plugins/dvt-phase/skills/coders/SKILL.md
++++ b/plugins/dvt-phase/skills/coders/SKILL.md
+@@ -70,3 +70,25 @@ The phase supervisor records each scope gate and retention decision with `round
+ The committed file is FOLDER/coders-rounds.jsonl, one JSON object per line with version 1, task, run, round, coder, outcome, scope_exit, added, seconds and kept. FOLDER is a direct child of the project setting `phases_dir` (default .planning/phases). Obtain the project-unique task trailer from `stamp --task NN-MM-T1`. Each task with retained work gets one commit with that trailer and one author trailer per contributing coder. At phase close use `check --base BASE --phase-dir FOLDER`. The check searches reachable history for the task commit, including after a cherry-pick. It also checks that task trailers in the selected history range have a primary ledger row. A broad range can include a task recorded in another phase.
+ 
+ The report adds primary round counts when a ledger exists. Use `--phase-dir FOLDER` to select one phase. The Git history bound applies to commit metrics. Each participating coder gets one task credit. Only round one's coder gets the first-round opportunity. A run's final outcome comes from its highest numbered round.
++
++## Isolated trials in the phase workflow
++
++The developer opts in with an untracked local `.devtools/coders.local.toml`:
++
++```toml
++[trials]
++coders = ["qwen/qwen4-max"]
++primaries = ["codex"]
++every = 5
++max_runs_per_phase = 3
++```
++
++The team file cannot enable trials. Without a local table Implement starts none. A bare coder name selects its CLI default. The first slash separates a tool and a named model. A primary tool matches its models, or list the exact primary tool/model. A task is sampled when its SHA-256 as an integer is divisible by `every`. Zero selects on request only. `--request` bypasses sampling; the primary filter and cap still apply.
++
++Preview with `coders trial --phase-dir FOLDER --task ID --primary TOOL/MODEL`. Its JSON lists the eligible coders and planned directories within the remaining capacity. The phase supervisor launches each selected coder using the same flags, plus `--coder TOOL/MODEL --base SHA --brief FILE --command JSON_ARGV --test JSON_ARGV --allow PATH --max-added N`. Repeat `--allow` for other permitted paths. Use the exact base of the primary task. Supply trusted command arguments following Implement's proven coder recipes. The executable must name the selected tool. Use a separate `-m` or `--model` and `{model}` argument for its named model. Use `{brief}` as a complete argument for a CLI that takes the brief in argv. Otherwise the tool receives the brief bytes on standard input. Set the required provider environment before launching. The scope and test commands run with the local process environment for paths, locale and Python settings.
++
++The runner announces the evidence location, reserves one task/coder slot across linked tracks and runs in a private, detached Git working tree fetched from the specified commit. The working tree is removed afterward. A working directory isolates ordinary project edits; the CLI still has its normal host permissions. A coder failure, timeout or scope refusal ends the run. A completed failed test permits one follow-up using the same model, brief and test output. Use `--one-round` to disallow it. The per-process `--timeout` defaults to 300 seconds. A reservation survives an interrupted run so retrying cannot silently spend twice. A slot is local to this Git checkout family; imported historical runs also count in a new checkout.
++
++The result JSON and binary-capable patch appear together under the phase's evidence folder. Before committing, keep this trial evidence gitignored, as with other raw coder evidence. Per-round transcripts are private files under `coders-trial-logs` in the Git common directory, followed by the printed project-relative evidence path and `round-N.log`. Their digests are in the result. Archive them with the phase's other ignored transcripts between tasks as needed. Only the primary supervisor writes the phase ledger, using `coders trial --phase-dir FOLDER --import-result PATH`. Reimporting identical rows is safe. It verifies the patch digest and imports all rounds atomically. Commit the ledger and any project-required manifest by path.
++
++Version 2 trial rows include the CLI, scope and test exits and `trial: true`. A test that never ran is recorded as `not run`. The comparison uses the last round, reports the runs that ended with both gates exiting 0, and sums line additions over tasks with both a primary and a trial. Version 1 trial rows lack a test exit and are counted as unmeasured. The `scope_script` setting can point to a project-relative copy of codex_gate.py.
+diff --git a/plugins/dvt-phase/skills/coders/scripts/coders_tool.py b/plugins/dvt-phase/skills/coders/scripts/coders_tool.py
+index e01e6f5..36c867c 100644
+--- a/plugins/dvt-phase/skills/coders/scripts/coders_tool.py
++++ b/plugins/dvt-phase/skills/coders/scripts/coders_tool.py
+@@ -3,15 +3,20 @@ from __future__ import annotations
+ 
+ import argparse
+ from collections import Counter, defaultdict
++from contextlib import closing
+ from datetime import datetime, timezone
++import hashlib
+ import json
+ import math
+ import os
+ from pathlib import Path
+ import re
++import signal
++import sqlite3
+ import subprocess
+ import sys
+ import tempfile
++import time
+ 
+ 
+ HERE = Path(__file__).resolve()
+@@ -22,6 +27,7 @@ DEFAULT_SETTINGS = {
+     "pool_script": "",
+     "index_script": "",
+     "review_script": "",
++    "scope_script": "",
+     "phases_dir": ".planning/phases",
+     "interval_days": 14,
+     "version_timeout_seconds": 4,
+@@ -69,7 +75,8 @@ def load_settings(root):
+     timeout = settings["version_timeout_seconds"]
+     if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
+         raise ValueError("version_timeout_seconds: expected a positive, finite timeout")
+-    for key, relative in [("review_script", "process-phase/scripts/review_tool.py"), ("pool_script", "process-phase/scripts/coder_pool.py"),
++    for key, relative in [("scope_script", "process-phase/scripts/codex_gate.py"),
++                          ("review_script", "process-phase/scripts/review_tool.py"), ("pool_script", "process-phase/scripts/coder_pool.py"),
+                           ("index_script", "components/scripts/components_index.py")]:
+         value = settings[key]
+         if not isinstance(value, str) or Path(value).is_absolute():
+@@ -674,9 +681,10 @@ def validate_round(row, tools):
+     if not isinstance(row, dict):
+         raise ValueError("round must be an object")
+     version = row.get("version")
+-    if type(version) is not int or version != 1:
++    if type(version) is not int or version not in (1, 2):
+         raise ValueError(f"unsupported rounds version {version!r}")
+-    if row.keys() != ROUND_FIELDS:
++    extra = {"trial", "test_exit", "cli_exit"} if version == 2 else set()
++    if row.keys() != ROUND_FIELDS | extra:
+         raise ValueError("missing or unknown round fields")
+     task_id(row["task"])
+     coder = row["coder"]
+@@ -684,10 +692,16 @@ def validate_round(row, tools):
+         raise ValueError("coder must be a tool/model or human")
+     if row["run"] not in ("primary", "trial/" + coder):
+         raise ValueError("run must be primary or trial/TOOL/MODEL for this coder")
+-    for field in ("round", "scope_exit", "added", "seconds"):
++    numeric = ("round", "added", "seconds") if version == 2 else ("round", "scope_exit", "added", "seconds")
++    for field in numeric:
+         if type(row[field]) is not int or row[field] < int(field == "round"):
+             raise ValueError(f"invalid {field}")
+-    if row["outcome"] not in ROUND_OUTCOMES or (row["scope_exit"] != 0) != (row["outcome"] == "scope-refused"):
++    if version == 2:
++        if row["trial"] is not True or row["run"] == "primary" or row["round"] > 2:
++            raise ValueError("invalid measured trial round")
++        if row["outcome"] != measured_outcome(row["cli_exit"], row["scope_exit"], row["test_exit"]):
++            raise ValueError("trial outcome inconsistent with exits")
++    elif row["outcome"] not in ROUND_OUTCOMES or (row["scope_exit"] != 0) != (row["outcome"] == "scope-refused"):
+         raise ValueError("outcome inconsistent with scope exit")
+     if type(row["kept"]) is not bool or row["kept"] and row["run"] != "primary":
+         raise ValueError("only primary work may be kept")
+@@ -714,7 +728,11 @@ def write_round(root, args, settings):
+     path = round_path(root, args.phase_dir, settings)
+     row = {field: getattr(args, field) for field in ROUND_FIELDS - {"version"}}
+     row["version"] = 1
+-    key = validate_round(row, settings["tools"])
++    store_rounds(root, path, [row], settings, replace=args.replace)
++    print(json.dumps(row, sort_keys=True))
++
++
++def store_rounds(root, path, incoming, settings, replace=False, idempotent=False):
+     common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
+     with (common / "coders-rounds.lock").open("a+b") as lock:
+         if os.name == "nt":
+@@ -725,9 +743,11 @@ def write_round(root, args, settings):
+             import fcntl
+             fcntl.flock(lock, fcntl.LOCK_EX)
+         rows = read_rounds(path, settings["tools"])
+-        if key in rows and not args.replace:
+-            raise ValueError(f"duplicate round {key}; use --replace")
+-        rows[key] = row
++        for row in incoming:
++            key = validate_round(row, settings["tools"])
++            if key in rows and not replace and not (idempotent and rows[key] == row):
++                raise ValueError(f"duplicate round {key}; use --replace")
++            rows[key] = row
+         temporary = None
+         try:
+             with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8") as out:
+@@ -738,7 +758,6 @@ def write_round(root, args, settings):
+         finally:
+             if temporary is not None:
+                 temporary.unlink(missing_ok=True)
+-    print(json.dumps(row, sort_keys=True))
+ 
+ 
+ def read_phase_rounds(root, phase, settings):
+@@ -838,6 +857,285 @@ def print_round_report(report):
+         print(row["coder"], row["tasks"], row["rounds"], row["scope_refusals"], *rates, sep="\t")
+ 
+ 
++NOT_RUN = "not run"
++
++
++def measured_outcome(cli, scope, test):
++    if type(cli) is not int:
++        raise ValueError("invalid trial CLI exit")
++    if cli:
++        if (scope, test) != (NOT_RUN, NOT_RUN):
++            raise ValueError("a failed coder does not run the gates")
++        return "timeout" if cli == 124 else "failed"
++    if type(scope) is not int:
++        raise ValueError("invalid trial scope exit")
++    if scope:
++        if test != NOT_RUN:
++            raise ValueError("test must be not run after a scope refusal")
++        return "scope-refused"
++    if test == NOT_RUN:
++        return "test-not-run"
++    if type(test) is not int:
++        raise ValueError("invalid trial test exit")
++    return "test-failed" if test else "accepted"
++
++
++def trial_folder(phase, task, coder):
++    suffix = hashlib.sha256(coder.encode()).hexdigest()[:24]
++    path = phase / (phase.name.split("-")[0] + "-EVIDENCE") / "trials" / task_id(task) / suffix
++    if path.resolve() != path:
++        raise ValueError("trial evidence directory must not be a symbolic link")
++    return path
++
++
++def trial_candidates(policy, task, primary, request):
++    primary_tool = primary.partition("/")[0]
++    if not any(p in (primary, primary_tool) for p in policy["primaries"]):
++        return []
++    every = policy["every"]
++    if not request and (not every or int.from_bytes(hashlib.sha256(task.encode()).digest(), "big") % every):
++        return []
++    names = [c if "/" in c else c + "/default" for c in policy["coders"]]
++    return list(dict.fromkeys(names))
++
++
++def available_trials(root, phase, task, roster, cap, ledger, reserve=None):
++    """Serialize cap and duplicate checks across all tracks of this checkout family."""
++    phase_key = phase.relative_to(root).as_posix()
++    common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
++    db_path = common / "coders-trials.sqlite3"
++    prior = {(r["task"], r["coder"]) for r in ledger.values() if r["run"] != "primary"}
++    def choices():
++        return [c for c in roster if (task, c) not in prior][:max(0, cap - len(prior))]
++    if reserve is None and not db_path.exists():
++        return choices()
++    with closing(sqlite3.connect(db_path, timeout=30)) as db:
++        db.execute("BEGIN IMMEDIATE")
++        db.execute("CREATE TABLE IF NOT EXISTS runs (phase TEXT, task TEXT, coder TEXT, PRIMARY KEY(phase,task,coder))")
++        prior.update(db.execute("SELECT task,coder FROM runs WHERE phase=?", (phase_key,)))
++        selected = choices()
++        if reserve in selected:
++            db.execute("INSERT INTO runs VALUES (?,?,?)", (phase_key, task, reserve))
++        db.commit()
++        return selected
++
++
++def trial_argv(raw, label):
++    value = json.loads(raw or "null")
++    if not isinstance(value, list) or not value or not all(isinstance(v, str) and "\0" not in v for v in value):
++        raise ValueError(f"{label} must be a nonempty JSON argv array")
++    return value
++
++
++def trial_process(argv, tree, env, data, timeout):
++    """Keep provider output private. Stop the process group when its time expires."""
++    try:
++        proc = subprocess.Popen(argv, cwd=tree, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++                                stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
++    except OSError as exc:
++        return NOT_RUN, str(exc).encode()
++    try:
++        output, _ = proc.communicate(data, timeout=timeout)
++        return proc.returncode, output
++    except subprocess.TimeoutExpired:
++        if os.name == "nt":
++            proc.kill()
++        else:
++            try:
++                os.killpg(proc.pid, signal.SIGKILL)
++            except ProcessLookupError:
++                pass
++        output, _ = proc.communicate()
++        return 124, output
++
++
++def trial_git(tree, env, *args):
++    cmd = ["git", *GIT_CONFIG, "-c", "core.hooksPath=" + os.devnull, *args]
++    p = subprocess.run(cmd, cwd=tree, env=env, capture_output=True)
++    if p.returncode:
++        raise ValueError("trial git " + args[0] + " failed: " + os.fsdecode(p.stderr).strip())
++    return p.stdout
++
++
++def execute_trial(root, args, settings, base, command, test, brief, log_dir):
++    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
++    # The provider process alone needs provider credentials.
++    local_env = {k: env[k] for k in ("PATH", "HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL",
++                 "VIRTUAL_ENV", "PYTHONPATH", "PYTHONDONTWRITEBYTECODE", "SystemRoot", "TEMP", "TMP", "PATHEXT") if k in env}
++    model = args.coder.partition("/")[2]
++    rounds, logs = [], []
++    log_dir.mkdir(mode=0o700, parents=True, exist_ok=False)
++    prompt = brief
++    with tempfile.TemporaryDirectory(prefix="coders-trial-") as tmp:
++        tree = Path(tmp)
++        trial_git(tree, local_env, "init", "-q")
++        trial_git(tree, local_env, "fetch", "--quiet", "--no-tags", "--depth=1", "--", str(root), base)
++        trial_git(tree, local_env, "checkout", "--quiet", "--detach", base)
++        for number in range(1, 2 if args.one_round else 3):
++            started = time.monotonic()
++            argv = [model if arg == "{model}" else prompt.decode(errors="replace") if arg == "{brief}" else arg for arg in command]
++            cli, output = trial_process(argv, tree, env, b"" if "{brief}" in command else prompt, args.timeout)
++            if cli == NOT_RUN:
++                cli = 127
++            with (log_dir / f"round-{number}.log").open("xb") as log:
++                log.write(output)
++            logs.append(hashlib.sha256(output).hexdigest())
++            scope = test_exit = NOT_RUN
++            added = 0
++            if cli == 0:
++                gate = [sys.executable, str(settings["scope_script"]), "--base", base,
++                        "--max-added", str(args.max_added), "--json"]
++                for path in args.allow:
++                    gate.extend(["--allow", path])
++                scope, counts = trial_process(gate, tree, local_env, b"", args.timeout)
++                if scope in (0, 1):
++                    added = json.loads(counts)["added"]
++            # The private index captures new files, deletions and committed edits together.
++            trial_git(tree, local_env, "add", "-A", "--", ".")
++            patch = trial_git(tree, local_env, "diff", "--cached", "--binary", "--full-index", "--no-ext-diff",
++                              "--no-textconv", base, "--")
++            if scope == NOT_RUN:
++                stats = trial_git(tree, local_env, "diff", "--cached", "--no-renames", "--numstat", "-z", base, "--")
++                added = sum(int(n) for entry in stats.split(b"\0") if entry
++                            for n in [entry.split(b"\t", 1)[0]] if n != b"-")
++            if scope == 0:
++                test_exit, failure = trial_process(test, tree, local_env, b"", args.timeout)
++            outcome = measured_outcome(cli, scope, test_exit)
++            rounds.append(dict(version=2, trial=True, task=args.task, coder=args.coder,
++                               run="trial/" + args.coder, round=number, cli_exit=cli, scope_exit=scope,
++                               test_exit=test_exit, kept=False, added=added, outcome=outcome,
++                               seconds=round(time.monotonic() - started)))
++            if outcome != "test-failed" or test_exit in (124, 127):
++                break
++            prompt = brief + b"\n\nFocused test output:\n" + failure
++    return rounds, logs, patch
++
++
++def import_trial(root, phase, path, settings):
++    path = root / path
++    if path.resolve() != path or phase not in path.parents or path.name != "result.json":
++        raise ValueError("expected a trial result in the selected phase")
++    result = json.loads(path.read_text(encoding="utf-8"))
++    fields = {"version", "task", "coder", "primary", "base", "brief_sha256", "patch_sha256", "transcript_sha256", "rounds"}
++    if not isinstance(result, dict) or result.keys() != fields:
++        raise ValueError("invalid trial result fields")
++    if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", result["base"]):
++        raise ValueError("invalid trial base object id")
++    if not re.fullmatch(r"[a-f0-9]{64}", result["brief_sha256"]):
++        raise ValueError("invalid trial brief digest")
++    folder = trial_folder(phase, result["task"], result["coder"])
++    if path.parent != folder or type(result["version"]) is not int or result["version"] != 1:
++        raise ValueError("invalid trial result location or version")
++    patch = folder / "trial.patch"
++    if patch.is_symlink() or hashlib.sha256(patch.read_bytes()).hexdigest() != result["patch_sha256"]:
++        raise ValueError("trial patch digest mismatch")
++    rows = result["rounds"]
++    if not isinstance(rows, list) or len(rows) not in (1, 2):
++        raise ValueError("expected one or two trial rounds")
++    digests = result["transcript_sha256"]
++    if not isinstance(digests, list) or len(digests) != len(rows) or not all(re.fullmatch(r"[a-f0-9]{64}", h) for h in digests):
++        raise ValueError("invalid trial transcript digests")
++    for i, row in enumerate(rows, 1):
++        validate_round(row, settings["tools"])
++        if (row["version"], row["task"], row["coder"], row["round"]) != (2, result["task"], result["coder"], i):
++            raise ValueError("trial result and round identities disagree")
++    if len(rows) == 2 and (rows[0]["outcome"] != "test-failed" or rows[0]["test_exit"] in (124, 127)):
++        raise ValueError("only a failing test gets a follow-up")
++    store_rounds(root, phase / ROUND_FILE, rows, settings, idempotent=True)
++    return dict(imported=len(rows))
++
++
++def trial(root, args, settings):
++    phase = round_path(root, args.phase_dir, settings).parent
++    if args.import_result:
++        return import_trial(root, phase, args.import_result, settings)
++    task_id(args.task)
++    if not args.primary:
++        raise ValueError("--primary is required")
++    if not settings["pool_script"].is_file():
++        return dict(selected=[])
++    policy = sibling_json(root, settings["pool_script"], "show", "--json").get("trials")
++    if not policy:
++        return dict(selected=[])
++    roster = trial_candidates(policy, args.task, args.primary, args.request)
++    if not roster or not policy["max_runs_per_phase"]:
++        return dict(selected=[])
++    ledger = read_rounds(phase / ROUND_FILE, settings["tools"])
++    def available(reserve=None):
++        return available_trials(root, phase, args.task, roster, policy["max_runs_per_phase"], ledger, reserve)
++    if args.coder is not None:
++        if "/" not in args.coder:
++            args.coder += "/default"
++        roster = [c for c in roster if c == args.coder]
++    selected = available()
++    if args.coder is None:
++        return dict(selected=selected, directories=[str(trial_folder(phase, args.task, c).relative_to(root)) for c in selected])
++    if args.coder not in selected:
++        return dict(selected=[])
++    parse_trailer(args.coder, settings["tools"])
++    command, test = trial_argv(args.command, "--command"), trial_argv(args.test, "--test")
++    tool, model = args.coder.split("/", 1)
++    if command[0] != tool:
++        raise ValueError("trial command must invoke the selected tool")
++    model_args = [command[i + 1:i + 2] for i, arg in enumerate(command) if arg in ("-m", "--model")]
++    if (model != "default" and model_args != [["{model}"]]) or (model == "default" and model_args):
++        raise ValueError("use one -m or --model {model} for a named model, none for the CLI default")
++    if any(arg.startswith("--model=") or arg.startswith("-m") and not arg.startswith("--") and arg != "-m" for arg in command):
++        raise ValueError("use separate arguments for the model selector")
++    if not args.allow or args.max_added is None or args.max_added < 0 or args.timeout <= 0:
++        raise ValueError("supply --allow, a nonnegative --max-added and a positive --timeout")
++    if not args.base or not args.brief or not settings["scope_script"].is_file():
++        raise ValueError("trial needs a base, a brief and the scope gate")
++    base = git(root, "rev-parse", "--verify", "--end-of-options", args.base + "^{commit}").decode().strip()
++    brief = (root / args.brief).read_bytes()
++    if "{brief}" in command:
++        brief.decode()
++    folder = trial_folder(phase, args.task, args.coder)
++    if folder.exists() or args.coder not in available(args.coder):
++        return dict(selected=[])
++    print("trial evidence: " + str(folder.relative_to(root)), file=sys.stderr, flush=True)
++    folder.parent.mkdir(parents=True, exist_ok=True)
++    common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
++    log_dir = common / "coders-trial-logs" / folder.relative_to(root)
++    rounds, logs, patch = execute_trial(root, args, settings, base, command, test, brief, log_dir)
++    result = dict(version=1, task=args.task, coder=args.coder, primary=args.primary, base=base,
++                  brief_sha256=hashlib.sha256(brief).hexdigest(), patch_sha256=hashlib.sha256(patch).hexdigest(),
++                  transcript_sha256=logs, rounds=rounds)
++    with tempfile.TemporaryDirectory(dir=folder.parent) as staged:
++        stage = Path(staged) / "run"
++        stage.mkdir()
++        (stage / "trial.patch").write_bytes(patch)
++        (stage / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
++        stage.rename(folder)
++    return dict(selected=[args.coder], result=str((folder / "result.json").relative_to(root)))
++
++
++def trial_report(phases):
++    counts = defaultdict(Counter)
++    for ledger in phases.values():
++        last = {}
++        for row in ledger.values():
++            key = (row["task"], row["run"])
++            if key not in last or row["round"] > last[key]["round"]:
++                last[key] = row
++        for (task, run), row in last.items():
++            if run == "primary":
++                continue
++            c = counts[row["coder"]]
++            c["runs"] += 1
++            c["ok"] += int(row.get("test_exit") == 0 and row["scope_exit"] == 0)
++            c["unmeasured"] += int(row["version"] == 1)
++            primary = last.get((task, "primary"))
++            if primary:
++                c["paired"] += 1
++                c["primary"] += primary["added"]
++                c["trial"] += row["added"]
++    return [dict(coder=coder, runs=c["runs"], unmeasured=c["unmeasured"], paired=c["paired"],
++                 paired_primary_added=c["primary"], paired_trial_added=c["trial"],
++                 success=dict(numerator=c["ok"], denominator=c["runs"], rate=c["ok"] / c["runs"]))
++            for coder, c in sorted(counts.items())]
++
++
+ def main(argv=None):
+     parser = argparse.ArgumentParser(description=__doc__)
+     sub = parser.add_subparsers(dest="cmd", required=True)
+@@ -879,6 +1177,15 @@ def main(argv=None):
+     kept.add_argument("--kept", action="store_true")
+     kept.add_argument("--discarded", dest="kept", action="store_false")
+     p.add_argument("--replace", action="store_true")
++    p = sub.add_parser("trial", help="preview or run a local opt-in coder trial, or import its result")
++    p.add_argument("--phase-dir", required=True)
++    for name in ("task", "primary", "coder", "base", "brief", "command", "test", "import-result"):
++        p.add_argument("--" + name)
++    p.add_argument("--request", action="store_true")
++    p.add_argument("--one-round", action="store_true")
++    p.add_argument("--allow", action="append")
++    p.add_argument("--max-added", type=int)
++    p.add_argument("--timeout", type=int, default=300)
+     p = sub.add_parser("versions")
+     cadence = p.add_mutually_exclusive_group()
+     cadence.add_argument("--due", action="store_true")
+@@ -892,7 +1199,9 @@ def main(argv=None):
+         settings = load_settings(root)
+         if args.cmd == "versions":
+             return versions(root, args, settings)
+-        if args.cmd == "round":
++        if args.cmd == "trial":
++            print(json.dumps(trial(root, args, settings)))
++        elif args.cmd == "round":
+             write_round(root, args, settings)
+         elif args.cmd == "stamp":
+             print(stamp(root, args, settings))
+@@ -901,12 +1210,22 @@ def main(argv=None):
+             report = report_rows(root, args.since, args.by, settings)
+             if phases:
+                 report["rounds"] = round_report(phases)
++                trials = trial_report(phases)
++                if trials:
++                    report["trials"] = trials
+             if args.json:
+                 print(json.dumps(report))
+             else:
+                 print_report(report)
+                 if phases:
+                     print_round_report(report["rounds"])
++                if "trials" in report:
++                    print("trial coder\truns\tsuccess\tpaired tasks\tprimary added\ttrial added\tunmeasured")
++                    for row in report["trials"]:
++                        rate = row["success"]
++                        share = f"{rate['numerator']}/{rate['denominator']} ({rate['rate']:.1%})"
++                        print(row["coder"], row["runs"], share, row["paired"], row["paired_primary_added"],
++                              row["paired_trial_added"], row["unmeasured"], sep="\t")
+         elif args.cmd == "check":
+             phase_tasks = set() if args.phase_dir else None
+             rows, n = check_rows(root, args.base, args.pending, settings, phase_tasks)
+@@ -935,7 +1254,7 @@ def main(argv=None):
+             if git(root, "status", "--porcelain", "-z"):
+                 print("note: the working tree differs from HEAD; components are the working tree's", file=out)
+         return 0
+-    except (ValueError, OSError, KeyError, TypeError) as exc:
++    except (ValueError, OSError, KeyError, TypeError, sqlite3.Error) as exc:
+         print(f"coders: {exc}", file=sys.stderr)
+         return 2
+ 
+diff --git a/plugins/dvt-phase/skills/process-phase/references/implement.md b/plugins/dvt-phase/skills/process-phase/references/implement.md
+index b629323..0cd2853 100644
+--- a/plugins/dvt-phase/skills/process-phase/references/implement.md
++++ b/plugins/dvt-phase/skills/process-phase/references/implement.md
+@@ -154,6 +154,12 @@ cd <track-worktree> && claude -p --resume <session_id> --permission-mode acceptE
+ - It has network access (the API needs it), so the per-round scope check (§2.3) is the guard, as for gemini. It does not commit.
+ - Its transcripts go under `NN-EVIDENCE/codex/` (gitignored, listed in `MANIFEST.md`, §5).
+ 
++### Optional trials beside a primary task
++
++At the start of Implement, read the developer-local trials table from `coder_pool.py show --json`. Preview the task ids with `coders trial --phase-dir FOLDER --task ID --primary TOOL/MODEL` and tell the owner which tasks, coders and evidence directories were selected. With no trial roster, continue directly to the primary round. A local selection within the cap authorizes the run.
++
++Give the trial the same frozen base, unchanged brief, allowlist, added-line budget and focused test as the primary. Use the trial invocation in the coders skill with this section's coder argv. For Qwen use `{model}` as the argument to `-m` and feed the brief on stdin. For Kimi's proved default use `{brief}` as its prompt argument. A trial may run beside the primary while its reservation counts against the phase cap. After the primary is between tasks, import the result with `trial --phase-dir FOLDER --import-result PATH` and record the manifest. Primary rounds and task commits use only retained primary work. The trial's patch is evidence and is never applied or merged.
++
+ ### 2.3 Focused verification and scope
+ 
+ For each fix, first reproduce the defect with a focused failing test. Run that
+diff --git a/plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py b/plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py
+index a3571ce..236196a 100644
+--- a/plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py
++++ b/plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py
+@@ -352,7 +352,17 @@ def local_config_path(root: Path) -> Path:
+ 
+ 
+ def load_config(root: Path) -> dict:
+-    return deep_merge(load_toml(root / TEAM_CONFIG), load_toml(local_config_path(root)))
++    team = load_toml(root / TEAM_CONFIG)
++    team.pop("trials", None)
++    path = local_config_path(root)
++    local = load_toml(path)
++    if "trials" in local:
++        # A tracked file can be supplied by another developer at checkout.
++        tracked = subprocess.run(["git", "-C", str(path.parent), "ls-files", "--", path.name],
++                                 capture_output=True)
++        if path.resolve() != path.absolute() or tracked.returncode or tracked.stdout or path.resolve() == (root / TEAM_CONFIG).resolve():
++            raise SystemExit("trials require a developer-local, untracked configuration file")
++    return deep_merge(team, local)
+ 
+ 
+ def table(config: dict, *names: str) -> dict:
+@@ -397,6 +407,26 @@ def coder_accounts(config: dict, tool: str, model=None) -> list:
+     ]
+ 
+ 
++def trial_policy(config):
++    table_ = table(config, "trials")
++    if set(table_) - {"coders", "primaries", "every", "max_runs_per_phase"}:
++        raise SystemExit("unknown trials setting")
++    coders = table_.get("coders", [])
++    primaries = table_.get("primaries", ["codex"])
++    if not isinstance(coders, list) or not isinstance(primaries, list):
++        raise SystemExit("trials coders and primaries must be lists")
++    for item in coders + primaries:
++        if not isinstance(item, str):
++            raise SystemExit("expected a trials tool or tool/model")
++        tool, slash, model = item.partition("/")
++        if tool not in KNOWN_TOOLS or (slash and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]*", model)):
++            raise SystemExit("invalid trials tool or model")
++    every, cap = table_.get("every", 0), table_.get("max_runs_per_phase", 3)
++    if any(type(v) is not int or v < 0 for v in (every, cap)):
++        raise SystemExit("trial interval and cap must be nonnegative integers")
++    return dict(coders=list(dict.fromkeys(coders)), primaries=primaries, every=every, max_runs_per_phase=cap)
++
++
+ def resolve(config: dict, installed: dict) -> dict:
+     """The coder pool and its parallel limits, with what was dropped or replaced as warnings."""
+     warnings = []
+@@ -443,8 +473,11 @@ def resolve(config: dict, installed: dict) -> dict:
+     capacity = len({(row["tool"], row["account"]) for row in pool}) * limits["max_sessions_per_account"]
+     coders = {"pool": pool, "fallback": fallback, **limits, "capacity": capacity,
+               "effective_tracks": min(limits["max_tracks"], capacity)}
+-    return {"configured_coders": configured, "installed": {name: path for name, path in installed.items() if path},
++    result = {"configured_coders": configured, "installed": {name: path for name, path in installed.items() if path},
+             "coders": coders, "warnings": warnings}
++    if "trials" in config:
++        result["trials"] = trial_policy(config)
++    return result
+ 
+ 
+ def render(resolved: dict) -> str:
+@@ -460,6 +493,10 @@ def render(resolved: dict) -> str:
+         lines.append("  (fallback: Claude Code coder)")
+     lines.append("parallel:")
+     lines += ["  %s: %s" % (key, coders[key]) for key in (*LIMITS, "capacity", "effective_tracks")]
++    if "trials" in resolved:
++        t = resolved["trials"]
++        lines.append("trials: %s; primaries=%s every=%s max_runs_per_phase=%s" % (
++            ", ".join(t["coders"]) or "(none)", ", ".join(t["primaries"]), t["every"], t["max_runs_per_phase"]))
+     lines += ["warning: " + warning for warning in resolved["warnings"]]
+     return "\n".join(lines)
+ 
+diff --git a/skills/coders/SKILL.md b/skills/coders/SKILL.md
+index 185201e..f4876bb 100644
+--- a/skills/coders/SKILL.md
++++ b/skills/coders/SKILL.md
+@@ -68,3 +68,25 @@ The phase supervisor records each scope gate and retention decision with `round
+ The committed file is FOLDER/coders-rounds.jsonl, one JSON object per line with version 1, task, run, round, coder, outcome, scope_exit, added, seconds and kept. FOLDER is a direct child of the project setting `phases_dir` (default .planning/phases). Obtain the project-unique task trailer from `stamp --task NN-MM-T1`. Each task with retained work gets one commit with that trailer and one author trailer per contributing coder. At phase close use `check --base BASE --phase-dir FOLDER`. The check searches reachable history for the task commit, including after a cherry-pick. It also checks that task trailers in the selected history range have a primary ledger row. A broad range can include a task recorded in another phase.
+ 
+ The report adds primary round counts when a ledger exists. Use `--phase-dir FOLDER` to select one phase. The Git history bound applies to commit metrics. Each participating coder gets one task credit. Only round one's coder gets the first-round opportunity. A run's final outcome comes from its highest numbered round.
++
++## Isolated trials in the phase workflow
++
++The developer opts in with an untracked local `.devtools/coders.local.toml`:
++
++```toml
++[trials]
++coders = ["qwen/qwen4-max"]
++primaries = ["codex"]
++every = 5
++max_runs_per_phase = 3
++```
++
++The team file cannot enable trials. Without a local table Implement starts none. A bare coder name selects its CLI default. The first slash separates a tool and a named model. A primary tool matches its models, or list the exact primary tool/model. A task is sampled when its SHA-256 as an integer is divisible by `every`. Zero selects on request only. `--request` bypasses sampling; the primary filter and cap still apply.
++
++Preview with `coders trial --phase-dir FOLDER --task ID --primary TOOL/MODEL`. Its JSON lists the eligible coders and planned directories within the remaining capacity. The phase supervisor launches each selected coder using the same flags, plus `--coder TOOL/MODEL --base SHA --brief FILE --command JSON_ARGV --test JSON_ARGV --allow PATH --max-added N`. Repeat `--allow` for other permitted paths. Use the exact base of the primary task. Supply trusted command arguments following Implement's proven coder recipes. The executable must name the selected tool. Use a separate `-m` or `--model` and `{model}` argument for its named model. Use `{brief}` as a complete argument for a CLI that takes the brief in argv. Otherwise the tool receives the brief bytes on standard input. Set the required provider environment before launching. The scope and test commands run with the local process environment for paths, locale and Python settings.
++
++The runner announces the evidence location, reserves one task/coder slot across linked tracks and runs in a private, detached Git working tree fetched from the specified commit. The working tree is removed afterward. A working directory isolates ordinary project edits; the CLI still has its normal host permissions. A coder failure, timeout or scope refusal ends the run. A completed failed test permits one follow-up using the same model, brief and test output. Use `--one-round` to disallow it. The per-process `--timeout` defaults to 300 seconds. A reservation survives an interrupted run so retrying cannot silently spend twice. A slot is local to this Git checkout family; imported historical runs also count in a new checkout.
++
++The result JSON and binary-capable patch appear together under the phase's evidence folder. Before committing, keep this trial evidence gitignored, as with other raw coder evidence. Per-round transcripts are private files under `coders-trial-logs` in the Git common directory, followed by the printed project-relative evidence path and `round-N.log`. Their digests are in the result. Archive them with the phase's other ignored transcripts between tasks as needed. Only the primary supervisor writes the phase ledger, using `coders trial --phase-dir FOLDER --import-result PATH`. Reimporting identical rows is safe. It verifies the patch digest and imports all rounds atomically. Commit the ledger and any project-required manifest by path.
++
++Version 2 trial rows include the CLI, scope and test exits and `trial: true`. A test that never ran is recorded as `not run`. The comparison uses the last round, reports the runs that ended with both gates exiting 0, and sums line additions over tasks with both a primary and a trial. Version 1 trial rows lack a test exit and are counted as unmeasured. The `scope_script` setting can point to a project-relative copy of codex_gate.py.
+diff --git a/skills/coders/scripts/coders_tool.py b/skills/coders/scripts/coders_tool.py
+index e01e6f5..36c867c 100644
+--- a/skills/coders/scripts/coders_tool.py
++++ b/skills/coders/scripts/coders_tool.py
+@@ -3,15 +3,20 @@ from __future__ import annotations
+ 
+ import argparse
+ from collections import Counter, defaultdict
++from contextlib import closing
+ from datetime import datetime, timezone
++import hashlib
+ import json
+ import math
+ import os
+ from pathlib import Path
+ import re
++import signal
++import sqlite3
+ import subprocess
+ import sys
+ import tempfile
++import time
+ 
+ 
+ HERE = Path(__file__).resolve()
+@@ -22,6 +27,7 @@ DEFAULT_SETTINGS = {
+     "pool_script": "",
+     "index_script": "",
+     "review_script": "",
++    "scope_script": "",
+     "phases_dir": ".planning/phases",
+     "interval_days": 14,
+     "version_timeout_seconds": 4,
+@@ -69,7 +75,8 @@ def load_settings(root):
+     timeout = settings["version_timeout_seconds"]
+     if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
+         raise ValueError("version_timeout_seconds: expected a positive, finite timeout")
+-    for key, relative in [("review_script", "process-phase/scripts/review_tool.py"), ("pool_script", "process-phase/scripts/coder_pool.py"),
++    for key, relative in [("scope_script", "process-phase/scripts/codex_gate.py"),
++                          ("review_script", "process-phase/scripts/review_tool.py"), ("pool_script", "process-phase/scripts/coder_pool.py"),
+                           ("index_script", "components/scripts/components_index.py")]:
+         value = settings[key]
+         if not isinstance(value, str) or Path(value).is_absolute():
+@@ -674,9 +681,10 @@ def validate_round(row, tools):
+     if not isinstance(row, dict):
+         raise ValueError("round must be an object")
+     version = row.get("version")
+-    if type(version) is not int or version != 1:
++    if type(version) is not int or version not in (1, 2):
+         raise ValueError(f"unsupported rounds version {version!r}")
+-    if row.keys() != ROUND_FIELDS:
++    extra = {"trial", "test_exit", "cli_exit"} if version == 2 else set()
++    if row.keys() != ROUND_FIELDS | extra:
+         raise ValueError("missing or unknown round fields")
+     task_id(row["task"])
+     coder = row["coder"]
+@@ -684,10 +692,16 @@ def validate_round(row, tools):
+         raise ValueError("coder must be a tool/model or human")
+     if row["run"] not in ("primary", "trial/" + coder):
+         raise ValueError("run must be primary or trial/TOOL/MODEL for this coder")
+-    for field in ("round", "scope_exit", "added", "seconds"):
++    numeric = ("round", "added", "seconds") if version == 2 else ("round", "scope_exit", "added", "seconds")
++    for field in numeric:
+         if type(row[field]) is not int or row[field] < int(field == "round"):
+             raise ValueError(f"invalid {field}")
+-    if row["outcome"] not in ROUND_OUTCOMES or (row["scope_exit"] != 0) != (row["outcome"] == "scope-refused"):
++    if version == 2:
++        if row["trial"] is not True or row["run"] == "primary" or row["round"] > 2:
++            raise ValueError("invalid measured trial round")
++        if row["outcome"] != measured_outcome(row["cli_exit"], row["scope_exit"], row["test_exit"]):
++            raise ValueError("trial outcome inconsistent with exits")
++    elif row["outcome"] not in ROUND_OUTCOMES or (row["scope_exit"] != 0) != (row["outcome"] == "scope-refused"):
+         raise ValueError("outcome inconsistent with scope exit")
+     if type(row["kept"]) is not bool or row["kept"] and row["run"] != "primary":
+         raise ValueError("only primary work may be kept")
+@@ -714,7 +728,11 @@ def write_round(root, args, settings):
+     path = round_path(root, args.phase_dir, settings)
+     row = {field: getattr(args, field) for field in ROUND_FIELDS - {"version"}}
+     row["version"] = 1
+-    key = validate_round(row, settings["tools"])
++    store_rounds(root, path, [row], settings, replace=args.replace)
++    print(json.dumps(row, sort_keys=True))
++
++
++def store_rounds(root, path, incoming, settings, replace=False, idempotent=False):
+     common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
+     with (common / "coders-rounds.lock").open("a+b") as lock:
+         if os.name == "nt":
+@@ -725,9 +743,11 @@ def write_round(root, args, settings):
+             import fcntl
+             fcntl.flock(lock, fcntl.LOCK_EX)
+         rows = read_rounds(path, settings["tools"])
+-        if key in rows and not args.replace:
+-            raise ValueError(f"duplicate round {key}; use --replace")
+-        rows[key] = row
++        for row in incoming:
++            key = validate_round(row, settings["tools"])
++            if key in rows and not replace and not (idempotent and rows[key] == row):
++                raise ValueError(f"duplicate round {key}; use --replace")
++            rows[key] = row
+         temporary = None
+         try:
+             with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8") as out:
+@@ -738,7 +758,6 @@ def write_round(root, args, settings):
+         finally:
+             if temporary is not None:
+                 temporary.unlink(missing_ok=True)
+-    print(json.dumps(row, sort_keys=True))
+ 
+ 
+ def read_phase_rounds(root, phase, settings):
+@@ -838,6 +857,285 @@ def print_round_report(report):
+         print(row["coder"], row["tasks"], row["rounds"], row["scope_refusals"], *rates, sep="\t")
+ 
+ 
++NOT_RUN = "not run"
++
++
++def measured_outcome(cli, scope, test):
++    if type(cli) is not int:
++        raise ValueError("invalid trial CLI exit")
++    if cli:
++        if (scope, test) != (NOT_RUN, NOT_RUN):
++            raise ValueError("a failed coder does not run the gates")
++        return "timeout" if cli == 124 else "failed"
++    if type(scope) is not int:
++        raise ValueError("invalid trial scope exit")
++    if scope:
++        if test != NOT_RUN:
++            raise ValueError("test must be not run after a scope refusal")
++        return "scope-refused"
++    if test == NOT_RUN:
++        return "test-not-run"
++    if type(test) is not int:
++        raise ValueError("invalid trial test exit")
++    return "test-failed" if test else "accepted"
++
++
++def trial_folder(phase, task, coder):
++    suffix = hashlib.sha256(coder.encode()).hexdigest()[:24]
++    path = phase / (phase.name.split("-")[0] + "-EVIDENCE") / "trials" / task_id(task) / suffix
++    if path.resolve() != path:
++        raise ValueError("trial evidence directory must not be a symbolic link")
++    return path
++
++
++def trial_candidates(policy, task, primary, request):
++    primary_tool = primary.partition("/")[0]
++    if not any(p in (primary, primary_tool) for p in policy["primaries"]):
++        return []
++    every = policy["every"]
++    if not request and (not every or int.from_bytes(hashlib.sha256(task.encode()).digest(), "big") % every):
++        return []
++    names = [c if "/" in c else c + "/default" for c in policy["coders"]]
++    return list(dict.fromkeys(names))
++
++
++def available_trials(root, phase, task, roster, cap, ledger, reserve=None):
++    """Serialize cap and duplicate checks across all tracks of this checkout family."""
++    phase_key = phase.relative_to(root).as_posix()
++    common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
++    db_path = common / "coders-trials.sqlite3"
++    prior = {(r["task"], r["coder"]) for r in ledger.values() if r["run"] != "primary"}
++    def choices():
++        return [c for c in roster if (task, c) not in prior][:max(0, cap - len(prior))]
++    if reserve is None and not db_path.exists():
++        return choices()
++    with closing(sqlite3.connect(db_path, timeout=30)) as db:
++        db.execute("BEGIN IMMEDIATE")
++        db.execute("CREATE TABLE IF NOT EXISTS runs (phase TEXT, task TEXT, coder TEXT, PRIMARY KEY(phase,task,coder))")
++        prior.update(db.execute("SELECT task,coder FROM runs WHERE phase=?", (phase_key,)))
++        selected = choices()
++        if reserve in selected:
++            db.execute("INSERT INTO runs VALUES (?,?,?)", (phase_key, task, reserve))
++        db.commit()
++        return selected
++
++
++def trial_argv(raw, label):
++    value = json.loads(raw or "null")
++    if not isinstance(value, list) or not value or not all(isinstance(v, str) and "\0" not in v for v in value):
++        raise ValueError(f"{label} must be a nonempty JSON argv array")
++    return value
++
++
++def trial_process(argv, tree, env, data, timeout):
++    """Keep provider output private. Stop the process group when its time expires."""
++    try:
++        proc = subprocess.Popen(argv, cwd=tree, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++                                stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
++    except OSError as exc:
++        return NOT_RUN, str(exc).encode()
++    try:
++        output, _ = proc.communicate(data, timeout=timeout)
++        return proc.returncode, output
++    except subprocess.TimeoutExpired:
++        if os.name == "nt":
++            proc.kill()
++        else:
++            try:
++                os.killpg(proc.pid, signal.SIGKILL)
++            except ProcessLookupError:
++                pass
++        output, _ = proc.communicate()
++        return 124, output
++
++
++def trial_git(tree, env, *args):
++    cmd = ["git", *GIT_CONFIG, "-c", "core.hooksPath=" + os.devnull, *args]
++    p = subprocess.run(cmd, cwd=tree, env=env, capture_output=True)
++    if p.returncode:
++        raise ValueError("trial git " + args[0] + " failed: " + os.fsdecode(p.stderr).strip())
++    return p.stdout
++
++
++def execute_trial(root, args, settings, base, command, test, brief, log_dir):
++    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
++    # The provider process alone needs provider credentials.
++    local_env = {k: env[k] for k in ("PATH", "HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL",
++                 "VIRTUAL_ENV", "PYTHONPATH", "PYTHONDONTWRITEBYTECODE", "SystemRoot", "TEMP", "TMP", "PATHEXT") if k in env}
++    model = args.coder.partition("/")[2]
++    rounds, logs = [], []
++    log_dir.mkdir(mode=0o700, parents=True, exist_ok=False)
++    prompt = brief
++    with tempfile.TemporaryDirectory(prefix="coders-trial-") as tmp:
++        tree = Path(tmp)
++        trial_git(tree, local_env, "init", "-q")
++        trial_git(tree, local_env, "fetch", "--quiet", "--no-tags", "--depth=1", "--", str(root), base)
++        trial_git(tree, local_env, "checkout", "--quiet", "--detach", base)
++        for number in range(1, 2 if args.one_round else 3):
++            started = time.monotonic()
++            argv = [model if arg == "{model}" else prompt.decode(errors="replace") if arg == "{brief}" else arg for arg in command]
++            cli, output = trial_process(argv, tree, env, b"" if "{brief}" in command else prompt, args.timeout)
++            if cli == NOT_RUN:
++                cli = 127
++            with (log_dir / f"round-{number}.log").open("xb") as log:
++                log.write(output)
++            logs.append(hashlib.sha256(output).hexdigest())
++            scope = test_exit = NOT_RUN
++            added = 0
++            if cli == 0:
++                gate = [sys.executable, str(settings["scope_script"]), "--base", base,
++                        "--max-added", str(args.max_added), "--json"]
++                for path in args.allow:
++                    gate.extend(["--allow", path])
++                scope, counts = trial_process(gate, tree, local_env, b"", args.timeout)
++                if scope in (0, 1):
++                    added = json.loads(counts)["added"]
++            # The private index captures new files, deletions and committed edits together.
++            trial_git(tree, local_env, "add", "-A", "--", ".")
++            patch = trial_git(tree, local_env, "diff", "--cached", "--binary", "--full-index", "--no-ext-diff",
++                              "--no-textconv", base, "--")
++            if scope == NOT_RUN:
++                stats = trial_git(tree, local_env, "diff", "--cached", "--no-renames", "--numstat", "-z", base, "--")
++                added = sum(int(n) for entry in stats.split(b"\0") if entry
++                            for n in [entry.split(b"\t", 1)[0]] if n != b"-")
++            if scope == 0:
++                test_exit, failure = trial_process(test, tree, local_env, b"", args.timeout)
++            outcome = measured_outcome(cli, scope, test_exit)
++            rounds.append(dict(version=2, trial=True, task=args.task, coder=args.coder,
++                               run="trial/" + args.coder, round=number, cli_exit=cli, scope_exit=scope,
++                               test_exit=test_exit, kept=False, added=added, outcome=outcome,
++                               seconds=round(time.monotonic() - started)))
++            if outcome != "test-failed" or test_exit in (124, 127):
++                break
++            prompt = brief + b"\n\nFocused test output:\n" + failure
++    return rounds, logs, patch
++
++
++def import_trial(root, phase, path, settings):
++    path = root / path
++    if path.resolve() != path or phase not in path.parents or path.name != "result.json":
++        raise ValueError("expected a trial result in the selected phase")
++    result = json.loads(path.read_text(encoding="utf-8"))
++    fields = {"version", "task", "coder", "primary", "base", "brief_sha256", "patch_sha256", "transcript_sha256", "rounds"}
++    if not isinstance(result, dict) or result.keys() != fields:
++        raise ValueError("invalid trial result fields")
++    if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", result["base"]):
++        raise ValueError("invalid trial base object id")
++    if not re.fullmatch(r"[a-f0-9]{64}", result["brief_sha256"]):
++        raise ValueError("invalid trial brief digest")
++    folder = trial_folder(phase, result["task"], result["coder"])
++    if path.parent != folder or type(result["version"]) is not int or result["version"] != 1:
++        raise ValueError("invalid trial result location or version")
++    patch = folder / "trial.patch"
++    if patch.is_symlink() or hashlib.sha256(patch.read_bytes()).hexdigest() != result["patch_sha256"]:
++        raise ValueError("trial patch digest mismatch")
++    rows = result["rounds"]
++    if not isinstance(rows, list) or len(rows) not in (1, 2):
++        raise ValueError("expected one or two trial rounds")
++    digests = result["transcript_sha256"]
++    if not isinstance(digests, list) or len(digests) != len(rows) or not all(re.fullmatch(r"[a-f0-9]{64}", h) for h in digests):
++        raise ValueError("invalid trial transcript digests")
++    for i, row in enumerate(rows, 1):
++        validate_round(row, settings["tools"])
++        if (row["version"], row["task"], row["coder"], row["round"]) != (2, result["task"], result["coder"], i):
++            raise ValueError("trial result and round identities disagree")
++    if len(rows) == 2 and (rows[0]["outcome"] != "test-failed" or rows[0]["test_exit"] in (124, 127)):
++        raise ValueError("only a failing test gets a follow-up")
++    store_rounds(root, phase / ROUND_FILE, rows, settings, idempotent=True)
++    return dict(imported=len(rows))
++
++
++def trial(root, args, settings):
++    phase = round_path(root, args.phase_dir, settings).parent
++    if args.import_result:
++        return import_trial(root, phase, args.import_result, settings)
++    task_id(args.task)
++    if not args.primary:
++        raise ValueError("--primary is required")
++    if not settings["pool_script"].is_file():
++        return dict(selected=[])
++    policy = sibling_json(root, settings["pool_script"], "show", "--json").get("trials")
++    if not policy:
++        return dict(selected=[])
++    roster = trial_candidates(policy, args.task, args.primary, args.request)
++    if not roster or not policy["max_runs_per_phase"]:
++        return dict(selected=[])
++    ledger = read_rounds(phase / ROUND_FILE, settings["tools"])
++    def available(reserve=None):
++        return available_trials(root, phase, args.task, roster, policy["max_runs_per_phase"], ledger, reserve)
++    if args.coder is not None:
++        if "/" not in args.coder:
++            args.coder += "/default"
++        roster = [c for c in roster if c == args.coder]
++    selected = available()
++    if args.coder is None:
++        return dict(selected=selected, directories=[str(trial_folder(phase, args.task, c).relative_to(root)) for c in selected])
++    if args.coder not in selected:
++        return dict(selected=[])
++    parse_trailer(args.coder, settings["tools"])
++    command, test = trial_argv(args.command, "--command"), trial_argv(args.test, "--test")
++    tool, model = args.coder.split("/", 1)
++    if command[0] != tool:
++        raise ValueError("trial command must invoke the selected tool")
++    model_args = [command[i + 1:i + 2] for i, arg in enumerate(command) if arg in ("-m", "--model")]
++    if (model != "default" and model_args != [["{model}"]]) or (model == "default" and model_args):
++        raise ValueError("use one -m or --model {model} for a named model, none for the CLI default")
++    if any(arg.startswith("--model=") or arg.startswith("-m") and not arg.startswith("--") and arg != "-m" for arg in command):
++        raise ValueError("use separate arguments for the model selector")
++    if not args.allow or args.max_added is None or args.max_added < 0 or args.timeout <= 0:
++        raise ValueError("supply --allow, a nonnegative --max-added and a positive --timeout")
++    if not args.base or not args.brief or not settings["scope_script"].is_file():
++        raise ValueError("trial needs a base, a brief and the scope gate")
++    base = git(root, "rev-parse", "--verify", "--end-of-options", args.base + "^{commit}").decode().strip()
++    brief = (root / args.brief).read_bytes()
++    if "{brief}" in command:
++        brief.decode()
++    folder = trial_folder(phase, args.task, args.coder)
++    if folder.exists() or args.coder not in available(args.coder):
++        return dict(selected=[])
++    print("trial evidence: " + str(folder.relative_to(root)), file=sys.stderr, flush=True)
++    folder.parent.mkdir(parents=True, exist_ok=True)
++    common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
++    log_dir = common / "coders-trial-logs" / folder.relative_to(root)
++    rounds, logs, patch = execute_trial(root, args, settings, base, command, test, brief, log_dir)
++    result = dict(version=1, task=args.task, coder=args.coder, primary=args.primary, base=base,
++                  brief_sha256=hashlib.sha256(brief).hexdigest(), patch_sha256=hashlib.sha256(patch).hexdigest(),
++                  transcript_sha256=logs, rounds=rounds)
++    with tempfile.TemporaryDirectory(dir=folder.parent) as staged:
++        stage = Path(staged) / "run"
++        stage.mkdir()
++        (stage / "trial.patch").write_bytes(patch)
++        (stage / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
++        stage.rename(folder)
++    return dict(selected=[args.coder], result=str((folder / "result.json").relative_to(root)))
++
++
++def trial_report(phases):
++    counts = defaultdict(Counter)
++    for ledger in phases.values():
++        last = {}
++        for row in ledger.values():
++            key = (row["task"], row["run"])
++            if key not in last or row["round"] > last[key]["round"]:
++                last[key] = row
++        for (task, run), row in last.items():
++            if run == "primary":
++                continue
++            c = counts[row["coder"]]
++            c["runs"] += 1
++            c["ok"] += int(row.get("test_exit") == 0 and row["scope_exit"] == 0)
++            c["unmeasured"] += int(row["version"] == 1)
++            primary = last.get((task, "primary"))
++            if primary:
++                c["paired"] += 1
++                c["primary"] += primary["added"]
++                c["trial"] += row["added"]
++    return [dict(coder=coder, runs=c["runs"], unmeasured=c["unmeasured"], paired=c["paired"],
++                 paired_primary_added=c["primary"], paired_trial_added=c["trial"],
++                 success=dict(numerator=c["ok"], denominator=c["runs"], rate=c["ok"] / c["runs"]))
++            for coder, c in sorted(counts.items())]
++
++
+ def main(argv=None):
+     parser = argparse.ArgumentParser(description=__doc__)
+     sub = parser.add_subparsers(dest="cmd", required=True)
+@@ -879,6 +1177,15 @@ def main(argv=None):
+     kept.add_argument("--kept", action="store_true")
+     kept.add_argument("--discarded", dest="kept", action="store_false")
+     p.add_argument("--replace", action="store_true")
++    p = sub.add_parser("trial", help="preview or run a local opt-in coder trial, or import its result")
++    p.add_argument("--phase-dir", required=True)
++    for name in ("task", "primary", "coder", "base", "brief", "command", "test", "import-result"):
++        p.add_argument("--" + name)
++    p.add_argument("--request", action="store_true")
++    p.add_argument("--one-round", action="store_true")
++    p.add_argument("--allow", action="append")
++    p.add_argument("--max-added", type=int)
++    p.add_argument("--timeout", type=int, default=300)
+     p = sub.add_parser("versions")
+     cadence = p.add_mutually_exclusive_group()
+     cadence.add_argument("--due", action="store_true")
+@@ -892,7 +1199,9 @@ def main(argv=None):
+         settings = load_settings(root)
+         if args.cmd == "versions":
+             return versions(root, args, settings)
+-        if args.cmd == "round":
++        if args.cmd == "trial":
++            print(json.dumps(trial(root, args, settings)))
++        elif args.cmd == "round":
+             write_round(root, args, settings)
+         elif args.cmd == "stamp":
+             print(stamp(root, args, settings))
+@@ -901,12 +1210,22 @@ def main(argv=None):
+             report = report_rows(root, args.since, args.by, settings)
+             if phases:
+                 report["rounds"] = round_report(phases)
++                trials = trial_report(phases)
++                if trials:
++                    report["trials"] = trials
+             if args.json:
+                 print(json.dumps(report))
+             else:
+                 print_report(report)
+                 if phases:
+                     print_round_report(report["rounds"])
++                if "trials" in report:
++                    print("trial coder\truns\tsuccess\tpaired tasks\tprimary added\ttrial added\tunmeasured")
++                    for row in report["trials"]:
++                        rate = row["success"]
++                        share = f"{rate['numerator']}/{rate['denominator']} ({rate['rate']:.1%})"
++                        print(row["coder"], row["runs"], share, row["paired"], row["paired_primary_added"],
++                              row["paired_trial_added"], row["unmeasured"], sep="\t")
+         elif args.cmd == "check":
+             phase_tasks = set() if args.phase_dir else None
+             rows, n = check_rows(root, args.base, args.pending, settings, phase_tasks)
+@@ -935,7 +1254,7 @@ def main(argv=None):
+             if git(root, "status", "--porcelain", "-z"):
+                 print("note: the working tree differs from HEAD; components are the working tree's", file=out)
+         return 0
+-    except (ValueError, OSError, KeyError, TypeError) as exc:
++    except (ValueError, OSError, KeyError, TypeError, sqlite3.Error) as exc:
+         print(f"coders: {exc}", file=sys.stderr)
+         return 2
+ 
+diff --git a/skills/phase/process-phase/references/implement.md b/skills/phase/process-phase/references/implement.md
+index e4989ff..2dc0516 100644
+--- a/skills/phase/process-phase/references/implement.md
++++ b/skills/phase/process-phase/references/implement.md
+@@ -154,6 +154,12 @@ cd <track-worktree> && claude -p --resume <session_id> --permission-mode acceptE
+ - It has network access (the API needs it), so the per-round scope check (§2.3) is the guard, as for gemini. It does not commit.
+ - Its transcripts go under `NN-EVIDENCE/codex/` (gitignored, listed in `MANIFEST.md`, §5).
+ 
++### Optional trials beside a primary task
++
++At the start of Implement, read the developer-local trials table from `coder_pool.py show --json`. Preview the task ids with `coders trial --phase-dir FOLDER --task ID --primary TOOL/MODEL` and tell the owner which tasks, coders and evidence directories were selected. With no trial roster, continue directly to the primary round. A local selection within the cap authorizes the run.
++
++Give the trial the same frozen base, unchanged brief, allowlist, added-line budget and focused test as the primary. Use the trial invocation in the coders skill with this section's coder argv. For Qwen use `{model}` as the argument to `-m` and feed the brief on stdin. For Kimi's proved default use `{brief}` as its prompt argument. A trial may run beside the primary while its reservation counts against the phase cap. After the primary is between tasks, import the result with `trial --phase-dir FOLDER --import-result PATH` and record the manifest. Primary rounds and task commits use only retained primary work. The trial's patch is evidence and is never applied or merged.
++
+ ### 2.3 Focused verification and scope
+ 
+ For each fix, first reproduce the defect with a focused failing test. Run that
+diff --git a/skills/phase/process-phase/scripts/coder_pool.py b/skills/phase/process-phase/scripts/coder_pool.py
+index a3571ce..236196a 100644
+--- a/skills/phase/process-phase/scripts/coder_pool.py
++++ b/skills/phase/process-phase/scripts/coder_pool.py
+@@ -352,7 +352,17 @@ def local_config_path(root: Path) -> Path:
+ 
+ 
+ def load_config(root: Path) -> dict:
+-    return deep_merge(load_toml(root / TEAM_CONFIG), load_toml(local_config_path(root)))
++    team = load_toml(root / TEAM_CONFIG)
++    team.pop("trials", None)
++    path = local_config_path(root)
++    local = load_toml(path)
++    if "trials" in local:
++        # A tracked file can be supplied by another developer at checkout.
++        tracked = subprocess.run(["git", "-C", str(path.parent), "ls-files", "--", path.name],
++                                 capture_output=True)
++        if path.resolve() != path.absolute() or tracked.returncode or tracked.stdout or path.resolve() == (root / TEAM_CONFIG).resolve():
++            raise SystemExit("trials require a developer-local, untracked configuration file")
++    return deep_merge(team, local)
+ 
+ 
+ def table(config: dict, *names: str) -> dict:
+@@ -397,6 +407,26 @@ def coder_accounts(config: dict, tool: str, model=None) -> list:
+     ]
+ 
+ 
++def trial_policy(config):
++    table_ = table(config, "trials")
++    if set(table_) - {"coders", "primaries", "every", "max_runs_per_phase"}:
++        raise SystemExit("unknown trials setting")
++    coders = table_.get("coders", [])
++    primaries = table_.get("primaries", ["codex"])
++    if not isinstance(coders, list) or not isinstance(primaries, list):
++        raise SystemExit("trials coders and primaries must be lists")
++    for item in coders + primaries:
++        if not isinstance(item, str):
++            raise SystemExit("expected a trials tool or tool/model")
++        tool, slash, model = item.partition("/")
++        if tool not in KNOWN_TOOLS or (slash and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]*", model)):
++            raise SystemExit("invalid trials tool or model")
++    every, cap = table_.get("every", 0), table_.get("max_runs_per_phase", 3)
++    if any(type(v) is not int or v < 0 for v in (every, cap)):
++        raise SystemExit("trial interval and cap must be nonnegative integers")
++    return dict(coders=list(dict.fromkeys(coders)), primaries=primaries, every=every, max_runs_per_phase=cap)
++
++
+ def resolve(config: dict, installed: dict) -> dict:
+     """The coder pool and its parallel limits, with what was dropped or replaced as warnings."""
+     warnings = []
+@@ -443,8 +473,11 @@ def resolve(config: dict, installed: dict) -> dict:
+     capacity = len({(row["tool"], row["account"]) for row in pool}) * limits["max_sessions_per_account"]
+     coders = {"pool": pool, "fallback": fallback, **limits, "capacity": capacity,
+               "effective_tracks": min(limits["max_tracks"], capacity)}
+-    return {"configured_coders": configured, "installed": {name: path for name, path in installed.items() if path},
++    result = {"configured_coders": configured, "installed": {name: path for name, path in installed.items() if path},
+             "coders": coders, "warnings": warnings}
++    if "trials" in config:
++        result["trials"] = trial_policy(config)
++    return result
+ 
+ 
+ def render(resolved: dict) -> str:
+@@ -460,6 +493,10 @@ def render(resolved: dict) -> str:
+         lines.append("  (fallback: Claude Code coder)")
+     lines.append("parallel:")
+     lines += ["  %s: %s" % (key, coders[key]) for key in (*LIMITS, "capacity", "effective_tracks")]
++    if "trials" in resolved:
++        t = resolved["trials"]
++        lines.append("trials: %s; primaries=%s every=%s max_runs_per_phase=%s" % (
++            ", ".join(t["coders"]) or "(none)", ", ".join(t["primaries"]), t["every"], t["max_runs_per_phase"]))
+     lines += ["warning: " + warning for warning in resolved["warnings"]]
+     return "\n".join(lines)
+ 
+diff --git a/tests/test_coders.py b/tests/test_coders.py
+index 536210a..8380be5 100644
+--- a/tests/test_coders.py
++++ b/tests/test_coders.py
+@@ -778,3 +778,147 @@ def test_explicit_pool_model_is_stampable(repo, candidate):
+     (repo / ".devtools/coders.toml").write_text(f'[roles]\ncoders=["{candidate}"]\n')
+     result = run(repo, sys.executable, str(ROOT / "skills/phase/process-phase/scripts/coder_pool.py"), "show")
+     assert result.returncode == 1 and "tool/model" in result.stderr
++
++
++@pytest.fixture
++def trial_project(repo, local_tool, tmp_path, monkeypatch):
++    import shutil
++
++    commands = tmp_path / "bin"
++    commands.mkdir()
++    fake = commands / "qwen"
++    fake.write_text(
++        "#!" + sys.executable + "\n" +
++        "import os,sys,time\nfrom pathlib import Path\n"
++        "brief=sys.stdin.read()\nassert brief.startswith('Implement the fixture.')\n"
++        "mode=os.getenv('TRIAL_MODE','ok')\n"
++        "if mode=='exit': sys.exit(9)\n"
++        "if mode=='timeout': time.sleep(10)\n"
++        "if mode=='scope': Path('outside').write_text('refuse')\n"
++        "ok = mode not in ('test','retry') or (mode=='retry' and 'MEASURED FAILURE' in brief)\n"
++        "Path('answer').write_text('yes' if ok else 'no')\n")
++    fake.chmod(0o755)
++    monkeypatch.setenv("PATH", str(commands) + os.pathsep + os.environ["PATH"])
++    (repo / PHASE).mkdir(parents=True)
++    (repo / ".devtools").mkdir()
++    shutil.copy(ROOT / "skills/phase/process-phase/scripts/coder_pool.py", repo / "pool.py")
++    shutil.copy(ROOT / "skills/phase/process-phase/scripts/codex_gate.py", repo / "gate.py")
++    configure(local_tool, pool_script="pool.py", scope_script="gate.py")
++    (repo / "brief").write_text("Implement the fixture.\n")
++    (repo / "verify.py").write_text("from pathlib import Path\nassert Path('answer').read_text() == 'yes', 'MEASURED FAILURE'\n")
++    git(repo, "add", "--", "brief", "verify.py")
++    commit(repo, "base", GOOD)
++    return local_tool
++
++
++def trial_config(repo, every=1, cap=3, models=("m",), local=True):
++    dest = repo / ".devtools" / ("coders.local.toml" if local else "coders.toml")
++    dest.write_text('[trials]\ncoders=' + json.dumps(["qwen/" + m for m in models]) +
++                    f'\nevery={every}\nmax_runs_per_phase={cap}\n')
++
++
++def trial_args(task="04-01-T1", coder="qwen/m", primary="codex", timeout=10):
++    return ["trial", "--phase-dir", PHASE, "--task", task, "--primary", primary, "--coder", coder,
++            "--base", "HEAD", "--brief", "brief", "--command", json.dumps(["qwen", "-m", "{model}"]),
++            "--test", json.dumps([sys.executable, "-B", "verify.py"]), "--allow", "answer",
++            "--max-added", "10", "--timeout", str(timeout)]
++
++
++def test_trial_selection_and_local_consent(repo, trial_project):
++    args = ["trial", "--phase-dir", PHASE, "--primary", "codex", "--task", "04-01-T1"]
++    for config in ("missing", "roles-only", "team-only"):
++        if config == "roles-only":
++            (repo / ".devtools/coders.local.toml").write_text('[roles]\ncoders=["codex"]\n')
++        if config == "team-only":
++            trial_config(repo, local=False)
++        assert json.loads(tool(repo, *trial_args(), script=trial_project).stdout)["selected"] == []
++        assert not list((repo / PHASE).iterdir())
++    trial_config(repo, every=0)
++    assert not json.loads(tool(repo, *args, script=trial_project).stdout)["selected"]
++    assert json.loads(tool(repo, *args, "--request", script=trial_project).stdout)["selected"]
++    trial_config(repo, every=2)
++    import hashlib
++    for n in range(6):
++        task = f"04-01-T{n}"
++        preview = json.loads(tool(repo, *args[:-1], task, script=trial_project).stdout)
++        assert bool(preview["selected"]) == (int.from_bytes(hashlib.sha256(task.encode()).digest(), "big") % 2 == 0)
++    assert not json.loads(tool(repo, *trial_args(primary="gemini"), "--request", script=trial_project).stdout)["selected"]
++
++
++@pytest.mark.parametrize("mode,cli,scope,test_exit,rounds", [
++    ("ok", 0, 0, 0, 1), ("exit", 9, "not run", "not run", 1),
++    ("timeout", 124, "not run", "not run", 1), ("scope", 0, 1, "not run", 1),
++    ("test", 0, 0, 1, 2), ("retry", 0, 0, 0, 2)])
++def test_trial_evidence_and_import(repo, trial_project, monkeypatch, mode, cli, scope, test_exit, rounds):
++    import hashlib
++    trial_config(repo)
++    monkeypatch.setenv("TRIAL_MODE", mode)
++    add_round(repo)
++    ledger = repo / PHASE / "coders-rounds.jsonl"
++    git(repo, "add", "--", str(ledger))
++    (repo/"src/a.py").write_text("primary only")
++    (repo/"loose").write_text("untracked")
++    before = (git(repo,"rev-parse","HEAD"),git(repo,"write-tree"),ledger.read_bytes(),
++              git(repo,"worktree","list","--porcelain"),git(repo,"branch","--list"))
++    result = json.loads(tool(repo, *trial_args(timeout=1 if mode=="timeout" else 10), script=trial_project).stdout)
++    path = repo / result["result"]
++    saved = json.loads(path.read_text())
++    assert len(saved["rounds"]) == rounds
++    last = saved["rounds"][-1]
++    assert (last["cli_exit"], last["scope_exit"], last["test_exit"]) == (cli,scope,test_exit)
++    assert set(p.name for p in path.parent.iterdir()) == {"result.json","trial.patch"}
++    assert saved["patch_sha256"] == hashlib.sha256((path.parent/"trial.patch").read_bytes()).hexdigest()
++    assert (git(repo,"rev-parse","HEAD"),git(repo,"write-tree"),ledger.read_bytes(),
++            git(repo,"worktree","list","--porcelain"),git(repo,"branch","--list")) == before
++    assert (repo/"src/a.py").read_text() == "primary only" and (repo/"loose").read_text() == "untracked"
++    for _ in range(2):
++        tool(repo,"trial","--phase-dir",PHASE,"--import-result",str(path),script=trial_project)
++    report=json.loads(tool(repo,"report","--json",script=trial_project).stdout)
++    assert report["rounds"]["rounds"] == 1
++    row, = report["trials"]
++    assert row["runs"] == 1 and row["success"]["numerator"] == int(test_exit == 0)
++    assert row["paired_primary_added"] == 7
++    (path.parent/"trial.patch").write_text("corrupt")
++    tool(repo,"trial","--phase-dir",PHASE,"--import-result",str(path),code=2,script=trial_project)
++
++
++def test_trial_concurrent_cap(repo, trial_project):
++    models = ["m" + str(n) for n in range(5)]
++    trial_config(repo, models=models, cap=3)
++    procs = [subprocess.Popen([sys.executable, str(trial_project), *trial_args(task="04-T"+str(i),coder="qwen/"+m)],
++                             cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE) for i,m in enumerate(models)]
++    for p in procs:
++        out, err = p.communicate(timeout=45)
++        assert p.returncode == 0, (out,err)
++    assert len(list((repo/PHASE).rglob("result.json"))) == 3
++
++
++def test_trial_test_not_started_and_local_authority(repo, trial_project):
++    trial_config(repo)
++    args = trial_args()
++    args[args.index("--test") + 1] = '["missing-fixture-command"]'
++    reply = json.loads(tool(repo, *args, script=trial_project).stdout)
++    saved = json.loads((repo / reply["result"]).read_text())
++    row, = saved["rounds"]
++    assert (row["scope_exit"],row["test_exit"],row["outcome"]) == (0, "not run", "test-not-run")
++    tool(repo,"trial","--phase-dir",PHASE,"--import-result",reply["result"],script=trial_project)
++    git(repo,"add","--",".devtools/coders.local.toml")
++    check = tool(repo, *trial_args(task="04-01-T2"), code=2, script=trial_project)
++    assert "pool.py exited" in check.stderr
++
++
++def test_trial_commits_remain_private(repo, trial_project, monkeypatch):
++    import shutil
++    trial_config(repo)
++    fake = Path(shutil.which("qwen"))
++    fake.write_text(fake.read_text() +
++        "\nimport subprocess\nsubprocess.run(['git','switch','-qc','trial-only'],check=True)\n"
++        "subprocess.run(['git','add','answer'],check=True)\n"
++        "subprocess.run(['git','-c','user.name=Fixture','-c','user.email=test@example.invalid','commit','-qm','trial'],check=True)\n")
++    head = git(repo,"rev-parse","HEAD")
++    branches = git(repo,"branch","--list")
++    reply = json.loads(tool(repo,*trial_args(),script=trial_project).stdout)
++    result = json.loads((repo/reply["result"]).read_text())
++    assert result["rounds"][0]["test_exit"] == 0
++    assert git(repo,"rev-parse","HEAD") == head and git(repo,"branch","--list") == branches
++    assert b"new file" in (repo/reply["result"]).with_name("trial.patch").read_bytes()

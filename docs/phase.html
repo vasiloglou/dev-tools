@@ -532,6 +532,19 @@ parallel:
   capacity: 12
   effective_tracks: 6</pre></div>
   <p class="caption">Three places to send work, and at most six tasks at once. An empty model means the assistant's own default. Gemini is marked for medium-risk tasks only.</p>
+  <h3>Two models on one account</h3>
+  <p>Entries in <code>roles.coders</code> can name a tool and model together. This pool gives two Qwen models one shared session slot.</p>
+  <div class="terminal"><pre>coders:
+  qwen/default: model=qwen4-max effort= risk=any
+  qwen/default: model=glm-5.2 effort= risk=any
+parallel:
+  max_tracks: 4
+  max_sessions_per_account: 1
+  capacity: 1
+  effective_tracks: 1</pre></div>
+  <p class="caption">Captured from <code>coder_pool.py show</code> with the two models selected and <code>max_sessions_per_account = 1</code>.</p>
+  <h3>Try a secondary coder on the same task</h3>
+  <p>A developer can enable trials in the local coder configuration. The supervisor announces sampled tasks, gives each trial the primary brief and base commit, and checks its scope and tests in a disposable working tree. A cap limits runs across tracks. The supervisor imports the result between tasks. <a href="coders.html">See the measured trial.</a></p>
   <h2 id="parallel">Plans that run side by side</h2>
   <p>Independent plans share a wave and run at the same time, each in its own working copy. That only works when they touch different files. Before you approve the plans, one check reads them together. It lists two plans of one wave that name the same file, a plan that depends on one in a later wave, and a plan whose list of tests differs from what its tasks claim.</p>
 <div class="term"><div class="bar"><i></i><i></i><i></i><b>a scratch project · two plans in one wave</b><em>captured</em></div>
@@ -564,6 +577,8 @@ warnings: []</pre></div>
   <p>This check is advisory. It has run on plans written to test it and on no real project's plans yet, so the agent reads each line as a place to look and no step waits on it. A generated file, such as the component index, may be named by both plans.</p>
   <h2>Your project's own rules</h2>
   <p>The shared skill knows nothing about your product. Rules that only make sense in your project (an invariant that must never break, an extra check before release, the command that runs your tests) go in one file your project owns, <code>references/project.md</code>, beside the skill. The agent reads it in Orient, and it wins over the shared text on anything project-specific. Updating the shared skill never touches it.</p>
+  <h2>Who wrote the change?</h2>
+  <p>With the <a href="coders.html">coders skill</a>, counted commits name their writer. Implement records each coding round, including scope refusals. At close, each task with retained work must have one reachable task commit naming all its contributing coders. The phase records the attribution check and checks the finished commit before completion.</p>
   <div class="next">
     <a class="btn primary" href="adopt.html">Add it to your project</a>
     <a class="btn" href="milestone.html">Compare with the milestone workflow</a>

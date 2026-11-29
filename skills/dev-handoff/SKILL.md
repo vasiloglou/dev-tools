@@ -63,6 +63,8 @@ Do the whole procedure; do not stop at the note.
    paused the way its workflow says first (the phase workflow's
    `.continue-here.md` and `wip(NN): pause at <task>`). Ask before committing
    files that are not yours.
+   Where the project takes coders, stamp each known writer on a counted WIP commit and immediately check `--base HEAD~1` (use `--all` for a root). Ask the owner about changes whose writer is unknown.
+
 2. **Write the note.**
 
    ```bash
