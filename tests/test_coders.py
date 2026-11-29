@@ -778,3 +778,116 @@ def test_explicit_pool_model_is_stampable(repo, candidate):
     (repo / ".devtools/coders.toml").write_text(f'[roles]\ncoders=["{candidate}"]\n')
     result = run(repo, sys.executable, str(ROOT / "skills/phase/process-phase/scripts/coder_pool.py"), "show")
     assert result.returncode == 1 and "tool/model" in result.stderr
+
+
+@pytest.fixture
+def trial_project(repo, local_tool, tmp_path, monkeypatch):
+    import shutil
+
+    commands = tmp_path / "bin"
+    commands.mkdir()
+    fake = commands / "qwen"
+    fake.write_text(
+        "#!" + sys.executable + "\n" +
+        "import os,sys,time\nfrom pathlib import Path\n"
+        "brief=sys.stdin.read()\nassert brief.startswith('Implement the fixture.')\n"
+        "mode=os.getenv('TRIAL_MODE','ok')\n"
+        "if mode=='exit': sys.exit(9)\n"
+        "if mode=='timeout': time.sleep(10)\n"
+        "if mode=='scope': Path('outside').write_text('refuse')\n"
+        "ok = mode not in ('test','retry') or (mode=='retry' and 'MEASURED FAILURE' in brief)\n"
+        "Path('answer').write_text('yes' if ok else 'no')\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(commands) + os.pathsep + os.environ["PATH"])
+    (repo / PHASE).mkdir(parents=True)
+    (repo / ".devtools").mkdir()
+    shutil.copy(ROOT / "skills/phase/process-phase/scripts/coder_pool.py", repo / "pool.py")
+    shutil.copy(ROOT / "skills/phase/process-phase/scripts/codex_gate.py", repo / "gate.py")
+    configure(local_tool, pool_script="pool.py", scope_script="gate.py")
+    (repo / "brief").write_text("Implement the fixture.\n")
+    (repo / "verify.py").write_text("from pathlib import Path\nassert Path('answer').read_text() == 'yes', 'MEASURED FAILURE'\n")
+    git(repo, "add", "--", "brief", "verify.py")
+    commit(repo, "base", GOOD)
+    return local_tool
+
+
+def trial_config(repo, every=1, cap=3, models=("m",), local=True):
+    dest = repo / ".devtools" / ("coders.local.toml" if local else "coders.toml")
+    dest.write_text('[trials]\ncoders=' + json.dumps(["qwen/" + m for m in models]) +
+                    f'\nevery={every}\nmax_runs_per_phase={cap}\n')
+
+
+def trial_args(task="04-01-T1", coder="qwen/m", primary="codex", timeout=10):
+    return ["trial", "--phase-dir", PHASE, "--task", task, "--primary", primary, "--coder", coder,
+            "--base", "HEAD", "--brief", "brief", "--command", json.dumps(["qwen", "-m", "{model}"]),
+            "--test", json.dumps([sys.executable, "-B", "verify.py"]), "--allow", "answer",
+            "--max-added", "10", "--timeout", str(timeout)]
+
+
+def test_trial_selection_and_local_consent(repo, trial_project):
+    args = ["trial", "--phase-dir", PHASE, "--primary", "codex", "--task", "04-01-T1"]
+    for config in ("missing", "roles-only", "team-only"):
+        if config == "roles-only":
+            (repo / ".devtools/coders.local.toml").write_text('[roles]\ncoders=["codex"]\n')
+        if config == "team-only":
+            trial_config(repo, local=False)
+        assert json.loads(tool(repo, *trial_args(), script=trial_project).stdout)["selected"] == []
+        assert not list((repo / PHASE).iterdir())
+    trial_config(repo, every=0)
+    assert not json.loads(tool(repo, *args, script=trial_project).stdout)["selected"]
+    assert json.loads(tool(repo, *args, "--request", script=trial_project).stdout)["selected"]
+    trial_config(repo, every=2)
+    import hashlib
+    for n in range(6):
+        task = f"04-01-T{n}"
+        preview = json.loads(tool(repo, *args[:-1], task, script=trial_project).stdout)
+        assert bool(preview["selected"]) == (int.from_bytes(hashlib.sha256(task.encode()).digest(), "big") % 2 == 0)
+    assert not json.loads(tool(repo, *trial_args(primary="gemini"), "--request", script=trial_project).stdout)["selected"]
+
+
+@pytest.mark.parametrize("mode,cli,scope,test_exit,rounds", [
+    ("ok", 0, 0, 0, 1), ("exit", 9, "not run", "not run", 1),
+    ("timeout", 124, "not run", "not run", 1), ("scope", 0, 1, "not run", 1),
+    ("test", 0, 0, 1, 2), ("retry", 0, 0, 0, 2)])
+def test_trial_evidence_and_import(repo, trial_project, monkeypatch, mode, cli, scope, test_exit, rounds):
+    import hashlib
+    trial_config(repo)
+    monkeypatch.setenv("TRIAL_MODE", mode)
+    add_round(repo)
+    ledger = repo / PHASE / "coders-rounds.jsonl"
+    git(repo, "add", "--", str(ledger))
+    (repo/"src/a.py").write_text("primary only")
+    (repo/"loose").write_text("untracked")
+    before = (git(repo,"rev-parse","HEAD"),git(repo,"write-tree"),ledger.read_bytes(),
+              git(repo,"worktree","list","--porcelain"),git(repo,"branch","--list"))
+    result = json.loads(tool(repo, *trial_args(timeout=1 if mode=="timeout" else 10), script=trial_project).stdout)
+    path = repo / result["result"]
+    saved = json.loads(path.read_text())
+    assert len(saved["rounds"]) == rounds
+    last = saved["rounds"][-1]
+    assert (last["cli_exit"], last["scope_exit"], last["test_exit"]) == (cli,scope,test_exit)
+    assert set(p.name for p in path.parent.iterdir()) == {"result.json","trial.patch"}
+    assert saved["patch_sha256"] == hashlib.sha256((path.parent/"trial.patch").read_bytes()).hexdigest()
+    assert (git(repo,"rev-parse","HEAD"),git(repo,"write-tree"),ledger.read_bytes(),
+            git(repo,"worktree","list","--porcelain"),git(repo,"branch","--list")) == before
+    assert (repo/"src/a.py").read_text() == "primary only" and (repo/"loose").read_text() == "untracked"
+    for _ in range(2):
+        tool(repo,"trial","--phase-dir",PHASE,"--import-result",str(path),script=trial_project)
+    report=json.loads(tool(repo,"report","--json",script=trial_project).stdout)
+    assert report["rounds"]["rounds"] == 1
+    row, = report["trials"]
+    assert row["runs"] == 1 and row["success"]["numerator"] == int(test_exit == 0)
+    assert row["paired_primary_added"] == 7
+    (path.parent/"trial.patch").write_text("corrupt")
+    tool(repo,"trial","--phase-dir",PHASE,"--import-result",str(path),code=2,script=trial_project)
+
+
+def test_trial_concurrent_cap(repo, trial_project):
+    models = ["m" + str(n) for n in range(5)]
+    trial_config(repo, models=models, cap=3)
+    procs = [subprocess.Popen([sys.executable, str(trial_project), *trial_args(task="04-T"+str(i),coder="qwen/"+m)],
+                             cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE) for i,m in enumerate(models)]
+    for p in procs:
+        out, err = p.communicate(timeout=45)
+        assert p.returncode == 0, (out,err)
+    assert len(list((repo/PHASE).rglob("result.json"))) == 3
