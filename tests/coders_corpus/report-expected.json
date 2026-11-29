@@ -1,0 +1,8 @@
+{
+  "repairs": 2,
+  "findings": 2,
+  "codex/m": {"repaired_lines": 3, "repairs_charged": 1, "self_rewrites": 0, "other_rewrites": 0},
+  "claude/n": {"repaired_lines": 0, "repairs_charged": 0, "self_rewrites": 0, "other_rewrites": 5},
+  "accepted_references": ["phase-2-r1/F3", "pr-57-r2/F10"],
+  "refused_references": ["phase-2/F0", "/F1", "phase-2/f1", "phase-2/F1 extra"]
+}

@@ -362,3 +362,137 @@ def test_close_merge_preserves_prepared_trailer(repo, tmp_path):
     git(repo, "commit", "--no-edit")
     assert GOOD in git(repo, "log", "-1", "--format=%B")
     tool(repo, "check", "--base", base)
+
+
+def test_report_charges_the_original_coder(repo):
+    expected = json.loads((ROOT / "tests/coders_corpus/report-expected.json").read_text())
+    a = "".join(f"a{n}\n" for n in range(10))
+    b = "".join(f"b{n}\n" for n in range(10))
+    commit(repo, "first", GOOD, "first", a)
+    commit(repo, "second", "Coded-By: claude/n", "second", b)
+    git(repo, "mv", "first", "renamed")
+    git(repo, "commit", "-qm", "rename\n\nCoded-By: human")
+    repair = commit(repo, "fix(parser): repair three", "Coded-By: human", "renamed",
+                    "".join(f"new{n}\n" if n < 3 else f"a{n}\n" for n in range(10)))
+    commit(repo, "rewrite", "Coded-By: human", "second", b.replace("b", "B", 5))
+    commit(repo, "missing check", "Coded-By: human\nRepairs: phase-2-r1/F3\nRepairs: pr-57-r2/F10", "new")
+    report = json.loads(tool(repo, "report", "--json").stdout)
+    assert (report["repairs"], report["findings"]) == (expected["repairs"], expected["findings"])
+    rows = {r["group"]: r for r in report["rows"]}
+    for name in ("codex/m", "claude/n"):
+        assert {k: rows[name][k] for k in expected[name]} == expected[name]
+        assert rows[name]["lines_written"] == 10
+    assert rows["codex/m"]["lines_standing"] == 7
+    assert rows["human"]["repairs_made"] == 2 and rows["human"]["lines_repaired_by"] == 3
+    assert rows["codex/m"]["repair_share"] == {"numerator": 3, "denominator": 3, "rate": 1}
+    assert set(rows["codex/m"]) == {"group", "inferred", "lines_written", "lines_standing",
+        "repaired_lines", "repairs_charged", "repairs_made", "lines_repaired_by", "findings",
+        "self_rewrites", "other_rewrites", "repair_share"}
+    bounded = json.loads(tool(repo, "report", "--json", "--since", repair).stdout)
+    assert bounded["since"] == repair and bounded["repairs"] == 1
+    assert json.loads(tool(repo, "report", "--json", "--since", "2099-01-01").stdout)["repairs"] == 0
+
+
+def test_repairs_trailer_corpus(repo):
+    expected = json.loads((ROOT / "tests/coders_corpus/report-expected.json").read_text())
+    for ref in expected["accepted_references"]:
+        assert tool(repo, "stamp", "--repairs", ref).stdout == f"Repairs: {ref}\n"
+    for ref in expected["refused_references"]:
+        tool(repo, "stamp", "--repairs", ref, code=2)
+        commit(repo, "invalid " + ref, GOOD + "\nRepairs: " + ref)
+    rows = json.loads(tool(repo, "check", "--all", "--json", code=1).stdout)
+    assert len(rows) == len(expected["refused_references"])
+    assert all("Repairs" in r["why"] for r in rows)
+
+
+def test_report_joint_writer_and_merge_first_parent(repo, local_tool):
+    base = commit(repo, "base", GOOD, content="original\n")
+    git(repo, "checkout", "-qb", "side")
+    commit(repo, "side", "Coded-By: claude/n", content="side value\n")
+    git(repo, "checkout", "-q", "main")
+    parent = commit(repo, "joint", GOOD + "\nCoded-By: human", content="first parent\n")
+    assert run(repo, "git", "merge", "--no-commit", "side").returncode == 1
+    (repo / "src/a.py").write_text("resolution\n")
+    git(repo, "add", "src/a.py")
+    git(repo, "commit", "-qm", "fix: resolve\n\n" + GOOD)
+    rows = json.loads(tool(repo, "report", "--since", parent, "--json").stdout)["rows"]
+    assert next(r for r in rows if r["group"] == "codex/m + human")["repaired_lines"] == 1
+    assert next(r for r in rows if r["group"] == "claude/n")["repaired_lines"] == 0
+    commit(repo, "joint again", GOOD + "\nCoded-By: human", content="another\n")
+    commit(repo, "same", GOOD + "\nCoded-By: human", content="yet another\n")
+    commit(repo, "single", GOOD, content="one writer\n")
+    rows = json.loads(tool(repo, "report", "--since", base, "--json").stdout)["rows"]
+    row = next(r for r in rows if r["group"] == "codex/m + human")
+    assert (row["self_rewrites"], row["other_rewrites"]) == (1, 1)
+    configure(local_tool, index_script="index.py")
+    (repo / "index.py").write_text('print(\'{"facts":{"component_has_module":[{"path":"src/a.py","component":"core"}]}}\')')
+    report = json.loads(tool(repo, "report", "--by", "component", "--json", script=local_tool).stdout)
+    assert len(report["rows"]) == 1 and report["rows"][0]["group"] == "core"
+
+
+def test_report_pending_repair_and_uncounted_history(repo, tmp_path):
+    commit(repo, "base", content="before\n")
+    (repo / "src/a.py").write_text("after\n")
+    git(repo, "add", "src/a.py")
+    msg = tmp_path / "message"
+    msg.write_text("repair\n\n" + GOOD + "\nRepairs: wrong\n")
+    assert "Repairs" in tool(repo, "check", "--all", "--pending", str(msg), code=1).stdout
+    commit(repo, "counted", GOOD, "src/a.py", "after\n")
+    commit(repo, "fix: plan", GOOD, ".planning/x", "ignored\n")
+    rpt = json.loads(tool(repo, "report", "--json").stdout)
+    assert rpt["repairs"] == 0 and rpt["unknown_standing_lines"] == 0
+    assert next(r for r in rpt["rows"] if r["group"] == "unknown")["other_rewrites"] == 1
+
+
+def test_report_rename_across_exclusions_and_empty_denominator(repo):
+    commit(repo, "outside", GOOD, ".planning/x", "content\n")
+    git(repo, "mv", ".planning/x", "counted")
+    git(repo, "commit", "-qm", "take file\n\nCoded-By: human")
+    rpt = json.loads(tool(repo, "report", "--json").stdout)
+    row = next(r for r in rpt["rows"] if r["group"] == "human")
+    assert row["lines_written"] == 1
+    assert row["repair_share"] == dict(numerator=0, denominator=0, rate=None)
+    git(repo, "mv", "counted", ".planning/x")
+    git(repo, "commit", "-qm", "drop file\n\nCoded-By: human")
+    rpt = json.loads(tool(repo, "report", "--json").stdout)
+    assert sum(r["self_rewrites"] + r["other_rewrites"] for r in rpt["rows"]) == 1
+
+
+def test_report_text_binary_transitions(repo):
+    base = commit(repo, "text", GOOD, content="one\ntwo\n")
+    (repo / "src/a.py").write_bytes(b"\0\x01")
+    git(repo, "add", "src/a.py")
+    git(repo, "commit", "-qm", "fix: use a blob\n\nCoded-By: human")
+    commit(repo, "back to text", "Coded-By: human", content="new\n")
+    rows = json.loads(tool(repo, "report", "--since", base, "--json").stdout)["rows"]
+    assert next(r["repaired_lines"] for r in rows if r["group"] == "codex/m") == 2
+    assert next(r["lines_written"] for r in rows if r["group"] == "human") == 1
+
+
+def test_report_distinct_findings_across_commits(repo):
+    ref = GOOD + "\nRepairs: phase-2-r1/F1"
+    commit(repo, "first finding repair", ref)
+    commit(repo, "rest of repair", ref)
+    result = json.loads(tool(repo, "report", "--json").stdout)
+    assert result["repairs"] == 2
+    assert result["findings"] == result["rows"][0]["findings"] == 1
+
+
+@pytest.mark.parametrize("path", ["link", ".planning/only"])
+def test_report_refuses_malformed_history_reference(repo, path):
+    commit(repo, "base", GOOD)
+    if path == "link":
+        (repo / "link").symlink_to("src/a.py")
+        git(repo, "add", "link")
+        git(repo, "commit", "-qm", "link\n\n" + GOOD + "\nRepairs: broken")
+    else:
+        commit(repo, "plan only", GOOD + "\nRepairs: broken", path)
+    assert "Repairs" in tool(repo, "report", "--json", code=2).stderr
+
+
+def test_report_fix_subject_separator(repo):
+    commit(repo, "fix:\tstarts with tab", GOOD)
+    commit(repo, "fix:\u00a0starts with nonbreaking space", GOOD)
+    commit(repo, "fix(scope)!: normal separator", GOOD)
+    result = json.loads(tool(repo, "report", "--json").stdout)
+    assert result["repairs"] == 1

@@ -43,3 +43,11 @@ Use `coders_tool.settings.json` beside the script. Each key is optional.
 - `tools` lists tool names accepted in addition to the special trailer `human`.
 - `coauthor_map` maps the display name of a historical Git co-author to a tool/model. The default map is empty.
 - `index_script` and `pool_script` are project-relative paths. By default the tool looks in the sibling components and process-phase skills. A pool stamp needs the pool script. An explicit component grouping needs the index script.
+
+## Count repairs and rewrites
+
+Run `coders report [--since COMMIT|YYYY-MM-DD] [--by coder|component] [--json]`. The bound limits commit events. Standing lines always describe HEAD. A date starts at midnight UTC. A component group comes from the current index.
+
+A lowercase fix subject with an ASCII space after the colon, or a valid `Repairs` trailer identifies a repair. For a reproduced finding, obtain the trailer with `coders stamp --repairs ROUND/FN` and put it in the same final paragraph as the author trailer. Repeat the option for multiple findings. The report counts each distinct finding id once overall and once in each affected actor group. A malformed Repairs reference in the selected history exits 2. A single repair can affect several coders. Removed lines are charged to their previous writers, and a repair that only adds lines has no charged writer. Other removed lines are rewrites, split by whether the complete author identity stayed the same. The repair share is the fraction of all removed lines classified as repaired. A zero denominator is undefined.
+
+Git supplies renamed paths, edit ranges and prior line ownership. A merge contributes an integration event only on its resolution paths, measured against the first parent. Counts measure commit events; a line can change more than once. Unmarked defect corrections are counted under the commit classification their author supplied.

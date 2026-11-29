@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -131,6 +132,10 @@ def sibling_json(root, script, *args):
 
 
 def stamp(root, args, settings):
+    if args.repairs:
+        if args.effort or args.model or args.cli_version != "auto":
+            raise ValueError("--repairs takes only finding identifiers")
+        return "\n".join("Repairs: " + repairs_field(value) for value in args.repairs)
     if args.human:
         if args.model or args.effort or args.cli_version != "auto":
             raise ValueError("--human takes no model, effort or CLI version")
@@ -208,6 +213,8 @@ def check_rows(root, base, pending, settings):
             return
         checked += 1
         try:
+            for ref in fields[b"repairs"]:
+                repairs_field(ref)
             trailers = fields[b"coded-by"]
             if not trailers:
                 raise Refused("no Coded-By trailer")
@@ -227,7 +234,7 @@ def check_rows(root, base, pending, settings):
             present = subprocess.run(["git", "show-ref", "--quiet", "--verify", os.fsdecode(branch.stdout.rstrip(b"\n"))], cwd=root)
             if present.returncode == 1:
                 revision = None
-    log = git(root, "log", "-z", "--format=%H%n%P%n%s%n%(trailers:key=Coded-By,unfold=true)", revision, "--") if revision else b""
+    log = git(root, "log", "-z", "--format=%H%n%P%n%s%n%(trailers:unfold=true)", revision, "--") if revision else b""
     for record in log.split(b"\0"):
         if record:
             sha, parents, subject, block = record.split(b"\n", 3)
@@ -258,6 +265,17 @@ def component_map(root, settings, required):
     return None
 
 
+def history_coders(root, head, settings):
+    history = {}
+    fmt = "--format=%H%n%(trailers:unfold=true)"
+    for rec in git(root, "log", "-z", fmt, head, "--").split(b"\0"):
+        if rec:
+            sha, _, block = rec.partition(b"\n")
+            fields = trailer_fields(block)
+            history[sha] = coder_of(fields[b"coded-by"], fields[b"co-authored-by"], settings)
+    return history
+
+
 def who_rows(root, paths, by, settings):
     groups = component_map(root, settings, by == "component") if by in (None, "component") else None
     empty = git(root, "hash-object", "-t", "tree", os.devnull).decode().strip()
@@ -267,13 +285,7 @@ def who_rows(root, paths, by, settings):
         if entry:
             info, path = entry.split(b"\t", 1)
             modes[path] = info.split()[0]
-    history = {}
-    fmt = "--format=%H%n%(trailers:unfold=true)"
-    for rec in git(root, "log", "-z", fmt, head, "--").split(b"\0"):
-        if rec:
-            sha, _, block = rec.partition(b"\n")
-            fields = trailer_fields(block)
-            history[sha] = coder_of(fields[b"coded-by"], fields[b"co-authored-by"], settings)
+    history = history_coders(root, head, settings)
     totals = Counter()
     skipped = 0
     stats = git(Path.cwd(), "-c", f"attr.tree={head}", "diff", "--no-relative", "--no-ext-diff", "--no-textconv", "--no-renames", "--numstat", "-z", empty, head, "--", *paths)
@@ -293,17 +305,194 @@ def who_rows(root, paths, by, settings):
         elif by == "folder":
             group = str(Path(path).parent)
         blamed = 0
-        for line in git(root, "blame", "--no-ignore-revs-file", "--no-textconv", "--incremental", "-w", "-M", "-C", head, "--", path).split(b"\n"):
-            header = re.fullmatch(rb"([0-9a-f]{40}|[0-9a-f]{64}) \d+ \d+ (\d+)", line)
-            if header:
-                identity = history[header[1]]
-                lines = int(header[2])
-                totals[group, identity["coder"], identity["inferred"]] += lines
-                blamed += lines
+        for owner, _, lines in blame_intervals(root, head, path):
+            identity = history[owner]
+            totals[group, identity["coder"], identity["inferred"]] += lines
+            blamed += lines
         if blamed != int(added):
             raise ValueError(f"blame counted {blamed} lines in {path!r}, expected {int(added)}")
     rows = [dict(group=g, coder=c, inferred=i, lines=n) for (g, c, i), n in totals.items()]
     return sorted(rows, key=lambda r: (r["group"], -r["lines"], r["coder"], r["inferred"])), skipped
+
+
+def repairs_field(value):
+    if not re.fullmatch(r"[A-Za-z0-9]+(?:[-._][A-Za-z0-9]+)*/F[1-9][0-9]*", value):
+        raise Refused("invalid Repairs finding id")
+    return value
+
+
+def revisions(root, since):
+    """Select commit events while preserving access to older lines for attribution."""
+    head = git(root, "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
+    revision, cutoff = head, None
+    if since is not None:
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", since):
+            cutoff = int(datetime.fromisoformat(since).replace(tzinfo=timezone.utc).timestamp())
+        else:
+            base = git(root, "rev-parse", "--verify", "--end-of-options", since + "^{commit}").decode().strip()
+            revision = f"{base}..{head}"
+    fmt = "--format=%H%n%P%n%ct%n%s%n%(trailers:unfold=true)"
+    for record in git(root, "log", "-z", fmt, revision, "--").split(b"\0"):
+        if record:
+            sha, parents, timestamp, subject, block = record.split(b"\n", 4)
+            if cutoff is None or int(timestamp) >= cutoff:
+                yield sha.decode(), parents.decode().split(), os.fsdecode(subject), trailer_fields(block)
+
+
+def file_changes(root, before, after):
+    """Yield both pathnames and modes, including a detected rename."""
+    raw = git(root, "diff-tree", "--raw", "--no-abbrev", "--no-commit-id", "-M", "-r", "-z", before, after, "--")
+    fields = iter(raw.split(b"\0"))
+    for meta in fields:
+        if meta:
+            old_mode, new_mode, old_blob, new_blob, status = meta[1:].split()
+            old = os.fsdecode(next(fields))
+            new = os.fsdecode(next(fields)) if status.startswith(b"R") else old
+            yield old_mode, old, old_blob.decode(), new_mode, new, new_blob.decode()
+
+
+def blame_intervals(root, revision, path):
+    output = git(root, "blame", "--no-ignore-revs-file", "--no-textconv", "--incremental",
+                 "-w", "-M", "-C", revision, "--", path)
+    for line in output.split(b"\n"):
+        header = re.fullmatch(rb"([0-9a-f]{40}|[0-9a-f]{64}) \d+ (\d+) (\d+)", line)
+        if header:
+            yield header[1], int(header[2]), int(header[3])
+
+
+def text_sizes(root, empty, revision, paths):
+    """Read Git's snapshot-specific binary decisions and line counts in bounded batches."""
+    result = {}
+    names = sorted(set(paths))
+    for start in range(0, len(names), 128):
+        stats = git(root, "--literal-pathspecs", "-c", f"attr.tree={revision}", "diff", "--numstat", "-z",
+                    "--no-ext-diff", "--no-textconv", "--no-renames", empty, revision, "--", *names[start:start + 128])
+        for entry in stats.split(b"\0"):
+            if entry:
+                added, _, name = entry.split(b"\t", 2)
+                if added != b"-":
+                    result[os.fsdecode(name)] = int(added)
+    return result
+
+
+def line_edits(root, old_blob, new_blob, old_size, new_size):
+    if old_size is None or new_size is None:
+        yield 1, old_size or 0, new_size or 0
+    elif old_blob != new_blob:
+        # Each blob pair is one file change even when a rename reuses another changed path.
+        patch = git(root, "diff", "--text", "--no-color", "--no-ext-diff", "--no-textconv", "--unified=0",
+                    "--inter-hunk-context=0", old_blob, new_blob, "--")
+        for line in patch.split(b"\n"):
+            hunk = re.match(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
+            if hunk:
+                yield int(hunk[1]), int(hunk[2] or 1), int(hunk[4] or 1)
+
+
+def report_rows(root, since, by, settings):
+    empty = git(root, "hash-object", "-t", "tree", os.devnull).decode().strip()
+    groups = component_map(root, settings, True) if by == "component" else None
+    history = history_coders(root, "HEAD", settings)
+    rows = defaultdict(Counter)
+    totals = Counter()
+    all_findings = set()
+    group_findings = defaultdict(set)
+
+    def key(path, identity):
+        if groups is None:
+            return identity["coder"], identity["inferred"]
+        return groups.get(path, "(no component)"), False
+
+    for sha, parents, subject, fields in revisions(root, since):
+        refs = {repairs_field(v) for v in fields[b"repairs"]}
+        before = parents[0] if parents else empty
+        resolutions = None
+        if len(parents) >= 2:
+            resolutions = set(zpaths(changed_paths(root, sha, parents)))
+            if not resolutions:
+                continue
+        actor = history[sha.encode()]
+        repair = bool(refs or re.match(r"^fix(?:\([^()\n]+\))?!?: ", subject))
+        acted = {key(p, actor) for p in resolutions or () if counted(p, settings)}
+        charged = set()
+        changes = [change for change in file_changes(root, before, sha)
+                   if resolutions is None or change[1] in resolutions or change[4] in resolutions]
+        regular = (b"100644", b"100755")
+        old_sizes = text_sizes(root, empty, before, (old for mode, old, _, _, _, _ in changes
+                                                     if mode in regular and counted(old, settings)))
+        new_sizes = text_sizes(root, empty, sha, (new for _, _, _, mode, new, _ in changes
+                                                  if mode in regular and counted(new, settings)))
+        for old_mode, old, old_blob, new_mode, new, new_blob in changes:
+            new_counted = new_mode in regular and counted(new, settings)
+            if not new_counted and not (old_mode in regular and counted(old, settings)):
+                continue
+            actor_key = key(new if new_counted else old, actor)
+            acted.add(actor_key)
+            if old not in old_sizes and new not in new_sizes:
+                continue
+            edits = list(line_edits(root, old_blob, new_blob, old_sizes.get(old), new_sizes.get(new)))
+            rows[actor_key]["lines_written"] += sum(ins for _, _, ins in edits)
+            removed = [(start, start + n) for start, n, _ in edits if n]
+            if not removed:
+                continue
+            # Git's incremental blame returns spans in discovery order; walk both ordered lists once.
+            spans = sorted(blame_intervals(root, before, old), key=lambda span: span[1])
+            i = 0
+            for start, end in removed:
+                while i < len(spans) and spans[i][1] + spans[i][2] <= start:
+                    i += 1
+                j = i
+                while j < len(spans) and spans[j][1] < end:
+                    owner, line, length = spans[j]
+                    n = min(end, line + length) - max(start, line)
+                    victim = history[owner]
+                    victim_key = key(old, victim)
+                    if repair:
+                        rows[victim_key]["repaired_lines"] += n
+                        rows[actor_key]["lines_repaired_by"] += n
+                        charged.add(victim_key)
+                    else:
+                        name = "self_rewrites" if actor["coder"] == victim["coder"] else "other_rewrites"
+                        rows[victim_key][name] += n
+                    j += 1
+        if repair and acted:
+            totals["repairs"] += 1
+            all_findings.update(refs)
+            for k in acted:
+                rows[k]["repairs_made"] += 1
+                group_findings[k].update(refs)
+            for k in charged:
+                rows[k]["repairs_charged"] += 1
+
+    standing, _ = who_rows(root, [], "file", settings)
+    unknown = 0
+    for row in standing:
+        rows[key(row["group"], row)]["lines_standing"] += row["lines"]
+        if row["coder"] == "unknown":
+            unknown += row["lines"]
+    metrics = ("lines_written", "lines_standing", "repaired_lines", "repairs_charged", "repairs_made",
+               "lines_repaired_by", "findings", "self_rewrites", "other_rewrites")
+    result = []
+    for (group, inferred), counts in sorted(rows.items()):
+        counts["findings"] = len(group_findings[group, inferred])
+        repaired = counts["repaired_lines"]
+        replaced = repaired + counts["self_rewrites"] + counts["other_rewrites"]
+        result.append(dict(group=group, inferred=inferred, **{m: counts[m] for m in metrics},
+                           repair_share=dict(numerator=repaired, denominator=replaced,
+                                             rate=repaired / replaced if replaced else None)))
+    return dict(since=since, by=by, unknown_standing_lines=unknown,
+                repairs=totals["repairs"], findings=len(all_findings), rows=result)
+
+
+def print_report(report):
+    print(f"since: {report['since'] or 'all history'}; repairs: {report['repairs']}; findings: {report['findings']}")
+    print(f"unknown standing lines: {report['unknown_standing_lines']}")
+    if report["rows"]:
+        print("\t".join(report["rows"][0]))
+    for row in report["rows"]:
+        share = row["repair_share"]
+        rate = "undefined" if share["rate"] is None else f"{share['rate']:.1%}"
+        print("\t".join(str(v) for k, v in row.items() if k != "repair_share"),
+              f"{share['numerator']}/{share['denominator']} ({rate})", sep="\t")
 
 
 def main(argv=None):
@@ -313,6 +502,7 @@ def main(argv=None):
     source = p.add_mutually_exclusive_group(required=True)
     source.add_argument("--tool")
     source.add_argument("--from-pool")
+    source.add_argument("--repairs", action="append")
     source.add_argument("--human", action="store_true")
     p.add_argument("--model")
     p.add_argument("--effort")
@@ -327,12 +517,22 @@ def main(argv=None):
     p.add_argument("paths", nargs="*")
     p.add_argument("--by", choices=["component", "file", "folder"])
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("report")
+    p.add_argument("--since")
+    p.add_argument("--by", choices=["coder", "component"], default="coder")
+    p.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
         root = Path(os.fsdecode(git(Path.cwd(), "rev-parse", "--show-toplevel").removesuffix(b"\n")))
         settings = load_settings(root)
         if args.cmd == "stamp":
             print(stamp(root, args, settings))
+        elif args.cmd == "report":
+            report = report_rows(root, args.since, args.by, settings)
+            if args.json:
+                print(json.dumps(report))
+            else:
+                print_report(report)
         elif args.cmd == "check":
             rows, n = check_rows(root, args.base, args.pending, settings)
             if args.json:
