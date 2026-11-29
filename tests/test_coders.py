@@ -627,3 +627,76 @@ def test_versions_retains_driver_on_helper_failure(repo, local_tool, tmp_path, m
     result = tool(repo, "versions", "--driver", "codex", "--due", "--no-latest", "--json", code=3, script=local_tool)
     assert [r["role"] for r in json.loads(result.stdout)] == ["driver"]
     assert "coder" in result.stderr and "reviewer" in result.stderr
+
+
+PHASE = ".planning/phases/04-quality"
+
+
+def add_round(repo, task="04-01-T1", coder="codex/m", number=1, outcome="accepted",
+              scope=0, kept=True, run_id="primary", extra=(), code=0):
+    return tool(repo, "round", "--phase-dir", PHASE, "--task", task, "--coder", coder,
+                "--round", str(number), "--run", run_id, "--outcome", outcome,
+                "--scope-exit", str(scope), "--added", "7", "--seconds", "19",
+                "--kept" if kept else "--discarded", *extra, code=code)
+
+
+def test_round_metrics_and_identity(repo):
+    commit(repo, "base", GOOD)
+    (repo / PHASE).mkdir(parents=True)
+    assert "rounds" not in json.loads(tool(repo, "report", "--json").stdout)
+    add_round(repo, outcome="scope-refused", scope=1, kept=False)
+    add_round(repo, coder="claude/stuck", number=2)
+    add_round(repo, task="04-01-T2")
+    for name in ("claude/trial", "gemini/trial"):
+        add_round(repo, coder=name, kept=False, run_id="trial/" + name)
+    add_round(repo, code=2)
+    add_round(repo, outcome="scope-refused", scope=1, kept=False, extra=["--replace"])
+    result = json.loads(tool(repo, "report", "--json").stdout)["rounds"]
+    assert (result["tasks"], result["rounds"]) == (2, 3)
+    rows = {r["coder"]: r for r in result["rows"]}
+    assert set(rows) == {"claude/stuck", "codex/m"}
+    assert rows["codex/m"]["scope_refusals"] == 1
+    assert rows["codex/m"]["first_acceptance"] == {"numerator": 1, "denominator": 2, "rate": 0.5}
+    assert rows["claude/stuck"]["first_acceptance"]["denominator"] == 0
+    assert result["outcomes"] == {"accepted": 2}
+    stored = [json.loads(s) for s in (repo / PHASE / "coders-rounds.jsonl").read_text().splitlines()]
+    assert len(stored) == 5 and {r["seconds"] for r in stored} == {19}
+
+
+def test_round_task_join_cherry_pick(repo):
+    base = commit(repo, "base", GOOD)
+    (repo / PHASE).mkdir(parents=True)
+    add_round(repo, outcome="test-failed")
+    add_round(repo, coder="claude/stuck", number=2)
+    add_round(repo, task="04-01-T2")
+    check = ("check", "--base", base, "--phase-dir", PHASE)
+    assert "04-01-T1" in tool(repo, *check, code=1).stdout
+    first = tool(repo, "stamp", "--task", "04-01-T1").stdout.strip()
+    second = tool(repo, "stamp", "--task", "04-01-T2").stdout.strip()
+    assert first == "Task: 04-01-T1"
+    git(repo, "switch", "-qc", "track")
+    bad = commit(repo, "same description", first + "\nCoded-By: claude/stuck")
+    assert "codex/m" in tool(repo, *check, code=1).stdout
+    git(repo, "switch", "-q", "main")
+    good = commit(repo, "same description", first + "\n" + GOOD + "\nCoded-By: claude/stuck")
+    commit(repo, "same description", second + "\n" + GOOD, path="src/b.py")
+    tool(repo, *check)
+    git(repo, "switch", "-qc", "picked", base)
+    commit(repo, "independent", GOOD, path="src/c.py")
+    git(repo, "cherry-pick", good, "main")
+    tool(repo, *check)
+    commit(repo, "duplicate", first + "\n" + GOOD)
+    assert "2 commits" in tool(repo, *check, code=1).stdout
+    assert bad != good
+
+
+def test_round_schema_refusals(repo):
+    commit(repo, "base", GOOD)
+    folder = repo / PHASE
+    folder.mkdir(parents=True)
+    add_round(repo, outcome="scope-refused", scope=0, code=2)
+    add_round(repo, kept=True, run_id="trial/codex/m", code=2)
+    tool(repo, "stamp", "--task", "a description", code=2)
+    (folder / "coders-rounds.jsonl").write_text('{"version":73}\n')
+    assert "73" in tool(repo, "report", "--json", code=2).stderr
+    assert "73" in add_round(repo, code=2).stderr
