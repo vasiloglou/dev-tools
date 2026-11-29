@@ -69,8 +69,8 @@
     </li>
     <li>
       <h3>Discuss <span class="gate">you approve</span></h3>
-      <p>The agent finds the choices the roadmap left open and asks you about them in small batches, each with a recommendation. Then it tries the idea by hand before anyone commits to it: it sets a measurable target, takes a baseline on real data, runs a prototype with a time limit (two hours by default), and gives each goal a verdict of <strong>Go</strong>, <strong>Pivot</strong> or <strong>Kill</strong>.</p>
-      <p>A goal that did not hold up is dropped here, before tests or code exist for it.</p>
+      <p>The agent finds the choices the roadmap left open and asks you about them in small batches, each with a recommendation. Then it tries the idea by hand before anyone commits to it: it sets a measurable target, takes a baseline on real data, registers each trial with its question, asset and rerun command, and gives each goal a verdict of <strong>Go</strong>, <strong>Pivot</strong> or <strong>Kill</strong>.</p>
+      <p>Trials share a home named in the phase context and a default two-hour timebox per trial. A kept trial supplies the method and evidence for each goal that proceeds. A paid trial cites the decision that authorized it.</p>
       <p class="leaves"><strong>Leaves behind:</strong> the phase context (your decisions, each marked locked, deferred or left to the implementer) and the prototype report with its verdicts.</p>
     </li>
     <li>
@@ -99,6 +99,50 @@
       <p class="leaves"><strong>Leaves behind:</strong> an updated roadmap and project state, ready for the next session, which may be a different agent on a different day.</p>
     </li>
   </ol>
+</div></section>
+
+<section><div class="wrap">
+  <div class="section-head">
+    <h2>Rehearsing a paid launch</h2>
+    <p>A project can require a rehearsal for a specific request and set of code paths. Its launcher checks the receipt on both start and resume. In this local fixture, each mode dispatched once. Editing the launcher required a fresh rehearsal.</p>
+  </div>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><b>local report launcher · start and resume</b><em>captured</em></div>
+  <pre>$ python local/launcher.py start
+refused: Record a rehearsal receipt for this launch or record a scoped override with an existing decision. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;start&quot;, &quot;$step&quot;: &quot;verify&quot;}
+exit 1
+$ python local/launcher.py resume
+refused: Record a rehearsal receipt for this launch or record a scoped override with an existing decision. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;resume&quot;, &quot;$step&quot;: &quot;verify&quot;}
+exit 1
+$ python3 .claude/skills/process-phase/scripts/phase_tool.py rehearsal --record --phase 01 --entry report --request &#x27;{&quot;asset&quot;:&quot;fixture&quot;}&#x27; --asset fixture --mode start --mode resume --trial EXP-001-trial
+phase_tool.rehearsal: ok
+receipt: .planning/phases/01-first-phase/rehearsals/receipts/6a538f9e85cd2404aa96488bc172bb2cfaaf5fde89ec736185890390233a4a61-88c13a51ea8d4157ac1a3c370c56f0be.json
+phase: 01
+entry: report
+request: {&quot;asset&quot;: &quot;fixture&quot;}
+step: verify
+assets: [&quot;fixture&quot;]
+modes: [&quot;resume&quot;, &quot;start&quot;]
+trial: EXP-001-trial
+trial_home: evidence/trials
+version: 1
+digest: 7fd9271aa9f13962011ef69136c33a240aecbea81c7d0f0786aa3a4749471761
+$ python local/launcher.py start
+local dispatch: start
+exit 0
+$ python local/launcher.py resume
+local dispatch: resume
+exit 0
+$ git commit -qm &#x27;Change declared launcher&#x27;
+$ python local/launcher.py start
+refused: Rehearse the current contents of the declared paths. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;start&quot;, &quot;$step&quot;: &quot;verify&quot;}, Record one rehearsal that covers this request, the current paths, launch mode and minimum assets together. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;start&quot;, &quot;$step&quot;: &quot;verify&quot;}
+exit 1
+$ python local/launcher.py resume
+refused: Rehearse the current contents of the declared paths. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;resume&quot;, &quot;$step&quot;: &quot;verify&quot;}, Record one rehearsal that covers this request, the current paths, launch mode and minimum assets together. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;resume&quot;, &quot;$step&quot;: &quot;verify&quot;}
+exit 1
+$ cat dispatch.log
+start
+resume</pre></div>
+  <p class="caption">Captured in a freshly synced phase project with GND 0.6.0. The fixture writes to a local log and makes no paid calls.</p>
 </div></section>
 
 <section><div class="wrap">

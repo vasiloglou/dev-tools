@@ -4,6 +4,7 @@ title: "{{TITLE}}"
 slug: {{SLUG}}
 status: draft
 evidence_gate: required
+trial_home: {{TRIAL_HOME}}
 ---
 
 # Phase {{PHASE}}: {{TITLE}} — Context
