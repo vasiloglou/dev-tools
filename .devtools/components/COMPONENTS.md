@@ -316,6 +316,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/coders/scripts/coders_tool.py
 - uses: (none)
 - used_by: (none)
+- runs: components.index, phase.coder_pool
+- also_runs: components.index, phase.coder_pool
 - tests: tests/test_coders.py, tests/test_plugins.py
 
 ### plugins.build
@@ -379,7 +381,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.rules
-- run_by: components.rules
+- run_by: coders.attribution, components.rules
 - part_of: subsystem.rule_check
 - also_runs: components.rules
 - tests: tests/test_tools.py, tests/test_index_cache.py
@@ -450,7 +452,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/phase/process-phase/scripts/coder_pool.py
 - uses: (none)
 - used_by: (none)
-- run_by: phase.state
+- run_by: coders.attribution, phase.state
 - part_of: subsystem.phase_status
 - tests: tests/test_tools.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). show exits 0 even with an empty pool (nothing on PATH gives effective_tracks 0); bad limits warn and use 4, bad TOML exits 1. A linked worktree without a local file of its own reads the main checkout's. It carries its own small TOML reader for a Python without tomllib. phase_tool.py runs show --json (subsystem.phase_status).
