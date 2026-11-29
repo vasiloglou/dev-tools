@@ -1,0 +1,2974 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index a406985..c6527b3 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -30,6 +30,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - archive gsd files: migrate.from_gsd
+ - as-is: sync.copies
+ - base behind its upstream: components.index
++- branch registration: phase.state
+ - build plugins: plugins.build
+ - bump and rebuild plugins: subsystem.release
+ - bump version: plugins.release
+@@ -44,6 +45,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - check plans: phase.state
+ - check plans of a phase: components.rules
+ - check plugins stale: plugins.build
++- check round diff: phase.codex_gate
+ - check strict: sync.copies
+ - claims to test: review.rounds
+ - claude fallback: phase.coder_pool
+@@ -239,6 +241,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - rewrite script paths: plugins.build
+ - roadmap: phase.state
+ - roadmap lint: phase.state
++- round evidence: phase.codex_gate
+ - rsync over ssh: handoff.notes
+ - rule check: components.rules
+ - rule check flow: subsystem.rule_check
+@@ -293,6 +296,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - unassigned modules: components.index
+ - unfinished phase: migrate.from_gsd
+ - units not taken: sync.copies
++- unregistered phase work: phase.state
+ - untracked files: phase.codex_gate
+ - upstream commit: sync.copies
+ - validate catalog: components.index
+@@ -366,7 +370,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - uses: (none)
+ - used_by: (none)
+ - runs: components.rules
+-- run_by: components.rules
++- run_by: components.rules, phase.codex_gate
+ - part_of: subsystem.rule_check
+ - also_runs: components.rules
+ - tests: tests/test_tools.py, tests/test_index_cache.py
+@@ -374,17 +378,17 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
+ 
+ ### components.rules
+-- does: Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py) It also judges an observed hand-off population and verifies the three required rules against their examples. Judges search receipts, scoped overrides and briefs against a baseline with GND. Also judges the prove and rehearsal populations supplied by phase.state and exercises the rule examples.
++- does: Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py) It also judges an observed hand-off population and verifies the three required rules against their examples. Judges search receipts, scoped overrides and briefs against a baseline with GND. Also judges the prove and rehearsal populations supplied by phase.state and exercises the rule examples. Judges phase work against explicit and trial branch registrations.
+ - verbs: rule check, component rules, layers, forbidden imports, which areas may import which, gnd check, guarded rules, rules json, layers toml, starter rules, test rules on examples, suggest rules, near misses, check plans of a phase, new violation since base, remedy, import loop rule, canonical component has a test, private module rule
+ - status: canonical
+ - modules: skills/components/scripts/rules_check.py
+ - uses: (none)
+ - used_by: (none)
+ - runs: components.index, phase.state
+-- run_by: components.index, handoff.notes, phase.state
++- run_by: components.index, handoff.notes, phase.codex_gate, phase.state
+ - part_of: subsystem.rule_check
+ - also_runs: components.index, phase.state
+-- tests: tests/test_tools.py
++- tests: tests/test_tools.py, tests/test_phase_branch_rules.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Without GND, check, test and suggest print skip: and exit 0 (1 with --require); a check that could not run exits 2. It runs components_index.py facts and phase_tool.py facts as subprocesses and loads phase_tool.py with importlib (subsystem.rule_check), and keeps its own copy of phase_tool's PLAN_KEYS. In a dvt-milestone install its default phase_script is missing (that plugin ships no phase_tool.py), so check --phase cannot run there. check --base relays the index script's note: line when facts were read at the upstream of a base that is behind it.
+ - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (test skips a rule about plans without the phase tool; a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
+ 
+@@ -417,17 +421,17 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The phase workflow
+ 
+ ### phase.state
+-- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches.
+-- verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, plan facts, state md, json envelope
++- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete.
++- verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/phase_tool.py
+ - uses: (none)
+ - used_by: (none)
+ - runs: components.rules, phase.coder_pool
+-- run_by: components.rules
++- run_by: components.rules, phase.codex_gate
+ - part_of: subsystem.phase_status, subsystem.rule_check
+ - also_runs: components.rules
+-- tests: tests/test_tools.py
++- tests: tests/test_tools.py, tests/test_phase_branches.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
+ - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is one envelope with exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value checked for its type; the settings envelope after the parser); does and verbs still true
+ 
+@@ -445,13 +449,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's fallback sentence only); does and verbs still true
+ 
+ ### phase.codex_gate
+-- does: Check a coding round's changed paths against an allowlist and its added lines against a budget (codex_gate.py)
+-- verbs: coding round gate, changed paths, allowlist, added lines, line budget, max added, outside allowlist, untracked files, ignore supervisor files, git numstat
++- does: Check a coding round's changed paths against an allowlist and its added lines against a budget. Run applicable project checks on the round’s working tree and record their exits in the phase evidence folder (codex_gate.py)
++- verbs: coding round gate, changed paths, allowlist, added lines, line budget, max added, outside allowlist, untracked files, ignore supervisor files, git numstat, check round diff, round evidence
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/codex_gate.py
+ - uses: (none)
+ - used_by: (none)
+-- tests: tests/test_tools.py
++- runs: components.index, components.rules, phase.state
++- also_runs: components.index, components.rules
++- tests: tests/test_tools.py, tests/test_phase_round_checks.py
+ 
+ ### phase.test_selection
+ - does: A pytest plugin that leaves out the acceptance tests of phases not yet complete, unless --phase NN or their path is named (phase_selection.py)
+@@ -476,7 +482,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-11-29, held-by-checks phase 1 (issue 39): the load is now read from the code (plugins.release runs plugins.build); the flow is as described
+ 
+ ### subsystem.rule_check
+-- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial and launch observations to the installed checker.
++- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker.
+ - verbs: rule check flow, judge rules over facts
+ - status: canonical
+ - components: components.rules, components.index, phase.state
+@@ -486,7 +492,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-11-29, held-by-checks phase 1 (issue 39): the three calls go through paths from settings, which the index script lists as loads it cannot read and components.rules states with also_runs; the flow and the calls are as described
+ 
+ ### subsystem.phase_status
+-- does: Report a phase's plans and trial status. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, and checks probe evidence on the transition into Verify.
++- does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, and checks probe evidence on the transition into Verify.
+ - verbs: track cap, plan waves, coder tracks
+ - status: canonical
+ - components: phase.state, phase.coder_pool
+diff --git a/.devtools/components/graph.md b/.devtools/components/graph.md
+index 4d74ee1..94f929f 100644
+--- a/.devtools/components/graph.md
++++ b/.devtools/components/graph.md
+@@ -41,6 +41,15 @@ Generated by `plugins/dvt-milestone/skills/components/scripts/components_index.p
+ - uses: (none)
+ - used_by: (none)
+ 
++#### phase.codex_gate => components.index (runs)
++- stated in the entry (`also_runs`)
++
++#### phase.codex_gate => components.rules (runs)
++- stated in the entry (`also_runs`)
++
++#### phase.codex_gate => phase.state (runs)
++- `skills/phase/process-phase/scripts/codex_gate.py => skills/phase/process-phase/scripts/phase_tool.py`
++
+ ### phase.state
+ - uses: (none)
+ - used_by: (none)
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 2adde81..3a27401 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -171,13 +171,13 @@ Check the project's own rules about its components. Optional: it needs GND insta
+ | `search_requirement(root, packet, as_json) -> int` | function | 956 | Judge each pair of populations in its view, or exercise the shipped examples. |
+ | `judged_examples(rules, evaluate)` | function | 1028 | Exercise both judgments for every shipped rule against nonempty antecedent bindings. |
+ | `trial_gnd_command()` | function | 1053 | The configured GND argument vector used by trial experiments and their rule checker. |
+-| `trial_rules(pop_path, as_json) -> int` | function | 1061 | Judge observed trial and rehearsal facts or verify the examples shipped with these rules. |
+-| `handoff_rules(pop_path, as_json) -> int` | function | 1104 | Judge observed hand-off facts or check every required rule on both its examples. |
+-| `joined(gnd, head) -> dict` | function | 1139 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
+-| `area_pair(constraint) -> tuple \| None` | function | 1162 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
+-| `suggest(root, require, form) -> int` | function | 1174 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
+-| `init(root, show) -> int` | function | 1250 | (no docstring) |
+-| `main(argv) -> int` | function | 1265 | (no docstring) |
++| `phase_rules(kind, pop_path, as_json) -> int` | function | 1061 | Judge the supplied phase observations or exercise the installed rules' examples. |
++| `handoff_rules(pop_path, as_json) -> int` | function | 1109 | Judge observed hand-off facts or check every required rule on both its examples. |
++| `joined(gnd, head) -> dict` | function | 1144 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
++| `area_pair(constraint) -> tuple \| None` | function | 1167 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
++| `suggest(root, require, form) -> int` | function | 1179 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
++| `init(root, show) -> int` | function | 1255 | (no docstring) |
++| `main(argv) -> int` | function | 1270 | (no docstring) |
+ 
+ ## skills.dev-handoff.scripts.handoff — `skills/dev-handoff/scripts/handoff.py`
+ Components: handoff.notes
+@@ -300,8 +300,12 @@ Check a coding round's changed paths and added-line budget.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `git(*args)` | function | 14 | (no docstring) |
+-| `main()` | function | 18 | (no docstring) |
++| `git(*args)` | function | 20 | (no docstring) |
++| `read_object(path)` | function | 24 | (no docstring) |
++| `base_file(root, path, revision, read)` | function | 33 | Look up a project-relative file in the round's base, including a nested project. |
++| `project_checks(checkout, revision)` | function | 43 | Find installed tools and their project-local configuration, including relocated syncs. |
++| `run_project_checks(root, revision, commands, log, scope_code)` | function | 108 | (no docstring) |
++| `main()` | function | 139 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.phase_tool — `skills/phase/process-phase/scripts/phase_tool.py`
+ Components: phase.state
+@@ -311,140 +315,146 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
+ | --- | --- | --- | --- |
+ | `plugin_root(script)` | function | 54 | The plugin install that holds this script, or None. A plugin keeps it in |
+ | `checkout_root() -> Path` | function | 63 | The git checkout that holds the working directory, or the working directory. |
+-| `validate_paid_entries(entries)` | function | 108 | (no docstring) |
+-| `load_settings(path) -> dict` | function | 136 | The settings; ValueError with the reason for a file this script cannot use. |
+-| `ToolError` | class(Exception) | 229 | A domain (exit 1) or usage (exit 2) failure reported in the envelope. |
+-| `Parser` | class(argparse.ArgumentParser) | 238 | ArgumentParser that raises instead of printing and exiting. |
+-| `Parser.error(self, message)` | method | 241 | (no docstring) |
+-| `today() -> str` | function | 248 | (no docstring) |
+-| `norm_phase(value) -> str` | function | 252 | Normalise whole or inserted phase ids to NN or NN.M (e.g. 06.1). |
+-| `phase_key(value) -> tuple` | function | 261 | Numeric major/minor ordering, with a whole phase before its insertions. |
+-| `rel(root, path) -> str` | function | 267 | (no docstring) |
+-| `issue(file, line, rule, message) -> dict` | function | 274 | (no docstring) |
+-| `git(root, *args)` | function | 278 | Run git in root; return stdout or None when git is unavailable or fails. |
+-| `find_root(explicit) -> Path` | function | 287 | (no docstring) |
+-| `split_frontmatter(text)` | function | 300 | Return (frontmatter lines, body) or (None, text) when there is no frontmatter. |
+-| `parse_frontmatter(text) -> dict` | function | 312 | (no docstring) |
+-| `format_value(key, value) -> str` | function | 323 | (no docstring) |
+-| `update_frontmatter(path, updates) -> None` | function | 329 | Rewrite flat keys in place, appending missing keys at the end of the block. |
+-| `phase_list(raw) -> list` | function | 347 | (no docstring) |
+-| `Planning` | class | 354 | Lazy accessors over the .planning/ directory of a repo root. |
+-| `Planning.require(self) -> None` | method | 363 | (no docstring) |
+-| `Planning.state(self) -> dict` | method | 368 | (no docstring) |
+-| `Planning.roadmap_text(self) -> str` | method | 383 | (no docstring) |
+-| `Planning.phases(self) -> list` | method | 387 | (no docstring) |
+-| `Planning.phase(self, nn)` | method | 390 | (no docstring) |
+-| `Planning.phase_dir(self, nn)` | method | 396 | (no docstring) |
+-| `Planning.ensure_phase_dir(self, nn) -> Path` | method | 401 | (no docstring) |
+-| `parse_roadmap(text) -> list` | function | 412 | Parse '## Phase N[.M]: Title' sections and their '- **Field:** value' bullets. |
+-| `public_phase(phase) -> dict` | function | 441 | (no docstring) |
+-| `parse_requirements(text)` | function | 445 | Return (u_ids {id: line}, reqs [{id, u, phases, status, line, raw}]). |
+-| `load_gates() -> dict` | function | 467 | (no docstring) |
+-| `gates_for(nn) -> list` | function | 474 | (no docstring) |
+-| `missing_artifacts(pl, nn, status) -> list` | function | 484 | (no docstring) |
+-| `finished_elsewhere(phase, status) -> bool` | function | 510 | A complete phase whose roadmap block says it has no acceptance tests ("none: finished |
+-| `open_phases(pl, completed) -> list` | function | 517 | Roadmap phases that are not complete, lowest first; those that can start come before blocked ones. |
+-| `next_phase(pl, state) -> str` | function | 524 | Lowest incomplete roadmap phase whose dependencies are complete (else the lowest incomplete one). |
+-| `cmd_status(pl, args) -> dict` | function | 530 | (no docstring) |
+-| `cmd_setup(pl, args) -> dict` | function | 586 | Create the planning files a new project needs; never overwrites an existing file. |
+-| `cmd_init(pl, args) -> dict` | function | 631 | (no docstring) |
+-| `cmd_roadmap(pl, args) -> dict` | function | 671 | (no docstring) |
+-| `check_top_level(pl) -> list` | function | 689 | (no docstring) |
+-| `check_state(pl) -> list` | function | 694 | (no docstring) |
+-| `check_roadmap(pl) -> list` | function | 708 | (no docstring) |
+-| `coverage(pl) -> dict` | function | 759 | (no docstring) |
+-| `check_requirements(pl) -> list` | function | 773 | (no docstring) |
+-| `check_docs(pl) -> list` | function | 794 | (no docstring) |
+-| `check_ignored(pl) -> list` | function | 809 | (no docstring) |
+-| `check_skill(root, skill_dir) -> list` | function | 826 | (no docstring) |
+-| `check_skills(pl) -> list` | function | 854 | (no docstring) |
+-| `hashable(path) -> bool` | function | 877 | (no docstring) |
+-| `acceptance_files(root, nn) -> dict` | function | 882 | Hash acceptance files under pNN_* or pNN_M_*, excluding caches and other phases. |
+-| `fixture_files(root, declared) -> dict` | function | 894 | sha256 of declared fixture files; a directory entry expands to every file under it. |
+-| `current_fixture_hashes(root, locked) -> dict` | function | 909 | (no docstring) |
+-| `check_testlock(pl, nn) -> list` | function | 913 | (no docstring) |
+-| `check_all_testlocks(pl) -> list` | function | 944 | (no docstring) |
+-| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 952 | (no docstring) |
+-| `check_plan_reuse(root, text, filename) -> list` | function | 968 | Require component search evidence only for an explicitly checked plan. |
+-| `scalar(text) -> str` | function | 1024 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
+-| `frontmatter_list(text, key) -> list` | function | 1033 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
+-| `listed(value, pattern) -> list` | function | 1053 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
+-| `parse_plan(text) -> dict` | function | 1065 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
+-| `phase_plans(pl, nn) -> dict` | function | 1097 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
+-| `overlap(a, b) -> bool` | function | 1107 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
+-| `index_paths() -> tuple` | function | 1127 | The component index as (files, folders): the catalog and what is generated beside it. |
+-| `inside(entry, entries) -> bool` | function | 1134 | Whether everything an entry names is named by one of `entries` too. |
+-| `track_cap(root)` | function | 1140 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
+-| `plan_order(nn, plans) -> tuple` | function | 1155 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
+-| `check_plan_order(pl, nn, plans) -> tuple` | function | 1189 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
+-| `traceability(text) -> tuple` | function | 1243 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
+-| `test_path(folder, name) -> str` | function | 1256 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
+-| `check_plans(pl, nn) -> tuple` | function | 1262 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
+-| `check_scope(pl, nn, base) -> tuple` | function | 1322 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
+-| `check_capabilities(pl) -> list` | function | 1375 | Compare generated capability bytes without loading the product or writing files. |
+-| `heading_words(title) -> set` | function | 1406 | (no docstring) |
+-| `template_sections(path)` | function | 1410 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
+-| `citation_words(rest)` | function | 1421 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
+-| `check_template_citations(pl) -> list` | function | 1430 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
+-| `merge_base(pl)` | function | 1460 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
+-| `changed_paths(name_status)` | function | 1473 | Paths in ``git diff --name-status -z`` output; a rename or copy yields both its old and new path. |
+-| `check_rule_decs(pl) -> list` | function | 1488 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
+-| `markdown_tables(text) -> list` | function | 1520 | Return pipe tables as lists of (line number, cells), excluding separators. |
+-| `trial_home(pl, nn)` | function | 1544 | (no docstring) |
+-| `read_trials(home)` | function | 1557 | (no docstring) |
+-| `trial_registration(pl, nn, trial_id)` | function | 1590 | (no docstring) |
+-| `trial_gnd(pl)` | function | 1598 | Use the same configured command for experiments, status and rule judgments. |
+-| `experiment_call(pl, *args)` | function | 1622 | (no docstring) |
+-| `experiment_list(pl, home)` | function | 1633 | (no docstring) |
+-| `experiment_outcomes(pl, folder)` | function | 1638 | v0.6.0's JSON listing omits individual outcomes. Read the pinned native schema. |
+-| `trial_directory(home, ident)` | function | 1668 | (no docstring) |
+-| `trial_folders(home)` | function | 1673 | Match GND's recursive experiment inventory, without descending directory links. |
+-| `conclusions_digest(folder)` | function | 1683 | (no docstring) |
+-| `is_trial_branch(name, nn)` | function | 1697 | (no docstring) |
+-| `trial_branches(pl, nn)` | function | 1701 | (no docstring) |
+-| `trial_branch(row, native, nn)` | function | 1708 | (no docstring) |
+-| `trial_metadata(home, row, native)` | function | 1713 | (no docstring) |
+-| `trial_status(pl, nn)` | function | 1727 | (no docstring) |
+-| `literal_cell(cell)` | function | 1763 | The literal value of a plain cell or a complete Markdown inline code span. |
+-| `trial_facts(pl, nn, methods)` | function | 1772 | (no docstring) |
+-| `trial_writer(home)` | function | 1852 | (no docstring) |
+-| `save_trials(home, rows)` | function | 1870 | (no docstring) |
+-| `cmd_trial(pl, args)` | function | 1881 | (no docstring) |
+-| `method_table(text)` | function | 1967 | (no docstring) |
+-| `check_prove(pl, nn, notes) -> list` | function | 1973 | (no docstring) |
+-| `cmd_check(pl, args) -> dict` | function | 2016 | (no docstring) |
+-| `cmd_req_coverage(pl, args) -> dict` | function | 2079 | (no docstring) |
+-| `require_dec(pl, dec) -> str` | function | 2091 | A DEC id that exists as a row in DECISIONS.md (used by re-locks and gate overrides). |
+-| `cmd_testlock(pl, args) -> dict` | function | 2104 | (no docstring) |
+-| `set_roadmap_status(pl, nn, status) -> bool` | function | 2143 | (no docstring) |
+-| `evidence_problems(pl, nn) -> list` | function | 2155 | (no docstring) |
+-| `gate_problems(pl, nn, target) -> list` | function | 2163 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+-| `cmd_advance(pl, args) -> dict` | function | 2199 | (no docstring) |
+-| `cmd_branch(pl, args) -> dict` | function | 2241 | Show or set STATE.phase_branch (the only writer of that key; git itself is not touched). |
+-| `validate_requirements(pl, completed) -> int` | function | 2260 | (no docstring) |
+-| `cmd_activate(pl, args) -> dict` | function | 2276 | (no docstring) |
+-| `cmd_complete(pl, args) -> dict` | function | 2294 | (no docstring) |
+-| `module_name(token)` | function | 2339 | (no docstring) |
+-| `cmd_migration_check(pl, args) -> dict` | function | 2349 | (no docstring) |
+-| `golden_base(pl, state, explicit)` | function | 2378 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+-| `rehearsal_json(value) -> str` | function | 2392 | (no docstring) |
+-| `rehearsal_store(path, value) -> None` | function | 2396 | Publish a completed receipt or probe result without exposing a partial write. |
+-| `rehearsal_folder(pl, nn) -> Path` | function | 2409 | (no docstring) |
+-| `rehearsal_snapshot(root, paths) -> tuple` | function | 2419 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 2454 | Only committed, unmodified records for this exact launch are potential overrides. |
+-| `cmd_rehearsal(pl, args) -> dict` | function | 2479 | (no docstring) |
+-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 2558 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 2603 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+-| `probe_rehearsals(pl, nn) -> list` | function | 2654 | (no docstring) |
+-| `check_rehearsal_probes(pl, nn) -> list` | function | 2658 | (no docstring) |
+-| `cmd_golden_diff(pl, args) -> dict` | function | 2662 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+-| `cmd_evidence_check(pl, args) -> dict` | function | 2682 | (no docstring) |
+-| `trial_checker(pl) -> Path` | function | 2727 | (no docstring) |
+-| `judge_trial_facts(pl, facts) -> list` | function | 2744 | (no docstring) |
+-| `cmd_facts(pl, args) -> dict` | function | 2768 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+-| `build_parser() -> Parser` | function | 2832 | (no docstring) |
+-| `render_md(env) -> str` | function | 2903 | (no docstring) |
+-| `main(argv) -> int` | function | 2923 | (no docstring) |
++| `validate_paid_entries(entries)` | function | 109 | (no docstring) |
++| `load_settings(path) -> dict` | function | 137 | The settings; ValueError with the reason for a file this script cannot use. |
++| `ToolError` | class(Exception) | 230 | A domain (exit 1) or usage (exit 2) failure reported in the envelope. |
++| `Parser` | class(argparse.ArgumentParser) | 239 | ArgumentParser that raises instead of printing and exiting. |
++| `Parser.error(self, message)` | method | 242 | (no docstring) |
++| `today() -> str` | function | 249 | (no docstring) |
++| `norm_phase(value) -> str` | function | 253 | Normalise whole or inserted phase ids to NN or NN.M (e.g. 06.1). |
++| `phase_key(value) -> tuple` | function | 262 | Numeric major/minor ordering, with a whole phase before its insertions. |
++| `rel(root, path) -> str` | function | 268 | (no docstring) |
++| `issue(file, line, rule, message) -> dict` | function | 275 | (no docstring) |
++| `git(root, *args)` | function | 279 | Run git in root; return stdout or None when git is unavailable or fails. |
++| `find_root(explicit) -> Path` | function | 288 | (no docstring) |
++| `split_frontmatter(text)` | function | 301 | Return (frontmatter lines, body) or (None, text) when there is no frontmatter. |
++| `parse_frontmatter(text) -> dict` | function | 313 | (no docstring) |
++| `format_value(key, value) -> str` | function | 324 | (no docstring) |
++| `update_frontmatter(path, updates) -> None` | function | 330 | Rewrite flat keys in place, appending missing keys at the end of the block. |
++| `phase_list(raw) -> list` | function | 353 | (no docstring) |
++| `Planning` | class | 360 | Lazy accessors over the .planning/ directory of a repo root. |
++| `Planning.require(self) -> None` | method | 369 | (no docstring) |
++| `Planning.state(self) -> dict` | method | 374 | (no docstring) |
++| `Planning.roadmap_text(self) -> str` | method | 390 | (no docstring) |
++| `Planning.phases(self) -> list` | method | 394 | (no docstring) |
++| `Planning.phase(self, nn)` | method | 397 | (no docstring) |
++| `Planning.phase_dir(self, nn)` | method | 403 | (no docstring) |
++| `Planning.ensure_phase_dir(self, nn) -> Path` | method | 408 | (no docstring) |
++| `parse_roadmap(text) -> list` | function | 419 | Parse '## Phase N[.M]: Title' sections and their '- **Field:** value' bullets. |
++| `public_phase(phase) -> dict` | function | 448 | (no docstring) |
++| `parse_requirements(text)` | function | 452 | Return (u_ids {id: line}, reqs [{id, u, phases, status, line, raw}]). |
++| `load_gates() -> dict` | function | 474 | (no docstring) |
++| `gates_for(nn) -> list` | function | 481 | (no docstring) |
++| `missing_artifacts(pl, nn, status) -> list` | function | 491 | (no docstring) |
++| `finished_elsewhere(phase, status) -> bool` | function | 517 | A complete phase whose roadmap block says it has no acceptance tests ("none: finished |
++| `open_phases(pl, completed) -> list` | function | 524 | Roadmap phases that are not complete, lowest first; those that can start come before blocked ones. |
++| `next_phase(pl, state) -> str` | function | 531 | Lowest incomplete roadmap phase whose dependencies are complete (else the lowest incomplete one). |
++| `cmd_status(pl, args) -> dict` | function | 537 | (no docstring) |
++| `cmd_setup(pl, args) -> dict` | function | 603 | Create the planning files a new project needs; never overwrites an existing file. |
++| `cmd_init(pl, args) -> dict` | function | 648 | (no docstring) |
++| `cmd_roadmap(pl, args) -> dict` | function | 688 | (no docstring) |
++| `check_top_level(pl) -> list` | function | 706 | (no docstring) |
++| `check_state(pl) -> list` | function | 711 | (no docstring) |
++| `check_roadmap(pl) -> list` | function | 725 | (no docstring) |
++| `coverage(pl) -> dict` | function | 776 | (no docstring) |
++| `check_requirements(pl) -> list` | function | 790 | (no docstring) |
++| `check_docs(pl) -> list` | function | 811 | (no docstring) |
++| `check_ignored(pl) -> list` | function | 826 | (no docstring) |
++| `check_skill(root, skill_dir) -> list` | function | 843 | (no docstring) |
++| `check_skills(pl) -> list` | function | 871 | (no docstring) |
++| `hashable(path) -> bool` | function | 894 | (no docstring) |
++| `acceptance_files(root, nn) -> dict` | function | 899 | Hash acceptance files under pNN_* or pNN_M_*, excluding caches and other phases. |
++| `fixture_files(root, declared) -> dict` | function | 911 | sha256 of declared fixture files; a directory entry expands to every file under it. |
++| `current_fixture_hashes(root, locked) -> dict` | function | 926 | (no docstring) |
++| `check_testlock(pl, nn) -> list` | function | 930 | (no docstring) |
++| `check_all_testlocks(pl) -> list` | function | 961 | (no docstring) |
++| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 969 | (no docstring) |
++| `check_plan_reuse(root, text, filename) -> list` | function | 985 | Require component search evidence only for an explicitly checked plan. |
++| `scalar(text) -> str` | function | 1041 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
++| `frontmatter_list(text, key) -> list` | function | 1050 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
++| `listed(value, pattern) -> list` | function | 1070 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
++| `parse_plan(text) -> dict` | function | 1082 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
++| `phase_plans(pl, nn) -> dict` | function | 1114 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
++| `overlap(a, b) -> bool` | function | 1124 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
++| `index_paths() -> tuple` | function | 1144 | The component index as (files, folders): the catalog and what is generated beside it. |
++| `inside(entry, entries) -> bool` | function | 1151 | Whether everything an entry names is named by one of `entries` too. |
++| `track_cap(root)` | function | 1157 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
++| `plan_order(nn, plans) -> tuple` | function | 1172 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
++| `check_plan_order(pl, nn, plans) -> tuple` | function | 1206 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
++| `traceability(text) -> tuple` | function | 1260 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
++| `test_path(folder, name) -> str` | function | 1273 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
++| `check_plans(pl, nn) -> tuple` | function | 1279 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
++| `check_scope(pl, nn, base) -> tuple` | function | 1339 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
++| `check_capabilities(pl) -> list` | function | 1392 | Compare generated capability bytes without loading the product or writing files. |
++| `heading_words(title) -> set` | function | 1423 | (no docstring) |
++| `template_sections(path)` | function | 1427 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
++| `citation_words(rest)` | function | 1438 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
++| `check_template_citations(pl) -> list` | function | 1447 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
++| `merge_base(pl)` | function | 1477 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
++| `changed_paths(name_status)` | function | 1490 | Paths in ``git diff --name-status -z`` output; a rename or copy yields both its old and new path. |
++| `check_rule_decs(pl) -> list` | function | 1505 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
++| `markdown_tables(text) -> list` | function | 1537 | Return pipe tables as lists of (line number, cells), excluding separators. |
++| `trial_home(pl, nn)` | function | 1561 | (no docstring) |
++| `read_trials(home)` | function | 1574 | (no docstring) |
++| `trial_registration(pl, nn, trial_id)` | function | 1607 | (no docstring) |
++| `trial_gnd(pl)` | function | 1615 | Use the same configured command for experiments, status and rule judgments. |
++| `experiment_call(pl, *args)` | function | 1639 | (no docstring) |
++| `experiment_list(pl, home)` | function | 1650 | (no docstring) |
++| `experiment_outcomes(pl, folder)` | function | 1655 | v0.6.0's JSON listing omits individual outcomes. Read the pinned native schema. |
++| `trial_directory(home, ident)` | function | 1685 | (no docstring) |
++| `trial_folders(home)` | function | 1690 | Match GND's recursive experiment inventory, without descending directory links. |
++| `conclusions_digest(folder)` | function | 1700 | (no docstring) |
++| `is_trial_branch(name, nn)` | function | 1714 | (no docstring) |
++| `trial_branches(pl, nn)` | function | 1718 | (no docstring) |
++| `trial_branch(row, native, nn)` | function | 1725 | (no docstring) |
++| `trial_metadata(home, row, native)` | function | 1730 | (no docstring) |
++| `trial_status(pl, nn)` | function | 1744 | (no docstring) |
++| `literal_cell(cell)` | function | 1780 | The literal value of a plain cell or a complete Markdown inline code span. |
++| `trial_facts(pl, nn, methods)` | function | 1789 | (no docstring) |
++| `registration_lock(lock, error)` | function | 1869 | Keep the lock stable across replacements of a registration file. |
++| `save_trials(home, rows)` | function | 1885 | (no docstring) |
++| `cmd_trial(pl, args)` | function | 1896 | (no docstring) |
++| `method_table(text)` | function | 1982 | (no docstring) |
++| `check_prove(pl, nn, notes) -> list` | function | 1988 | (no docstring) |
++| `cmd_check(pl, args) -> dict` | function | 2031 | (no docstring) |
++| `cmd_req_coverage(pl, args) -> dict` | function | 2094 | (no docstring) |
++| `require_dec(pl, dec) -> str` | function | 2106 | A DEC id that exists as a row in DECISIONS.md (used by re-locks and gate overrides). |
++| `cmd_testlock(pl, args) -> dict` | function | 2119 | (no docstring) |
++| `set_roadmap_status(pl, nn, status) -> bool` | function | 2158 | (no docstring) |
++| `evidence_problems(pl, nn) -> list` | function | 2170 | (no docstring) |
++| `gate_problems(pl, nn, target) -> list` | function | 2178 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
++| `cmd_advance(pl, args) -> dict` | function | 2214 | (no docstring) |
++| `phase_registrations(state)` | function | 2257 | Explicit local branches by phase, including the single name in older state files. |
++| `switched_phase_branches(state, nn)` | function | 2277 | Save the departing phase's primary registration before an enabled project advances. |
++| `branch_facts(pl, nn, state, trials)` | function | 2286 | Observe local commits relative to the base and the phase's other registered heads. |
++| `check_phase_branches(pl, nn, state, trials)` | function | 2357 | (no docstring) |
++| `require_phase_branches(pl, nn, state)` | function | 2363 | (no docstring) |
++| `cmd_branch(pl, args) -> dict` | function | 2371 | Show the primary branch, set it, or register an existing local branch for the phase. |
++| `phase_branch_command(pl, args)` | function | 2383 | (no docstring) |
++| `validate_requirements(pl, completed) -> int` | function | 2418 | (no docstring) |
++| `cmd_activate(pl, args) -> dict` | function | 2434 | (no docstring) |
++| `cmd_complete(pl, args) -> dict` | function | 2452 | (no docstring) |
++| `module_name(token)` | function | 2498 | (no docstring) |
++| `cmd_migration_check(pl, args) -> dict` | function | 2508 | (no docstring) |
++| `golden_base(pl, state, explicit)` | function | 2537 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
++| `rehearsal_json(value) -> str` | function | 2551 | (no docstring) |
++| `rehearsal_store(path, value) -> None` | function | 2555 | Publish a completed receipt or probe result without exposing a partial write. |
++| `rehearsal_folder(pl, nn) -> Path` | function | 2568 | (no docstring) |
++| `rehearsal_snapshot(root, paths) -> tuple` | function | 2578 | Hash tracked and nonignored untracked files, including Git's executable mode. |
++| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 2613 | Only committed, unmodified records for this exact launch are potential overrides. |
++| `cmd_rehearsal(pl, args) -> dict` | function | 2638 | (no docstring) |
++| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 2717 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
++| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 2762 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
++| `probe_rehearsals(pl, nn) -> list` | function | 2813 | (no docstring) |
++| `check_rehearsal_probes(pl, nn) -> list` | function | 2817 | (no docstring) |
++| `cmd_golden_diff(pl, args) -> dict` | function | 2821 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
++| `cmd_evidence_check(pl, args) -> dict` | function | 2841 | (no docstring) |
++| `trial_checker(pl) -> Path` | function | 2886 | (no docstring) |
++| `judge_trial_facts(pl, facts, family) -> list` | function | 2903 | (no docstring) |
++| `cmd_facts(pl, args) -> dict` | function | 2927 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
++| `build_parser() -> Parser` | function | 2993 | (no docstring) |
++| `render_md(env) -> str` | function | 3070 | (no docstring) |
++| `main(argv) -> int` | function | 3090 | (no docstring) |
+ 
+ ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
+ Components: phase.test_selection
+diff --git a/.devtools/project.md b/.devtools/project.md
+index d661c1a..63bc71d 100644
+--- a/.devtools/project.md
++++ b/.devtools/project.md
+@@ -60,6 +60,7 @@ Run from the repository root, with Python 3.11 or newer.
+ | The three hand-off rules judge their examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require` |
+ | The search requirement rules judge their examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require` |
+ | The trial and rehearsal rules judge their examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require` |
++| The phase branch rule judges its examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require` |
+ | Whether a release is due | `python3 devtools/release_plugins.py status` |
+ | The component index is current, and no baseline is kept (`allow_baseline` is false here; when a phase closes; `tests/test_own_index.py` runs it too) | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict` |
+ | The index against what a change touched (before a pull request, after `git fetch origin`) | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py changed --base origin/main` |
+diff --git a/.github/workflows/gates.yml b/.github/workflows/gates.yml
+index 08d787e..f067dde 100644
+--- a/.github/workflows/gates.yml
++++ b/.github/workflows/gates.yml
+@@ -70,5 +70,8 @@ jobs:
+       - name: Judge the shipped trial and rehearsal examples
+         run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require
+ 
++      - name: Judge the shipped phase branch examples
++        run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require
++
+       - name: All tests
+         run: uv run --no-project --python "${{ matrix.python }}" --with pytest python -m pytest tests -q -rs
+diff --git a/.planning/milestones/held-by-checks/README.md b/.planning/milestones/held-by-checks/README.md
+index 42423bf..8c7e779 100644
+--- a/.planning/milestones/held-by-checks/README.md
++++ b/.planning/milestones/held-by-checks/README.md
+@@ -21,7 +21,7 @@ and a trial is a GND experiment (the owner's direction of 2026-11-29).
+   owner's word.
+ - **The issues as read:** [notes/issues-2026-11-28.md](notes/issues-2026-11-28.md).
+ - **Phase specs:** [notes/phase-1-spec.md](notes/phase-1-spec.md), approved by the owner
+-  on 2026-11-29 with D1 to D8 as proposed. Phase 2 has a [spec](notes/phase-2-spec.md) and a [delegated owner gate](notes/phase-2-spec-gate.md). Phase 3 has a [spec](notes/phase-3-spec.md) and a [delegated owner gate](notes/phase-3-spec-gate.md). Phase 4 has a [spec](notes/phase-4-spec.md) and a [delegated owner gate](notes/phase-4-spec-gate.md). Phases 5–6 are outlines in the plan.
++  on 2026-11-29 with D1 to D8 as proposed. Phase 2 has a [spec](notes/phase-2-spec.md) and a [delegated owner gate](notes/phase-2-spec-gate.md). Phase 3 has a [spec](notes/phase-3-spec.md) and a [delegated owner gate](notes/phase-3-spec-gate.md). Phase 4 has a [spec](notes/phase-4-spec.md) and a [delegated owner gate](notes/phase-4-spec-gate.md). Phase 5 has a [spec](notes/phase-5-spec.md) and a [delegated owner gate](notes/phase-5-spec-gate.md). Phase 6 is outlined in the plan.
+ - **Phase 1:** implemented and reviewed, record [002-phase-1.md](002-phase-1.md). One
+   review round of the diff, `notes/reviews/phase-1-r1` (Codex, read-only): changes
+   requested, 17 findings, all reproduced; 15 fixed (F8 by the owner's ruling: announced,
+@@ -38,6 +38,8 @@ and a trial is a GND experiment (the owner's direction of 2026-11-29).
+   Seven repairs are in `df281ba`. The [findings ledger](notes/reviews/phase-3-r1/FINDINGS.md)
+   gives the reasons for the two rejected changes. [PR 61](https://github.com/vasiloglou/dev-tools/pull/61) merged at `a2d6389` after all three GitHub checks succeeded. The owner authorized a one-time bypass at `d708e9e`.
+ - **Phase 4:** started on the merged main with `auto=true`. Commit `970177f` records the failing acceptance check and the spec gate. [Record 005](005-phase-4.md) covers trial registration, proof and the paid-launch checks. All twelve findings from the [Claude Code review](notes/reviews/phase-4-r1/review.md) have [recorded dispositions](notes/reviews/phase-4-r1/FINDINGS.md). The owner authorized publication after all three local CI jobs exit 0.
++- [PR 65](https://github.com/vasiloglou/dev-tools/pull/65) merged at `4ccb224` after the three [GitHub gates](https://github.com/vasiloglou/dev-tools/actions/runs/46318398818) succeeded. The owner authorized a one-time review bypass at `1c882f2`.
++- **Phase 5:** started on that merge with `auto=true`. Commit `0eb0a3a` records the failing registration control and the spec gate.
+ - **Phases:**
+   1. The index sees a script that runs another (issue 39).
+   2. A hand-off note's inventory is data (issue 40).
+diff --git a/.planning/milestones/held-by-checks/notes/phase-5-corpus/check.py b/.planning/milestones/held-by-checks/notes/phase-5-corpus/check.py
+new file mode 100644
+index 0000000..092c739
+--- /dev/null
++++ b/.planning/milestones/held-by-checks/notes/phase-5-corpus/check.py
+@@ -0,0 +1,41 @@
++"""Register an already existing branch through the public phase command."""
++import argparse
++import json
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++
++
++def check(tool):
++    with tempfile.TemporaryDirectory() as scratch:
++        root = Path(scratch)
++
++        def git(*argv):
++            return subprocess.check_output(["git", *argv], cwd=root, text=True).strip()
++
++        git("init", "-qb", "main")
++        phase = root / ".planning/phases/05-round"
++        phase.mkdir(parents=True)
++        state = root / ".planning/STATE.md"
++        state.write_text("---\ncurrent_phase: 05\nphase_status: not_started\n"
++                         "base_branch: main\nphase_branch: main\n---\n")
++        git("add", ".")
++        git("-c", "user.name=Phase fixture", "-c", "user.email=phase@example.invalid", "commit", "-qm", "Fixture")
++        git("branch", "topic/round")
++        command = [sys.executable, str(tool), "--root", str(root), "--format", "json",
++                   "branch", "--register", "topic/round", "--phase", "05"]
++        result = subprocess.run(command, cwd=root, capture_output=True, text=True)
++        assert result.returncode == 0, result.stderr or result.stdout
++        assert json.loads(result.stdout)["ok"]
++        assert "topic/round" in state.read_text() and git("branch", "--show-current") == "main"
++        persisted = state.read_bytes()
++        result = subprocess.run(command, cwd=root, capture_output=True, text=True)
++        assert result.returncode == 0 and state.read_bytes() == persisted
++        print("registered an existing phase branch twice; registration was idempotent and the checkout stayed on main")
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--tool", type=Path, default=Path("plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py"))
++    check(parser.parse_args().tool.resolve())
+diff --git a/.planning/milestones/held-by-checks/notes/phase-5-spec-gate.md b/.planning/milestones/held-by-checks/notes/phase-5-spec-gate.md
+new file mode 100644
+index 0000000..64c14ca
+--- /dev/null
++++ b/.planning/milestones/held-by-checks/notes/phase-5-spec-gate.md
+@@ -0,0 +1,8 @@
++# Phase 5 spec gate
++
++Delegated approval (`auto=true`), 2026-11-29. The owner requested phase 5 from updated main and authorized phase 5 local commits. The initial public acceptance check exited 1 on merge commit `4ccb224` because the branch command did not accept the registration arguments. The implementation follows this gate.
++
++| Artifact | SHA-256 |
++|---|---|
++| phase-5-spec.md | 9175fb3ae860dbad4df3a28698dc6fe5cf37aec5be14f4d7326273a9d21be5fa |
++| phase-5-corpus/check.py | ee98848b1fb611776e4ffd1157bf7dffd0fedc4b8d033d0cabeeafba1c80b4f5 |
+diff --git a/.planning/milestones/held-by-checks/notes/phase-5-spec.md b/.planning/milestones/held-by-checks/notes/phase-5-spec.md
+new file mode 100644
+index 0000000..6e9fd58
+--- /dev/null
++++ b/.planning/milestones/held-by-checks/notes/phase-5-spec.md
+@@ -0,0 +1,37 @@
++# Phase 5 · Register phase branches and check a coder's working tree
++
++## Obligations
++
++| Source | Deliverable and control |
++|---|---|
++| Issue 55 parts 2 and 5, OO.3, O55.2, C5, P5.1–4 | The phase tool registers existing local branches by full short name. State from earlier versions contributes its phase_branch. Inspect local branch tips against the base and the phase's other registered branches, including trial branch locations. Report branches with commits to the current phase directory or a plan's task files, including unit tests. A branch is never subtracted from itself. Exercise the same topic before and after registration, merged base edits, unrelated paths and a branch at the phase tip. |
++| OO.4, C3b, P5.8, D20–22 | Git supplies observations and the pinned GND judges the registration rule. An enabled transition with a relevant unregistered branch exits 1 and names the branch and remedy. A missing judgment exits 2. Neither failure changes state or roadmap. No DEC waives the rule. The full status reports registered and unregistered relevant branches. |
++| K5, K9, P5.5 | Run public status on a local repository with 200 or more local branches. Time the command including rule judgment; record fixture size, elapsed time and exit. Reuse Git history and tip observations to avoid repeatedly walking the same history. |
++| O55.5, P5.6–7 | Extend the existing round command used by supervisors. Run project component, search and rule checks that apply over the complete working tree relative to the round base, including a new unstaged module. Print the commands or result and append a summary of actual outcomes to the round log in the active phase evidence directory. Preserve existing path and line-budget controls and their legacy output when no project checks apply. Verify both success and refusal. |
++| D4, D5, D18, D21, K11, S0.1, S0.6 | One branch and PR for phase 5. The branch check defaults off for existing installations and is enabled by the phase example for new adopters. Trial branches use the phase 4 register. Check old state without the new field and preserve normal off-mode output. |
++
++## Interfaces and impact
++
++Use the public plugin and synced commands from project roots. Add `branch --register NAME --phase NN` for an existing local head. Registration is idempotent and preserves the checkout. Keep `branch --set` compatible and ensure its selection is registered. Persist additional registrations by phase, with structured data that preserves Git names such as those containing commas. Switching phase must keep each phase's explicit registrations separate. Preserve unrelated fields and plan text.
++
++Use the workflow's standard JSON envelope. Report the applicable branch observations in full `status` and consume the rule verdict before either `advance` or `complete` writes a file. Only local heads are in scope. A branch can be relevant after its files changed and changed back: inspect reachable commits rather than relying only on its end-to-end tree diff. Compare the phase folder and paths read from the existing plan parser using literal Git paths. Report unavailable observations as such. Use GND v0.6.0 at `4fa91552f34fb5ba1305bd9c3642bc27b76fe86a`, verified as the latest public release at preparation. Reuse the existing configured GND launcher, two-example rule test and reporting conventions.
++
++The existing round allowlist, line budget and ignore options continue to apply. For projects with a catalog, check the component map against the round base including unstaged and untracked work. Use the existing search checker on that working-tree view and run project rules where configured. Exercise the supervisor invocation with an unstaged unassigned module, a repaired module and a project with no checks. A failure preserves the working tree and Git index. Recording a line cannot attest that a supervisor actually read the diff or that the round command ran on a different machine.
++
++## Verification, evidence and scope
++
++Start with the existing released-on-main phase tool refusing the new public registration control. Verify branch registration, history and rules in real Git fixture repositories, and time full status on a 200-branch fixture. Capture the public status, refused advance, register and repeated advance sequence for the phase page. Run the tools suite, all rule example gates, plugin comparison, strict index and changed-index checks, and the full suite. Run the mandatory independent diff review, reproduce and dispose findings, then record the refactoring review and each command's actual exit.
++
++The component index searches for branch status and round commit checks identify phase.state, its plan reader and trial register, components.index, components.rules and the coder round gate. Reuse those entry points. Update the Implement and Orient references, state and summary templates, both plugin distributions and the phase page. S0.2–3 require portable readers and failing public controls, S0.4 reserves closure of issue 55 for phase 6, S0.5 requires the refusal at the state transition, S0.7 binds machine decisions to structured facts and S0.8 assigns the branch verdict to GND. The same instructions must work for Claude Code and Codex. Publishing hooks, CI for adopters, tagging a release and merging a phase 5 PR are outside this phase's implementation.
++
++## Spec gate
++
++Delegated approval (`auto=true`), 2026-11-29. The owner requested phase 5
++from the merged main and authorized local commits beginning with the failing
++acceptance check. PR 65 merged at `4ccb2249c4d7a23cb90bf0f698c5e8b1a2faf386`
++after its three GitHub gates succeeded and the owner authorized the one-time
++review bypass at `1c882f2`. The executable acceptance control exercises the
++normal branch command. The opt-in setting is `phase_branch_check`. The
++registration command is available independently of that setting. The
++phase evidence log records a round's actual check outcome. An omitted
++optional spec review adds no independent evidence.
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 7ac4e5e..71d6a66 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.13
++0.1.14
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index b86b6bd..660ea67 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -24,6 +24,7 @@ python3 plugins/dvt-milestone/skills/components/scripts/components_index.py chan
+ python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require
+ python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require
+ python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require
++python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require
+ uv run --no-project --python "$PY" --with pytest python -m pytest tests -q -rs -p no:cacheprovider'
+ 
+ ROOT=$(cd "$(dirname "$0")/.." && pwd)
+diff --git a/docs/phase.html b/docs/phase.html
+index 515b666..ef18966 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -85,7 +85,7 @@
+     </li>
+     <li>
+       <h3>Implement</h3>
+-      <p>The agent supervises; a separate coding agent writes the code, one failing test at a time. Each round is checked before it is accepted: a round that touched a file outside its list, or changed a locked test, is rejected whole. Independent tasks can run side by side in separate working copies, on <a href="#coders">more than one coding assistant</a>.</p>
++      <p>The agent supervises; a separate coding agent writes the code, one failing test at a time. Each round is checked before it is accepted: a round that touched a file outside its list, or changed a locked test, is rejected whole. The round check also runs the project checks that apply to the working tree, including new files, and writes the result to the phase evidence folder. Independent tasks can run side by side in separate working copies, on <a href="#coders">more than one coding assistant</a>.</p>
+       <p class="leaves"><strong>Leaves behind:</strong> the code, one commit per task, and a short summary of what was done and what deviated from the plan.</p>
+     </li>
+     <li>
+@@ -101,6 +101,36 @@
+   </ol>
+ </div></section>
+ 
++<section><div class="wrap">
++  <div class="section-head">
++    <h2>Registering a branch that holds phase work</h2>
++    <p>The phase example checks local branches when a phase advances or completes. In this fixture, a commit on a second branch changes a file named by the plan. Registering that branch lets the phase proceed.</p>
++  </div>
++  <div class="term"><div class="bar"><i></i><i></i><i></i><b>local phase branch check</b><em>captured</em></div>
++  <pre>$ phase_tool.py advance --to context_approved
++phase_tool.advance: FAILED
++error UNREGISTERED_BRANCH: phase work is on an unregistered branch
++hint: run branch --register NAME --phase 01
++- .planning:0 [phase_work_branch_registered] Register this branch for the phase with branch --register NAME --phase NN. {&quot;$branch&quot;: &quot;topic/reader&quot;, &quot;$phase&quot;: &quot;01&quot;}
++[exit 1]
++$ phase_tool.py branch --register topic/reader --phase 01
++phase_tool.branch: ok
++phase: 01
++registered: topic/reader
++registered_branches: [&quot;main&quot;, &quot;topic/reader&quot;]
++[exit 0]
++$ phase_tool.py advance --to context_approved
++phase_tool.advance: ok
++phase: 01
++from: not_started
++to: context_approved
++active_step: specify
++warnings: []
++override: None
++[exit 0]</pre>
++  </div>
++</div></section>
++
+ <section><div class="wrap">
+   <div class="section-head">
+     <h2>Rehearsing a paid launch</h2>
+diff --git a/examples/phase-project.devtools.toml b/examples/phase-project.devtools.toml
+index 11ec93d..3a5d36d 100644
+--- a/examples/phase-project.devtools.toml
++++ b/examples/phase-project.devtools.toml
+@@ -33,6 +33,9 @@ capabilities_script = ""
+ capabilities_target = "docs/CAPABILITIES.md"
+ process_skill = ".claude/skills/process-phase"
+ branch_prefix = "phase/"
++# Identify local branches holding phase work before advance and complete.
++# Install the pinned GND rule judge when enabling this on an existing project.
++phase_branch_check = true
+ # First status at which `advance` blocks on missing files. A project whose earlier phases
+ # ran when the first two steps only warned keeps "plan_approved".
+ gated_from = "context_approved"
+diff --git a/plugins/dvt-milestone/.claude-plugin/plugin.json b/plugins/dvt-milestone/.claude-plugin/plugin.json
+index 48a2479..f863787 100644
+--- a/plugins/dvt-milestone/.claude-plugin/plugin.json
++++ b/plugins/dvt-milestone/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-milestone",
+-  "version": "0.1.13",
++  "version": "0.1.14",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-milestone/skills/components/references/phase-branch-rules.json b/plugins/dvt-milestone/skills/components/references/phase-branch-rules.json
+new file mode 100644
+index 0000000..07504f1
+--- /dev/null
++++ b/plugins/dvt-milestone/skills/components/references/phase-branch-rules.json
+@@ -0,0 +1,45 @@
++{
++  "types": {
++    "values": {"phase": "String", "branch": "String"},
++    "facts": {
++      "branch_scan": {"reading": "Local branches were scanned for {Phase}", "roles": [["phase", "phase"]]},
++      "phase_work_branch": {
++        "reading": "{Phase} has work on local branch {Branch}",
++        "roles": [["phase", "phase"], ["branch", "branch"]]
++      },
++      "phase_registered_branch": {
++        "reading": "{Phase} registers local branch {Branch}",
++        "roles": [["phase", "phase"], ["branch", "branch"]]
++      },
++      "phase_trial_branch": {
++        "reading": "{Phase} names branch {Branch} in its trial log",
++        "roles": [["phase", "phase"], ["branch", "branch"]]
++      }
++    }
++  },
++  "rules": [
++    {
++      "id": "phase_work_branch_registered",
++      "type": "guarded",
++      "remedy": "Register this branch for the phase with branch --register NAME --phase NN.",
++      "antecedent": [{"fact_type": "phase_work_branch", "bind": {"phase": "$phase", "branch": "$branch"}}],
++      "consequent": {
++        "any_of": [
++          {"atom": {"fact_type": "phase_registered_branch", "bind": {"phase": "$phase", "branch": "$branch"}}},
++          {"atom": {"fact_type": "phase_trial_branch", "bind": {"phase": "$phase", "branch": "$branch"}}}
++        ]
++      },
++      "examples": {
++        "fails": {
++          "phase_work_branch": [{"phase": "05", "branch": "topic/scan"}],
++          "phase_registered_branch": [{"phase": "06", "branch": "topic/scan"}]
++        },
++        "passes": {
++          "phase_work_branch": [{"phase": "05", "branch": "topic/scan"}, {"phase": "05", "branch": "trial/05/001"}],
++          "phase_registered_branch": [{"phase": "05", "branch": "topic/scan"}],
++          "phase_trial_branch": [{"phase": "05", "branch": "trial/05/001"}]
++        }
++      }
++    }
++  ]
++}
+diff --git a/plugins/dvt-milestone/skills/components/scripts/rules_check.py b/plugins/dvt-milestone/skills/components/scripts/rules_check.py
+index 33e16fa..f7c444f 100755
+--- a/plugins/dvt-milestone/skills/components/scripts/rules_check.py
++++ b/plugins/dvt-milestone/skills/components/scripts/rules_check.py
+@@ -1058,26 +1058,28 @@ def trial_gnd_command():
+     return gnd, shutil.which(gnd[0]) is not None
+ 
+ 
+-def trial_rules(pop_path: Path | None, as_json: bool) -> int:
+-    """Judge observed trial and rehearsal facts or verify the examples shipped with these rules."""
++def phase_rules(kind: str, pop_path: Path | None, as_json: bool) -> int:
++    """Judge the supplied phase observations or exercise the installed rules' examples."""
+     gnd, available = trial_gnd_command()
+     install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
+     if not available:
+-        raise Problem(f'trial rules require GND: {install}')
+-    path = Path(__file__).resolve().parents[1] / 'references/phase-trial-rules.json'
++        raise Problem(f'{kind} rules require GND: {install}')
++    path = Path(__file__).resolve().parents[1] / 'references' / f'phase-{kind}-rules.json'
+     pack = json.loads(path.read_bytes())
+     types, rules = pack['types'], pack['rules']
+-    if (len(rules) != len(TRIAL_RULE_IDS) or {r['id'] for r in rules} != TRIAL_RULE_IDS
++    required = TRIAL_RULE_IDS if kind == 'trial' else {'phase_work_branch_registered'}
++    if (len(rules) != len(required) or {r['id'] for r in rules} != required
+             or any(not r.get('remedy') for r in rules)):
+-        raise Problem('the installed phase trial rules are incomplete')
++        raise Problem(f'the installed phase {kind} rules are incomplete')
+     with tempfile.TemporaryDirectory() as tmp:
+         folder = Path(tmp)
+         def evaluate(selected, rows):
+             (folder / 'model.json').write_text(json.dumps(model(types, selected)), encoding='utf-8')
+-            head = {'facts': {k: rows.get(k, []) for k in types['facts']}, 'revision': 'phase-trials'}
+-            # The rule premise is per launch, even when several receipts were recorded for its entry.
+-            entries = sorted({r['entry'] for r in rows.get('receipt', [])})
+-            head['facts']['entry_with_receipt'] = [{'entry': e} for e in entries]
++            head = {'facts': {k: rows.get(k, []) for k in types['facts']}, 'revision': f'phase-{kind}'}
++            if kind == 'trial':
++                # The rule premise is per launch, even when several receipts were recorded for its entry.
++                entries = sorted({r['entry'] for r in rows.get('receipt', [])})
++                head['facts']['entry_with_receipt'] = [{'entry': e} for e in entries]
+             return judge(gnd, folder, head, None, diagnose=True)
+ 
+         try:
+@@ -1086,9 +1088,12 @@ def trial_rules(pop_path: Path | None, as_json: bool) -> int:
+                 lines = results
+             else:
+                 rows = json.loads(pop_path.read_bytes())['facts']
+-                if (not isinstance(rows, dict) or set(rows) - types['facts'].keys()
+-                        or not (rows.get('prove_document') or rows.get('launch'))):
++                if not isinstance(rows, dict) or set(rows) - types['facts'].keys():
++                    raise Problem(f'invalid phase {kind} population: unexpected facts')
++                if kind == 'trial' and not (rows.get('prove_document') or rows.get('launch')):
+                     raise Problem('invalid phase trial population: expected trial facts for a prove document or launch')
++                if kind == 'branch' and (rows.keys() != types['facts'].keys() or not rows['branch_scan']):
++                    raise Problem('invalid phase branch population: a complete branch scan is required')
+                 broken, unclear = findings(evaluate(rules, rows), rules)
+                 if unclear:
+                     raise Problem('GND could not judge ' + ', '.join(r['id'] for _, r, _ in unclear))
+@@ -1097,7 +1102,7 @@ def trial_rules(pop_path: Path | None, as_json: bool) -> int:
+                 lines = [f"{r['rule']}: {describe(r['binding'])} {r['remedy']}" for r in results]
+         except Problem as exc:
+             raise Problem(f'{exc}; {install}') from exc
+-    print(json.dumps({'results': results}) if as_json else '\n'.join(lines) or 'trial rules: no findings')
++    print(json.dumps({'results': results}) if as_json else '\n'.join(lines) or f'{kind} rules: no findings')
+     return int(pop_path is not None and bool(results))
+ 
+ 
+@@ -1279,6 +1284,7 @@ def main(argv: list[str] | None = None) -> int:
+     search_view.add_argument('--range', dest='revision_range', help='judge each commit in BASE..TIP')
+     run_check.add_argument('--handoff', type=Path, metavar='POPULATION', help='judge a hand-off population')
+     run_check.add_argument('--trials', type=Path, metavar='POPULATION', help='judge phase trials or a paid launch')
++    run_check.add_argument('--branches', type=Path, metavar='POPULATION', help='judge local phase branch registrations')
+     run_check.add_argument('--strict', action='store_true', help='also fail on a warning')
+     run_check.add_argument('--require', action='store_true', help='fail when GND is not installed')
+     run_check.add_argument('--format', choices=('text', 'json'), default='text')
+@@ -1286,6 +1292,7 @@ def main(argv: list[str] | None = None) -> int:
+     try_examples.add_argument('--search', action='store_true', help='exercise the search requirement rules')
+     try_examples.add_argument('--handoff', action='store_true', help='verify the three shipped hand-off rules')
+     try_examples.add_argument('--trials', action='store_true', help='verify the shipped trial and rehearsal rules')
++    try_examples.add_argument('--branches', action='store_true', help='verify the shipped phase branch rule')
+     try_examples.add_argument('--require', action='store_true', help='fail when GND is not installed')
+     try_examples.add_argument('--format', choices=('text', 'json'), default='text')
+     find = commands.add_parser('suggest')
+@@ -1299,8 +1306,9 @@ def main(argv: list[str] | None = None) -> int:
+             command, available = trial_gnd_command()
+             print(json.dumps({'command': command, 'available': available}))
+             return 0
+-        if getattr(args, 'trials', None):
+-            return trial_rules(args.trials if args.command == 'check' else None, args.format == 'json')
++        for option, kind in (('trials', 'trial'), ('branches', 'branch')):
++            if selected := getattr(args, option, None):
++                return phase_rules(kind, selected if args.command == 'check' else None, args.format == 'json')
+         if getattr(args, 'search', None):
+             return search_requirement(args.root, json.loads(args.search.read_bytes()) if args.command == 'check' else None, args.format == 'json')
+         if getattr(args, 'staged', False) or getattr(args, 'revision_range', None) or getattr(args, 'working_tree', None):
+diff --git a/plugins/dvt-phase/.claude-plugin/plugin.json b/plugins/dvt-phase/.claude-plugin/plugin.json
+index 477db6b..45271c1 100644
+--- a/plugins/dvt-phase/.claude-plugin/plugin.json
++++ b/plugins/dvt-phase/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-phase",
+-  "version": "0.1.13",
++  "version": "0.1.14",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-phase/skills/components/references/phase-branch-rules.json b/plugins/dvt-phase/skills/components/references/phase-branch-rules.json
+new file mode 100644
+index 0000000..07504f1
+--- /dev/null
++++ b/plugins/dvt-phase/skills/components/references/phase-branch-rules.json
+@@ -0,0 +1,45 @@
++{
++  "types": {
++    "values": {"phase": "String", "branch": "String"},
++    "facts": {
++      "branch_scan": {"reading": "Local branches were scanned for {Phase}", "roles": [["phase", "phase"]]},
++      "phase_work_branch": {
++        "reading": "{Phase} has work on local branch {Branch}",
++        "roles": [["phase", "phase"], ["branch", "branch"]]
++      },
++      "phase_registered_branch": {
++        "reading": "{Phase} registers local branch {Branch}",
++        "roles": [["phase", "phase"], ["branch", "branch"]]
++      },
++      "phase_trial_branch": {
++        "reading": "{Phase} names branch {Branch} in its trial log",
++        "roles": [["phase", "phase"], ["branch", "branch"]]
++      }
++    }
++  },
++  "rules": [
++    {
++      "id": "phase_work_branch_registered",
++      "type": "guarded",
++      "remedy": "Register this branch for the phase with branch --register NAME --phase NN.",
++      "antecedent": [{"fact_type": "phase_work_branch", "bind": {"phase": "$phase", "branch": "$branch"}}],
++      "consequent": {
++        "any_of": [
++          {"atom": {"fact_type": "phase_registered_branch", "bind": {"phase": "$phase", "branch": "$branch"}}},
++          {"atom": {"fact_type": "phase_trial_branch", "bind": {"phase": "$phase", "branch": "$branch"}}}
++        ]
++      },
++      "examples": {
++        "fails": {
++          "phase_work_branch": [{"phase": "05", "branch": "topic/scan"}],
++          "phase_registered_branch": [{"phase": "06", "branch": "topic/scan"}]
++        },
++        "passes": {
++          "phase_work_branch": [{"phase": "05", "branch": "topic/scan"}, {"phase": "05", "branch": "trial/05/001"}],
++          "phase_registered_branch": [{"phase": "05", "branch": "topic/scan"}],
++          "phase_trial_branch": [{"phase": "05", "branch": "trial/05/001"}]
++        }
++      }
++    }
++  ]
++}
+diff --git a/plugins/dvt-phase/skills/components/scripts/rules_check.py b/plugins/dvt-phase/skills/components/scripts/rules_check.py
+index 33e16fa..f7c444f 100755
+--- a/plugins/dvt-phase/skills/components/scripts/rules_check.py
++++ b/plugins/dvt-phase/skills/components/scripts/rules_check.py
+@@ -1058,26 +1058,28 @@ def trial_gnd_command():
+     return gnd, shutil.which(gnd[0]) is not None
+ 
+ 
+-def trial_rules(pop_path: Path | None, as_json: bool) -> int:
+-    """Judge observed trial and rehearsal facts or verify the examples shipped with these rules."""
++def phase_rules(kind: str, pop_path: Path | None, as_json: bool) -> int:
++    """Judge the supplied phase observations or exercise the installed rules' examples."""
+     gnd, available = trial_gnd_command()
+     install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
+     if not available:
+-        raise Problem(f'trial rules require GND: {install}')
+-    path = Path(__file__).resolve().parents[1] / 'references/phase-trial-rules.json'
++        raise Problem(f'{kind} rules require GND: {install}')
++    path = Path(__file__).resolve().parents[1] / 'references' / f'phase-{kind}-rules.json'
+     pack = json.loads(path.read_bytes())
+     types, rules = pack['types'], pack['rules']
+-    if (len(rules) != len(TRIAL_RULE_IDS) or {r['id'] for r in rules} != TRIAL_RULE_IDS
++    required = TRIAL_RULE_IDS if kind == 'trial' else {'phase_work_branch_registered'}
++    if (len(rules) != len(required) or {r['id'] for r in rules} != required
+             or any(not r.get('remedy') for r in rules)):
+-        raise Problem('the installed phase trial rules are incomplete')
++        raise Problem(f'the installed phase {kind} rules are incomplete')
+     with tempfile.TemporaryDirectory() as tmp:
+         folder = Path(tmp)
+         def evaluate(selected, rows):
+             (folder / 'model.json').write_text(json.dumps(model(types, selected)), encoding='utf-8')
+-            head = {'facts': {k: rows.get(k, []) for k in types['facts']}, 'revision': 'phase-trials'}
+-            # The rule premise is per launch, even when several receipts were recorded for its entry.
+-            entries = sorted({r['entry'] for r in rows.get('receipt', [])})
+-            head['facts']['entry_with_receipt'] = [{'entry': e} for e in entries]
++            head = {'facts': {k: rows.get(k, []) for k in types['facts']}, 'revision': f'phase-{kind}'}
++            if kind == 'trial':
++                # The rule premise is per launch, even when several receipts were recorded for its entry.
++                entries = sorted({r['entry'] for r in rows.get('receipt', [])})
++                head['facts']['entry_with_receipt'] = [{'entry': e} for e in entries]
+             return judge(gnd, folder, head, None, diagnose=True)
+ 
+         try:
+@@ -1086,9 +1088,12 @@ def trial_rules(pop_path: Path | None, as_json: bool) -> int:
+                 lines = results
+             else:
+                 rows = json.loads(pop_path.read_bytes())['facts']
+-                if (not isinstance(rows, dict) or set(rows) - types['facts'].keys()
+-                        or not (rows.get('prove_document') or rows.get('launch'))):
++                if not isinstance(rows, dict) or set(rows) - types['facts'].keys():
++                    raise Problem(f'invalid phase {kind} population: unexpected facts')
++                if kind == 'trial' and not (rows.get('prove_document') or rows.get('launch')):
+                     raise Problem('invalid phase trial population: expected trial facts for a prove document or launch')
++                if kind == 'branch' and (rows.keys() != types['facts'].keys() or not rows['branch_scan']):
++                    raise Problem('invalid phase branch population: a complete branch scan is required')
+                 broken, unclear = findings(evaluate(rules, rows), rules)
+                 if unclear:
+                     raise Problem('GND could not judge ' + ', '.join(r['id'] for _, r, _ in unclear))
+@@ -1097,7 +1102,7 @@ def trial_rules(pop_path: Path | None, as_json: bool) -> int:
+                 lines = [f"{r['rule']}: {describe(r['binding'])} {r['remedy']}" for r in results]
+         except Problem as exc:
+             raise Problem(f'{exc}; {install}') from exc
+-    print(json.dumps({'results': results}) if as_json else '\n'.join(lines) or 'trial rules: no findings')
++    print(json.dumps({'results': results}) if as_json else '\n'.join(lines) or f'{kind} rules: no findings')
+     return int(pop_path is not None and bool(results))
+ 
+ 
+@@ -1279,6 +1284,7 @@ def main(argv: list[str] | None = None) -> int:
+     search_view.add_argument('--range', dest='revision_range', help='judge each commit in BASE..TIP')
+     run_check.add_argument('--handoff', type=Path, metavar='POPULATION', help='judge a hand-off population')
+     run_check.add_argument('--trials', type=Path, metavar='POPULATION', help='judge phase trials or a paid launch')
++    run_check.add_argument('--branches', type=Path, metavar='POPULATION', help='judge local phase branch registrations')
+     run_check.add_argument('--strict', action='store_true', help='also fail on a warning')
+     run_check.add_argument('--require', action='store_true', help='fail when GND is not installed')
+     run_check.add_argument('--format', choices=('text', 'json'), default='text')
+@@ -1286,6 +1292,7 @@ def main(argv: list[str] | None = None) -> int:
+     try_examples.add_argument('--search', action='store_true', help='exercise the search requirement rules')
+     try_examples.add_argument('--handoff', action='store_true', help='verify the three shipped hand-off rules')
+     try_examples.add_argument('--trials', action='store_true', help='verify the shipped trial and rehearsal rules')
++    try_examples.add_argument('--branches', action='store_true', help='verify the shipped phase branch rule')
+     try_examples.add_argument('--require', action='store_true', help='fail when GND is not installed')
+     try_examples.add_argument('--format', choices=('text', 'json'), default='text')
+     find = commands.add_parser('suggest')
+@@ -1299,8 +1306,9 @@ def main(argv: list[str] | None = None) -> int:
+             command, available = trial_gnd_command()
+             print(json.dumps({'command': command, 'available': available}))
+             return 0
+-        if getattr(args, 'trials', None):
+-            return trial_rules(args.trials if args.command == 'check' else None, args.format == 'json')
++        for option, kind in (('trials', 'trial'), ('branches', 'branch')):
++            if selected := getattr(args, option, None):
++                return phase_rules(kind, selected if args.command == 'check' else None, args.format == 'json')
+         if getattr(args, 'search', None):
+             return search_requirement(args.root, json.loads(args.search.read_bytes()) if args.command == 'check' else None, args.format == 'json')
+         if getattr(args, 'staged', False) or getattr(args, 'revision_range', None) or getattr(args, 'working_tree', None):
+diff --git a/plugins/dvt-phase/skills/process-phase/references/implement.md b/plugins/dvt-phase/skills/process-phase/references/implement.md
+index bc8787c..38d1ddf 100644
+--- a/plugins/dvt-phase/skills/process-phase/references/implement.md
++++ b/plugins/dvt-phase/skills/process-phase/references/implement.md
+@@ -158,7 +158,7 @@ Reuse the result while relevant code/inputs are unchanged; record command,
+ result and tested diff/revision. Do not run whole phases, earlier phases or the
+ full suite automatically after each task, merge or handoff.
+ 
+-Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/codex_gate.py --allow <file> … --ignore '.planning/phases/NN-<slug>/NN-EVIDENCE/*' --max-added <budget>` in the track worktree after every round of any coder (`--ignore` keeps the supervisor's own briefs and run logs out of the path check and the line count; in a pattern, `*` also matches `/`), then `git status --short` and `check --testlock NN`. Preserve unrelated work.
++Before accepting a delegated fix, read the round's diff, including untracked files. Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/codex_gate.py --base <round-start-commit> --allow <file> … --ignore '.planning/phases/NN-<slug>/NN-EVIDENCE/*' --max-added <budget>` in the track worktree. For a synced project in a subdirectory, run the gate from the project directory and give repository-relative allow and ignore patterns. The scope and line-budget checks honor those patterns (`*` also matches `/`). The component catalog, required searches and configured project rules check the working tree, including unstaged files. The gate prints their outcomes and appends the same line to the active phase's `NN-EVIDENCE/round-checks.log` when project checks apply. Then run `git status --short` and `check --testlock NN`. Preserve unrelated work.
+ An unexpected edit needs inspection, not an indiscriminate reset or cleanup.
+ The only full regression run belongs at the end of Verify, after focused fixes.
+ 
+@@ -189,7 +189,7 @@ replay, oracle-validation or evidence-review round.
+ 
+ ### 2.6 Commit
+ 
+-Commit when the focused tests are green and the task is in scope: `git add <task files + new tests/unit/**>` then `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
++Commit after the focused tests and the round check in §2.3 exit 0. Cite the round check log in the SUMMARY, including any optional checks it reported as skipped. Stage the task files and new unit tests with `git add <task files + new tests/unit/**>`, then run `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
+ 
+ ## 3. Locked acceptance tests
+ 
+diff --git a/plugins/dvt-phase/skills/process-phase/references/orient.md b/plugins/dvt-phase/skills/process-phase/references/orient.md
+index cc2f87d..3634f13 100644
+--- a/plugins/dvt-phase/skills/process-phase/references/orient.md
++++ b/plugins/dvt-phase/skills/process-phase/references/orient.md
+@@ -50,6 +50,25 @@ git switch phase/02-<slug> 2>/dev/null || git switch -c phase/02-<slug> <base_br
+ - Never commit on `base_branch` or `release_branch` during a phase; Close merges the phase branch back. The only exception is a bootstrap phase, whose STATE records `phase_branch` equal to `base_branch`.
+ - `phase_branch` is not a status field and `advance` does not change it. After creating the phase branch, run `phase_tool.py branch --set phase/NN-<slug>`, the only writer of that key, and include `STATE.md` in the Discuss commit. Never edit STATE's frontmatter by hand.
+ 
++The phase example enables `phase_branch_check`. In a project that adopted
++the phase workflow earlier, set it to `true` in the phase tool's settings to
++enable the check. Install the GND version specified in the components rules
++reference on each machine that advances phases.
++
++Full `status` lists local branches with commits of their own to the phase
++folder or a plan's declared files. If another branch holds valid work for this
++phase, register it and include the updated `STATE.md` in your phase changes.
++
++```sh
++python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py branch --register topic/report --phase 02
++```
++
++Registration keeps the checkout on its current branch. The phase's primary
++branch and any branch named by a registered trial also count. `advance` and
++`complete` refuse while relevant work remains on an unregistered branch.
++An unavailable judge must be restored before either transition can proceed.
++The observations cover local branches in this clone.
++
+ ## 4. Dirty-tree policy
+ 
+ | Situation | Action |
+diff --git a/plugins/dvt-phase/skills/process-phase/scripts/codex_gate.py b/plugins/dvt-phase/skills/process-phase/scripts/codex_gate.py
+index 35709af..2a67a0f 100644
+--- a/plugins/dvt-phase/skills/process-phase/scripts/codex_gate.py
++++ b/plugins/dvt-phase/skills/process-phase/scripts/codex_gate.py
+@@ -7,12 +7,133 @@ they are neither checked against the allowlist nor counted.
+ 
+ import argparse
+ import fnmatch
++import json
++import os
++import runpy
++import stat
+ import subprocess
++import sys
++import tempfile
+ from pathlib import Path
+ 
+ 
+ def git(*args):
+-    return subprocess.run(["git", *args], check=True, capture_output=True).stdout
++    return subprocess.run(["git", "--no-optional-locks", *args], check=True, capture_output=True).stdout
++
++
++def read_object(path):
++    if not path.is_file():
++        return {}
++    value = json.loads(path.read_bytes())
++    if not isinstance(value, dict):
++        raise ValueError(f"{path}: expected a JSON object")
++    return value
++
++
++def base_file(root, path, revision, read=False):
++    """Look up a project-relative file in the round's base, including a nested project."""
++    if not path.is_relative_to(root):
++        return None
++    blob = revision + ":./" + path.relative_to(root).as_posix()
++    command = ["git", "--no-optional-locks", *(["show", blob] if read else ["cat-file", "-e", blob])]
++    done = subprocess.run(command, cwd=root, capture_output=True)
++    return done.stdout if done.returncode == 0 else None
++
++
++def project_checks(checkout, revision):
++    """Find installed tools and their project-local configuration, including relocated syncs."""
++    script = Path(__file__).resolve().with_name("phase_tool.py")
++    phase = runpy.run_path(Path(__file__).resolve().with_name("phase_tool.py")) if script.is_file() else {}
++    root = checkout
++    if phase:
++        nearest = phase["find_root"](None)
++        if (nearest / phase["PLANNING"]).is_dir():
++            root = nearest
++    pl = phase["Planning"](root) if phase else None
++    plugin = phase.get("PLUGIN")
++    companion = (plugin / "skills/components/scripts" if plugin else root / ".claude/skills/components/scripts")
++    index = companion / "components_index.py"
++    rules = phase["trial_checker"](pl) if phase else companion / "rules_check.py"
++    if not plugin:
++        default = root / "scripts/components_index.py"
++        if default.is_file() or base_file(root, default, revision) is not None:
++            index = default
++        for dest, record in read_object(root / ".devtools-receipt.json").get("files", {}).items():
++            if isinstance(record, dict) and record.get("origin") == "skills/components/scripts/components_index.py":
++                index = (root / dest).resolve()
++                if not index.is_relative_to(root):
++                    raise ValueError("sync receipt locates the component index outside the project")
++                break
++    rules_config = checkout / ".devtools/rules_check.settings.json" if plugin else rules.with_suffix(".settings.json")
++    override = read_object(rules_config).get("index_script")
++    if override:
++        index = root / override
++    bundled_index = plugin and index.is_relative_to(plugin)
++    index_config = checkout / ".devtools/components_index.settings.json" if bundled_index else index.with_suffix(".settings.json")
++    settings = read_object(index_config)
++    folder = root / settings.get("docs_dir", "docs/components")
++    catalog = folder / "COMPONENTS.md"
++    configured = root / phase.get("SETTINGS", {}).get("components_catalog", "docs/components/COMPONENTS.md")
++    commands = []
++    old_config = base_file(checkout, index_config, revision, read=True)
++    old_settings = json.loads(old_config) if old_config is not None else {}
++    old_folder = root / old_settings.get("docs_dir", "docs/components")
++    if (catalog.is_file() or configured.is_file() or settings.get("require_search")
++            or base_file(root, old_folder / "COMPONENTS.md", revision) is not None):
++        if configured.is_file() and configured != catalog and not catalog.is_file():
++            raise ValueError(f"component catalog {configured} differs from the index setting docs_dir ({folder})")
++        label = "components and required search" if settings.get("require_search") else "components"
++        commands.append((label, [index, "--root", str(root), "--no-cache", "changed", "--base", revision]))
++    if (folder / "rules.json").is_file() or base_file(root, old_folder / "rules.json", revision) is not None:
++        commands.append(("project rules", [rules, "--root", str(root), "check", "--base", revision]))
++    if not commands:
++        return root, [], None
++    log = None
++    if pl and (pl.dir / "STATE.md").is_file():
++        if phase["SETTINGS_ERROR"]:
++            raise ValueError(phase["SETTINGS_ERROR"])
++        nn = phase["norm_phase"](pl.state().get("current_phase", ""))
++        directory = pl.phase_dir(nn)
++        if directory is None:
++            selected = pl.phase(nn)
++            if not selected:
++                raise ValueError(f"could not identify the evidence directory for active phase {nn}")
++            directory = pl.dir / "phases" / (nn + "-" + (selected["slug"] or "phase"))
++        log = directory / (nn + "-EVIDENCE") / "round-checks.log"
++        if not log.is_relative_to(root) or log.resolve() != log:
++            raise ValueError("round check log must stay inside the active phase evidence directory")
++    return root, commands, log
++
++
++def run_project_checks(root, revision, commands, log, scope_code):
++    outcomes = [f"scope exited {scope_code}"]
++    codes = [scope_code]
++    # A checker's optional cache and Python import cache must not alter the round under review.
++    with tempfile.TemporaryDirectory() as cache:
++        env = dict(os.environ, XDG_CACHE_HOME=cache, GIT_OPTIONAL_LOCKS="0", PYTHONDONTWRITEBYTECODE="1")
++        for label, argv in commands:
++            script, *args = argv
++            done = subprocess.run([sys.executable, str(script), *args], cwd=root, env=env, capture_output=True)
++            output = os.fsdecode(done.stdout + done.stderr).rstrip()
++            if done.returncode and output:
++                print(output)
++            skip = next((line for line in output.splitlines() if line.startswith("skip:")), "")
++            outcome = f"{label} exited {done.returncode}"
++            outcomes.append(outcome + (f" ({skip})" if skip else ""))
++            codes.append(done.returncode if done.returncode >= 0 else 1)
++    summary = f"round checks against {revision} | " + " | ".join(outcomes)
++    print(summary)
++    if log:
++        log.parent.mkdir(parents=True, exist_ok=True)
++        if log.resolve() != log:
++            raise ValueError("round check log must stay inside the active phase evidence directory")
++        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0) | os.O_NONBLOCK
++        with os.fdopen(os.open(log, flags, 0o644), "a", encoding="utf-8") as stream:
++            info = os.fstat(stream.fileno())
++            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
++                raise ValueError("round check log must be a regular file with a single link")
++            stream.write(summary + "\n")
++    return max(codes)
+ 
+ 
+ def main():
+@@ -22,7 +143,12 @@ def main():
+     parser.add_argument("--base", default="HEAD")
+     parser.add_argument("--ignore", action="append", default=[])
+     args = parser.parse_args()
+-    root = Path(git("rev-parse", "--show-toplevel").decode().strip())
++    root = Path(os.fsdecode(git("rev-parse", "--show-toplevel").rstrip(b"\n")))
++    revision = git("rev-parse", "--verify", args.base + "^{commit}").decode().strip()
++    project, commands, log = project_checks(root, revision)
++    if log:
++        args.ignore.append(log.relative_to(root).as_posix())
++
+     paths, added, counts = set(), 0, {}
+     # Disable rename folding so each changed path is checked independently.
+     records = iter(git("-C", str(root), "diff", "--numstat", "-z", "--no-renames", args.base, "--").split(b"\0"))
+@@ -30,12 +156,13 @@ def main():
+         if not record:
+             continue
+         count, _, path = record.split(b"\t", 2)
+-        paths.add(path.decode())
+-        counts[path.decode()] = 0 if count == b"-" else int(count)
+-        added += counts[path.decode()]
++        name = os.fsdecode(path)
++        paths.add(name)
++        counts[name] = 0 if count == b"-" else int(count)
++        added += counts[name]
+     for raw in git("-C", str(root), "ls-files", "--others", "--exclude-standard", "-z").split(b"\0"):
+         if raw:
+-            path = raw.decode()
++            path = os.fsdecode(raw)
+             paths.add(path)
+             counts[path] = len((root / path).read_bytes().splitlines())
+             added += counts[path]
+@@ -48,10 +175,15 @@ def main():
+         violations.append("added %d lines exceeds max-added %d" % (added, args.max_added))
+     if violations:
+         print("\n".join(violations))
+-        return 1
+-    print("ok %d files, %d added" % (len(paths), added))
+-    return 0
++    else:
++        print("ok %d files, %d added" % (len(paths), added))
++    scope_code = int(bool(violations))
++    return run_project_checks(project, revision, commands, log, scope_code) if commands else scope_code
+ 
+ 
+ if __name__ == "__main__":
+-    raise SystemExit(main())
++    try:
++        raise SystemExit(main())
++    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
++        print(f"codex_gate.py: {exc}", file=sys.stderr)
++        raise SystemExit(2)
+diff --git a/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py b/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py
+index bbc3bb6..38c4d58 100644
+--- a/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py
+@@ -16,7 +16,7 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
+     phase_tool.py testlock --phase NN [--write [--fixture PATH ...] [--relock --dec DEC-NNN]]
+     phase_tool.py advance --to STATUS [--override DEC-NNN]
+     phase_tool.py complete --phase NN
+-    phase_tool.py branch [--set NAME]
++    phase_tool.py branch [--set NAME | --register NAME --phase NN]
+     phase_tool.py migration-check | golden-diff [--base REF] | evidence-check [--phase NN]
+     phase_tool.py facts --phase NN
+ 
+@@ -77,6 +77,7 @@ SETTINGS_FILE = (checkout_root() / ".devtools" / "phase_tool.settings.json" if P
+ DEFAULT_SETTINGS = {
+     "planning_dir": ".planning",
+     "paid_entry_points": {},
++    "phase_branch_check": False,
+     "acceptance_dir": "tests/acceptance",
+     "golden_dir": "tests/golden",
+     "package_prefix": "",
+@@ -279,7 +280,7 @@ def git(root: Path, *args: str):
+     """Run git in root; return stdout or None when git is unavailable or fails."""
+     try:
+         proc = subprocess.run(["git", *args], cwd=str(root), capture_output=True, text=True, timeout=30)
+-    except (OSError, subprocess.SubprocessError):
++    except (OSError, UnicodeError, subprocess.SubprocessError):
+         return None
+     return proc.stdout if proc.returncode == 0 else None
+ 
+@@ -333,6 +334,11 @@ def update_frontmatter(path: Path, updates: dict) -> None:
+     if lines is None:
+         lines, body = [], "\n" + text
+     pending = dict(updates)
++    if path.name == "STATE.md" and "current_phase" in updates and SETTINGS["phase_branch_check"]:
++        # STATE may still name the last completed phase when the roadmap has since grown.
++        # Persist its registrations in the same write that materialises the new phase.
++        previous = parse_frontmatter(text)
++        pending = {**switched_phase_branches(previous, norm_phase(updates["current_phase"])), **pending}
+     out = []
+     for line in lines:
+         key = line.partition(":")[0].strip()
+@@ -377,6 +383,7 @@ class Planning:
+         if state.get("phase_status") == "complete":
+             todo = open_phases(self, phase_list(state.get("completed_phases", "")))
+             if todo:
++                state.update(switched_phase_branches(state, todo[0]))
+                 state.update(current_phase=todo[0], phase_status="not_started", active_step="null")
+         return state
+ 
+@@ -565,7 +572,17 @@ def cmd_status(pl: Planning, args) -> dict:
+         "branch": branch.strip() if branch else None,
+         "dirty": bool(porcelain.strip()) if porcelain is not None else None,
+     })
+-    data.update(trial_status(pl, nn))
++    trials = trial_status(pl, nn)
++    data.update(trials)
++    if SETTINGS["phase_branch_check"]:
++        try:
++            facts, findings = check_phase_branches(pl, nn, state, trials)
++            registered = {row["branch"] for row in facts["phase_registered_branch"] + facts["phase_trial_branch"]}
++            data["phase_branches"] = [dict(branch=row["branch"], registered=row["branch"] in registered)
++                                      for row in facts["phase_work_branch"]]
++            data["branch_issues"] = findings
++        except ToolError as exc:
++            data["branch_check_error"] = str(exc)
+     return data
+ 
+ 
+@@ -1849,13 +1866,11 @@ def trial_facts(pl, nn, methods=None):
+ 
+ 
+ @contextmanager
+-def trial_writer(home):
+-    # A separate lock survives atomic replacement of the JSONL. Process exit releases it,
+-    # leaving an interrupted experiment folder visible for the next registration and status.
+-    home.mkdir(parents=True, exist_ok=True)
+-    lock = home / ".trials.lock"
++def registration_lock(lock, error):
++    """Keep the lock stable across replacements of a registration file."""
++    lock.parent.mkdir(parents=True, exist_ok=True)
+     if lock.is_symlink():
+-        raise ToolError("TRIAL_LOG", "trial lock must be a regular file", exit_code=2)
++        raise ToolError(error, f"registration lock must be a regular file: {lock}", exit_code=2)
+     with lock.open("a+b") as handle:
+         if os.name == "nt":
+             import msvcrt
+@@ -1884,7 +1899,7 @@ def cmd_trial(pl, args):
+     home = trial_home(pl, nn)
+     if home is None:
+         raise ToolError("TRIAL_HOME", f"phase {nn} CONTEXT needs a project-relative trial_home")
+-    with trial_writer(home):
++    with registration_lock(home / ".trials.lock", "TRIAL_LOG"):
+         rows = read_trials(home)
+         if args.new:
+             for name in ("question", "asset", "rerun"):
+@@ -2213,6 +2228,7 @@ def cmd_advance(pl: Planning, args) -> dict:
+         raise ToolError("DEPENDENCIES_INCOMPLETE", "phase %s depends on %s, not complete" % (nn, ", ".join(waiting)),
+                         "finish those phases first, or 'activate --phase NN --dec DEC-NNN' a phase that can start",
+                         1, {"phase": nn, "from": current, "to": target, "waiting_on": waiting})
++    require_phase_branches(pl, nn, state)
+     problems = gate_problems(pl, nn, target)
+     # Only missing artifacts can be waived by a DEC; a dirty test lock or unsupported evidence never can.
+     hard = [p for p in problems if not p.startswith("missing artifact: ")]
+@@ -2238,22 +2254,164 @@ def cmd_advance(pl: Planning, args) -> dict:
+ BRANCH_NAME = re.compile("^" + re.escape(SETTINGS["branch_prefix"]) + r"(\d{2,}(?:\.\d+)?)-[a-z0-9-]+$")
+ 
+ 
++def phase_registrations(state):
++    """Explicit local branches by phase, including the single name in older state files."""
++    try:
++        rows = json.loads(state.get("registered_branches", "{}"))
++        if not isinstance(rows, dict) or not all(
++                isinstance(names, list) and all(isinstance(name, str) and name for name in names)
++                for names in rows.values()):
++            raise ValueError("expected a phase-to-branch-list object")
++    except ValueError as exc:
++        raise ToolError("BRANCH_STATE", f"invalid registered_branches in STATE.md: {exc}", exit_code=2) from exc
++    current = norm_phase(state.get("current_phase", "00"))
++    primary = state.get("phase_branch")
++    if primary:
++        match = BRANCH_NAME.fullmatch(primary)
++        owner = match.group(1) if match else current
++        if primary not in rows.setdefault(owner, []):
++            rows[owner].append(primary)
++    return rows
++
++
++def switched_phase_branches(state, nn):
++    """Save the departing phase's primary registration before an enabled project advances."""
++    if (not SETTINGS["phase_branch_check"] or norm_phase(state.get("current_phase", "00")) == nn
++            or state.get("phase_branch") in (None, "", state.get("base_branch"))):
++        return {}
++    return {"registered_branches": json.dumps(phase_registrations(state), sort_keys=True),
++            "phase_branch": state.get("base_branch")}
++
++
++def branch_facts(pl, nn, state, trials=None):
++    """Observe local commits relative to the base and the phase's other registered heads."""
++    refs = git(pl.root, "for-each-ref", "--format=%(refname)%09%(objectname)", "refs/heads/")
++    if refs is None:
++        raise ToolError("BRANCH_SCAN", "could not read local Git branch names; check the checkout and UTF-8 ref names", exit_code=2)
++    tips = dict(line.removeprefix("refs/heads/").split("\t", 1) for line in refs.splitlines())
++    base = state.get("base_branch")
++    if tips and base not in tips:
++        raise ToolError("BRANCH_SCAN", f"configured base branch {base!r} does not exist locally", exit_code=2)
++    registered = set(phase_registrations(state).get(nn, []))
++    if trials is None:
++        trials = trial_status(pl, nn)
++    inventory = trials.get("trial_status", {})
++    if inventory.get("warning"):
++        raise ToolError("BRANCH_SCAN", "cannot read trial branch registrations: " + inventory["warning"], exit_code=2)
++    trial_refs = set()
++    home = trial_home(pl, nn)
++    for trial in inventory.get("trials", []):
++        ident = trial["id"]
++        if not home or not trial_directory(home, ident):
++            raise ToolError("BRANCH_SCAN", f"cannot verify branch registration for missing trial folder {ident}", exit_code=2)
++        branch = trial.get("branch")
++        if branch:
++            if branch != f"trial/{nn}/{TRIAL_ID.fullmatch(ident)[1]}":
++                raise ToolError("BRANCH_SCAN", f"branch {branch} does not match registration {ident}", exit_code=2)
++            trial_refs.add(branch)
++    covered = registered | trial_refs
++    directory = pl.phase_dir(nn)
++    if directory is None:
++        phase = pl.phase(nn) or {}
++        directory = pl.dir / "phases" / (nn + "-" + (phase.get("slug") or "phase"))
++    paths = {":(literal)" + rel(pl.root, directory)}
++    try:
++        plans = phase_plans(pl, nn)
++    except (OSError, ValueError) as exc:
++        raise ToolError("BRANCH_SCAN", f"could not read phase {nn} plan paths: {exc}", exit_code=2) from exc
++    for plan in plans.values():
++        for task in plan["tasks"]:
++            for name in task["files"]:
++                if Path(name).is_absolute() or ".." in Path(name).parts:
++                    raise ToolError("BRANCH_SCAN", f"plan path must be project relative: {name!r}", exit_code=2)
++                # The plan grammar admits * patterns as well as literal paths and directories.
++                paths.add((":()" if "*" in name else ":(literal)") + name)
++
++    work = []
++    seen = {}
++    for name, tip in tips.items():
++        if name == base:
++            continue
++        exclusions = frozenset(tips[n] for n in ({base} | (covered - {name})) if n in tips)
++        if tip in exclusions:
++            continue
++        key = (tip, exclusions)
++        if key not in seen:
++            # Combined diffs include work introduced by a merge itself when the file differs
++            # from every parent. A straight merge of a base edit therefore adds no branch work.
++            changes = git(pl.root, "-c", "core.quotePath=true", "log", "--full-history", "-c", "--no-renames",
++                          "--no-notes", "--no-decorate", "--no-show-signature", "--format=", "--name-only",
++                          tip, "--not", *sorted(exclusions), "--", *sorted(paths))
++            if changes is None:
++                raise ToolError("BRANCH_SCAN", f"could not read the history of {name}", exit_code=2)
++            seen[key] = bool(changes)
++        if seen[key]:
++            work.append(name)
++
++    def rows(names):
++        return [{"phase": nn, "branch": name} for name in sorted(names)]
++    return {"branch_scan": [{"phase": nn}], "phase_work_branch": rows(work),
++            "phase_registered_branch": rows(registered), "phase_trial_branch": rows(trial_refs)}
++
++
++def check_phase_branches(pl, nn, state, trials=None):
++    facts = branch_facts(pl, nn, state, trials)
++    findings = judge_trial_facts(pl, facts, family="branches")
++    return facts, findings
++
++
++def require_phase_branches(pl, nn, state):
++    if SETTINGS["phase_branch_check"]:
++        _, findings = check_phase_branches(pl, nn, state)
++        if findings:
++            raise ToolError("UNREGISTERED_BRANCH", "phase work is on an unregistered branch",
++                            "run branch --register NAME --phase " + nn, 1, {"issues": findings})
++
++
+ def cmd_branch(pl: Planning, args) -> dict:
+-    """Show or set STATE.phase_branch (the only writer of that key; git itself is not touched)."""
++    """Show the primary branch, set it, or register an existing local branch for the phase."""
+     pl.require()
++    if args.set is not None or args.register is not None:
++        # In a linked worktree the state and its lock both belong to this worktree.
++        lock = git(pl.root, "rev-parse", "--git-path", "devtools-phase-branches.lock")
++        if lock:
++            with registration_lock(pl.root / lock.rstrip("\n"), "BRANCH_STATE"):
++                return phase_branch_command(pl, args)
++    return phase_branch_command(pl, args)
++
++
++def phase_branch_command(pl, args):
+     state = pl.state()
++    nn = norm_phase(state.get("current_phase", "00"))
++    if args.register is not None:
++        if args.phase is not None and norm_phase(args.phase) != nn:
++            raise ToolError("BAD_BRANCH", f"phase {nn} is current; register the branch for that phase")
++        name = args.register
++        if git(pl.root, "show-ref", "--verify", "--quiet", "refs/heads/" + name) is None:
++            raise ToolError("BAD_BRANCH", f"local branch {name!r} does not exist")
++        registered = phase_registrations(state)
++        names = registered.setdefault(nn, [])
++        if name not in names:
++            names.append(name)
++            names.sort()
++            update_frontmatter(pl.dir / "STATE.md", {"registered_branches": json.dumps(registered, sort_keys=True)})
++        return {"phase": nn, "registered": name, "registered_branches": sorted(names)}
++    if args.phase is not None:
++        raise ToolError("BAD_BRANCH", "--phase applies to branch --register", exit_code=2)
+     if args.set is None:
+         return {"phase_branch": state.get("phase_branch"), "base_branch": state.get("base_branch"),
+                 "branch": (git(pl.root, "rev-parse", "--abbrev-ref", "HEAD") or "").strip() or None}
+     name = args.set.strip()
+-    nn = norm_phase(state.get("current_phase", "00"))
+     if name != state.get("base_branch") and not BRANCH_NAME.match(name):
+         raise ToolError("BAD_BRANCH", "phase branch %r must be %sNN-<slug> or the base branch" % (name, SETTINGS["branch_prefix"]),
+                         "e.g. %s01-safety-net" % SETTINGS["branch_prefix"], 2)
+     if BRANCH_NAME.match(name) and BRANCH_NAME.match(name).group(1) != nn:
+         raise ToolError("BAD_BRANCH", "branch %s does not match current phase %s" % (name, nn), "", 2)
++    registered = phase_registrations(state)
++    registered[nn] = sorted(set(registered.get(nn, [])) | {name})
+     update_frontmatter(pl.dir / "STATE.md", {"current_phase": nn, "phase_status": state.get("phase_status", "not_started"),
+-                                           "phase_branch": name, "last_activity": today()})
++                                           "phase_branch": name, "registered_branches": json.dumps(registered, sort_keys=True),
++                                           "last_activity": today()})
+     return {"phase_branch": name, "previous": state.get("phase_branch")}
+ 
+ 
+@@ -2298,6 +2456,7 @@ def cmd_complete(pl: Planning, args) -> dict:
+     if nn != norm_phase(state.get("current_phase", "00")) or state.get("phase_status") != "verified":
+         raise ToolError("NOT_VERIFIED", "phase %s must be the current phase with status verified" % nn,
+                         "run the Verify step and advance --to verified first")
++    require_phase_branches(pl, nn, state)
+     pdir = pl.phase_dir(nn)
+     if pdir:
+         sources = [pdir / (nn + "-" + suffix + ".md") for suffix in ("DISCUSSION-LOG", "VERIFICATION")]
+@@ -2741,7 +2900,7 @@ def trial_checker(pl: Planning) -> Path:
+     return checker
+ 
+ 
+-def judge_trial_facts(pl: Planning, facts: dict) -> list:
++def judge_trial_facts(pl: Planning, facts: dict, family="trials") -> list:
+     checker = trial_checker(pl)
+     if not checker.is_file():
+         raise ToolError("TRIAL_JUDGE", "the installed components rule checker is missing",
+@@ -2750,7 +2909,7 @@ def judge_trial_facts(pl: Planning, facts: dict) -> list:
+         packet = Path(directory) / "trial-facts.json"
+         packet.write_text(json.dumps({"facts": facts}), encoding="utf-8")
+         result = subprocess.run([sys.executable, str(checker), "--root", str(pl.root), "check",
+-                                 "--trials", str(packet), "--format", "json"], cwd=pl.root,
++                                 "--" + family, str(packet), "--format", "json"], cwd=pl.root,
+                                 capture_output=True, text=True)
+     if result.returncode not in (0, 1):
+         raise ToolError("TRIAL_JUDGE", result.stderr.strip() or "trial judgment unavailable",
+@@ -2775,6 +2934,8 @@ def cmd_facts(pl: Planning, args) -> dict:
+     or a pattern with *. The plan file behind each plan is under `evidence`, for printing."""
+     pl.require()
+     nn = norm_phase(args.phase)
++    if getattr(args, "branches", False):
++        return {"phase": nn, "facts": branch_facts(pl, nn, pl.state())}
+     if getattr(args, "trials", False):
+         return {"phase": nn, "facts": trial_facts(pl, nn)}
+     plans = phase_plans(pl, nn)
+@@ -2890,13 +3051,19 @@ def build_parser() -> Parser:
+     p.add_argument("--to", required=True, choices=STATUSES)
+     p.add_argument("--override")
+     sub.add_parser("complete", parents=[common]).add_argument("--phase", required=True)
+-    sub.add_parser("branch", parents=[common]).add_argument("--set")
++    p = sub.add_parser("branch", parents=[common])
++    group = p.add_mutually_exclusive_group()
++    group.add_argument("--set")
++    group.add_argument("--register")
++    p.add_argument("--phase")
+     sub.add_parser("migration-check", parents=[common])
+     sub.add_parser("golden-diff", parents=[common]).add_argument("--base")
+     sub.add_parser("evidence-check", parents=[common]).add_argument("--phase")
+     p = sub.add_parser("facts", parents=[common])
+     p.add_argument("--phase", required=True)
+-    p.add_argument("--trials", action="store_true")
++    family = p.add_mutually_exclusive_group()
++    family.add_argument("--trials", action="store_true")
++    family.add_argument("--branches", action="store_true")
+     return parser
+ 
+ 
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/SUMMARY.md b/plugins/dvt-phase/skills/process-phase/templates/SUMMARY.md
+index 4179488..e5832d5 100644
+--- a/plugins/dvt-phase/skills/process-phase/templates/SUMMARY.md
++++ b/plugins/dvt-phase/skills/process-phase/templates/SUMMARY.md
+@@ -20,8 +20,8 @@ status: complete            # complete | partial
+ 
+ ## Rounds
+ <!-- Record a task that got stuck on the same failing test, and any approval the user gave to switch it to the stuck-task model (implement.md §2.2). Ordinary corrective rounds need no escalation. -->
+-| Task | Codex rounds | Reviewer verdict | Escalated? |
+-|---|---|---|---|
++| Task | Codex rounds | Reviewer verdict | Escalated? | Round check log |
++|---|---|---|---|---|
+ 
+ ## Logged review findings (non-blocking, low-risk; not sent back to codex)
+ | Task | Finding | Why deferred |
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/planning/STATE.md b/plugins/dvt-phase/skills/process-phase/templates/planning/STATE.md
+index d5b6f14..aa751cd 100644
+--- a/plugins/dvt-phase/skills/process-phase/templates/planning/STATE.md
++++ b/plugins/dvt-phase/skills/process-phase/templates/planning/STATE.md
+@@ -5,6 +5,7 @@ active_step: null
+ completed_phases: ""
+ base_branch: {{BASE}}
+ phase_branch: {{BASE}}
++registered_branches: {}
+ release_branch: {{RELEASE}}
+ last_activity: {{DATE}}
+ blocked_on: null
+diff --git a/skills/components/references/phase-branch-rules.json b/skills/components/references/phase-branch-rules.json
+new file mode 100644
+index 0000000..07504f1
+--- /dev/null
++++ b/skills/components/references/phase-branch-rules.json
+@@ -0,0 +1,45 @@
++{
++  "types": {
++    "values": {"phase": "String", "branch": "String"},
++    "facts": {
++      "branch_scan": {"reading": "Local branches were scanned for {Phase}", "roles": [["phase", "phase"]]},
++      "phase_work_branch": {
++        "reading": "{Phase} has work on local branch {Branch}",
++        "roles": [["phase", "phase"], ["branch", "branch"]]
++      },
++      "phase_registered_branch": {
++        "reading": "{Phase} registers local branch {Branch}",
++        "roles": [["phase", "phase"], ["branch", "branch"]]
++      },
++      "phase_trial_branch": {
++        "reading": "{Phase} names branch {Branch} in its trial log",
++        "roles": [["phase", "phase"], ["branch", "branch"]]
++      }
++    }
++  },
++  "rules": [
++    {
++      "id": "phase_work_branch_registered",
++      "type": "guarded",
++      "remedy": "Register this branch for the phase with branch --register NAME --phase NN.",
++      "antecedent": [{"fact_type": "phase_work_branch", "bind": {"phase": "$phase", "branch": "$branch"}}],
++      "consequent": {
++        "any_of": [
++          {"atom": {"fact_type": "phase_registered_branch", "bind": {"phase": "$phase", "branch": "$branch"}}},
++          {"atom": {"fact_type": "phase_trial_branch", "bind": {"phase": "$phase", "branch": "$branch"}}}
++        ]
++      },
++      "examples": {
++        "fails": {
++          "phase_work_branch": [{"phase": "05", "branch": "topic/scan"}],
++          "phase_registered_branch": [{"phase": "06", "branch": "topic/scan"}]
++        },
++        "passes": {
++          "phase_work_branch": [{"phase": "05", "branch": "topic/scan"}, {"phase": "05", "branch": "trial/05/001"}],
++          "phase_registered_branch": [{"phase": "05", "branch": "topic/scan"}],
++          "phase_trial_branch": [{"phase": "05", "branch": "trial/05/001"}]
++        }
++      }
++    }
++  ]
++}
+diff --git a/skills/components/scripts/rules_check.py b/skills/components/scripts/rules_check.py
+index 33e16fa..f7c444f 100755
+--- a/skills/components/scripts/rules_check.py
++++ b/skills/components/scripts/rules_check.py
+@@ -1058,26 +1058,28 @@ def trial_gnd_command():
+     return gnd, shutil.which(gnd[0]) is not None
+ 
+ 
+-def trial_rules(pop_path: Path | None, as_json: bool) -> int:
+-    """Judge observed trial and rehearsal facts or verify the examples shipped with these rules."""
++def phase_rules(kind: str, pop_path: Path | None, as_json: bool) -> int:
++    """Judge the supplied phase observations or exercise the installed rules' examples."""
+     gnd, available = trial_gnd_command()
+     install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
+     if not available:
+-        raise Problem(f'trial rules require GND: {install}')
+-    path = Path(__file__).resolve().parents[1] / 'references/phase-trial-rules.json'
++        raise Problem(f'{kind} rules require GND: {install}')
++    path = Path(__file__).resolve().parents[1] / 'references' / f'phase-{kind}-rules.json'
+     pack = json.loads(path.read_bytes())
+     types, rules = pack['types'], pack['rules']
+-    if (len(rules) != len(TRIAL_RULE_IDS) or {r['id'] for r in rules} != TRIAL_RULE_IDS
++    required = TRIAL_RULE_IDS if kind == 'trial' else {'phase_work_branch_registered'}
++    if (len(rules) != len(required) or {r['id'] for r in rules} != required
+             or any(not r.get('remedy') for r in rules)):
+-        raise Problem('the installed phase trial rules are incomplete')
++        raise Problem(f'the installed phase {kind} rules are incomplete')
+     with tempfile.TemporaryDirectory() as tmp:
+         folder = Path(tmp)
+         def evaluate(selected, rows):
+             (folder / 'model.json').write_text(json.dumps(model(types, selected)), encoding='utf-8')
+-            head = {'facts': {k: rows.get(k, []) for k in types['facts']}, 'revision': 'phase-trials'}
+-            # The rule premise is per launch, even when several receipts were recorded for its entry.
+-            entries = sorted({r['entry'] for r in rows.get('receipt', [])})
+-            head['facts']['entry_with_receipt'] = [{'entry': e} for e in entries]
++            head = {'facts': {k: rows.get(k, []) for k in types['facts']}, 'revision': f'phase-{kind}'}
++            if kind == 'trial':
++                # The rule premise is per launch, even when several receipts were recorded for its entry.
++                entries = sorted({r['entry'] for r in rows.get('receipt', [])})
++                head['facts']['entry_with_receipt'] = [{'entry': e} for e in entries]
+             return judge(gnd, folder, head, None, diagnose=True)
+ 
+         try:
+@@ -1086,9 +1088,12 @@ def trial_rules(pop_path: Path | None, as_json: bool) -> int:
+                 lines = results
+             else:
+                 rows = json.loads(pop_path.read_bytes())['facts']
+-                if (not isinstance(rows, dict) or set(rows) - types['facts'].keys()
+-                        or not (rows.get('prove_document') or rows.get('launch'))):
++                if not isinstance(rows, dict) or set(rows) - types['facts'].keys():
++                    raise Problem(f'invalid phase {kind} population: unexpected facts')
++                if kind == 'trial' and not (rows.get('prove_document') or rows.get('launch')):
+                     raise Problem('invalid phase trial population: expected trial facts for a prove document or launch')
++                if kind == 'branch' and (rows.keys() != types['facts'].keys() or not rows['branch_scan']):
++                    raise Problem('invalid phase branch population: a complete branch scan is required')
+                 broken, unclear = findings(evaluate(rules, rows), rules)
+                 if unclear:
+                     raise Problem('GND could not judge ' + ', '.join(r['id'] for _, r, _ in unclear))
+@@ -1097,7 +1102,7 @@ def trial_rules(pop_path: Path | None, as_json: bool) -> int:
+                 lines = [f"{r['rule']}: {describe(r['binding'])} {r['remedy']}" for r in results]
+         except Problem as exc:
+             raise Problem(f'{exc}; {install}') from exc
+-    print(json.dumps({'results': results}) if as_json else '\n'.join(lines) or 'trial rules: no findings')
++    print(json.dumps({'results': results}) if as_json else '\n'.join(lines) or f'{kind} rules: no findings')
+     return int(pop_path is not None and bool(results))
+ 
+ 
+@@ -1279,6 +1284,7 @@ def main(argv: list[str] | None = None) -> int:
+     search_view.add_argument('--range', dest='revision_range', help='judge each commit in BASE..TIP')
+     run_check.add_argument('--handoff', type=Path, metavar='POPULATION', help='judge a hand-off population')
+     run_check.add_argument('--trials', type=Path, metavar='POPULATION', help='judge phase trials or a paid launch')
++    run_check.add_argument('--branches', type=Path, metavar='POPULATION', help='judge local phase branch registrations')
+     run_check.add_argument('--strict', action='store_true', help='also fail on a warning')
+     run_check.add_argument('--require', action='store_true', help='fail when GND is not installed')
+     run_check.add_argument('--format', choices=('text', 'json'), default='text')
+@@ -1286,6 +1292,7 @@ def main(argv: list[str] | None = None) -> int:
+     try_examples.add_argument('--search', action='store_true', help='exercise the search requirement rules')
+     try_examples.add_argument('--handoff', action='store_true', help='verify the three shipped hand-off rules')
+     try_examples.add_argument('--trials', action='store_true', help='verify the shipped trial and rehearsal rules')
++    try_examples.add_argument('--branches', action='store_true', help='verify the shipped phase branch rule')
+     try_examples.add_argument('--require', action='store_true', help='fail when GND is not installed')
+     try_examples.add_argument('--format', choices=('text', 'json'), default='text')
+     find = commands.add_parser('suggest')
+@@ -1299,8 +1306,9 @@ def main(argv: list[str] | None = None) -> int:
+             command, available = trial_gnd_command()
+             print(json.dumps({'command': command, 'available': available}))
+             return 0
+-        if getattr(args, 'trials', None):
+-            return trial_rules(args.trials if args.command == 'check' else None, args.format == 'json')
++        for option, kind in (('trials', 'trial'), ('branches', 'branch')):
++            if selected := getattr(args, option, None):
++                return phase_rules(kind, selected if args.command == 'check' else None, args.format == 'json')
+         if getattr(args, 'search', None):
+             return search_requirement(args.root, json.loads(args.search.read_bytes()) if args.command == 'check' else None, args.format == 'json')
+         if getattr(args, 'staged', False) or getattr(args, 'revision_range', None) or getattr(args, 'working_tree', None):
+diff --git a/skills/phase/process-phase/references/implement.md b/skills/phase/process-phase/references/implement.md
+index 5b55383..a83db53 100644
+--- a/skills/phase/process-phase/references/implement.md
++++ b/skills/phase/process-phase/references/implement.md
+@@ -158,7 +158,7 @@ Reuse the result while relevant code/inputs are unchanged; record command,
+ result and tested diff/revision. Do not run whole phases, earlier phases or the
+ full suite automatically after each task, merge or handoff.
+ 
+-Run `python3 .claude/skills/process-phase/scripts/codex_gate.py --allow <file> … --ignore '.planning/phases/NN-<slug>/NN-EVIDENCE/*' --max-added <budget>` in the track worktree after every round of any coder (`--ignore` keeps the supervisor's own briefs and run logs out of the path check and the line count; in a pattern, `*` also matches `/`), then `git status --short` and `check --testlock NN`. Preserve unrelated work.
++Before accepting a delegated fix, read the round's diff, including untracked files. Run `python3 .claude/skills/process-phase/scripts/codex_gate.py --base <round-start-commit> --allow <file> … --ignore '.planning/phases/NN-<slug>/NN-EVIDENCE/*' --max-added <budget>` in the track worktree. For a synced project in a subdirectory, run the gate from the project directory and give repository-relative allow and ignore patterns. The scope and line-budget checks honor those patterns (`*` also matches `/`). The component catalog, required searches and configured project rules check the working tree, including unstaged files. The gate prints their outcomes and appends the same line to the active phase's `NN-EVIDENCE/round-checks.log` when project checks apply. Then run `git status --short` and `check --testlock NN`. Preserve unrelated work.
+ An unexpected edit needs inspection, not an indiscriminate reset or cleanup.
+ The only full regression run belongs at the end of Verify, after focused fixes.
+ 
+@@ -189,7 +189,7 @@ replay, oracle-validation or evidence-review round.
+ 
+ ### 2.6 Commit
+ 
+-Commit when the focused tests are green and the task is in scope: `git add <task files + new tests/unit/**>` then `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
++Commit after the focused tests and the round check in §2.3 exit 0. Cite the round check log in the SUMMARY, including any optional checks it reported as skipped. Stage the task files and new unit tests with `git add <task files + new tests/unit/**>`, then run `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
+ 
+ ## 3. Locked acceptance tests
+ 
+diff --git a/skills/phase/process-phase/references/orient.md b/skills/phase/process-phase/references/orient.md
+index 544e4b0..8b593de 100644
+--- a/skills/phase/process-phase/references/orient.md
++++ b/skills/phase/process-phase/references/orient.md
+@@ -50,6 +50,25 @@ git switch phase/02-<slug> 2>/dev/null || git switch -c phase/02-<slug> <base_br
+ - Never commit on `base_branch` or `release_branch` during a phase; Close merges the phase branch back. The only exception is a bootstrap phase, whose STATE records `phase_branch` equal to `base_branch`.
+ - `phase_branch` is not a status field and `advance` does not change it. After creating the phase branch, run `phase_tool.py branch --set phase/NN-<slug>`, the only writer of that key, and include `STATE.md` in the Discuss commit. Never edit STATE's frontmatter by hand.
+ 
++The phase example enables `phase_branch_check`. In a project that adopted
++the phase workflow earlier, set it to `true` in the phase tool's settings to
++enable the check. Install the GND version specified in the components rules
++reference on each machine that advances phases.
++
++Full `status` lists local branches with commits of their own to the phase
++folder or a plan's declared files. If another branch holds valid work for this
++phase, register it and include the updated `STATE.md` in your phase changes.
++
++```sh
++python3 .claude/skills/process-phase/scripts/phase_tool.py branch --register topic/report --phase 02
++```
++
++Registration keeps the checkout on its current branch. The phase's primary
++branch and any branch named by a registered trial also count. `advance` and
++`complete` refuse while relevant work remains on an unregistered branch.
++An unavailable judge must be restored before either transition can proceed.
++The observations cover local branches in this clone.
++
+ ## 4. Dirty-tree policy
+ 
+ | Situation | Action |
+diff --git a/skills/phase/process-phase/scripts/codex_gate.py b/skills/phase/process-phase/scripts/codex_gate.py
+index 35709af..2a67a0f 100644
+--- a/skills/phase/process-phase/scripts/codex_gate.py
++++ b/skills/phase/process-phase/scripts/codex_gate.py
+@@ -7,12 +7,133 @@ they are neither checked against the allowlist nor counted.
+ 
+ import argparse
+ import fnmatch
++import json
++import os
++import runpy
++import stat
+ import subprocess
++import sys
++import tempfile
+ from pathlib import Path
+ 
+ 
+ def git(*args):
+-    return subprocess.run(["git", *args], check=True, capture_output=True).stdout
++    return subprocess.run(["git", "--no-optional-locks", *args], check=True, capture_output=True).stdout
++
++
++def read_object(path):
++    if not path.is_file():
++        return {}
++    value = json.loads(path.read_bytes())
++    if not isinstance(value, dict):
++        raise ValueError(f"{path}: expected a JSON object")
++    return value
++
++
++def base_file(root, path, revision, read=False):
++    """Look up a project-relative file in the round's base, including a nested project."""
++    if not path.is_relative_to(root):
++        return None
++    blob = revision + ":./" + path.relative_to(root).as_posix()
++    command = ["git", "--no-optional-locks", *(["show", blob] if read else ["cat-file", "-e", blob])]
++    done = subprocess.run(command, cwd=root, capture_output=True)
++    return done.stdout if done.returncode == 0 else None
++
++
++def project_checks(checkout, revision):
++    """Find installed tools and their project-local configuration, including relocated syncs."""
++    script = Path(__file__).resolve().with_name("phase_tool.py")
++    phase = runpy.run_path(Path(__file__).resolve().with_name("phase_tool.py")) if script.is_file() else {}
++    root = checkout
++    if phase:
++        nearest = phase["find_root"](None)
++        if (nearest / phase["PLANNING"]).is_dir():
++            root = nearest
++    pl = phase["Planning"](root) if phase else None
++    plugin = phase.get("PLUGIN")
++    companion = (plugin / "skills/components/scripts" if plugin else root / ".claude/skills/components/scripts")
++    index = companion / "components_index.py"
++    rules = phase["trial_checker"](pl) if phase else companion / "rules_check.py"
++    if not plugin:
++        default = root / "scripts/components_index.py"
++        if default.is_file() or base_file(root, default, revision) is not None:
++            index = default
++        for dest, record in read_object(root / ".devtools-receipt.json").get("files", {}).items():
++            if isinstance(record, dict) and record.get("origin") == "skills/components/scripts/components_index.py":
++                index = (root / dest).resolve()
++                if not index.is_relative_to(root):
++                    raise ValueError("sync receipt locates the component index outside the project")
++                break
++    rules_config = checkout / ".devtools/rules_check.settings.json" if plugin else rules.with_suffix(".settings.json")
++    override = read_object(rules_config).get("index_script")
++    if override:
++        index = root / override
++    bundled_index = plugin and index.is_relative_to(plugin)
++    index_config = checkout / ".devtools/components_index.settings.json" if bundled_index else index.with_suffix(".settings.json")
++    settings = read_object(index_config)
++    folder = root / settings.get("docs_dir", "docs/components")
++    catalog = folder / "COMPONENTS.md"
++    configured = root / phase.get("SETTINGS", {}).get("components_catalog", "docs/components/COMPONENTS.md")
++    commands = []
++    old_config = base_file(checkout, index_config, revision, read=True)
++    old_settings = json.loads(old_config) if old_config is not None else {}
++    old_folder = root / old_settings.get("docs_dir", "docs/components")
++    if (catalog.is_file() or configured.is_file() or settings.get("require_search")
++            or base_file(root, old_folder / "COMPONENTS.md", revision) is not None):
++        if configured.is_file() and configured != catalog and not catalog.is_file():
++            raise ValueError(f"component catalog {configured} differs from the index setting docs_dir ({folder})")
++        label = "components and required search" if settings.get("require_search") else "components"
++        commands.append((label, [index, "--root", str(root), "--no-cache", "changed", "--base", revision]))
++    if (folder / "rules.json").is_file() or base_file(root, old_folder / "rules.json", revision) is not None:
++        commands.append(("project rules", [rules, "--root", str(root), "check", "--base", revision]))
++    if not commands:
++        return root, [], None
++    log = None
++    if pl and (pl.dir / "STATE.md").is_file():
++        if phase["SETTINGS_ERROR"]:
++            raise ValueError(phase["SETTINGS_ERROR"])
++        nn = phase["norm_phase"](pl.state().get("current_phase", ""))
++        directory = pl.phase_dir(nn)
++        if directory is None:
++            selected = pl.phase(nn)
++            if not selected:
++                raise ValueError(f"could not identify the evidence directory for active phase {nn}")
++            directory = pl.dir / "phases" / (nn + "-" + (selected["slug"] or "phase"))
++        log = directory / (nn + "-EVIDENCE") / "round-checks.log"
++        if not log.is_relative_to(root) or log.resolve() != log:
++            raise ValueError("round check log must stay inside the active phase evidence directory")
++    return root, commands, log
++
++
++def run_project_checks(root, revision, commands, log, scope_code):
++    outcomes = [f"scope exited {scope_code}"]
++    codes = [scope_code]
++    # A checker's optional cache and Python import cache must not alter the round under review.
++    with tempfile.TemporaryDirectory() as cache:
++        env = dict(os.environ, XDG_CACHE_HOME=cache, GIT_OPTIONAL_LOCKS="0", PYTHONDONTWRITEBYTECODE="1")
++        for label, argv in commands:
++            script, *args = argv
++            done = subprocess.run([sys.executable, str(script), *args], cwd=root, env=env, capture_output=True)
++            output = os.fsdecode(done.stdout + done.stderr).rstrip()
++            if done.returncode and output:
++                print(output)
++            skip = next((line for line in output.splitlines() if line.startswith("skip:")), "")
++            outcome = f"{label} exited {done.returncode}"
++            outcomes.append(outcome + (f" ({skip})" if skip else ""))
++            codes.append(done.returncode if done.returncode >= 0 else 1)
++    summary = f"round checks against {revision} | " + " | ".join(outcomes)
++    print(summary)
++    if log:
++        log.parent.mkdir(parents=True, exist_ok=True)
++        if log.resolve() != log:
++            raise ValueError("round check log must stay inside the active phase evidence directory")
++        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0) | os.O_NONBLOCK
++        with os.fdopen(os.open(log, flags, 0o644), "a", encoding="utf-8") as stream:
++            info = os.fstat(stream.fileno())
++            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
++                raise ValueError("round check log must be a regular file with a single link")
++            stream.write(summary + "\n")
++    return max(codes)
+ 
+ 
+ def main():
+@@ -22,7 +143,12 @@ def main():
+     parser.add_argument("--base", default="HEAD")
+     parser.add_argument("--ignore", action="append", default=[])
+     args = parser.parse_args()
+-    root = Path(git("rev-parse", "--show-toplevel").decode().strip())
++    root = Path(os.fsdecode(git("rev-parse", "--show-toplevel").rstrip(b"\n")))
++    revision = git("rev-parse", "--verify", args.base + "^{commit}").decode().strip()
++    project, commands, log = project_checks(root, revision)
++    if log:
++        args.ignore.append(log.relative_to(root).as_posix())
++
+     paths, added, counts = set(), 0, {}
+     # Disable rename folding so each changed path is checked independently.
+     records = iter(git("-C", str(root), "diff", "--numstat", "-z", "--no-renames", args.base, "--").split(b"\0"))
+@@ -30,12 +156,13 @@ def main():
+         if not record:
+             continue
+         count, _, path = record.split(b"\t", 2)
+-        paths.add(path.decode())
+-        counts[path.decode()] = 0 if count == b"-" else int(count)
+-        added += counts[path.decode()]
++        name = os.fsdecode(path)
++        paths.add(name)
++        counts[name] = 0 if count == b"-" else int(count)
++        added += counts[name]
+     for raw in git("-C", str(root), "ls-files", "--others", "--exclude-standard", "-z").split(b"\0"):
+         if raw:
+-            path = raw.decode()
++            path = os.fsdecode(raw)
+             paths.add(path)
+             counts[path] = len((root / path).read_bytes().splitlines())
+             added += counts[path]
+@@ -48,10 +175,15 @@ def main():
+         violations.append("added %d lines exceeds max-added %d" % (added, args.max_added))
+     if violations:
+         print("\n".join(violations))
+-        return 1
+-    print("ok %d files, %d added" % (len(paths), added))
+-    return 0
++    else:
++        print("ok %d files, %d added" % (len(paths), added))
++    scope_code = int(bool(violations))
++    return run_project_checks(project, revision, commands, log, scope_code) if commands else scope_code
+ 
+ 
+ if __name__ == "__main__":
+-    raise SystemExit(main())
++    try:
++        raise SystemExit(main())
++    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
++        print(f"codex_gate.py: {exc}", file=sys.stderr)
++        raise SystemExit(2)
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index bbc3bb6..38c4d58 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -16,7 +16,7 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
+     phase_tool.py testlock --phase NN [--write [--fixture PATH ...] [--relock --dec DEC-NNN]]
+     phase_tool.py advance --to STATUS [--override DEC-NNN]
+     phase_tool.py complete --phase NN
+-    phase_tool.py branch [--set NAME]
++    phase_tool.py branch [--set NAME | --register NAME --phase NN]
+     phase_tool.py migration-check | golden-diff [--base REF] | evidence-check [--phase NN]
+     phase_tool.py facts --phase NN
+ 
+@@ -77,6 +77,7 @@ SETTINGS_FILE = (checkout_root() / ".devtools" / "phase_tool.settings.json" if P
+ DEFAULT_SETTINGS = {
+     "planning_dir": ".planning",
+     "paid_entry_points": {},
++    "phase_branch_check": False,
+     "acceptance_dir": "tests/acceptance",
+     "golden_dir": "tests/golden",
+     "package_prefix": "",
+@@ -279,7 +280,7 @@ def git(root: Path, *args: str):
+     """Run git in root; return stdout or None when git is unavailable or fails."""
+     try:
+         proc = subprocess.run(["git", *args], cwd=str(root), capture_output=True, text=True, timeout=30)
+-    except (OSError, subprocess.SubprocessError):
++    except (OSError, UnicodeError, subprocess.SubprocessError):
+         return None
+     return proc.stdout if proc.returncode == 0 else None
+ 
+@@ -333,6 +334,11 @@ def update_frontmatter(path: Path, updates: dict) -> None:
+     if lines is None:
+         lines, body = [], "\n" + text
+     pending = dict(updates)
++    if path.name == "STATE.md" and "current_phase" in updates and SETTINGS["phase_branch_check"]:
++        # STATE may still name the last completed phase when the roadmap has since grown.
++        # Persist its registrations in the same write that materialises the new phase.
++        previous = parse_frontmatter(text)
++        pending = {**switched_phase_branches(previous, norm_phase(updates["current_phase"])), **pending}
+     out = []
+     for line in lines:
+         key = line.partition(":")[0].strip()
+@@ -377,6 +383,7 @@ class Planning:
+         if state.get("phase_status") == "complete":
+             todo = open_phases(self, phase_list(state.get("completed_phases", "")))
+             if todo:
++                state.update(switched_phase_branches(state, todo[0]))
+                 state.update(current_phase=todo[0], phase_status="not_started", active_step="null")
+         return state
+ 
+@@ -565,7 +572,17 @@ def cmd_status(pl: Planning, args) -> dict:
+         "branch": branch.strip() if branch else None,
+         "dirty": bool(porcelain.strip()) if porcelain is not None else None,
+     })
+-    data.update(trial_status(pl, nn))
++    trials = trial_status(pl, nn)
++    data.update(trials)
++    if SETTINGS["phase_branch_check"]:
++        try:
++            facts, findings = check_phase_branches(pl, nn, state, trials)
++            registered = {row["branch"] for row in facts["phase_registered_branch"] + facts["phase_trial_branch"]}
++            data["phase_branches"] = [dict(branch=row["branch"], registered=row["branch"] in registered)
++                                      for row in facts["phase_work_branch"]]
++            data["branch_issues"] = findings
++        except ToolError as exc:
++            data["branch_check_error"] = str(exc)
+     return data
+ 
+ 
+@@ -1849,13 +1866,11 @@ def trial_facts(pl, nn, methods=None):
+ 
+ 
+ @contextmanager
+-def trial_writer(home):
+-    # A separate lock survives atomic replacement of the JSONL. Process exit releases it,
+-    # leaving an interrupted experiment folder visible for the next registration and status.
+-    home.mkdir(parents=True, exist_ok=True)
+-    lock = home / ".trials.lock"
++def registration_lock(lock, error):
++    """Keep the lock stable across replacements of a registration file."""
++    lock.parent.mkdir(parents=True, exist_ok=True)
+     if lock.is_symlink():
+-        raise ToolError("TRIAL_LOG", "trial lock must be a regular file", exit_code=2)
++        raise ToolError(error, f"registration lock must be a regular file: {lock}", exit_code=2)
+     with lock.open("a+b") as handle:
+         if os.name == "nt":
+             import msvcrt
+@@ -1884,7 +1899,7 @@ def cmd_trial(pl, args):
+     home = trial_home(pl, nn)
+     if home is None:
+         raise ToolError("TRIAL_HOME", f"phase {nn} CONTEXT needs a project-relative trial_home")
+-    with trial_writer(home):
++    with registration_lock(home / ".trials.lock", "TRIAL_LOG"):
+         rows = read_trials(home)
+         if args.new:
+             for name in ("question", "asset", "rerun"):
+@@ -2213,6 +2228,7 @@ def cmd_advance(pl: Planning, args) -> dict:
+         raise ToolError("DEPENDENCIES_INCOMPLETE", "phase %s depends on %s, not complete" % (nn, ", ".join(waiting)),
+                         "finish those phases first, or 'activate --phase NN --dec DEC-NNN' a phase that can start",
+                         1, {"phase": nn, "from": current, "to": target, "waiting_on": waiting})
++    require_phase_branches(pl, nn, state)
+     problems = gate_problems(pl, nn, target)
+     # Only missing artifacts can be waived by a DEC; a dirty test lock or unsupported evidence never can.
+     hard = [p for p in problems if not p.startswith("missing artifact: ")]
+@@ -2238,22 +2254,164 @@ def cmd_advance(pl: Planning, args) -> dict:
+ BRANCH_NAME = re.compile("^" + re.escape(SETTINGS["branch_prefix"]) + r"(\d{2,}(?:\.\d+)?)-[a-z0-9-]+$")
+ 
+ 
++def phase_registrations(state):
++    """Explicit local branches by phase, including the single name in older state files."""
++    try:
++        rows = json.loads(state.get("registered_branches", "{}"))
++        if not isinstance(rows, dict) or not all(
++                isinstance(names, list) and all(isinstance(name, str) and name for name in names)
++                for names in rows.values()):
++            raise ValueError("expected a phase-to-branch-list object")
++    except ValueError as exc:
++        raise ToolError("BRANCH_STATE", f"invalid registered_branches in STATE.md: {exc}", exit_code=2) from exc
++    current = norm_phase(state.get("current_phase", "00"))
++    primary = state.get("phase_branch")
++    if primary:
++        match = BRANCH_NAME.fullmatch(primary)
++        owner = match.group(1) if match else current
++        if primary not in rows.setdefault(owner, []):
++            rows[owner].append(primary)
++    return rows
++
++
++def switched_phase_branches(state, nn):
++    """Save the departing phase's primary registration before an enabled project advances."""
++    if (not SETTINGS["phase_branch_check"] or norm_phase(state.get("current_phase", "00")) == nn
++            or state.get("phase_branch") in (None, "", state.get("base_branch"))):
++        return {}
++    return {"registered_branches": json.dumps(phase_registrations(state), sort_keys=True),
++            "phase_branch": state.get("base_branch")}
++
++
++def branch_facts(pl, nn, state, trials=None):
++    """Observe local commits relative to the base and the phase's other registered heads."""
++    refs = git(pl.root, "for-each-ref", "--format=%(refname)%09%(objectname)", "refs/heads/")
++    if refs is None:
++        raise ToolError("BRANCH_SCAN", "could not read local Git branch names; check the checkout and UTF-8 ref names", exit_code=2)
++    tips = dict(line.removeprefix("refs/heads/").split("\t", 1) for line in refs.splitlines())
++    base = state.get("base_branch")
++    if tips and base not in tips:
++        raise ToolError("BRANCH_SCAN", f"configured base branch {base!r} does not exist locally", exit_code=2)
++    registered = set(phase_registrations(state).get(nn, []))
++    if trials is None:
++        trials = trial_status(pl, nn)
++    inventory = trials.get("trial_status", {})
++    if inventory.get("warning"):
++        raise ToolError("BRANCH_SCAN", "cannot read trial branch registrations: " + inventory["warning"], exit_code=2)
++    trial_refs = set()
++    home = trial_home(pl, nn)
++    for trial in inventory.get("trials", []):
++        ident = trial["id"]
++        if not home or not trial_directory(home, ident):
++            raise ToolError("BRANCH_SCAN", f"cannot verify branch registration for missing trial folder {ident}", exit_code=2)
++        branch = trial.get("branch")
++        if branch:
++            if branch != f"trial/{nn}/{TRIAL_ID.fullmatch(ident)[1]}":
++                raise ToolError("BRANCH_SCAN", f"branch {branch} does not match registration {ident}", exit_code=2)
++            trial_refs.add(branch)
++    covered = registered | trial_refs
++    directory = pl.phase_dir(nn)
++    if directory is None:
++        phase = pl.phase(nn) or {}
++        directory = pl.dir / "phases" / (nn + "-" + (phase.get("slug") or "phase"))
++    paths = {":(literal)" + rel(pl.root, directory)}
++    try:
++        plans = phase_plans(pl, nn)
++    except (OSError, ValueError) as exc:
++        raise ToolError("BRANCH_SCAN", f"could not read phase {nn} plan paths: {exc}", exit_code=2) from exc
++    for plan in plans.values():
++        for task in plan["tasks"]:
++            for name in task["files"]:
++                if Path(name).is_absolute() or ".." in Path(name).parts:
++                    raise ToolError("BRANCH_SCAN", f"plan path must be project relative: {name!r}", exit_code=2)
++                # The plan grammar admits * patterns as well as literal paths and directories.
++                paths.add((":()" if "*" in name else ":(literal)") + name)
++
++    work = []
++    seen = {}
++    for name, tip in tips.items():
++        if name == base:
++            continue
++        exclusions = frozenset(tips[n] for n in ({base} | (covered - {name})) if n in tips)
++        if tip in exclusions:
++            continue
++        key = (tip, exclusions)
++        if key not in seen:
++            # Combined diffs include work introduced by a merge itself when the file differs
++            # from every parent. A straight merge of a base edit therefore adds no branch work.
++            changes = git(pl.root, "-c", "core.quotePath=true", "log", "--full-history", "-c", "--no-renames",
++                          "--no-notes", "--no-decorate", "--no-show-signature", "--format=", "--name-only",
++                          tip, "--not", *sorted(exclusions), "--", *sorted(paths))
++            if changes is None:
++                raise ToolError("BRANCH_SCAN", f"could not read the history of {name}", exit_code=2)
++            seen[key] = bool(changes)
++        if seen[key]:
++            work.append(name)
++
++    def rows(names):
++        return [{"phase": nn, "branch": name} for name in sorted(names)]
++    return {"branch_scan": [{"phase": nn}], "phase_work_branch": rows(work),
++            "phase_registered_branch": rows(registered), "phase_trial_branch": rows(trial_refs)}
++
++
++def check_phase_branches(pl, nn, state, trials=None):
++    facts = branch_facts(pl, nn, state, trials)
++    findings = judge_trial_facts(pl, facts, family="branches")
++    return facts, findings
++
++
++def require_phase_branches(pl, nn, state):
++    if SETTINGS["phase_branch_check"]:
++        _, findings = check_phase_branches(pl, nn, state)
++        if findings:
++            raise ToolError("UNREGISTERED_BRANCH", "phase work is on an unregistered branch",
++                            "run branch --register NAME --phase " + nn, 1, {"issues": findings})
++
++
+ def cmd_branch(pl: Planning, args) -> dict:
+-    """Show or set STATE.phase_branch (the only writer of that key; git itself is not touched)."""
++    """Show the primary branch, set it, or register an existing local branch for the phase."""
+     pl.require()
++    if args.set is not None or args.register is not None:
++        # In a linked worktree the state and its lock both belong to this worktree.
++        lock = git(pl.root, "rev-parse", "--git-path", "devtools-phase-branches.lock")
++        if lock:
++            with registration_lock(pl.root / lock.rstrip("\n"), "BRANCH_STATE"):
++                return phase_branch_command(pl, args)
++    return phase_branch_command(pl, args)
++
++
++def phase_branch_command(pl, args):
+     state = pl.state()
++    nn = norm_phase(state.get("current_phase", "00"))
++    if args.register is not None:
++        if args.phase is not None and norm_phase(args.phase) != nn:
++            raise ToolError("BAD_BRANCH", f"phase {nn} is current; register the branch for that phase")
++        name = args.register
++        if git(pl.root, "show-ref", "--verify", "--quiet", "refs/heads/" + name) is None:
++            raise ToolError("BAD_BRANCH", f"local branch {name!r} does not exist")
++        registered = phase_registrations(state)
++        names = registered.setdefault(nn, [])
++        if name not in names:
++            names.append(name)
++            names.sort()
++            update_frontmatter(pl.dir / "STATE.md", {"registered_branches": json.dumps(registered, sort_keys=True)})
++        return {"phase": nn, "registered": name, "registered_branches": sorted(names)}
++    if args.phase is not None:
++        raise ToolError("BAD_BRANCH", "--phase applies to branch --register", exit_code=2)
+     if args.set is None:
+         return {"phase_branch": state.get("phase_branch"), "base_branch": state.get("base_branch"),
+                 "branch": (git(pl.root, "rev-parse", "--abbrev-ref", "HEAD") or "").strip() or None}
+     name = args.set.strip()
+-    nn = norm_phase(state.get("current_phase", "00"))
+     if name != state.get("base_branch") and not BRANCH_NAME.match(name):
+         raise ToolError("BAD_BRANCH", "phase branch %r must be %sNN-<slug> or the base branch" % (name, SETTINGS["branch_prefix"]),
+                         "e.g. %s01-safety-net" % SETTINGS["branch_prefix"], 2)
+     if BRANCH_NAME.match(name) and BRANCH_NAME.match(name).group(1) != nn:
+         raise ToolError("BAD_BRANCH", "branch %s does not match current phase %s" % (name, nn), "", 2)
++    registered = phase_registrations(state)
++    registered[nn] = sorted(set(registered.get(nn, [])) | {name})
+     update_frontmatter(pl.dir / "STATE.md", {"current_phase": nn, "phase_status": state.get("phase_status", "not_started"),
+-                                           "phase_branch": name, "last_activity": today()})
++                                           "phase_branch": name, "registered_branches": json.dumps(registered, sort_keys=True),
++                                           "last_activity": today()})
+     return {"phase_branch": name, "previous": state.get("phase_branch")}
+ 
+ 
+@@ -2298,6 +2456,7 @@ def cmd_complete(pl: Planning, args) -> dict:
+     if nn != norm_phase(state.get("current_phase", "00")) or state.get("phase_status") != "verified":
+         raise ToolError("NOT_VERIFIED", "phase %s must be the current phase with status verified" % nn,
+                         "run the Verify step and advance --to verified first")
++    require_phase_branches(pl, nn, state)
+     pdir = pl.phase_dir(nn)
+     if pdir:
+         sources = [pdir / (nn + "-" + suffix + ".md") for suffix in ("DISCUSSION-LOG", "VERIFICATION")]
+@@ -2741,7 +2900,7 @@ def trial_checker(pl: Planning) -> Path:
+     return checker
+ 
+ 
+-def judge_trial_facts(pl: Planning, facts: dict) -> list:
++def judge_trial_facts(pl: Planning, facts: dict, family="trials") -> list:
+     checker = trial_checker(pl)
+     if not checker.is_file():
+         raise ToolError("TRIAL_JUDGE", "the installed components rule checker is missing",
+@@ -2750,7 +2909,7 @@ def judge_trial_facts(pl: Planning, facts: dict) -> list:
+         packet = Path(directory) / "trial-facts.json"
+         packet.write_text(json.dumps({"facts": facts}), encoding="utf-8")
+         result = subprocess.run([sys.executable, str(checker), "--root", str(pl.root), "check",
+-                                 "--trials", str(packet), "--format", "json"], cwd=pl.root,
++                                 "--" + family, str(packet), "--format", "json"], cwd=pl.root,
+                                 capture_output=True, text=True)
+     if result.returncode not in (0, 1):
+         raise ToolError("TRIAL_JUDGE", result.stderr.strip() or "trial judgment unavailable",
+@@ -2775,6 +2934,8 @@ def cmd_facts(pl: Planning, args) -> dict:
+     or a pattern with *. The plan file behind each plan is under `evidence`, for printing."""
+     pl.require()
+     nn = norm_phase(args.phase)
++    if getattr(args, "branches", False):
++        return {"phase": nn, "facts": branch_facts(pl, nn, pl.state())}
+     if getattr(args, "trials", False):
+         return {"phase": nn, "facts": trial_facts(pl, nn)}
+     plans = phase_plans(pl, nn)
+@@ -2890,13 +3051,19 @@ def build_parser() -> Parser:
+     p.add_argument("--to", required=True, choices=STATUSES)
+     p.add_argument("--override")
+     sub.add_parser("complete", parents=[common]).add_argument("--phase", required=True)
+-    sub.add_parser("branch", parents=[common]).add_argument("--set")
++    p = sub.add_parser("branch", parents=[common])
++    group = p.add_mutually_exclusive_group()
++    group.add_argument("--set")
++    group.add_argument("--register")
++    p.add_argument("--phase")
+     sub.add_parser("migration-check", parents=[common])
+     sub.add_parser("golden-diff", parents=[common]).add_argument("--base")
+     sub.add_parser("evidence-check", parents=[common]).add_argument("--phase")
+     p = sub.add_parser("facts", parents=[common])
+     p.add_argument("--phase", required=True)
+-    p.add_argument("--trials", action="store_true")
++    family = p.add_mutually_exclusive_group()
++    family.add_argument("--trials", action="store_true")
++    family.add_argument("--branches", action="store_true")
+     return parser
+ 
+ 
+diff --git a/skills/phase/process-phase/templates/SUMMARY.md b/skills/phase/process-phase/templates/SUMMARY.md
+index 4179488..e5832d5 100644
+--- a/skills/phase/process-phase/templates/SUMMARY.md
++++ b/skills/phase/process-phase/templates/SUMMARY.md
+@@ -20,8 +20,8 @@ status: complete            # complete | partial
+ 
+ ## Rounds
+ <!-- Record a task that got stuck on the same failing test, and any approval the user gave to switch it to the stuck-task model (implement.md §2.2). Ordinary corrective rounds need no escalation. -->
+-| Task | Codex rounds | Reviewer verdict | Escalated? |
+-|---|---|---|---|
++| Task | Codex rounds | Reviewer verdict | Escalated? | Round check log |
++|---|---|---|---|---|
+ 
+ ## Logged review findings (non-blocking, low-risk; not sent back to codex)
+ | Task | Finding | Why deferred |
+diff --git a/skills/phase/process-phase/templates/planning/STATE.md b/skills/phase/process-phase/templates/planning/STATE.md
+index d5b6f14..aa751cd 100644
+--- a/skills/phase/process-phase/templates/planning/STATE.md
++++ b/skills/phase/process-phase/templates/planning/STATE.md
+@@ -5,6 +5,7 @@ active_step: null
+ completed_phases: ""
+ base_branch: {{BASE}}
+ phase_branch: {{BASE}}
++registered_branches: {}
+ release_branch: {{RELEASE}}
+ last_activity: {{DATE}}
+ blocked_on: null
+diff --git a/tests/test_ci_local.py b/tests/test_ci_local.py
+index a6c3e56..68355c2 100644
+--- a/tests/test_ci_local.py
++++ b/tests/test_ci_local.py
+@@ -25,7 +25,8 @@ def test_the_script_runs_every_gate_of_the_workflow():
+     assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require" in gates
+     assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require" in gates
+     assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require" in gates
+-    assert len(gates) == 7, gates
++    assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require" in gates
++    assert len(gates) == 8, gates
+     body = SCRIPT.split("GATES='", 1)[1].split("'", 1)[0]
+     for gate in gates:
+         # The script adds `-p no:cacheprovider` so a run leaves no .pytest_cache in the clone.
+diff --git a/tests/test_own_index.py b/tests/test_own_index.py
+index acc6fab..b6e58b5 100644
+--- a/tests/test_own_index.py
++++ b/tests/test_own_index.py
+@@ -142,10 +142,11 @@ def test_the_index_shows_which_script_runs_which():
+     rules = entry("components.rules")
+     assert "- runs: components.index, phase.state\n" in rules and "- also_runs: components.index, phase.state\n" in rules
+     assert "- runs: components.rules\n" in entry("handoff.notes")
+-    assert "- run_by: components.index, handoff.notes, phase.state\n" in rules
++    assert "- run_by: components.index, handoff.notes, phase.codex_gate, phase.state\n" in rules
++    assert "- runs: components.index, components.rules, phase.state\n" in entry("phase.codex_gate")
+     review = index(ROOT, "review", "--all").stdout
+     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
+-    assert "## Run-time loads an entry states and the code does not show (4)\n" in review
++    assert "## Run-time loads an entry states and the code does not show (6)\n" in review
+     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
+     rules_script, phase_script = "skills/components/scripts/rules_check.py", "skills/phase/process-phase/scripts/phase_tool.py"
+     found = []
+@@ -155,8 +156,9 @@ def test_the_index_shows_which_script_runs_which():
+         line, _, component = rest.partition(" ")
+         call = (ROOT / path).read_text().splitlines()[int(line) - 1]
+         found.append((path, component, how, "spec_from_file_location" in call, "run(" in call or "run_path(" in call))
+-    assert len({row.split(" ")[0] for row in unread}) == 7, "seven call sites, each on a line of its own"
++    assert len({row.split(" ")[0] for row in unread}) == 8, "eight call sites, each on a line of its own"
+     assert sorted(found) == sorted([("skills/components/scripts/components_index.py", "(components.index)", "runs", False, True),
++                                    ("skills/phase/process-phase/scripts/codex_gate.py", "(phase.codex_gate)", "runs", False, True),
+                                     (rules_script, "(components.rules)", "loads", True, False)]
+                                    + [(rules_script, "(components.rules)", "runs", False, True)] * 2
+                                    + [(phase_script, "(phase.state)", "runs", False, True)] * 3), unread
+diff --git a/tests/test_phase_branch_rules.py b/tests/test_phase_branch_rules.py
+new file mode 100644
+index 0000000..22ce638
+--- /dev/null
++++ b/tests/test_phase_branch_rules.py
+@@ -0,0 +1,48 @@
++"""The phase branch checker judges the observed branch and its own phase together."""
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++
++import pytest
++
++
++CHECKER = Path(__file__).resolve().parents[1] / "skills/components/scripts/rules_check.py"
++
++
++def check(root, facts, env=None):
++    packet = root / "branches.json"
++    packet.write_text(json.dumps({"facts": facts}))
++    return subprocess.run([sys.executable, CHECKER, "check", "--branches", packet, "--format", "json"],
++                          capture_output=True, text=True, env=env)
++
++
++@pytest.mark.skipif(not shutil.which("gnd"), reason="requires GND")
++def test_phase_and_trial_registrations_cover_only_the_same_phase_and_branch(tmp_path):
++    scan = {"phase": "05"}
++    cited = {"phase": "05", "branch": "topic/a,b"}
++    trial = {"phase": "05", "branch": "trial/05/001"}
++    facts = {"branch_scan": [scan], "phase_work_branch": [cited, trial],
++             "phase_registered_branch": [dict(cited, phase="06")],
++             "phase_trial_branch": [trial, dict(cited, phase="04")]}
++    result = check(tmp_path, facts)
++    assert result.returncode == 1, result.stderr
++    finding, = json.loads(result.stdout)["results"]
++    assert finding["rule"] == "phase_work_branch_registered"
++    assert finding["binding"] == {"$phase": "05", "$branch": "topic/a,b"} and "branch --register" in finding["remedy"]
++    facts["phase_registered_branch"].append(cited)
++    assert check(tmp_path, facts).returncode == 0
++    facts["phase_work_branch"] = []
++    assert check(tmp_path, facts).returncode == 0
++    facts["branch_scan"] = []
++    result = check(tmp_path, facts)
++    assert result.returncode == 2 and "complete branch scan" in result.stderr
++
++
++def test_explicit_branch_check_requires_a_judge_even_for_an_empty_scan(tmp_path):
++    result = check(tmp_path, {"branch_scan": [{"phase": "05"}], "phase_work_branch": [],
++                              "phase_registered_branch": [], "phase_trial_branch": []},
++                   env=dict(os.environ, PATH=str(tmp_path)))
++    assert result.returncode == 2 and "install" in result.stderr and "v0.6.0" in result.stderr
+diff --git a/tests/test_phase_branches.py b/tests/test_phase_branches.py
+new file mode 100644
+index 0000000..81ddb19
+--- /dev/null
++++ b/tests/test_phase_branches.py
+@@ -0,0 +1,274 @@
++"""Observe real local branches through the phase tool's public plugin commands."""
++from concurrent.futures import ThreadPoolExecutor
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++
++import pytest
++
++
++ROOT = Path(__file__).resolve().parents[1]
++GND = shutil.which("gnd")
++
++
++def git(repo, *args):
++    return subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
++
++
++def put(repo, name, data):
++    path = repo / name
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_text(data)
++
++
++class Project:
++    def __init__(self, tmp, nested=False, tool=None):
++        self.repo = tmp / "repo"
++        self.repo.mkdir()
++        self.root = self.repo / "sub" if nested else self.repo
++        self.root.mkdir(exist_ok=True)
++        if tool is None:
++            install = tmp / "install"
++            put(install, ".claude-plugin/plugin.json", "{}")
++            for unit, dest in [("skills/components", "components"), ("skills/phase/process-phase", "process-phase")]:
++                shutil.copytree(ROOT / unit, install / "skills" / dest, ignore=shutil.ignore_patterns("__pycache__"))
++            tool = install / "skills/process-phase/scripts/phase_tool.py"
++        self.tool = tool
++        self.state = self.root / ".planning/STATE.md"
++        self.roadmap = self.root / ".planning/ROADMAP.md"
++        self.phase = ".planning/phases/01-reader"
++        self.settings = self.root / ".devtools/phase_tool.settings.json"
++        put(self.root, ".devtools/phase_tool.settings.json", json.dumps({"phase_branch_check": True, "gated_from": "plan_approved"}))
++        put(self.root, ".planning/STATE.md", "---\ncurrent_phase: 01\nphase_status: not_started\nphase_branch: main\nbase_branch: main\ncompleted_phases: []\n---\nOwner note.\n")
++        put(self.root, ".planning/ROADMAP.md", "## Phase 1: Reader\n- **Slug:** reader\n- **Status:** not_started\n\n## Phase 2: Writer\n- **Slug:** writer\n")
++        put(self.root, ".planning/DECISIONS.md", "| DEC-001 | Owner |\n")
++        put(self.root, self.phase + "/01-CONTEXT.md", "---\nphase: 01\n---\n")
++        put(self.root, self.phase + "/01-01-PLAN.md", "---\nphase: 01\n---\n<tasks>\n### 01-01-A\n- **files:** `src/reader.py`, `modules/[literal].py`, `docs/*.rst`\n- **unit_tests:** `tests/units/`\n</tasks>\n")
++        git(self.repo, "init", "-qb", "main")
++        git(self.repo, "config", "user.name", "Phase fixture")
++        git(self.repo, "config", "user.email", "phase@example.invalid")
++        git(self.repo, "add", ".")
++        git(self.repo, "commit", "-qm", "phase context")
++
++    def branch(self, name, path, message="branch change", base="main"):
++        git(self.repo, "switch", "-qc", name, base)
++        put(self.root, path, message + "\n")
++        git(self.root, "add", "--", path)
++        git(self.repo, "commit", "-qm", message)
++        git(self.repo, "switch", "-q", "main")
++
++    def command(self, *args, expected=0, env=None):
++        result = subprocess.run([sys.executable, self.tool, "--root", self.root, "--format", "json", *args],
++                                cwd=self.root, capture_output=True, text=True, env=env)
++        assert result.returncode == expected, (result.stdout, result.stderr)
++        return json.loads(result.stdout)
++
++    def facts(self, nn="01"):
++        return self.command("facts", "--branches", "--phase", nn)["data"]["facts"]
++
++    def names(self, relation, nn="01"):
++        return {row["branch"] for row in self.facts(nn)[relation]}
++
++
++def test_history_paths_and_reverts_under_nested_project(tmp_path):
++    p = Project(tmp_path, nested=True)
++    p.branch("files", "src/reader.py")
++    p.branch("unit", "tests/units/nested/test_it.py")
++    p.branch("pattern", "docs/deep/note.rst")
++    p.branch("literal", "modules/[literal].py")
++    p.branch("other", "modules/l.py")
++    p.branch("phase", p.phase + "/notes.md")
++    p.branch("revert", "src/reader.py")
++    git(p.repo, "switch", "-q", "revert")
++    git(p.repo, "revert", "--no-edit", "HEAD")
++    git(p.repo, "switch", "-q", "main")
++    # The same file name in the checkout's parent is outside this project's plans.
++    git(p.repo, "switch", "-qc", "outside")
++    put(p.repo, "src/reader.py", "outside\n")
++    git(p.repo, "add", ".")
++    git(p.repo, "commit", "-qm", "outside")
++    git(p.repo, "switch", "-q", "main")
++    assert p.names("phase_work_branch") == {"files", "unit", "pattern", "literal", "phase", "revert"}
++
++
++def test_merge_from_base_is_ignored_but_merge_resolution_work_counts(tmp_path):
++    p = Project(tmp_path)
++    p.branch("clean-merge", "other.txt")
++    p.branch("resolution", "other.txt")
++    put(p.root, "src/reader.py", "main update\n")
++    git(p.repo, "add", ".")
++    git(p.repo, "commit", "-qm", "base touched phase file")
++    git(p.repo, "switch", "-q", "clean-merge")
++    git(p.repo, "merge", "-q", "--no-ff", "-m", "merge base", "main")
++    git(p.repo, "switch", "-q", "resolution")
++    git(p.repo, "merge", "-q", "--no-ff", "--no-commit", "main")
++    put(p.root, "src/reader.py", "resolution unique to merge\n")
++    git(p.repo, "add", ".")
++    git(p.repo, "commit", "-qm", "manual merge resolution")
++    git(p.repo, "switch", "-q", "main")
++    assert p.names("phase_work_branch") == {"resolution"}
++
++
++def test_registrations_are_idempotent_phase_local_and_safe_to_write_in_parallel(tmp_path):
++    p = Project(tmp_path)
++    names = ["topic/wave," + str(i) for i in range(6)]
++    for name in names:
++        git(p.repo, "branch", name)
++    with ThreadPoolExecutor(max_workers=6) as workers:
++        runs = list(workers.map(lambda name: p.command("branch", "--register", name, "--phase", "01"), names))
++    assert all(reply["ok"] for reply in runs)
++    assert p.names("phase_registered_branch") == {"main", *names}
++    before = p.state.read_bytes()
++    p.command("branch", "--register", names[0], "--phase", "01")
++    assert p.state.read_bytes() == before
++    assert not p.names("phase_registered_branch", nn="02").intersection(names)
++    assert git(p.repo, "branch", "--show-current") == "main"
++
++
++@pytest.mark.skipif(not GND, reason="requires real GND")
++def test_real_gate_refuses_before_writes_and_names_the_remedy(tmp_path):
++    p = Project(tmp_path)
++    p.branch("topic/reader", "src/reader.py")
++    s = p.command("status", "--phase", "01")["data"]
++    assert s["phase_branches"] == [{"branch": "topic/reader", "registered": False}]
++    for target, args in [("not_started", ["advance", "--to", "context_approved", "--override", "DEC-001"]),
++                         ("verified", ["complete", "--phase", "01"])]:
++        original = p.state.read_text()
++        p.state.write_text(original.replace("phase_status: not_started", "phase_status: " + target))
++        before = p.state.read_bytes(), p.roadmap.read_bytes()
++        error = p.command(*args, expected=1)
++        assert error["error"]["code"] == "UNREGISTERED_BRANCH"
++        assert "topic/reader" in json.dumps(error["data"]) and "register" in json.dumps(error).lower()
++        assert (p.state.read_bytes(), p.roadmap.read_bytes()) == before
++        p.state.write_text(original)
++    p.command("branch", "--register", "topic/reader", "--phase", "01")
++    assert p.command("status")["data"]["phase_branches"] == [{"branch": "topic/reader", "registered": True}]
++    assert p.command("advance", "--to", "context_approved")["data"]["to"] == "context_approved"
++
++
++def test_enabled_missing_base_or_judge_refuses_and_off_mode_never_needs_gnd(tmp_path):
++    p = Project(tmp_path)
++    # A configured runner is absent in this project even when GND is installed on the host.
++    put(p.root, ".devtools/rules_check.settings.json", json.dumps({"gnd_command": "fixture-absent-gnd"}))
++    p.branch("topic/files", "src/reader.py")
++    before = p.state.read_bytes(), p.roadmap.read_bytes()
++    reply = p.command("advance", "--to", "context_approved", expected=2)
++    assert reply["error"]["code"] != "INTERNAL"
++    assert before == (p.state.read_bytes(), p.roadmap.read_bytes())
++    original = p.state.read_text()
++    p.state.write_text(original.replace("base_branch: main", "base_branch: absent"))
++    p.command("facts", "--phase", "01", "--branches", expected=2)
++    p.state.write_text(original)
++    p.settings.write_text(json.dumps({"gated_from": "plan_approved"}))
++    assert "phase_branches" not in p.command("status")["data"]
++    assert p.command("advance", "--to", "context_approved")["data"]["to"] == "context_approved"
++
++
++def test_trial_branch_matches_the_registered_phase_and_exp_id(tmp_path):
++    p = Project(tmp_path)
++    context = p.root / p.phase / "01-CONTEXT.md"
++    context.write_text("---\nphase: 01\ntrial_home: trials\n---\n")
++    plain = dict(os.environ, PATH=str(tmp_path / "plain-bin"))
++    Path(plain["PATH"]).mkdir()
++    (Path(plain["PATH"]) / "git").symlink_to(shutil.which("git"))
++    trial = p.command("trial", "--new", "--phase", "01", "--branch", "--question", "Does it work?",
++                      "--asset", "fixture", "--rerun", "local", env=plain)["data"]
++    branch = trial["branch"]
++    assert p.names("phase_trial_branch") == {branch}
++    git(p.repo, "switch", "-q", branch)
++    put(p.root, "src/reader.py", "trial\n")
++    git(p.root, "add", "--", "src/reader.py")
++    git(p.repo, "commit", "-qm", "trial run")
++    git(p.repo, "switch", "-q", "main")
++    assert p.names("phase_work_branch") == {branch}
++    git(p.repo, "branch", "tip-only", branch)
++    assert "tip-only" not in p.names("phase_work_branch")
++    assert not p.names("phase_trial_branch", "02")
++    # A log cannot transfer a trial's registration to some other experiment's numbered branch.
++    log = p.root / "trials/trials.jsonl"
++    row = json.loads(log.read_bytes())
++    row["branch"] = "trial/01/777"
++    log.write_text(json.dumps(row) + "\n")
++    result = p.command("facts", "--phase", "01", "--branches", expected=2)
++    assert result["error"]["code"] == "BRANCH_SCAN"
++
++
++@pytest.mark.skipif(not GND, reason="requires real GND")
++def test_missing_native_trial_metadata_never_approves_an_enabled_transition(tmp_path):
++    p = Project(tmp_path)
++    context = p.root / p.phase / "01-CONTEXT.md"
++    context.write_text("---\nphase: 01\ntrial_home: trials\n---\n")
++    trial = p.command("trial", "--new", "--phase", "01", "--branch", "--question", "Question?",
++                      "--asset", "fixture", "--rerun", "local")["data"]
++    folder = p.root / "trials" / trial["id"]
++    folder.rename(p.root / "moved-experiment")
++    before = p.state.read_bytes(), p.roadmap.read_bytes()
++    result = p.command("advance", "--to", "context_approved", expected=2)
++    assert result["error"]["code"] == "BRANCH_SCAN"
++    assert (p.state.read_bytes(), p.roadmap.read_bytes()) == before
++
++
++def test_unborn_repo_observes_an_empty_population_and_still_requires_its_judge(tmp_path):
++    p = Project(tmp_path)
++    git(p.repo, "checkout", "--orphan", "unborn")
++    git(p.repo, "branch", "-D", "main")
++    assert p.names("phase_work_branch") == set()
++    put(p.root, ".devtools/rules_check.settings.json", json.dumps({"gnd_command": "fixture-absent-gnd"}))
++    before = p.state.read_bytes(), p.roadmap.read_bytes()
++    result = p.command("advance", "--to", "context_approved", expected=2)
++    assert result["error"]["code"] != "INTERNAL"
++    assert (p.state.read_bytes(), p.roadmap.read_bytes()) == before
++
++
++def test_old_primary_is_kept_with_its_phase_on_activation(tmp_path):
++    p = Project(tmp_path)
++    p.branch("old-reader", "src/reader.py")
++    # An older STATE.md can register a local head before it has a phase-to-branches field.
++    p.state.write_text(p.state.read_text().replace("phase_branch: main", "phase_branch: old-reader"))
++    assert p.names("phase_registered_branch") == {"old-reader"}
++    p.command("activate", "--phase", "02", "--dec", "DEC-001")
++    assert "old-reader" not in p.names("phase_registered_branch", nn="02")
++    assert "old-reader" in p.names("phase_registered_branch", nn="01")
++
++
++def test_inferred_next_phase_persists_old_registration_on_first_advance(tmp_path):
++    p = Project(tmp_path)
++    p.branch("old-primary", "src/reader.py")
++    p.state.write_text(p.state.read_text().replace("phase_branch: main", "phase_branch: old-primary")
++                       .replace("phase_status: not_started", "phase_status: complete")
++                       .replace("completed_phases: []", "completed_phases: [01]"))
++    assert "old-primary" not in p.names("phase_registered_branch", nn="02")
++    if not GND:
++        pytest.skip("advance requires real GND")
++    p.command("advance", "--to", "context_approved")
++    assert "old-primary" not in p.names("phase_registered_branch", nn="02")
++    assert "old-primary" in p.names("phase_registered_branch", nn="01")
++
++
++@pytest.mark.skipif(os.name == "nt", reason="byte-valued ref names require a POSIX filesystem")
++def test_undecodable_local_ref_is_an_unavailable_observation(tmp_path):
++    p = Project(tmp_path)
++    # Packed refs carry names as bytes, even on filesystems requiring UTF-8 file names.
++    head = git(p.repo, "rev-parse", "HEAD").encode("ascii")
++    git(p.repo, "pack-refs", "--all")
++    with (p.repo / ".git/packed-refs").open("ab") as packed:
++        packed.write(head + b" refs/heads/topic/bytes-\xff\n")
++    before = p.state.read_bytes(), p.roadmap.read_bytes()
++    for args in [("facts", "--phase", "01", "--branches"), ("advance", "--to", "context_approved")]:
++        err = p.command(*args, expected=2)["error"]
++        assert err["code"] == "BRANCH_SCAN" and "UTF-8" in err["message"]
++    assert "UTF-8" in p.command("status")["data"]["branch_check_error"]
++    assert (p.state.read_bytes(), p.roadmap.read_bytes()) == before
++
++
++def test_unreadable_plan_cannot_produce_a_successful_scan(tmp_path):
++    p = Project(tmp_path)
++    plan = p.root / p.phase / "01-01-PLAN.md"
++    plan.write_bytes(b"# unreadable fixture \xff\n")
++    before = p.state.read_bytes(), p.roadmap.read_bytes()
++    err = p.command("advance", "--to", "context_approved", expected=2)["error"]
++    assert err["code"] == "BRANCH_SCAN" and "plan" in err["message"]
++    assert (p.state.read_bytes(), p.roadmap.read_bytes()) == before
+diff --git a/tests/test_phase_round_checks.py b/tests/test_phase_round_checks.py
+new file mode 100644
+index 0000000..efe6da8
+--- /dev/null
++++ b/tests/test_phase_round_checks.py
+@@ -0,0 +1,161 @@
++"""A real supervisor round reads the working tree and leaves the index alone."""
++import json
++import shutil
++import subprocess
++from pathlib import Path
++
++import pytest
++
++from test_tools import INDEX, ROOT, RULES, catalog, commit, entry, layered, new_project, phase, tool
++
++
++GATE = ".claude/skills/process-phase/scripts/codex_gate.py"
++
++
++def round_check(root, *options, gate=GATE):
++    return tool(root, "--allow", "*", "--max-added", "10000", *options, script=gate)
++
++
++def index_bytes(root):
++    return (root / ".git/index").read_bytes()
++
++
++def test_untracked_round_refuses_then_accepts_the_repaired_component_map(tmp_path):
++    root = new_project(tmp_path)
++    assert phase(root, "setup")[0] == 0
++    assert phase(root, "init", "--phase", "1")[0] == 0
++    commit(root)
++    base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
++    source = root / "src/widget/new.py"
++    source.write_text("def collect():\n    return 1\n")
++    original = index_bytes(root)
++    code, out = round_check(root, "--base", base)
++    assert code == 1 and "no component: src/widget/new.py" in out, out
++    assert index_bytes(root) == original and source.read_text() == "def collect():\n    return 1\n"
++    log = next((root / ".planning/phases").glob("01-*/01-EVIDENCE/round-checks.log"))
++    first = log.read_text().splitlines()
++    assert len(first) == 1 and "exited 1" in first[0] and base in first[0]
++    catalog(root, entry("sample.collect", "Collect data", "src/widget/new.py"))
++    original = index_bytes(root)
++    code, out = round_check(root, "--base", base)
++    assert code == 0, out
++    assert index_bytes(root) == original
++    assert "exited 0" in log.read_text().splitlines()[1] and len(log.read_text().splitlines()) == 2
++
++
++def test_plain_git_checkout_keeps_round_output_without_a_phase_or_catalog(tmp_path):
++    subprocess.run(["git", "init", "-qb", "main"], cwd=tmp_path, check=True)
++    (tmp_path / "package.py").write_text("count = 1\n")
++    commit(tmp_path)
++    (tmp_path / "new.py").write_text("count = 2\n")
++    gate = ROOT / "skills/phase/process-phase/scripts/codex_gate.py"
++    code, out = round_check(tmp_path, gate=gate)
++    assert (code, out.strip()) == (0, "ok 1 files, 1 added")
++    assert not (tmp_path / ".planning").exists()
++
++
++def test_relocated_sync_rules_skip_and_required_search_unavailable(tmp_path):
++    root = new_project(tmp_path)
++    assert phase(root, "setup")[0] == 0
++    assert phase(root, "init", "--phase", "1")[0] == 0
++    dest = root / "tools/index/components_index.py"
++    dest.parent.mkdir(parents=True)
++    (root / INDEX).rename(dest)
++    old_settings = root / Path(INDEX).with_suffix(".settings.json")
++    settings = json.loads(old_settings.read_text())
++    settings.update(docs_dir="maps/components", script_path="tools/index/components_index.py")
++    old_settings.unlink()
++    config = dest.with_suffix(".settings.json")
++    config.write_text(json.dumps(settings))
++    (root / "maps").mkdir()
++    (root / "docs/components").rename(root / "maps/components")
++    receipt = root / ".devtools-receipt.json"
++    data = json.loads(receipt.read_text())
++    data["files"]["tools/index/components_index.py"] = data["files"].pop(INDEX)
++    receipt.write_text(json.dumps(data))
++    assert tool(root, "write", script=str(dest))[0] == 0
++    rules_settings = (root / RULES).with_suffix(".settings.json")
++    rules_settings.write_text(json.dumps({"index_script": "tools/index/components_index.py",
++                                         "gnd_command": "missing-round-fixture-gnd"}))
++    assert tool(root, "init", script=RULES)[0] == 0
++    commit(root)
++    code, out = round_check(root)
++    assert code == 0 and "project rules exited 0 (skip: gnd not found" in out, out
++    settings["require_search"] = True
++    config.write_text(json.dumps(settings))
++    (root / "src/widget/new.py").write_text("result = 1\n")
++    code, out = round_check(root)
++    assert code == 2 and "components and required search exited 2" in out, out
++    log = next((root / ".planning/phases").glob("01-*/01-EVIDENCE/round-checks.log"))
++    assert "project rules exited 0 (skip:" in log.read_text().splitlines()[0]
++    assert "required search exited 2" in log.read_text().splitlines()[1]
++
++
++@pytest.mark.parametrize("missing", ["docs/components/COMPONENTS.md", INDEX])
++def test_removing_a_committed_catalog_or_its_installed_tool_does_not_skip_the_check(tmp_path, missing):
++    root = new_project(tmp_path)
++    assert phase(root, "setup")[0] == 0
++    assert phase(root, "init", "--phase", "1")[0] == 0
++    commit(root)
++    (root / missing).unlink()
++    code, out = round_check(root)
++    assert code and "components exited" in out and missing in out, out
++
++
++def test_plugin_checks_custom_catalog_from_its_worktree_settings(tmp_path):
++    root = new_project(tmp_path)
++    assert phase(root, "setup")[0] == 0
++    assert phase(root, "init", "--phase", "1")[0] == 0
++    plugin = tmp_path / "plugin"
++    (plugin / ".claude-plugin").mkdir(parents=True)
++    (plugin / ".claude-plugin/plugin.json").write_text("{}")
++    shutil.copytree(ROOT / "skills/phase/process-phase", plugin / "skills/process-phase")
++    shutil.copytree(ROOT / "skills/components", plugin / "skills/components")
++    (root / ".devtools").mkdir(exist_ok=True)
++    (root / ".devtools/components_index.settings.json").write_text(json.dumps({"docs_dir": "inventory"}))
++    (root / "docs/components").rename(root / "inventory")
++    idx = plugin / "skills/components/scripts/components_index.py"
++    assert tool(root, "write", script=str(idx))[0] == 0
++    commit(root)
++    source = root / "src/untracked.py"
++    source.write_text("count = 1\n")
++    code, out = round_check(root, gate=plugin / "skills/process-phase/scripts/codex_gate.py")
++    assert code == 1 and "no component: src/untracked.py" in out and "inventory/COMPONENTS.md" in out, out
++    log = next((root / ".planning/phases").glob("01-*/01-EVIDENCE/round-checks.log"))
++    log.unlink()
++    log.symlink_to(source)
++    code, out = round_check(root, gate=plugin / "skills/process-phase/scripts/codex_gate.py")
++    assert code == 2 and "round check log" in out and source.read_text() == "count = 1\n"
++
++
++@pytest.mark.skipif(not shutil.which("gnd"), reason="exercises the installed project rule judge")
++def test_round_reports_a_real_project_rule_on_an_unstaged_edit(tmp_path):
++    root = new_project(tmp_path)
++    assert phase(root, "setup")[0] == 0
++    assert phase(root, "init", "--phase", "1")[0] == 0
++    layered(root, cli_imports_sizes=False)
++    commit(root)
++    module = root / "src/widget/cli.py"
++    with module.open("a") as stream:
++        stream.write("from widget import sizes\n")
++    assert tool(root, "write", script=INDEX)[0] == 0
++    original = index_bytes(root)
++    code, out = round_check(root)
++    assert code == 1 and "project rules exited 1" in out and "cli" in out, out
++    assert index_bytes(root) == original
++
++
++def test_synced_nested_phase_logs_in_project_and_checks_repo_relative_scope(tmp_path):
++    template = new_project(tmp_path)
++    assert phase(template, "setup")[0] == 0
++    assert phase(template, "init", "--phase", "1")[0] == 0
++    repo = tmp_path / "mono"
++    project = repo / "module"
++    shutil.copytree(template, project, ignore=shutil.ignore_patterns(".git"))
++    subprocess.run(["git", "init", "-qb", "main"], cwd=repo, check=True)
++    commit(repo)
++    (project / "src/widget/local.py").write_text("value = 1\n")
++    code, out = tool(project, "--allow", "module/src/widget/*", "--max-added", "1", script=GATE)
++    assert code == 1 and "no component: src/widget/local.py" in out and "outside allowlist" not in out, out
++    assert next((project / ".planning/phases").glob("01-*/01-EVIDENCE/round-checks.log")).is_file()
++    assert not (repo / ".planning").exists()
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index bd2a6bb..6b4b518 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -1815,6 +1815,7 @@ def test_search_names_the_symbol_and_reads_the_whole_docstring(project):
+ 
+ def test_scope_check_ignores_the_supervisors_own_files(project):
+     phase(project, "setup")
++    (project / "docs/components/COMPONENTS.md").unlink()  # Exercise the scope-only gate.
+     commit(project)
+     (project / "src/widget/new.py").write_text("X = 1\n")
+     evidence = project / ".planning/phases/01-first-phase/01-EVIDENCE/briefs"
+@@ -3854,3 +3855,57 @@ def test_show_names_the_component_of_a_script_outside_the_package(counted):  # F
+             entry("tools.start", "Start the report", "tools/start.py"))
+     assert "  runs: tools/report.py (tools.report)" in tool(counted, "show", "tools.start", script=INDEX)[1]
+     assert "  run by: tools/start.py (tools.start)" in tool(counted, "show", "tools.report", script=INDEX)[1]
++
++
++def test_branch_registration_is_scoped_and_does_not_switch_the_checkout(project):
++    phase(project, "setup")
++    commit(project)
++    branch = "topic/round,one"
++    git_in(project, "branch", branch)
++    path = project / ".planning/STATE.md"
++    for args in (("--register", "missing"), ("--register", branch, "--phase", "2")):
++        before = path.read_bytes()
++        assert phase(project, "branch", *args)[0] == 1
++        assert path.read_bytes() == before
++    for _ in range(2):
++        code, result = phase(project, "branch", "--register", branch, "--phase", "1")
++        assert code == 0 and result["data"]["registered_branches"] == ["main", branch]
++    assert subprocess.check_output(["git", "branch", "--show-current"], cwd=project, text=True).strip() == "main"
++    state(project, current_phase='"02"')
++    git_in(project, "branch", "topic/second")
++    code, result = phase(project, "branch", "--register", "topic/second", "--phase", "2")
++    assert code == 0 and result["data"]["registered_branches"] == ["main", "topic/second"]
++
++
++def test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch(tmp_path):
++    """The explicit adoption setting leaves the older checkout's status and transitions alone."""
++    old = tmp_path / "released/scripts"
++    old.mkdir(parents=True)
++    source = "skills/phase/process-phase/scripts/"
++    for name in ("phase_tool.py", "gates.json"):
++        (old / name).write_bytes(subprocess.check_output(["git", "show", f"{OLD_TAG}:{source}{name}"], cwd=ROOT))
++    repo = tmp_path / "legacy"
++    phase_dir = repo / ".planning/phases/05-local"
++    phase_dir.mkdir(parents=True)
++    state_text = "---\ncurrent_phase: 05\nphase_status: verified\nbase_branch: main\nphase_branch: main\n---\n"
++    (repo / ".planning/STATE.md").write_text(state_text)
++    (repo / ".planning/ROADMAP.md").write_text("## Phase 5: Local\n- **Slug:** local\n- **Status:** verified\n")
++    git_in(repo, "init", "-qb", "main")
++    commit(repo)
++    git_in(repo, "switch", "-qc", "topic/uncounted")
++    (phase_dir / "side.txt").write_text("one commit on the side branch\n")
++    commit(repo)
++    git_in(repo, "switch", "-q", "main")
++    updated = tmp_path / "updated"
++    shutil.copytree(repo, updated)
++    current = ROOT / source / "phase_tool.py"
++    for args in [("status",), ("advance", "--to", "gaps_found"), ("complete", "--phase", "05")]:
++        outcomes = []
++        for checkout, script in [(repo, old / "phase_tool.py"), (updated, current)]:
++            state_file = checkout / ".planning/STATE.md"
++            state_file.write_text(state_text)
++            result = subprocess.run([sys.executable, script, "--root", checkout, "--format", "json", *args],
++                                    cwd=checkout, capture_output=True)
++            outcomes.append((result.returncode, result.stdout, result.stderr, state_file.read_bytes(),
++                             (checkout / ".planning/ROADMAP.md").read_bytes()))
++        assert outcomes[0] == outcomes[1], args
