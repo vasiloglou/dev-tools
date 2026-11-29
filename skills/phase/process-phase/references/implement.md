@@ -172,6 +172,12 @@ cd <track-worktree> && python3 scripts/components_index.py brief --check <scratc
 - It has network access (the API needs it), so the per-round scope check (§2.3) is the guard, as for gemini. It does not commit.
 - Its transcripts go under `NN-EVIDENCE/codex/` (gitignored, listed in `MANIFEST.md`, §5).
 
+### Optional trials beside a primary task
+
+At the start of Implement, read the developer-local trials table from `coder_pool.py show --json`. Preview the task ids with `coders trial --phase-dir FOLDER --task ID --primary TOOL/MODEL` and tell the owner which tasks, coders and evidence directories were selected. With no trial roster, continue directly to the primary round. A local selection within the cap authorizes the run.
+
+Give the trial the same frozen base, unchanged brief, allowlist, added-line budget and focused test as the primary. Use the trial invocation in the coders skill with this section's coder argv. For Qwen use `{model}` as the argument to `-m` and feed the brief on stdin. For Kimi's proved default use `{brief}` as its prompt argument. A trial may run beside the primary while its reservation counts against the phase cap. After the primary is between tasks, import the result with `trial --phase-dir FOLDER --import-result PATH` and record the manifest. Primary rounds and task commits use only retained primary work. The trial's patch is evidence and is never applied or merged.
+
 ### 2.3 Focused verification and scope
 
 For each fix, first reproduce the defect with a focused failing test. Run that

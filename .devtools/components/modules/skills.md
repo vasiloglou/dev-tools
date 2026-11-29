@@ -8,47 +8,59 @@ Name the coder on a commit and count the lines attributed to each coder.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Refused` | class(ValueError) | 35 | A part of a coder trailer does not match the grammar. |
-| `git(root, *args)` | function | 39 | (no docstring) |
-| `load_settings(root)` | function | 47 | (no docstring) |
-| `parse_trailer(value, tools) -> dict` | function | 84 | (no docstring) |
-| `coder_name(parsed)` | function | 112 | (no docstring) |
-| `coder_of(trailers, coauthors, settings)` | function | 116 | (no docstring) |
-| `trailer_fields(block)` | function | 131 | (no docstring) |
-| `sibling_json(root, script, *args)` | function | 140 | (no docstring) |
-| `stamp(root, args, settings)` | function | 147 | (no docstring) |
-| `counted(path, settings)` | function | 195 | (no docstring) |
-| `zpaths(raw)` | function | 199 | (no docstring) |
-| `octopus_paths(root, commit, parents)` | function | 203 | (no docstring) |
-| `changed_paths(root, sha, parents)` | function | 215 | (no docstring) |
-| `check_rows(root, base, pending, settings, phase_tasks)` | function | 226 | (no docstring) |
-| `component_map(root, settings, required)` | function | 279 | (no docstring) |
-| `history_coders(root, head, settings)` | function | 296 | (no docstring) |
-| `who_rows(root, paths, by, settings)` | function | 307 | (no docstring) |
-| `repairs_field(value)` | function | 346 | (no docstring) |
-| `revisions(root, since)` | function | 352 | Select commit events while preserving access to older lines for attribution. |
-| `file_changes(root, before, after)` | function | 370 | Yield both pathnames and modes, including a detected rename. |
-| `blame_intervals(root, revision, path)` | function | 382 | (no docstring) |
-| `text_sizes(root, empty, revision, paths)` | function | 391 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
-| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 406 | (no docstring) |
-| `report_rows(root, since, by, settings)` | function | 419 | (no docstring) |
-| `print_report(report)` | function | 514 | (no docstring) |
-| `version_probe(command, timeout)` | function | 530 | (no docstring) |
-| `stamp_path(root)` | function | 540 | (no docstring) |
-| `write_answer(path, today, answer)` | function | 555 | (no docstring) |
-| `read_answer(path, today)` | function | 571 | (no docstring) |
-| `version_roles(root, driver, settings)` | function | 586 | (no docstring) |
-| `versions(root, args, settings)` | function | 611 | (no docstring) |
-| `task_id(value)` | function | 656 | (no docstring) |
-| `round_path(root, phase, settings)` | function | 662 | (no docstring) |
-| `validate_round(row, tools)` | function | 673 | (no docstring) |
-| `read_rounds(path, tools)` | function | 697 | (no docstring) |
-| `write_round(root, args, settings)` | function | 713 | (no docstring) |
-| `read_phase_rounds(root, phase, settings)` | function | 744 | (no docstring) |
-| `check_round_commits(root, phase, phase_tasks, settings)` | function | 753 | (no docstring) |
-| `round_report(phases)` | function | 798 | (no docstring) |
-| `print_round_report(report)` | function | 829 | (no docstring) |
-| `main(argv)` | function | 841 | (no docstring) |
+| `Refused` | class(ValueError) | 42 | A part of a coder trailer does not match the grammar. |
+| `git(root, *args)` | function | 46 | (no docstring) |
+| `load_settings(root)` | function | 54 | (no docstring) |
+| `parse_trailer(value, tools) -> dict` | function | 92 | (no docstring) |
+| `coder_name(parsed)` | function | 120 | (no docstring) |
+| `coder_of(trailers, coauthors, settings)` | function | 124 | (no docstring) |
+| `trailer_fields(block)` | function | 139 | (no docstring) |
+| `sibling_json(root, script, *args)` | function | 148 | (no docstring) |
+| `stamp(root, args, settings)` | function | 155 | (no docstring) |
+| `counted(path, settings)` | function | 203 | (no docstring) |
+| `zpaths(raw)` | function | 207 | (no docstring) |
+| `octopus_paths(root, commit, parents)` | function | 211 | (no docstring) |
+| `changed_paths(root, sha, parents)` | function | 223 | (no docstring) |
+| `check_rows(root, base, pending, settings, phase_tasks)` | function | 234 | (no docstring) |
+| `component_map(root, settings, required)` | function | 287 | (no docstring) |
+| `history_coders(root, head, settings)` | function | 304 | (no docstring) |
+| `who_rows(root, paths, by, settings)` | function | 315 | (no docstring) |
+| `repairs_field(value)` | function | 354 | (no docstring) |
+| `revisions(root, since)` | function | 360 | Select commit events while preserving access to older lines for attribution. |
+| `file_changes(root, before, after)` | function | 378 | Yield both pathnames and modes, including a detected rename. |
+| `blame_intervals(root, revision, path)` | function | 390 | (no docstring) |
+| `text_sizes(root, empty, revision, paths)` | function | 399 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
+| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 414 | (no docstring) |
+| `report_rows(root, since, by, settings)` | function | 427 | (no docstring) |
+| `print_report(report)` | function | 522 | (no docstring) |
+| `version_probe(command, timeout)` | function | 538 | (no docstring) |
+| `stamp_path(root)` | function | 548 | (no docstring) |
+| `write_answer(path, today, answer)` | function | 563 | (no docstring) |
+| `read_answer(path, today)` | function | 579 | (no docstring) |
+| `version_roles(root, driver, settings)` | function | 594 | (no docstring) |
+| `versions(root, args, settings)` | function | 619 | (no docstring) |
+| `task_id(value)` | function | 664 | (no docstring) |
+| `round_path(root, phase, settings)` | function | 670 | (no docstring) |
+| `validate_round(row, tools)` | function | 681 | (no docstring) |
+| `read_rounds(path, tools)` | function | 712 | (no docstring) |
+| `write_round(root, args, settings)` | function | 728 | (no docstring) |
+| `store_rounds(root, path, incoming, settings, replace, idempotent)` | function | 736 | (no docstring) |
+| `read_phase_rounds(root, phase, settings)` | function | 764 | (no docstring) |
+| `check_round_commits(root, phase, phase_tasks, settings)` | function | 773 | (no docstring) |
+| `round_report(phases)` | function | 818 | (no docstring) |
+| `print_round_report(report)` | function | 849 | (no docstring) |
+| `measured_outcome(cli, scope, test, gate_error)` | function | 864 | (no docstring) |
+| `trial_folder(phase, task, coder)` | function | 890 | (no docstring) |
+| `trial_candidates(policy, task, primary, request)` | function | 898 | (no docstring) |
+| `available_trials(root, phase, task, roster, cap, ledger, reserve)` | function | 909 | Serialize cap and duplicate checks across all tracks of this checkout family. |
+| `trial_argv(raw, label)` | function | 930 | (no docstring) |
+| `trial_process(argv, tree, env, data, timeout)` | function | 937 | Keep provider output private. Stop the process group when its time expires. |
+| `trial_git(tree, env, *args)` | function | 964 | (no docstring) |
+| `execute_trial(root, args, settings, base, command, test, brief, log_dir)` | function | 972 | (no docstring) |
+| `import_trial(root, phase, path, settings)` | function | 1037 | (no docstring) |
+| `trial(root, args, settings)` | function | 1071 | (no docstring) |
+| `trial_report(phases)` | function | 1145 | (no docstring) |
+| `main(argv)` | function | 1171 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index
@@ -336,12 +348,13 @@ coder_pool.py: the coding assistants Implement may use, and how many at once (pr
 | `find_root(explicit) -> Path` | function | 327 | The checkout holding the working directory (a linked worktree is its own root). |
 | `local_config_path(root) -> Path` | function | 338 | The developer's file: this checkout's, or the main checkout's for a linked worktree |
 | `load_config(root) -> dict` | function | 354 | (no docstring) |
-| `table(config, *names) -> dict` | function | 358 | config[a][b]..., which must be a table; {} when it is absent. |
-| `detect(which) -> dict` | function | 370 | Map each known tool to its PATH location (None when absent). |
-| `coder_accounts(config, tool, model) -> list` | function | 375 | One pool entry per account of a coder. A coder with no model or effort of its own |
-| `resolve(config, installed) -> dict` | function | 400 | The coder pool and its parallel limits, with what was dropped or replaced as warnings. |
-| `render(resolved) -> str` | function | 450 | (no docstring) |
-| `main(argv) -> int` | function | 467 | (no docstring) |
+| `table(config, *names) -> dict` | function | 368 | config[a][b]..., which must be a table; {} when it is absent. |
+| `detect(which) -> dict` | function | 380 | Map each known tool to its PATH location (None when absent). |
+| `coder_accounts(config, tool, model) -> list` | function | 385 | One pool entry per account of a coder. A coder with no model or effort of its own |
+| `trial_policy(config)` | function | 410 | (no docstring) |
+| `resolve(config, installed) -> dict` | function | 430 | The coder pool and its parallel limits, with what was dropped or replaced as warnings. |
+| `render(resolved) -> str` | function | 483 | (no docstring) |
+| `main(argv) -> int` | function | 504 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.codex_gate — `skills/phase/process-phase/scripts/codex_gate.py`
 Components: phase.codex_gate

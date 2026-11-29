@@ -1,0 +1,114 @@
+{
+  "base": "0a818f2",
+  "claims": [
+    "One live Qwen round left all measured primary state unchanged through publication of its result; the separate import populated only trial metrics."
+  ],
+  "created": "2026-11-29T20:37:06.037181+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/agent-quality/notes/reviews/phase-6-r1/diff.patch",
+      "sha256": "d0bb62703b835a1bbd3880529059b842e2229676e483be00bf39cb90d960ccba"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "ecfcb68596600d02433663ac4beede4a7bc91e41694ce800cbce603d209e88db"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "bf955c7a1fb86eff6fa4137eba7cfc278ba47eea4cdf9ece9594df0f91c9828e"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/phase-6-gate.md",
+      "sha256": "6f1f24920624f482926270deb074c9cbd9fa21c3c2fa94f5de529246441a397c"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/phase-6-spec.md",
+      "sha256": "a047fecd6b894f846b0541997ad75bd73a6bceebbad130c9cf534caff4709b61"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/phase-6-trial.md",
+      "sha256": "ee5657695dbae493151233b0c74c45a88cc9dcccb0ee2b140180b21ce5fcec7d"
+    },
+    {
+      "path": "README.md",
+      "sha256": "96a15decf089a1af3f4acb80cd25d1ab76eff5dea75768f34e22dc8723d6bcbc"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "e0a25b3b7adde370a854cb1b4866bdc4b565236f0ee65dcdb1b7cd1bc3b6f071"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "9de91b0a6302e5fbab9faae8b0fa3b49bd0716e6704ec6fae4f1854360ac3c5d"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "aabaebad1946d250db20dc33a8a47dd718849f08774142a70be81f707780978b"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "a49d43d1faa96cceb4a0e7748c9bab834f485dde2ae9f4c566d0239f5b750437"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "ab2569ac1730d07328be29ad4b083e334063585adbe15b0cc459a7d66faca205"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/coders/SKILL.md",
+      "sha256": "6a17877cfc6acbbd12f07b1a6c6883af84621f8809218f76d82fc0e337d1a375"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/coders/scripts/coders_tool.py",
+      "sha256": "468d6c775d7c4f4817a910b10fc776ae18f91eb9d40b1ba884e9bff8ef2f5817"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "f9e57163cba9768fe7e7e807d32a3d79e6e53461241aa2c9a010a718ff2af0d5"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/coders/SKILL.md",
+      "sha256": "739f37e1a2f8c5ef849ddcbd44b0a7db15013c3e178c479c4ac9a8b4908bc7c7"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/coders/scripts/coders_tool.py",
+      "sha256": "468d6c775d7c4f4817a910b10fc776ae18f91eb9d40b1ba884e9bff8ef2f5817"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/implement.md",
+      "sha256": "f6d3c10d46d8ce00092a72cde2d4f046ef5cd2ec2e74f1139ae85f06ede962a0"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py",
+      "sha256": "7d22c78fb0d6c9ff4d876efb07ba8d8752d8ebcf50b505610e13ec393a6f678d"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "93f725fc19df9598923c91c120384a79092f73b36fc03a690fdb1d0758bc4810"
+    },
+    {
+      "path": "skills/coders/scripts/coders_tool.py",
+      "sha256": "468d6c775d7c4f4817a910b10fc776ae18f91eb9d40b1ba884e9bff8ef2f5817"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "f5028550b2eae33cd0dee4984065490dfc0ccc1c7e5150fbbd8ecd9ef7c5076f"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/coder_pool.py",
+      "sha256": "7d22c78fb0d6c9ff4d876efb07ba8d8752d8ebcf50b505610e13ec393a6f678d"
+    },
+    {
+      "path": "tests/test_coders.py",
+      "sha256": "79e7d3f50e7ba30ad2a8a6e907725dd8b2b820be551556116f6f485a03e49b76"
+    }
+  ],
+  "head": "8eb4b6ee64fad6e6f5d9bdcaa463c0040296a186",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does phase 6 fulfil C7 and P6.1\u2013P6.6, including local consent, concurrent cap, private worktree cleanup, honest exits and stable result import?",
+  "subject": "phase",
+  "version": 1
+}

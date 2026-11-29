@@ -73,6 +73,11 @@ coder	tasks	rounds	scope refusals	rounds/task	first acceptance
 claude/stuck	1	1	0	1/1 (1.00)	0/0 (undefined)
 codex/m	1	1	1	1/1 (1.00)	0/1 (0.00)</pre></div>
   <p class="caption">Rounds section from <code>coders report --phase-dir .planning/phases/04-quality</code> in a disposable checkout.</p>
+  <h2>Comparing a trial with its primary</h2>
+  <p>One Qwen trial implemented the same adjacent-runs brief as the primary. Its CLI, scope gate and test all exited 0. The supervisor imported the result after verifying the primary checkout’s dirty files and index.</p>
+  <div class="terminal"><pre>trial coder	runs	success	paired tasks	primary added	trial added	unmeasured
+qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
+  <p class="caption">Trial section from the phase 6 scratch repository. The comparison covers one task and counts added lines in each implementation.</p>
   <h2>Reading the counts</h2>
   <p>The default exclusions cover planning files and generated component indexes. Configure additional paths in <code>coders_tool.settings.json</code>. Files without historical attribution contribute to <code>unknown</code>. An optional mapping marks credited co-authors as inferred. The table measures lines and depends on the committer’s attribution and Git’s ability to follow moves.</p>
 </div></section>

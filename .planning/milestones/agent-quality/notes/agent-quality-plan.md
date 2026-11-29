@@ -819,3 +819,19 @@ Commands run from the repository root.
 | The page that describes it is updated too (standing rule) | 1 to 6: C9 |
 | The component index stays current (`.devtools/project.md`, "Gates") | 1 to 6: C8 |
 | Run the CI's jobs here before a push (`.devtools/project.md`, "Gates") | C8 |
+
+## Close amendments — 2026-11-29
+
+The owner approved the original bytes at the plan gate (record 001, SHA-256 663be9fa21b4c797795626be86ebdff620415338ea89b6240e8b9a2a7ea1e20e). The proposal, criteria and historical observations above are retained verbatim. Under the delegated close ruling these amendments describe the implemented contracts and the measured boundaries.
+
+| Source | Original premise or example | Final disposition |
+|---|---|---|
+| 002-phase-1.md | Merge after stamping; the draft used git merge --trailer. | Prepare a merge message containing the stamp and use git merge -F. Carry the separate Claude helper delimiter repair to the review-helper maintainer. |
+| 003-phase-2.md | Q8 left the source of merge-resolution replacement lines open. | Use first-parent ownership on resolution paths. Addition-only fixes charge no removed lines. |
+| 004-phase-3.md | Version roles depend on available providers and helpers. | Preserve the driver and remaining roles when a helper is unavailable. Unknown registry data remains unknown, and partial availability is documented. |
+| 005-phase-4.md | The scope gate already supplies added lines; a close check can start with recorded tasks alone. | Add structured scope output, measure supervisor edits as primary rounds, and check for task trailers missing primary evidence. |
+| 006-phase-5.md | The example roster used qwen3.7-max and glm-5.1, and exact commands were unresolved. | Owner-selected qwen4-max and glm-5.2 were proved for live use. Kimi used its default. Gemini's working-tree gates succeeded while its CLI timed out. C6 remains partial for Gemini’s existing command. The owner may commission a new proof of that command. |
+| 007-phase-6.md | The phase evidence folder holds patch and transcript while C7 limits checkout additions to a result and patch. | Store the two named checkout artifacts together. Retain raw transcripts privately in Git's common directory, with digests in the result. The live runner has a digest but its exact source was not retained. The final committed runner was checked by offline replay. Import between tasks. Test a copy of the coder tree and include only measured runs in the success denominator. |
+| Records 002–007 | D16 proposes a stacked pull request for each phase. | Each phase has a local topic branch. External delivery, pre-push CI parity, merges and release publication remain with the owner. |
+
+[Close sweep and criterion evidence](close-sweep.md) contains Q1–Q8, retained residuals, owners and targets.

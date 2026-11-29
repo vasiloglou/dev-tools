@@ -3,15 +3,21 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+from contextlib import closing
 from datetime import datetime, timezone
+import hashlib
 import json
 import math
 import os
 from pathlib import Path
 import re
+import signal
+import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 
 
 HERE = Path(__file__).resolve()
@@ -22,6 +28,7 @@ DEFAULT_SETTINGS = {
     "pool_script": "",
     "index_script": "",
     "review_script": "",
+    "scope_script": "",
     "phases_dir": ".planning/phases",
     "interval_days": 14,
     "version_timeout_seconds": 4,
@@ -69,7 +76,8 @@ def load_settings(root):
     timeout = settings["version_timeout_seconds"]
     if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("version_timeout_seconds: expected a positive, finite timeout")
-    for key, relative in [("review_script", "process-phase/scripts/review_tool.py"), ("pool_script", "process-phase/scripts/coder_pool.py"),
+    for key, relative in [("scope_script", "process-phase/scripts/codex_gate.py"),
+                          ("review_script", "process-phase/scripts/review_tool.py"), ("pool_script", "process-phase/scripts/coder_pool.py"),
                           ("index_script", "components/scripts/components_index.py")]:
         value = settings[key]
         if not isinstance(value, str) or Path(value).is_absolute():
@@ -674,9 +682,10 @@ def validate_round(row, tools):
     if not isinstance(row, dict):
         raise ValueError("round must be an object")
     version = row.get("version")
-    if type(version) is not int or version != 1:
+    if type(version) is not int or version not in (1, 2):
         raise ValueError(f"unsupported rounds version {version!r}")
-    if row.keys() != ROUND_FIELDS:
+    extra = {"trial", "test_exit", "cli_exit"} if version == 2 else set()
+    if row.keys() != ROUND_FIELDS | extra:
         raise ValueError("missing or unknown round fields")
     task_id(row["task"])
     coder = row["coder"]
@@ -684,10 +693,16 @@ def validate_round(row, tools):
         raise ValueError("coder must be a tool/model or human")
     if row["run"] not in ("primary", "trial/" + coder):
         raise ValueError("run must be primary or trial/TOOL/MODEL for this coder")
-    for field in ("round", "scope_exit", "added", "seconds"):
+    numeric = ("round", "added", "seconds") if version == 2 else ("round", "scope_exit", "added", "seconds")
+    for field in numeric:
         if type(row[field]) is not int or row[field] < int(field == "round"):
             raise ValueError(f"invalid {field}")
-    if row["outcome"] not in ROUND_OUTCOMES or (row["scope_exit"] != 0) != (row["outcome"] == "scope-refused"):
+    if version == 2:
+        if row["trial"] is not True or row["run"] == "primary" or row["round"] > 2:
+            raise ValueError("invalid measured trial round")
+        if row["outcome"] != measured_outcome(row["cli_exit"], row["scope_exit"], row["test_exit"], row["outcome"] == "scope-error"):
+            raise ValueError("trial outcome inconsistent with exits")
+    elif row["outcome"] not in ROUND_OUTCOMES or (row["scope_exit"] != 0) != (row["outcome"] == "scope-refused"):
         raise ValueError("outcome inconsistent with scope exit")
     if type(row["kept"]) is not bool or row["kept"] and row["run"] != "primary":
         raise ValueError("only primary work may be kept")
@@ -714,7 +729,11 @@ def write_round(root, args, settings):
     path = round_path(root, args.phase_dir, settings)
     row = {field: getattr(args, field) for field in ROUND_FIELDS - {"version"}}
     row["version"] = 1
-    key = validate_round(row, settings["tools"])
+    store_rounds(root, path, [row], settings, replace=args.replace)
+    print(json.dumps(row, sort_keys=True))
+
+
+def store_rounds(root, path, incoming, settings, replace=False, idempotent=False):
     common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
     with (common / "coders-rounds.lock").open("a+b") as lock:
         if os.name == "nt":
@@ -725,9 +744,11 @@ def write_round(root, args, settings):
             import fcntl
             fcntl.flock(lock, fcntl.LOCK_EX)
         rows = read_rounds(path, settings["tools"])
-        if key in rows and not args.replace:
-            raise ValueError(f"duplicate round {key}; use --replace")
-        rows[key] = row
+        for row in incoming:
+            key = validate_round(row, settings["tools"])
+            if key in rows and not replace and not (idempotent and rows[key] == row):
+                raise ValueError(f"duplicate round {key}; use --replace")
+            rows[key] = row
         temporary = None
         try:
             with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8") as out:
@@ -738,7 +759,6 @@ def write_round(root, args, settings):
         finally:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
-    print(json.dumps(row, sort_keys=True))
 
 
 def read_phase_rounds(root, phase, settings):
@@ -838,6 +858,316 @@ def print_round_report(report):
         print(row["coder"], row["tasks"], row["rounds"], row["scope_refusals"], *rates, sep="\t")
 
 
+NOT_RUN = "not run"
+
+
+def measured_outcome(cli, scope, test, gate_error=False):
+    if cli == NOT_RUN and scope == test == NOT_RUN:
+        return "coder-not-run"
+    if type(cli) is not int:
+        raise ValueError("invalid trial CLI exit")
+    if cli:
+        if (scope, test) != (NOT_RUN, NOT_RUN):
+            raise ValueError("a failed coder does not run the gates")
+        return "timeout" if cli == 124 else "failed"
+    if gate_error and test == NOT_RUN and (type(scope) is int or scope == NOT_RUN):
+        return "scope-error"
+    if type(scope) is not int:
+        raise ValueError("invalid trial scope exit")
+    if scope not in (0, 1) and test == NOT_RUN:
+        return "scope-error"
+    if scope:
+        if test != NOT_RUN:
+            raise ValueError("test must be not run after a scope refusal")
+        return "scope-refused"
+    if test == NOT_RUN:
+        return "test-not-run"
+    if type(test) is not int:
+        raise ValueError("invalid trial test exit")
+    return "test-failed" if test else "accepted"
+
+
+def trial_folder(phase, task, coder):
+    suffix = hashlib.sha256(coder.encode()).hexdigest()[:24]
+    path = phase / (phase.name.split("-")[0] + "-EVIDENCE") / "trials" / task_id(task) / suffix
+    if path.resolve() != path:
+        raise ValueError("trial evidence directory must not be a symbolic link")
+    return path
+
+
+def trial_candidates(policy, task, primary, request):
+    primary_tool = primary.partition("/")[0]
+    if not any(p in (primary, primary_tool) for p in policy["primaries"]):
+        return []
+    every = policy["every"]
+    if not request and (not every or int.from_bytes(hashlib.sha256(task.encode()).digest(), "big") % every):
+        return []
+    names = [c if "/" in c else c + "/default" for c in policy["coders"]]
+    return list(dict.fromkeys(names))
+
+
+def available_trials(root, phase, task, roster, cap, ledger, reserve=None):
+    """Serialize cap and duplicate checks across all tracks of this checkout family."""
+    phase_key = phase.relative_to(root).as_posix()
+    common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
+    db_path = common / "coders-trials.sqlite3"
+    prior = {(r["task"], r["coder"]) for r in ledger.values() if r["run"] != "primary"}
+    def choices():
+        return [c for c in roster if (task, c) not in prior][:max(0, cap - len(prior))]
+    if reserve is None and not db_path.exists():
+        return choices()
+    with closing(sqlite3.connect(db_path, timeout=30)) as db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("CREATE TABLE IF NOT EXISTS runs (phase TEXT, task TEXT, coder TEXT, PRIMARY KEY(phase,task,coder))")
+        prior.update(db.execute("SELECT task,coder FROM runs WHERE phase=?", (phase_key,)))
+        selected = choices()
+        if reserve in selected:
+            db.execute("INSERT INTO runs VALUES (?,?,?)", (phase_key, task, reserve))
+        db.commit()
+        return selected
+
+
+def trial_argv(raw, label):
+    value = json.loads(raw or "null")
+    if not isinstance(value, list) or not value or not all(isinstance(v, str) and "\0" not in v for v in value):
+        raise ValueError(f"{label} must be a nonempty JSON argv array")
+    return value
+
+
+def trial_process(argv, tree, env, data, timeout):
+    """Keep provider output private. Stop the process group when its time expires."""
+    try:
+        proc = subprocess.Popen(argv, cwd=tree, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
+    except OSError as exc:
+        return NOT_RUN, str(exc).encode()
+    def stop():
+        if os.name == "nt":
+            proc.kill()
+        else:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        return proc.communicate()[0]
+
+    try:
+        output, _ = proc.communicate(data, timeout=timeout)
+        return proc.returncode, output
+    except subprocess.TimeoutExpired:
+        return 124, stop()
+    except BaseException:
+        stop()
+        raise
+
+
+def trial_git(tree, env, *args):
+    cmd = ["git", *GIT_CONFIG, "-c", "core.hooksPath=" + os.devnull, *args]
+    p = subprocess.run(cmd, cwd=tree, env=env, capture_output=True)
+    if p.returncode:
+        raise ValueError("trial git " + args[0] + " failed: " + os.fsdecode(p.stderr).strip())
+    return p.stdout
+
+
+def execute_trial(root, args, settings, base, command, test, brief, log_dir):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    # The provider process alone needs provider credentials.
+    local_env = {k: env[k] for k in ("PATH", "HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL",
+                 "VIRTUAL_ENV", "PYTHONPATH", "PYTHONDONTWRITEBYTECODE", "SystemRoot", "TEMP", "TMP", "PATHEXT") if k in env}
+    model = args.coder.partition("/")[2]
+    rounds, logs = [], []
+    log_dir.mkdir(mode=0o700, parents=True, exist_ok=False)
+    prompt = brief
+    with tempfile.TemporaryDirectory(prefix="coders-trial-") as tmp:
+        tree = Path(tmp)
+        trial_git(tree, local_env, "init", "-q")
+        trial_git(tree, local_env, "fetch", "--quiet", "--no-tags", "--depth=1", "--", str(root), base)
+        trial_git(tree, local_env, "checkout", "--quiet", "--detach", base)
+        for number in range(1, 2 if args.one_round else 3):
+            started = time.monotonic()
+            argv = [model if arg == "{model}" else prompt.decode(errors="replace") if arg == "{brief}" else arg for arg in command]
+            cli, output = trial_process(argv, tree, env, b"" if "{brief}" in command else prompt, args.timeout)
+            with (log_dir / f"round-{number}.log").open("xb") as log:
+                log.write(output)
+            logs.append(hashlib.sha256(output).hexdigest())
+            scope = test_exit = NOT_RUN
+            added = None
+            gate_error = False
+            if cli == 0:
+                gate = [sys.executable, str(settings["scope_script"]), "--base", base,
+                        "--max-added", str(args.max_added), "--json"]
+                for path in args.allow:
+                    gate.extend(["--allow", path])
+                scope, counts = trial_process(gate, tree, local_env, b"", args.timeout)
+                gate_error = True
+                if scope in (0, 1):
+                    try:
+                        payload = json.loads(counts)
+                        count = payload["added"]
+                        if type(count) is int and count >= 0 and isinstance(payload["violations"], list) and bool(payload["violations"]) == bool(scope):
+                            added = count
+                            gate_error = False
+                    except (ValueError, TypeError, KeyError):
+                        pass
+            # The private index captures new files, deletions and committed edits together.
+            trial_git(tree, local_env, "add", "-A", "--", ".")
+            patch = trial_git(tree, local_env, "diff", "--cached", "--binary", "--full-index", "--no-ext-diff",
+                              "--no-textconv", base, "--")
+            if added is None:
+                stats = trial_git(tree, local_env, "diff", "--cached", "--no-renames", "--numstat", "-z", base, "--")
+                added = sum(int(n) for entry in stats.split(b"\0") if entry
+                            for n in [entry.split(b"\t", 1)[0]] if n != b"-")
+            if scope == 0 and not gate_error:
+                # The test may create coverage files or rewrite a tracked fixture.
+                # Preserve the coder's exact tree for the patch and any follow-up.
+                with tempfile.TemporaryDirectory(prefix="coders-test-") as test_dir:
+                    shutil.copytree(tree, test_dir, symlinks=True, dirs_exist_ok=True)
+                    test_exit, failure = trial_process(test, Path(test_dir), local_env, b"", args.timeout)
+            outcome = measured_outcome(cli, scope, test_exit, gate_error)
+            rounds.append(dict(version=2, trial=True, task=args.task, coder=args.coder,
+                               run="trial/" + args.coder, round=number, cli_exit=cli, scope_exit=scope,
+                               test_exit=test_exit, kept=False, added=added, outcome=outcome,
+                               seconds=round(time.monotonic() - started)))
+            if outcome != "test-failed" or test_exit in (124, 127):
+                break
+            prompt = brief + b"\n\nFocused test output:\n" + failure
+    return rounds, logs, patch
+
+
+def import_trial(root, phase, path, settings):
+    path = root / path
+    if path.resolve() != path or phase not in path.parents or path.name != "result.json":
+        raise ValueError("expected a trial result in the selected phase")
+    result = json.loads(path.read_text(encoding="utf-8"))
+    fields = {"version", "task", "coder", "primary", "base", "brief_sha256", "patch_sha256", "transcript_sha256", "rounds"}
+    if not isinstance(result, dict) or result.keys() != fields:
+        raise ValueError("invalid trial result fields")
+    if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", result["base"]):
+        raise ValueError("invalid trial base object id")
+    if not re.fullmatch(r"[a-f0-9]{64}", result["brief_sha256"]):
+        raise ValueError("invalid trial brief digest")
+    folder = trial_folder(phase, result["task"], result["coder"])
+    if path.parent != folder or type(result["version"]) is not int or result["version"] != 1:
+        raise ValueError("invalid trial result location or version")
+    patch = folder / "trial.patch"
+    if patch.is_symlink() or hashlib.sha256(patch.read_bytes()).hexdigest() != result["patch_sha256"]:
+        raise ValueError("trial patch digest mismatch")
+    rows = result["rounds"]
+    if not isinstance(rows, list) or len(rows) not in (1, 2):
+        raise ValueError("expected one or two trial rounds")
+    digests = result["transcript_sha256"]
+    if not isinstance(digests, list) or len(digests) != len(rows) or not all(re.fullmatch(r"[a-f0-9]{64}", h) for h in digests):
+        raise ValueError("invalid trial transcript digests")
+    for i, row in enumerate(rows, 1):
+        validate_round(row, settings["tools"])
+        if (row["version"], row["task"], row["coder"], row["round"]) != (2, result["task"], result["coder"], i):
+            raise ValueError("trial result and round identities disagree")
+    if len(rows) == 2 and (rows[0]["outcome"] != "test-failed" or rows[0]["test_exit"] in (124, 127)):
+        raise ValueError("only a failing test gets a follow-up")
+    store_rounds(root, phase / ROUND_FILE, rows, settings, idempotent=True)
+    return dict(imported=len(rows))
+
+
+def trial(root, args, settings):
+    phase = round_path(root, args.phase_dir, settings).parent
+    if args.import_result:
+        return import_trial(root, phase, args.import_result, settings)
+    task_id(args.task)
+    if not args.primary:
+        raise ValueError("--primary is required")
+    if not settings["pool_script"].is_file():
+        return dict(selected=[])
+    policy = sibling_json(root, settings["pool_script"], "show", "--json").get("trials")
+    if not policy:
+        return dict(selected=[])
+    roster = trial_candidates(policy, args.task, args.primary, args.request)
+    if not roster or not policy["max_runs_per_phase"]:
+        return dict(selected=[])
+    ledger = read_rounds(phase / ROUND_FILE, settings["tools"])
+    def available(reserve=None):
+        return available_trials(root, phase, args.task, roster, policy["max_runs_per_phase"], ledger, reserve)
+    if args.coder is not None:
+        if "/" not in args.coder:
+            args.coder += "/default"
+        roster = [c for c in roster if c == args.coder]
+    selected = available()
+    if args.coder is None:
+        return dict(selected=selected, directories=[str(trial_folder(phase, args.task, c).relative_to(root)) for c in selected])
+    if args.coder not in selected:
+        return dict(selected=[])
+    parse_trailer(args.coder, settings["tools"])
+    command, test = trial_argv(args.command, "--command"), trial_argv(args.test, "--test")
+    tool, model = args.coder.split("/", 1)
+    if command[0] != tool:
+        raise ValueError("trial command must invoke the selected tool")
+    model_args = [command[i + 1:i + 2] for i, arg in enumerate(command) if arg in ("-m", "--model")]
+    if (model != "default" and model_args != [["{model}"]]) or (model == "default" and model_args):
+        raise ValueError("use one -m or --model {model} for a named model, none for the CLI default")
+    if any(arg.startswith("--model=") or arg.startswith("-m") and not arg.startswith("--") and arg != "-m" for arg in command):
+        raise ValueError("use separate arguments for the model selector")
+    if not args.allow or args.max_added is None or args.max_added < 0 or args.timeout <= 0:
+        raise ValueError("supply --allow, a nonnegative --max-added and a positive --timeout")
+    if not args.base or not args.brief or not settings["scope_script"].is_file():
+        raise ValueError("trial needs a base, a brief and the scope gate")
+    base = git(root, "rev-parse", "--verify", "--end-of-options", args.base + "^{commit}").decode().strip()
+    brief = (root / args.brief).read_bytes()
+    if "{brief}" in command:
+        brief.decode()
+    folder = trial_folder(phase, args.task, args.coder)
+    if folder.exists() or args.coder not in available(args.coder):
+        return dict(selected=[])
+    print("trial evidence: " + str(folder.relative_to(root)), file=sys.stderr, flush=True)
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
+    log_dir = common / "coders-trial-logs" / folder.relative_to(root)
+    def terminate(signum, frame):
+        raise SystemExit(128 + signum)
+
+    previous_term = signal.signal(signal.SIGTERM, terminate)
+    previous_int = signal.signal(signal.SIGINT, terminate)
+    try:
+        rounds, logs, patch = execute_trial(root, args, settings, base, command, test, brief, log_dir)
+    finally:
+        signal.signal(signal.SIGINT, previous_int)
+        signal.signal(signal.SIGTERM, previous_term)
+    result = dict(version=1, task=args.task, coder=args.coder, primary=args.primary, base=base,
+                  brief_sha256=hashlib.sha256(brief).hexdigest(), patch_sha256=hashlib.sha256(patch).hexdigest(),
+                  transcript_sha256=logs, rounds=rounds)
+    with tempfile.TemporaryDirectory(dir=folder.parent) as staged:
+        stage = Path(staged) / "run"
+        stage.mkdir()
+        (stage / "trial.patch").write_bytes(patch)
+        (stage / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        stage.rename(folder)
+    return dict(selected=[args.coder], result=str((folder / "result.json").relative_to(root)))
+
+
+def trial_report(phases):
+    counts = defaultdict(Counter)
+    for ledger in phases.values():
+        last = {}
+        for row in ledger.values():
+            key = (row["task"], row["run"])
+            if key not in last or row["round"] > last[key]["round"]:
+                last[key] = row
+        for (task, run), row in last.items():
+            if run == "primary":
+                continue
+            c = counts[row["coder"]]
+            c["runs"] += 1
+            c["ok"] += int(row.get("test_exit") == 0 and row["scope_exit"] == 0)
+            c["unmeasured"] += int(row["version"] == 1)
+            primary = last.get((task, "primary"))
+            if primary:
+                c["paired"] += 1
+                c["primary"] += primary["added"]
+                c["trial"] += row["added"]
+    return [dict(coder=coder, runs=c["runs"], unmeasured=c["unmeasured"], paired=c["paired"],
+                 paired_primary_added=c["primary"], paired_trial_added=c["trial"],
+                 success=dict(numerator=c["ok"], denominator=measured, rate=c["ok"] / measured if measured else None))
+            for coder, c in sorted(counts.items()) for measured in [c["runs"] - c["unmeasured"]]]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -879,6 +1209,15 @@ def main(argv=None):
     kept.add_argument("--kept", action="store_true")
     kept.add_argument("--discarded", dest="kept", action="store_false")
     p.add_argument("--replace", action="store_true")
+    p = sub.add_parser("trial", help="preview or run a local opt-in coder trial, or import its result")
+    p.add_argument("--phase-dir", required=True)
+    for name in ("task", "primary", "coder", "base", "brief", "command", "test", "import-result"):
+        p.add_argument("--" + name)
+    p.add_argument("--request", action="store_true")
+    p.add_argument("--one-round", action="store_true")
+    p.add_argument("--allow", action="append")
+    p.add_argument("--max-added", type=int)
+    p.add_argument("--timeout", type=int, default=300)
     p = sub.add_parser("versions")
     cadence = p.add_mutually_exclusive_group()
     cadence.add_argument("--due", action="store_true")
@@ -892,7 +1231,9 @@ def main(argv=None):
         settings = load_settings(root)
         if args.cmd == "versions":
             return versions(root, args, settings)
-        if args.cmd == "round":
+        if args.cmd == "trial":
+            print(json.dumps(trial(root, args, settings)))
+        elif args.cmd == "round":
             write_round(root, args, settings)
         elif args.cmd == "stamp":
             print(stamp(root, args, settings))
@@ -901,12 +1242,23 @@ def main(argv=None):
             report = report_rows(root, args.since, args.by, settings)
             if phases:
                 report["rounds"] = round_report(phases)
+                trials = trial_report(phases)
+                if trials:
+                    report["trials"] = trials
             if args.json:
                 print(json.dumps(report))
             else:
                 print_report(report)
                 if phases:
                     print_round_report(report["rounds"])
+                if "trials" in report:
+                    print("trial coder\truns\tsuccess\tpaired tasks\tprimary added\ttrial added\tunmeasured")
+                    for row in report["trials"]:
+                        rate = row["success"]
+                        percent = f"{rate['rate']:.1%}" if rate["rate"] is not None else "undefined"
+                        share = f"{rate['numerator']}/{rate['denominator']} ({percent})"
+                        print(row["coder"], row["runs"], share, row["paired"], row["paired_primary_added"],
+                              row["paired_trial_added"], row["unmeasured"], sep="\t")
         elif args.cmd == "check":
             phase_tasks = set() if args.phase_dir else None
             rows, n = check_rows(root, args.base, args.pending, settings, phase_tasks)
@@ -935,7 +1287,7 @@ def main(argv=None):
             if git(root, "status", "--porcelain", "-z"):
                 print("note: the working tree differs from HEAD; components are the working tree's", file=out)
         return 0
-    except (ValueError, OSError, KeyError, TypeError) as exc:
+    except (ValueError, OSError, KeyError, TypeError, sqlite3.Error) as exc:
         print(f"coders: {exc}", file=sys.stderr)
         return 2
 
