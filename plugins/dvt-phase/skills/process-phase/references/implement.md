@@ -14,6 +14,7 @@ review is optional, not part of every write round. The validation policy in
 
 - **Budget checkpoint.** At 50% of the phase's time budget (set in CONTEXT), and at every subsequent 25%, stop starting new plans and report: the metric now against `prove.md`, the plans still open, and the proposed deferrals. The user decides. The exemption for work a locked test needs no longer applies: a locked test whose plan is deferred moves to `NN.1` under a DEC. This scope review is the sanctioned exception to the no-replanning rule; record deferrals in `.planning/todos/NN.1-<topic>.md` and the SUMMARY.
 
+- For every declared paid entry point, the launcher calls `rehearsal --check` before it dispatches, including on resume. Compare actual spend with the trial cited by the proven method. See `references/trials.md`.
 - **3× stop rule.** If a paid run of a step exceeds its proven `prove.md` cost or time by more than 3×, stop fixing forward. Compare the implemented method with the proven one, replace or simplify it, and tell the user in one line. After any failed paid run, and before the second fix to the same step, write one retro line: "is this still the proven method?" The budget is the method-record row on the same asset; a step also stops with a retro line when it used under a third of that budget while items it was given stayed unprocessed (the driver records `coverage = items reviewed / items given`), and when any previously passing item is lost.
 
 - Plans run in `wave` order; tasks within a plan run strictly in sequence.
