@@ -60,9 +60,9 @@ human	False	4	3	0	0	1	1	0	1	0	0/1 (0.0%)</pre></div>
   <h2>When to check the agents</h2>
   <p>At the start of a workflow, a missing answer or an answer at least 14 days old prompts the owner to update, keep the current versions, or ask again later. Each row identifies a role. The default reviewer model belongs to the reviewer alone. The registry lookup has a timeout and can be skipped with <code>--no-latest</code>.</p>
   <div class="terminal"><pre>$ coders versions --driver codex --due
-role	tool	model	model_source	installed	latest	last_answered	update_command
-driver	codex	—	session	0.172.0	0.172.0	—	npm install -g @openai/codex@latest
-reviewer	claude	opus	built-in	2.1.322	2.1.332	—	npm install -g @anthropic-ai/claude-code@latest</pre></div>
+role	tool	selection	model	model_source	installed	latest	last_answered	update_command
+driver	codex	—	—	session	0.172.0	0.172.0	—	npm install -g @openai/codex@latest
+reviewer	claude	—	opus	built-in	2.1.322	2.1.332	—	npm install -g @anthropic-ai/claude-code@latest</pre></div>
   <p class="caption">Captured on 2026-11-29 in a fresh project with the milestone plugin. The command exited 3. Recording a fixture answer of keep made the next check exit 0 silently.</p>
   <h2>Reading the counts</h2>
   <p>The default exclusions cover planning files and generated component indexes. Configure additional paths in <code>coders_tool.settings.json</code>. Files without historical attribution contribute to <code>unknown</code>. An optional mapping marks credited co-authors as inferred. The table measures lines and depends on the committer’s attribution and Git’s ability to follow moves.</p>

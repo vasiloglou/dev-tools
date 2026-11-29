@@ -35,11 +35,11 @@ Name the coder on a commit and count the lines attributed to each coder.
 | `print_report(report)` | function | 495 | (no docstring) |
 | `version_probe(command, timeout)` | function | 510 | (no docstring) |
 | `stamp_path(root)` | function | 520 | (no docstring) |
-| `write_answer(path, today, answer)` | function | 531 | (no docstring) |
-| `read_answer(path, today)` | function | 547 | (no docstring) |
-| `version_roles(root, driver, settings)` | function | 562 | (no docstring) |
-| `versions(root, args, settings)` | function | 579 | (no docstring) |
-| `main(argv)` | function | 618 | (no docstring) |
+| `write_answer(path, today, answer)` | function | 535 | (no docstring) |
+| `read_answer(path, today)` | function | 551 | (no docstring) |
+| `version_roles(root, driver, settings)` | function | 566 | (no docstring) |
+| `versions(root, args, settings)` | function | 591 | (no docstring) |
+| `main(argv)` | function | 630 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index

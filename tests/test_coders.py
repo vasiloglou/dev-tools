@@ -582,3 +582,48 @@ def test_version_stamp_shared_across_worktrees(repo, local_tool, tmp_path):
     tool(linked, "versions", "--answered", "keep", script=local_tool)
     assert json.loads(private.read_text())["answer"] == "keep"
     assert json.loads(shared.read_text())["answer"] == "later"
+
+
+def test_versions_accepts_display_model_alias_and_marks_fallback(repo, local_tool, tmp_path, monkeypatch):
+    import shutil
+
+    commands = tmp_path / "bin"
+    commands.mkdir()
+    (commands / "git").symlink_to(shutil.which("git"))
+    (commands / "claude").write_text("#!/bin/sh\necho 2.0.0\n")
+    (commands / "claude").chmod(0o755)
+    monkeypatch.setenv("PATH", str(commands))
+    shutil.copy(ROOT / "skills/phase/process-phase/scripts/coder_pool.py", repo / "pool.py")
+    configure(local_tool, pool_script="pool.py")
+    (repo / ".devtools").mkdir()
+    (repo / ".devtools/coders.toml").write_text('[roles]\ncoders=["gemini"]\n[coders.claude]\nmodel="sonnet[1m]"\n')
+    rows = json.loads(tool(repo, "versions", "--driver", "codex", "--no-latest", "--json", script=local_tool).stdout)
+    fallback, = [r for r in rows if r["role"] == "coder" and r["tool"] == "claude"]
+    assert fallback["model"] == "sonnet[1m]" and fallback["selection"] == "fallback"
+
+
+def test_versions_shared_stamp_when_worktree_z_is_unavailable(repo, local_tool, tmp_path, monkeypatch):
+    import shutil
+
+    commit(repo, "base", GOOD)
+    linked = tmp_path / "linked"
+    git(repo, "worktree", "add", "--detach", str(linked), "HEAD")
+    real = shutil.which("git")
+    fake = tmp_path / "git"
+    fake.write_text(f'#!/bin/sh\ncase " $* " in *" worktree list --porcelain -z "*) exit 129;; *) exec "{real}" "$@";; esac\n')
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    tool(linked, "versions", "--answered", "keep", script=local_tool)
+    assert json.loads((repo / ".devtools/coders.local.json").read_text())["answer"] == "keep"
+
+
+def test_versions_retains_driver_on_helper_failure(repo, local_tool, tmp_path, monkeypatch):
+    configure(local_tool, pool_script="bad.py", review_script="bad.py")
+    (repo / "bad.py").write_text("raise SystemExit(2)\n")
+    fake = tmp_path / "codex"
+    fake.write_text("#!/bin/sh\necho 1.2.3\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    result = tool(repo, "versions", "--driver", "codex", "--due", "--no-latest", "--json", code=3, script=local_tool)
+    assert [r["role"] for r in json.loads(result.stdout)] == ["driver"]
+    assert "coder" in result.stderr and "reviewer" in result.stderr

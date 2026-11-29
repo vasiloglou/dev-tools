@@ -523,7 +523,11 @@ def stamp_path(root):
     if local.is_file() or not (root / ".git").is_file():
         return local
     # The common metadata dir also works for main checkouts with a separate Git directory.
-    worktrees = git(root, "worktree", "list", "--porcelain", "-z").split(b"\0")
+    try:
+        worktrees = git(root, "worktree", "list", "--porcelain", "-z").split(b"\0")
+    except ValueError:
+        common = (root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").removesuffix(b"\n"))).resolve()
+        return (common.parent if common.name == ".git" else common) / relative
     main = next((line[9:] for line in worktrees if line.startswith(b"worktree ")), None)
     return Path(os.fsdecode(main)) / relative if main else local
 
@@ -564,15 +568,23 @@ def version_roles(root, driver, settings):
     if driver:
         roles.append(dict(role="driver", tool=driver, model="", model_source="session"))
     if settings["pool_script"].is_file():
-        pool = sibling_json(root, settings["pool_script"], "show", "--json")
-        names = [(r["tool"], r["model"]) for r in pool["configured_coders"]]
-        names.extend((r["tool"], r["model"]) for r in pool["coders"]["pool"])
-        for tool, model in dict.fromkeys(names):
-            roles.append(dict(role="coder", tool=tool, model=model or "default",
-                              model_source="configured" if model else "CLI default"))
+        try:
+            pool = sibling_json(root, settings["pool_script"], "show", "--json")
+            configured = [(r["tool"], r["model"]) for r in pool["configured_coders"]]
+            active = [(r["tool"], r["model"]) for r in pool["coders"]["pool"]]
+            for tool, model in dict.fromkeys(configured + active):
+                fallback = pool["coders"]["fallback"] and (tool, model) in active
+                roles.append(dict(role="coder", tool=tool, model=model or "default",
+                                  model_source="configured" if model else "CLI default",
+                                  selection="fallback" if fallback else "configured"))
+        except (OSError, KeyError, TypeError, ValueError):
+            print("versions: coder pool unavailable; check its configuration", file=sys.stderr)
     if settings["review_script"].is_file():
         selection = ["--driver", driver] if driver else []
-        roles.append(sibling_json(root, settings["review_script"], "reviewer", *selection))
+        try:
+            roles.append(sibling_json(root, settings["review_script"], "reviewer", *selection))
+        except (OSError, ValueError):
+            print("versions: reviewer unavailable; check its settings or supply --driver", file=sys.stderr)
     return roles
 
 
@@ -595,7 +607,7 @@ def versions(root, args, settings):
     probes = {}
     for row in rows:
         tool = row["tool"]
-        if not re.fullmatch(TOOL, tool) or (row["model"] and not re.fullmatch(MODEL, row["model"])):
+        if not re.fullmatch(TOOL, tool) or not isinstance(row["model"], str) or (row["model"] and not row["model"].isprintable()):
             raise ValueError("invalid tool or model in version role configuration")
         if tool not in probes:
             limit = settings["version_timeout_seconds"]
@@ -608,7 +620,7 @@ def versions(root, args, settings):
     if args.json:
         print(json.dumps(rows))
     else:
-        columns = ("role", "tool", "model", "model_source", "installed", "latest", "last_answered", "update_command")
+        columns = ("role", "tool", "selection", "model", "model_source", "installed", "latest", "last_answered", "update_command")
         print("\t".join(columns))
         for row in rows:
             print("\t".join(row.get(k) or "—" for k in columns))
