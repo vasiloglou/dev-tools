@@ -526,3 +526,59 @@ def test_versions_due_corpus(repo, local_tool, tmp_path, monkeypatch):
     for answer in expected["answers"]:
         tool(repo, "versions", "--answered", answer, script=local_tool)
         assert json.loads(path.read_text()) == {"version":1,"answer":answer,"date":today.isoformat()}
+
+
+def test_version_roles_and_timeout(repo, local_tool, tmp_path, monkeypatch):
+    import shutil
+
+    tools = tmp_path / "commands"
+    tools.mkdir()
+    (tools / "git").symlink_to(shutil.which("git"))
+    (tools / "claude").write_text("#!/bin/sh\necho '2.3.4 (Claude Code)'\n")
+    (tools / "claude").chmod(0o755)
+    log = tmp_path / "registry"
+    (tools / "npm").write_text(f'#!/bin/sh\necho "$*" >> "{log}"\nexec /bin/sleep 5\n')
+    (tools / "npm").chmod(0o755)
+    monkeypatch.setenv("PATH", str(tools))
+    pool = repo / "pool.py"
+    review = repo / "review.py"
+    shutil.copy(ROOT / "skills/phase/process-phase/scripts/coder_pool.py", pool)
+    shutil.copy(ROOT / "skills/milestone/process-phase/scripts/review_tool.py", review)
+    (repo / ".devtools").mkdir()
+    (repo / ".devtools/coders.toml").write_text('[roles]\ncoders=["gemini"]\n[coders.gemini]\nmodel="custom"\n')
+    configure(local_tool, pool_script="pool.py", review_script="review.py", version_timeout_seconds=1.5)
+    rows = json.loads(tool(repo, "versions", "--driver", "codex", "--json", script=local_tool).stdout)
+    by_role = {(row["role"], row["tool"]): row for row in rows}
+    assert by_role["coder", "gemini"]["model"] == "custom"
+    assert by_role["coder", "gemini"]["installed"] == "unknown"
+    assert by_role["reviewer", "claude"]["model"] == "opus"
+    assert by_role["reviewer", "claude"]["model_source"] == "built-in"
+    assert by_role["coder", "claude"]["model"] == "default"
+    assert by_role["driver", "codex"]["model"] == ""
+    assert all(row["latest"] == "unknown" for row in rows)
+    assert len(log.read_text().splitlines()) == 3
+    review.with_suffix(".settings.json").write_text('{"reviewer":"claude","claude_model":"custom-review"}')
+    configure(local_tool, review_script="review.py")
+    log.unlink()
+    rows = json.loads(tool(repo, "versions", "--driver", "codex", "--no-latest", "--json", script=local_tool).stdout)
+    assert [r["role"] for r in rows] == ["driver", "reviewer"]
+    assert rows[-1]["model"] == "custom-review" and rows[-1]["model_source"] == "configured"
+    assert not log.exists()
+
+
+def test_version_stamp_shared_across_worktrees(repo, local_tool, tmp_path):
+    commit(repo, "base", GOOD)
+    linked = tmp_path / "linked"
+    git(repo, "worktree", "add", "--detach", str(linked), "HEAD")
+    tool(linked, "versions", "--answered", "later", script=local_tool)
+    shared = repo / ".devtools/coders.local.json"
+    assert json.loads(shared.read_text())["answer"] == "later"
+    assert not (linked / ".devtools/coders.local.json").exists()
+    assert not tool(linked, "versions", "--due", script=local_tool).stdout
+    (linked / ".devtools").mkdir()
+    private = linked / ".devtools/coders.local.json"
+    private.write_text("corrupt")
+    assert "stamp" in tool(linked, "versions", "--due", code=2, script=local_tool).stderr
+    tool(linked, "versions", "--answered", "keep", script=local_tool)
+    assert json.loads(private.read_text())["answer"] == "keep"
+    assert json.loads(shared.read_text())["answer"] == "later"

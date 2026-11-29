@@ -430,7 +430,13 @@ def resolve(config: dict, installed: dict) -> dict:
     capacity = len(pool) * limits["max_sessions_per_account"]
     coders = {"pool": pool, "fallback": fallback, **limits, "capacity": capacity,
               "effective_tracks": min(limits["max_tracks"], capacity)}
-    return {"installed": {name: path for name, path in installed.items() if path},
+    configured = []
+    for name in dict.fromkeys(candidates):
+        if name in KNOWN_TOOLS:
+            defaults = table(config, "tools", name)
+            model = table(config, "coders", name).get("model", defaults.get("model", ""))
+            configured.append({"tool": name, "model": model})
+    return {"configured_coders": configured, "installed": {name: path for name, path in installed.items() if path},
             "coders": coders, "warnings": warnings}
 
 

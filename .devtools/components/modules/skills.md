@@ -8,32 +8,38 @@ Name the coder on a commit and count the lines attributed to each coder.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Refused` | class(ValueError) | 30 | A part of a coder trailer does not match the grammar. |
-| `git(root, *args)` | function | 34 | (no docstring) |
-| `load_settings(root)` | function | 42 | (no docstring) |
-| `parse_trailer(value, tools) -> dict` | function | 71 | (no docstring) |
-| `coder_name(parsed)` | function | 99 | (no docstring) |
-| `coder_of(trailers, coauthors, settings)` | function | 103 | (no docstring) |
-| `trailer_fields(block)` | function | 118 | (no docstring) |
-| `sibling_json(root, script, *args)` | function | 127 | (no docstring) |
-| `stamp(root, args, settings)` | function | 134 | (no docstring) |
-| `counted(path, settings)` | function | 174 | (no docstring) |
-| `zpaths(raw)` | function | 178 | (no docstring) |
-| `octopus_paths(root, commit, parents)` | function | 182 | (no docstring) |
-| `changed_paths(root, sha, parents)` | function | 194 | (no docstring) |
-| `check_rows(root, base, pending, settings)` | function | 205 | (no docstring) |
-| `component_map(root, settings, required)` | function | 251 | (no docstring) |
-| `history_coders(root, head, settings)` | function | 268 | (no docstring) |
-| `who_rows(root, paths, by, settings)` | function | 279 | (no docstring) |
-| `repairs_field(value)` | function | 318 | (no docstring) |
-| `revisions(root, since)` | function | 324 | Select commit events while preserving access to older lines for attribution. |
-| `file_changes(root, before, after)` | function | 342 | Yield both pathnames and modes, including a detected rename. |
-| `blame_intervals(root, revision, path)` | function | 354 | (no docstring) |
-| `text_sizes(root, empty, revision, paths)` | function | 363 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
-| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 378 | (no docstring) |
-| `report_rows(root, since, by, settings)` | function | 391 | (no docstring) |
-| `print_report(report)` | function | 486 | (no docstring) |
-| `main(argv)` | function | 498 | (no docstring) |
+| `Refused` | class(ValueError) | 34 | A part of a coder trailer does not match the grammar. |
+| `git(root, *args)` | function | 38 | (no docstring) |
+| `load_settings(root)` | function | 46 | (no docstring) |
+| `parse_trailer(value, tools) -> dict` | function | 80 | (no docstring) |
+| `coder_name(parsed)` | function | 108 | (no docstring) |
+| `coder_of(trailers, coauthors, settings)` | function | 112 | (no docstring) |
+| `trailer_fields(block)` | function | 127 | (no docstring) |
+| `sibling_json(root, script, *args)` | function | 136 | (no docstring) |
+| `stamp(root, args, settings)` | function | 143 | (no docstring) |
+| `counted(path, settings)` | function | 183 | (no docstring) |
+| `zpaths(raw)` | function | 187 | (no docstring) |
+| `octopus_paths(root, commit, parents)` | function | 191 | (no docstring) |
+| `changed_paths(root, sha, parents)` | function | 203 | (no docstring) |
+| `check_rows(root, base, pending, settings)` | function | 214 | (no docstring) |
+| `component_map(root, settings, required)` | function | 260 | (no docstring) |
+| `history_coders(root, head, settings)` | function | 277 | (no docstring) |
+| `who_rows(root, paths, by, settings)` | function | 288 | (no docstring) |
+| `repairs_field(value)` | function | 327 | (no docstring) |
+| `revisions(root, since)` | function | 333 | Select commit events while preserving access to older lines for attribution. |
+| `file_changes(root, before, after)` | function | 351 | Yield both pathnames and modes, including a detected rename. |
+| `blame_intervals(root, revision, path)` | function | 363 | (no docstring) |
+| `text_sizes(root, empty, revision, paths)` | function | 372 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
+| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 387 | (no docstring) |
+| `report_rows(root, since, by, settings)` | function | 400 | (no docstring) |
+| `print_report(report)` | function | 495 | (no docstring) |
+| `version_probe(command, timeout)` | function | 510 | (no docstring) |
+| `stamp_path(root)` | function | 520 | (no docstring) |
+| `write_answer(path, today, answer)` | function | 531 | (no docstring) |
+| `read_answer(path, today)` | function | 547 | (no docstring) |
+| `version_roles(root, driver, settings)` | function | 562 | (no docstring) |
+| `versions(root, args, settings)` | function | 579 | (no docstring) |
+| `main(argv)` | function | 618 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index
@@ -235,23 +241,24 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | `load_brief(path) -> tuple[Path, dict]` | function | 481 | (no docstring) |
 | `changed_files(root, out, brief) -> list[str]` | function | 489 | (no docstring) |
 | `pick_reviewer(args, settings) -> str` | function | 500 | (no docstring) |
-| `command(name, settings) -> tuple[list[str], str]` | function | 511 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
-| `preconditions(name) -> list[str]` | function | 525 | (no docstring) |
-| `cmd_run(args, settings) -> int` | function | 536 | (no docstring) |
-| `watch(root, out) -> int` | function | 567 | (no docstring) |
-| `rounds(paths) -> list[Path]` | function | 602 | (no docstring) |
-| `alive(pid) -> bool` | function | 614 | (no docstring) |
-| `run_state(run) -> str` | function | 622 | (no docstring) |
-| `split_row(line) -> list[str]` | function | 629 | The cells of a table row, with or without its outer pipes. |
-| `ledger_rows(text) -> list[dict]` | function | 637 | The rows of the findings table: from its Id header to the next heading or table, |
-| `says_none(text) -> bool` | function | 662 | (no docstring) |
-| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 666 | (no docstring) |
-| `cmd_status(args, settings) -> int` | function | 706 | (no docstring) |
-| `run_gh(args) -> str` | function | 778 | (no docstring) |
-| `pr_view(number) -> dict` | function | 788 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 794 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 839 | (no docstring) |
-| `main(argv) -> int` | function | 869 | (no docstring) |
+| `cmd_reviewer(args, settings) -> int` | function | 514 | Print the effective reviewer role without starting a reviewer. |
+| `command(name, settings) -> tuple[list[str], str]` | function | 525 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
+| `preconditions(name) -> list[str]` | function | 539 | (no docstring) |
+| `cmd_run(args, settings) -> int` | function | 550 | (no docstring) |
+| `watch(root, out) -> int` | function | 581 | (no docstring) |
+| `rounds(paths) -> list[Path]` | function | 616 | (no docstring) |
+| `alive(pid) -> bool` | function | 628 | (no docstring) |
+| `run_state(run) -> str` | function | 636 | (no docstring) |
+| `split_row(line) -> list[str]` | function | 643 | The cells of a table row, with or without its outer pipes. |
+| `ledger_rows(text) -> list[dict]` | function | 651 | The rows of the findings table: from its Id header to the next heading or table, |
+| `says_none(text) -> bool` | function | 676 | (no docstring) |
+| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 680 | (no docstring) |
+| `cmd_status(args, settings) -> int` | function | 720 | (no docstring) |
+| `run_gh(args) -> str` | function | 792 | (no docstring) |
+| `pr_view(number) -> dict` | function | 802 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 808 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 853 | (no docstring) |
+| `main(argv) -> int` | function | 883 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
 Components: phase.coder_pool
@@ -285,8 +292,8 @@ coder_pool.py: the coding assistants Implement may use, and how many at once (pr
 | `detect(which) -> dict` | function | 370 | Map each known tool to its PATH location (None when absent). |
 | `coder_accounts(config, tool) -> list` | function | 375 | One pool entry per account of a coder. A coder with no model or effort of its own |
 | `resolve(config, installed) -> dict` | function | 400 | The coder pool and its parallel limits, with what was dropped or replaced as warnings. |
-| `render(resolved) -> str` | function | 437 | (no docstring) |
-| `main(argv) -> int` | function | 454 | (no docstring) |
+| `render(resolved) -> str` | function | 443 | (no docstring) |
+| `main(argv) -> int` | function | 460 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.codex_gate — `skills/phase/process-phase/scripts/codex_gate.py`
 Components: phase.codex_gate
