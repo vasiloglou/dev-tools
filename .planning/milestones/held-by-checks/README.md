@@ -37,7 +37,7 @@ and a trial is a GND experiment (the owner's direction of 2026-11-29).
   covers the receipt, change and coder-brief checks. Claude Code returned nine findings.
   Seven repairs are in `df281ba`. The [findings ledger](notes/reviews/phase-3-r1/FINDINGS.md)
   gives the reasons for the two rejected changes. [PR 61](https://github.com/vasiloglou/dev-tools/pull/61) merged at `a2d6389` after all three GitHub checks succeeded. The owner authorized a one-time bypass at `d708e9e`.
-- **Phase 4:** started on the merged main with `auto=true`. Commit `970177f` records the failing acceptance check and the spec gate.
+- **Phase 4:** started on the merged main with `auto=true`. Commit `970177f` records the failing acceptance check and the spec gate. [Record 005](005-phase-4.md) covers trial registration, proof and the paid-launch checks. All twelve findings from the [Claude Code review](notes/reviews/phase-4-r1/review.md) have [recorded dispositions](notes/reviews/phase-4-r1/FINDINGS.md). The owner authorized publication after all three local CI jobs exit 0.
 - **Phases:**
   1. The index sees a script that runs another (issue 39).
   2. A hand-off note's inventory is data (issue 40).
@@ -59,4 +59,4 @@ and a trial is a GND experiment (the owner's direction of 2026-11-29).
 - On 2026-11-29 the owner authorized opening phase 1's pull request against `main`
   after local CI.
 - **Records:** [001-plan.md](001-plan.md), the plan gate; [002-phase-1.md](002-phase-1.md),
-  phase 1; [003-phase-2.md](003-phase-2.md), phase 2; [004-phase-3.md](004-phase-3.md), phase 3.
+  phase 1; [003-phase-2.md](003-phase-2.md), phase 2; [004-phase-3.md](004-phase-3.md), phase 3; [005-phase-4.md](005-phase-4.md), phase 4.
