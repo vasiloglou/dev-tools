@@ -215,7 +215,11 @@ lost costs a mistake nobody can trace.
 
 **Where carried rules go.** Every shipped skill and agent that has project-specific
 matter points to one file: `references/project.md` in the `process-phase` skill's
-folder. The project owns it and the sync never touches it. Before writing, list what
+folder. The project owns it and the sync never touches it. For a phase-workflow project, place this pointer in its agent instruction file so a trial requested outside Discuss is registered too.
+
+> Register every proposed trial with `trial --new` as described in the process-phase trials reference.
+
+Before writing, list what
 the shipped text expects it to answer:
 
 ```bash
