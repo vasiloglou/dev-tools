@@ -48,7 +48,7 @@ git switch phase/02-<slug> 2>/dev/null || git switch -c phase/02-<slug> <base_br
 ```
 
 - Never commit on `base_branch` or `release_branch` during a phase; Close merges the phase branch back. The only exception is a bootstrap phase, whose STATE records `phase_branch` equal to `base_branch`.
-- `phase_branch` is not a status field and `advance` does not change it. After creating the phase branch, run `phase_tool.py branch --set phase/NN-<slug>`, the only writer of that key, and include `STATE.md` in the Discuss commit. Never edit STATE's frontmatter by hand.
+- After creating the primary phase branch, select it with `phase_tool.py branch --set phase/NN-<slug>` and include `STATE.md` in the Discuss commit. With branch checking enabled, moving to a different phase through activation, completion or inferred advancement saves the departing phase’s registrations and selects the base branch for the new phase. Select its primary branch when it is ready.
 
 The phase example enables `phase_branch_check`. In a project that adopted
 the phase workflow earlier, set it to `true` in the phase tool's settings to
@@ -67,7 +67,13 @@ Registration keeps the checkout on its current branch. The phase's primary
 branch and any branch named by a registered trial also count. `advance` and
 `complete` refuse while relevant work remains on an unregistered branch.
 An unavailable judge must be restored before either transition can proceed.
-The observations cover local branches in this clone.
+The observations cover local branches in this clone. A commit belongs to a
+branch for this check if the base and every other registered branch of the
+current phase lack it in their Git history. A regular merge makes the original
+commits reachable. A squash merge or cherry-pick can leave them on a local
+branch even when the base contains the same file contents. Registration for
+another phase covers only that phase. When plan paths overlap, inspect the
+commits before registering the branch for the current phase.
 
 ## 4. Dirty-tree policy
 

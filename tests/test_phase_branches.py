@@ -156,8 +156,15 @@ def test_enabled_missing_base_or_judge_refuses_and_off_mode_never_needs_gnd(tmp_
     p.branch("topic/files", "src/reader.py")
     before = p.state.read_bytes(), p.roadmap.read_bytes()
     reply = p.command("advance", "--to", "context_approved", expected=2)
-    assert reply["error"]["code"] != "INTERNAL"
+    assert reply["error"]["code"] == "BRANCH_JUDGE"
+    assert "install" in reply["error"]["hint"]
     assert before == (p.state.read_bytes(), p.roadmap.read_bytes())
+    p.state.write_bytes(before[0].replace(b"phase_status: not_started", b"phase_status: verified"))
+    verified = p.state.read_bytes()
+    closed = p.command("complete", "--phase", "01", expected=2)
+    assert closed["error"]["code"] == "BRANCH_JUDGE" and "install" in closed["error"]["hint"]
+    assert (p.state.read_bytes(), p.roadmap.read_bytes()) == (verified, before[1])
+    p.state.write_bytes(before[0])
     original = p.state.read_text()
     p.state.write_text(original.replace("base_branch: main", "base_branch: absent"))
     p.command("facts", "--phase", "01", "--branches", expected=2)
@@ -271,4 +278,23 @@ def test_unreadable_plan_cannot_produce_a_successful_scan(tmp_path):
     before = p.state.read_bytes(), p.roadmap.read_bytes()
     err = p.command("advance", "--to", "context_approved", expected=2)["error"]
     assert err["code"] == "BRANCH_SCAN" and "plan" in err["message"]
+    assert (p.state.read_bytes(), p.roadmap.read_bytes()) == before
+
+
+@pytest.mark.skipif(not GND, reason="requires the installed branch judge")
+@pytest.mark.parametrize("flags", [("GIT_LITERAL_PATHSPECS",), ("GIT_GLOB_PATHSPECS",),
+                                  ("GIT_ICASE_PATHSPECS",), ("GIT_NOGLOB_PATHSPECS",),
+                                  ("GIT_GLOB_PATHSPECS", "GIT_NOGLOB_PATHSPECS")])
+def test_inherited_git_pathspec_options_do_not_change_a_transition(flags, tmp_path):
+    p = Project(tmp_path)
+    p.branch("work/nested", "docs/deep/note.rst")
+    p.branch("unrelated/uppercase", "docs/deep/unrelated.RST")
+    env = dict(os.environ)
+    for key in flags:
+        env[key] = "1"
+    before = p.state.read_bytes(), p.roadmap.read_bytes()
+    report = p.command("status", "--phase", "01", env=env)["data"]
+    assert report["phase_branches"] == [{"branch": "work/nested", "registered": False}]
+    result = p.command("advance", "--to", "context_approved", expected=1, env=env)
+    assert result["error"]["code"] == "UNREGISTERED_BRANCH"
     assert (p.state.read_bytes(), p.roadmap.read_bytes()) == before

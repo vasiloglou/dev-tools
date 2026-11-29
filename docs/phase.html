@@ -107,7 +107,25 @@
     <p>The phase example checks local branches when a phase advances or completes. In this fixture, a commit on a second branch changes a file named by the plan. Registering that branch lets the phase proceed.</p>
   </div>
   <div class="term"><div class="bar"><i></i><i></i><i></i><b>local phase branch check</b><em>captured</em></div>
-  <pre>$ phase_tool.py advance --to context_approved
+  <pre>$ phase_tool.py status --phase 01
+phase_tool.status: ok
+current_phase: 01
+phase_status: not_started
+active_step: None
+next_step: discuss
+completed_phases: []
+phase_dir: .planning/phases/01-reader
+phase_title: Reader
+missing: []
+blockers: []
+deps_complete: True
+gates_applicable: [&quot;PG1&quot;, &quot;PG2&quot;, &quot;PG3&quot;, &quot;PG5&quot;, &quot;PG6&quot;, &quot;PG8&quot;, &quot;PG9&quot;, &quot;PG10&quot;, &quot;PG11&quot;, &quot;PG12&quot;, &quot;PG13&quot;, &quot;PG14&quot;]
+branch: main
+dirty: False
+phase_branches: [{&quot;branch&quot;: &quot;topic/reader&quot;, &quot;registered&quot;: false}]
+branch_issues: [{&quot;file&quot;: &quot;.planning&quot;, &quot;line&quot;: 0, &quot;message&quot;: &quot;Register this branch for the phase with branch --register NAME --phase NN. {\&quot;$branch\&quot;: \&quot;topic/reader\&quot;, \&quot;$phase\&quot;: \&quot;01\&quot;}&quot;, &quot;rule&quot;: &quot;phase_work_branch_registered&quot;}]
+[exit 0]
+$ phase_tool.py advance --to context_approved
 phase_tool.advance: FAILED
 error UNREGISTERED_BRANCH: phase work is on an unregistered branch
 hint: run branch --register NAME --phase 01

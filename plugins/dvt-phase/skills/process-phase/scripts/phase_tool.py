@@ -276,10 +276,10 @@ def issue(file: str, line: int, rule: str, message: str) -> dict:
     return {"file": file, "line": line, "rule": rule, "message": message}
 
 
-def git(root: Path, *args: str):
+def git(root: Path, *args: str, env=None):
     """Run git in root; return stdout or None when git is unavailable or fails."""
     try:
-        proc = subprocess.run(["git", *args], cwd=str(root), capture_output=True, text=True, timeout=30)
+        proc = subprocess.run(["git", *args], cwd=str(root), capture_output=True, text=True, timeout=30, env=env)
     except (OSError, UnicodeError, subprocess.SubprocessError):
         return None
     return proc.stdout if proc.returncode == 0 else None
@@ -2022,7 +2022,7 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
         # without GND. An enabled requirement or native experiment still needs its judge.
         if (trial_gnd(pl) or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
                 or not facts.get("trial_home") or not facts.get("trial_log")):
-            issues.extend(judge_trial_facts(pl, facts))
+            issues.extend(judge_phase_facts(pl, facts))
         elif notes is not None:
             notes.append("GND is unavailable. The method table was checked. The trial rules were not judged.")
     return issues
@@ -2327,6 +2327,11 @@ def branch_facts(pl, nn, state, trials=None):
                 # The plan grammar admits * patterns as well as literal paths and directories.
                 paths.add((":()" if "*" in name else ":(literal)") + name)
 
+    # The phase plan defines case-sensitive literal paths and * patterns. Shell-wide
+    # Git pathspec overrides must not change those semantics for the history walk.
+    history_env = os.environ.copy()
+    for option in ("GIT_LITERAL_PATHSPECS", "GIT_GLOB_PATHSPECS", "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS"):
+        history_env.pop(option, None)
     work = []
     seen = {}
     for name, tip in tips.items():
@@ -2341,7 +2346,7 @@ def branch_facts(pl, nn, state, trials=None):
             # from every parent. A straight merge of a base edit therefore adds no branch work.
             changes = git(pl.root, "-c", "core.quotePath=true", "log", "--full-history", "-c", "--no-renames",
                           "--no-notes", "--no-decorate", "--no-show-signature", "--format=", "--name-only",
-                          tip, "--not", *sorted(exclusions), "--", *sorted(paths))
+                          tip, "--not", *sorted(exclusions), "--", *sorted(paths), env=history_env)
             if changes is None:
                 raise ToolError("BRANCH_SCAN", f"could not read the history of {name}", exit_code=2)
             seen[key] = bool(changes)
@@ -2356,7 +2361,7 @@ def branch_facts(pl, nn, state, trials=None):
 
 def check_phase_branches(pl, nn, state, trials=None):
     facts = branch_facts(pl, nn, state, trials)
-    findings = judge_trial_facts(pl, facts, family="branches")
+    findings = judge_phase_facts(pl, facts, family="branches")
     return facts, findings
 
 
@@ -2707,7 +2712,7 @@ def cmd_rehearsal(pl: Planning, args) -> dict:
     facts, overrides = rehearsal_launch_facts(pl, requested, modes[0], assets, args.dec, digest, config, receipt_file)
     if args.facts:
         return {"facts": facts}
-    findings = judge_trial_facts(pl, facts)
+    findings = judge_phase_facts(pl, facts)
     if findings:
         raise ToolError("SPEND_REFUSED", "rehearsal check refused the launch", "resolve the listed findings",
                         1, {"issues": findings, "overrides": overrides})
@@ -2900,10 +2905,11 @@ def trial_checker(pl: Planning) -> Path:
     return checker
 
 
-def judge_trial_facts(pl: Planning, facts: dict, family="trials") -> list:
+def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+    scope, code = ("branch", "BRANCH_JUDGE") if family == "branches" else ("trial", "TRIAL_JUDGE")
     checker = trial_checker(pl)
     if not checker.is_file():
-        raise ToolError("TRIAL_JUDGE", "the installed components rule checker is missing",
+        raise ToolError(code, "the installed components rule checker is missing",
                         "install the components skill and GND v0.6.0", 2)
     with tempfile.TemporaryDirectory() as directory:
         packet = Path(directory) / "trial-facts.json"
@@ -2912,16 +2918,16 @@ def judge_trial_facts(pl: Planning, facts: dict, family="trials") -> list:
                                  "--" + family, str(packet), "--format", "json"], cwd=pl.root,
                                 capture_output=True, text=True)
     if result.returncode not in (0, 1):
-        raise ToolError("TRIAL_JUDGE", result.stderr.strip() or "trial judgment unavailable",
-                        "check the installed components skill and GND v0.6.0", 2)
+        raise ToolError(code, result.stderr.strip() or f"{scope} judgment unavailable",
+                        "install the components skill and its configured GND v0.6.0 judge", 2)
     try:
         findings = json.loads(result.stdout)["results"]
         if not isinstance(findings, list) or bool(findings) != bool(result.returncode):
-            raise ValueError("inconsistent trial verdict")
+            raise ValueError(f"inconsistent {scope} verdict")
         return [issue(PLANNING, 0, row["rule"], "%s %s" % (row["remedy"], json.dumps(row["binding"], sort_keys=True)))
                 for row in findings]
     except (KeyError, TypeError, ValueError) as exc:
-        raise ToolError("TRIAL_JUDGE", "invalid trial verdict: %s" % exc, exit_code=2) from exc
+        raise ToolError(code, f"invalid {scope} verdict: {exc}", exit_code=2) from exc
 
 
 def cmd_facts(pl: Planning, args) -> dict:
