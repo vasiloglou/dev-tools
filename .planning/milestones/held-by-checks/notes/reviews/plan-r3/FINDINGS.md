@@ -1,0 +1,33 @@
+# Findings ledger: plan-r3
+
+One row per finding the review returned, under the reviewer's own id. Fill every cell:
+
+- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
+- Class: blocking, hardening or completeness, assigned here, not by the reviewer
+  (review-convergence.md).
+- Disposition: fixed, deferred, rejected or open.
+- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
+  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
+- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
+  for a rejected one.
+
+If the review returned no findings, replace the table with the line: No findings.
+
+| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
+|---|---|---|---|---|---|---|
+| F1 | The rule check's normal path refuses the report GND writes for an `any_of` rule with diagnostics (version 17; the script reads 16) | yes | blocking | fixed | 771928b | Reproduced: `judge(..., diagnose=True)` on the trial's override model raised that Problem with GND 0.5.1 and 0.5.2. Plan section 3 says what the trial did not show; phase 2 makes `rules_check.py` read the pinned tag's reports; P2.12 and P3.12 run the rules through `check` and `test`, with diagnostics |
+| F2 | Phase 2 has no callable judge for a hand-off population; `rules_check.py` already loads the phase tool | yes | blocking | fixed | 771928b | Reproduced: line 318 allows `about` components or plans only; line 821 is `exec_module`. Phase 2 owns the judge interface (deliverable; P2.12); S0.2 now says what the script reaches today; a project without the rule check gets the did-not-run line (P2.8) |
+| F3 | The section 9 rule gate exits 0 with GND absent and judges no examples here | yes | blocking | fixed | 771928b | Reproduced: exit 2 here (no rules file), exit 0 with `skip:` with GND off the path, exit 1 with `--require`. Section 9's gate and C3b rewritten: `--require`, expected rule ids, both examples, the plugin that holds the needed scripts; spelling unresolved until the spec |
+| F4 | P2.8, P2.9, P2.2 and the section 9 gate give incompatible results for one hand-off | yes | blocking | fixed | 771928b | Reproduced: by reading the four clauses. `missing_ignored` and `ready` are raw and the same with or without GND; a waiver is a separate list, `waived_ignored`; C2, P2.2, P2.8, P2.9, section 9 and D24 agree on it |
+| F5 | `gnd verify` checks the document the sidecar names, not the branch's note, and needs a bundle | yes | blocking | fixed | 771928b | Reproduced: for the bundle: `gnd verify` without `--artifacts` exited 3. The document point rests on the contract's text (the sidecar's `document` is the path verified) and the reviewer's reading of the verifier; not run here. `takeover` checks the sidecar's document and digest against the note it opened, and builds the bundle from the shipped model; P2.11 |
+| F6 | A path that is not UTF-8 cannot be written into the note at all | yes | blocking | fixed | 771928b | Reproduced: `_one_line(os.fsdecode(b'bad\xff')).encode('utf-8')` raised UnicodeEncodeError. P2.1 now has such a path among the first 25 bullets and asks `write` to exit 0 |
+| F7 | The brief check passes a brief whose record cites no receipt; the brief's facts have no source | yes | blocking | fixed | 771928b | Reproduced: by reading P3.5 against C3. P3.5 refuses a record with no receipt or an unknown one; the brief carries one data line a command writes, which is what is read (section 2) |
+| F8 | P3.10's standing binding is not in the head population of a change view | yes | blocking | fixed | 771928b | Reproduced: by reading; the trial's standing case was hand-made with the old module in both populations. The first rule is over the modules of the tree at each side of a view, not over what a change adds (section 2); P3.10 is built in git and run through two views |
+| F9 | Exit 2 is not tested at several callers and collides with the phase tool's `NEEDS_DEC` | yes | blocking | fixed | 771928b | Reproduced: `phase_tool.py` line 1558 raises `NEEDS_DEC` with exit 2. C3b names the cause in the output where the code is taken; P6.11 runs a stand-in judge at every caller; P6.3 and P5.8 amended |
+| F10 | An update makes GND a condition of the prove step, and adds a finding, with default settings | yes | blocking | fixed | 771928b | Reproduced: by reading P4.15 and P4.14 as they were. D25 now rules what happens with no GND (proposed: the row alone, marked); P4.14 is a note with the exit unchanged, a named exception to S0.1; P4.19 tests the upgrade |
+| F11 | `gnd exp init`'s default kind cannot close; exit 3 is a third outcome | yes | blocking | fixed | 771928b | Reproduced: an experiment made with the default kind closed with 14, `unmet-conformance`, on complete conclusions. `trial --new` passes an explicit kind (section 2, P4.15); P4.16 tells 14, 3 and an all-unanswered close apart |
+| F12 | P4.16 misses an open row with complete conclusions, and a kept trial with no answer | yes | hardening | fixed | 771928b | Reproduced: by reading P4.16 as it was; `gnd exp close` writes nothing. P4.16 defines the row's "closed" as a past act with the conclusions' digest and lists each disagreement that fails; an interrupted `trial --new` is named (P4.15) |
+| F13 | The probe cannot see the launcher P4.3 says it fails; a new mode keeps an old pass | yes | hardening | fixed | 771928b | Reproduced: by reading P4.3 against section 2's own limit. P4.3 no longer claims it: the fixture shows the probe passing that launcher and the record names the limit; a pass is recorded per declared mode |
+| F14 | The pull-request job cannot replay the branch check; issue 55's decision override has no home | yes | hardening | fixed | 771928b | Reproduced: by reading; a runner has no clone-local branches. Section 2 and P6.12 say the branch check is held in the clone; D20 as amended gives a project's own command D8's override (P6.4), which the owner rules |
+| F15 | The dependency table releases phases before rulings they use; phase 1's spec does not discharge S0.8 | yes | completeness | fixed | 771928b | Reproduced: by reading the table and the spec's section 4. Table and each phase's spec line amended (D20, D22, D8); S0.8 names phase 1's exemption and the spec has the row |
+| F16 | Phase 1 spec: `--` before a script is treated as not running a file; `resolve_loads` is declared as a set and described as a map | yes | hardening | fixed | 771928b | Reproduced: `python3 -B -- rules_check.py --help` exited 0; spec line 144 against the paragraph under it. Spec 6.1: `--` ends the options; the signature is a map from target to lines; T3 has the case |

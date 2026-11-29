@@ -57,6 +57,8 @@ Run from the repository root, with Python 3.11 or newer.
 | All tests | `uv run --no-project --with pytest python -m pytest tests -q` |
 | One test file (a focused gate) | `uv run --no-project --with pytest python -m pytest tests/<file>.py -q` |
 | The plugins match the skills | `python3 devtools/build_plugins.py --check` |
+| The three hand-off rules judge their examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require` |
+| The search requirement rules judge their examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require` |
 | Whether a release is due | `python3 devtools/release_plugins.py status` |
 | The component index is current, and no baseline is kept (`allow_baseline` is false here; when a phase closes; `tests/test_own_index.py` runs it too) | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict` |
 | The index against what a change touched (before a pull request, after `git fetch origin`) | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py changed --base origin/main` |
@@ -65,7 +67,7 @@ Run from the repository root, with Python 3.11 or newer.
 There is no lint command. The tests run on the machine that makes the change, and the
 `gates` workflow (`.github/workflows/gates.yml`) runs the gates above, but for the
 release status and `ci_local.sh`, on each pull request and on `main`: Linux with Python
-3.11 and 3.14, macOS with 3.14, and GND 0.4.0 with its `synth` extra. The tests that need
+3.11 and 3.14, macOS with 3.14, and GND from tag v0.6.0 with its `synth` extra. The tests that need
 the `claude` CLI skip there. Run `devtools/ci_local.sh` before every push: a plain test
 run here can pass where CI fails. A record still cites the gates it ran itself; a
 workflow run is cited by its URL.
