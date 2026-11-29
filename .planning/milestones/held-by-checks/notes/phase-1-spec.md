@@ -2,9 +2,17 @@
 
 ## 1. Status
 
-Draft, awaiting owner review. Not implementable: the plan is not approved, and D1 to D8
-below are open. Amended on 2026-11-28 after review `plan-r1` (its F1 to F6) and again
-after `plan-r2` (its F1 to F6); the bytes as amended after `plan-r2` are unreviewed.
+**Approved by the owner on 2026-11-29 (o)**, at SHA-256
+`f0dbf977196231d9eaad197dea85ba9e15024ff62434a9f8a2adc6e19f690f53` (the bytes before this
+paragraph and the marks of section 7 were written). Asked "Do you approve the spec with
+all of this as proposed, or do you want a spec review first or any decision changed?",
+the owner answered "Approve as proposed". Ruled as proposed: D1 to D6 and D8; the
+approval instrument is this prose (section 11); no review of the spec runs before the
+code. D7 was ruled at the plan gate. The plan is approved (`001-plan.md`, 2026-11-29). Amended on 2026-11-28 after review
+`plan-r1` (its F1 to F6) and after `plan-r2` (its F1 to F6), and on 2026-11-29 after
+`plan-r3` (its F15 and F16) and for the gate (the harvest row H12, the evidence shape of
+6.5, the selection ledger of section 8, section 11). No round has read the bytes as
+they stand, and no review of this spec by itself has run.
 
 ## 2. Provenance
 
@@ -16,7 +24,14 @@ after `plan-r2` (its F1 to F6); the bytes as amended after `plan-r2` are unrevie
   returned six findings about it; `notes/reviews/plan-r2` read the amended spec and
   returned six more. Each is answered in its round's `FINDINGS.md`. The bytes as amended
   after the second round carry no review opinion.
-- No earlier phase record exists in this milestone.
+- Review `notes/reviews/plan-r3` read it at `8abfa3d42d985d69…` and returned two findings
+  about it (F15 in part, F16), answered in that round's `FINDINGS.md`.
+- Harvested again with `process-phase` on 2026-11-29 against the plan as approved
+  (SHA-256 `7e1a2de5d1af2487…`): the amendment for GND added one row (S0.8, which does
+  not apply) and the harvest added H12.
+- No earlier phase record exists in this milestone. The one record is `001-plan.md`:
+  its boundary says the plan's repairs after `plan-r3` are unreviewed, which this phase
+  inherits for sections 2, 4 and 9 of the plan as they bear on it.
 
 ## 3. Obligations (the step 0 harvest, as far as planning can take it)
 
@@ -34,6 +49,7 @@ after `plan-r2` (its F1 to F6); the bytes as amended after `plan-r2` are unrevie
 | H8 | Whether `rules_check.py` at 0.1.9 reads a facts document with a fact type it does not know is tested, not assumed | plan section 5 | T15 |
 | H9 | The gates of plan section 9, "every" and "1" | plan section 9 | 8, last rows |
 | H10 | The seven standing design rules and S0.1 to S0.8 | plan section 0 | 4 |
+| H12 | The failure classes this phase can commit again: a reader fitted to dev-tools' own call sites (plan K1), and a wrong edge, which is worse than a missing one (plan K2) | plan section 6 | 6.1 (the grammar, production by production; nothing outside it is read); T4 walks the grammar and T5, T6 and T17 what is outside it; an edge only where the path resolves to a module of the index (6.1, `resolve_loads`) |
 | H11 | `subsystem.release`, `subsystem.rule_check` and `subsystem.phase_status` state their loads in `notes:`, which nothing checks | issue 39; `.devtools/components/COMPONENTS.md` | 6.8 |
 
 ## 4. The standing rules, bound to this phase
@@ -193,7 +209,13 @@ added under a component that does not. `show` adds `runs:` and `run by:` to each
   vocabulary to be tested against after its last offending load is removed
   (`rules_check.py` refuses an example that names a type the project's `types` lacks,
   line 884). The declaration is the one change a project with no load sees (H5, S0.1's
-  named exception). `evidence` gains `component_runs` when there is a row.
+  named exception). `evidence` gains the key `component_runs` only when there is a row,
+  so the document of a project with no load differs by the declarations alone. Its
+  value is a list in the order of the fact rows, each
+  `{"caller": id, "callee": id, "loads": [[source path, target path, line, how], ...], "stated": false}`,
+  the loads sorted by source path and line, `how` being `loads` or `runs`; a row that
+  comes from `also_runs` alone (6.6) has `"loads": []` and `"stated": true`, and a row
+  that is both read and stated has its loads and `"stated": true`.
 - `review` (D4, as proposed):
   - "Components nothing in the package imports (an entry point, or unused?)" becomes
     "Components nothing in the package imports or runs (an entry point, or unused?)", and
@@ -225,7 +247,7 @@ The last is what ties the statement to the code: a statement needs a place in th
 that could make it true. An id in `also_runs` joins the entry's `runs` and the target's
 `run_by`, and `review` lists it under a new group, "Run-time loads an entry states and
 the code does not show", so a reader always sees which edges nothing read. In `facts` it
-is a `component_runs` row; `evidence` marks it `stated`.
+is a `component_runs` row; `evidence` marks it `"stated": true` (6.5).
 
 `also_runs` joins `CHECKED`; it is not in `DATING` (stating a load is not a reread).
 
@@ -250,7 +272,9 @@ SKILL, `review.md`, `rules.md` and `docs/components.html` cite it.
 
 ## 7. Decisions
 
-Every row is open.
+All rows are ruled (o). D7 was ruled at the plan gate on 2026-11-29 (the plan's D14: left
+out). D1 to D6 and D8 were ruled by the owner at this spec's gate on 2026-11-29, each as
+its "Proposed" cell says: for those rows that cell is the ruling.
 
 | # | Question | Readings and their cost | Proposed |
 |---|---|---|---|
@@ -260,7 +284,7 @@ Every row is open.
 | D4 | Which groups of `review` count a load | **The first group and the flow group, with their titles changed to say "imports or runs"; retired-and-still-called; not the loops:** each title stays true; two printed lines change for every project, which S0.1 allows only by this row. **Count them and keep the titles:** no line changes, and a title says "imports" over rows decided by runs | Count, and change the two titles |
 | D5 | A literal path with no `__file__` behind it | **A lead, never an edge:** a wrong edge is not written; a project that starts `scripts/x.py` from its root states it with `also_runs`. **An edge when the file exists at that path from the root:** more is seen unaided; wrong where the working directory is not the root | A lead |
 | D6 | On for every project, or behind a setting | **On:** the index was wrong without it; a project with a load sees `--check` exit 1 until `write`, once. **A setting, off by default:** no project's check changes; dev-tools turns it on and most projects never learn of it | On |
-| D7 | Loads made from test files (`outside_importers`, `show`'s "imported from tests and scripts", the group "Test files that import one component only") | **Left out:** the issue asks for the package's own edges; the phase stays one reader and one graph. **Read too:** `show` says which tests run a script, and the test group gains rows in every project whose tests start scripts | Left out |
+| D7 | **Ruled 2026-11-29 at the plan gate (plan D14): left out.** Loads made from test files (`outside_importers`, `show`'s "imported from tests and scripts", the group "Test files that import one component only") | **Left out:** the issue asks for the package's own edges; the phase stays one reader and one graph. **Read too:** `show` says which tests run a script, and the test group gains rows in every project whose tests start scripts | Left out |
 
 | D8 | A `subprocess` call made through the file's own wrapper (`plan-r1`, F2: `rules_check.py` 416 and 692 call its `run()`) | **One level is followed, where the wrapper passes its parameter straight through:** wrappers of `subprocess.run` are common, and without this the reader sees neither of those two calls, as an edge or as a lead; about 20 lines more and one more way to be wrong. **Not followed, and the docs say so:** the reader stays a reader of calls by name; `components.rules` keeps one unread load (line 818), which is enough for its `also_runs` to be accepted | One level |
 
@@ -303,6 +327,21 @@ all (T12, T22), old cache and its readers (T13, T19), a wrapper (T23), a file at
 base (T18). The gates of plan section 9 for "every" and
 "1" are run after the tests and their exits recorded.
 
+### Verification selection
+
+One row per gate. Nothing is inherited: no earlier phase of this milestone ran.
+
+| Obligation | Disposition | Command, expected exit | Input boundary | Justification | Invalidation |
+|---|---|---|---|---|---|
+| T1 to T23 (P1.1 to P1.9) | run | `uv run --no-project --with pytest python -m pytest tests/test_tools.py tests/test_index_cache.py tests/test_own_index.py -q`, exit 0 (plan section 9, row "1") | `skills/components/scripts/components_index.py`, `rules_check.py`, `.devtools/components/`, the three test files, the tag `plugins-v0.1.9` read from git (T12, T15, T16), GND where installed (T15, T22) | The phase changes one script and its entries; these three files hold every test of that script and of dev-tools' own index | Any change to those inputs |
+| Every other consumer of the changed script and of the rebuilt plugins (plan section 9, "every") | run | `uv run --no-project --with pytest python -m pytest tests -q`, exit 0 | The whole tree: `tests/test_plugins.py` compares `plugins/` with a rebuild, and `tests/test_sync.py` delivers the script | The plan names the whole suite as a gate of every phase; it takes about five minutes here, so it is run once, after the focused gate is green | Any change after the run |
+| The plugins are what a rebuild gives | run | `python3 devtools/build_plugins.py --check`, exit 0 | `skills/`, `agents/`, `plugins/`, the version | A standing rule | A change under `skills/` or `agents/` |
+| dev-tools' index is current | run | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict`, exit 0 | The built script, `.devtools/components/`, the modules it counts | The phase edits entries and regenerates | A change to either |
+| The index against what the phase touched | run | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py changed --base d878631 --strict`, exit 0, each `reread:` line answered in the record | The phase's diff from its base | Step 6 of `process-phase` | Any later commit of the phase |
+| dev-tools' own `review` (plan section 9, row "1", second line; C1) | run | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py review`, exit 0, with the heading "Flow steps that no earlier step imports or runs", 0 rows under it, and the unread group naming `rules_check.py` three times and `phase_tool.py:1299` once | The built script and dev-tools' catalog | The plan's own gate; 6.8 says what else is expected and marks it not yet observed | A change to the catalog or to the four scripts named |
+| Linux, and Python 3.11 | cadence | `devtools/ci_local.sh`, exit 0, before a push; the `gates` workflow on the pull request, cited by URL | A new clone of the last commit; podman; GND at CI's pin | The script must parse on 3.11 (`ast` differs between versions) and this machine has 3.14; no push is part of this phase unless the owner asks | A push |
+| The pages' captures | run, by hand | The capture of `docs/components.html` retaken from a run in the scratch project the page uses; the record names the run | `docs/components.html`, the scratch project | A standing rule | A change to a printed line after the capture |
+
 ## 9. Out of scope for this phase
 
 - Loads made from test files (D7), and from files the index does not count.
@@ -321,4 +360,70 @@ lines, about 40 lines of skill text and 30 of the site. Measured at record time.
 
 ## 11. Approval instrument
 
-This prose. No fixture corpus is authored first.
+**Ruled 2026-11-29 (o): this prose.** Asked at the gate, not assumed. The phase's deliverables include serialized formats (the
+catalog's two generated lines, the facts document, the cache row), which is one of the
+three shapes for which `review-convergence.md` makes a fixture corpus, authored and
+approved before code, the default, and asks that choosing prose be argued.
+
+**Proposed: this prose.** The argument: what is new in each format is spelled here to
+the byte (the two lines in 6.4, the fact types and the evidence rows in 6.5, the cache
+stamp and row length in 6.1, each heading of `review` in 6.5 and 6.6), and what must
+not change is pinned against the script at `d878631` itself, read from git (T12a,
+T12b), which is a stronger golden file than one written by hand. Under S0.3 every case
+lands red before the code in any event. What a corpus would add is the owner reading
+whole generated files for one fixture project before any code; it costs an authoring
+session, and its files would be regenerated by the first `write` that passes.
+
+**The other answer: corpus first.** A fixture project (T1's, with one load of each kind,
+one unread and one stated) and its expected `COMPONENTS.md`, `graph.md`, `facts` and
+`review` output, committed under `tests/` with the expected exits, approved by reading
+them, and red until the code lands.
+
+### Implementability sweep (2026-11-29)
+
+Each requirement was read for whether some implementation can meet it as written.
+
+- The grammar reduces every read path to `__file__` and steps, so the cache can hold it
+  by content (6.1). A `NAME` rule that needs the enclosing function is met with
+  `ast.walk` over that function's body: the tree has what it needs.
+- The wrapper rule (D8) and the rule for an unread row agree after `plan-r2`: the
+  script element is picked after the caller's argument replaces the parameter.
+- T12a compares generated files with those of the old script run in a scratch folder;
+  `review`'s headings are not a generated file and are excepted by name. T12b states the
+  one permitted difference.
+- T15 and T16 need the scripts at `plugins-v0.1.9`, which `git show` gives; the tag
+  exists in this clone and must be fetched in CI (`fetch-depth`), which the phase checks
+  when it writes the tests: if the workflow's checkout does not have the tag, the two
+  cases read the scripts from a copy committed under `tests/`, and the spec is amended
+  to say so before the code.
+- 6.8's counts are expected, not observed; T14 asserts only the edges and the flow rows,
+  which the baseline supports.
+- No requirement was found that no implementation can meet. One is open to the owner:
+  whether the evidence row's shape (6.5), spelled on 2026-11-29, is the shape wanted.
+
+## 12. Implementation findings, recorded as they were found (2026-11-29)
+
+| # | Finding | What was done |
+|---|---|---|
+| I1 | The tests were written after the first code, not before it | The eleven cases, and the two added later, were then run against the code as at `d878631` in a separate worktree: all thirteen fail there (`notes/phase-1-red.txt`). T12a and T17 do not pass at the base as section 4 expected, because each test also reads a fact type the base does not have; no named mutation was needed |
+| I2 | `resolve_loads` returns, for each target, the `[line, how]` of its calls, not the lines alone (6.1 says a list of lines) | `how` is needed for the evidence row of 6.5; the first element of each pair is the line |
+| I3 | `members_runs` (6.3) is not added to a subsystem | No line prints it under D3 as ruled, so nothing would read it |
+| I4 | A name is unread when a function around the one the call is in takes or assigns it; 6.1 sends every name the inner function does not bind to the module | The module's binding is not the one the code means there: a wrong edge (H12, plan K2). A case of T5 holds it |
+| I5 | A call is read through an import made inside its function (`from importlib import util` in the function's body). The first code missed it; T4's cases found it | `bindings` leaves an import out when asked what a dotted name stands for |
+| I6 | `review` crashed where a test file imports the package: a variable of the new code had the name of one a later loop of `review` reuses. An existing test found it (`test_review_lists_places_to_look`), none of the new ones | Renamed; T1's project now has such a test file |
+| I7 | T16 as written says the old script calls a new catalog stale. Observed: it calls `graph.md` stale and not `COMPONENTS.md`, since it keeps the two new lines where they are; in an entry that has `part_of`, the old script writes `part_of` before `runs`, and this script then calls the catalog stale until `write` | The test asserts what was observed. Neither direction is a silent wrong answer: each ends in a stale message or in the same bytes |
+| I8 | A stated load (`also_runs`) has no file pair to print in `graph.md`, which 6.4 does not cover | The page prints `- stated in the entry (also_runs)` under the heading |
+| I9 | `show` prints `runs:` and `run by:` for a module only where there is one | With default settings its lines stay as they were for a project with no load (S0.1) |
+| I10 | The row text of the flow group still reads "no earlier step of the flow imports <step>" | D4 rules the two headings; a row's text was not ruled, so it is unchanged. It is true and now says less than the heading |
+| I11 | `changed` words the new warning "new caller of <id> (<status>): <caller> runs it: a => b" | 6.5 says it warns "as a new import does"; the words tell the two apart |
+| I12 | A catalog that already holds a line someone wrote under the key `runs` or `run_by` loses it at the next `write`: the two keys are now generated | Not covered by the spec or by a test. Any key of lower-case letters was a free field before. The record's boundary names it, and it is the owner's to rule whether `write` should refuse such a catalog once |
+| I13 | The capture of `review` in `docs/components.html` shows the old heading. The project it was captured in is not in this repository, so it cannot be retaken | Kept byte for byte, and its caption says what changed since, as the owner ruled for another capture in `component-index` (D2 (d)). That ruling was for that capture; this one is the owner's to confirm |
+| I14 | Size: 465 lines added and 49 removed in `components_index.py`, against an estimate of about 230; 428 test lines against about 420 | The reader of names and scopes (`bindings`, `own_nodes`, `parameters`) is most of the difference: the estimate counted the grammar and not what it takes to know which binding a name has |
+| I15 | The cases are thirteen test functions, not twenty-three | T1, T7 to T9, T19 to T21 share one project; T2 to T4 are one function over thirty-two generated modules; T5, T6, T17, T23 one each; T10 with T18; T11; T12; T15 with T16; T22; T13; T14. Each comment in the tests names its T |
+| I16 | 6.8's counts, expected and not observed when the spec was written, were observed: 7 components under the first group, 0 flow steps, 4 unread loads, 2 stated | `tests/test_own_index.py` asserts the edges, the flow count and the unread files |
+| I17 | The first reader made a check without the cache about twenty times slower on dev-tools (0.3 s to 6 s, both measured while the test suite was running): it scanned a function again for every call in it | Each scope's bindings are read once per file (`binding_table`). Measured after: 0.5 s. No test holds the time; the cache keeps the answer per file content in any case |
+| I18 | An assignment through a name (`box[home] = …`, `home.x = …`) was counted as a second binding of that name, so a path through it was unread | Only a name in a storing or deleting position counts. A case of T4 holds it |
+| I19 | Review round `phase-1-r1` (Codex, 17 findings, `notes/reviews/phase-1-r1/FINDINGS.md`) showed the reader of I4, I5, I17 and I18 drawing wrong edges: an import read across scopes, a name rebound from another function, a `case` capture, `executable=` and `shell=`, a wrapper that changes its command, a parent taken after `..` | The lookup of names was rewritten: each file is walked once, each scope keeps what it binds (`bind_names`), and a name is looked up the way Python finds it. I5's special case and `binding_table`, `own_nodes` of I17 are gone. Each wrong edge has a test seen to fail first (`notes/reviews/phase-1-r1/red.txt`) |
+| I20 | Beyond 6.1 as approved, after that round: `-Wx` and `-Xx` written as one element are skipped as options; any option the script does not know makes the row unread, where 6.1 said no file is run; a call with `executable=` or `shell=` is unread; a wrapper may hand on more than one of its parameters and must not change them; `with_name` takes a plain name only; at most 40 names are followed | Each is the narrower reading (unread where 6.1 drew an edge or said nothing), except `-Wx` and the second parameter of a wrapper, which read more. `references/build.md` states them. T6's `-Wd` case moved to T2 |
+| I22 | I12 was ruled by the owner on 2026-11-29 ("Yes, announce it", to: keep `write` as it is for an authored `runs` / `run_by` line and announce it in the release notes?) | The field table of the SKILL says so; the release's notes come from commit subjects, so the phase's commit names it |
+| I21 | Size after the round: `components_index.py` 2,426 lines (1,911 at the base), `tests/test_tools.py` +570 lines | I14's count is superseded |

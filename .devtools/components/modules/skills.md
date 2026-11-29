@@ -27,73 +27,80 @@ Generate and search the component catalog using source ASTs, never package impor
 | `counted_dirs() -> str` | function | 306 | (no docstring) |
 | `coverage(root, entries) -> tuple[list[str], int]` | function | 310 | (no docstring) |
 | `validate(root, entries, external_names) -> list[str]` | function | 315 | (no docstring) |
-| `validate_subsystem(entry, entries) -> list[str]` | function | 361 | (no docstring) |
-| `docstring(node) -> str` | function | 374 | The whole docstring, or '' when there is none; a docstring of spaces is none. |
-| `summary(node) -> str` | function | 379 | (no docstring) |
-| `shorten(text, length) -> str` | function | 383 | (no docstring) |
-| `signature(node, name) -> str` | function | 387 | (no docstring) |
-| `tool_kind(node) -> str` | function | 406 | (no docstring) |
-| `symbols(tree, prefix, methods, private, hidden)` | function | 415 | Public definitions in source order; never descend into function bodies. |
-| `parse(path) -> ast.Module` | function | 443 | (no docstring) |
-| `public_names(data, name) -> set[str]` | function | 447 | The public top-level names Python source defines; none for no source. |
-| `name_words(text) -> set[str]` | function | 452 | The words of an identifier, or of prose that may name one, as `tokens` reads them once the capital |
-| `parse_source(data, name) -> ast.Module` | function | 459 | (no docstring) |
-| `cell(text) -> str` | function | 474 | (no docstring) |
-| `table(rows) -> list[str]` | function | 478 | (no docstring) |
-| `module_inventory(root, entries, cache) -> tuple[dict, list[dict]]` | function | 485 | The generated module pages and one search hit per module. |
-| `file_facts(root, relative, trust) -> list` | function | 525 | [summary, has a docstring, public symbol rows, imports, whole docstring, private symbol rows] of one |
-| `top_level(rows) -> list[dict]` | function | 558 | The symbol rows without the methods: what `symbols(tree, methods=False)` gives. |
-| `cache_path(root) -> Path` | function | 563 | Where the facts read from the source files are kept: outside the checkout, one file per checkout. |
-| `cache_stamp() -> list` | function | 569 | What the kept facts depend on besides the content of a file. |
-| `cache_state(root) -> dict` | function | 575 | What earlier runs kept for this checkout, read once per run. |
-| `save_caches() -> None` | function | 596 | (no docstring) |
-| `write_cache(root, state) -> None` | function | 603 | (no docstring) |
-| `external_source(dist, dotted) -> Path` | function | 621 | Locate metadata-owned source first, or probe only the top-level package spec. |
-| `external_inventory(root) -> tuple[dict, list[dict], dict, list[str]]` | function | 643 | (no docstring) |
-| `verb_block(entries) -> str` | function | 678 | (no docstring) |
-| `subsystem(entry) -> bool` | function | 689 | (no docstring) |
-| `import_nodes(tree)` | function | 693 | Walk runtime imports, excluding TYPE_CHECKING bodies but retaining else arms. |
-| `raw_imports(tree) -> list` | function | 705 | The runtime imports of a module as [level, module, names]; level -1 is a plain `import`. |
-| `text_imports(text, name) -> list` | function | 713 | The imports of source that is not a file here (a file as it was at another commit). |
-| `resolve_imports(tree, path, available) -> set[str]` | function | 718 | Resolve only the project's own modules; from-import symbols fall back to their base. |
-| `module_graph(root, entries, overrides) -> tuple[dict, dict]` | function | 744 | The files of the package, optionally at a base revision: the components that hold each |
-| `component_graph(root, entries, overrides, files) -> dict` | function | 768 | Map component pairs to sorted module evidence, optionally at a base revision. |
-| `private(path) -> bool` | function | 781 | Whether a package file is private by its name: the file, or a folder above it inside the |
-| `relations(entries, edges) -> dict` | function | 788 | (no docstring) |
-| `direct_edges(edges) -> dict` | function | 803 | The edges without the imports a package __init__ makes: re-exporting its own modules is not a tangle. |
-| `cycle_groups(pairs) -> list[list[str]]` | function | 808 | The groups of two or more names that reach each other along (caller, callee) pairs, largest first. |
-| `listing(ids, cap) -> str` | function | 843 | (no docstring) |
-| `rewrite(text, entries, edges) -> str` | function | 850 | Replace only generated fields, preserving the authored catalog content. |
-| `graph_text(entries, edges) -> str` | function | 872 | (no docstring) |
-| `components_text(root, entries, edges) -> str` | function | 890 | (no docstring) |
-| `build_index(root) -> tuple[dict[str, str], list[str]]` | function | 901 | (no docstring) |
-| `tokens(text) -> set[str]` | function | 911 | (no docstring) |
-| `recorded_external(root) -> tuple[list[dict], dict[str, str]]` | function | 919 | Search the recorded catalog even without the dependency installed. |
-| `search(root, query, limit, *, entries, modules, external, cache) -> list[dict]` | function | 940 | The hits that share a word with the query, best first, each with its ``matched`` words. |
-| `coverage_line(root, entries) -> str` | function | 980 | (no docstring) |
-| `generated_paths(root) -> set[str]` | function | 987 | (no docstring) |
-| `external_skips(root) -> dict[str, str]` | function | 992 | Explain recorded inventories that cannot be reproduced by this installation. |
-| `generated_bytes(text) -> bytes` | function | 1009 | A generated file's text as it is written and checked: UTF-8, with a module name that is not UTF-8 (held as |
-| `stale_files(root, files) -> list[str]` | function | 1015 | Return sorted stale or missing index paths without writing or printing. |
-| `write_or_check(root, check, strict) -> int` | function | 1025 | (no docstring) |
-| `git(root, *args, check) -> str` | function | 1058 | Output of a git command run in `root`; '' when it fails and `check` is off. |
-| `shown(text) -> str` | function | 1071 | Text as one line of output or of a generated page holds it: a backslash doubled, and each character that is |
-| `git_bytes(root, *args) -> bytes` | function | 1079 | The output of a git command run in `root`, as the bytes git wrote: no newline translated, no name decoded. |
-| `git_paths(root, *args) -> list[str]` | function | 1090 | The fields of a git command run with -z, each a name as the file system spells it. |
-| `files_at(root, commit, paths) -> dict[str, bytes]` | function | 1099 | The bytes each path (relative to `root`) had at a commit, read with one git process. |
-| `package_imports(root) -> dict[str, set[str]]` | function | 1136 | Each package module -> the package modules it imports at run time. |
-| `draft(root, entries, only, by_importers) -> list[str]` | function | 1142 | Stub entries for the modules no component covers: a starting point, never a catalog. |
-| `resolve_base(root, base) -> tuple[str, str]` | function | 1201 | The ref to compare with for `base`, and a line to print when it is not the one asked for ('' otherwise). |
-| `base_snapshot(root, base) -> tuple[str, str, dict, list[dict], dict, str, dict]` | function | 1233 | The checkout as it was at the merge base with `base`. |
-| `changed(root, base, strict) -> int` | function | 1258 | Check the index against the files that differ from the merge base with `base`. |
-| `facts(root, base, modules, notes) -> dict` | function | 1406 | The catalog and the import graph as rows of facts, for a rule checker. |
-| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 1475 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
-| `is_retired(entry) -> bool` | function | 1508 | (no docstring) |
-| `outside_importers(root, package) -> dict[str, list[str]]` | function | 1512 | Package module -> the files in tests/ and the extra source directories that import it. |
-| `some(items, cap) -> str` | function | 1530 | (no docstring) |
-| `review(root, areas, everything) -> list[str]` | function | 1535 | Leads for a review of the index. Each one is a place to look, not a finding. |
-| `show(root, name) -> list[str]` | function | 1720 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
-| `main(argv) -> int` | function | 1763 | (no docstring) |
+| `validate_subsystem(entry, entries) -> list[str]` | function | 379 | (no docstring) |
+| `docstring(node) -> str` | function | 392 | The whole docstring, or '' when there is none; a docstring of spaces is none. |
+| `summary(node) -> str` | function | 397 | (no docstring) |
+| `shorten(text, length) -> str` | function | 401 | (no docstring) |
+| `signature(node, name) -> str` | function | 405 | (no docstring) |
+| `tool_kind(node) -> str` | function | 424 | (no docstring) |
+| `symbols(tree, prefix, methods, private, hidden)` | function | 433 | Public definitions in source order; never descend into function bodies. |
+| `parse(path) -> ast.Module` | function | 461 | (no docstring) |
+| `public_names(data, name) -> set[str]` | function | 465 | The public top-level names Python source defines; none for no source. |
+| `name_words(text) -> set[str]` | function | 470 | The words of an identifier, or of prose that may name one, as `tokens` reads them once the capital |
+| `source_text(data) -> str` | function | 477 | Python source as text, in the encoding it declares; bytes that are in no such encoding are kept as |
+| `parse_source(data, name) -> ast.Module` | function | 487 | (no docstring) |
+| `cell(text) -> str` | function | 502 | (no docstring) |
+| `table(rows) -> list[str]` | function | 506 | (no docstring) |
+| `module_inventory(root, entries, cache) -> tuple[dict, list[dict]]` | function | 513 | The generated module pages and one search hit per module. |
+| `file_facts(root, relative, trust) -> list` | function | 554 | [summary, has a docstring, public symbol rows, imports, whole docstring, private symbol rows, run-time |
+| `top_level(rows) -> list[dict]` | function | 587 | The symbol rows without the methods: what `symbols(tree, methods=False)` gives. |
+| `cache_path(root) -> Path` | function | 592 | Where the facts read from the source files are kept: outside the checkout, one file per checkout. |
+| `cache_stamp() -> list` | function | 598 | What the kept facts depend on besides the content of a file. |
+| `cache_state(root) -> dict` | function | 604 | What earlier runs kept for this checkout, read once per run. |
+| `save_caches() -> None` | function | 625 | (no docstring) |
+| `write_cache(root, state) -> None` | function | 632 | (no docstring) |
+| `external_source(dist, dotted) -> Path` | function | 650 | Locate metadata-owned source first, or probe only the top-level package spec. |
+| `external_inventory(root) -> tuple[dict, list[dict], dict, list[str]]` | function | 672 | (no docstring) |
+| `verb_block(entries) -> str` | function | 707 | (no docstring) |
+| `subsystem(entry) -> bool` | function | 718 | (no docstring) |
+| `import_nodes(tree)` | function | 722 | Walk runtime imports, excluding TYPE_CHECKING bodies but retaining else arms. |
+| `raw_imports(tree) -> list` | function | 734 | The runtime imports of a module as [level, module, names]; level -1 is a plain `import`. |
+| `text_imports(text, name) -> list` | function | 742 | The imports of source that is not a file here (a file as it was at another commit). |
+| `resolve_imports(tree, path, available) -> set[str]` | function | 747 | Resolve only the project's own modules; from-import symbols fall back to their base. |
+| `scope_parameters(scope) -> set[str]` | function | 794 | (no docstring) |
+| `bind_names(node, table) -> None` | function | 806 | Add to a scope's table what one node of its body binds: name -> [(kind, what)]. |
+| `run_loads(tree) -> list` | function | 863 | The scripts a module loads or runs by path: [line, how, steps], steps None when unread. |
+| `text_loads(text, name) -> list` | function | 1109 | The run-time loads of source that is not a file here (a file as it was at another commit). |
+| `resolve_loads(rows, path, available) -> tuple[dict[str, list], list]` | function | 1114 | (each module of `available` the rows reach from `path`, with the [line, how] of the calls that reach |
+| `module_graph(root, entries, overrides) -> tuple[dict, dict, dict, dict]` | function | 1150 | The files of the package, optionally at a base revision: the components that hold each |
+| `component_graph(root, entries, overrides, files) -> dict` | function | 1184 | Map component pairs to sorted module evidence, optionally at a base revision. |
+| `run_graph(root, entries, overrides, files) -> dict` | function | 1197 | Map component pairs to the run-time loads between them, optionally at a base revision: for each |
+| `private(path) -> bool` | function | 1219 | Whether a package file is private by its name: the file, or a folder above it inside the |
+| `relations(entries, edges, runs) -> dict` | function | 1226 | (no docstring) |
+| `direct_edges(edges) -> dict` | function | 1245 | The edges without the imports a package __init__ makes: re-exporting its own modules is not a tangle. |
+| `cycle_groups(pairs) -> list[list[str]]` | function | 1250 | The groups of two or more names that reach each other along (caller, callee) pairs, largest first. |
+| `listing(ids, cap) -> str` | function | 1285 | (no docstring) |
+| `rewrite(text, entries, edges, runs) -> str` | function | 1292 | Replace only generated fields, preserving the authored catalog content. |
+| `graph_text(entries, edges, runs) -> str` | function | 1317 | (no docstring) |
+| `components_text(root, entries, edges, runs) -> str` | function | 1342 | (no docstring) |
+| `build_index(root) -> tuple[dict[str, str], list[str]]` | function | 1354 | (no docstring) |
+| `tokens(text) -> set[str]` | function | 1365 | (no docstring) |
+| `recorded_external(root) -> tuple[list[dict], dict[str, str]]` | function | 1373 | Search the recorded catalog even without the dependency installed. |
+| `search(root, query, limit, *, entries, modules, external, cache) -> list[dict]` | function | 1394 | The hits that share a word with the query, best first, each with its ``matched`` words. |
+| `coverage_line(root, entries) -> str` | function | 1434 | (no docstring) |
+| `generated_paths(root) -> set[str]` | function | 1441 | (no docstring) |
+| `external_skips(root) -> dict[str, str]` | function | 1446 | Explain recorded inventories that cannot be reproduced by this installation. |
+| `generated_bytes(text) -> bytes` | function | 1463 | A generated file's text as it is written and checked: UTF-8, with a module name that is not UTF-8 (held as |
+| `stale_files(root, files) -> list[str]` | function | 1469 | Return sorted stale or missing index paths without writing or printing. |
+| `write_or_check(root, check, strict) -> int` | function | 1479 | (no docstring) |
+| `git(root, *args, check) -> str` | function | 1512 | Output of a git command run in `root`; '' when it fails and `check` is off. |
+| `shown(text) -> str` | function | 1525 | Text as one line of output or of a generated page holds it: a backslash doubled, and each character that is |
+| `git_bytes(root, *args) -> bytes` | function | 1533 | The output of a git command run in `root`, as the bytes git wrote: no newline translated, no name decoded. |
+| `git_paths(root, *args) -> list[str]` | function | 1544 | The fields of a git command run with -z, each a name as the file system spells it. |
+| `files_at(root, commit, paths) -> dict[str, bytes]` | function | 1553 | The bytes each path (relative to `root`) had at a commit, read with one git process. |
+| `package_imports(root) -> dict[str, set[str]]` | function | 1590 | Each package module -> the package modules it imports at run time. |
+| `draft(root, entries, only, by_importers) -> list[str]` | function | 1596 | Stub entries for the modules no component covers: a starting point, never a catalog. |
+| `resolve_base(root, base) -> tuple[str, str]` | function | 1655 | The ref to compare with for `base`, and a line to print when it is not the one asked for ('' otherwise). |
+| `base_snapshot(root, base) -> tuple[str, str, dict, list[dict], dict, str, dict]` | function | 1687 | The checkout as it was at the merge base with `base`. |
+| `changed(root, base, strict) -> int` | function | 1712 | Check the index against the files that differ from the merge base with `base`. |
+| `facts(root, base, modules, notes) -> dict` | function | 1880 | The catalog, the import graph and the run-time loads as rows of facts, for a rule checker. |
+| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 1960 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
+| `is_retired(entry) -> bool` | function | 1993 | (no docstring) |
+| `outside_importers(root, package) -> dict[str, list[str]]` | function | 1997 | Package module -> the files in tests/ and the extra source directories that import it. |
+| `some(items, cap) -> str` | function | 2015 | (no docstring) |
+| `review(root, areas, everything) -> list[str]` | function | 2020 | Leads for a review of the index. Each one is a place to look, not a finding. |
+| `show(root, name) -> list[str]` | function | 2222 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
+| `main(argv) -> int` | function | 2278 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules

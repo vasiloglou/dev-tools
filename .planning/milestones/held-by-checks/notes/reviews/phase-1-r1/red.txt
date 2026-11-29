@@ -1,0 +1,53 @@
+E       AssertionError: the call in `one` builds a path and runs nothing
+E       assert [6, 11] == [11]
+E         
+E         At index 0 diff: 6 != 11
+E         Left contains one more item: 11
+E         Use -v to get more diff
+E       AssertionError: assert (['proj/pkg/b.py'], 0) == ([], 1)
+E         
+E         At index 0 diff: ['proj/pkg/b.py'] != []
+E         Use -v to get more diff
+E       AssertionError: assert (['proj/pkg/b.py'], 0) == ([], 1)
+E         
+E         At index 0 diff: ['proj/pkg/b.py'] != []
+E         Use -v to get more diff
+E           AssertionError: command[:] = ['echo']
+E           assert (['proj/pkg/b.py'], 0) == ([], 0)
+E             
+E             At index 0 diff: ['proj/pkg/b.py'] != []
+E             Use -v to get more diff
+E       AssertionError: assert (['b.py'], 0) == ([], 1)
+E         
+E         At index 0 diff: ['b.py'] != []
+E         Use -v to get more diff
+E           RecursionError: maximum recursion depth exceeded
+E       AttributeError: module 'components_index_under_test' has no attribute 'source_text'
+E       assert [9, 2] == [2, 9]
+E         
+E         At index 0 diff: 9 != 2
+E         Use -v to get more diff
+E       AssertionError: 8 times the source took 35.4 times as long
+E       assert 1.7909868340939283 < (0.05052254255861044 * 24)
+E       AssertionError: assert ([], 0) == (['proj/pkg/b.py'], 0)
+E         
+E         At index 0 diff: [] != ['proj/pkg/b.py']
+E         Use -v to get more diff
+E       AssertionError: changed against main (07c78f6): 2 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+E         
+E       assert (0 == 0 and 'warn: new caller of core.b (deprecated): core.runners runs it: stated in the entry (`also_runs`)' in 'changed against main (07c78f6): 2 file(s) differ; 0 to fix, 0 warning(s), 0 to reread\n')
+E       AssertionError: assert '  runs: tools/report.py (tools.report)' in '### tools.start\n- does: Start the report\n- verbs: start\n- status: canonical\n- modules: tools/start.py\n- uses: (n...d by: (nothing in the package)\n  runs: tools/report.py (no component)\n  imported from tests and scripts: 0 file(s)\n'
+FAILED tests/test_tools.py::test_a_name_an_import_binds_is_read_in_the_scope_that_binds_it
+FAILED tests/test_tools.py::test_a_name_another_scope_can_rebind_is_not_followed
+FAILED tests/test_tools.py::test_a_keyword_that_changes_what_a_command_runs_makes_it_unread
+FAILED tests/test_tools.py::test_a_wrapper_is_one_that_leaves_the_command_alone_and_each_of_its_commands_is_read
+FAILED tests/test_tools.py::test_a_parent_taken_after_two_dots_and_a_name_with_a_slash_are_not_guessed
+FAILED tests/test_tools.py::test_source_of_any_depth_and_a_parent_of_any_number_are_read_without_a_traceback
+FAILED tests/test_tools.py::test_a_file_at_another_commit_is_read_in_the_encoding_it_declares
+FAILED tests/test_tools.py::test_the_loads_of_a_pair_are_in_the_order_of_their_lines
+FAILED tests/test_tools.py::test_many_bindings_of_one_name_cost_no_more_than_their_number
+FAILED tests/test_tools.py::test_an_option_of_the_interpreter_is_read_for_what_it_does
+FAILED tests/test_tools.py::test_a_load_an_entry_newly_states_of_a_retired_component_warns
+FAILED tests/test_tools.py::test_show_names_the_component_of_a_script_outside_the_package
+12 failed, 1 passed, 223 deselected in 17.99s
+exit of pytest 1
