@@ -3220,3 +3220,560 @@ def test_the_settings_envelope_follows_the_parsed_command_line(project, args, to
         assert envelope["tool"] == "phase_tool." + tool_name and envelope["error"]["code"] == "SETTINGS"
     else:
         assert done.stdout.startswith("phase_tool.%s: FAILED\nerror SETTINGS: " % tool_name), done.stdout
+
+
+# --- The index tool: one script loading or starting another by a path (issue 39; held-by-checks, phase 1).
+
+OLD_TAG = "plugins-v0.1.9"  # the scripts as they were before run-time loads were read (the same files as d878631)
+RULES = ".claude/skills/components/scripts/rules_check.py"
+HEAD_OF_RUNNER = ("import importlib.util\nimport os\nimport pathlib\nimport runpy\nimport subprocess\nimport sys\n"
+                  "from pathlib import Path, PurePath\n\nHERE = Path(__file__).resolve().parent\nSETTINGS = {}\n\n\n")
+
+
+def old_script(name):
+    """A shipped script as it was at the last release before this change, read from git."""
+    return subprocess.run([GIT, "show", f"{OLD_TAG}:skills/components/scripts/{name}"], cwd=ROOT, check=True,
+                          capture_output=True, text=True).stdout
+
+
+def runners(project, *bodies, write=True):
+    """`b.py`, and one module per body in `src/widget/runners/`, each a function that makes the calls of
+    its body; `core.b` holds the first and `core.runners` the others. Returns the runners' paths."""
+    folder = project / "src/widget/runners"
+    folder.mkdir(exist_ok=True)
+    (project / "src/widget/b.py").write_text('"""B."""\n')
+    paths = []
+    for number, body in enumerate(bodies):
+        text = body if body.startswith(HEAD_OF_RUNNER) or body.startswith('"""') else (
+            HEAD_OF_RUNNER + "def go(argument=None):\n" + "".join(f"    {line}\n" for line in body.splitlines()))
+        (folder / f"c{number:02}.py").write_text(text)
+        paths.append(f"src/widget/runners/c{number:02}.py")
+    if write:
+        catalog(project, entry("core.package", "Hold the package", "src/widget/__init__.py"),
+                entry("core.b", "Be run", "src/widget/b.py"),
+                entry("core.runners", "Run b", "src/widget/runners/"))
+    return paths
+
+
+def module_runs(project):
+    return [(row["runner"], row["run"]) for row in facts(project, "--modules")["facts"]["module_runs"]]
+
+
+def review_group(project, title):
+    """The rows `review --all` prints under the group whose heading starts with `title`."""
+    code, out = tool(project, "review", "--all", script=INDEX)
+    assert code == 0, out
+    lines = out.splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith("## " + title))
+    return [line for line in lines[start + 1:lines.index("", start)]]
+
+
+B = 'HERE.parent / "b.py"'
+UNREAD = "Run-time loads the script cannot read"
+
+
+def test_a_module_loaded_by_path_is_an_edge_in_the_catalog_the_facts_the_graph_and_show(project):
+    (project / "src/widget/a.py").write_text(
+        '"""A."""\nimport importlib.util\nfrom pathlib import Path\n\n'
+        'SPEC = importlib.util.spec_from_file_location("b", Path(__file__).resolve().with_name("b.py"))\n'
+        'AGAIN = importlib.util.spec_from_file_location("b", Path(__file__).resolve().with_name("b.py"))\n')
+    (project / "src/widget/b.py").write_text('"""B."""\n')
+    (project / "tests").mkdir()  # a test file that imports the package: `review` and `show` read those too
+    (project / "tests/test_a.py").write_text("from widget import a\n")
+    catalog(project, entry("core.a", "Load b", "src/widget/a.py"), entry("core.b", "Be loaded", "src/widget/b.py"),
+            "\n### subsystem.load\n- does: Load\n- verbs: load\n- status: canonical\n- components: core.a, core.b\n"
+            "- flow: core.a -> core.b\n")
+    text = (project / "docs/components/COMPONENTS.md").read_text()
+    a, b = text[text.index("### core.a"):text.index("### core.b")], text[text.index("### core.b"):]
+    assert "- uses: (none)\n- used_by: (none)\n- runs: core.b\n" in a and "- run_by:" not in a  # T1
+    assert "- used_by: (none)\n- run_by: core.a\n" in b and "- runs:" not in b
+    found = facts(project, "--modules")  # T7
+    rows = found["facts"]
+    assert rows["component_runs"] == [{"caller": "core.a", "callee": "core.b"}] and rows["component_uses"] == []
+    assert rows["module_runs"] == [{"runner": "src/widget/a.py", "run": "src/widget/b.py"}]
+    assert found["evidence"]["component_runs"] == [
+        {"caller": "core.a", "callee": "core.b", "stated": False,
+         "loads": [["src/widget/a.py", "src/widget/b.py", 5, "loads"]]}], "two calls to one file: one row, the first line"
+    assert set(found["types"]["facts"]) == set(rows)
+    graph = (project / "docs/components/graph.md").read_text()  # T21
+    assert "#### core.a => core.b (runs)\n- `src/widget/a.py => src/widget/b.py`\n" in graph
+    assert "#### core.a -> core.b" not in graph, "a load is not an import"
+    assert "  runs: src/widget/b.py (core.b)" in tool(project, "show", "core.a", script=INDEX)[1]  # T20
+    assert "  run by: src/widget/a.py (core.a)" in tool(project, "show", "core.b", script=INDEX)[1]
+    first = review_group(project, "Components nothing in the package imports or runs")  # T8
+    assert "core.a" in first and "core.b" not in first
+    assert review_group(project, "Flow steps that no earlier step imports or runs") == []  # T9
+    for _ in range(2):  # T19: a search over a cold cache, then over the kept rows of seven elements
+        code, out = tool(project, "search", "loaded", script=INDEX)
+        assert code == 0 and "core.b" in out, out
+
+
+def test_every_call_that_loads_or_runs_a_file_is_read_however_it_is_named_and_passed(project):
+    bodies = [  # T2, T3, T4: each kind of call, each way of naming it, each way of passing the path
+        f'importlib.util.spec_from_file_location("b", {B})',
+        f'importlib.util.spec_from_file_location("b", location={B})',
+        f'from importlib import util\nutil.spec_from_file_location("b", {B})',
+        f'from importlib.util import spec_from_file_location as load\nload("b", {B})',
+        f"runpy.run_path(str({B}))",
+        f"runpy.run_path(path_name=str({B}))",
+        f"from runpy import run_path\nrun_path(str({B}))",
+        f'subprocess.run([sys.executable, str({B}), "show"])',
+        f"subprocess.Popen([sys.executable, str({B})])",
+        f"subprocess.call([sys.executable, str({B})])",
+        f"subprocess.check_call([sys.executable, str({B})])",
+        f"subprocess.check_output([sys.executable, str({B})])",
+        f"subprocess.run((sys.executable, str({B})))",
+        f"subprocess.run(args=[sys.executable, str({B})])",
+        f'subprocess.run([sys.executable, "-u", str({B})])',
+        f'subprocess.run([sys.executable, "-B", "--", str({B})])',
+        f'subprocess.run([sys.executable, "-X", "dev", "-W", "error", str({B})])',
+        f'subprocess.run([sys.executable, "-Wd", str({B})])',
+        f"subprocess.run([str({B}), 'show'])",
+        f'subprocess.run(["python3", str({B})])',
+        f'subprocess.run(["/usr/bin/python3.12", str({B})])',
+        f"from subprocess import run as start\nstart([sys.executable, str({B})])",
+        f"import subprocess as sub\nsub.run([sys.executable, str({B})])",
+        f'script = {B}\nsubprocess.run([sys.executable, str(script), "x"])',
+        'box = {}\nhome = HERE.parent\nbox[home] = home.name\nrunpy.run_path(home / "b.py")',  # `box[home] =` binds no name
+    ]
+    grammar = [  # T4: each production of the grammar of a path
+        'Path(__file__).parent.parent / "b.py"',
+        'pathlib.Path(__file__).resolve().parents[1] / "b.py"',
+        'PurePath(__file__).parents[1].joinpath("b.py")',
+        'os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "b.py")',
+        'os.path.realpath(os.fspath(Path(__file__).absolute().parent.with_name("b.py")))',
+        'str(Path(__file__).parents[0] / "../b.py")',
+        'Path(__file__).parents[2] / "widget/b.py"',
+        'Path(__file__).parents[2].joinpath("widget", "b.py")',
+        'HERE.with_name("b.py")',
+    ]
+    paths = runners(project, *bodies, *(f"runpy.run_path({path})" for path in grammar))
+    assert module_runs(project) == [(path, "src/widget/b.py") for path in paths]
+    assert review_group(project, UNREAD) == []
+    assert facts(project)["facts"]["component_runs"] == [{"caller": "core.runners", "callee": "core.b"}]
+
+
+def test_a_path_the_source_does_not_spell_is_a_lead_and_never_an_edge(project):
+    bodies = [  # T5: each is one lead, on its second-to-last line of the module
+        'runpy.run_path(SETTINGS["x"])',
+        "runpy.run_path(argument)",
+        'name = "b"\nrunpy.run_path(f"{HERE}/{name}.py")',
+        HEAD_OF_RUNNER + f"TWICE = {B}\nTWICE = HERE\n\n\ndef go():\n    runpy.run_path(TWICE)\n",
+        f"twice = {B}\ntwice = HERE\nrunpy.run_path(twice)",
+        HEAD_OF_RUNNER + f"ONCE = {B}\n\n\ndef go(ONCE):\n    runpy.run_path(ONCE)\n",
+        'runpy.run_path("scripts/build.py")',
+        'subprocess.run([sys.executable, str(SETTINGS["x"]), "show"])',
+        'subprocess.run(["scripts/build.py", "show"])',
+        HEAD_OF_RUNNER + f"def outer():\n    inner = HERE\n\n    def go():\n        runpy.run_path(inner / 'b.py')\n"
+                         f"    return go\n\n\ninner = {B}\n",
+        'for step in (HERE,):\n    runpy.run_path(step / "b.py")',
+    ]
+    paths = runners(project, *bodies)
+    assert module_runs(project) == [] and facts(project)["facts"]["component_runs"] == []
+    leads = review_group(project, UNREAD)
+    assert len(leads) == len(bodies), leads
+    for path, lead in zip(paths, leads):
+        line = max(n for n, text in enumerate((project / path).read_text().splitlines(), 1) if "(" in text
+                   and ("run_path" in text or "subprocess" in text) and "def " not in text)
+        how = "runs"
+        assert lead == f"{path}:{line} (core.runners): {how}", lead
+
+
+def test_a_path_to_no_module_data_for_another_program_and_a_self_start_are_nothing(project):
+    bodies = [  # T6: no edge and no lead
+        'runpy.run_path(str(HERE.parent.parent.parent / "README.md"))',
+        'runpy.run_path(str(HERE / "missing.py"))',
+        'runpy.run_path(str(Path(__file__).parents[99] / "b.py"))',
+        f'subprocess.run(["cat", str({B})])',
+        'subprocess.run([sys.executable, str(Path(__file__).resolve()), "_watch"])',
+        f'subprocess.run([sys.executable, "-c", "-1", str({B})])',
+        f'subprocess.run([sys.executable, "-m", "x", str({B})])',
+        f'subprocess.run(["python-config", str({B})])',
+        'subprocess.run(["git", "status"])',
+        "runpy.run_path(__file__)",
+        f"command = [sys.executable, str({B})]\nsubprocess.run(command)",
+    ]
+    runners(project, *bodies)
+    assert module_runs(project) == [] and review_group(project, UNREAD) == []
+
+
+def test_calls_of_any_shape_are_read_without_a_traceback(project):
+    bodies = [  # T17
+        "runpy.run_path()", "subprocess.run()", "importlib.util.spec_from_file_location()",
+        "kwargs = {}\nrunpy.run_path(**kwargs)\nsubprocess.run(**kwargs)",
+        f"parts = [{B}]\nsubprocess.run([*parts])\nsubprocess.run([sys.executable, *parts])\nrunpy.run_path(*parts)",
+        f"subprocess.run([[sys.executable, str({B})]])",
+        'runpy.run_path(b"b.py")',
+        'runpy.run_path(Path(__file__).parents[-1] / "b.py")',
+        'runpy.run_path(Path(__file__).parents["a"] / "b.py")',
+        "runpy.run_path(NOWHERE)",
+        'runpy.run_path(HERE / 1)\nrunpy.run_path(HERE / "")\nrunpy.run_path(HERE.joinpath())\nrunpy.run_path(HERE / "/etc")',
+        "subprocess.run([])\nsubprocess.run(())\nsubprocess.run([sys.executable])\nsubprocess.run([sys.executable, '-X'])",
+        "lambda: runpy.run_path(HERE)",
+    ]
+    runners(project, *bodies, write=False)
+    (project / "src/widget/runners/loop.py").write_text(
+        '"""A name bound to itself."""\nimport runpy\nA = B\nB = A\nrunpy.run_path(A)\n\n\nclass C:\n'
+        "    HERE = __file__\n    runpy.run_path(HERE)\n")
+    catalog(project, entry("core.package", "Hold the package", "src/widget/__init__.py"),
+            entry("core.b", "Be run", "src/widget/b.py"), entry("core.runners", "Run b", "src/widget/runners/"))
+    done = run_index(project, "facts", "--modules")
+    assert done.returncode == 0 and "Traceback" not in done.stderr, done.stderr
+    assert json.loads(done.stdout)["facts"]["module_runs"] == []
+    done = run_index(project, "review", "--all")
+    assert done.returncode == 0 and "Traceback" not in done.stderr, done.stderr
+
+
+def test_a_call_through_the_files_own_wrapper_is_read_one_level_deep(project):
+    wrapper = HEAD_OF_RUNNER + ("def run(command, what):\n    return subprocess.run(command, check=False)\n\n\n"
+                                "def changed(command):\n    command = list(command)\n    return subprocess.run(command)\n\n\n"
+                                "def outer(command):\n    return run(command, 'x')\n\n\n")
+    bodies = [  # T23
+        wrapper + f"run([sys.executable, str({B})], 'x')\n",
+        wrapper + 'run([sys.executable, str(SETTINGS["x"])], "x")\n',
+        wrapper + f"changed([sys.executable, str({B})])\n",
+        wrapper + f"outer([sys.executable, str({B})])\n",
+        wrapper + f"run(what='x', command=[sys.executable, str({B})])\n",
+        wrapper + f"def go(run):\n    run([sys.executable, str({B})], 'x')\n",
+    ]
+    paths = runners(project, *bodies)
+    assert module_runs(project) == [(paths[0], "src/widget/b.py"), (paths[4], "src/widget/b.py")]
+    last = len(wrapper.splitlines()) + 1
+    assert review_group(project, UNREAD) == [f"{paths[1]}:{last} (core.runners): runs"]
+
+
+def test_a_load_through_a_setting_is_stated_in_the_entry_and_checked_against_the_code(project):
+    runners(project, 'runpy.run_path(SETTINGS["x"])', write=False)
+    (project / "src/widget/plain.py").write_text('"""Plain."""\n')
+    path = project / "docs/components/COMPONENTS.md"
+    start = path.read_text()
+
+    def check(runners_extra="", plain_extra=""):
+        path.write_text(start + entry("core.package", "Hold the package", "src/widget/__init__.py")
+                        + entry("core.b", "Be run", "src/widget/b.py")
+                        + entry("core.runners", "Run b", "src/widget/runners/") + runners_extra
+                        + entry("core.plain", "Run nothing", "src/widget/plain.py") + plain_extra)
+        return tool(project, "write", script=INDEX)
+
+    code, out = check("- also_runs: core.nothing\n")  # T11
+    assert code == 1 and "core.runners: unknown also_runs id: core.nothing" in out, out
+    code, out = check("- also_runs: core.runners\n")
+    assert code == 1 and "core.runners: also_runs names the entry itself" in out, out
+    code, out = check(plain_extra="- also_runs: core.b\n")
+    assert code == 1 and "core.plain: also_runs needs a run-time load the script cannot read" in out, out
+    code, out = check("- also_runs: core.b\n")
+    assert code == 0, out
+    text = path.read_text()
+    assert "- runs: core.b\n" in text and "- run_by: core.runners\n" in text and "- also_runs: core.b\n" in text
+    assert tool(project, "--check", script=INDEX)[0] == 0
+    found = facts(project)
+    assert found["facts"]["component_runs"] == [{"caller": "core.runners", "callee": "core.b"}]
+    assert found["evidence"]["component_runs"] == [
+        {"caller": "core.runners", "callee": "core.b", "loads": [], "stated": True}]
+    assert review_group(project, "Run-time loads an entry states") == ["core.runners: also_runs core.b"]
+    assert "- stated in the entry (`also_runs`)" in (project / "docs/components/graph.md").read_text()
+    assert "core.b" not in review_group(project, "Components nothing in the package imports or runs")
+    code, out = check("- also_runs: core.b\n- also_runs: core.plain\n")
+    assert code == 1 and "core.runners: also_runs appears twice" in out, out
+
+
+def test_a_retired_component_that_is_run_is_still_called_and_a_new_load_of_it_warns(project):
+    runners(project, "x = 1", write=False)
+    catalog(project, entry("core.package", "Hold the package", "src/widget/__init__.py"),
+            entry("core.b", "Be run", "src/widget/b.py", status="deprecated"),
+            entry("core.runners", "Run b", "src/widget/runners/"))
+    commit(project)
+    assert review_group(project, "Retired components nothing calls") == ["core.b (deprecated)"]  # T10
+    assert facts(project, "--base", "main")["facts"]["component_runs"] == []
+    runners(project, f"runpy.run_path(str({B}))", write=False)
+    assert tool(project, "write", script=INDEX)[0] == 0
+    assert review_group(project, "Retired components nothing calls") == []
+    assert review_group(project, "Retired components that are still called") == [
+        "core.b (deprecated): run by core.runners (src/widget/runners/c00.py)"]
+    code, out = tool(project, "changed", "--base", "main", script=INDEX)
+    assert code == 0 and ("warn: new caller of core.b (deprecated): core.runners runs it: "
+                          "src/widget/runners/c00.py => src/widget/b.py") in out, out
+    assert tool(project, "changed", "--base", "main", "--strict", script=INDEX)[0] == 1
+    assert facts(project, "--base", "main")["facts"]["component_runs"] == []  # T18: the base has no edge
+    assert facts(project)["facts"]["component_runs"] == [{"caller": "core.runners", "callee": "core.b"}]
+    commit(project)
+    code, out = tool(project, "changed", "--base", "main", script=INDEX)
+    assert code == 0 and "new caller" not in out, "a load that was there at the base is not news"
+
+
+def no_load_project(project):
+    (project / "src/widget/sizes.py").write_text('"""Sizes."""\n\n\ndef humanize(n):\n    """Format n."""\n')
+    (project / "src/widget/cli.py").write_text('"""Cli."""\nimport subprocess\nfrom widget import sizes\n\n'
+                                               'subprocess.run(["git", "status"])\n')
+    entries = (entry("core.package", "Hold the package", "src/widget/__init__.py"),
+               entry("core.sizes", "Format a byte count", "src/widget/sizes.py"),
+               entry("cli.run", "Run commands", "src/widget/cli.py"),
+               "\n### subsystem.report\n- does: Print sizes\n- verbs: report\n- status: canonical\n"
+               "- components: cli.run, core.sizes\n- flow: cli.run -> core.sizes\n")
+    written = (project / "docs/components/COMPONENTS.md").read_text() + "".join(entries)
+    catalog(project, *entries)
+    commit(project)
+    return written  # the catalog as a person wrote it, before any script added its lines
+
+
+def test_a_project_with_no_load_gets_the_files_the_last_release_wrote(project):
+    written = no_load_project(project)
+    new = {name: facts(project, *args) for name, args in (("plain", ()), ("modules", ("--modules",)))}
+    folder = project / "docs/components"
+
+    def generated():
+        return {path.relative_to(folder).as_posix(): path.read_bytes() for path in sorted(folder.rglob("*.md"))}
+
+    by_this_script = generated()
+    script = project / INDEX
+    kept = script.read_text()
+    script.write_text(old_script("components_index.py"))
+    try:  # T12a: from the catalog as it was written, the old script writes the same four files, byte for byte
+        (folder / "COMPONENTS.md").write_text(written)
+        code, out = tool(project, "write", script=INDEX)
+        assert code == 0, out
+        by_the_last_release = generated()
+        assert len(by_this_script) >= 3 and by_this_script == by_the_last_release
+        assert "runs" not in by_this_script["COMPONENTS.md"].decode().replace("Run commands", "")
+        old = {name: facts(project, *args) for name, args in (("plain", ()), ("modules", ("--modules",)))}
+    finally:
+        script.write_text(kept)
+    for name, added in (("plain", ["component_runs"]), ("modules", ["component_runs", "module_runs"])):  # T12b
+        document = new[name]
+        for fact in added:
+            assert document["facts"].pop(fact) == [] and document["types"]["facts"].pop(fact)["roles"]
+        assert document == old[name], f"facts ({name}): nothing but the declared types differs"
+
+
+def test_the_last_release_reads_a_catalog_and_a_facts_document_this_one_wrote(project):
+    (project / "src/widget/a.py").write_text('"""A."""\nimport runpy\nfrom pathlib import Path\n\n'
+                                             'runpy.run_path(str(Path(__file__).with_name("b.py")))\n')
+    (project / "src/widget/b.py").write_text('"""B."""\n')
+    catalog(project, entry("core.package", "Hold the package", "src/widget/__init__.py"),
+            entry("core.a", "Run b", "src/widget/a.py"), entry("core.b", "Be run", "src/widget/b.py"))
+    rules = project / RULES
+    kept = rules.read_text()
+    rules.write_text(old_script("rules_check.py"))
+    try:  # T15: the rule check of the last release reads the new document, with the type it does not know
+        probe = ("import json, sys; from pathlib import Path; sys.path.insert(0, %r); import rules_check as rc; "
+                 "doc = rc.read_facts(Path('.')); types = rc.vocabulary(Path('.')); "
+                 "print(json.dumps([doc['facts']['component_runs'], sorted(types['facts'])]))" % str(rules.parent))
+        done = run_index(project, "-c", probe, script="-I")
+        assert done.returncode == 0, done.stderr
+        rows, types = json.loads(done.stdout)
+        assert rows == [{"caller": "core.a", "callee": "core.b"}] and {"component_runs", "module_runs"} <= set(types)
+        if REAL_GND:
+            (project / RULES_SETTINGS).write_text(json.dumps({"gnd_command": REAL_GND}))
+            assert tool(project, "init", script=RULES)[0] == 0
+            code, out = tool(project, "check", script=RULES)
+            assert code == 0, out
+    finally:
+        rules.write_text(kept)
+    script = project / INDEX
+    kept = script.read_text()
+    script.write_text(old_script("components_index.py"))
+    try:  # T16: the index script of the last release keeps the two lines as lines someone wrote
+        done = run_index(project, "--check")
+        assert done.returncode == 1 and "Traceback" not in done.stderr, done.stdout + done.stderr
+        assert done.stdout == "stale or missing: docs/components/graph.md\n", "it says stale, and of the graph page alone"
+        path = project / "docs/components/COMPONENTS.md"
+        path.write_text(path.read_text() + "\n### subsystem.pair\n- does: Pair\n- verbs: pair\n- status: canonical\n"
+                                           "- components: core.a, core.b\n")
+        done = run_index(project, "write")
+        assert done.returncode == 0 and "Traceback" not in done.stderr, done.stderr
+        text = path.read_text()
+        assert "- part_of: subsystem.pair\n- runs: core.b\n" in text, "the old script leaves the line where it was"
+    finally:
+        script.write_text(kept)
+    code, out = tool(project, "--check", script=INDEX)
+    assert code == 1 and "stale or missing: docs/components/COMPONENTS.md" in out, "this script puts runs before part_of"
+    assert tool(project, "write", script=INDEX)[0] == 0
+    assert "- runs: core.b\n- part_of: subsystem.pair\n" in (project / "docs/components/COMPONENTS.md").read_text()
+
+
+def test_a_rule_about_runs_can_be_tested_in_a_project_with_no_load(project):
+    no_load_project(project)
+    probe = ("import json, sys; from pathlib import Path; sys.path.insert(0, %r); import rules_check as rc; "
+             "print(json.dumps(sorted(rc.vocabulary(Path('.'))['facts'])))" % str((project / RULES).parent))
+    done = run_index(project, "-c", probe, script="-I")
+    assert done.returncode == 0 and "component_runs" in json.loads(done.stdout), done.stderr  # T22
+    if not REAL_GND:
+        return
+    (project / RULES_SETTINGS).write_text(json.dumps({"gnd_command": REAL_GND}))
+    assert tool(project, "init", script=RULES)[0] == 0
+    path = project / "docs/components/rules.json"
+    rules = json.loads(path.read_text())
+    rules["rules"] = [{"id": "core_runs_nothing", "level": "must", "type": "guarded", "remedy": "core runs nothing",
+                       "antecedent": [{"fact_type": "component_runs", "bind": {"caller": "$a", "callee": "$b"}}],
+                       "consequent": {"absence": {"fact_type": "component_in_area",
+                                                  "bind": {"component": "$a", "area": "core"}}},
+                       "examples": {"fails": {"component_runs": [{"caller": "core.a", "callee": "cli.b"}],
+                                              "component_in_area": [{"component": "core.a", "area": "core"}]},
+                                    "passes": {"component_runs": [{"caller": "cli.b", "callee": "core.a"}],
+                                               "component_in_area": [{"component": "core.a", "area": "core"}]}}}]
+    path.write_text(json.dumps(rules))
+    code, out = tool(project, "test", script=RULES)
+    assert code == 0 and "unknown fact type" not in out, out
+    code, out = tool(project, "check", script=RULES)
+    assert code == 0, out
+
+
+# Review round phase-1-r1: one test per finding, each seen to fail against the code the round read.
+
+LOADS_SPEC = importlib.util.spec_from_file_location("components_index_under_test",
+                                                    ROOT / "skills/components/scripts/components_index.py")
+READ_HEAD = "import runpy, subprocess, sys\nfrom pathlib import Path\nB = Path(__file__).with_name('b.py')\n"
+AVAILABLE = {"proj/pkg/a.py", "proj/pkg/b.py", "proj/pkg/c.py", "proj/b.py", "b.py", "proj/pkg/sub/b.py"}
+
+
+@pytest.fixture(scope="module")
+def reader():
+    module = importlib.util.module_from_spec(LOADS_SPEC)
+    sys.modules[LOADS_SPEC.name] = module
+    LOADS_SPEC.loader.exec_module(module)
+    return module
+
+
+def read(reader, body, head=READ_HEAD):
+    """(the modules `proj/pkg/a.py` reaches with this source, sorted, and how many of its loads are unread)."""
+    rows = reader.run_loads(reader.ast.parse(head + body))
+    reached, unread = reader.resolve_loads(rows, "proj/pkg/a.py", AVAILABLE)
+    return sorted(reached), len(unread)
+
+
+def test_a_name_an_import_binds_is_read_in_the_scope_that_binds_it(reader):  # F1
+    two = ("def one():\n    from pathlib import Path as action\n    action(B)\n\n\n"
+           "def two():\n    from runpy import run_path as action\n    action(B)\n")
+    rows = reader.run_loads(reader.ast.parse(READ_HEAD + two))
+    assert [row[0] for row in rows] == [11], "the call in `one` builds a path and runs nothing"
+    assert read(reader, "import runpy as r\nr = object()\nr.run_path(B)\n") == ([], 0), "r is no longer runpy"
+    assert read(reader, "import sys\nimport sys\nsubprocess.run([sys.executable, B])\n") == (["proj/pkg/b.py"], 0)
+    assert read(reader, "def go():\n    import runpy as r\n    r.run_path(B)\n") == (["proj/pkg/b.py"], 0)
+    assert read(reader, "def go(runpy):\n    runpy.run_path(B)\n") == ([], 0)
+    method = "class C:\n    B = 1\n\n    def go(self):\n        runpy.run_path(B)\n"  # F3, in part
+    assert read(reader, method) == (["proj/pkg/b.py"], 0), "a method does not see the names of its class"
+    assert read(reader, "class C:\n    B = 1\n    runpy.run_path(B)\n") == ([], 1)
+
+
+def test_a_name_another_scope_can_rebind_is_not_followed(reader):  # F2
+    C = "Path(__file__).with_name('c.py')"
+    assert read(reader, f"def change():\n    global B\n    B = {C}\n\n\nchange()\nrunpy.run_path(B)\n") == ([], 1)
+    assert read(reader, f"match {C}:\n    case B:\n        pass\nrunpy.run_path(B)\n") == ([], 1)
+    assert read(reader, f"match [{C}]:\n    case [*B]:\n        pass\nrunpy.run_path(B)\n") == ([], 1)
+    assert read(reader, f"match {{1: {C}}}:\n    case {{**B}}:\n        pass\nrunpy.run_path(B)\n") == ([], 1)
+    assert read(reader, "def go():\n    B: str\n    runpy.run_path(B)\n") == ([], 1), "B is a local with no value"
+    assert read(reader, f"def outer():\n    P = {C}\n\n    def change():\n        nonlocal P\n        P = B\n"
+                        "    change()\n    runpy.run_path(P)\n") == ([], 1)
+
+
+def test_a_keyword_that_changes_what_a_command_runs_makes_it_unread(reader):  # F4
+    command = "[sys.executable, B]"
+    assert read(reader, f"subprocess.run({command}, executable='/bin/echo')\n") == ([], 1)
+    assert read(reader, f"subprocess.run({command}, shell=True)\n") == ([], 1)
+    assert read(reader, f"subprocess.Popen(args={command}, shell=FLAG)\n") == ([], 1)
+    assert read(reader, f"subprocess.run({command}, shell=False, check=True)\n") == (["proj/pkg/b.py"], 0)
+    assert read(reader, f"def run(command):\n    subprocess.run(command, shell=True)\n\n\nrun({command})\n") == ([], 0)
+
+
+def test_a_wrapper_is_one_that_leaves_the_command_alone_and_each_of_its_commands_is_read(reader):  # F5
+    command, other = "[sys.executable, B]", "[sys.executable, Path(__file__).with_name('c.py')]"
+    for change in ("command[:] = ['echo']", "command.append('x')", "command[1] = 'x'", "del command[1]",
+                   "command += ['x']"):
+        assert read(reader, f"def run(command):\n    {change}\n    subprocess.run(command)\n\n\nrun({command})\n") == (
+            [], 0), change
+    both = "def dispatch(a, b):\n    subprocess.run(a)\n    subprocess.run(b)\n\n\n"
+    assert read(reader, both + f"dispatch({command}, {other})\n") == (["proj/pkg/b.py", "proj/pkg/c.py"], 0)
+    assert read(reader, both + f"dispatch(b={command}, a={other})\n") == (["proj/pkg/b.py", "proj/pkg/c.py"], 0)
+    assert read(reader, f"def run(*command):\n    subprocess.run(command)\n\n\nrun({command})\n") == ([], 0)
+    assert read(reader, f"def run(command):\n    print(command)\n    subprocess.run(command)\n\n\nrun({command})\n") == (
+        ["proj/pkg/b.py"], 0)
+
+
+def test_a_parent_taken_after_two_dots_and_a_name_with_a_slash_are_not_guessed(reader):  # F6
+    assert read(reader, "runpy.run_path((Path(__file__).parent / '..').parent / 'b.py')\n") == ([], 1)
+    assert read(reader, "import os\nrunpy.run_path(os.path.join(os.path.dirname(Path(__file__).parent / '.'), 'b.py'))\n"
+                ) == ([], 1)
+    assert read(reader, "runpy.run_path(Path(__file__).with_name('sub/b.py'))\n") == ([], 1)
+    assert read(reader, "runpy.run_path(Path(__file__).with_name('..'))\n") == ([], 1)
+    assert read(reader, "runpy.run_path(Path(__file__).parent / '..' / 'b.py')\n") == (["proj/b.py"], 0)
+    assert read(reader, "runpy.run_path(Path(__file__).parent / '../../b.py')\n") == (["b.py"], 0)
+
+
+def test_source_of_any_depth_and_a_parent_of_any_number_are_read_without_a_traceback(reader):  # F7
+    chain = "p0 = B\n" + "".join(f"p{n} = p{n - 1}\n" for n in range(1, 1101)) + "runpy.run_path(p1100)\n"
+    assert read(reader, chain) == ([], 1), "a chain too long to follow is unread"
+    assert read(reader, "p0 = B\np1 = p0\np2 = p1\nrunpy.run_path(p2)\n") == (["proj/pkg/b.py"], 0)
+    assert read(reader, "runpy.run_path(Path(__file__).parents[1000000000000000000000000000000] / 'b.py')\n") == ([], 0)
+    deep = "runpy.run_path(Path(__file__).parent" + " / 'x'" * 3000 + ")\n"
+    try:  # Python 3.11's own parser refuses an expression this deep; the reader is asked only where it parses
+        reader.ast.parse(READ_HEAD + deep)
+    except RecursionError:
+        deep = "runpy.run_path(Path(__file__).parent" + " / 'x'" * 150 + ")\n"
+    assert read(reader, deep) in (([], 0), ([], 1))
+    nested = "x = " + "[" * 150 + "runpy.run_path(B)" + "]" * 150 + "\n"
+    assert read(reader, nested) == (["proj/pkg/b.py"], 0)
+
+
+def test_a_file_at_another_commit_is_read_in_the_encoding_it_declares(reader):  # F10
+    source = "# -*- coding: latin-1 -*-\n" + READ_HEAD + "runpy.run_path(Path(__file__).with_name('caf\u00e9.py'))\n"
+    rows = reader.text_loads(reader.source_text(source.encode("latin-1")), "proj/pkg/a.py")
+    assert rows == [[5, "runs", [["up", 1], ["down", "caf\u00e9.py"]]]]
+    assert reader.source_text(b"x = '\xff'\n") == "x = '\ufffd'\n", "bytes in no declared encoding are still read"
+
+
+def test_the_loads_of_a_pair_are_in_the_order_of_their_lines(reader, tmp_path):  # F13
+    (tmp_path / "src/widget").mkdir(parents=True)
+    owners = {"r.py": {"a"}, "z.py": {"b"}, "b.py": {"b"}}
+    loads = {"r.py": {"z.py": [[2, "runs"]], "b.py": [[9, "runs"]]}}
+    entries = [{"id": "a", "modules": "r.py"}, {"id": "b", "modules": "z.py, b.py"}]
+    found = reader.run_graph(tmp_path, entries, files=(owners, {}, loads, {}))
+    assert [row[2] for row in found[("a", "b")][0]] == [2, 9]
+
+
+def test_many_bindings_of_one_name_cost_no_more_than_their_number(reader):  # F14
+    import time
+
+    def seconds(count):
+        source = "import runpy as r\ndef go():\n" + "    r = 1\n" * count + "    r.run_path(B)\n" * count
+        tree = reader.ast.parse(READ_HEAD + source)
+        best = []
+        for _ in range(3):
+            start = time.perf_counter()
+            assert reader.run_loads(tree) == []
+            best.append(time.perf_counter() - start)
+        return min(best)
+
+    small, large = seconds(1000), seconds(8000)
+    assert large < small * 24, f"8 times the source took {large / small:.1f} times as long"
+
+
+def test_an_option_of_the_interpreter_is_read_for_what_it_does(reader):  # F17
+    assert read(reader, "subprocess.run([sys.executable, '-Wd', B])\n") == (["proj/pkg/b.py"], 0)
+    assert read(reader, "subprocess.run([sys.executable, '-Xdev', '-B', B])\n") == (["proj/pkg/b.py"], 0)
+    assert read(reader, "subprocess.run([sys.executable, '-uB', B])\n") == ([], 1), "an option the script does not know"
+    for none in ("'-c', 'pass'", "'-mjson.tool'", "'-m', 'json.tool'", "'-V'", "'--version'", "'-'"):
+        assert read(reader, f"subprocess.run([sys.executable, {none}, B])\n") == ([], 0), none
+
+
+def test_a_load_an_entry_newly_states_of_a_retired_component_warns(project):  # F9
+    runners(project, 'runpy.run_path(SETTINGS["x"])', write=False)
+    catalog(project, entry("core.package", "Hold the package", "src/widget/__init__.py"),
+            entry("core.b", "Be run", "src/widget/b.py", status="deprecated"),
+            entry("core.runners", "Run b", "src/widget/runners/"))
+    commit(project)
+    catalog(project, "- also_runs: core.b\n")
+    code, out = tool(project, "changed", "--base", "main", script=INDEX)
+    assert code == 0 and ("warn: new caller of core.b (deprecated): core.runners runs it: "
+                          "stated in the entry (`also_runs`)") in out, out
+    assert tool(project, "changed", "--base", "main", "--strict", script=INDEX)[0] == 1
+    commit(project)
+    assert "new caller" not in tool(project, "changed", "--base", "main", script=INDEX)[1]
+
+
+def test_show_names_the_component_of_a_script_outside_the_package(counted):  # F11
+    (counted / "tools/start.py").write_text('"""Start."""\nimport runpy\nfrom pathlib import Path\n\n'
+                                            'runpy.run_path(str(Path(__file__).with_name("report.py")))\n')
+    catalog(counted, entry("tools.report", "Print a size report", "tools/report.py"),
+            entry("tools.start", "Start the report", "tools/start.py"))
+    assert "  runs: tools/report.py (tools.report)" in tool(counted, "show", "tools.start", script=INDEX)[1]
+    assert "  run by: tools/start.py (tools.start)" in tool(counted, "show", "tools.report", script=INDEX)[1]

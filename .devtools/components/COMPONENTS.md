@@ -25,6 +25,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - after_apply: sync.copies
 - allow baseline: components.index
 - allowlist: phase.codex_gate
+- also_runs: components.index
 - apply sync: sync.copies
 - archive gsd files: migrate.from_gsd
 - as-is: sync.copies
@@ -65,6 +66,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - component catalog: components.index
 - component index: components.index
 - component rules: components.rules
+- component_runs fact: components.index
 - conftest: phase.test_selection
 - continue on another machine: handoff.notes
 - conversion record: migrate.from_gsd
@@ -159,6 +161,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - link without its target: components.index
 - list components by area: components.index
 - list handoffs: handoff.notes
+- loads the script cannot read: components.index
 - major version: plugins.release
 - map requirement ids: migrate.from_gsd
 - mark an entry reread: components.index
@@ -171,6 +174,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - minor version: plugins.release
 - module moved to another component: components.index
 - module removed from a component: components.index
+- module_runs fact: components.index
 - move from gsd: migrate.from_gsd
 - named by a delivered file: sync.copies
 - near misses: components.rules
@@ -182,6 +186,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - normative document ownership: phase.state
 - normative_for frontmatter: phase.state
 - not current: sync.copies
+- one script runs another: components.index
 - outside allowlist: phase.codex_gate
 - parallel tracks: phase.coder_pool
 - parked phases: migrate.from_gsd
@@ -246,6 +251,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run a named acceptance test: phase.test_selection
 - run reviewer: review.rounds
 - run tests of one phase: phase.test_selection
+- run-time loads: components.index
+- runpy run_path: components.index
+- runs and run_by lines: components.index
 - sanitize review: review.rounds
 - search components: components.index
 - secret in note: handoff.notes
@@ -259,6 +267,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - slash commands in note: handoff.notes
 - snapshot of the checkout: handoff.notes
 - source encoding: components.index
+- spec_from_file_location: components.index
 - stale local main: components.index
 - stamp coder: coders.attribution
 - standing check for code fitted to its examples: review.rounds
@@ -266,8 +275,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - starter config: sync.copies
 - starter rules: components.rules
 - state md: phase.state
+- stated load: components.index
 - strict changed: components.index
 - strict check: components.index
+- subprocess call to a sibling script: components.index
 - suggest rules: components.rules
 - survey gsd: migrate.from_gsd
 - survey project: sync.copies
@@ -316,6 +327,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: devtools/build_plugins.py
 - uses: (none)
 - used_by: (none)
+- run_by: plugins.release
 - part_of: subsystem.release
 - tests: tests/test_plugins.py, tests/test_release_plugins.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
@@ -327,6 +339,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: devtools/release_plugins.py
 - uses: (none)
 - used_by: (none)
+- runs: plugins.build
 - part_of: subsystem.release
 - tests: tests/test_release_plugins.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). bump starts from the higher of PLUGIN_VERSION and the last tag, and writes PLUGIN_VERSION before the build runs. Nothing leaves the machine without --push or --github; a failed push or gh call leaves the local tag made. It loads build_plugins.py with importlib when imported, and every command uses it (subsystem.release).
@@ -340,6 +353,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: devtools/sync.py
 - uses: (none)
 - used_by: (none)
+- run_by: migrate.from_gsd
 - tests: tests/test_sync.py
 - distinct_from: migrate.from_gsd
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Exit codes: 0 ok, 1 drift, 2 configuration, 3 refused (nothing written), 4 after_apply failed, 5 check --strict with something to report (milestone sync-reports). unit_report returns the rows and report_lines prints them; the receipt's shipped list is what makes a unit new. A refusal prints only the flag it needs. A journal lets an interrupted apply finish on the next run. after_apply runs the project's own commands, without a shell, only when a file changed. survey and compare write nothing; adopt-devtools is the skill that drives them. Its OTHER_PLANS list and search loop repeat from_gsd.py's (REVIEW.md suggestion 1).
@@ -351,6 +365,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: devtools/from_gsd.py
 - uses: (none)
 - used_by: (none)
+- runs: sync.copies
 - tests: tests/test_from_gsd.py
 - distinct_from: plugins.release, plugins.build
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Its git calls only read, as its docstring says (since issue-sweep phase 3; it said "never calls git"). It refuses a folder that is not GSD's or is moved or half moved, workstreams not chosen, a git-ignored plan and an unknown base branch; --dry-run runs the same refusals. It reads the planning templates and sync.py's .devtools-receipt.json. move-from-gsd is the skill that drives it. Its Stop and git are its own, as each script's are; its build makes the conversion plan, not plugins. Loads sync.py by path for its list of other planning tools (OTHER_PLANS, other_plans); the index cannot see that load.
@@ -359,25 +374,31 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The component index
 
 ### components.index
-- does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py)
-- verbs: component index, component catalog, search components, find existing code, does the project already have, generate index, check index stale, strict check, validate catalog, starter catalog, list components by area, unassigned modules, coverage, unassigned baseline, refuse a baseline, allow baseline, count extra dirs, draft entries, changed since base, base behind its upstream, stale local main, new caller of deprecated component, entries to reread, mark an entry reread, unanswered reread line, fail on a reread line, strict changed, module removed from a component, module moved to another component, deleted reread line, new public names not in verbs, removed names still described, edited line that is no field, where an entry ends, field under a later heading, path spelling, folder moved to another component, ignored file moved to another component, file name git quotes, file name with a line break, file name not UTF-8, link without its target, project folder with a line break, project folder not UTF-8, escape a name in output, source encoding, sha256 repository, review the index, duplicate names, import loops, show component, import graph, facts for rules, external libraries, parse cache
+- does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.
+- verbs: component index, component catalog, search components, find existing code, does the project already have, generate index, check index stale, strict check, validate catalog, starter catalog, list components by area, unassigned modules, coverage, unassigned baseline, refuse a baseline, allow baseline, count extra dirs, draft entries, changed since base, base behind its upstream, stale local main, new caller of deprecated component, entries to reread, mark an entry reread, unanswered reread line, fail on a reread line, strict changed, module removed from a component, module moved to another component, deleted reread line, new public names not in verbs, removed names still described, edited line that is no field, where an entry ends, field under a later heading, path spelling, folder moved to another component, ignored file moved to another component, file name git quotes, file name with a line break, file name not UTF-8, link without its target, project folder with a line break, project folder not UTF-8, escape a name in output, source encoding, sha256 repository, review the index, duplicate names, import loops, show component, import graph, facts for rules, external libraries, parse cache, run-time loads, one script runs another, runs and run_by lines, also_runs, stated load, loads the script cannot read, subprocess call to a sibling script, runpy run_path, spec_from_file_location, component_runs fact, module_runs fact
 - status: canonical
 - modules: skills/components/scripts/components_index.py
 - uses: (none)
 - used_by: (none)
+- runs: components.rules
+- run_by: components.rules
 - part_of: subsystem.rule_check
+- also_runs: components.rules
 - tests: tests/test_tools.py, tests/test_index_cache.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). search and --check read a parse cache in $XDG_CACHE_HOME/components-index/, outside the checkout, and drop cache files older than 30 days. review's leads read from the modules (same names, docstrings, size, entry points) cover the counted modules, so count_extra_dirs reaches them; the import graph stays within package_dir. In a plugin install the settings come from the current folder's checkout, whatever --root says.
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
 
 ### components.rules
-- does: Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py)
+- does: Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py) It also judges an observed hand-off population and verifies the three required rules against their examples. Judges search receipts, scoped overrides and briefs against a baseline with GND, and tests the search rules on positive and negative examples.
 - verbs: rule check, component rules, layers, forbidden imports, which areas may import which, gnd check, guarded rules, rules json, layers toml, starter rules, test rules on examples, suggest rules, near misses, check plans of a phase, new violation since base, remedy, import loop rule, canonical component has a test, private module rule
 - status: canonical
 - modules: skills/components/scripts/rules_check.py
 - uses: (none)
 - used_by: (none)
+- runs: components.index, phase.state
+- run_by: components.index, handoff.notes
 - part_of: subsystem.rule_check
+- also_runs: components.index, phase.state
 - tests: tests/test_tools.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Without GND, check, test and suggest print skip: and exit 0 (1 with --require); a check that could not run exits 2. It runs components_index.py facts and phase_tool.py facts as subprocesses and loads phase_tool.py with importlib (subsystem.rule_check), and keeps its own copy of phase_tool's PLAN_KEYS. In a dvt-milestone install its default phase_script is missing (that plugin ships no phase_tool.py), so check --phase cannot run there. check --base relays the index script's note: line when facts were read at the upstream of a base that is behind it.
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (test skips a rule about plans without the phase tool; a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
@@ -385,14 +406,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## Moving work between assistants and machines
 
 ### handoff.notes
-- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py)
+- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py) The writer binds a byte-preserving inventory to the note. The receiver checks it and reports optional verified prose and GND findings.
 - verbs: hand off, handoff note, take over, takeover ready, continue on another machine, switch assistant, carry ignored files, pull ignored files, what would be lost, list handoffs, doctor, snapshot of the checkout, key files, ignored inventory, hand-off level, show note, secret in note, slash commands in note, paused phase, rsync over ssh, tracked files never replaced
 - status: canonical
 - modules: skills/dev-handoff/scripts/handoff.py
 - uses: (none)
 - used_by: (none)
+- runs: components.rules
 - tests: tests/test_handoff.py
-- notes: Read in full at 3963a46 (notes/phase-3-reading of component-index), and its phase-1-r3 and r4 repairs (e2b2762, 22d6258). takeover checks and reports the branch already checked out; it does not switch or fetch. It is not ready while an ignored path the note was written with, other than a key file, does not exist here, or while a line of the note's ignored list cannot be parsed; it checks existence only, never that a file can be read, and checks each path as the note wrote it, redacting one that looks like a key only in the report. A missing key file is reported in missing_keys and does not block. write keeps every line it generates to one line: a value that holds a line break (the remote's path, the base, --from, the project's setup command) is JSON-escaped, so it cannot print a snapshot marker or the ignored-files heading on a line of its own (the review of vasiloglou/dev-tools#37, F1). carry and pull are dry runs until --yes and never replace a file the receiving checkout tracks; a pull from another host sends this script over ssh on stdin.
+- notes: Read in full at 3963a46 (notes/phase-3-reading of component-index), and its phase-1-r3 and r4 repairs (e2b2762, 22d6258). takeover checks and reports the branch already checked out; it does not switch or fetch. It is not ready while an ignored path the note was written with, other than a key file, does not exist here, or while the new inventory cannot be verified. It uses path existence for readiness and can report folder counts through GND, redacting one that looks like a key only in the report. A missing key file is reported in missing_keys and does not block. write keeps every line it generates to one line: a value that holds a line break (the remote's path, the base, --from, the project's setup command) is JSON-escaped, so it cannot print a snapshot marker or the ignored-files heading on a line of its own (the review of vasiloglou/dev-tools#37, F1). carry and pull are dry runs until --yes and never replace a file the receiving checkout tracks; a pull from another host sends this script over ssh on stdin.
 
 ## The milestone workflow
 
@@ -410,12 +432,14 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The phase workflow
 
 ### phase.state
-- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py)
+- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field.
 - verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, plan facts, state md, json envelope
 - status: canonical
 - modules: skills/phase/process-phase/scripts/phase_tool.py
 - uses: (none)
 - used_by: (none)
+- runs: phase.coder_pool
+- run_by: components.rules
 - part_of: subsystem.phase_status, subsystem.rule_check
 - tests: tests/test_tools.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
@@ -428,6 +452,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/phase/process-phase/scripts/coder_pool.py
 - uses: (none)
 - used_by: (none)
+- run_by: phase.state
 - part_of: subsystem.phase_status
 - tests: tests/test_tools.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). show exits 0 even with an empty pool (nothing on PATH gives effective_tracks 0); bad limits warn and use 4, bad TOML exits 1. A linked worktree without a local file of its own reads the main checkout's. It carries its own small TOML reader for a Python without tomllib. phase_tool.py runs show --json (subsystem.phase_status).
@@ -461,24 +486,25 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - components: plugins.release, plugins.build
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
-- notes: A load at import, which the import graph cannot see: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+- notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+- reread: 2026-11-29, held-by-checks phase 1 (issue 39): the load is now read from the code (plugins.release runs plugins.build); the flow is as described
 
 ### subsystem.rule_check
-- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py
+- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view.
 - verbs: rule check flow, judge rules over facts
 - status: canonical
 - components: components.rules, components.index, phase.state
 - members_uses: (none)
 - flow: components.rules -> phase.state -> components.index
-- notes: Run-time calls, which the import graph cannot see; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
-- reread: 2026-11-27, close review close-r1 F1 and F2: its member components.index changed (which regrouped files changed asks about, and how it reads the names git lists, which facts --base shares, so a name that is not UTF-8 no longer stops it); the flow and the calls are as described
+- notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
+- reread: 2026-11-29, held-by-checks phase 1 (issue 39): the three calls go through paths from settings, which the index script lists as loads it cannot read and components.rules states with also_runs; the flow and the calls are as described
 
 ### subsystem.phase_status
-- does: Warn about the plans of a phase: phase_tool.py check --plans asks coder_pool.py how many tracks run at once
+- does: Warn about the plans of a phase: phase_tool.py check --plans asks coder_pool.py how many tracks run at once Plan reuse verification now also looks up search receipts for projects that require them.
 - verbs: track cap, plan waves, coder tracks
 - status: canonical
 - components: phase.state, phase.coder_pool
 - members_uses: (none)
 - flow: phase.state -> phase.coder_pool
-- notes: A run-time call, which the import graph cannot see: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
-- reread: 2026-11-23, issue-sweep phase 3: its members changed (a phase_tool.py settings file it cannot use is one envelope, exit 2; coder_pool.py's docstring only); the flow and the call are as described
+- notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
+- reread: 2026-11-29, held-by-checks phase 1 (issue 39): the call is now read from the code (phase.state runs phase.coder_pool, through a name bound in track_cap); the flow is as described

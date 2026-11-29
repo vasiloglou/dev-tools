@@ -22,5 +22,8 @@ jobs:
           python-version: "3.12"
       # A project that lists libraries in docs/components/external.toml installs itself
       # here first (for example `pip install -e .`), so their versions can be read.
+      # Projects enabling require_search install the pinned GND with synth before this command.
+      # To judge every commit individually, also run changed --range BASE..TIP with
+      # the PR head SHA as TIP. The staged check is changed --staged.
       - name: Check the component index
         run: python scripts/components_index.py changed --base "origin/${{ github.base_ref }}" --strict
