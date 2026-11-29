@@ -467,3 +467,32 @@ def test_report_text_binary_transitions(repo):
     rows = json.loads(tool(repo, "report", "--since", base, "--json").stdout)["rows"]
     assert next(r["repaired_lines"] for r in rows if r["group"] == "codex/m") == 2
     assert next(r["lines_written"] for r in rows if r["group"] == "human") == 1
+
+
+def test_report_distinct_findings_across_commits(repo):
+    ref = GOOD + "\nRepairs: phase-2-r1/F1"
+    commit(repo, "first finding repair", ref)
+    commit(repo, "rest of repair", ref)
+    result = json.loads(tool(repo, "report", "--json").stdout)
+    assert result["repairs"] == 2
+    assert result["findings"] == result["rows"][0]["findings"] == 1
+
+
+@pytest.mark.parametrize("path", ["link", ".planning/only"])
+def test_report_refuses_malformed_history_reference(repo, path):
+    commit(repo, "base", GOOD)
+    if path == "link":
+        (repo / "link").symlink_to("src/a.py")
+        git(repo, "add", "link")
+        git(repo, "commit", "-qm", "link\n\n" + GOOD + "\nRepairs: broken")
+    else:
+        commit(repo, "plan only", GOOD + "\nRepairs: broken", path)
+    assert "Repairs" in tool(repo, "report", "--json", code=2).stderr
+
+
+def test_report_fix_subject_separator(repo):
+    commit(repo, "fix:\tstarts with tab", GOOD)
+    commit(repo, "fix:\u00a0starts with nonbreaking space", GOOD)
+    commit(repo, "fix(scope)!: normal separator", GOOD)
+    result = json.loads(tool(repo, "report", "--json").stdout)
+    assert result["repairs"] == 1

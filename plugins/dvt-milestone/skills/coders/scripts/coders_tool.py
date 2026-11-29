@@ -394,6 +394,8 @@ def report_rows(root, since, by, settings):
     history = history_coders(root, "HEAD", settings)
     rows = defaultdict(Counter)
     totals = Counter()
+    all_findings = set()
+    group_findings = defaultdict(set)
 
     def key(path, identity):
         if groups is None:
@@ -401,6 +403,7 @@ def report_rows(root, since, by, settings):
         return groups.get(path, "(no component)"), False
 
     for sha, parents, subject, fields in revisions(root, since):
+        refs = {repairs_field(v) for v in fields[b"repairs"]}
         before = parents[0] if parents else empty
         resolutions = None
         if len(parents) >= 2:
@@ -408,8 +411,7 @@ def report_rows(root, since, by, settings):
             if not resolutions:
                 continue
         actor = history[sha.encode()]
-        refs = set(fields[b"repairs"])
-        repair = bool(refs or re.match(r"^fix(?:\([^()\n]+\))?!?:\s", subject))
+        repair = bool(refs or re.match(r"^fix(?:\([^()\n]+\))?!?: ", subject))
         acted = {key(p, actor) for p in resolutions or () if counted(p, settings)}
         charged = set()
         changes = [change for change in file_changes(root, before, sha)
@@ -453,13 +455,11 @@ def report_rows(root, since, by, settings):
                         rows[victim_key][name] += n
                     j += 1
         if repair and acted:
-            for ref in refs:
-                repairs_field(ref)
             totals["repairs"] += 1
-            totals["findings"] += len(refs)
+            all_findings.update(refs)
             for k in acted:
                 rows[k]["repairs_made"] += 1
-                rows[k]["findings"] += len(refs)
+                group_findings[k].update(refs)
             for k in charged:
                 rows[k]["repairs_charged"] += 1
 
@@ -473,13 +473,14 @@ def report_rows(root, since, by, settings):
                "lines_repaired_by", "findings", "self_rewrites", "other_rewrites")
     result = []
     for (group, inferred), counts in sorted(rows.items()):
+        counts["findings"] = len(group_findings[group, inferred])
         repaired = counts["repaired_lines"]
         replaced = repaired + counts["self_rewrites"] + counts["other_rewrites"]
         result.append(dict(group=group, inferred=inferred, **{m: counts[m] for m in metrics},
                            repair_share=dict(numerator=repaired, denominator=replaced,
                                              rate=repaired / replaced if replaced else None)))
     return dict(since=since, by=by, unknown_standing_lines=unknown,
-                repairs=totals["repairs"], findings=totals["findings"], rows=result)
+                repairs=totals["repairs"], findings=len(all_findings), rows=result)
 
 
 def print_report(report):

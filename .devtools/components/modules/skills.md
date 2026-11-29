@@ -32,8 +32,8 @@ Name the coder on a commit and count the lines attributed to each coder.
 | `text_sizes(root, empty, revision, paths)` | function | 363 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
 | `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 378 | (no docstring) |
 | `report_rows(root, since, by, settings)` | function | 391 | (no docstring) |
-| `print_report(report)` | function | 485 | (no docstring) |
-| `main(argv)` | function | 497 | (no docstring) |
+| `print_report(report)` | function | 486 | (no docstring) |
+| `main(argv)` | function | 498 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index
