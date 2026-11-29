@@ -65,3 +65,40 @@ real site captures and corresponding site edits. A search establishes what
 its checkout contained at that instant. It cannot establish reading,
 unstaged files removed before searching, or activity in another checkout.
 There is no temporal claim for a grown module.
+
+## Implementation findings
+
+The original approval digest refers to the spec in `820d0a9`. The installed
+search requirement uses nine guarded rules and eighteen judged examples. On
+the merged base, the first public check failed because argparse rejected
+`search --record`. The implemented writer passed the same check. In a scratch
+staged repository, the missing, late and prior search cases exited 1, 1 and 0.
+The missing-GND control exited 2 with an installation hint.
+
+The index reads selected blobs from the index tree or commit, and Git numstat
+supplies growth for each comparison. Working-tree facts include untracked
+files. `rules_check.py check --working-tree BASE`, `--staged` and
+`--range BASE..TIP` use the same observations as the index command. A warm
+staged check on a clone of dev-tools, with the real GND invocation, took
+0.455 seconds in an initial measurement.
+
+The shipped coder commands share a check-and-deliver invocation. It reads the
+prompt once, judges the metadata and passes those bytes to the coder on stdin
+or as the tool's prompt argument. Regression tests run the five documented
+commands with stand-ins and compare the digests. One earlier whole-suite run
+caught the additional computed checker path in the repository's own index
+test. The catalog declares the edge and the test accounts for that exact call.
+
+The timed clone also ran against the entire staged implementation diff, with
+the requirement explicitly enabled. It reported the two grown modules without
+matching decisions and exited 1 in 0.836 seconds cold and 0.821 seconds warm.
+
+Review round 1 resulted in seven repairs and two rejected findings. The
+rule data now permits an eligible search taken before the addition together
+with a later confirming search. All cited receipts must resolve. The two
+check entry points report exit 1 for a mandatory override finding and exit
+2 when the evidence cannot be read. The selected Git view supplies the
+settings, register and matching paths. Validation can accept a staged repair
+to a broken parent record while keeping the parent's other evidence.
+When a brief is delivered to a coder, only that coder writes to stdout.
+Record 004 gives the final timing and verification results.
