@@ -1823,6 +1823,8 @@ def test_scope_check_ignores_the_supervisors_own_files(project):
     gate = ".claude/skills/process-phase/scripts/codex_gate.py"
     code, out = tool(project, "--allow", "src/widget/*", "--max-added", "2", script=gate)
     assert code == 1 and "outside allowlist" in out and "added 4 lines" in out
+    code, out = tool(project, "--json", "--allow", "src/widget/*", "--max-added", "2", script=gate)
+    assert code == 1 and json.loads(out)["added"] == 4 and json.loads(out)["violations"]
     code, out = tool(project, "--allow", "src/widget/*", "--ignore", ".planning/phases/*-EVIDENCE/*",
                      "--max-added", "2", script=gate)
     assert code == 0 and out.strip() == "ok 1 files, 1 added"

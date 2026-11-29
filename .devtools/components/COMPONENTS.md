@@ -47,6 +47,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - check plans of a phase: components.rules
 - check plugins stale: plugins.build
 - check strict: sync.copies
+- check task commits: coders.attribution
 - claims to test: review.rounds
 - claude fallback: phase.coder_pool
 - claude reviewer: review.rounds
@@ -169,6 +170,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - marketplace json: plugins.build
 - max added: phase.codex_gate
 - max tracks: phase.coder_pool
+- measure scope refusals: phase.codex_gate
 - merge toml settings: phase.coder_pool
 - migrate gsd: migrate.from_gsd
 - migration check: phase.state
@@ -224,6 +226,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - rebuild plugins: plugins.build
 - receipt: sync.copies
 - receipt only: sync.copies
+- record rounds: coders.attribution
 - refuse a baseline: components.index
 - regenerate plugins: plugins.build
 - release flow: subsystem.release
@@ -314,8 +317,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The plugins
 
 ### coders.attribution
-- does: Stamp coder trailers, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, and ask when agent versions are due for confirmation (coders_tool.py)
-- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence
+- does: Stamp coder trailers, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, and record coding rounds and verify their task commits (coders_tool.py)
+- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits
 - status: canonical
 - modules: skills/coders/scripts/coders_tool.py
 - uses: (none)
@@ -465,8 +468,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's fallback sentence only); does and verbs still true
 
 ### phase.codex_gate
-- does: Check a coding round's changed paths against an allowlist and its added lines against a budget (codex_gate.py)
-- verbs: coding round gate, changed paths, allowlist, added lines, line budget, max added, outside allowlist, untracked files, ignore supervisor files, git numstat
+- does: Check a coding round's changed paths against an allowlist and its added lines against a budget, and emit counts and violations as JSON for coding rounds (codex_gate.py)
+- verbs: coding round gate, changed paths, allowlist, added lines, line budget, max added, outside allowlist, untracked files, ignore supervisor files, git numstat, measure scope refusals
 - status: canonical
 - modules: skills/phase/process-phase/scripts/codex_gate.py
 - uses: (none)

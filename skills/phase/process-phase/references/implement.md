@@ -162,6 +162,16 @@ Run `python3 .claude/skills/process-phase/scripts/codex_gate.py --allow <file> â
 An unexpected edit needs inspection, not an indiscriminate reset or cleanup.
 The only full regression run belongs at the end of Verify, after focused fixes.
 
+When the project takes coders, run the scope gate with `--json` and save its exit and `added` count, including on refusal. Measure seconds from the start of the coder round. After its focused test and the decision about retaining edits, the supervisor runs this command from the phase worktree for every round, including corrective and stuck-task rounds:
+
+```sh
+coders round --phase-dir "$phase_folder" --task "$task_id" --coder "$actual_tool_model" \
+  --round "$round_number" --outcome "$outcome" --scope-exit "$scope_exit" \
+  --added "$added" --seconds "$seconds" --kept
+```
+
+Use a project-unique id such as NN-MM-T1 in every round and commit for that task. Choose accepted, scope-refused, test-failed or failed. Use `--discarded` when none of the round's edits survive. If later work discards an earlier round's edits, repeat that row with `--replace --discarded` before the task commit. If the supervisor edits the task itself, including when it takes over discarded work, treat that edit as the next primary round. Measure elapsed seconds, run the same scope gate and focused tests, and log the supervisor's actual tool/model and retention decision before committing. Include its trailer alongside any earlier coder whose edits survived. Stage the phase's coders-rounds.jsonl after collecting the track results. SUMMARY still records stuck-task approvals.
+
 ### 2.4 Corrective work
 
 A failing test drives the next focused fix. Normal fixes within approved scope
@@ -193,7 +203,7 @@ When a project uses coders, a commit fixing a reproduced review finding carries 
 
 Commit when the focused tests are green and the task is in scope: `git add <task files + new tests/unit/**>` then `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
 
-When the project takes the coders skill, the supervisor obtains `line` first with `stamp --from-pool TOOL/ACCOUNT` and the model that actually ran. For supervisor edits, use `stamp --tool TOOL --model MODEL`. On success add `--trailer "$line"` to the commit and immediately run the coder check with `--base HEAD~1`. Follow the coders skill if it refuses.
+When the project takes the coders skill, the supervisor obtains `line` first with `stamp --from-pool TOOL/ACCOUNT` and the model that actually ran. For supervisor edits, use `stamp --tool TOOL --model MODEL`. For each coder whose primary work was kept, add its stamped line with a separate `--trailer` argument. Add the line from `stamp --task TASK_ID` as one more trailer on the task commit. Immediately run the coder check with `--base HEAD~1`. Follow the coders skill if it refuses.
 
 ## 3. Locked acceptance tests
 

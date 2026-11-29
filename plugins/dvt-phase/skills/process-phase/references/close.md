@@ -57,7 +57,7 @@ git add .planning/ docs/components/
 git commit -m "docs(NN): complete phase — <one-line outcome>"
 ```
 
-When the project takes coders, follow its pending-message order for a counted close commit. Run the coder check on the finished phase before merging, with `--base` set to the merge base of the phase and base branch. For bootstrap on the base branch use the parent of the phase’s first commit (or `--all` when it starts at the root). Record the command and exit.
+When the project takes coders, follow its pending-message order for a counted close commit. Run the coder check on the finished phase before merging, with `--phase-dir PHASE_FOLDER` to check each kept task against reachable commits and with `--base` set to the merge base of the phase and base branch. For bootstrap on the base branch use the parent of the phase’s first commit (or `--all` when it starts at the root). Record the command and exit.
 
 ## 4. Merge back into base_branch
 
