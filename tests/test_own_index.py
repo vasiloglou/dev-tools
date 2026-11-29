@@ -126,25 +126,35 @@ def test_the_check_reads_this_projects_settings(checkout):
 
 
 def test_the_index_shows_which_script_runs_which():
-    """Issue 39: dev-tools' scripts reach each other by a file path, with no import. Three of those
-    loads are read from the code and two, which go through a setting, are stated in the entry."""
+    """Issue 39: dev-tools' scripts reach each other by a file path, with no import. The index
+    distinguishes calls it reads from source and targets supplied by settings."""
     catalog = (ROOT / INDEX / "COMPONENTS.md").read_text()
 
     def entry(name):
         start = catalog.index(f"### {name}\n")
         return catalog[start:catalog.index("\n### ", start + 1)] if "\n### " in catalog[start + 1:] else catalog[start:]
 
+    def reverse_edges(name):
+        line = next(row for row in entry(name).splitlines() if row.startswith("- run_by: "))
+        return line.removeprefix("- run_by: ").split(", ")
+
+    coder_targets = ["components.index", "phase.coder_pool"]
+    for field in ("runs", "also_runs"):
+        assert f"- {field}: {', '.join(coder_targets)}\n" in entry("coders.attribution")
+    for target in coder_targets:
+        assert "coders.attribution" in reverse_edges(target)
+
     for runner, run in (("plugins.release", "plugins.build"), ("migrate.from_gsd", "sync.copies"),
                         ("phase.state", "phase.coder_pool")):
         assert f"- runs: {run}\n" in entry(runner), f"{runner} runs {run}: read from the code"
-        assert f"- run_by: {runner}\n" in entry(run)
+        assert runner in reverse_edges(run)
     rules = entry("components.rules")
     assert "- runs: components.index, phase.state\n" in rules and "- also_runs: components.index, phase.state\n" in rules
     assert "- runs: components.rules\n" in entry("handoff.notes")
     assert "- run_by: components.index, handoff.notes\n" in rules
     review = index(ROOT, "review", "--all").stdout
     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
-    assert "## Run-time loads an entry states and the code does not show (3)\n" in review
+    assert f"## Run-time loads an entry states and the code does not show ({3 + len(coder_targets)})\n" in review
     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
     rules_script, phase_script = "skills/components/scripts/rules_check.py", "skills/phase/process-phase/scripts/phase_tool.py"
     found = []
@@ -154,8 +164,9 @@ def test_the_index_shows_which_script_runs_which():
         line, _, component = rest.partition(" ")
         call = (ROOT / path).read_text().splitlines()[int(line) - 1]
         found.append((path, component, how, "spec_from_file_location" in call, "run(" in call or "run_path(" in call))
-    assert len({row.split(" ")[0] for row in unread}) == 5, "five call sites, each on a line of its own"
-    assert sorted(found) == sorted([("skills/components/scripts/components_index.py", "(components.index)", "runs", False, True),
+    assert len({row.split(" ")[0] for row in unread}) == 6, "six call sites, each on a line of its own"
+    assert sorted(found) == sorted([("skills/coders/scripts/coders_tool.py", "(coders.attribution)", "runs", False, True),
+                                    ("skills/components/scripts/components_index.py", "(components.index)", "runs", False, True),
                                     (rules_script, "(components.rules)", "loads", True, False)]
                                    + [(rules_script, "(components.rules)", "runs", False, True)] * 2
                                    + [(phase_script, "(phase.state)", "runs", False, True)]), unread
