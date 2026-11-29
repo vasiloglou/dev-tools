@@ -34,11 +34,33 @@ def test_paid_launch_reports_distinct_remedies_and_limits_the_override(tmp_path)
     facts["launch_decision"] = [{"entry": "batch", "decision": "DEC-001"}]
     assert check(tmp_path, facts).returncode == 0
     # An override for a missing receipt cannot validate an incomplete receipt.
-    facts["receipt"] = [{"entry": "batch"}]
+    facts["receipt"] = [{"entry": "batch", "receipt": "incomplete"}]
     result = check(tmp_path, facts)
     assert result.returncode == 1, result.stderr
     assert {row["rule"] for row in json.loads(result.stdout)["results"]} == {
-        "rehearsal_request", "rehearsal_digest", "rehearsal_mode", "rehearsal_assets"}
+        "rehearsal_request", "rehearsal_digest", "rehearsal_mode", "rehearsal_assets",
+        "rehearsal_matching_receipt"}
+
+
+@needs_gnd
+def test_one_receipt_must_match_every_launch_attribute(tmp_path):
+    entry = {"entry": "batch"}
+    a = dict(entry, receipt="old")
+    b = dict(entry, receipt="new")
+    facts = {
+        "launch": [dict(entry, mode="resume", step="verify")],
+        "launch_request": [dict(entry, request="one")], "launch_digest": [dict(entry, digest="current")],
+        "asset_minimum": [dict(entry, count=2)], "receipt": [a, b],
+        "receipt_request": [dict(a, request="one"), dict(b, request="two")],
+        "receipt_digest": [dict(a, digest="stale"), dict(b, digest="current")],
+        "receipt_assets": [dict(a, count=2), dict(b, count=3)],
+        "receipt_mode": [dict(a, mode="start"), dict(b, mode="resume")],
+    }
+    result = check(tmp_path, facts)
+    assert result.returncode == 1, result.stderr
+    assert [f["rule"] for f in json.loads(result.stdout)["results"]] == ["rehearsal_matching_receipt"]
+    facts["receipt_request"][1]["request"] = "one"
+    assert check(tmp_path, facts).returncode == 0
 
 
 @needs_gnd

@@ -114,7 +114,7 @@ $ python local/launcher.py resume
 refused: Record a rehearsal receipt for this launch or record a scoped override with an existing decision. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;resume&quot;, &quot;$step&quot;: &quot;verify&quot;}
 exit 1
 $ phase_tool.py rehearsal --record --phase 01 --entry report --request &#x27;{&quot;asset&quot;:&quot;fixture&quot;}&#x27; --asset fixture --mode start --mode resume --trial EXP-001-trial
-receipt: .planning/phases/01-first-phase/rehearsals/receipts/6a538f9e85cd2404aa96488bc172bb2cfaaf5fde89ec736185890390233a4a61.json
+receipt: .planning/phases/01-first-phase/rehearsals/receipts/6a538f9e85cd2404aa96488bc172bb2cfaaf5fde89ec736185890390233a4a61-316d13c4e97547b08d573d121b5c51f7.json
 $ python local/launcher.py start
 local dispatch: start
 exit 0
@@ -123,10 +123,10 @@ local dispatch: resume
 exit 0
 $ git commit -qm &#x27;Change declared launcher&#x27;
 $ python local/launcher.py start
-refused: Rehearse the current contents of the declared paths. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;start&quot;, &quot;$step&quot;: &quot;verify&quot;}
+refused: Rehearse the current contents of the declared paths. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;start&quot;, &quot;$step&quot;: &quot;verify&quot;}, Record one rehearsal that covers this request, the current paths, launch mode and minimum assets together. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;start&quot;, &quot;$step&quot;: &quot;verify&quot;}
 exit 1
 $ python local/launcher.py resume
-refused: Rehearse the current contents of the declared paths. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;resume&quot;, &quot;$step&quot;: &quot;verify&quot;}
+refused: Rehearse the current contents of the declared paths. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;resume&quot;, &quot;$step&quot;: &quot;verify&quot;}, Record one rehearsal that covers this request, the current paths, launch mode and minimum assets together. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;resume&quot;, &quot;$step&quot;: &quot;verify&quot;}
 exit 1
 $ cat dispatch.log
 start

@@ -1046,7 +1046,7 @@ TRIAL_RULE_IDS = {
     'experiment_registered', 'paid_trial_authorized', 'trial_branch_registered', 'open_trial_branch',
     'closed_trial_closable', 'closed_trial_digest', 'kept_trial_answered', 'method_trial_registered',
     'method_held_trial', 'method_evidence_in_home', 'rehearsal_receipt', 'launch_step_authorized',
-    'rehearsal_request', 'rehearsal_digest', 'rehearsal_mode', 'rehearsal_assets',
+    'rehearsal_request', 'rehearsal_digest', 'rehearsal_mode', 'rehearsal_assets', 'rehearsal_matching_receipt',
 }
 
 
@@ -1067,6 +1067,9 @@ def trial_rules(pop_path: Path | None, as_json: bool) -> int:
         def evaluate(selected, rows):
             (folder / 'model.json').write_text(json.dumps(model(types, selected)), encoding='utf-8')
             head = {'facts': {k: rows.get(k, []) for k in types['facts']}, 'revision': 'phase-trials'}
+            # The rule premise is per launch, even when several receipts were recorded for its entry.
+            entries = sorted({r['entry'] for r in rows.get('receipt', [])})
+            head['facts']['entry_with_receipt'] = [{'entry': e} for e in entries]
             return judge(gnd, folder, head, None, diagnose=True)
 
         try:

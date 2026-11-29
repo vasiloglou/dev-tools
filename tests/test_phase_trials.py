@@ -216,3 +216,41 @@ def test_native_folder_and_other_refs_under_the_prefix_are_not_trial_branches(pr
     listing = run("status", "--phase", "04")["data"]["trial_status"]
     assert listing["trials"][0]["branch"] is None
     assert listing["unregistered_branches"] == []
+
+
+@pytest.mark.skipif(not GND, reason="requires the pinned GND experiment CLI")
+@pytest.mark.parametrize("change", ["missing", "unparseable", "cost omitted"])
+def test_prove_reports_unavailable_open_experiment_metadata(project, change):
+    repo, run = project
+    ident = register(run, "--paid", "--decision", "DEC-001")
+    method(repo)
+    prove = repo / ".planning/phases/04-local/04-EVIDENCE/prove.md"
+    prove.write_text("\n".join(prove.read_text().splitlines()[:-1]) + "\n")
+    (repo / ".planning/DECISIONS.md").write_text("| DEC-002 | unrelated |\n")
+    assert "decision" in json.dumps(run("check", "--prove", "04", code=1))
+    spec = repo / "trials/04" / ident / "SPEC.md"
+    if change == "missing":
+        spec.unlink()
+    elif change == "unparseable":
+        spec.write_text("---\nincomplete: [\n---\n")
+    else:
+        spec.write_text(spec.read_text().replace("cost: paid\n", "").replace("spend_decision: DEC-001\n", ""))
+    result = run("check", "--prove", "04", code=2)
+    assert result["error"]["code"] == "EXPERIMENT_DATA"
+    assert ident in result["error"]["message"] and "SPEC.md" in result["error"]["message"]
+    assert "warning" in run("status", "--phase", "04")["data"]["trial_status"]
+
+
+@pytest.mark.parametrize("bad_close", [[], "closed", {}, {"result": 10, "disposition": "kept", "sha256": "a" * 64},
+                                        {"result": "ok", "disposition": "kept", "sha256": []}])
+def test_malformed_close_is_a_located_log_input_error(project, bad_close):
+    repo, run = project
+    register(run, plain=True)
+    path = repo / "trials/04/trials.jsonl"
+    row = json.loads(path.read_bytes())
+    row["close"] = bad_close
+    path.write_text(json.dumps(row) + "\n")
+    result = run("facts", "--phase", "04", "--trials", plain=True, code=2)
+    assert result["error"]["code"] == "TRIAL_LOG"
+    assert "trials.jsonl:1:" in result["error"]["message"]
+    assert "warning" in run("status", "--phase", "04", plain=True)["data"]["trial_status"]

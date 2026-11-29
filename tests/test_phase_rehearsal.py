@@ -1,10 +1,12 @@
 """Run only local fixture commands through both sides of the spend check."""
+import hashlib
 import json
-from pathlib import Path
 import shlex
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 
@@ -179,7 +181,9 @@ def test_rehearsal_facts_round_trip_in_the_rule_checker(paid):
         data = envelope["data"]
         assert data["facts"]["launch"] == [{"entry": "local", "mode": mode, "step": "verify"}]
         assert data["facts"]["known_decision"] == [{"decision": "DEC-001"}]
-        assert data["facts"]["receipt_digest"] == data["facts"]["launch_digest"]
+        receipt, = data["facts"]["receipt_digest"]
+        assert receipt["digest"] == data["facts"]["launch_digest"][0]["digest"]
+        assert receipt["receipt"] == data["facts"]["receipt"][0]["receipt"]
         packet.write_text(json.dumps(data))
         verdict = subprocess.run([sys.executable, checker, "check", "--trials", packet, "--format", "json"],
                                  cwd=root, capture_output=True, text=True)
@@ -212,3 +216,46 @@ def test_changed_subtree_and_symlink_invalidate_probe_evidence(paid):
     helper.symlink_to("../fixture.py")
     code, envelope, stderr = call(root, "check", "--probe", "01")
     assert code == 1 and "probe local start:" not in stderr, (envelope, stderr)
+
+
+@pytest.mark.skipif(not shutil.which("gnd"), reason="checks the GND verdict for each launch mode")
+def test_independent_and_concurrent_rehearsals_preserve_all_covered_modes(paid):
+    root, _, _, trial = paid
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        runs = list(workers.map(lambda mode: record(root, trial, mode), MODES))
+    assert all(code == 0 for code, _, _ in runs), runs
+    files = {env["data"]["receipt"] for _, env, _ in runs}
+    assert len(files) == 2 and all((root / f).is_file() for f in files)
+    for mode in MODES:
+        assert spend(root, "--check", "--mode", mode)[0] == 0
+
+    # Additional recordings for the same mode may cover different sample assets.
+    code, env, _ = spend(root, "--record", "--trial", trial, "--mode", "start",
+                         "--asset", "fixture", "--asset", "another")
+    assert code == 0, env
+    for sample in ("another", "second"):
+        assert spend(root, "--check", "--mode", "start", "--asset", "fixture", "--asset", sample)[0] == 0
+    assert spend(root, "--check", "--mode", "resume", "--asset", "fixture", "--asset", "another")[0] == 1
+
+
+@pytest.mark.skipif(not shutil.which("gnd"), reason="checks the GND receipt-identity join")
+def test_current_digest_and_mode_must_belong_to_one_receipt_including_old_files(paid):
+    root, _, _, trial = paid
+    code, first, _ = record(root, trial, "start")
+    assert code == 0, first
+    receipt = root / first["data"]["receipt"]
+    query = json.dumps(["local", json.loads(REQUEST)], sort_keys=True, separators=(",", ":"))
+    legacy = receipt.parent / (hashlib.sha256(query.encode()).hexdigest() + ".json")
+    receipt.replace(legacy)
+    assert spend(root, "--check", "--mode", "start")[0] == 0
+    with (root / "launcher.py").open("a") as stream:
+        stream.write("# Updated launcher\n")
+    commit(root)
+    assert record(root, trial, "resume")[0] == 0
+    assert spend(root, "--check", "--mode", "resume")[0] == 0
+    refused, report, _ = spend(root, "--check", "--mode", "start")
+    assert refused == 1, report
+    assert legacy.is_file()
+    assert record(root, trial, "start")[0] == 0
+    for mode in MODES:
+        assert spend(root, "--check", "--mode", mode)[0] == 0

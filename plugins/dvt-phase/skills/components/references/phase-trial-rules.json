@@ -11,7 +11,8 @@
       "step_value": "String",
       "request_value": "String",
       "digest_value": "String",
-      "count_value": "Integer"
+      "count_value": "Integer",
+      "receipt_value": "String"
     },
     "facts": {
       "trial": {"reading": "trial {Trial_value}", "roles": [["trial", "trial_value"]]},
@@ -50,7 +51,11 @@
         "reading": "launch decision {Entry_value} {Decision_value}",
         "roles": [["entry", "entry_value"], ["decision", "decision_value"]]
       },
-      "receipt": {"reading": "receipt {Entry_value}", "roles": [["entry", "entry_value"]]},
+      "entry_with_receipt": {"reading": "{Entry_value} has a receipt", "roles": [["entry", "entry_value"]]},
+      "receipt": {
+        "reading": "receipt {Entry_value} {Receipt_value}",
+        "roles": [["entry", "entry_value"], ["receipt", "receipt_value"]]
+      },
       "override": {
         "reading": "override {Entry_value} {Mode_value} {Decision_value}",
         "roles": [["entry", "entry_value"], ["mode", "mode_value"], ["decision", "decision_value"]]
@@ -60,24 +65,24 @@
         "roles": [["entry", "entry_value"], ["request", "request_value"]]
       },
       "receipt_request": {
-        "reading": "receipt request {Entry_value} {Request_value}",
-        "roles": [["entry", "entry_value"], ["request", "request_value"]]
+        "reading": "receipt request {Entry_value} {Receipt_value} {Request_value}",
+        "roles": [["entry", "entry_value"], ["receipt", "receipt_value"], ["request", "request_value"]]
       },
       "launch_digest": {
         "reading": "launch digest {Entry_value} {Digest_value}",
         "roles": [["entry", "entry_value"], ["digest", "digest_value"]]
       },
       "receipt_digest": {
-        "reading": "receipt digest {Entry_value} {Digest_value}",
-        "roles": [["entry", "entry_value"], ["digest", "digest_value"]]
+        "reading": "receipt digest {Entry_value} {Receipt_value} {Digest_value}",
+        "roles": [["entry", "entry_value"], ["receipt", "receipt_value"], ["digest", "digest_value"]]
       },
       "receipt_mode": {
-        "reading": "receipt mode {Entry_value} {Mode_value}",
-        "roles": [["entry", "entry_value"], ["mode", "mode_value"]]
+        "reading": "receipt mode {Entry_value} {Receipt_value} {Mode_value}",
+        "roles": [["entry", "entry_value"], ["receipt", "receipt_value"], ["mode", "mode_value"]]
       },
       "receipt_assets": {
-        "reading": "receipt assets {Entry_value} {Count_value}",
-        "roles": [["entry", "entry_value"], ["count", "count_value"]]
+        "reading": "receipt assets {Entry_value} {Receipt_value} {Count_value}",
+        "roles": [["entry", "entry_value"], ["receipt", "receipt_value"], ["count", "count_value"]]
       },
       "asset_minimum": {
         "reading": "asset minimum {Entry_value} {Count_value}",
@@ -284,7 +289,7 @@
       "antecedent": [{"fact_type": "launch", "bind": {"entry": "$entry", "mode": "$mode", "step": "$step"}}],
       "consequent": {
         "any_of": [
-          {"exists": {"atoms": [{"fact_type": "receipt", "bind": {"entry": "$entry"}}]}},
+          {"exists": {"atoms": [{"fact_type": "entry_with_receipt", "bind": {"entry": "$entry"}}]}},
           {
             "exists": {
               "atoms": [
@@ -297,7 +302,10 @@
       },
       "examples": {
         "fails": {"launch": [{"entry": "batch", "mode": "resume", "step": "implement"}]},
-        "passes": {"launch": [{"entry": "batch", "mode": "resume", "step": "implement"}], "receipt": [{"entry": "batch"}]}
+        "passes": {
+          "launch": [{"entry": "batch", "mode": "resume", "step": "implement"}],
+          "receipt": [{"entry": "batch", "receipt": "A"}]
+        }
       }
     },
     {
@@ -331,23 +339,30 @@
       "remedy": "Rehearse this request, phase and assets and record the matching receipt.",
       "antecedent": [
         {"fact_type": "launch", "bind": {"entry": "$entry", "mode": "$mode", "step": "$step"}},
-        {"fact_type": "receipt", "bind": {"entry": "$entry"}}
+        {"fact_type": "entry_with_receipt", "bind": {"entry": "$entry"}}
       ],
       "consequent": {
         "exists": {
           "atoms": [
+            {"fact_type": "receipt", "bind": {"entry": "$entry", "receipt": "$receipt"}},
             {"fact_type": "launch_request", "bind": {"entry": "$entry", "request": "$request"}},
-            {"fact_type": "receipt_request", "bind": {"entry": "$entry", "request": "$request"}}
+            {
+              "fact_type": "receipt_request",
+              "bind": {"entry": "$entry", "request": "$request", "receipt": "$receipt"}
+            }
           ]
         }
       },
       "examples": {
-        "fails": {"launch": [{"entry": "batch", "mode": "resume", "step": "implement"}], "receipt": [{"entry": "batch"}]},
+        "fails": {
+          "launch": [{"entry": "batch", "mode": "resume", "step": "implement"}],
+          "receipt": [{"entry": "batch", "receipt": "A"}]
+        },
         "passes": {
           "launch": [{"entry": "batch", "mode": "resume", "step": "implement"}],
-          "receipt": [{"entry": "batch"}],
+          "receipt": [{"entry": "batch", "receipt": "A"}],
           "launch_request": [{"entry": "batch", "request": "request-A"}],
-          "receipt_request": [{"entry": "batch", "request": "request-A"}]
+          "receipt_request": [{"entry": "batch", "request": "request-A", "receipt": "A"}]
         }
       }
     },
@@ -357,23 +372,30 @@
       "remedy": "Rehearse the current contents of the declared paths.",
       "antecedent": [
         {"fact_type": "launch", "bind": {"entry": "$entry", "mode": "$mode", "step": "$step"}},
-        {"fact_type": "receipt", "bind": {"entry": "$entry"}}
+        {"fact_type": "entry_with_receipt", "bind": {"entry": "$entry"}}
       ],
       "consequent": {
         "exists": {
           "atoms": [
+            {"fact_type": "receipt", "bind": {"entry": "$entry", "receipt": "$receipt"}},
             {"fact_type": "launch_digest", "bind": {"entry": "$entry", "digest": "$digest"}},
-            {"fact_type": "receipt_digest", "bind": {"entry": "$entry", "digest": "$digest"}}
+            {
+              "fact_type": "receipt_digest",
+              "bind": {"entry": "$entry", "digest": "$digest", "receipt": "$receipt"}
+            }
           ]
         }
       },
       "examples": {
-        "fails": {"launch": [{"entry": "batch", "mode": "resume", "step": "implement"}], "receipt": [{"entry": "batch"}]},
+        "fails": {
+          "launch": [{"entry": "batch", "mode": "resume", "step": "implement"}],
+          "receipt": [{"entry": "batch", "receipt": "A"}]
+        },
         "passes": {
           "launch": [{"entry": "batch", "mode": "resume", "step": "implement"}],
-          "receipt": [{"entry": "batch"}],
+          "receipt": [{"entry": "batch", "receipt": "A"}],
           "launch_digest": [{"entry": "batch", "digest": "code-A"}],
-          "receipt_digest": [{"entry": "batch", "digest": "code-A"}]
+          "receipt_digest": [{"entry": "batch", "digest": "code-A", "receipt": "A"}]
         }
       }
     },
@@ -383,15 +405,25 @@
       "remedy": "Rehearse the requested launch mode.",
       "antecedent": [
         {"fact_type": "launch", "bind": {"entry": "$entry", "mode": "$mode", "step": "$step"}},
-        {"fact_type": "receipt", "bind": {"entry": "$entry"}}
+        {"fact_type": "entry_with_receipt", "bind": {"entry": "$entry"}}
       ],
-      "consequent": {"exists": {"atoms": [{"fact_type": "receipt_mode", "bind": {"entry": "$entry", "mode": "$mode"}}]}},
+      "consequent": {
+        "exists": {
+          "atoms": [
+            {"fact_type": "receipt", "bind": {"entry": "$entry", "receipt": "$receipt"}},
+            {"fact_type": "receipt_mode", "bind": {"entry": "$entry", "mode": "$mode", "receipt": "$receipt"}}
+          ]
+        }
+      },
       "examples": {
-        "fails": {"launch": [{"entry": "batch", "mode": "resume", "step": "implement"}], "receipt": [{"entry": "batch"}]},
+        "fails": {
+          "launch": [{"entry": "batch", "mode": "resume", "step": "implement"}],
+          "receipt": [{"entry": "batch", "receipt": "A"}]
+        },
         "passes": {
           "launch": [{"entry": "batch", "mode": "resume", "step": "implement"}],
-          "receipt": [{"entry": "batch"}],
-          "receipt_mode": [{"entry": "batch", "mode": "resume"}]
+          "receipt": [{"entry": "batch", "receipt": "A"}],
+          "receipt_mode": [{"entry": "batch", "mode": "resume", "receipt": "A"}]
         }
       }
     },
@@ -401,12 +433,13 @@
       "remedy": "Rehearse at least the currently declared minimum number of distinct assets.",
       "antecedent": [
         {"fact_type": "launch", "bind": {"entry": "$entry", "mode": "$mode", "step": "$step"}},
-        {"fact_type": "receipt", "bind": {"entry": "$entry"}}
+        {"fact_type": "entry_with_receipt", "bind": {"entry": "$entry"}}
       ],
       "consequent": {
         "exists": {
           "atoms": [
-            {"fact_type": "receipt_assets", "bind": {"entry": "$entry", "count": "$count"}},
+            {"fact_type": "receipt", "bind": {"entry": "$entry", "receipt": "$receipt"}},
+            {"fact_type": "receipt_assets", "bind": {"entry": "$entry", "count": "$count", "receipt": "$receipt"}},
             {"fact_type": "asset_minimum", "bind": {"entry": "$entry", "count": "$minimum"}}
           ],
           "where": [{"left": "$count", "operator": ">=", "right": "$minimum"}]
@@ -415,15 +448,69 @@
       "examples": {
         "fails": {
           "launch": [{"entry": "batch", "mode": "resume", "step": "implement"}],
-          "receipt": [{"entry": "batch"}],
-          "receipt_assets": [{"entry": "batch", "count": 1}],
+          "receipt": [{"entry": "batch", "receipt": "A"}],
+          "receipt_assets": [{"entry": "batch", "count": 1, "receipt": "A"}],
           "asset_minimum": [{"entry": "batch", "count": 2}]
         },
         "passes": {
           "launch": [{"entry": "batch", "mode": "resume", "step": "implement"}],
-          "receipt": [{"entry": "batch"}],
-          "receipt_assets": [{"entry": "batch", "count": 3}],
+          "receipt": [{"entry": "batch", "receipt": "A"}],
+          "receipt_assets": [{"entry": "batch", "count": 3, "receipt": "A"}],
           "asset_minimum": [{"entry": "batch", "count": 2}]
+        }
+      }
+    },
+    {
+      "id": "rehearsal_matching_receipt",
+      "type": "guarded",
+      "remedy": "Record one rehearsal that covers this request, the current paths, launch mode and minimum assets together.",
+      "antecedent": [
+        {"fact_type": "launch", "bind": {"entry": "$entry", "mode": "$mode", "step": "$step"}},
+        {"fact_type": "entry_with_receipt", "bind": {"entry": "$entry"}}
+      ],
+      "consequent": {
+        "exists": {
+          "atoms": [
+            {"fact_type": "receipt", "bind": {"entry": "$entry", "receipt": "$receipt"}},
+            {"fact_type": "receipt_assets", "bind": {"entry": "$entry", "count": "$count", "receipt": "$receipt"}},
+            {"fact_type": "asset_minimum", "bind": {"entry": "$entry", "count": "$minimum"}},
+            {"fact_type": "launch_request", "bind": {"entry": "$entry", "request": "$request"}},
+            {
+              "fact_type": "receipt_request",
+              "bind": {"entry": "$entry", "request": "$request", "receipt": "$receipt"}
+            },
+            {"fact_type": "launch_digest", "bind": {"entry": "$entry", "digest": "$digest"}},
+            {
+              "fact_type": "receipt_digest",
+              "bind": {"entry": "$entry", "digest": "$digest", "receipt": "$receipt"}
+            },
+            {"fact_type": "receipt_mode", "bind": {"entry": "$entry", "mode": "$mode", "receipt": "$receipt"}}
+          ],
+          "where": [{"left": "$count", "operator": ">=", "right": "$minimum"}]
+        }
+      },
+      "examples": {
+        "fails": {
+          "launch": [{"entry": "batch", "mode": "resume", "step": "implement"}],
+          "receipt": [{"entry": "batch", "receipt": "A"}, {"entry": "batch", "receipt": "B"}],
+          "receipt_assets": [{"entry": "batch", "count": 3, "receipt": "A"}],
+          "asset_minimum": [{"entry": "batch", "count": 2}],
+          "launch_request": [{"entry": "batch", "request": "request-A"}],
+          "receipt_request": [{"entry": "batch", "request": "request-A", "receipt": "A"}],
+          "launch_digest": [{"entry": "batch", "digest": "code-A"}],
+          "receipt_digest": [{"entry": "batch", "digest": "code-A", "receipt": "B"}],
+          "receipt_mode": [{"entry": "batch", "mode": "resume", "receipt": "A"}]
+        },
+        "passes": {
+          "launch": [{"entry": "batch", "mode": "resume", "step": "implement"}],
+          "receipt": [{"entry": "batch", "receipt": "A"}],
+          "receipt_assets": [{"entry": "batch", "count": 3, "receipt": "A"}],
+          "asset_minimum": [{"entry": "batch", "count": 2}],
+          "launch_request": [{"entry": "batch", "request": "request-A"}],
+          "receipt_request": [{"entry": "batch", "request": "request-A", "receipt": "A"}],
+          "launch_digest": [{"entry": "batch", "digest": "code-A"}],
+          "receipt_digest": [{"entry": "batch", "digest": "code-A", "receipt": "A"}],
+          "receipt_mode": [{"entry": "batch", "mode": "resume", "receipt": "A"}]
         }
       }
     }

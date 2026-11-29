@@ -40,6 +40,7 @@ import os
 import shlex
 import sys
 import tempfile
+import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -1553,20 +1554,34 @@ def trial_home(pl, nn):
 
 def read_trials(home):
     path = home / "trials.jsonl"
-    if path.is_symlink():
+    if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ToolError("TRIAL_LOG", f"{path} must be a regular file", exit_code=2)
     rows = {}
-    if path.is_file():
-        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            try:
-                row = json.loads(line)
-                if (not isinstance(row, dict) or not isinstance(row.get("id"), str)
-                        or not TRIAL_ID.fullmatch(row["id"]) or row["id"] in rows
-                        or type(row.get("experiment")) is not bool or row.get("version") != 1):
-                    raise ValueError("invalid or repeated registration")
-                rows[row["id"]] = row
-            except ValueError as exc:
-                raise ToolError("TRIAL_LOG", f"{path}:{n}: {exc}", exit_code=2) from exc
+    if not path.exists():
+        return rows
+    try:
+        with path.open("rb") as stream:
+            for n, line in enumerate(stream, 1):
+                try:
+                    row = json.loads(line)
+                    if (not isinstance(row, dict) or not isinstance(row.get("id"), str)
+                            or not TRIAL_ID.fullmatch(row["id"]) or row["id"] in rows
+                            or type(row.get("experiment")) is not bool or row.get("version") != 1):
+                        raise ValueError("invalid or repeated registration")
+                    if "close" in row:
+                        close = row["close"]
+                        if (not isinstance(close, dict) or not isinstance(close.get("sha256"), str)
+                                or not re.fullmatch(r"[0-9a-f]{64}", close["sha256"])):
+                            raise ValueError("close must contain a SHA-256 digest")
+                        if "result" in close and not isinstance(close["result"], str):
+                            raise ValueError("close result must be text")
+                        if not row["experiment"] and ("result" not in close or close.get("disposition") not in ("kept", "dropped")):
+                            raise ValueError("a plain trial close needs a result and a kept or dropped disposition")
+                    rows[row["id"]] = row
+                except ValueError as exc:
+                    raise ToolError("TRIAL_LOG", f"{path}:{n}: {exc}", exit_code=2) from exc
+    except OSError as exc:
+        raise ToolError("TRIAL_LOG", f"could not read {path}: {exc}", exit_code=2) from exc
     return rows
 
 
@@ -1654,6 +1669,20 @@ def trial_branch(row, native, nn):
     return location if is_trial_branch(location, nn) else None
 
 
+def trial_metadata(home, row, native):
+    if not row["experiment"]:
+        return row
+    ident = row["id"]
+    meta = native.get(ident, {})
+    # A missing folder has its own prove finding. When it exists, an unreadable SPEC
+    # cannot establish whether the trial was paid or whether a trial branch was declared.
+    if trial_directory(home, ident) and (meta.get("id") != ident or meta.get("kind") != "analysis"
+            or meta.get("cost") not in ("paid", "unpaid") or not isinstance(meta.get("location"), str)):
+        raise ToolError("EXPERIMENT_DATA", f"{home / ident / 'SPEC.md'} must declare the registered "
+                        "analysis experiment, its cost and its location", exit_code=2)
+    return meta
+
+
 def trial_status(pl, nn):
     try:
         home = trial_home(pl, nn)
@@ -1667,7 +1696,7 @@ def trial_status(pl, nn):
         refs = trial_branches(pl, nn)
         registered, dropped, trials = set(), set(), []
         for row in own:
-            meta = native.get(row["id"], {}) if row["experiment"] else row
+            meta = {} if row["experiment"] and not shutil.which("gnd") else trial_metadata(home, row, native)
             branch = trial_branch(row, meta, nn)
             close = row.get("close")
             disposition = meta.get("disposition") if row["experiment"] else (close or {}).get("disposition")
@@ -1720,7 +1749,7 @@ def trial_facts(pl, nn, methods=None):
             add("trial_rerun", trial=ident)
         if trial_directory(home, ident):
             add("trial_folder", trial=ident)
-        meta = native.get(ident, {}) if row["experiment"] else row
+        meta = trial_metadata(home, row, native)
         branch = trial_branch(row, meta, nn)
         if branch:
             add("registered_branch", trial=ident, branch=branch)
@@ -2444,6 +2473,8 @@ def cmd_rehearsal(pl: Planning, args) -> dict:
         if rehearsal_snapshot(pl.root, config["paths"]) != (digest, True, True):
             raise ToolError("REHEARSAL_CHANGED", "declared paths changed during the rehearsal")
         receipt = dict(inputs, version=1, digest=digest)
+        # Each completed run publishes its own evidence, including simultaneous recordings.
+        receipt_file = receipt_file.with_name(f"{key}-{uuid.uuid4().hex}.json")
         rehearsal_store(receipt_file, receipt)
         return {"receipt": rel(pl.root, receipt_file), **receipt}
 
@@ -2467,28 +2498,33 @@ def rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, rec
              "launch_decision": [{"entry": entry, "decision": dec}] if dec else [],
              "known_decision": [{"decision": dec} for dec in decision_ids],
              "launch_digest": [{"entry": entry, "digest": digest}],
-             "launch_request": [{"entry": entry, "request": rehearsal_json(request)}],
+             "launch_request": [{"entry": entry, "request": rehearsal_json([request, assets] if assets else request)}],
              "asset_minimum": [{"entry": entry, "count": config["min_assets"]}]}
     overrides = []
-    if receipt_file.is_file():
+    candidates = sorted(receipt_file.parent.glob(receipt_file.stem + "-*.json"))
+    if receipt_file.is_file():  # A request used to own one unsuffixed receipt.
+        candidates.append(receipt_file)
+    for path in candidates:
         try:
-            receipt = json.loads(receipt_file.read_bytes())
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("expected a regular file")
+            receipt = json.loads(path.read_bytes())
             if (receipt["version"] != 1 or receipt["entry"] != entry or receipt["phase"] != nn
                     or not isinstance(receipt["digest"], str) or not isinstance(receipt["modes"], list)
                     or not isinstance(receipt["assets"], list) or not all(isinstance(v, str) and v.strip()
                         for v in [*receipt["modes"], *receipt["assets"]])):
                 raise ValueError("invalid receipt scope or fields")
-            recorded_request = rehearsal_json(receipt["request"])
-            if assets:
-                facts["launch_request"][0]["request"] = rehearsal_json([request, assets])
-                recorded_request = rehearsal_json([receipt["request"], sorted(set(receipt["assets"]))])
-            facts.update(receipt=[{"entry": entry}], receipt_request=[{"entry": entry, "request": recorded_request}],
-                         receipt_digest=[{"entry": entry, "digest": receipt["digest"]}],
-                         receipt_mode=[{"entry": entry, "mode": m} for m in sorted(set(receipt["modes"]))],
-                         receipt_assets=[{"entry": entry, "count": len(set(receipt["assets"]))}])
+            recorded_assets = sorted(set(receipt["assets"]))
+            recorded_request = [receipt["request"], recorded_assets] if assets else receipt["request"]
+            identity = {"entry": entry, "receipt": path.stem}
+            facts.setdefault("receipt", []).append(identity)
+            facts.setdefault("receipt_request", []).append(dict(identity, request=rehearsal_json(recorded_request)))
+            facts.setdefault("receipt_digest", []).append(dict(identity, digest=receipt["digest"]))
+            facts.setdefault("receipt_assets", []).append(dict(identity, count=len(recorded_assets)))
+            facts.setdefault("receipt_mode", []).extend(dict(identity, mode=m) for m in sorted(set(receipt["modes"])))
         except (OSError, KeyError, ValueError, TypeError) as exc:
-            raise ToolError("REHEARSAL_RECEIPT", f"unreadable rehearsal receipt: {exc}", exit_code=2)
-    else:
+            raise ToolError("REHEARSAL_RECEIPT", f"unreadable rehearsal receipt {path.name}: {exc}", exit_code=2)
+    if not candidates:
         facts["override"] = []
         for name, row in rehearsal_override(pl, folder, requested, config["paths"], mode):
             facts["override"].append({"entry": entry, "mode": mode, "decision": row["decision"]})

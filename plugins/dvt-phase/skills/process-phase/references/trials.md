@@ -44,8 +44,30 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py rehears
 Use `--asset` for each distinct input required by the configured minimum.
 The rehearsal command receives the invocation metadata in
 `DVT_REHEARSAL_INPUT`. Rehearsal receipts are bound to the phase, request,
-modes, assets and declared code. An earlier launch also needs an existing
-decision id. The checker prints any scoped override it uses.
+modes, assets and declared code. Recording another mode keeps the earlier
+receipt. A launch needs one receipt that covers its request, mode, code and
+asset minimum together. Before Verify, pass `--dec DEC-NNN` to the launch
+check with the id of the decision that authorizes the early launch.
+
+When the owner authorizes a launch with a missing receipt, commit a JSON
+file under the phase directory's `rehearsals/overrides/`. For example,
+this record covers the start mode for one report request. Set `files` to
+the entry's declared paths and `decision` to an existing decision id.
+
+```json
+{
+  "version": 1,
+  "phase": "04",
+  "entry": "report",
+  "request": {"report": "sample"},
+  "mode": "start",
+  "files": ["scripts/replay.py"],
+  "reason": "The owner approved this sample run while its rehearsal fixture is unavailable.",
+  "decision": "DEC-001"
+}
+```
+
+The checker prints the record, decision and reason when it uses an override.
 
 Explicitly run `check --probe 04` to exercise the configured launch modes.
 Each command must call the check and propagate its refusal. The transition
