@@ -1,0 +1,15 @@
+Review regression controls before the repairs
+
+FAILED tests/test_handoff.py::test_t3_an_older_note_with_a_cut_list_is_not_ready
+FAILED tests/test_handoff.py::test_verified_prose_in_a_fresh_clone - Assertio...
+FAILED tests/test_handoff.py::test_review_git_error_names_the_command_without_a_traceback
+FAILED tests/test_handoff.py::test_review_note_modes_follow_the_umask_and_preserve_prior_permissions
+FAILED tests/test_handoff.py::test_review_receiver_explains_crlf_conversion
+FAILED tests/test_handoff.py::test_review_byte_paths_in_receiving_checkout_rules
+6 failed, 120 deselected in 4.73s
+
+Controls on copies matching the original review brief
+
+FAILED tests/test_ci_local.py::test_the_script_runs_every_gate_of_the_workflow
+FAILED tests/test_handoff.py::test_handoff_rule_gate_requires_gnd_and_known_reports
+2 failed, 129 deselected in 0.89s

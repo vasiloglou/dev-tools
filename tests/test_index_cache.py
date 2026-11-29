@@ -66,3 +66,26 @@ def test_a_file_changed_without_a_new_size_or_time_is_still_read_again(project):
     assert tool(project, "write", script=INDEX)[0] == 0
     catalog_text = (project / "docs/components/COMPONENTS.md").read_text()
     assert "- uses: core.sort" in catalog_text and "- uses: core.scan" not in catalog_text
+
+
+def test_what_an_earlier_version_kept_is_not_read_as_rows_of_this_one(project):
+    """Issue 39: a kept row gained a seventh element, the run-time loads. A cache whose rows have six is one an
+    earlier version wrote, and it carries that version's number."""
+    import json
+    src = project / "src/widget"
+    (src / "a.py").write_text('"""A."""\nimport runpy\nfrom pathlib import Path\n\n'
+                              'runpy.run_path(str(Path(__file__).with_name("b.py")))\n')
+    (src / "b.py").write_text('"""B."""\n')
+    catalog(project, entry("core.a", "Run b.", "src/widget/a.py"), entry("core.b", "Be run.", "src/widget/b.py"))
+    assert tool(project, "search", "run", script=INDEX)[0] == 0
+    (path,) = kept(project)
+    saved = json.loads(path.read_text())
+    assert saved["stamp"][0] == 8 and all(len(row) == 7 for row in saved["facts"].values())
+    saved["stamp"][0] = 7
+    saved["facts"] = {key: row[:6] for key, row in saved["facts"].items()}
+    path.write_text(json.dumps(saved))
+    for command in (["write"], ["search", "run"], ["review"], ["facts"]):
+        code, out = tool(project, *command, script=INDEX)
+        assert code == 0 and "Traceback" not in out, out
+    assert "- runs: core.b" in (project / "docs/components/COMPONENTS.md").read_text()
+    assert json.loads(kept(project)[0].read_text())["stamp"][0] == 8

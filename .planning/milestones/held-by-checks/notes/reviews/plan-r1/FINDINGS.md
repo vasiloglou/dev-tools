@@ -1,0 +1,43 @@
+# Findings ledger: plan-r1
+
+One row per finding the review returned, under the reviewer's own id. Fill every cell:
+
+- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
+- Class: blocking, hardening or completeness, assigned here, not by the reviewer
+  (review-convergence.md).
+- Disposition: fixed, deferred, rejected or open.
+- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
+  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
+- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
+  for a rejected one.
+
+If the review returned no findings, replace the table with the line: No findings.
+
+| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
+|---|---|---|---|---|---|---|
+| F1 | The path grammar misses `phase.state` to `phase.coder_pool`: `script` is bound inside `track_cap`, and T5 expects a function-local name to be unread | yes | blocking | fixed | 771928b | `phase_tool.py` 1060 to 1064 read: `script = SCRIPT_DIR / "coder_pool.py"` inside the function, `str(script)` in the call. Spec: the `NAME` production reads the one assignment in the enclosing function, then the module's; T3 and T5 changed; plan baseline and P1.8 say so |
+| F2 | Two of the unread loads go through `rules_check.py`'s own `run()` wrapper and are not calls the reader recognises; `review_tool.py:560` starts itself | yes | blocking | fixed | 771928b | `rules_check.py` 405, 416, 692 and `review_tool.py` 560 read. Spec: a one-level wrapper is followed (new D8, open), T23; a self-start is no edge and no lead, T6; plan baseline names both |
+| F3 | A Python path handed to another program becomes an edge; a retired component that is run could be in two groups of `review` | yes | hardening | fixed | 771928b | Spec 6.1 read: any list element counted. Now the program must be the path itself or Python; `["cat", path]` is data (T6, plan P1.9). The "nothing calls" group leaves out a retired component something runs (6.5, T10) |
+| F4 | A seventh element of `file_facts` breaks `module_inventory`, which unpacks six | yes | blocking | fixed | 771928b | `components_index.py` 502 and 1595 read: both unpack six. Spec section 4 and 6.1 name both callers; T19 runs `search` over the new rows |
+| F5 | `show`, the graph page and the `stated` evidence have no test; T12's red-first mutation cannot fail; T15 can pass on a `skip:` | yes | completeness | fixed | 771928b | Spec section 8 read. New T20, T21; T7 and T11 check evidence; T12's mutation is `- runs: (none)`; T15 calls the old script's `read_facts` and `vocabulary` directly and never skips; S0.3 covers T1 to T23 |
+| F6 | Writing the fact type only when an edge exists removes it from the vocabulary when the last load is fixed | yes | hardening | fixed | 771928b | `rules_check.py` 812 to 815 and 884 read: the vocabulary is the facts document's `types`, and an example naming an unknown type is refused. Spec D2 and 6.5: the types are always declared, a named exception to S0.1; T22; plan P1.3 |
+| F7 | `search` already writes the cache; `changed --base` compares with the working tree and counts untracked files | yes | completeness | fixed | 771928b | Ran `changed --base HEAD` here: "9 file(s) differ" with HEAD as base. Plan section 2 and the baseline say "no receipt"; phase 3 names three views (staged, working tree, range by commit), P3.1 and P3.2 |
+| F8 | An old note with 25 or fewer paths has no count that does not come from its bullets | yes | blocking | fixed | 771928b | `handoff.py` 119, 125 read: only the `ignored-rest` line and the "and N smaller paths" line state a count. C2, section 2, P2.4 and D11 (open) now say: not ready, the count where the note states one |
+| F9 | The round trip can lose a path in `_git` before the snapshot is written; P2.5 did not tell a missing key from a missing carried path | yes | blocking | fixed | 771928b | `handoff.py` 173 to 176 read: `text=True` and `.strip()`. `tests/test_handoff.py` 1045 read: a missing key alone is ready. P2.3 starts from files and git's bytes; P2.5 keeps the key case; C2 |
+| F10 | A receipt at an ancestor commit cannot show the search came before the code, and the hand gate asked for the opposite of P3.3 | yes | blocking | fixed | 771928b | A commit is its own ancestor (`git merge-base --is-ancestor HEAD HEAD` exits 0). New D19 (open): the receipt lists the modules that existed; P3.3, C3 and the hand gate of section 9 follow it; no order claimed for a grown module |
+| F11 | The commit check does not show the brief was checked; P3.5 has no negative for an unrelated record; the duplicate lead ignores `verbs:` | yes | hardening | fixed | 771928b | Plan read. P3.5 gains two refusals and prints the brief's digest; P3.6 gains the `verbs:` lead; O54.A names the case no check holds (a coder started another way, below the growth setting) as advice |
+| F12 | No criterion for the minimum of assets; the probe is not per mode, cannot tell a refusal from another failure, and can start a real launcher | yes | blocking | fixed | 771928b | Plan read against issue 55's part 1. C4, P4.1, P4.3, section 2, D10 (open) and K8: the minimum, one probe per mode, a pass only when the check saw the call, and the probe on request only |
+| F13 | No case for an empty rerun command or a method row naming a dropped trial; a dropped trial's branch with its row is named by nothing; registering a suggestion is not observable | yes | hardening | fixed | 771928b | Plan read. P4.6 gains both cases; P4.12 is the `status` case; the paragraph after P4.13 and OO.2 call the act of registering advice under S0.5 |
+| F14 | "Past `context_approved`" cannot tell an old record from a new one whose log was removed, and the expected header comes from the installed template | yes | blocking | fixed | 771928b | `phase_tool.py` 1461 read: the header is read from `TEMPLATES_DIR / "PROVE.md"`. P4.7: a format line in the file is the boundary, the old header is kept in the script, fixtures on both sides |
+| F15 | The trial log was a table, against S0.7; P5.3 and P4.2 have refusals with no override, against S0.5 | yes | blocking | fixed | 771928b | Plan read. The log is one JSON line per trial, the table is printed from it (section 2, P4.13). New D20 (open) names which refusals have no override, and S0.5 is amended to match |
+| F16 | The round check runs before the coder's changes are staged, so a staged check sees nothing; a printed line is not a record | yes | blocking | fixed | 771928b | `implement.md` 143 and 174 read: the gate, then `git add`. Phase 5 uses the working-tree view; P5.6's fixture stages nothing; P5.7 appends the line to a round log; phase 5 now depends on phase 3 |
+| F17 | The branch refusal changes a default exit that C4 promised to keep; a branch cut from the phase tip is misnamed | yes | blocking | fixed | 771928b | Plan read: P5.3 against C4 and S0.1. New D21 (open): a setting, off by default, on in the example. C5, P5.2 to P5.4 and the hand gate follow; "commits of its own" excludes an inherited tip |
+| F18 | A `pre-commit` hook cannot read an override written in the commit message | yes | blocking | fixed | 771928b | `githooks(5)`: `pre-commit` is invoked before the message is obtained and takes no parameters. P6.5: the override is D8's committed record, staged with the commit, tested through a real commit and the pull-request check |
+| F19 | The milestone example declines the component index and the phase example's pull-request job is commented out; a range repaired by a second commit passes | yes | blocking | fixed | 771928b | `examples/milestone-project.devtools.toml` 22 and `examples/phase-project.devtools.toml` 136 to 144 read. D9 (open) amended; P6.3, P6.8 (each example), P6.9 (two commits), C6 and the hand gate |
+| F20 | Section 1 said every row beyond D1 and D2 was open; phase 4 still offered a skill; phase 2's dependencies left out D11 and D12; `process-phase/SKILL.md` still says "measures once" | yes | completeness | fixed | 771928b | Plan 183, 531, 389 and `skills/phase/process-phase/SKILL.md` 98 to 107 read. All four repaired: the authority paragraph, phase 4's deliverables (which now name the SKILL), the dependency table |
+
+Repaired in the working tree on 2026-11-28 and committed on 2026-11-29, when the owner
+asked, at `771928b`, which holds the plan and the spec as approved at the plan gate: the
+repairs of this round with the later ones. Six repairs propose a ruling and
+do not make it: D9, D10, D11, D19, D20, D21 of the plan and D8 of the phase 1 spec are
+open. The repaired bytes are unreviewed.

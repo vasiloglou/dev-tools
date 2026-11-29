@@ -1,0 +1,13 @@
+{
+  "format_version": 2,
+  "population": {
+    "model": "handoff.orm.json",
+    "model_id": "urn:devtools:handoff@1",
+    "source": "tool-output",
+    "producer": "handoff.py write",
+    "covers": ["listed"]
+  },
+  "facts": {
+    "listed": [{"path": "report%20%25.dat", "kind": "carry", "files": 1}]
+  }
+}

@@ -38,7 +38,10 @@ prompt. The reasoning is on the site:
   is reused instead of written again. The agent can build it for a codebase that has
   none, check it against every change, and review it from the top: repair the index and
   list the code changes it would suggest.
-- **Project rules (optional, a trial).** A project states which areas of its code may
+- **Recorded component searches.** Projects can turn on `require_search` to require
+  a search receipt and reuse decision for new or grown modules. The staged check,
+  pull-request range and coder brief use the same GND rule vocabulary.
+- **Project rules.** A project states which areas of its code may
   use which, and other rules about its components, and every change is checked against
   them: only what the change added is reported. The same file can hold rules about the
   plans of a phase, judged before the plans are approved, and rules about single files,
@@ -279,7 +282,7 @@ The site has the same account with the lanes side by side:
 | `agents/` | Helper agents the phase workflow's steps hand work to (test writer, researcher, implementer, verifier, code reviewer). Phase workflow only: the milestone workflow's review runs in a different tool. |
 | `skills/milestone/` | The milestone workflow: `start-milestone`, `process-milestone`, `process-phase`, and `review-pr` for a pull request. `process-phase/scripts/review_tool.py` writes a review brief, runs the reviewer in the other tool in the background, and reports which files a finished review covers; for a PR, which `review-pr` asks it for, it reviews the diff at its head and posts the result only with the owner's approval. |
 | `skills/coders/` | Commit attribution, the check for missing or malformed coder trailers, and lines by coder and component. See the [coder guide](https://vasiloglou.github.io/dev-tools/coders.html). |
-| `skills/components/` | The component index: the skill (consult, update, build, review) and `scripts/components_index.py`, which generates, checks and searches it, drafts entries for unclaimed files, checks a change before a PR, lists leads for a review, and writes the index as facts. `scripts/rules_check.py` is optional and a trial: it checks a project's own rules about its components (layers, and rules it writes) with GND, and reports only what a change added. |
+| `skills/components/` | The component index: the skill (consult, update, build, review) and `scripts/components_index.py`, which generates, checks and searches it, drafts entries for unclaimed files, checks a change before a PR, lists leads for a review, and writes the index as facts. `scripts/rules_check.py` also judges the shipped hand-off rules with GND and checks a project's own rules about its components (layers, and rules it writes) with GND, and reports only what a change added. |
 | `skills/handle-issue/` | How an agent handles a GitHub issue in either workflow: reproduces and classes it, checks the component index, and routes it to a test-first fix in its own pull request, an amendment to the plan, or a reply. It drafts every comment, label, close and new issue and posts only with the owner's approval. |
 | `skills/dev-handoff/`, `skills/dev-takeover/` | Moving unfinished work on a branch to another assistant, account, developer or machine, in either workflow. `dev-handoff/scripts/handoff.py` writes and checks the branch's note, lists and copies the files git ignores between checkouts, lists the hand-offs a machine can take over, and reports whether a checkout and its machine are ready to continue. It commits, pushes and deletes nothing. |
 | `skills/adopt-devtools/` | How an agent moves an existing project from its own process skills to these, without losing the project's rules. Read from this checkout; never copied into a project. |
