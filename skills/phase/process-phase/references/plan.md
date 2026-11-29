@@ -109,3 +109,5 @@ git commit -m "docs(NN): plan phase (M plans)"
 ```
 
 A relock needed by a plan is its own `test(NN): re-lock …` commit, never bundled into `feat`.
+
+When the component index requires searches, put receipt ids in the plan's `searched:` line, separated by spaces or commas. The plan check looks up each id under the index's receipts directory.

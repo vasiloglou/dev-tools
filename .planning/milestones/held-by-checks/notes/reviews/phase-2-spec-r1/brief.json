@@ -1,0 +1,32 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-11-29T18:28:47.215567+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/held-by-checks/notes/phase-2-spec.md",
+      "sha256": "286770572446be39272b936b432c529231c97d8fe3f1ea6624d43fd52367c712"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/notes/held-by-checks-plan.md",
+      "sha256": "7e1a2de5d1af2487d3e133b5904e09718c62c0eda0f7159064a18ce594c97723"
+    },
+    {
+      "path": "skills/dev-handoff/scripts/handoff.py",
+      "sha256": "49836ced0ebfb9526c4c1f457f8e8c150f711ba0e738a64ed113883ce9703fd9"
+    },
+    {
+      "path": "skills/components/scripts/rules_check.py",
+      "sha256": "406421faffc39d0bc2461011c19e21e8d9fd366002aa679490bd60203d2f1203"
+    }
+  ],
+  "head": "1ce90b842fd6b89e93d053109c35c06c1cd1469e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the phase 2 spec for implementability, compatibility with the frozen reader and GND tag, and coverage of P2.1 through P2.12. Review defensively. Do not develop or reproduce exploits.",
+  "subject": "spec",
+  "version": 1
+}
