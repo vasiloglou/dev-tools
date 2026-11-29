@@ -41,12 +41,10 @@ and a trial is a GND experiment (the owner's direction of 2026-11-29).
   line in the instruction file) and D18 (a trial is a folder; a branch only on request,
   written in the trial's row), both as proposed. **2026-11-29:** the plan is amended to
   build on GND; the GND used is the latest tag on GitHub, `v0.5.2` today (D26).
-- **Pending decisions:** none of the plan's. One of phase 1, in its record: whether the
-  old capture on the site page stays with its caption (I13). Ruled 2026-11-29: an
-  authored `runs` or `run_by` line is replaced by `write`, and that is announced (F8).
-- **Next action:** the owner's: the decision above, then the word to open phase 1's
-  pull request. Phase 1 is committed at `dc057f7`, its ledger and record in the commit
-  after it. The branch is handed off on the owner's word (the hand-off note, in
-  `.planning/handoffs/`, says where it stands), which pushes it; no pull request is open.
+- **Phase 1 rulings, 2026-11-29.** For I13, the owner ruled “Keep the capture with its
+  caption.” For F8, `write` replaces an authored `runs` or `run_by` line and the release
+  announces the change.
+- On 2026-11-29 the owner authorized opening phase 1's pull request against `main`
+  after local CI.
 - **Records:** [001-plan.md](001-plan.md), the plan gate; [002-phase-1.md](002-phase-1.md),
   phase 1.

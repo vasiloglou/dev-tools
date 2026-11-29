@@ -81,17 +81,13 @@ merged by the owner. Phases 2 to 6 each get a branch and a pull request of their
 
 ## Next step
 
-Ask the owner the one open decision of phase 1 (below, I13). Then, only on the owner's word, open phase
-1's pull request from this branch against `main`. Before that pull request: delete this note in the last
+Await the owner's word to open phase 1's pull request from this branch against `main`. Before that pull request: delete this note in the last
 commit, and run `bash devtools/ci_local.sh`. Do not start phase 2 before the owner asks: its spec needs
 its own owner gate (`process-phase 2 held-by-checks`, the skill at
 `plugins/dvt-milestone/skills/process-phase/SKILL.md`).
 
 ## Open decisions and blockers
 
-- **I13, the owner's.** The capture of `review` on `docs/components.html` shows a heading the tool no
-  longer prints; its caption says so. The project it was captured in is not in the repository. Keep it
-  with the caption, or remove it? Asked twice, not answered.
 - No pull request is open for this branch. Opening one needs the owner's word.
 - The repairs after review round `phase-1-r1` are unreviewed. A second round was not asked for.
 - The upgrade note about `runs` and `run_by` is in the body of `dc057f7`; the release's notes print
@@ -115,6 +111,8 @@ All by the owner; the records hold the words.
   review of the spec.
 - Review finding F8 (2026-11-29, "Yes, announce it"): `write` keeps replacing a line someone wrote under
   `runs` or `run_by`, and the change is announced. Do not make `write` refuse or warn.
+- I13 (2026-11-29), on the `shelf` capture of `components review` in `docs/components.html`: “Keep the
+  capture with its caption.”
 - Review finding F12 is rejected: a test file an entry holds is a module of the index.
 - GR-D13 was posted as vasiloglou/gnd-public issue 357, on the owner's word.
 
