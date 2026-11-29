@@ -2,7 +2,7 @@
 
 One owner-authorized qwen/qwen4-max run, with --request, --one-round and a local cap of 1. The scratch brief requested adjacent run-length counts over a one-shot iterable. The primary used itertools.groupby and the trial supplied its own implementation. Both empty-input and nonadjacent-repeat tests initially failed on the fixture stub. The supervisor's test was python3 -B -m unittest -q. The only permitted path was runs.py and the maximum was fourteen added lines.
 
-The phase plugin's installed coders_tool.py previewed 06-01-T1 for codex/gpt-6.2-astra before the launch. The trial used the exact phase 5 Qwen command with the selected model, its configured DashScope route, an isolated Qwen configuration and the unchanged brief on stdin. The Qwen stream identified qwen4-max. The launched script SHA-256 was 8ac961f2915d4359cf9c6b7af482f91a0f4432d11e6100c8a04baf7987558bac. Later fixture-only changes cover a missing test executable and input validation. There was no second provider call.
+The phase plugin's installed coders_tool.py previewed 06-01-T1 for codex/gpt-6.2-astra before the launch. The trial used the exact phase 5 Qwen command with the selected model, its configured DashScope route, an isolated Qwen configuration and the unchanged brief on stdin. The Qwen stream identified qwen4-max. The launched script SHA-256 was 8ac961f2915d4359cf9c6b7af482f91a0f4432d11e6100c8a04baf7987558bac. The repository retains the launch digest and measured output. The exact runner source was not retained. The committed runner was verified by offline replay after repairs. There was no second provider call.
 
 ## Measured result
 
