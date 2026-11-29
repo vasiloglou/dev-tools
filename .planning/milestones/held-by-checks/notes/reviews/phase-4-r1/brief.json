@@ -1,0 +1,200 @@
+{
+  "base": "a2d6389",
+  "claims": [],
+  "created": "2026-11-29T21:55:08.064713+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/held-by-checks/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "51184c8bf4f2b4913c850a84e6d4182fa620cc85993ea18661171a3990681fce"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "1000d6ccdefd391a29821402a32ec9915d2564742306a98d8c895a7c49db8cbb"
+    },
+    {
+      "path": ".devtools/components/graph.md",
+      "sha256": "6d6daba1eae9e73560aed8cc52d2f94e1f664a73937fd7d4a27cbf4d5cdf2100"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "72b14a9bc5a86f38347586cc8ec003bd913fb351b0aee9305311445f7e4b2595"
+    },
+    {
+      "path": ".devtools/project.md",
+      "sha256": "5c003d4a2095ca4b33825bc5ff6fade5b79fbf9895e23906b14fdf89478f9625"
+    },
+    {
+      "path": ".github/workflows/gates.yml",
+      "sha256": "ac6027d8c45b30ecd8ce6d094c8a27eb08b05164bc08e278d7a75df1b3fbeb96"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/README.md",
+      "sha256": "c1f67d866788ad3206971f0758fcdeb19d5b4b8426173262fcdb54ac60e06251"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/notes/phase-4-corpus/check.py",
+      "sha256": "2bdda6a80a4bdc15ae887dbec77713a03c52df4e16ff13fcf42b978da160fc7c"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/notes/phase-4-spec-gate.md",
+      "sha256": "a50ca96f5c4f38a7bce4b982d3222433635da3bacc5122b12d4e47a8912f0470"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/notes/phase-4-spec.md",
+      "sha256": "d49eb9e92a0b067e4faa1510e7a4ddba6b3c085c72ce9062877b94a62d703e45"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "976e7492a0ab4e0e742f1c8af5c345fde0d450bfb22c01b0e40c4cf80a42cd10"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "2d20f4323b21541763db116760fd4342901fbc0645fea2ee13d6e3102389a34f"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "831e90ce0fe0495f32d5be42a32be2dccc28550e1e77c396ef904e13982dc62f"
+    },
+    {
+      "path": "examples/phase-project.devtools.toml",
+      "sha256": "7488b543e936572a7294ee92b43c010d2367d7dcf7e18db9e38f70508ffad43b"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "5d5da980e2acce9d9e43a4612afe91dcb9dbdcd28e2a914298348fb133165bb5"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/components/references/phase-trial-rules.json",
+      "sha256": "06eab37a306380429c8fe3f346543618296157a0b3b5c9b72eaf6b6283a69ca6"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/components/scripts/rules_check.py",
+      "sha256": "692b82880f9a2503f2a615377046bcd87cb0e1879e24078e8b9901d96e8e56af"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "3bd73433f78632c10e466d6522f05b7c7248d128ebae22b80a03c267886a7657"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/components/references/phase-trial-rules.json",
+      "sha256": "06eab37a306380429c8fe3f346543618296157a0b3b5c9b72eaf6b6283a69ca6"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/components/scripts/rules_check.py",
+      "sha256": "692b82880f9a2503f2a615377046bcd87cb0e1879e24078e8b9901d96e8e56af"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/SKILL.md",
+      "sha256": "e093280ae6a96647d8e9e3762a3ac4ae4690626153863de5284d73c077569329"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/discuss.md",
+      "sha256": "d5d82463f91090ede0ef5feb9d5a74d37090113220c581ac7e684edb3b91aeb2"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/implement.md",
+      "sha256": "8cf16ee9271bdd8e27f401a945277d5c3d162dc378869f49ef74a1dffef7c82c"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/trials.md",
+      "sha256": "cf414ea10e0693884f6284891e7c43fbf80b68a769847c3d46918dae64ee1d4a"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/verify.md",
+      "sha256": "065ce70fa17d226311512199fa326fb8fe4364d07a47102a7165131a33d5027d"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "b685a4ff511cb43314ee00e8c3c002ae02a07ff8c611cba196b8a527a7c53428"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/templates/CONTEXT.md",
+      "sha256": "b160128f6f74fd47b2cc904e0daf0a4eaa3cdec264f52f69398da52daed064ab"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/templates/PROVE.md",
+      "sha256": "707f337bfea44800c0ddc68fbfafc924618db402d7687b1201992f9071d8cbd7"
+    },
+    {
+      "path": "skills/adopt-devtools/SKILL.md",
+      "sha256": "318c5a8b70368c3940e0eb530d6a15db06dcb2c7095ea36b02e85f2466d20f57"
+    },
+    {
+      "path": "skills/components/references/phase-trial-rules.json",
+      "sha256": "06eab37a306380429c8fe3f346543618296157a0b3b5c9b72eaf6b6283a69ca6"
+    },
+    {
+      "path": "skills/components/scripts/rules_check.py",
+      "sha256": "692b82880f9a2503f2a615377046bcd87cb0e1879e24078e8b9901d96e8e56af"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "daf01c9ff99d27b37c36d9d937a5a92e1c41809ddcf3da3cddeb9d559f76c9ca"
+    },
+    {
+      "path": "skills/phase/process-phase/references/discuss.md",
+      "sha256": "eabcd8fbc933a892b374593a0b3698a7d053b97644337811ae3064d022008182"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "24e4dcb9e95cfc5c5959b416ed3fa3d03bb35534db2faca9a4ad29d24c8e263c"
+    },
+    {
+      "path": "skills/phase/process-phase/references/trials.md",
+      "sha256": "83f56273815e2e3b897062ee797cc090c2551ab16736b1122be2cb5b6b206a28"
+    },
+    {
+      "path": "skills/phase/process-phase/references/verify.md",
+      "sha256": "2342354230e663eb6fa069f8afc08d85aad7f6fe222142e0e3b7a130b70946ff"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "b685a4ff511cb43314ee00e8c3c002ae02a07ff8c611cba196b8a527a7c53428"
+    },
+    {
+      "path": "skills/phase/process-phase/templates/CONTEXT.md",
+      "sha256": "b160128f6f74fd47b2cc904e0daf0a4eaa3cdec264f52f69398da52daed064ab"
+    },
+    {
+      "path": "skills/phase/process-phase/templates/PROVE.md",
+      "sha256": "707f337bfea44800c0ddc68fbfafc924618db402d7687b1201992f9071d8cbd7"
+    },
+    {
+      "path": "tests/test_ci_local.py",
+      "sha256": "a17b9039d4a0abac01c2a5872765920d21f580ada8f00419c0b99ebc7570d1d5"
+    },
+    {
+      "path": "tests/test_own_index.py",
+      "sha256": "c47dd856c875fa820346d442d941450588eabb801e1227832bda01b813c74c04"
+    },
+    {
+      "path": "tests/test_phase_rehearsal.py",
+      "sha256": "defd91475d975ea336627e36a5621dbf7ee2d2acccbd2a61109f69a4336acb18"
+    },
+    {
+      "path": "tests/test_phase_trial_rules.py",
+      "sha256": "bdcb6e9c735785011818f5f24474e2f50ec735b814436eb1a08fda57d0917b31"
+    },
+    {
+      "path": "tests/test_phase_trials.py",
+      "sha256": "f5c624164988f1801f0f8b6fea434e2611acdb561b7cc49025dc0aed64bf9316"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "740947efbb51a5318dd21e94913e6f8fd0fb3815778a40674aa6e8cde847faaf"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/notes/held-by-checks-plan.md",
+      "sha256": "7e1a2de5d1af2487d3e133b5904e09718c62c0eda0f7159064a18ce594c97723"
+    }
+  ],
+  "head": "f14177423a680b2bc80b33828b51b5f86080092c",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review phase 4 against P4.1\u2013P4.19 and its approved spec. Prioritize trial evidence, GND ownership and its no-GND fallback, checkout and upgrade compatibility, receipt scope, probe evidence, Git paths, rule semantics, concurrency and behavior reported to adopters. Use source inspection and benign inputs. Report small, individually identified findings. No live launches or external actions.",
+  "subject": "phase",
+  "version": 1
+}

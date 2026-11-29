@@ -23,6 +23,7 @@ python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --ch
 python3 plugins/dvt-milestone/skills/components/scripts/components_index.py changed --base origin/main
 python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require
 python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require
+python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require
 uv run --no-project --python "$PY" --with pytest python -m pytest tests -q -rs -p no:cacheprovider'
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)

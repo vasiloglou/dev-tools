@@ -59,18 +59,14 @@ the artifact check.
    Measure each goal's metric with existing tools, or reuse an existing
    measurement on the same frozen asset. No real asset needs a user-approved
    DEC waiver (`advance --to tests_approved --override DEC-NNN`).
-3. **Timeboxed prototype.** Apply the core idea by hand or with a $0 script on
-   that asset (default timebox 2 hours) and measure the same metrics once.
-   Record **Go**, **Pivot** or **Kill** per goal, with evidence; all three are
-   valid. A Pivot records the original target, the replacement target or
-   approach, its measured result and evidence, all within the same timebox;
-   only a measured replacement that held is locked. An untried alternative is
-   a deferral (item 6), not a second prototype round. A paid pipeline run is
-   never the prototype: for a scale phase the prototype is the hand or
-   $0 reproduction of the earlier method record on the scale asset or on its
-   recorded result. Spikes whose verdict
-   changes the tests fold in here; record their verdicts as LOCKED
-   CX items.
+3. **Timeboxed trials.** Register each proposed experiment with `trial --new`
+   and keep its question, frozen asset and rerun command together under the
+   CONTEXT trial home. Use as many zero-cost trials as the question calls for,
+   with a two-hour default timebox and one measured result per trial. A paid
+   trial requires a recorded decision. Close each trial with its evidence and
+   disposition. Record Go, Pivot or Kill per goal. A Pivot needs a measured
+   replacement target. Use the kept trial's id in the method record. See
+   `references/trials.md` for registration, branches and paid rehearsals.
 4. **Validated oracle cases.** Run each check the tests will rely on (counters,
    census rules, reference builders) once on a known-good and a known-bad real
    case from the prototype, and record the expected and actual answers.
@@ -88,12 +84,9 @@ the artifact check.
    amends that criterion in CONTEXT and ROADMAP before Specify; Specify tests
    every retained exit criterion.
 
-The prototype measures once. It is not a validation campaign: no before/after
-full-model replays, no full-suite baseline run (Step 0 reuses an existing one),
-no repeated or independent oracle reviews and no review rounds on `prove.md`
-(validation policy, SKILL.md). Positive and negative controls become locked tests
-and are reused during TDD. A product contract change remains a human decision;
-ordinary corrective work does not reopen this gate.
+Reuse the baseline on the frozen asset. Keep full replays and review rounds on
+`prove.md` outside the trial loop. Promote the positive and negative controls
+that held into Specify and TDD. A changed product contract needs an owner decision.
 
 ## 6. Write the artifacts
 
