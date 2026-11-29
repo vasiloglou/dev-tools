@@ -160,3 +160,23 @@ suite also covers the legacy and extraction rows. The corpus ran against 1ce90b8
 and exited 1 at `write must create topic.inventory.json`. The existing hand-off
 suite on those same bytes exited 0, 115 passed. Commit the approved red corpus
 before implementation as required by the executable instrument.
+
+## Implementation findings after the spec gate
+
+The original spec approved at the delegated owner gate is in commit `a6df0b8`.
+The following observations came from the implementation and review.
+
+- The repository's own index test found a fifth unread script call. Resolving the
+  installed checker through its explicit sibling path let the index identify
+  the edge from `handoff.notes` to `components.rules`.
+- A clean clone with automatic CRLF conversion preserved the writer's bytes.
+  Higher-priority Git attributes can still override the directory's settings.
+  The writer checks effective attributes before replacing either artifact.
+- The strict-output Linux trial required two representations of a non-UTF-8
+  filename. Git and rsync receive filesystem bytes. Human-readable output
+  escapes undecodable bytes. JSON paths round-trip through the receiver.
+- Claude's diff review exposed a dependency between the optional rule judgment
+  and verified prose. D24 binds the prose to the note. Successful verification
+  now supplies waivers and jobs even when the separate rule checker is absent.
+- A private temporary directory permits atomic replacement while respecting the
+  checkout's umask for new files and existing permissions on a refresh.
