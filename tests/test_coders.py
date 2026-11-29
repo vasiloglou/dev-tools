@@ -947,8 +947,12 @@ def test_trial_interrupt_stops_child(repo, trial_project, monkeypatch, tmp_path,
     marker=tmp_path/"running.json"
     fake.write_text("#!"+sys.executable+"\nimport os,time,json\nfrom pathlib import Path\n"+
                     f"Path({str(marker)!r}).write_text(json.dumps([os.getpid(),os.getcwd()]))\ntime.sleep(30)\n")
-    proc=subprocess.Popen([sys.executable,str(trial_project),*trial_args(timeout=60)],cwd=repo,
-                          stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    # A non-interactive shell may launch background jobs with SIGINT ignored.
+    command = [sys.executable, str(trial_project), *trial_args(timeout=60)]
+    proc = subprocess.Popen(
+        ["sh", "-c", 'trap "" INT; exec "$@"', "ci-job", *command], cwd=repo,
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
     pid = None
     try:
         for _ in range(200):

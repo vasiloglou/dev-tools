@@ -59,8 +59,8 @@ Name the coder on a commit and count the lines attributed to each coder.
 | `execute_trial(root, args, settings, base, command, test, brief, log_dir)` | function | 972 | (no docstring) |
 | `import_trial(root, phase, path, settings)` | function | 1037 | (no docstring) |
 | `trial(root, args, settings)` | function | 1071 | (no docstring) |
-| `trial_report(phases)` | function | 1143 | (no docstring) |
-| `main(argv)` | function | 1169 | (no docstring) |
+| `trial_report(phases)` | function | 1145 | (no docstring) |
+| `main(argv)` | function | 1171 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index

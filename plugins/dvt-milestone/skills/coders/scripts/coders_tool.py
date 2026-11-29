@@ -1123,11 +1123,13 @@ def trial(root, args, settings):
     def terminate(signum, frame):
         raise SystemExit(128 + signum)
 
-    previous = signal.signal(signal.SIGTERM, terminate)
+    previous_term = signal.signal(signal.SIGTERM, terminate)
+    previous_int = signal.signal(signal.SIGINT, terminate)
     try:
         rounds, logs, patch = execute_trial(root, args, settings, base, command, test, brief, log_dir)
     finally:
-        signal.signal(signal.SIGTERM, previous)
+        signal.signal(signal.SIGINT, previous_int)
+        signal.signal(signal.SIGTERM, previous_term)
     result = dict(version=1, task=args.task, coder=args.coder, primary=args.primary, base=base,
                   brief_sha256=hashlib.sha256(brief).hexdigest(), patch_sha256=hashlib.sha256(patch).hexdigest(),
                   transcript_sha256=logs, rounds=rounds)
