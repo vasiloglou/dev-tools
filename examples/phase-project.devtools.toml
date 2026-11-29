@@ -157,6 +157,7 @@ dest = ".claude/skills/dev-takeover"
 # dest = ".github/workflows/rules-check.yml"
 
 [[sync]]
+# Ignore .devtools/coders.local.json in the project for the local version-answer stamp.
 source = "skills/coders"
 dest = ".claude/skills/coders"
 

@@ -100,5 +100,6 @@ dest = ".claude/skills/dev-takeover"
 # values = { planning_dir = ".planning" }
 
 [[sync]]
+# Ignore .devtools/coders.local.json in the project for the local version-answer stamp.
 source = "skills/coders"
 dest = ".claude/skills/coders"

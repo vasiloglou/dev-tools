@@ -136,7 +136,7 @@ def test_the_index_shows_which_script_runs_which():
         line = next(row for row in entry(name).splitlines() if row.startswith("- run_by: "))
         return line.removeprefix("- run_by: ").split(", ")
 
-    coder_targets = ["components.index", "phase.coder_pool"]
+    coder_targets = ["components.index", "phase.coder_pool", "review.rounds"]
     for field in ("runs", "also_runs"):
         assert f"- {field}: {', '.join(coder_targets)}\n" in entry("coders.attribution")
     for target in coder_targets:

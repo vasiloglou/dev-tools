@@ -5,6 +5,7 @@ import argparse
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -20,6 +21,9 @@ DEFAULT_SETTINGS = {
     "coauthor_map": {},
     "pool_script": "",
     "index_script": "",
+    "review_script": "",
+    "interval_days": 14,
+    "version_timeout_seconds": 4,
 }
 TOOL = r"[a-z][a-z0-9-]*"
 MODEL = r"[A-Za-z0-9][A-Za-z0-9._:/-]*"
@@ -59,7 +63,12 @@ def load_settings(root):
     for name, coder in settings["coauthor_map"].items():
         if not name or not isinstance(coder, str) or coder_name(parse_trailer(coder, settings["tools"])) != coder:
             raise ValueError("coauthor_map: expected coder names")
-    for key, relative in [("pool_script", "process-phase/scripts/coder_pool.py"),
+    if type(settings["interval_days"]) is not int or settings["interval_days"] < 1:
+        raise ValueError("interval_days: expected a positive integer")
+    timeout = settings["version_timeout_seconds"]
+    if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("version_timeout_seconds: expected a positive, finite timeout")
+    for key, relative in [("review_script", "process-phase/scripts/review_tool.py"), ("pool_script", "process-phase/scripts/coder_pool.py"),
                           ("index_script", "components/scripts/components_index.py")]:
         value = settings[key]
         if not isinstance(value, str) or Path(value).is_absolute():
@@ -495,6 +504,129 @@ def print_report(report):
               f"{share['numerator']}/{share['denominator']} ({rate})", sep="\t")
 
 
+PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code", "gemini": "@google/gemini-cli"}
+
+
+def version_probe(command, timeout):
+    try:
+        process = subprocess.run(command, capture_output=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired):
+        return "unknown"
+    if process.returncode:
+        return "unknown"
+    return next((s for s in os.fsdecode(process.stdout).split() if re.fullmatch(VERSION, s)), "unknown")
+
+
+def stamp_path(root):
+    relative = Path(".devtools/coders.local.json")
+    local = root / relative
+    if local.is_file() or not (root / ".git").is_file():
+        return local
+    # The common metadata dir also works for main checkouts with a separate Git directory.
+    try:
+        worktrees = git(root, "worktree", "list", "--porcelain", "-z").split(b"\0")
+    except ValueError:
+        common = (root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").removesuffix(b"\n"))).resolve()
+        return (common.parent if common.name == ".git" else common) / relative
+    main = next((line[9:] for line in worktrees if line.startswith(b"worktree ")), None)
+    return Path(os.fsdecode(main)) / relative if main else local
+
+
+def write_answer(path, today, answer):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False, encoding="utf-8") as tmp:
+        name = Path(tmp.name)
+        try:
+            json.dump(dict(version=1, date=today.isoformat(), answer=answer), tmp)
+            tmp.write("\n")
+        except BaseException:
+            name.unlink(missing_ok=True)
+            raise
+    try:
+        os.replace(name, path)
+    finally:
+        name.unlink(missing_ok=True)
+
+
+def read_answer(path, today):
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if type(data["version"]) is not int or data["version"] != 1 or data["answer"] not in ("keep", "update", "later"):
+            raise ValueError
+        day = datetime.strptime(data["date"], "%Y-%m-%d").date()
+        if day > today or day.isoformat() != data["date"]:
+            raise ValueError
+        return day
+    except (TypeError, KeyError, ValueError) as exc:
+        raise ValueError("invalid version answer stamp in .devtools/coders.local.json") from exc
+
+
+def version_roles(root, driver, settings):
+    roles = []
+    if driver:
+        roles.append(dict(role="driver", tool=driver, model="", model_source="session"))
+    if settings["pool_script"].is_file():
+        try:
+            pool = sibling_json(root, settings["pool_script"], "show", "--json")
+            configured = [(r["tool"], r["model"]) for r in pool["configured_coders"]]
+            active = [(r["tool"], r["model"]) for r in pool["coders"]["pool"]]
+            for tool, model in dict.fromkeys(configured + active):
+                fallback = pool["coders"]["fallback"] and (tool, model) in active
+                roles.append(dict(role="coder", tool=tool, model=model or "default",
+                                  model_source="configured" if model else "CLI default",
+                                  selection="fallback" if fallback else "configured"))
+        except (OSError, KeyError, TypeError, ValueError):
+            print("versions: coder pool unavailable; check its configuration", file=sys.stderr)
+    if settings["review_script"].is_file():
+        selection = ["--driver", driver] if driver else []
+        try:
+            roles.append(sibling_json(root, settings["review_script"], "reviewer", *selection))
+        except (OSError, ValueError):
+            print("versions: reviewer unavailable; check its settings or supply --driver", file=sys.stderr)
+    return roles
+
+
+def versions(root, args, settings):
+    today = datetime.now(timezone.utc).date()
+    path = stamp_path(root)
+    if args.answered:
+        write_answer(path, today, args.answered)
+        return 0
+    previous = read_answer(path, today)
+    if args.due and previous and (today - previous).days < settings["interval_days"]:
+        return 0
+    driver = args.driver
+    if driver is None:
+        if os.environ.get("CLAUDECODE"):
+            driver = "claude"
+        elif any(k.startswith("CODEX_") for k in os.environ):
+            driver = "codex"
+    rows = version_roles(root, driver, settings)
+    probes = {}
+    for row in rows:
+        tool = row["tool"]
+        if not re.fullmatch(TOOL, tool) or not isinstance(row["model"], str) or (row["model"] and not row["model"].isprintable()):
+            raise ValueError("invalid tool or model in version role configuration")
+        if tool not in probes:
+            limit = settings["version_timeout_seconds"]
+            installed = version_probe([tool, "--version"], limit)
+            package = PACKAGE_NAMES.get(tool)
+            latest = version_probe(["npm", "view", package, "version"], limit) if package and not args.no_latest else "unknown"
+            update = f"npm install -g {package}@latest" if package else ""
+            probes[tool] = dict(installed=installed, latest=latest, update_command=update)
+        row.update(probes[tool], last_answered=previous.isoformat() if previous else None)
+    if args.json:
+        print(json.dumps(rows))
+    else:
+        columns = ("role", "tool", "selection", "model", "model_source", "installed", "latest", "last_answered", "update_command")
+        print("\t".join(columns))
+        for row in rows:
+            print("\t".join(row.get(k) or "—" for k in columns))
+    return 3 if args.due else 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -521,10 +653,19 @@ def main(argv=None):
     p.add_argument("--since")
     p.add_argument("--by", choices=["coder", "component"], default="coder")
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("versions")
+    cadence = p.add_mutually_exclusive_group()
+    cadence.add_argument("--due", action="store_true")
+    cadence.add_argument("--answered", choices=["keep", "update", "later"])
+    p.add_argument("--driver", choices=["codex", "claude"])
+    p.add_argument("--no-latest", action="store_true")
+    p.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
         root = Path(os.fsdecode(git(Path.cwd(), "rev-parse", "--show-toplevel").removesuffix(b"\n")))
         settings = load_settings(root)
+        if args.cmd == "versions":
+            return versions(root, args, settings)
         if args.cmd == "stamp":
             print(stamp(root, args, settings))
         elif args.cmd == "report":

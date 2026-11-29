@@ -496,3 +496,134 @@ def test_report_fix_subject_separator(repo):
     commit(repo, "fix(scope)!: normal separator", GOOD)
     result = json.loads(tool(repo, "report", "--json").stdout)
     assert result["repairs"] == 1
+
+
+def test_versions_due_corpus(repo, local_tool, tmp_path, monkeypatch):
+    from datetime import datetime, timezone, timedelta
+
+    expected = json.loads((ROOT / "tests/coders_corpus/versions.json").read_text())
+    logs = tmp_path / "calls"
+    for name in ("codex", "npm"):
+        fake = tmp_path / name
+        fake.write_text(f'#!/bin/sh\necho "{name} $*" >> "{logs}"\necho 1.2.3\n')
+        fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    path = repo / ".devtools/coders.local.json"
+    path.parent.mkdir()
+    today = datetime.now(timezone.utc).date()
+    for case in expected["due"]:
+        if case["age"] is not None:
+            date = (today - timedelta(days=case["age"])).isoformat()
+            path.write_text(json.dumps({"version":1,"date":date,"answer":"keep"}))
+        logs.write_text("")
+        result = tool(repo, "versions", "--driver", "codex", "--due", "--json", code=case["exit"], script=local_tool)
+        if case["exit"] == 3:
+            row, = json.loads(result.stdout)
+            assert (row["role"], row["installed"], row["latest"]) == ("driver", "1.2.3", "1.2.3")
+            assert logs.read_text().splitlines() == ["codex --version", "npm view @openai/codex version"]
+        else:
+            assert not result.stdout and not result.stderr and not logs.read_text()
+    for answer in expected["answers"]:
+        tool(repo, "versions", "--answered", answer, script=local_tool)
+        assert json.loads(path.read_text()) == {"version":1,"answer":answer,"date":today.isoformat()}
+
+
+def test_version_roles_and_timeout(repo, local_tool, tmp_path, monkeypatch):
+    import shutil
+
+    tools = tmp_path / "commands"
+    tools.mkdir()
+    (tools / "git").symlink_to(shutil.which("git"))
+    (tools / "claude").write_text("#!/bin/sh\necho '2.3.4 (Claude Code)'\n")
+    (tools / "claude").chmod(0o755)
+    log = tmp_path / "registry"
+    (tools / "npm").write_text(f'#!/bin/sh\necho "$*" >> "{log}"\nexec /bin/sleep 5\n')
+    (tools / "npm").chmod(0o755)
+    monkeypatch.setenv("PATH", str(tools))
+    pool = repo / "pool.py"
+    review = repo / "review.py"
+    shutil.copy(ROOT / "skills/phase/process-phase/scripts/coder_pool.py", pool)
+    shutil.copy(ROOT / "skills/milestone/process-phase/scripts/review_tool.py", review)
+    (repo / ".devtools").mkdir()
+    (repo / ".devtools/coders.toml").write_text('[roles]\ncoders=["gemini"]\n[coders.gemini]\nmodel="custom"\n')
+    configure(local_tool, pool_script="pool.py", review_script="review.py", version_timeout_seconds=1.5)
+    rows = json.loads(tool(repo, "versions", "--driver", "codex", "--json", script=local_tool).stdout)
+    by_role = {(row["role"], row["tool"]): row for row in rows}
+    assert by_role["coder", "gemini"]["model"] == "custom"
+    assert by_role["coder", "gemini"]["installed"] == "unknown"
+    assert by_role["reviewer", "claude"]["model"] == "opus"
+    assert by_role["reviewer", "claude"]["model_source"] == "built-in"
+    assert by_role["coder", "claude"]["model"] == "default"
+    assert by_role["driver", "codex"]["model"] == ""
+    assert all(row["latest"] == "unknown" for row in rows)
+    assert len(log.read_text().splitlines()) == 3
+    review.with_suffix(".settings.json").write_text('{"reviewer":"claude","claude_model":"custom-review"}')
+    configure(local_tool, review_script="review.py")
+    log.unlink()
+    rows = json.loads(tool(repo, "versions", "--driver", "codex", "--no-latest", "--json", script=local_tool).stdout)
+    assert [r["role"] for r in rows] == ["driver", "reviewer"]
+    assert rows[-1]["model"] == "custom-review" and rows[-1]["model_source"] == "configured"
+    assert not log.exists()
+
+
+def test_version_stamp_shared_across_worktrees(repo, local_tool, tmp_path):
+    commit(repo, "base", GOOD)
+    linked = tmp_path / "linked"
+    git(repo, "worktree", "add", "--detach", str(linked), "HEAD")
+    tool(linked, "versions", "--answered", "later", script=local_tool)
+    shared = repo / ".devtools/coders.local.json"
+    assert json.loads(shared.read_text())["answer"] == "later"
+    assert not (linked / ".devtools/coders.local.json").exists()
+    assert not tool(linked, "versions", "--due", script=local_tool).stdout
+    (linked / ".devtools").mkdir()
+    private = linked / ".devtools/coders.local.json"
+    private.write_text("corrupt")
+    assert "stamp" in tool(linked, "versions", "--due", code=2, script=local_tool).stderr
+    tool(linked, "versions", "--answered", "keep", script=local_tool)
+    assert json.loads(private.read_text())["answer"] == "keep"
+    assert json.loads(shared.read_text())["answer"] == "later"
+
+
+def test_versions_accepts_display_model_alias_and_marks_fallback(repo, local_tool, tmp_path, monkeypatch):
+    import shutil
+
+    commands = tmp_path / "bin"
+    commands.mkdir()
+    (commands / "git").symlink_to(shutil.which("git"))
+    (commands / "claude").write_text("#!/bin/sh\necho 2.0.0\n")
+    (commands / "claude").chmod(0o755)
+    monkeypatch.setenv("PATH", str(commands))
+    shutil.copy(ROOT / "skills/phase/process-phase/scripts/coder_pool.py", repo / "pool.py")
+    configure(local_tool, pool_script="pool.py")
+    (repo / ".devtools").mkdir()
+    (repo / ".devtools/coders.toml").write_text('[roles]\ncoders=["gemini"]\n[coders.claude]\nmodel="sonnet[1m]"\n')
+    rows = json.loads(tool(repo, "versions", "--driver", "codex", "--no-latest", "--json", script=local_tool).stdout)
+    fallback, = [r for r in rows if r["role"] == "coder" and r["tool"] == "claude"]
+    assert fallback["model"] == "sonnet[1m]" and fallback["selection"] == "fallback"
+
+
+def test_versions_shared_stamp_when_worktree_z_is_unavailable(repo, local_tool, tmp_path, monkeypatch):
+    import shutil
+
+    commit(repo, "base", GOOD)
+    linked = tmp_path / "linked"
+    git(repo, "worktree", "add", "--detach", str(linked), "HEAD")
+    real = shutil.which("git")
+    fake = tmp_path / "git"
+    fake.write_text(f'#!/bin/sh\ncase " $* " in *" worktree list --porcelain -z "*) exit 129;; *) exec "{real}" "$@";; esac\n')
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    tool(linked, "versions", "--answered", "keep", script=local_tool)
+    assert json.loads((repo / ".devtools/coders.local.json").read_text())["answer"] == "keep"
+
+
+def test_versions_retains_driver_on_helper_failure(repo, local_tool, tmp_path, monkeypatch):
+    configure(local_tool, pool_script="bad.py", review_script="bad.py")
+    (repo / "bad.py").write_text("raise SystemExit(2)\n")
+    fake = tmp_path / "codex"
+    fake.write_text("#!/bin/sh\necho 1.2.3\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    result = tool(repo, "versions", "--driver", "codex", "--due", "--no-latest", "--json", code=3, script=local_tool)
+    assert [r["role"] for r in json.loads(result.stdout)] == ["driver"]
+    assert "coder" in result.stderr and "reviewer" in result.stderr

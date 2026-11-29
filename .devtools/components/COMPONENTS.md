@@ -23,6 +23,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - adopt existing copies: sync.copies
 - advance phase: phase.state
 - after_apply: sync.copies
+- agent versions: coders.attribution
 - allow baseline: components.index
 - allowlist: phase.codex_gate
 - also_runs: components.index
@@ -302,6 +303,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - untracked files: phase.codex_gate
 - upstream commit: sync.copies
 - validate catalog: components.index
+- version cadence: coders.attribution
 - what would be lost: handoff.notes
 - where an entry ends: components.index
 - which areas may import which: components.rules
@@ -312,14 +314,14 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The plugins
 
 ### coders.attribution
-- does: Stamp coder trailers, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component (coders_tool.py)
-- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites
+- does: Stamp coder trailers, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, and ask when agent versions are due for confirmation (coders_tool.py)
+- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence
 - status: canonical
 - modules: skills/coders/scripts/coders_tool.py
 - uses: (none)
 - used_by: (none)
-- runs: components.index, phase.coder_pool
-- also_runs: components.index, phase.coder_pool
+- runs: components.index, phase.coder_pool, review.rounds
+- also_runs: components.index, phase.coder_pool, review.rounds
 - tests: tests/test_coders.py, tests/test_plugins.py
 
 ### plugins.build
@@ -421,12 +423,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The milestone workflow
 
 ### review.rounds
-- does: Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run starts the other tool as a read-only reviewer once the bytes match, status checks the run, the findings ledger and which files are unreviewed, post, sanitize (review_tool.py)
+- does: Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run starts the other tool as a read-only reviewer once the bytes match, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py)
 - verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/review_tool.py
 - uses: (none)
 - used_by: (none)
+- run_by: coders.attribution
 - tests: tests/test_review_tool.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is a Stop, exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value of the settings checked for its type); does and verbs still true
@@ -449,7 +452,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is one envelope with exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value checked for its type; the settings envelope after the parser); does and verbs still true
 
 ### phase.coder_pool
-- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, and give each account's model, effort and env (coder_pool.py show)
+- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, give each account's model, effort and env, and expose configured coder models including unavailable tools (coder_pool.py show)
 - verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, gemini coder, claude fallback, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib
 - status: canonical
 - modules: skills/phase/process-phase/scripts/coder_pool.py

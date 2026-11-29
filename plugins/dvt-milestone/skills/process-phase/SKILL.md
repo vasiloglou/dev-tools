@@ -7,6 +7,14 @@ description: Executes one phase of a milestone plan under that milestone's own p
 
 # Process Phase
 
+At the start of work, when the project takes the `coders` skill, run
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+substituting the current driving tool. Exit 0 continues silently. On exit 3 show
+the table and ask the owner whether to update, keep the current agents, or ask
+again later. Record the owner's response with `versions --answered update|keep|later`.
+Run an update only with the owner's explicit choice of tool and command. A probe
+error is reported and work continues. A nested phase uses the same answer stamp.
+
 **Project hook.** If `.devtools/project.md` exists in the project,
 read it first. The project owns it; it names the project's review instrument,
 test and gate commands, standing design rules and any project-specific record
