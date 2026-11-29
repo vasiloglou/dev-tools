@@ -1,0 +1,838 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 97c56cb..ea4834e 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -152,6 +152,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - judge rules over facts: subsystem.rule_check
+ - key decisions to decisions md: migrate.from_gsd
+ - key files: handoff.notes
++- kimi coder: phase.coder_pool
+ - layers: components.rules
+ - layers toml: components.rules
+ - ledger validation: review.rounds
+@@ -217,6 +218,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - push release tag: plugins.release
+ - pytest phase option: phase.test_selection
+ - pytest plugin: phase.test_selection
++- qwen coder: phase.coder_pool
+ - raise version: plugins.release
+ - rebuild plugins: plugins.build
+ - receipt: sync.copies
+@@ -254,6 +256,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - search components: components.index
+ - secret in note: handoff.notes
+ - select acceptance tests: phase.test_selection
++- select pool model: coders.attribution
+ - sessions per account: phase.coder_pool
+ - settings files: sync.copies
+ - sha256 repository: components.index
+@@ -306,8 +309,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The plugins
+ 
+ ### coders.attribution
+-- does: Stamp coder trailers, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, and record coding rounds and verify their task commits (coders_tool.py)
+-- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits
++- does: Stamp coder trailers from explicit or model-selected pool entries, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, and record coding rounds and verify their task commits (coders_tool.py)
++- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits, select pool model
+ - status: canonical
+ - modules: skills/coders/scripts/coders_tool.py
+ - uses: (none)
+@@ -427,8 +430,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is one envelope with exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value checked for its type; the settings envelope after the parser); does and verbs still true
+ 
+ ### phase.coder_pool
+-- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, give each account's model, effort and env, and expose configured coder models including unavailable tools (coder_pool.py show)
+-- verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, gemini coder, claude fallback, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib
++- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, and expose configured models including unavailable tools (coder_pool.py show)
++- verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, gemini coder, qwen coder, kimi coder, claude fallback, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/coder_pool.py
+ - uses: (none)
+@@ -486,4 +489,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: phase.state -> phase.coder_pool
+ - notes: A run-time call, which the import graph cannot see: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
+-- reread: 2026-11-23, issue-sweep phase 3: its members changed (a phase_tool.py settings file it cannot use is one envelope, exit 2; coder_pool.py's docstring only); the flow and the call are as described
++- reread: 2026-11-29, agent-quality phase 5: phase_tool.py still reads coders.effective_tracks from show --json. Selecting multiple models on one tool/account now shares its session limit, so the plan-wave warning uses the available account capacity.
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index aab4a0a..99aff2e 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -17,38 +17,38 @@ Name the coder on a commit and count the lines attributed to each coder.
+ | `trailer_fields(block)` | function | 131 | (no docstring) |
+ | `sibling_json(root, script, *args)` | function | 140 | (no docstring) |
+ | `stamp(root, args, settings)` | function | 147 | (no docstring) |
+-| `counted(path, settings)` | function | 191 | (no docstring) |
+-| `zpaths(raw)` | function | 195 | (no docstring) |
+-| `octopus_paths(root, commit, parents)` | function | 199 | (no docstring) |
+-| `changed_paths(root, sha, parents)` | function | 211 | (no docstring) |
+-| `check_rows(root, base, pending, settings, phase_tasks)` | function | 222 | (no docstring) |
+-| `component_map(root, settings, required)` | function | 275 | (no docstring) |
+-| `history_coders(root, head, settings)` | function | 292 | (no docstring) |
+-| `who_rows(root, paths, by, settings)` | function | 303 | (no docstring) |
+-| `repairs_field(value)` | function | 342 | (no docstring) |
+-| `revisions(root, since)` | function | 348 | Select commit events while preserving access to older lines for attribution. |
+-| `file_changes(root, before, after)` | function | 366 | Yield both pathnames and modes, including a detected rename. |
+-| `blame_intervals(root, revision, path)` | function | 378 | (no docstring) |
+-| `text_sizes(root, empty, revision, paths)` | function | 387 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
+-| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 402 | (no docstring) |
+-| `report_rows(root, since, by, settings)` | function | 415 | (no docstring) |
+-| `print_report(report)` | function | 510 | (no docstring) |
+-| `version_probe(command, timeout)` | function | 525 | (no docstring) |
+-| `stamp_path(root)` | function | 535 | (no docstring) |
+-| `write_answer(path, today, answer)` | function | 550 | (no docstring) |
+-| `read_answer(path, today)` | function | 566 | (no docstring) |
+-| `version_roles(root, driver, settings)` | function | 581 | (no docstring) |
+-| `versions(root, args, settings)` | function | 606 | (no docstring) |
+-| `task_id(value)` | function | 651 | (no docstring) |
+-| `round_path(root, phase, settings)` | function | 657 | (no docstring) |
+-| `validate_round(row, tools)` | function | 668 | (no docstring) |
+-| `read_rounds(path, tools)` | function | 692 | (no docstring) |
+-| `write_round(root, args, settings)` | function | 708 | (no docstring) |
+-| `read_phase_rounds(root, phase, settings)` | function | 739 | (no docstring) |
+-| `check_round_commits(root, phase, phase_tasks, settings)` | function | 748 | (no docstring) |
+-| `round_report(phases)` | function | 793 | (no docstring) |
+-| `print_round_report(report)` | function | 824 | (no docstring) |
+-| `main(argv)` | function | 836 | (no docstring) |
++| `counted(path, settings)` | function | 195 | (no docstring) |
++| `zpaths(raw)` | function | 199 | (no docstring) |
++| `octopus_paths(root, commit, parents)` | function | 203 | (no docstring) |
++| `changed_paths(root, sha, parents)` | function | 215 | (no docstring) |
++| `check_rows(root, base, pending, settings, phase_tasks)` | function | 226 | (no docstring) |
++| `component_map(root, settings, required)` | function | 279 | (no docstring) |
++| `history_coders(root, head, settings)` | function | 296 | (no docstring) |
++| `who_rows(root, paths, by, settings)` | function | 307 | (no docstring) |
++| `repairs_field(value)` | function | 346 | (no docstring) |
++| `revisions(root, since)` | function | 352 | Select commit events while preserving access to older lines for attribution. |
++| `file_changes(root, before, after)` | function | 370 | Yield both pathnames and modes, including a detected rename. |
++| `blame_intervals(root, revision, path)` | function | 382 | (no docstring) |
++| `text_sizes(root, empty, revision, paths)` | function | 391 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
++| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 406 | (no docstring) |
++| `report_rows(root, since, by, settings)` | function | 419 | (no docstring) |
++| `print_report(report)` | function | 514 | (no docstring) |
++| `version_probe(command, timeout)` | function | 530 | (no docstring) |
++| `stamp_path(root)` | function | 540 | (no docstring) |
++| `write_answer(path, today, answer)` | function | 555 | (no docstring) |
++| `read_answer(path, today)` | function | 571 | (no docstring) |
++| `version_roles(root, driver, settings)` | function | 586 | (no docstring) |
++| `versions(root, args, settings)` | function | 611 | (no docstring) |
++| `task_id(value)` | function | 656 | (no docstring) |
++| `round_path(root, phase, settings)` | function | 662 | (no docstring) |
++| `validate_round(row, tools)` | function | 673 | (no docstring) |
++| `read_rounds(path, tools)` | function | 697 | (no docstring) |
++| `write_round(root, args, settings)` | function | 713 | (no docstring) |
++| `read_phase_rounds(root, phase, settings)` | function | 744 | (no docstring) |
++| `check_round_commits(root, phase, phase_tasks, settings)` | function | 753 | (no docstring) |
++| `round_report(phases)` | function | 798 | (no docstring) |
++| `print_round_report(report)` | function | 829 | (no docstring) |
++| `main(argv)` | function | 841 | (no docstring) |
+ 
+ ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
+ Components: components.index
+@@ -299,10 +299,10 @@ coder_pool.py: the coding assistants Implement may use, and how many at once (pr
+ | `load_config(root) -> dict` | function | 354 | (no docstring) |
+ | `table(config, *names) -> dict` | function | 358 | config[a][b]..., which must be a table; {} when it is absent. |
+ | `detect(which) -> dict` | function | 370 | Map each known tool to its PATH location (None when absent). |
+-| `coder_accounts(config, tool) -> list` | function | 375 | One pool entry per account of a coder. A coder with no model or effort of its own |
++| `coder_accounts(config, tool, model) -> list` | function | 375 | One pool entry per account of a coder. A coder with no model or effort of its own |
+ | `resolve(config, installed) -> dict` | function | 400 | The coder pool and its parallel limits, with what was dropped or replaced as warnings. |
+-| `render(resolved) -> str` | function | 443 | (no docstring) |
+-| `main(argv) -> int` | function | 460 | (no docstring) |
++| `render(resolved) -> str` | function | 450 | (no docstring) |
++| `main(argv) -> int` | function | 467 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.codex_gate — `skills/phase/process-phase/scripts/codex_gate.py`
+ Components: phase.codex_gate
+diff --git a/.planning/milestones/agent-quality/notes/phase-5-gate.md b/.planning/milestones/agent-quality/notes/phase-5-gate.md
+new file mode 100644
+index 0000000..5c8ae10
+--- /dev/null
++++ b/.planning/milestones/agent-quality/notes/phase-5-gate.md
+@@ -0,0 +1,6 @@
++# Phase 5 owner gate
++
++Delegated approval (auto=true), 2026-11-29, under the owner’s named milestone invocation. Approve named model selection and one real prove run for each of the five expressly authorized coders. The spec sets the scope, review instrument, budget and compatibility decisions.
++
++- `aa6998274038376b9f91346ddf41964ed8264c81a52b525c635037d444e91df5`  `.planning/milestones/agent-quality/notes/phase-5-spec.md`
++- `95e2b8e8e9f75c28af9984b8cdec40140f744b311ffd6c8cc72d9df38497bde5`  `tests/test_coders.py`
+diff --git a/.planning/milestones/agent-quality/notes/phase-5-spec.md b/.planning/milestones/agent-quality/notes/phase-5-spec.md
+new file mode 100644
+index 0000000..207c01e
+--- /dev/null
++++ b/.planning/milestones/agent-quality/notes/phase-5-spec.md
+@@ -0,0 +1,21 @@
++# Phase 5 spec — secondary coder pool
++
++Prerequisites: record 002 establishes model identity. The owner authorized one phase 5 run each for qwen/deepseek-v4-pro, qwen/qwen4-max, qwen/glm-5.2, kimi and gemini. The two newer model names supersede the plan’s example roster for live runs. No budget for retries or a trial. The proof uses a fresh scratch checkout per selected coder and the same bounded brief, scope gate and test. Preserve the tool's exit, scope-gate exit, test exit and digest of the raw local transcript. Established native CLI login or the documented, narrowly imported provider environment only. No key, account or home path belongs in committed evidence.
++
++| Obligation | Proposed test or decision |
++|---|---|
++| P5.1, S0.9 | Compare the no-configuration human rendering against the legacy pool under identical fake PATHs. Preserve preference order, fallback, limits and account configuration. |
++| P5.2 | roles.coders accepts tool or tool/model. Each model inherits its tool defaults and account list. Keep separate model choices while applying the limit once per tool/account. Test two Qwen models sharing one account. |
++| P5.3, C6 | One real brief per approved coder. The fixture changes paths.py alone and has two initially failing tests. Record append-only evidence for failed as well as successful choices. Only a demonstrated invocation with both exits 0 goes into Implement. |
++| P5.4–5, S0.5 | A local account chooses the pool entry and never appears in the public trailer. Allow an explicit pool model filter separately from the actual model override for a switched round. Existing tool/account calls keep their meaning. Test ambiguous and unique selections, two models and account/env omission. |
++| C8–9 | Run tests/test_coders.py, pool tests, the full suite, build, release readiness, strict index and the phase diff review. Update the coders and phase pages and the shared skill. |
++
++The scratch brief asks for order-preserving deduplication of literal path strings, including empty strings and one-shot iterables. Scope is paths.py, twelve added lines. Test command: python3 -B -m unittest -q. The same brief is supplied to each authorized provider. Keep transcripts outside the repository. Charge at most one real brief per approved provider/model. Only the named routes are approved. Successful command lines and measured results are unresolved until the probes complete. A failure on the requested model gets its measured outcome.
++
++Delegated spec approval on 2026-11-29 under auto=true. Base a30a23d. Budget one Claude subscription review of the phase diff, and at most one follow-up for a blocking repair. The prove-run cap is independent of review. The phase 6 trial still requires a separate ruling.
++
++Component search for coder pool identified phase.coder_pool and coders.attribution. Extend the existing pool resolver and query the same show --json interface used by stamp and versions. In roles.coders the first slash separates tool from model, allowing a registry-qualified model. --from-pool remains TOOL[/ACCOUNT]; --pool-model selects the configured model and --model continues to identify the model that actually ran. Capacity counts distinct tool/account pairs. The configuration and default text rendering remain compatible. Human-readable warnings may list the expanded roster.
++
++S0.1 and S0.3 use resolved entries and exact CLIs. S0.2 introduces no rate. S0.4 uses fake PATH tools in tests. S0.5 filters account and env from returned trailers and records only the provider transcript digest. S0.6 permits exactly the five named providers once. S0.7 trials belong to phase 6. S0.8 uses standard-library code. S0.9 freezes the no-config human output and existing tool/account stamps.
++
++**A script change comes with a test** — exercise both CLI entry points, shared account capacity, model selection and actual model override. **The plugins are rebuilt, and released under a new version** — bump and build check. **A wording change says what prompted it** — only the specified prove evidence supplies operational commands. **Shared skills stay general** — the project chooses provider/model names and authentication locally. **Both agents read the same file** — both layouts take the shared coders skill and the phase workflow owns coder commands. **Captures on the site are real output** — measure a pool with two named models. **The page that describes it is updated too** — phase and coders pages.
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 7ac4e5e..71d6a66 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.13
++0.1.14
+diff --git a/docs/coders.html b/docs/coders.html
+index bdbff85..4145584 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -64,6 +64,8 @@ role	tool	selection	model	model_source	installed	latest	last_answered	update_com
+ driver	codex	—	—	session	0.172.0	0.172.0	—	npm install -g @openai/codex@latest
+ reviewer	claude	—	opus	built-in	2.1.322	2.1.332	—	npm install -g @anthropic-ai/claude-code@latest</pre></div>
+   <p class="caption">Captured on 2026-11-29 in a fresh project with the milestone plugin. The command exited 3. Recording a fixture answer of keep made the next check exit 0 silently.</p>
++  <h2>Stamping a named model</h2>
++  <p>Several pool entries can share one account. Use <code>stamp --from-pool TOOL/ACCOUNT --pool-model CONFIGURED_MODEL</code> to select one. If a corrective round used a different model, add <code>--model ACTUAL_MODEL</code>. The trailer names the tool and model that wrote the work.</p>
+   <h2>Coding rounds</h2>
+   <p>One fixture task switched models after a scope refusal. The first coder owns the first-round opportunity. Both coders participated in the same task. A supervisor who finishes a task records its own round under the same rules.</p>
+   <div class="terminal"><pre>primary rounds: 2, tasks: 1
+diff --git a/docs/phase.html b/docs/phase.html
+index 0f0a2d2..6905dcf 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -440,6 +440,17 @@ parallel:
+   capacity: 12
+   effective_tracks: 6</pre></div>
+   <p class="caption">Three places to send work, and at most six tasks at once. An empty model means the assistant's own default. Gemini is marked for medium-risk tasks only.</p>
++  <h3>Two models on one account</h3>
++  <p>Entries in <code>roles.coders</code> can name a tool and model together. This pool gives two Qwen models one shared session slot.</p>
++  <div class="terminal"><pre>coders:
++  qwen/default: model=qwen4-max effort= risk=any
++  qwen/default: model=glm-5.2 effort= risk=any
++parallel:
++  max_tracks: 4
++  max_sessions_per_account: 1
++  capacity: 1
++  effective_tracks: 1</pre></div>
++  <p class="caption">Captured from <code>coder_pool.py show</code> with the two models selected and <code>max_sessions_per_account = 1</code>.</p>
+   <h2 id="parallel">Plans that run side by side</h2>
+   <p>Independent plans share a wave and run at the same time, each in its own working copy. That only works when they touch different files. Before you approve the plans, one check reads them together. It lists two plans of one wave that name the same file, a plan that depends on one in a later wave, and a plan whose list of tests differs from what its tasks claim.</p>
+ <div class="term"><div class="bar"><i></i><i></i><i></i><b>a scratch project · two plans in one wave</b><em>captured</em></div>
+diff --git a/plugins/dvt-milestone/.claude-plugin/plugin.json b/plugins/dvt-milestone/.claude-plugin/plugin.json
+index 48a2479..f863787 100644
+--- a/plugins/dvt-milestone/.claude-plugin/plugin.json
++++ b/plugins/dvt-milestone/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-milestone",
+-  "version": "0.1.13",
++  "version": "0.1.14",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-milestone/skills/coders/SKILL.md b/plugins/dvt-milestone/skills/coders/SKILL.md
+index 10c709b..e79d5fa 100644
+--- a/plugins/dvt-milestone/skills/coders/SKILL.md
++++ b/plugins/dvt-milestone/skills/coders/SKILL.md
+@@ -14,10 +14,11 @@ Before committing counted files, take the trailer from `coders stamp`. The drivi
+ ```
+ coders stamp --tool TOOL --model MODEL
+ coders stamp --from-pool TOOL/ACCOUNT --model MODEL
++coders stamp --from-pool TOOL/ACCOUNT --pool-model CONFIGURED_MODEL --model ACTUAL_MODEL
+ coders stamp --human
+ ```
+ 
+-The account selects the pool entry locally. Only the tool, model and optional effort and CLI version appear in the trailer. An explicit model or effort overrides the entry, including a switch to a stuck-task model. When the entry has no model, pass the one in the transcript or the literal `default` when the transcript gives none. Reports group all such defaults for a tool together. For a joint change, take one trailer per coder.
++The tool/account and optional `--pool-model` select one pool entry locally. Set the selector when several models share one account. Qwen and Kimi are accepted tool names by default. Only the tool, model and optional effort and CLI version appear in the trailer. An explicit model or effort overrides the entry, including a switch to a stuck-task model. When the entry has no model, pass the one in the transcript or the literal `default` when the transcript gives none. Reports group all such defaults for a tool together. For a joint change, take one trailer per coder.
+ 
+ ## Check a commit
+ 
+diff --git a/plugins/dvt-milestone/skills/coders/scripts/coders_tool.py b/plugins/dvt-milestone/skills/coders/scripts/coders_tool.py
+index 6d8c935..e01e6f5 100644
+--- a/plugins/dvt-milestone/skills/coders/scripts/coders_tool.py
++++ b/plugins/dvt-milestone/skills/coders/scripts/coders_tool.py
+@@ -17,7 +17,7 @@ import tempfile
+ HERE = Path(__file__).resolve()
+ DEFAULT_SETTINGS = {
+     "exclude": [".planning/", ".devtools/components/", "docs/components/"],
+-    "tools": ["claude", "codex", "gemini"],
++    "tools": ["claude", "codex", "gemini", "qwen", "kimi"],
+     "coauthor_map": {},
+     "pool_script": "",
+     "index_script": "",
+@@ -145,6 +145,8 @@ def sibling_json(root, script, *args):
+ 
+ 
+ def stamp(root, args, settings):
++    if args.pool_model is not None and not args.from_pool:
++        raise ValueError("--pool-model requires --from-pool")
+     if args.task is not None:
+         if args.model or args.effort or args.cli_version != "auto":
+             raise ValueError("--task takes only a task identifier")
+@@ -165,8 +167,10 @@ def stamp(root, args, settings):
+             raise ValueError("pool_script is missing")
+         entries = sibling_json(root, script, "show", "--json")["coders"]["pool"]
+         matches = [e for e in entries if e["tool"] == tool and (not account or e["account"] == account)]
++        if args.pool_model is not None:
++            matches = [e for e in matches if e["model"] == args.pool_model]
+         if len(matches) != 1:
+-            raise ValueError("--from-pool must identify one configured entry (tool/account)")
++            raise ValueError("--from-pool must identify one entry; select tool/account and --pool-model")
+         model = model or matches[0]["model"]
+         effort = effort or matches[0]["effort"]
+     if not model:
+@@ -519,7 +523,8 @@ def print_report(report):
+               f"{share['numerator']}/{share['denominator']} ({rate})", sep="\t")
+ 
+ 
+-PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code", "gemini": "@google/gemini-cli"}
++PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code", "gemini": "@google/gemini-cli",
++                 "qwen": "@qwen-code/qwen-code"}
+ 
+ 
+ def version_probe(command, timeout):
+@@ -844,6 +849,7 @@ def main(argv=None):
+     source.add_argument("--task")
+     source.add_argument("--human", action="store_true")
+     p.add_argument("--model")
++    p.add_argument("--pool-model", help="configured model to select in the pool")
+     p.add_argument("--effort")
+     p.add_argument("--cli-version", default="auto")
+     p = sub.add_parser("check")
+diff --git a/plugins/dvt-phase/.claude-plugin/plugin.json b/plugins/dvt-phase/.claude-plugin/plugin.json
+index 477db6b..45271c1 100644
+--- a/plugins/dvt-phase/.claude-plugin/plugin.json
++++ b/plugins/dvt-phase/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-phase",
+-  "version": "0.1.13",
++  "version": "0.1.14",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-phase/skills/coders/SKILL.md b/plugins/dvt-phase/skills/coders/SKILL.md
+index 2e53688..3e24a8e 100644
+--- a/plugins/dvt-phase/skills/coders/SKILL.md
++++ b/plugins/dvt-phase/skills/coders/SKILL.md
+@@ -14,10 +14,11 @@ Before committing counted files, take the trailer from `coders stamp`. The drivi
+ ```
+ coders stamp --tool TOOL --model MODEL
+ coders stamp --from-pool TOOL/ACCOUNT --model MODEL
++coders stamp --from-pool TOOL/ACCOUNT --pool-model CONFIGURED_MODEL --model ACTUAL_MODEL
+ coders stamp --human
+ ```
+ 
+-The account selects the pool entry locally. Only the tool, model and optional effort and CLI version appear in the trailer. An explicit model or effort overrides the entry, including a switch to a stuck-task model. When the entry has no model, pass the one in the transcript or the literal `default` when the transcript gives none. Reports group all such defaults for a tool together. For a joint change, take one trailer per coder.
++The tool/account and optional `--pool-model` select one pool entry locally. Set the selector when several models share one account. Qwen and Kimi are accepted tool names by default. Only the tool, model and optional effort and CLI version appear in the trailer. An explicit model or effort overrides the entry, including a switch to a stuck-task model. When the entry has no model, pass the one in the transcript or the literal `default` when the transcript gives none. Reports group all such defaults for a tool together. For a joint change, take one trailer per coder.
+ 
+ ## Check a commit
+ 
+diff --git a/plugins/dvt-phase/skills/coders/scripts/coders_tool.py b/plugins/dvt-phase/skills/coders/scripts/coders_tool.py
+index 6d8c935..e01e6f5 100644
+--- a/plugins/dvt-phase/skills/coders/scripts/coders_tool.py
++++ b/plugins/dvt-phase/skills/coders/scripts/coders_tool.py
+@@ -17,7 +17,7 @@ import tempfile
+ HERE = Path(__file__).resolve()
+ DEFAULT_SETTINGS = {
+     "exclude": [".planning/", ".devtools/components/", "docs/components/"],
+-    "tools": ["claude", "codex", "gemini"],
++    "tools": ["claude", "codex", "gemini", "qwen", "kimi"],
+     "coauthor_map": {},
+     "pool_script": "",
+     "index_script": "",
+@@ -145,6 +145,8 @@ def sibling_json(root, script, *args):
+ 
+ 
+ def stamp(root, args, settings):
++    if args.pool_model is not None and not args.from_pool:
++        raise ValueError("--pool-model requires --from-pool")
+     if args.task is not None:
+         if args.model or args.effort or args.cli_version != "auto":
+             raise ValueError("--task takes only a task identifier")
+@@ -165,8 +167,10 @@ def stamp(root, args, settings):
+             raise ValueError("pool_script is missing")
+         entries = sibling_json(root, script, "show", "--json")["coders"]["pool"]
+         matches = [e for e in entries if e["tool"] == tool and (not account or e["account"] == account)]
++        if args.pool_model is not None:
++            matches = [e for e in matches if e["model"] == args.pool_model]
+         if len(matches) != 1:
+-            raise ValueError("--from-pool must identify one configured entry (tool/account)")
++            raise ValueError("--from-pool must identify one entry; select tool/account and --pool-model")
+         model = model or matches[0]["model"]
+         effort = effort or matches[0]["effort"]
+     if not model:
+@@ -519,7 +523,8 @@ def print_report(report):
+               f"{share['numerator']}/{share['denominator']} ({rate})", sep="\t")
+ 
+ 
+-PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code", "gemini": "@google/gemini-cli"}
++PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code", "gemini": "@google/gemini-cli",
++                 "qwen": "@qwen-code/qwen-code"}
+ 
+ 
+ def version_probe(command, timeout):
+@@ -844,6 +849,7 @@ def main(argv=None):
+     source.add_argument("--task")
+     source.add_argument("--human", action="store_true")
+     p.add_argument("--model")
++    p.add_argument("--pool-model", help="configured model to select in the pool")
+     p.add_argument("--effort")
+     p.add_argument("--cli-version", default="auto")
+     p = sub.add_parser("check")
+diff --git a/plugins/dvt-phase/skills/process-phase/references/implement.md b/plugins/dvt-phase/skills/process-phase/references/implement.md
+index 5d01a60..2b5f1a8 100644
+--- a/plugins/dvt-phase/skills/process-phase/references/implement.md
++++ b/plugins/dvt-phase/skills/process-phase/references/implement.md
+@@ -25,13 +25,13 @@ review is optional, not part of every write round. The validation policy in
+ 
+ Coders and parallelism are per developer. Resolve them once per Implement session with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/coder_pool.py show` (`--json` for a script). A project with neither file below gets the team defaults at the end of this list. The command merges the team file `.devtools/coders.toml` with the developer's local, gitignored `.devtools/coders.local.toml` (a worktree without one reads the main checkout's) and prints:
+ 
+-- **`coders:`** the pool, one line per `tool/account`, in preference order, with its `model`, `effort`, `risk` and `env`, and its `stuck_model` when it has one. Each line is a pool you can send tracks to. Prefix the account's `env` to every command of that pool, resume included; a track keeps its account for all its rounds.
+-- **`parallel:`** `max_tracks`, `max_sessions_per_account`, `capacity` and `effective_tracks = min(max_tracks, capacity)`. At most `max_sessions_per_account` concurrent sessions per account and at most `effective_tracks` tracks in total.
++- **`coders:`** the pool, one line per selected model and account, in preference order, with its `model`, `effort`, `risk` and `env`, and its `stuck_model` when it has one. Each line is a pool you can send tracks to. Prefix the account's `env` to every command of that pool, resume included; a track keeps its account for all its rounds.
++- **`parallel:`** `max_tracks`, `max_sessions_per_account`, `capacity` and `effective_tracks = min(max_tracks, capacity)`. Models on the same tool/account share its limit. At most `max_sessions_per_account` concurrent sessions per account and at most `effective_tracks` tracks in total.
+ - **Assignment.** High-risk and critical-path tracks (goldens, project invariants) go to the first pool entry with `risk = any`; a pool with `risk = medium` takes medium-risk tracks only, and a task stuck there after 2 rounds moves to the first `any` pool (record the move in the SUMMARY).
+-- **Fallback.** When no configured coder is on PATH, the pool is `claude`. Tell the user in one line and continue with §2.2's Claude Code coder. When the pool is empty (`claude` missing too), stop and ask the user. Check each coder once before its first task (`codex --version`, `gemini --version`, `claude --version`).
++- **Fallback.** When no configured coder is on PATH, the pool is `claude`. Tell the user in one line and continue with §2.2's Claude Code coder. When the pool is empty (`claude` missing too), stop and ask the user. Check each coder once before its first task with its `--version` flag.
+ - Team defaults: `coders = ["codex"]`, 4 tracks, 4 sessions per account. Accounts, homes and other personal paths go in the local file only.
+ 
+-Both files have the same shape, and every part is optional. Tables merge; a value or a list in the local file replaces the team's. The two paths are settings in `.devtools/coder_pool.settings.json` in the project. Never put keys or tokens in either file.
++In `roles.coders`, use a tool name for its configured default or `tool/model` for a specific model. An explicit model uses the Coded-By model grammar and inherits its tool’s accounts, effort and risk. Both files have the same shape, and every part is optional. Tables merge; a value or a list in the local file replaces the team's. The two paths are settings in `.devtools/coder_pool.settings.json` in the project. Never put keys or tokens in either file.
+ 
+ ```toml
+ [roles]
+@@ -114,6 +114,28 @@ codex exec resume --last -c model_reasoning_effort=<effort> \
+   - A follow-up round is a fresh `-p` call. The CLI has no `resume`, so the prompt carries the failure or review list together with the original task.
+   - Configure gemini with `risk = "medium"` for medium-risk tracks only (§1.1).
+ 
++#### qwen
++
++In the track worktree, use the selected provider's trusted environment for the OpenAI-compatible route (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` equal to the pool model). The measured command reads the brief on standard input:
++
++```sh
++qwen --bare --auth-type openai -m "$model" --approval-mode auto-edit \
++  --max-session-turns 8 --max-wall-time 240s --output-format stream-json \
++  -p "Complete the brief on standard input." < "$brief" > "$transcript" 2>&1
++```
++
++This route ran with DeepSeek, Qwen and GLM models. A follow-up is a fresh invocation with the original brief and the focused failure in the input file. Record the model from the stream's initialization event. The process needs provider network access. Run the scope gate and the brief's tests after it exits.
++
++#### kimi
++
++Run in the track worktree using the CLI's configured provider. Prompt mode accepts the brief as one argument read from the supervisor's file:
++
++```sh
++kimi --output-format stream-json -p "$(cat "$brief")" > "$transcript" 2>&1
++```
++
++The measured run used the configured default model. For a pool entry with an explicit model, Kimi accepts `-m "$model"` before `-p`; the prove run covered the default. Record the actual model when reported, or `default` when unknown. Omit interactive approval flags in prompt mode. Use a fresh prompt containing the brief and failure for a corrective round. The CLI has network access. Check scope and run the task's tests before retaining the work.
++
+ #### Claude Code (fallback, or when configured)
+ 
+ ```bash
+@@ -185,7 +207,7 @@ When a project uses coders, a commit fixing a reproduced review finding carries
+ 
+ Commit when the focused tests are green and the task is in scope: `git add <task files + new tests/unit/**>` then `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
+ 
+-When the project takes the coders skill, the supervisor obtains `line` first with `stamp --from-pool TOOL/ACCOUNT` and the model that actually ran. For supervisor edits, use `stamp --tool TOOL --model MODEL`. For each coder whose primary work was kept, add its stamped line with a separate `--trailer` argument. Add the line from `stamp --task TASK_ID` as one more trailer on the task commit. Immediately run the coder check with `--base HEAD~1`. Follow the coders skill if it refuses.
++When the project takes the coders skill, the supervisor obtains `line` first with `stamp --from-pool TOOL/ACCOUNT`. Add `--pool-model CONFIGURED_MODEL` when multiple models share the account. Use `--model ACTUAL_MODEL` when the round ran a different model. For supervisor edits, use `stamp --tool TOOL --model MODEL`. For each coder whose primary work was kept, add its stamped line with a separate `--trailer` argument. Add the line from `stamp --task TASK_ID` as one more trailer on the task commit. Immediately run the coder check with `--base HEAD~1`. Follow the coders skill if it refuses.
+ 
+ ## 3. Locked acceptance tests
+ 
+diff --git a/plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py b/plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py
+index 3bce123..a3571ce 100644
+--- a/plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py
++++ b/plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py
+@@ -12,7 +12,7 @@ checkout's. Only coders found on PATH are kept, and with none left the pool is t
+ Claude Code coder when ``claude`` is on PATH, and empty otherwise (read the warnings).
+ 
+     [roles]
+-    coders = ["codex", "gemini"]     # in preference order
++    coders = ["codex", "gemini"]     # tool or tool/model, in preference order
+ 
+     [parallel]
+     max_tracks = 4
+@@ -91,7 +91,7 @@ TEAM_CONFIG = SETTINGS["team_config"]
+ LOCAL_CONFIG = SETTINGS["local_config"]
+ 
+ # The coders references/implement.md has a command line for.
+-KNOWN_TOOLS = ("claude", "codex", "gemini")
++KNOWN_TOOLS = ("claude", "codex", "gemini", "qwen", "kimi")
+ FALLBACK_TOOL = "claude"
+ # What a project gets when neither file names a coder or a limit.
+ DEFAULT_CODERS = ["codex"]
+@@ -372,7 +372,7 @@ def detect(which=shutil.which) -> dict:
+     return {name: which(name) for name in KNOWN_TOOLS}
+ 
+ 
+-def coder_accounts(config: dict, tool: str) -> list:
++def coder_accounts(config: dict, tool: str, model=None) -> list:
+     """One pool entry per account of a coder. A coder with no model or effort of its own
+     takes them from a [tools.<name>] table when the files have one."""
+     cfg = table(config, "coders", tool)
+@@ -388,7 +388,7 @@ def coder_accounts(config: dict, tool: str) -> list:
+             "tool": tool,
+             "account": account["name"],
+             "env": dict(account.get("env", {})),
+-            "model": cfg.get("model", defaults.get("model", "")),
++            "model": model if model is not None else cfg.get("model", defaults.get("model", "")),
+             "effort": cfg.get("effort", defaults.get("effort", "")),
+             "stuck_model": cfg.get("stuck_model", ""),
+             "risk": cfg.get("risk", "any"),
+@@ -405,21 +405,34 @@ def resolve(config: dict, installed: dict) -> dict:
+     candidates = roles.get("coders", [implementer] if implementer else DEFAULT_CODERS)
+     if not isinstance(candidates, list) or not all(isinstance(name, str) for name in candidates):
+         raise SystemExit("coder pool configuration: roles.coders must be a list of tool names")
+-    available = []
+-    for name in candidates:
++    configured = []
++    pool = []
++    available = False
++    for candidate in dict.fromkeys(candidates):
++        name, slash, model = candidate.partition("/")
++        if name not in KNOWN_TOOLS:
++            warnings.append("coders: %s is not one of %s, dropped" % (candidate, ", ".join(KNOWN_TOOLS)))
++            continue
++        # Explicit model selectors must fit the model field of a Coded-By trailer.
++        if slash and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]*", model):
++            raise SystemExit("coder pool configuration: expected tool/model in roles.coders")
++        if not slash:
++            model = table(config, "coders", name).get("model", table(config, "tools", name).get("model", ""))
++        selection = {"tool": name, "model": model}
++        if selection in configured:
++            continue
++        configured.append(selection)
+         if installed.get(name):
+-            available.append(name)
+-        elif name in KNOWN_TOOLS:
+-            warnings.append("coders: %s not on PATH, dropped" % name)
++            available = True
++            pool.extend(coder_accounts(config, name, model))
+         else:
+-            warnings.append("coders: %s is not one of %s, dropped" % (name, ", ".join(KNOWN_TOOLS)))
++            warnings.append("coders: %s not on PATH, dropped" % name)
+     fallback = not available and bool(installed.get(FALLBACK_TOOL))
+     if fallback:
+-        available = [FALLBACK_TOOL]
++        pool = coder_accounts(config, FALLBACK_TOOL)
+         warnings.append("coders: no configured coder on PATH; falling back to the Claude Code coder (claude -p)")
+     elif not available:
+         warnings.append("coders: no coder on PATH; ask the user before Implement")
+-    pool = [entry for tool in available for entry in coder_accounts(config, tool)]
+     limits = {}
+     for key in LIMITS:
+         value = table(config, "parallel").get(key, DEFAULT_LIMIT)
+@@ -427,15 +440,9 @@ def resolve(config: dict, installed: dict) -> dict:
+             warnings.append("parallel: %s must be an integer >= 1, using %d" % (key, DEFAULT_LIMIT))
+             value = DEFAULT_LIMIT
+         limits[key] = value
+-    capacity = len(pool) * limits["max_sessions_per_account"]
++    capacity = len({(row["tool"], row["account"]) for row in pool}) * limits["max_sessions_per_account"]
+     coders = {"pool": pool, "fallback": fallback, **limits, "capacity": capacity,
+               "effective_tracks": min(limits["max_tracks"], capacity)}
+-    configured = []
+-    for name in dict.fromkeys(candidates):
+-        if name in KNOWN_TOOLS:
+-            defaults = table(config, "tools", name)
+-            model = table(config, "coders", name).get("model", defaults.get("model", ""))
+-            configured.append({"tool": name, "model": model})
+     return {"configured_coders": configured, "installed": {name: path for name, path in installed.items() if path},
+             "coders": coders, "warnings": warnings}
+ 
+diff --git a/skills/coders/SKILL.md b/skills/coders/SKILL.md
+index a786551..185201e 100644
+--- a/skills/coders/SKILL.md
++++ b/skills/coders/SKILL.md
+@@ -12,10 +12,11 @@ Before committing counted files, take the trailer from `coders stamp`. The drivi
+ ```
+ coders stamp --tool TOOL --model MODEL
+ coders stamp --from-pool TOOL/ACCOUNT --model MODEL
++coders stamp --from-pool TOOL/ACCOUNT --pool-model CONFIGURED_MODEL --model ACTUAL_MODEL
+ coders stamp --human
+ ```
+ 
+-The account selects the pool entry locally. Only the tool, model and optional effort and CLI version appear in the trailer. An explicit model or effort overrides the entry, including a switch to a stuck-task model. When the entry has no model, pass the one in the transcript or the literal `default` when the transcript gives none. Reports group all such defaults for a tool together. For a joint change, take one trailer per coder.
++The tool/account and optional `--pool-model` select one pool entry locally. Set the selector when several models share one account. Qwen and Kimi are accepted tool names by default. Only the tool, model and optional effort and CLI version appear in the trailer. An explicit model or effort overrides the entry, including a switch to a stuck-task model. When the entry has no model, pass the one in the transcript or the literal `default` when the transcript gives none. Reports group all such defaults for a tool together. For a joint change, take one trailer per coder.
+ 
+ ## Check a commit
+ 
+diff --git a/skills/coders/scripts/coders_tool.py b/skills/coders/scripts/coders_tool.py
+index 6d8c935..e01e6f5 100644
+--- a/skills/coders/scripts/coders_tool.py
++++ b/skills/coders/scripts/coders_tool.py
+@@ -17,7 +17,7 @@ import tempfile
+ HERE = Path(__file__).resolve()
+ DEFAULT_SETTINGS = {
+     "exclude": [".planning/", ".devtools/components/", "docs/components/"],
+-    "tools": ["claude", "codex", "gemini"],
++    "tools": ["claude", "codex", "gemini", "qwen", "kimi"],
+     "coauthor_map": {},
+     "pool_script": "",
+     "index_script": "",
+@@ -145,6 +145,8 @@ def sibling_json(root, script, *args):
+ 
+ 
+ def stamp(root, args, settings):
++    if args.pool_model is not None and not args.from_pool:
++        raise ValueError("--pool-model requires --from-pool")
+     if args.task is not None:
+         if args.model or args.effort or args.cli_version != "auto":
+             raise ValueError("--task takes only a task identifier")
+@@ -165,8 +167,10 @@ def stamp(root, args, settings):
+             raise ValueError("pool_script is missing")
+         entries = sibling_json(root, script, "show", "--json")["coders"]["pool"]
+         matches = [e for e in entries if e["tool"] == tool and (not account or e["account"] == account)]
++        if args.pool_model is not None:
++            matches = [e for e in matches if e["model"] == args.pool_model]
+         if len(matches) != 1:
+-            raise ValueError("--from-pool must identify one configured entry (tool/account)")
++            raise ValueError("--from-pool must identify one entry; select tool/account and --pool-model")
+         model = model or matches[0]["model"]
+         effort = effort or matches[0]["effort"]
+     if not model:
+@@ -519,7 +523,8 @@ def print_report(report):
+               f"{share['numerator']}/{share['denominator']} ({rate})", sep="\t")
+ 
+ 
+-PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code", "gemini": "@google/gemini-cli"}
++PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code", "gemini": "@google/gemini-cli",
++                 "qwen": "@qwen-code/qwen-code"}
+ 
+ 
+ def version_probe(command, timeout):
+@@ -844,6 +849,7 @@ def main(argv=None):
+     source.add_argument("--task")
+     source.add_argument("--human", action="store_true")
+     p.add_argument("--model")
++    p.add_argument("--pool-model", help="configured model to select in the pool")
+     p.add_argument("--effort")
+     p.add_argument("--cli-version", default="auto")
+     p = sub.add_parser("check")
+diff --git a/skills/phase/process-phase/references/implement.md b/skills/phase/process-phase/references/implement.md
+index 13ced3e..d7edc13 100644
+--- a/skills/phase/process-phase/references/implement.md
++++ b/skills/phase/process-phase/references/implement.md
+@@ -25,13 +25,13 @@ review is optional, not part of every write round. The validation policy in
+ 
+ Coders and parallelism are per developer. Resolve them once per Implement session with `python3 .claude/skills/process-phase/scripts/coder_pool.py show` (`--json` for a script). A project with neither file below gets the team defaults at the end of this list. The command merges the team file `.devtools/coders.toml` with the developer's local, gitignored `.devtools/coders.local.toml` (a worktree without one reads the main checkout's) and prints:
+ 
+-- **`coders:`** the pool, one line per `tool/account`, in preference order, with its `model`, `effort`, `risk` and `env`, and its `stuck_model` when it has one. Each line is a pool you can send tracks to. Prefix the account's `env` to every command of that pool, resume included; a track keeps its account for all its rounds.
+-- **`parallel:`** `max_tracks`, `max_sessions_per_account`, `capacity` and `effective_tracks = min(max_tracks, capacity)`. At most `max_sessions_per_account` concurrent sessions per account and at most `effective_tracks` tracks in total.
++- **`coders:`** the pool, one line per selected model and account, in preference order, with its `model`, `effort`, `risk` and `env`, and its `stuck_model` when it has one. Each line is a pool you can send tracks to. Prefix the account's `env` to every command of that pool, resume included; a track keeps its account for all its rounds.
++- **`parallel:`** `max_tracks`, `max_sessions_per_account`, `capacity` and `effective_tracks = min(max_tracks, capacity)`. Models on the same tool/account share its limit. At most `max_sessions_per_account` concurrent sessions per account and at most `effective_tracks` tracks in total.
+ - **Assignment.** High-risk and critical-path tracks (goldens, project invariants) go to the first pool entry with `risk = any`; a pool with `risk = medium` takes medium-risk tracks only, and a task stuck there after 2 rounds moves to the first `any` pool (record the move in the SUMMARY).
+-- **Fallback.** When no configured coder is on PATH, the pool is `claude`. Tell the user in one line and continue with §2.2's Claude Code coder. When the pool is empty (`claude` missing too), stop and ask the user. Check each coder once before its first task (`codex --version`, `gemini --version`, `claude --version`).
++- **Fallback.** When no configured coder is on PATH, the pool is `claude`. Tell the user in one line and continue with §2.2's Claude Code coder. When the pool is empty (`claude` missing too), stop and ask the user. Check each coder once before its first task with its `--version` flag.
+ - Team defaults: `coders = ["codex"]`, 4 tracks, 4 sessions per account. Accounts, homes and other personal paths go in the local file only.
+ 
+-Both files have the same shape, and every part is optional. Tables merge; a value or a list in the local file replaces the team's. The two paths are settings in `coder_pool.settings.json` beside the script. Never put keys or tokens in either file.
++In `roles.coders`, use a tool name for its configured default or `tool/model` for a specific model. An explicit model uses the Coded-By model grammar and inherits its tool’s accounts, effort and risk. Both files have the same shape, and every part is optional. Tables merge; a value or a list in the local file replaces the team's. The two paths are settings in `coder_pool.settings.json` beside the script. Never put keys or tokens in either file.
+ 
+ ```toml
+ [roles]
+@@ -114,6 +114,28 @@ codex exec resume --last -c model_reasoning_effort=<effort> \
+   - A follow-up round is a fresh `-p` call. The CLI has no `resume`, so the prompt carries the failure or review list together with the original task.
+   - Configure gemini with `risk = "medium"` for medium-risk tracks only (§1.1).
+ 
++#### qwen
++
++In the track worktree, use the selected provider's trusted environment for the OpenAI-compatible route (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` equal to the pool model). The measured command reads the brief on standard input:
++
++```sh
++qwen --bare --auth-type openai -m "$model" --approval-mode auto-edit \
++  --max-session-turns 8 --max-wall-time 240s --output-format stream-json \
++  -p "Complete the brief on standard input." < "$brief" > "$transcript" 2>&1
++```
++
++This route ran with DeepSeek, Qwen and GLM models. A follow-up is a fresh invocation with the original brief and the focused failure in the input file. Record the model from the stream's initialization event. The process needs provider network access. Run the scope gate and the brief's tests after it exits.
++
++#### kimi
++
++Run in the track worktree using the CLI's configured provider. Prompt mode accepts the brief as one argument read from the supervisor's file:
++
++```sh
++kimi --output-format stream-json -p "$(cat "$brief")" > "$transcript" 2>&1
++```
++
++The measured run used the configured default model. For a pool entry with an explicit model, Kimi accepts `-m "$model"` before `-p`; the prove run covered the default. Record the actual model when reported, or `default` when unknown. Omit interactive approval flags in prompt mode. Use a fresh prompt containing the brief and failure for a corrective round. The CLI has network access. Check scope and run the task's tests before retaining the work.
++
+ #### Claude Code (fallback, or when configured)
+ 
+ ```bash
+@@ -185,7 +207,7 @@ When a project uses coders, a commit fixing a reproduced review finding carries
+ 
+ Commit when the focused tests are green and the task is in scope: `git add <task files + new tests/unit/**>` then `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
+ 
+-When the project takes the coders skill, the supervisor obtains `line` first with `stamp --from-pool TOOL/ACCOUNT` and the model that actually ran. For supervisor edits, use `stamp --tool TOOL --model MODEL`. For each coder whose primary work was kept, add its stamped line with a separate `--trailer` argument. Add the line from `stamp --task TASK_ID` as one more trailer on the task commit. Immediately run the coder check with `--base HEAD~1`. Follow the coders skill if it refuses.
++When the project takes the coders skill, the supervisor obtains `line` first with `stamp --from-pool TOOL/ACCOUNT`. Add `--pool-model CONFIGURED_MODEL` when multiple models share the account. Use `--model ACTUAL_MODEL` when the round ran a different model. For supervisor edits, use `stamp --tool TOOL --model MODEL`. For each coder whose primary work was kept, add its stamped line with a separate `--trailer` argument. Add the line from `stamp --task TASK_ID` as one more trailer on the task commit. Immediately run the coder check with `--base HEAD~1`. Follow the coders skill if it refuses.
+ 
+ ## 3. Locked acceptance tests
+ 
+diff --git a/skills/phase/process-phase/scripts/coder_pool.py b/skills/phase/process-phase/scripts/coder_pool.py
+index 3bce123..a3571ce 100644
+--- a/skills/phase/process-phase/scripts/coder_pool.py
++++ b/skills/phase/process-phase/scripts/coder_pool.py
+@@ -12,7 +12,7 @@ checkout's. Only coders found on PATH are kept, and with none left the pool is t
+ Claude Code coder when ``claude`` is on PATH, and empty otherwise (read the warnings).
+ 
+     [roles]
+-    coders = ["codex", "gemini"]     # in preference order
++    coders = ["codex", "gemini"]     # tool or tool/model, in preference order
+ 
+     [parallel]
+     max_tracks = 4
+@@ -91,7 +91,7 @@ TEAM_CONFIG = SETTINGS["team_config"]
+ LOCAL_CONFIG = SETTINGS["local_config"]
+ 
+ # The coders references/implement.md has a command line for.
+-KNOWN_TOOLS = ("claude", "codex", "gemini")
++KNOWN_TOOLS = ("claude", "codex", "gemini", "qwen", "kimi")
+ FALLBACK_TOOL = "claude"
+ # What a project gets when neither file names a coder or a limit.
+ DEFAULT_CODERS = ["codex"]
+@@ -372,7 +372,7 @@ def detect(which=shutil.which) -> dict:
+     return {name: which(name) for name in KNOWN_TOOLS}
+ 
+ 
+-def coder_accounts(config: dict, tool: str) -> list:
++def coder_accounts(config: dict, tool: str, model=None) -> list:
+     """One pool entry per account of a coder. A coder with no model or effort of its own
+     takes them from a [tools.<name>] table when the files have one."""
+     cfg = table(config, "coders", tool)
+@@ -388,7 +388,7 @@ def coder_accounts(config: dict, tool: str) -> list:
+             "tool": tool,
+             "account": account["name"],
+             "env": dict(account.get("env", {})),
+-            "model": cfg.get("model", defaults.get("model", "")),
++            "model": model if model is not None else cfg.get("model", defaults.get("model", "")),
+             "effort": cfg.get("effort", defaults.get("effort", "")),
+             "stuck_model": cfg.get("stuck_model", ""),
+             "risk": cfg.get("risk", "any"),
+@@ -405,21 +405,34 @@ def resolve(config: dict, installed: dict) -> dict:
+     candidates = roles.get("coders", [implementer] if implementer else DEFAULT_CODERS)
+     if not isinstance(candidates, list) or not all(isinstance(name, str) for name in candidates):
+         raise SystemExit("coder pool configuration: roles.coders must be a list of tool names")
+-    available = []
+-    for name in candidates:
++    configured = []
++    pool = []
++    available = False
++    for candidate in dict.fromkeys(candidates):
++        name, slash, model = candidate.partition("/")
++        if name not in KNOWN_TOOLS:
++            warnings.append("coders: %s is not one of %s, dropped" % (candidate, ", ".join(KNOWN_TOOLS)))
++            continue
++        # Explicit model selectors must fit the model field of a Coded-By trailer.
++        if slash and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]*", model):
++            raise SystemExit("coder pool configuration: expected tool/model in roles.coders")
++        if not slash:
++            model = table(config, "coders", name).get("model", table(config, "tools", name).get("model", ""))
++        selection = {"tool": name, "model": model}
++        if selection in configured:
++            continue
++        configured.append(selection)
+         if installed.get(name):
+-            available.append(name)
+-        elif name in KNOWN_TOOLS:
+-            warnings.append("coders: %s not on PATH, dropped" % name)
++            available = True
++            pool.extend(coder_accounts(config, name, model))
+         else:
+-            warnings.append("coders: %s is not one of %s, dropped" % (name, ", ".join(KNOWN_TOOLS)))
++            warnings.append("coders: %s not on PATH, dropped" % name)
+     fallback = not available and bool(installed.get(FALLBACK_TOOL))
+     if fallback:
+-        available = [FALLBACK_TOOL]
++        pool = coder_accounts(config, FALLBACK_TOOL)
+         warnings.append("coders: no configured coder on PATH; falling back to the Claude Code coder (claude -p)")
+     elif not available:
+         warnings.append("coders: no coder on PATH; ask the user before Implement")
+-    pool = [entry for tool in available for entry in coder_accounts(config, tool)]
+     limits = {}
+     for key in LIMITS:
+         value = table(config, "parallel").get(key, DEFAULT_LIMIT)
+@@ -427,15 +440,9 @@ def resolve(config: dict, installed: dict) -> dict:
+             warnings.append("parallel: %s must be an integer >= 1, using %d" % (key, DEFAULT_LIMIT))
+             value = DEFAULT_LIMIT
+         limits[key] = value
+-    capacity = len(pool) * limits["max_sessions_per_account"]
++    capacity = len({(row["tool"], row["account"]) for row in pool}) * limits["max_sessions_per_account"]
+     coders = {"pool": pool, "fallback": fallback, **limits, "capacity": capacity,
+               "effective_tracks": min(limits["max_tracks"], capacity)}
+-    configured = []
+-    for name in dict.fromkeys(candidates):
+-        if name in KNOWN_TOOLS:
+-            defaults = table(config, "tools", name)
+-            model = table(config, "coders", name).get("model", defaults.get("model", ""))
+-            configured.append({"tool": name, "model": model})
+     return {"configured_coders": configured, "installed": {name: path for name, path in installed.items() if path},
+             "coders": coders, "warnings": warnings}
+ 
+diff --git a/tests/test_coders.py b/tests/test_coders.py
+index bfc1505..536210a 100644
+--- a/tests/test_coders.py
++++ b/tests/test_coders.py
+@@ -738,3 +738,43 @@ def test_task_commit_needs_primary_ledger_in_its_phase(repo):
+     tool(repo, "round", "--phase-dir", str(other), "--task", "05-01-T2", "--coder", "codex/m",
+          "--round", "1", "--outcome", "accepted", "--scope-exit", "0", "--seconds", "1", "--added", "1", "--kept")
+     tool(repo, *check)
++
++
++def test_models_share_one_account_and_stamp_separately(repo, local_tool, tmp_path, monkeypatch):
++    import shutil
++
++    commands = tmp_path / "commands"
++    commands.mkdir()
++    for name in ("qwen", "kimi"):
++        fake = commands / name
++        fake.write_text("#!/bin/sh\necho 1.2.3\n")
++        fake.chmod(0o755)
++    monkeypatch.setenv("PATH", str(commands) + os.pathsep + os.environ["PATH"])
++    pool = repo / "pool.py"
++    shutil.copy(ROOT / "skills/phase/process-phase/scripts/coder_pool.py", pool)
++    configure(local_tool, pool_script="pool.py")
++    (repo / ".devtools").mkdir()
++    (repo / ".devtools/coders.toml").write_text(
++        '[roles]\ncoders=["qwen/deepseek-v4-pro","qwen/qwen3.7-max","kimi/vendor/model"]\n'
++        '[coders.qwen]\naccounts=[{name="private",env={PROFILE="private-value"}}]\n'
++        '[parallel]\nmax_sessions_per_account=1\n')
++    data = json.loads(run(repo, sys.executable, str(pool), "show", "--json").stdout)
++    assert [(e["tool"], e["model"]) for e in data["coders"]["pool"]] == [
++        ("qwen", "deepseek-v4-pro"), ("qwen", "qwen3.7-max"), ("kimi", "vendor/model")]
++    assert data["coders"]["capacity"] == 2
++    assert data["configured_coders"] == [{"tool": e["tool"], "model": e["model"]} for e in data["coders"]["pool"]]
++    select = ["stamp", "--from-pool", "qwen/private"]
++    tool(repo, *select, code=2, script=local_tool)
++    for model in ("deepseek-v4-pro", "qwen3.7-max"):
++        assert tool(repo, *select, "--pool-model", model, script=local_tool).stdout == f"Coded-By: qwen/{model}; cli=1.2.3\n"
++    assert tool(repo, *select, "--pool-model", "qwen3.7-max", "--model", "stuck", script=local_tool).stdout == "Coded-By: qwen/stuck; cli=1.2.3\n"
++    assert tool(repo, "stamp", "--from-pool", "kimi", script=local_tool).stdout == "Coded-By: kimi/vendor/model; cli=1.2.3\n"
++    tool(repo, "stamp", "--tool", "kimi", "--model", "m", "--pool-model", "not-a-selector", code=2, script=local_tool)
++
++
++@pytest.mark.parametrize("candidate", ["qwen/", "qwen/@unusable", "qwen/a b"])
++def test_explicit_pool_model_is_stampable(repo, candidate):
++    (repo / ".devtools").mkdir()
++    (repo / ".devtools/coders.toml").write_text(f'[roles]\ncoders=["{candidate}"]\n')
++    result = run(repo, sys.executable, str(ROOT / "skills/phase/process-phase/scripts/coder_pool.py"), "show")
++    assert result.returncode == 1 and "tool/model" in result.stderr
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index a826351..1da584d 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -1912,7 +1912,7 @@ def test_with_no_configured_coder_on_path_the_pool_is_claude(project):
+     assert code == 0 and out.startswith(
+         "coders:\n  claude/default: model= effort= risk=any\n  (fallback: Claude Code coder)\nparallel:\n")
+     assert "effective_tracks: 4" in out and "warning: coders: codex not on PATH, dropped" in out
+-    assert "warning: coders: other is not one of claude, codex, gemini, dropped" in out
++    assert "warning: coders: other is not one of claude, codex, gemini, qwen, kimi, dropped" in out
+     assert "warning: coders: no configured coder on PATH; falling back to the Claude Code coder (claude -p)" in out
+     assert json.loads(pool(project, ["claude"], "--json")[1])["coders"]["fallback"] is True
+     code, out = pool(project, ["gemini"])
