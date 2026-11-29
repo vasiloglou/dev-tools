@@ -78,20 +78,36 @@ A coder has no Skill tool and no session context: inline or point to everything.
 
 This file is the only owner of the coder command lines. Use the line for the pool's tool, with the pool's `model`, `effort` and `env` from §1.1. Every coder gets the same brief (§2.1) and the same scope check (§2.3).
 
+When the project uses the component index, stamp the finished prompt for each
+round with the decisions and files it covers. Use the script path from the
+project's index settings or the installed components skill. The command lines
+below use the synced path. For a project without this skill, invoke the same
+coder with its prompt file directly.
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brief --write <scratch>/NN-MM-Tk-round1.prompt.md \
+  --decision <decision-id> --file <project-relative-path>
+```
+
+Put follow-up instructions in the next round's prompt and stamp that file too.
+The guard checks the entire prompt, prints its SHA-256 when enabled and only
+then passes those bytes to the coder. Keep the pipeline's exit status with
+`set -o pipefail` when collecting a log with `tee`.
+
 #### codex
 
 ```bash
-codex exec -m <model> \
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round1.prompt.md --run codex exec -m <model> \
   -c model_reasoning_effort=<effort> \
   -c sandbox_workspace_write.network_access=false \
   --approve-for-me \
   -C <repo-root> --json \
   -o <scratch>/NN-MM-Tk-round1.last.txt \
-  - < <scratch>/NN-MM-Tk-round1.prompt.md \
+  - \
   | tee .planning/phases/NN-<slug>/NN-EVIDENCE/codex/NN-MM-Tk-round1.jsonl
 
-codex exec resume --last -c model_reasoning_effort=<effort> \
-  -c sandbox_workspace_write.network_access=false "<verbatim failure or review list>" \
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round2.prompt.md --run codex exec resume --last -c model_reasoning_effort=<effort> \
+  -c sandbox_workspace_write.network_access=false - \
   | tee .planning/phases/NN-<slug>/NN-EVIDENCE/codex/NN-MM-Tk-round2.jsonl
 ```
 
@@ -103,28 +119,28 @@ codex exec resume --last -c model_reasoning_effort=<effort> \
 #### gemini
 
   ```bash
-  cd <track-worktree> && gemini -m <model> --approval-mode yolo \
-    -p "$(cat <scratch>/NN-MM-Tk-round1.prompt.md)" \
+  cd <track-worktree> && python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round1.prompt.md --run gemini -m <model> --approval-mode yolo \
+    -p '{brief}' \
     | tee .planning/phases/NN-<slug>/NN-EVIDENCE/gemini/NN-MM-Tk-round1.log
   ```
 
   - The worktree must sit in a folder the CLI trusts.
   - Do not use `-s`: the seatbelt sandbox loses the API key and drops trust.
   - Gemini has network access and runs shell commands, so the per-round scope check (§2.3) is the guard. Revert anything outside `files`.
-  - A follow-up round is a fresh `-p` call. The CLI has no `resume`, so the prompt carries the failure or review list together with the original task.
+  - For a follow-up, use the same checked `-p` call with the round 2 prompt file. The CLI has no `resume`, so the prompt carries the failure or review list together with the original task.
   - Configure gemini with `risk = "medium"` for medium-risk tracks only (§1.1).
 
 #### Claude Code (fallback, or when configured)
 
 ```bash
-cd <track-worktree> && claude -p --model <model> --effort <effort> \
+cd <track-worktree> && python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round1.prompt.md --run claude -p --model <model> --effort <effort> \
   --permission-mode acceptEdits \
   --allowedTools "Read Edit Write Bash(.venv/bin/python -m pytest *) Bash(git status *) Bash(git diff *)" \
-  --output-format json < <scratch>/NN-MM-Tk-round1.prompt.md \
+  --output-format json \
   | tee .planning/phases/NN-<slug>/NN-EVIDENCE/codex/claude-NN-MM-Tk-round1.json
 
-cd <track-worktree> && claude -p --resume <session_id> --permission-mode acceptEdits \
-  --allowedTools "…same…" --output-format json "<verbatim failure or review list>" \
+cd <track-worktree> && python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round2.prompt.md --run claude -p --resume <session_id> --permission-mode acceptEdits \
+  --allowedTools "…same…" --output-format json \
   | tee .planning/phases/NN-<slug>/NN-EVIDENCE/codex/claude-NN-MM-Tk-round2.json
 ```
 

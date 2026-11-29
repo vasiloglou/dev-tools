@@ -72,7 +72,7 @@ from pathlib import Path
 DEFAULT_SETTINGS = {
     'index_script': 'scripts/components_index.py',
     # The command that runs GND, for example "uvx --from get-nick-done==0.3.0 gnd"; 0.3.1, a git tag, also needs
-    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.3.1' gnd".
+    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0' gnd".
     'gnd_command': 'gnd',
     # The phase tool, for `check --phase`: it writes what the plans of a phase say, as facts.
     'phase_script': '.claude/skills/process-phase/scripts/phase_tool.py',
@@ -101,7 +101,7 @@ PLAN_KEYS = ['autonomous', 'gap_closure', 'golden_impact', 'llm_dependency', 'pr
 BANDS = {0, 1, 2, 4}  # exit codes of a check that ran: accepted, violated, vacuous rules, undecided
 USES = ('component_uses', 'component_uses_in_cycle')
 MODEL_ID = 'urn:devtools:component-rules@1'
-GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; 0.3.1 is the one this script was last tried with
+GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.6.0
 
 STARTER_RULES = {'rules': [
     {'id': 'no_forbidden_area_use', 'level': 'must',
@@ -409,18 +409,20 @@ def run(command: list, what: str, **options) -> subprocess.CompletedProcess:
         raise Problem(f'{what} could not start: {exc}')
 
 
-def read_facts(root: Path, base: str = '', modules: bool = False) -> dict:
+def read_facts(root: Path, base: str = '', modules: bool = False, view: tuple = ()) -> dict:
     script = root / SETTINGS['index_script']
     if not script.is_file():
         raise Problem(f'{SETTINGS["index_script"]} is missing (index_script in rules_check.settings.json)')
     done = run([sys.executable, str(script), '--root', str(root), 'facts', *(['--base', base] if base else []),
-                *(['--modules'] if modules else [])], 'the index script')
+                *(['--modules'] if modules else []), *view], 'the index script')
     if done.returncode:
         raise Problem(f'{SETTINGS["index_script"]} facts: {(done.stderr or done.stdout).strip()}')
     for line in done.stderr.splitlines():  # which base the facts are of, when it is not the one asked for
         if line.startswith('note: '):
             print(line, file=sys.stderr)
     doc = json.loads(done.stdout)
+    if view and isinstance(doc.get('comparisons'), list):
+        return doc
     if doc.get('format') != 'devtools-facts/1':
         raise Problem(f'{SETTINGS["index_script"]} facts wrote format {doc.get("format")!r}; this script reads devtools-facts/1')
     return doc
@@ -940,6 +942,83 @@ def test(root: Path, require: bool, as_json: bool) -> int:
 HANDOFF_RULE_IDS = {'listed_present_or_waived', 'folder_count_matches', 'waiver_names_listed'}
 
 
+SEARCH_RULE_IDS = {
+    'module_search', 'growth_search', 'prior_search_for_addition', 'added_assignment', 'grown_assignment',
+    'brief_names_decision', 'brief_search', 'brief_files', 'cited_receipt_exists',
+}
+
+
+def search_requirement(root: Path, packet: dict | None, as_json: bool) -> int:
+    """Judge each pair of populations in its view, or exercise the shipped examples."""
+    gnd = shlex.split(SETTINGS['gnd_command'])
+    install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
+    if not gnd or not shutil.which(gnd[0]):
+        raise Problem(f'require_search needs GND: {install}')
+    built_in = Path(__file__).resolve().parents[1] / 'references/search-rules.json'
+    pack = json.loads(built_in.read_bytes())
+    types, starter = pack['types'], pack['rules']
+    if {r['id'] for r in starter} != SEARCH_RULE_IDS:
+        raise Problem('the installed search rule set is incomplete')
+    testing = packet is None
+    if testing:
+        local = (root / places(root)[0]).with_name('search-rules.json')
+        comparisons = [{'rules': json.loads(local.read_bytes())['rules'] if local.is_file() else starter}]
+    else:
+        comparisons = packet['comparisons']
+    notices, lines, status = set(), [], 0
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        def evaluate(rules, head, base=None):
+            (folder / 'model.json').write_text(json.dumps(model(types, rules)), encoding='utf-8')
+            def doc(rows):
+                return {'facts': {k: rows.get(k, []) for k in types['facts']}, 'revision': 'search'}
+            try:
+                return judge(gnd, folder, doc(head), None if base is None else doc(base), diagnose=True)
+            except Problem as exc:
+                raise Problem(f'{exc}; {install}') from exc
+
+        for comparison in comparisons:
+            rules = comparison.get('rules', starter)
+            ids = [r['id'] for r in rules]
+            if len(set(ids)) != len(ids):
+                raise Problem('duplicate search rule ids')
+            missing = SEARCH_RULE_IDS - set(ids)
+            notices.update(f'missing search starter rule: {name}' for name in missing)
+            if testing:
+                status = max(status, int(bool(missing)))
+                for rule in rules:
+                    examples = example_sets(rule) or []
+                    if {kind for kind, _, _ in examples} != {'passes', 'fails'}:
+                        lines.append(f'{rule["id"]}: needs positive and negative examples')
+                        status = 1
+                        continue
+                    for kind, _, rows in examples:
+                        if not rule.get('consequent'):
+                            lines.append(f'{rule["id"]}: missing consequent')
+                            status = 1
+                            break
+                        report = evaluate([rule], rows)
+                        broken, unclear = findings(report, [rule])
+                        if unclear or not bindings(report).get(rule['id']) or bool(broken) != (kind == 'fails'):
+                            lines.append(f'{rule["id"]}: incorrect {kind} example')
+                            status = 1
+                        else:
+                            lines.append(f'{rule["id"]}: {kind} example judged')
+            else:
+                if rules:
+                    broken, unclear = findings(evaluate(rules, comparison['head'], comparison.get('base')), rules)
+                    if unclear:
+                        raise Problem(f'GND could not judge {unclear[0][1]["id"]}; {install}')
+                    for level, rule, binding, new in broken:
+                        if new:
+                            lines.append(f'{comparison["label"]} {level}: {rule["id"]} {describe(binding)} {rule["remedy"]}')
+                            status = max(status, int(level == 'fail'))
+                lines.extend(comparison.get('notes', []))
+    lines = sorted(notices) + lines
+    print(json.dumps({'results': lines}) if as_json else '\n'.join(lines) or 'search rules: no new findings')
+    return status
+
+
 def handoff_rules(pop_path: Path | None, as_json: bool) -> int:
     """Judge observed hand-off facts or check every required rule on both its examples."""
     gnd = shutil.which('gnd')
@@ -1119,11 +1198,17 @@ def main(argv: list[str] | None = None) -> int:
     run_check = commands.add_parser('check')
     run_check.add_argument('--base', default='', help='report only what is new since the merge base with this branch')
     run_check.add_argument('--phase', default='', help='judge the plans of this phase by the rules about plans')
+    run_check.add_argument('--search', type=Path, metavar='POPULATIONS', help='judge search-requirement facts')
+    search_view = run_check.add_mutually_exclusive_group()
+    search_view.add_argument('--working-tree', metavar='BASE', help='judge the working-tree search requirement against BASE')
+    search_view.add_argument('--staged', action='store_true', help='judge the staged search requirement')
+    search_view.add_argument('--range', dest='revision_range', help='judge each commit in BASE..TIP')
     run_check.add_argument('--handoff', type=Path, metavar='POPULATION', help='judge a hand-off population')
     run_check.add_argument('--strict', action='store_true', help='also fail on a warning')
     run_check.add_argument('--require', action='store_true', help='fail when GND is not installed')
     run_check.add_argument('--format', choices=('text', 'json'), default='text')
     try_examples = commands.add_parser('test')
+    try_examples.add_argument('--search', action='store_true', help='exercise the search requirement rules')
     try_examples.add_argument('--handoff', action='store_true', help='verify the three shipped hand-off rules')
     try_examples.add_argument('--require', action='store_true', help='fail when GND is not installed')
     try_examples.add_argument('--format', choices=('text', 'json'), default='text')
@@ -1134,6 +1219,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == 'check' and args.phase and args.base:
         parser.error('--phase judges the plans as written: leave out --base')
     try:
+        if getattr(args, 'search', None):
+            return search_requirement(args.root, json.loads(args.search.read_bytes()) if args.command == 'check' else None, args.format == 'json')
+        if getattr(args, 'staged', False) or getattr(args, 'revision_range', None) or getattr(args, 'working_tree', None):
+            view = ('--staged',) if args.staged else (('--range', args.revision_range) if args.revision_range else ('--base', args.working_tree))
+            packet = read_facts(args.root, view=('--search', *view))
+            if not packet['enabled']:
+                return 0
+            return search_requirement(args.root, packet, args.format == 'json')
         if getattr(args, 'handoff', None):
             return handoff_rules(args.handoff if args.command == 'check' else None, args.format == 'json')
         if args.command == 'init':
@@ -1145,7 +1238,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.phase:
             return check_phase(args.root, args.phase, args.strict, args.require, args.format == 'json')
         return check(args.root, args.base, args.strict, args.require, args.format == 'json')
-    except Problem as exc:
+    except (Problem, ValueError, OSError, KeyError, TypeError) as exc:
         print(f'rules_check: {exc}', file=sys.stderr)
         return 2
 

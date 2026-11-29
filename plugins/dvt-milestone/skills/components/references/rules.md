@@ -32,17 +32,16 @@ moved the catalog finds them there.
    `--allow-vacuous`):
 
    ```bash
-   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.3.1"
+   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
    ```
 
-   Release 0.3.1 is the one this script was last tried with. It is a tag on GitHub, not on
-   PyPI, hence the install from git. It adds the checks of a rule itself in
-   [Test a rule](#test-a-rule) and [`suggest`](#suggest-rules-from-the-code); the `synth`
+   The search requirement is tested with the tagged GND 0.6.0. Release 0.3.1
+   introduced the checks of a rule itself and the suggestion command. The `synth`
    extra is needed only for the cases GND builds from a rule. The script asks each
    command's `--help` whether a check is there and works as before when it is not, so
    0.3.0 from PyPI (`get-nick-done==0.3.0`) still runs every rule. A project that would
    rather not install it sets
-   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.3.1' gnd"`. The script
+   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0' gnd"`. The script
    stops (exit 2) when GND has no `--rule-ids` (release 0.1.0), and on a report of a
    version it does not know.
 2. Write the starter files (neither is overwritten if it exists):
@@ -410,4 +409,34 @@ facts with the three shipped rules in `handoff-rules.json` beside this file.
 A violation reports the rule and remedy. `rules_check.py test --handoff --require`
 exits 0 when each required rule produces both expected example verdicts.
 The hand-off command uses the installed GND executable. The tested pin is
-`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.5.2`.
+`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0`.
+
+## Search requirements
+
+Set `require_search` to true in the index settings to require evidence in
+changes and coder briefs. `growth_lines` defaults to 50 added lines. A staged
+check reads Git's index, including its decisions and receipts. A working-tree
+check uses `changed --base REF`. A range uses `changed --range BASE..TIP`.
+Inspect the judged populations with `facts --search --staged` or
+`facts --search --range BASE..TIP`. Each comparison lists the head and base
+facts, label, any project rules and advisory notes.
+
+The shipped `search-rules.json` declares module, added, grown, assigned,
+decision-file, decision-receipt, eligible receipt, prior-search, override and
+brief facts. The module rule uses an existential join or a scoped override.
+GND reports a missing decision already present at the base as standing. A
+grown module or new brief is judged against the facts of this change.
+New or grown modules also need an assignment.
+
+Copy the shipped rule file to `<docs_dir>/search-rules.json` to change a remedy
+or set a rule's `level` to `should`. The check names missing starter ids.
+Run `rules_check.py test --search --require` to exercise both examples for
+each rule. `rules_check.py check` accepts `--staged`, `--working-tree BASE` and
+`--range BASE..TIP` for the three views. Exit 1
+reports a new mandatory finding. Exit 2 means the judgment could not run.
+
+An override is `<docs_dir>/overrides/<id>.json`. Record `version: 1`, a
+`files` array and a nonempty `reason`. Where `.planning/DECISIONS.md` exists,
+also record its decision id in `decision`. The check prints each applicable
+override. Commit it with the change. A scoped override excuses a missing or
+late search. Assignment and brief checks continue to apply.

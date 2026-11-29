@@ -43,7 +43,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
 
       - name: Install GND, with the synth extra the generated-case tests need
-        run: uv tool install --python "${{ matrix.python }}" "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.5.2"
+        run: uv tool install --python "${{ matrix.python }}" "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
 
       - name: Git identity for the tests that commit
         run: |
@@ -63,6 +63,9 @@ jobs:
 
       - name: Judge the shipped hand-off rule examples
         run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require
+
+      - name: Judge the shipped search requirement examples
+        run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require
 
       - name: All tests
         run: uv run --no-project --python "${{ matrix.python }}" --with pytest python -m pytest tests -q -rs

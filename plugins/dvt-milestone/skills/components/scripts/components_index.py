@@ -41,6 +41,7 @@ and found again by a digest of the content. ``--no-cache`` before the command ig
 from __future__ import annotations
 
 import argparse
+import datetime
 import ast
 from concurrent.futures import ThreadPoolExecutor
 import functools
@@ -54,7 +55,9 @@ import re
 import subprocess
 import sys
 import time
+import tempfile
 import tokenize
+import uuid
 from pathlib import Path
 
 try:
@@ -73,6 +76,8 @@ DEFAULT_SETTINGS = {
     # Whether <docs_dir>/unassigned-baseline.txt may excuse modules from --check --strict. False: a project
     # that keeps no baseline; the strict check then fails while the file exists, and stats refuses to write it.
     'allow_baseline': True,
+    'require_search': False,
+    'growth_lines': 50,
     'docs_dir': 'docs/components',
     'script_path': 'scripts/components_index.py',
     # Which verbs the generated list at the top of the catalog holds: 'all', 'shared'
@@ -112,6 +117,8 @@ def load_settings(path: Path) -> dict:
                 settings_error(f'{path}: {key} must be ' + {str: 'a string', bool: 'true or false',
                                                             int: 'a whole number', list: 'a list of strings'}[kind])
         settings.update(loaded)
+    if settings['growth_lines'] < 0:
+        settings_error(f'{path}: growth_lines must be nonnegative')
     if settings['verb_list'] not in {'all', 'shared', 'none'}:
         settings_error(f'{path}: verb_list must be all, shared or none')
     for key in ('count_extra_dirs', 'allow_baseline'):
@@ -1391,6 +1398,260 @@ def recorded_external(root: Path) -> tuple[list[dict], dict[str, str]]:
     return hits, versions
 
 
+def search_inputs(root: Path, tree: str | None) -> dict[str, bytes]:
+    """Read counted modules and structured evidence from one tree, index tree, or checkout."""
+    directories = (PACKAGE_DIR, *EXTRA_DIRS) if SETTINGS['count_extra_dirs'] else (PACKAGE_DIR,)
+    records = tuple(BASE + name + '/' for name in ('receipts', 'decisions', 'overrides'))
+    def wanted(name):
+        if name in {BASE + 'COMPONENTS.md', BASE + 'search-rules.json', '.planning/DECISIONS.md', '.planning/STATE.md'}:
+            return True
+        if name.endswith('.json') and any(name.startswith(prefix) and '/' not in name[len(prefix):] for prefix in records):
+            return True
+        return name.endswith('.py') and any(
+            name.startswith(d + '/') and all(part not in {'tests', 'fixtures', '__pycache__'} and not part.startswith('fake_')
+                                             for part in name[len(d) + 1:].split('/')) for d in directories)
+    if tree is not None:
+        names = []
+        for field in git_bytes(root, 'ls-tree', '-rz', tree, '--', '.').split(b'\0'):
+            if field.startswith((b'100644 blob ', b'100755 blob ')):
+                name = os.fsdecode(field.split(b'\t', 1)[1])
+                if wanted(name):
+                    names.append(name)
+        return files_at(root, tree, names)
+    names = set(git_paths(root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'))
+    files = {}
+    for name in names:
+        if name and wanted(name):
+            path = root / name
+            if path.is_file() and not any(p.is_symlink() for p in (path, *path.parents) if p.is_relative_to(root)):
+                files[name] = path.read_bytes()
+    return files
+
+
+def search_records(files, kind):
+    prefix = BASE + kind + '/'
+    for path, raw in sorted(files.items()):
+        if path.startswith(prefix) and path.endswith('.json'):
+            record = json.loads(raw)
+            identifier = path[len(prefix):-5]
+            if not isinstance(record, dict) or not re.fullmatch(r'[A-Za-z0-9_-]+', identifier) or record.get('version') != 1:
+                raise ValueError(f'{path}: invalid version or record id')
+            yield identifier, record
+
+
+def record_strings(record, key):
+    values = record.get(key)
+    if not isinstance(values, list) or not all(isinstance(v, str) and v for v in values):
+        raise ValueError(f'{key} must be a list of nonempty strings')
+    return values
+
+
+def search_facts(root, files, revision):
+    modules = sorted(path for path in files if path.endswith('.py'))
+    entries = parse_components(files.get(BASE + 'COMPONENTS.md', b'').decode('utf-8'))
+    facts = {'module': [{'path': p} for p in modules],
+             'assigned': [{'path': p} for p in modules if any(covers(e, p) for e in entries)]}
+    def add(relation, **roles):
+        facts.setdefault(relation, []).append(roles)
+    eligible = {}
+    ancestry = {}
+    for receipt, row in search_records(files, 'receipts'):
+        head = row.get('head', '')
+        if (row.get('id') != receipt or not isinstance(row.get('query'), str) or not isinstance(head, str)
+                or not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', head)):
+            raise ValueError(f'invalid search receipt: {receipt}')
+        hits = row.get('hits')
+        if (not isinstance(hits, list) or any(not isinstance(h, dict) or not isinstance(h.get('kind'), str)
+                or not isinstance(h.get('id'), str) for h in hits) or not isinstance(row.get('time'), str)):
+            raise ValueError(f'incomplete search receipt: {receipt}')
+        observed = set(record_strings(row, 'modules'))
+        if head not in ancestry:
+            ancestry[head] = git(root, 'merge-base', head, revision, check=False).strip() == head
+        if ancestry[head]:
+            eligible[receipt] = observed
+            add('eligible', receipt=receipt)
+        for path in sorted(observed):
+            add('observed', receipt=receipt, path=path)
+    for decision, row in search_records(files, 'decisions'):
+        if row.get('action') not in ('reuse', 'adapt', 'new') or not isinstance(row.get('reason'), str) or not row['reason'].strip():
+            raise ValueError(f'invalid search decision: {decision}')
+        add('known_decision', decision=decision)
+        citations = record_strings(row, 'receipts')
+        for receipt in citations:
+            add('decision_receipt', decision=decision, receipt=receipt)
+        for path in record_strings(row, 'files'):
+            add('decision_file', decision=decision, path=path)
+            if citations and all(r in eligible and path not in eligible[r] for r in citations):
+                add('prior_search', decision=decision, path=path)
+    register = files.get('.planning/DECISIONS.md')
+    decision_ids = set(re.findall(rb'^\|\s*(DEC-\d+)\s*\|', register or b'', re.M))
+    overrides = {}
+    for identifier, row in search_records(files, 'overrides'):
+        reason = row.get('reason')
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError(f'override {identifier} needs a reason')
+        if (register is not None or '.planning/STATE.md' in files) and str(row.get('decision', '')).encode() not in decision_ids:
+            raise ValueError(f'override {identifier} needs a decision id in .planning/DECISIONS.md')
+        for path in record_strings(row, 'files'):
+            add('overridden', path=path)
+            overrides[path] = f'override {identifier}: {shown(path)}: {shown(reason)}'
+    return facts, overrides, entries
+
+
+def search_comparison(root, before, after, parent, revision, label, diff_args, staged=False):
+    base, _, _ = search_facts(root, before, parent)
+    head, overrides, entries = search_facts(root, after, revision)
+    notes = []
+    paths = [row['path'] for row in head['module']]
+    changed_names = {}
+    additions = {}
+    for field in git_paths(root, 'diff', '--no-ext-diff', '--no-textconv', '--no-renames', '--numstat', '-z', *diff_args, '--', '.'):
+        if field:
+            count, _, name = field.split('\t', 2)
+            if count.isdigit():
+                additions[name] = int(count)
+    for path in paths:
+        if before.get(path) == after[path]:
+            continue
+        if path not in before:
+            head.setdefault('added', []).append({'path': path})
+        elif additions.get(path, 0) > SETTINGS['growth_lines']:
+            head.setdefault('grown', []).append({'path': path})
+        if path in overrides:
+            notes.append(overrides[path])
+        if staged:
+            changed_names[path] = public_names(after[path], path) - public_names(before.get(path), path)
+    if any(changed_names.values()):
+        definitions = {p: public_names(after[p], p) for p in paths}
+        for path, names in sorted(changed_names.items()):
+            for entry in entries:
+                if subsystem(entry) or covers(entry, path):
+                    continue
+                other = set().union(*(definitions[p] for p in paths if covers(entry, p)))
+                verbs = [name_words(v) for v in entry.get('verbs', '').split(',')]
+                for name in sorted(names):
+                    if name in other or name_words(name) in verbs:
+                        notes.append(f'lead: {shown(path)} adds {name}; see {entry["id"]}')
+    result = {'label': label, 'head': head, 'base': base, 'notes': notes}
+    if BASE+'search-rules.json' in after:
+        result['rules'] = json.loads(after[BASE+'search-rules.json'])['rules']
+    return result
+
+
+def search_views(root, base, staged, revision_range):
+    head = git(root, 'rev-parse', '--verify', 'HEAD').strip()
+    if revision_range:
+        match = re.fullmatch(r'([^.][^\s]*?)\.\.([^.][^\s]*)', revision_range)
+        if not match or revision_range.startswith('-') or '...' in revision_range:
+            raise ValueError('expected --range BASE..TIP')
+        start, stop = [git(root, 'rev-parse', '--verify', '--end-of-options', ref+'^{commit}').strip() for ref in match.groups()]
+        comparisons = []
+        empty = git(root, 'hash-object', '-t', 'tree', '/dev/null').strip()
+        for line in git(root, 'rev-list', '--reverse', '--topo-order', '--parents', start+'..'+stop).splitlines():
+            sha, *parents = line.split()
+            parent = parents[0] if parents else empty
+            comparisons.append(search_comparison(root, search_inputs(root, parent), search_inputs(root, sha),
+                                                 parent, sha, sha[:12], [parent, sha]))
+        return comparisons
+    parent = head if staged else git(root, 'merge-base', base, head).strip()
+    tree = git(root, 'write-tree').strip() if staged else None
+    return [search_comparison(root, search_inputs(root, parent), search_inputs(root, tree), parent, head,
+                              'staged' if staged else 'working tree', [parent, tree] if staged else [parent], staged)]
+
+
+def judge_search(root, comparisons):
+    checker = Path(__file__).resolve().with_name('rules_check.py')
+    if not checker.is_file():
+        checker = root / '.claude/skills/components/scripts/rules_check.py'
+    if not checker.is_file():
+        print('require_search needs the components rule checker; install the components skill', file=sys.stderr)
+        return 2
+    with tempfile.TemporaryDirectory() as tmp:
+        packet = Path(tmp) / 'search.json'
+        packet.write_text(json.dumps({'comparisons': comparisons}), encoding='utf-8')
+        return subprocess.run([sys.executable, '-I', str(checker), '--root', str(root),
+                               'check', '--search', str(packet)], cwd=root).returncode
+
+
+BRIEF_PREFIX = b'<!-- component-search: '
+
+
+def check_search_brief(root, args):
+    if args.write:
+        path = args.write
+        if path.is_symlink():
+            raise ValueError('brief --write needs a regular file')
+        if not args.decision or not args.file:
+            raise ValueError('brief --write needs --decision and --file')
+        raw = path.read_bytes() if path.is_file() else b''
+        # Preserve the author's prose bytes, including its original line endings.
+        prose = b''.join(line for line in raw.splitlines(keepends=True) if not line.startswith(BRIEF_PREFIX))
+        metadata = json.dumps({'version': 1, 'decisions': args.decision, 'files': args.file}).encode()
+        path.write_bytes(BRIEF_PREFIX + metadata + b' -->\n' + prose)
+        return 0
+    if not SETTINGS['require_search']:
+        print('skip: require_search is off', flush=True)
+        if not args.run:
+            return 0
+    raw = args.brief_check.read_bytes()
+    if SETTINGS['require_search']:
+        matches = [line for line in raw.splitlines() if line.startswith(BRIEF_PREFIX)]
+        if len(matches) != 1 or not matches[0].endswith(b' -->'):
+            raise ValueError('brief needs exactly one component-search data line')
+        meta = json.loads(matches[0][len(BRIEF_PREFIX):-4])
+        if not isinstance(meta, dict) or meta.get('version') != 1:
+            raise ValueError('unknown component-search brief format')
+        files = search_inputs(root, None)
+        revision = git(root, 'rev-parse', 'HEAD').strip()
+        facts, _, _ = search_facts(root, files, revision)
+        decisions = record_strings(meta, 'decisions')
+        # Only decisions cited by this brief belong to the brief judgment.
+        brief_facts = {rel: [row for row in facts.get(rel, []) if row.get('decision') in decisions]
+                       for rel in ('decision_file', 'decision_receipt', 'known_decision')}
+        brief_facts.update(eligible=facts.get('eligible', []), brief=[{'brief': 'input'}],
+                           brief_decision=[{'brief': 'input', 'decision': d} for d in decisions],
+                           allowed=[{'brief': 'input', 'path': p} for p in record_strings(meta, 'files')])
+        comparison = {'label': 'brief', 'head': brief_facts}
+        if BASE + 'search-rules.json' in files:
+            comparison['rules'] = json.loads(files[BASE+'search-rules.json'])['rules']
+        code = judge_search(root, [comparison])
+        if code:
+            return code
+        print('brief sha256:', hashlib.sha256(raw).hexdigest(), flush=True)
+    if args.run:
+        argv = [raw.decode('utf-8') if word == '{brief}' else word for word in args.run]
+        return subprocess.run(argv, input=None if '{brief}' in args.run else raw).returncode
+    return 0
+
+
+def record_search(root: Path, query: str, hits: list[dict]) -> str:
+    """Publish a complete receipt under an independent id for each explicit search."""
+    receipt = {'query': query,
+               'time': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+               'head': git(root, 'rev-parse', '--verify', 'HEAD').strip(),
+               'modules': sorted(counted_modules(root)), 'hits': hits}
+    return write_record(root, 'receipts', receipt)
+
+
+def write_record(root, kind, record):
+    identifier = uuid.uuid4().hex
+    record = dict(record, version=1, id=identifier)
+    folder = root / BASE / kind
+    if not folder.resolve().is_relative_to(root.resolve()):
+        raise ValueError(f'{kind} directory must be inside the project')
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / (identifier + '.json')
+    temporary = target.with_suffix('.tmp')
+    try:
+        with temporary.open('x', encoding='utf-8') as stream:
+            json.dump(record, stream, indent=2)
+            stream.write('\n')
+        temporary.replace(target)
+    finally:
+        temporary.unlink(missing_ok=True)
+    return identifier
+
+
 def search(root: Path, query: str, limit: int | None = 5, *,
            entries=None, modules=None, external=None, cache: bool = True) -> list[dict]:
     """The hits that share a word with the query, best first, each with its ``matched`` words.
@@ -2287,21 +2548,41 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser('init')
     find = commands.add_parser('search')
     find.add_argument('words', nargs='+')
+    find.add_argument('--record', action='store_true', help='write a search receipt under the index')
     find.add_argument('--limit', type=int, default=5)
     find.add_argument('--explain', action='store_true', help='show the query words each hit matched')
     find.add_argument('--no-cache', action='store_true', help='the same as --no-cache before the command')
+    decide = commands.add_parser('decision', help='record a reuse decision for named files')
+    decide.add_argument('--file', action='append', required=True)
+    decide.add_argument('--receipt', action='append', required=True)
+    decide.add_argument('--action', choices=('reuse', 'adapt', 'new'), required=True)
+    decide.add_argument('--reason', required=True)
+    brief = commands.add_parser('brief', help='write or check a coder brief')
+    command = brief.add_mutually_exclusive_group(required=True)
+    command.add_argument('--check', dest='brief_check', type=Path)
+    command.add_argument('--write', type=Path)
+    brief.add_argument('--decision', action='append')
+    brief.add_argument('--file', action='append')
+    brief.add_argument('--run', nargs=argparse.REMAINDER, help='give the checked bytes to this command')
     stats = commands.add_parser('stats')
     stats.add_argument('--write-baseline', action='store_true')
     stubs = commands.add_parser('draft')
     stubs.add_argument('--only', default='', help='only modules whose path starts with this')
     stubs.add_argument('--by-importers', action='store_true', help='most-imported modules first')
     diff = commands.add_parser('changed')
-    diff.add_argument('--base', default='main', help='branch or commit the change will merge into')
+    view = diff.add_mutually_exclusive_group()
+    view.add_argument('--staged', action='store_true')
+    view.add_argument('--range', dest='revision_range', metavar='BASE..TIP')
+    view.add_argument('--base', default='main', help='branch or commit the change will merge into')
     diff.add_argument('--strict', dest='strict_changed', action='store_true',
                       help='also fail on a new caller of a deprecated or duplicate component, and on a '
                            "component's reread: line left unanswered (a subsystem's never fails)")
     rows = commands.add_parser('facts')
     rows.add_argument('--base', default='', help='write the facts as they were at the merge base with this branch or commit')
+    rows.add_argument('--search', action='store_true')
+    views = rows.add_mutually_exclusive_group()
+    views.add_argument('--staged', action='store_true')
+    views.add_argument('--range', dest='revision_range')
     rows.add_argument('--modules', action='store_true', help='also the files: which component holds which, which imports which, which are private')
     rows.add_argument('--out', type=Path, help='write to this file instead of printing')
     look = commands.add_parser('review')
@@ -2335,8 +2616,21 @@ def main(argv: list[str] | None = None) -> int:
             print(f'wrote {BASE}COMPONENTS.md: add one entry per component, then run `python3 {LABEL} write`')
             if args.command == 'init':
                 return 0
+        if args.command == 'decision':
+            if not args.reason.strip():
+                raise ValueError('a decision needs a reason')
+            for rid in args.receipt:
+                if not re.fullmatch(r'[A-Za-z0-9_-]+', rid) or not (args.root / BASE / 'receipts' / (rid+'.json')).is_file():
+                    raise ValueError(f'unknown receipt: {rid}')
+            identifier = write_record(args.root, 'decisions', {'action': args.action, 'reason': args.reason,
+                                      'files': args.file, 'receipts': args.receipt})
+            print('decision:', identifier)
+            return 0
+        if args.command == 'brief':
+            return check_search_brief(args.root, args)
         if args.command == 'search':
             hits = search(args.root, ' '.join(args.words), None, cache=not args.no_cache)
+            displayed = []
             budget = 7000
             total = len(tokens(' '.join(args.words)))
 
@@ -2357,10 +2651,17 @@ def main(argv: list[str] | None = None) -> int:
                 if len(line) > budget:
                     break
                 print(line)
+                if args.record:
+                    item = {'kind': hit['kind'], 'id': hit['id']}
+                    if 'symbols' in hit:
+                        item['symbols'] = [symbol['id'] for symbol in hit['symbols'][:SYMBOLS_SHOWN]]
+                    displayed.append(item)
                 budget -= len(line) + 1
             if not any(h['kind'] in {'component', 'subsystem'} for h in hits):
                 print('no component matched: this is not proof that nothing exists; search modules/ and git grep')
             print(coverage_line(args.root, read_components(args.root)))
+            if args.record:
+                print('receipt:', record_search(args.root, ' '.join(args.words), displayed))
             return 0
         if args.command == 'stats':
             entries = read_components(args.root)
@@ -2394,10 +2695,15 @@ def main(argv: list[str] | None = None) -> int:
                 print()
             return 0
         if args.command == 'changed':
-            return changed(args.root, args.base, args.strict_changed)
+            legacy = 0 if args.staged or args.revision_range else changed(args.root, args.base, args.strict_changed)
+            if not SETTINGS['require_search']:
+                return legacy
+            return max(legacy, judge_search(args.root, search_views(args.root, args.base, args.staged, args.revision_range)))
         if args.command == 'facts':
             notes = []
-            text = json.dumps(facts(args.root, args.base, args.modules, notes), indent=1, sort_keys=True) + '\n'
+            data = ({'enabled': SETTINGS['require_search'], 'comparisons': search_views(args.root, args.base or 'HEAD', args.staged, args.revision_range)}
+                    if args.search or args.staged or args.revision_range else facts(args.root, args.base, args.modules, notes))
+            text = json.dumps(data, indent=1, sort_keys=True) + '\n'
             for line in notes:  # on standard error: standard output, or the file, holds the document only
                 print(f'note: {line}', file=sys.stderr)
             if args.out:

@@ -932,6 +932,25 @@ def check_plan_reuse(root: Path, text: str, filename: str) -> list:
     if not named and not fields.get("new_component"):
         messages.append("missing reuse: or new_component: line")
     messages.extend(f"unknown component id in reuse: {name}" for name in sorted(named - ids))
+    config = root / (".devtools/components_index.settings.json" if PLUGIN else "scripts/components_index.settings.json")
+    try:
+        index_settings = json.loads(config.read_bytes()) if config.is_file() else {}
+        if index_settings.get("require_search") is True:
+            folder = root / index_settings.get("docs_dir", "docs/components") / "receipts"
+            for line in fields.get("searched", []):
+                for rid in line.replace(",", " ").split():
+                    if not re.fullmatch(r"[A-Za-z0-9_-]+", rid):
+                        messages.append(f"invalid search receipt id: {rid}")
+                        continue
+                    path = folder / (rid + ".json")
+                    if path.is_symlink() or not path.is_file():
+                        messages.append(f"missing search receipt: {rid}")
+                        continue
+                    receipt = json.loads(path.read_bytes())
+                    if not isinstance(receipt, dict) or receipt.get("id") != rid or receipt.get("version") != 1:
+                        messages.append(f"invalid search receipt: {rid}")
+    except (ValueError, OSError, AttributeError) as exc:
+        messages.append(f"could not read the component search configuration or receipt: {exc}")
     return [issue(filename, 0, "plan", "plan ## Reuse: " + message) for message in messages]
 
 

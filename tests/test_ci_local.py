@@ -23,7 +23,8 @@ def workflow_gates() -> list[str]:
 def test_the_script_runs_every_gate_of_the_workflow():
     gates = workflow_gates()
     assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require" in gates
-    assert len(gates) == 5, gates
+    assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require" in gates
+    assert len(gates) == 6, gates
     body = SCRIPT.split("GATES='", 1)[1].split("'", 1)[0]
     for gate in gates:
         # The script adds `-p no:cacheprovider` so a run leaves no .pytest_cache in the clone.

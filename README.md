@@ -38,7 +38,10 @@ prompt. The reasoning is on the site:
   is reused instead of written again. The agent can build it for a codebase that has
   none, check it against every change, and review it from the top: repair the index and
   list the code changes it would suggest.
-- **Project rules (optional).** A project states which areas of its code may
+- **Recorded component searches.** Projects can turn on `require_search` to require
+  a search receipt and reuse decision for new or grown modules. The staged check,
+  pull-request range and coder brief use the same GND rule vocabulary.
+- **Project rules.** A project states which areas of its code may
   use which, and other rules about its components, and every change is checked against
   them: only what the change added is reported. The same file can hold rules about the
   plans of a phase, judged before the plans are approved, and rules about single files,

@@ -141,10 +141,10 @@ def test_the_index_shows_which_script_runs_which():
     rules = entry("components.rules")
     assert "- runs: components.index, phase.state\n" in rules and "- also_runs: components.index, phase.state\n" in rules
     assert "- runs: components.rules\n" in entry("handoff.notes")
-    assert "- run_by: handoff.notes\n" in rules
+    assert "- run_by: components.index, handoff.notes\n" in rules
     review = index(ROOT, "review", "--all").stdout
     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
-    assert "## Run-time loads an entry states and the code does not show (2)\n" in review
+    assert "## Run-time loads an entry states and the code does not show (3)\n" in review
     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
     rules_script, phase_script = "skills/components/scripts/rules_check.py", "skills/phase/process-phase/scripts/phase_tool.py"
     found = []
@@ -154,7 +154,8 @@ def test_the_index_shows_which_script_runs_which():
         line, _, component = rest.partition(" ")
         call = (ROOT / path).read_text().splitlines()[int(line) - 1]
         found.append((path, component, how, "spec_from_file_location" in call, "run(" in call or "run_path(" in call))
-    assert len({row.split(" ")[0] for row in unread}) == 4, "four call sites, each on a line of its own"
-    assert sorted(found) == sorted([(rules_script, "(components.rules)", "loads", True, False)]
+    assert len({row.split(" ")[0] for row in unread}) == 5, "five call sites, each on a line of its own"
+    assert sorted(found) == sorted([("skills/components/scripts/components_index.py", "(components.index)", "runs", False, True),
+                                    (rules_script, "(components.rules)", "loads", True, False)]
                                    + [(rules_script, "(components.rules)", "runs", False, True)] * 2
                                    + [(phase_script, "(phase.state)", "runs", False, True)]), unread
