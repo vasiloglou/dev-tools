@@ -143,11 +143,12 @@ Check the project's own rules about its components. Optional: it needs GND insta
 | `vocabulary(root) -> dict` | function | 812 | Every fact type a rule can name: the component facts, the file facts, and, where the phase tool is |
 | `generated(gnd, types, rules, noted) -> list[tuple]` | function | 830 | What `gnd synth --guarded-cases` finds about the rules as written: a rule it could build no failing, |
 | `test(root, require, as_json) -> int` | function | 856 | Judge each rule alone on the examples it carries: each `fails` set must break it, each `passes` set |
-| `joined(gnd, head) -> dict` | function | 940 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
-| `area_pair(constraint) -> tuple \| None` | function | 963 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
-| `suggest(root, require, form) -> int` | function | 975 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
-| `init(root, show) -> int` | function | 1051 | (no docstring) |
-| `main(argv) -> int` | function | 1066 | (no docstring) |
+| `handoff_rules(pop_path, as_json) -> int` | function | 943 | Judge observed hand-off facts or check every required rule on both its examples. |
+| `joined(gnd, head) -> dict` | function | 987 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
+| `area_pair(constraint) -> tuple \| None` | function | 1010 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
+| `suggest(root, require, form) -> int` | function | 1022 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
+| `init(root, show) -> int` | function | 1098 | (no docstring) |
+| `main(argv) -> int` | function | 1113 | (no docstring) |
 
 ## skills.dev-handoff.scripts.handoff — `skills/dev-handoff/scripts/handoff.py`
 Components: handoff.notes
@@ -155,30 +156,32 @@ handoff.py: hand a branch to another coding assistant, developer or machine, and
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `plugin_root(script)` | function | 45 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 54 | The git checkout that holds the working directory, or the working directory. |
-| `settings_error(message)` | function | 86 | A settings file this script cannot use: say why on standard error and exit 2, the code for a command |
-| `load_settings(path) -> dict` | function | 93 | (no docstring) |
-| `note_dir(root) -> Path` | function | 190 | (no docstring) |
-| `note_path(root, branch) -> Path` | function | 194 | (no docstring) |
-| `other_notes(root) -> list[str]` | function | 198 | (no docstring) |
-| `current_branch(root) -> str` | function | 202 | (no docstring) |
-| `base_ref(root, base) -> str` | function | 222 | The ref ``base`` names in this checkout, the local branch or origin's; '' when there is |
-| `default_base(root) -> str` | function | 231 | The branch work starts from: the setting, the phase workflow's, origin's default, main. |
-| `snapshot(root, base, *, ignored) -> dict` | function | 242 | What git and the planning folder say about the branch right now. ``ignored`` is an |
-| `branch_start(root, base) -> float \| None` | function | 300 | Commit time of the point where the branch left ``base``; None when unknown. |
-| `ignored_inventory(root, *, max_mb, since, include) -> list[dict]` | function | 385 | Files git ignores in this checkout: {path, kind, bytes, files}, largest first. |
-| `carry(root, dest, *, include, max_mb, with_keys, base, all_ages, yes) -> dict` | function | 575 | Copy the ignored files worth carrying to another checkout: a local path or host:path. |
-| `pull(root, source, *, include, max_mb, with_keys, base, all_ages, yes) -> dict` | function | 627 | ``carry`` in the other direction: fetch ignored files from the old checkout into this one. |
-| `level(sender, to, machine) -> int` | function | 659 | 1 same assistant and machine, 2 other assistant, 3 other machine (the default). |
-| `detect_sender() -> str` | function | 666 | The assistant running this process, when it says so in the environment. |
-| `HandoffError` | class(Exception) | 783 | The command cannot do what was asked; the message says why. |
-| `write_note(root, *, base, today, sender, to, machine, snap) -> Path` | function | 803 | Create the branch's note, or refresh its snapshot, target and date; filled sections stay. |
-| `check_note(root, path, *, base, ignored) -> list[dict]` | function | 837 | What the next machine would not get: findings as dicts, most severe first. |
-| `doctor(root, *, home) -> list[dict]` | function | 905 | Can this machine continue the work? Rows of {name, ok, detail, fix}. |
-| `available(root) -> list[dict]` | function | 960 | Hand-off notes that can be taken over, one per branch, newest first. |
-| `takeover(root, *, home) -> dict` | function | 1042 | Everything the receiving side checks before continuing, in one report. |
-| `main(argv) -> int` | function | 1247 | (no docstring) |
+| `plugin_root(script)` | function | 48 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 57 | The git checkout that holds the working directory, or the working directory. |
+| `settings_error(message)` | function | 90 | A settings file this script cannot use: say why on standard error and exit 2, the code for a command |
+| `load_settings(path) -> dict` | function | 97 | (no docstring) |
+| `note_dir(root) -> Path` | function | 202 | (no docstring) |
+| `note_path(root, branch) -> Path` | function | 206 | (no docstring) |
+| `other_notes(root) -> list[str]` | function | 210 | (no docstring) |
+| `current_branch(root) -> str` | function | 214 | (no docstring) |
+| `base_ref(root, base) -> str` | function | 234 | The ref ``base`` names in this checkout, the local branch or origin's; '' when there is |
+| `default_base(root) -> str` | function | 243 | The branch work starts from: the setting, the phase workflow's, origin's default, main. |
+| `snapshot(root, base, *, ignored) -> dict` | function | 254 | What git and the planning folder say about the branch right now. ``ignored`` is an |
+| `branch_start(root, base) -> float \| None` | function | 312 | Commit time of the point where the branch left ``base``; None when unknown. |
+| `ignored_inventory(root, *, max_mb, since, include) -> list[dict]` | function | 397 | Files git ignores in this checkout: {path, kind, bytes, files}, largest first. |
+| `carry(root, dest, *, include, max_mb, with_keys, base, all_ages, yes) -> dict` | function | 587 | Copy the ignored files worth carrying to another checkout: a local path or host:path. |
+| `pull(root, source, *, include, max_mb, with_keys, base, all_ages, yes) -> dict` | function | 639 | ``carry`` in the other direction: fetch ignored files from the old checkout into this one. |
+| `level(sender, to, machine) -> int` | function | 671 | 1 same assistant and machine, 2 other assistant, 3 other machine (the default). |
+| `detect_sender() -> str` | function | 678 | The assistant running this process, when it says so in the environment. |
+| `HandoffError` | class(Exception) | 797 | The command cannot do what was asked; the message says why. |
+| `inventory_population(entries) -> dict` | function | 817 | Represent selected filesystem names in a GND v2 population without losing bytes. |
+| `write_note(root, *, base, today, sender, to, machine, snap) -> Path` | function | 861 | Create the branch's note, or refresh its snapshot, target and date; filled sections stay. |
+| `check_note(root, path, *, base, ignored) -> list[dict]` | function | 900 | What the next machine would not get: findings as dicts, most severe first. |
+| `doctor(root, *, home) -> list[dict]` | function | 973 | Can this machine continue the work? Rows of {name, ok, detail, fix}. |
+| `available(root) -> list[dict]` | function | 1028 | Hand-off notes that can be taken over, one per branch, newest first. |
+| `read_inventory(path, snapshot) -> tuple[list[dict], str, str]` | function | 1070 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
+| `takeover(root, *, home) -> dict` | function | 1231 | Everything the receiving side checks before continuing, in one report. |
+| `main(argv) -> int` | function | 1422 | (no docstring) |
 
 ## skills.milestone.process-phase.scripts.review_tool — `skills/milestone/process-phase/scripts/review_tool.py`
 Components: review.rounds

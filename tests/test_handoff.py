@@ -154,7 +154,9 @@ def test_check_names_empty_sections_a_pasted_key_and_uncommitted_files(repo):
     assert found["handoff/secret"] == "critical" and "handoff/unfilled" not in found
     path.write_text(filled)
     commit(repo)
-    assert set(by_check(repo, path)) <= {"handoff/no-upstream"}
+    checks = by_check(repo, path)
+    assert checks["handoff/prose"] == "minor"
+    assert set(checks) <= {"handoff/no-upstream", "handoff/prose"}
 
 
 def test_the_same_assistant_on_the_same_machine_needs_only_the_short_note(repo):
@@ -306,7 +308,7 @@ def test_pull_from_another_host_sends_the_program_and_copies_with_rsync(repo, tm
     done = handoff.pull(dest, "oldbox:~/work/repo", base="base", yes=True)
     rsync, files = calls[-1]
     assert rsync[0] == "rsync" and rsync[-2:] == ["oldbox:~/work/repo/", f"{dest}/"]
-    assert "--from0" in rsync and files == "runs/\0"
+    assert "--from0" in rsync and files == b"runs/\0"
     assert done["copied"] is True
     refused = handoff.pull(dest, "oldbox:~/work; rm -rf x", base="base")
     assert "unsupported characters" in refused["reason"]
@@ -1018,6 +1020,18 @@ def test_t2_with_every_path_present_takeover_is_ready(repo, tmp_path):
     assert report["missing_ignored"] == [] and report["unlisted_ignored"] == 0 and report["ready"] is True
 
 
+@pytest.fixture(scope="module")
+def released_reader(tmp_path_factory):
+    """Compatibility controls run the actual released reader on a new writer's note."""
+    path = tmp_path_factory.mktemp("released") / "handoff.py"
+    path.write_bytes(subprocess.check_output(["git", "show",
+        "plugins-v0.1.9:skills/dev-handoff/scripts/handoff.py"], cwd=ROOT))
+    spec = importlib.util.spec_from_file_location("handoff_019", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _older_note(repo: Path, tmp_path: Path) -> tuple[Path, Path]:
     """A ready takeover whose note is then given an older version's cut list, by hand."""
     dest = handed_over(repo, tmp_path)
@@ -1025,15 +1039,26 @@ def _older_note(repo: Path, tmp_path: Path) -> tuple[Path, Path]:
     report = handoff.takeover(dest, home=tmp_path)
     assert report["ready"] is True and report["unlisted_ignored"] == 0
     note = dest / ".planning/handoffs/feature.md"
+    note.with_suffix(".inventory.json").unlink()
+    note.write_text("\n".join(line for line in note.read_text().split("\n")
+                              if not line.startswith(handoff.META_PREFIX)))
     note.write_text(note.read_text().replace(
         handoff.SNAPSHOT_END, "- and 1 smaller path (`handoff.py ignored`)\n" + handoff.SNAPSHOT_END))
     return dest, note
 
 
 def test_t3_an_older_note_with_a_cut_list_is_not_ready(repo, tmp_path):
-    dest, _ = _older_note(repo, tmp_path)
+    dest, note = _older_note(repo, tmp_path)
     report = handoff.takeover(dest, home=tmp_path)
     assert report["unlisted_ignored"] == 1 and report["ready"] is False
+    note.write_text(note.read_text().replace(handoff.SNAPSHOT_END, "- `<!-- handoff-inventory: old`\n" + handoff.SNAPSHOT_END))
+    assert handoff.takeover(dest, home=tmp_path)["unlisted_ignored"] == 1
+    note.write_text(note.read_text().replace("- and 1 smaller path (`handoff.py ignored`)\n", ""))
+    for bullet in ("", "- `old file` (0.0 MB, 1 file)\n"):
+        note.write_text(note.read_text().replace(handoff.SNAPSHOT_END, bullet + handoff.SNAPSHOT_END))
+        legacy = handoff.takeover(dest, home=tmp_path)
+        assert legacy["missing_ignored"] == legacy["missing_keys"] == []
+        assert legacy["unlisted_ignored"] is None and not legacy["ready"]
 
 
 def test_t4_a_missing_key_file_after_the_25th_is_reported_and_does_not_block(repo, tmp_path):
@@ -1069,13 +1094,13 @@ def test_t6_the_text_report_counts_the_paths_an_older_note_did_not_list(repo, tm
 @pytest.mark.parametrize("rest", ["not json", "[]", '[{"path":"out25/","kind":[]}]',
                                   '[{"path":"out25/","kind":{}}]',  # these two crashed (phase-1-r1 F2)
                                   "[" * 100000 + "0" + "]" * 100000])  # and this one (phase-1-r2 F3)
-def test_t7_t8_an_unreadable_or_short_rest_line_is_treated_as_absent(repo, tmp_path, rest):
+def test_t7_t8_an_unreadable_or_short_rest_line_is_treated_as_absent(released_reader, repo, tmp_path, rest):
     dest, note = _ignored_note(repo, tmp_path, OUT)
     text = note.read_text()
     line = next(l for l in text.splitlines() if l.startswith("<!-- ignored-rest: "))
     note.write_text(text.replace(line, f"<!-- ignored-rest: {rest} -->"))
     _copy(repo, dest, OUT[:25])
-    report = handoff.takeover(dest, home=tmp_path)
+    report = released_reader.takeover(dest, home=tmp_path)
     assert report["unlisted_ignored"] == 1 and report["ready"] is False
 
 
@@ -1100,12 +1125,14 @@ def test_t10_a_path_holding_a_newline_is_written_escaped_and_checked(repo, tmp_p
     assert report["missing_ignored"] == [odd] and report["unlisted_ignored"] == 0 and report["ready"] is False
 
 
-def test_t10b_a_bullet_an_older_version_printed_over_two_lines_withholds_ready(repo, tmp_path):
+def test_t10b_a_bullet_an_older_version_printed_over_two_lines_withholds_ready(released_reader, repo, tmp_path):
     dest, _ = _older_note(repo, tmp_path)
     note = dest / ".planning/handoffs/feature.md"
+    note.write_text(note.read_text().replace(handoff.SNAPSHOT_END, "- `<!-- handoff-inventory: old`\n" + handoff.SNAPSHOT_END))
+    assert handoff.takeover(dest, home=tmp_path)["unlisted_ignored"] == 1
     note.write_text(note.read_text().replace("- and 1 smaller path (`handoff.py ignored`)\n",
                                              "- `out\n1/` (0.0 MB, 1 file)\n"))
-    report = handoff.takeover(dest, home=tmp_path)
+    report = released_reader.takeover(dest, home=tmp_path)
     assert report["unlisted_ignored"] == 1 and report["ready"] is False
 
 
@@ -1148,25 +1175,25 @@ def test_t13_a_path_holding_a_unicode_line_separator_is_written_escaped_and_chec
 
 # Phase-1-r3 F2: a rest path that names no file inside the checkout cannot be checked.
 @pytest.mark.parametrize("bad", ["", "/", ".", "out25/../..", "./"])
-def test_t14_a_rest_path_that_names_no_file_in_the_checkout_is_treated_as_damaged(repo, tmp_path, bad):
+def test_t14_a_rest_path_that_names_no_file_in_the_checkout_is_treated_as_damaged(released_reader, repo, tmp_path, bad):
     dest, note = _ignored_note(repo, tmp_path, OUT)
     text = note.read_text()
     line = next(l for l in text.splitlines() if l.startswith("<!-- ignored-rest: "))
     note.write_text(text.replace(line, "<!-- ignored-rest: " + json.dumps([{"path": bad, "kind": "carry"}]) + " -->"))
     _copy(repo, dest, OUT[:25])
-    report = handoff.takeover(dest, home=tmp_path)
+    report = released_reader.takeover(dest, home=tmp_path)
     assert report["unlisted_ignored"] == 1 and report["ready"] is False
 
 
-def test_t14b_a_bullet_whose_path_names_no_file_in_the_checkout_withholds_ready(repo, tmp_path):
+def test_t14b_a_bullet_whose_path_names_no_file_in_the_checkout_withholds_ready(released_reader, repo, tmp_path):
     dest, note = _ignored_note(repo, tmp_path, ["out0/"])
     note.write_text(note.read_text().replace("- `out0/` (", "- `/` ("))
-    report = handoff.takeover(dest, home=tmp_path)
+    report = released_reader.takeover(dest, home=tmp_path)
     assert report["unlisted_ignored"] == 1 and report["ready"] is False
 
 
 # Phase-1-r3 F3: Python 3.11's Path.exists raises for a name too long; later versions say False.
-def test_t15_a_path_the_file_system_refuses_to_look_up_is_missing_and_never_raises(repo, tmp_path, monkeypatch):
+def test_t15_a_path_the_file_system_refuses_to_look_up_is_missing_and_never_raises(released_reader, repo, tmp_path, monkeypatch):
     dest, note = _ignored_note(repo, tmp_path, OUT)
     text = note.read_text()
     line = next(l for l in text.splitlines() if l.startswith("<!-- ignored-rest: "))
@@ -1178,7 +1205,7 @@ def test_t15_a_path_the_file_system_refuses_to_look_up_is_missing_and_never_rais
             raise OSError(63, "File name too long")
         return real(self, *a, **k)
     monkeypatch.setattr(Path, "exists", exists)
-    report = handoff.takeover(dest, home=tmp_path)
+    report = released_reader.takeover(dest, home=tmp_path)
     assert report["missing_ignored"] == ["x" * 300] and report["ready"] is False
 
 
@@ -1234,13 +1261,13 @@ def test_t18_a_path_that_looks_like_a_key_is_checked_before_it_is_redacted(repo,
 
 
 # Phase-3-r4 F1: a rest line whose cut line was deleted is damage, not a note of 25 paths.
-def test_t19_a_rest_line_without_its_cut_line_withholds_ready(repo, tmp_path):
+def test_t19_a_rest_line_without_its_cut_line_withholds_ready(released_reader, repo, tmp_path):
     dest, note = _ignored_note(repo, tmp_path, OUT)
     text = note.read_text()
     cut = next(l for l in text.splitlines() if l.startswith("- and 1 smaller path"))
     note.write_text(text.replace(cut + "\n", ""))
     _copy(repo, dest, OUT[:25])
-    report = handoff.takeover(dest, home=tmp_path)
+    report = released_reader.takeover(dest, home=tmp_path)
     assert report["unlisted_ignored"] == 1 and report["ready"] is False
 
 
@@ -1322,3 +1349,201 @@ def test_t22_no_value_the_note_prints_can_add_a_line_of_its_own(repo, monkeypatc
     if _own_lines(handoff._new_note(snap, meta)) != usual:
         forged.append(("settings", "setup_command"))
     assert forged == []
+
+
+@pytest.mark.parametrize("count", [3, 30])
+def test_released_reader_checks_new_inventory_display(released_reader, repo, tmp_path, count):
+    names = [f"out{i:02d}/" for i in range(count - 1)] + [".env.local"]
+    dest, _ = _ignored_note(repo, tmp_path, names)
+    _copy(repo, dest, names[:-2])
+    first = released_reader.takeover(dest, home=tmp_path)
+    assert not first["ready"] and first["missing_ignored"] == names[-2:-1]
+    _copy(repo, dest, names[-2:-1])
+    second = released_reader.takeover(dest, home=tmp_path)
+    assert second["ready"] and second["missing_keys"] == [".env.local"]
+
+
+def test_inventory_fields_come_only_from_the_bound_population(repo, tmp_path):
+    dest, note = _ignored_note(repo, tmp_path, OUT)
+    fields = ("missing_ignored", "missing_keys", "unlisted_ignored", "ready")
+    first = handoff.takeover(dest, home=tmp_path)
+    start = note.read_text().index("Files git ignores, changed since")
+    end = note.read_text().index(handoff.SNAPSHOT_END, start)
+    note.write_text(note.read_text()[:start] + "Display abridged.\n" + note.read_text()[end:])
+    second = handoff.takeover(dest, home=tmp_path)
+    assert [second[k] for k in fields] == [first[k] for k in fields]
+    companion = note.with_suffix(".inventory.json")
+    companion.write_bytes(companion.read_bytes() + b" ")
+    report = handoff.takeover(dest, home=tmp_path)
+    assert not report["ready"] and "digest" in report["inventory_error"]
+
+
+def test_filesystem_names_survive_git_and_the_writer(repo, tmp_path):
+    from urllib.parse import unquote_to_bytes
+    names = [f"{prefix}{suffix}.dat" for prefix in (" first", "p%", "q\r", "u\u2028", "x`")
+             for suffix in ("Z", " y")]
+    write(repo, ".gitignore", "*.dat\n")
+    for name in names:
+        (repo / name).write_bytes(b"test")
+    raw = b"nonutf8-\xff.dat"
+    try:
+        (repo / os.fsdecode(raw)).write_bytes(b"test")
+    except (OSError, UnicodeError):
+        raw = None
+    write(repo, "dirty\nname.txt", "dirty")
+    git(repo, "mv", "AGENTS.md", "new\nname.md")
+    dirty = handoff.snapshot(repo, "base")["dirty"]
+    assert {"AGENTS.md", "new\nname.md", "dirty\nname.txt"} <= set(dirty)
+    result = run(repo, "write", "--base", "base")
+    assert result.returncode == 0, result.stderr
+    note = repo / ".planning/handoffs/feature.md"
+    assert r"dirty\nname.txt" in note.read_text()
+    if raw:
+        assert r"\udcff" in note.read_text()
+    doc = json.loads(note.with_suffix(".inventory.json").read_bytes())
+    paths = {unquote_to_bytes(row["path"]) for row in doc["facts"]["listed"]}
+    actual = subprocess.check_output(["git", "ls-files", "-z", "--others", "--ignored", "--exclude-standard"], cwd=repo)
+    assert paths == set(actual.rstrip(b"\0").split(b"\0"))
+
+
+@pytest.mark.skipif(not shutil.which("gnd"), reason="needs GND extraction and verification")
+def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch):
+    import hashlib
+
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    first, note = _ignored_note(repo, tmp_path, ["out 1/", "out%201/"])
+    note.write_text(note.read_text().replace("## Outside git\n", "## Outside git\n\nThe folder out 1/ is unnecessary.\n"))
+    model = SCRIPT.parent.parent / "references/handoff.orm.json"
+    bundle = tmp_path / "extraction"
+    subprocess.run(["gnd", "extract", model.name, "--out", str(bundle)], cwd=model.parent, check=True)
+    artifacts = json.loads((bundle / "handoff.orm.artifacts.json").read_bytes())
+    pop = note.with_suffix(".population.json")
+    pop.write_text(json.dumps({"format_version": 2, "population": artifacts["header_template"],
+                               "facts": {"waived": [{"path": "out 1/"}]}}))
+    side = pop.with_suffix(".extraction.json")
+    binding = {"schema_version": 1, "population": pop.name, "population_sha256": digest(pop),
+               "document": note.name, "document_sha256": digest(note), "model": model.name,
+               "model_sha256": digest(model), "projection_sha256": digest(bundle / "handoff.orm.projection.schema.json"),
+               "skill": "gnd-extract", "skill_version": "v0.5.2", "executing_model": "test-fixture"}
+    side.write_text(json.dumps(binding))
+    commit(first)
+    clone = tmp_path / "new"
+    git(tmp_path, "-c", "core.autocrlf=true", "clone", "-q", str(first), str(clone))
+    local = clone / note.relative_to(first)
+    local_side = clone / side.relative_to(first)
+    assert digest(note) == digest(local)
+    original = handoff.takeover(clone, home=tmp_path)
+    assert original["waived_ignored"] == ["out 1/"] and not original["rules_error"]
+    assert set(original["missing_ignored"]) == {"out 1/", "out%201/"} and not original["ready"]
+    installed = ROOT / "plugins/dvt-phase/skills/dev-handoff/scripts/handoff.py"
+    other = json.loads(run(clone, "takeover", "--json", script=installed).stdout)
+    assert other["waived_ignored"] == original["waived_ignored"] and not other["rules_error"]
+    assert not any("folder_count_matches: p=out%201/" in line for line in original["rule_findings"])
+    assert any("folder_count_matches:" in line for line in original["rule_findings"])
+    for override in ({"document": "other.md"}, {"projection_sha256": "0" * 64}):
+        local.with_name("other.md").write_bytes(local.read_bytes())
+        local_side.write_text(json.dumps(dict(binding, **override)))
+        current = handoff.takeover(clone, home=tmp_path)
+        assert current["prose_error"] and current["waived_ignored"] == []
+    local_side.write_text(json.dumps(binding))
+    monkeypatch.setitem(handoff.SETTINGS, "rules_script", "")
+    absent = handoff.takeover(clone, home=tmp_path)
+    assert absent["rules_error"] and absent["waived_ignored"] == ["out 1/"]
+    assert all(absent[key] == original[key] for key in ("ready", "missing_ignored", "missing_keys", "unlisted_ignored"))
+
+
+def test_handoff_rule_gate_requires_gnd_and_known_reports(repo, tmp_path, monkeypatch):
+    checker = ROOT / "skills/components/scripts/rules_check.py"
+    clone, _ = _ignored_note(repo, tmp_path, ["out1/", ".env.local"])
+    original = handoff.takeover(clone, home=tmp_path)
+    assert original["missing_ignored"] == ["out1/"] and original["missing_keys"] == [".env.local"]
+    if shutil.which("gnd"):
+        assert not original["rules_error"]
+        assert any(".env.local" in line and "key files manually" in line for line in original["rule_findings"])
+        with monkeypatch.context() as absent:
+            absent.setitem(handoff.SETTINGS, "rules_script", "")
+            missing_checker = handoff.takeover(clone, home=tmp_path)
+        assert "checker is unavailable" in missing_checker["rules_error"]
+        for key in ("ready", "missing_ignored", "missing_keys", "unlisted_ignored"):
+            assert missing_checker[key] == original[key]
+    (tmp_path / "git").symlink_to(shutil.which("git"))
+    monkeypatch.setenv("PATH", str(tmp_path))
+    done = run(repo, "test", "--handoff", "--require", script=checker)
+    assert done.returncode == 2 and "gnd not found" in done.stderr
+    unavailable = handoff.takeover(clone, home=tmp_path)
+    assert "unavailable" in unavailable["rules_error"]
+    fake = tmp_path / "gnd"
+    fake.write_text(f"#!{sys.executable}\nprint('{{\"schema_version\": 999, \"exit_code\": 0, \"verdicts\": []}}')\n")
+    fake.chmod(0o755)
+    done = run(repo, "test", "--handoff", "--require", script=checker)
+    assert done.returncode == 2 and "version 999" in done.stderr
+    unsupported = handoff.takeover(clone, home=tmp_path)
+    assert "version 999" in unsupported["rules_error"]
+    for key in ("ready", "missing_ignored", "missing_keys", "unlisted_ignored"):
+        assert original[key] == unavailable[key] == unsupported[key]
+
+
+def test_conflicting_checkout_attributes_leave_the_note_and_inventory_intact(repo):
+    path = handoff.write_note(repo, base="base")
+    inventory = path.with_suffix(".inventory.json")
+    before = (path.read_bytes(), inventory.read_bytes())
+    write(repo, ".git/info/attributes", "*.md text eol=crlf\n")
+    with pytest.raises(handoff.HandoffError, match="eol=crlf"):
+        handoff.write_note(repo, base="base")
+    assert (path.read_bytes(), inventory.read_bytes()) == before
+
+
+def test_review_git_error_names_the_command_without_a_traceback(repo, tmp_path, monkeypatch):
+    broken = tmp_path / "unfinished-index"
+    broken.write_bytes(b"incomplete")
+    monkeypatch.setenv("GIT_INDEX_FILE", str(broken))
+    result = run(repo, "write", "--base", "base")
+    assert result.returncode == 2 and "git status" in result.stderr and "Traceback" not in result.stderr
+
+
+def test_review_note_modes_follow_the_umask_and_preserve_prior_permissions(repo):
+    before = os.umask(0o027)
+    try:
+        path = handoff.write_note(repo, base="base")
+        inv = path.with_suffix(".inventory.json")
+        assert path.stat().st_mode & 0o777 == inv.stat().st_mode & 0o777 == 0o640
+        path.chmod(0o600)
+        handoff.write_note(repo, base="base")
+        assert path.stat().st_mode & 0o777 == 0o600
+    finally:
+        os.umask(before)
+
+
+def test_review_receiver_explains_crlf_conversion(repo, tmp_path):
+    dest, note = _ignored_note(repo, tmp_path, ["out1/"])
+    for path in (note, note.with_suffix(".inventory.json")):
+        original = path.read_bytes()
+        path.write_bytes(original.replace(b"\n", b"\r\n"))
+        report = handoff.takeover(dest, home=tmp_path)
+        assert not report["ready"] and "CRLF" in report["inventory_error"]
+        path.write_bytes(original)
+
+
+def test_review_byte_paths_in_receiving_checkout_rules(repo, monkeypatch, capsys):
+    write(repo, ".gitignore", "*.dat\n")
+    path = os.fsdecode(b"nonutf8-\xff.dat")
+    assert handoff._recheck(repo, [{"kind": "carry", "path": path}])[0]["kind"] == "carry"
+    monkeypatch.setattr(handoff, "ignored_inventory", lambda *a, **kw: [
+        {"path": path, "files": 1, "kind": "carry", "bytes": 1}])
+    assert handoff.main(["--repo", str(repo), "ignored"]) == 0
+    assert r"nonutf8-\udcff.dat" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(not shutil.which("gnd"), reason="needs the pinned GND")
+def test_shipped_rule_examples_without_the_phase_tool(tmp_path):
+    component = tmp_path / "skills/components"
+    shutil.copytree(ROOT / "skills/components", component)
+    result = run(tmp_path, "test", "--handoff", "--require", script=component / "scripts/rules_check.py")
+    assert result.returncode == 0, result.stderr
+    assert set(result.stdout.splitlines()) == {
+        f"{rule}: {kind} example judged"
+        for rule in ("listed_present_or_waived", "folder_count_matches", "waiver_names_listed")
+        for kind in ("passes", "fails")
+    }

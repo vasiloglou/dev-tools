@@ -22,7 +22,8 @@ def workflow_gates() -> list[str]:
 
 def test_the_script_runs_every_gate_of_the_workflow():
     gates = workflow_gates()
-    assert len(gates) == 4, gates
+    assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require" in gates
+    assert len(gates) == 5, gates
     body = SCRIPT.split("GATES='", 1)[1].split("'", 1)[0]
     for gate in gates:
         # The script adds `-p no:cacheprovider` so a run leaves no .pytest_cache in the clone.
@@ -30,8 +31,10 @@ def test_the_script_runs_every_gate_of_the_workflow():
 
 
 def test_the_script_installs_the_gnd_the_workflow_installs():
-    pinned = re.search(r'"(get-nick-done\[synth\]==[0-9.]+)"', WORKFLOW).group(1)
+    pinned = re.search(r'"(get-nick-done\[synth\] @ git\+https://github\.com/vasiloglou/gnd-public@v[0-9.]+)"', WORKFLOW).group(1)
     assert f"GND_PIN='{pinned}'" in SCRIPT
+    example = (ROOT / "examples/rules-check.yml").read_text()
+    assert f'pip install "{pinned}"' in example
 
 
 def test_the_script_has_a_job_for_each_job_of_the_matrix():

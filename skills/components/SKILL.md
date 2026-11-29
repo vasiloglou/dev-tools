@@ -313,7 +313,7 @@ edit a rule to make a line go away. After writing or changing a rule, give it a 
 a passing example and run `rules_check.py test` (`references/rules.md`, Test a rule).
 `rules_check.py suggest` lists the directions between areas the code already keeps, and the
 near misses; show them to the user, and add a `[[forbid]]` pair only with their go-ahead. This
-check is a trial: use it where the user asked for it.
+check is a trial for project-specific rules. The hand-off workflow also uses the three shipped hand-off rules when GND is available.
 
 ## Rules
 

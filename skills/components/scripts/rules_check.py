@@ -79,7 +79,7 @@ DEFAULT_SETTINGS = {
 }
 SHOWN = 10  # lines printed for one rule; --format json has them all
 REPORT = 15  # the `gnd check --rule-ids` report: a rule's own id, its remedy, and new or standing
-DIAGNOSED = 16  # the same report with `--guarded-diagnostics`: each guarded rule's antecedent bindings
+DIAGNOSED = (16, 17)  # the same report with `--guarded-diagnostics`: each guarded rule's antecedent bindings
 COMPARISON = 'gnd-rule-edition-comparison/1'  # what `gnd check --baseline-model` writes
 NEWER = ('--guarded-diagnostics', '--baseline-model')  # flags of GND 0.3.1, used when present
 RESERVED = 'devtools_'  # the ids of the value lists the script adds; a rule's id may not start with it
@@ -455,9 +455,9 @@ def judge(gnd: list, folder: Path, head: dict, base: dict | None, diagnose: bool
         issues = '; '.join(f'{i.get("path")}: {str(i.get("message"))[:200]}' for i in (report.get('issues') or [])[:5])
         raise Problem(f'gnd did not judge the rules ({report.get("outcome")}, exit {report.get("exit_code")}): '
                       f'{issues or report.get("error")}')
-    wanted = DIAGNOSED if diagnose else REPORT
-    if report.get('schema_version') != wanted:
-        raise Problem(f'gnd wrote report version {report.get("schema_version")}; this script reads version {wanted} here')
+    versions = DIAGNOSED if diagnose else (REPORT,)
+    if report.get('schema_version') not in versions:
+        raise Problem(f'gnd wrote report version {report.get("schema_version")}; expected {", ".join(map(str, versions))} here')
     return report
 
 
@@ -937,6 +937,53 @@ def test(root: Path, require: bool, as_json: bool) -> int:
     return int(bool(wrong))
 
 
+HANDOFF_RULE_IDS = {'listed_present_or_waived', 'folder_count_matches', 'waiver_names_listed'}
+
+
+def handoff_rules(pop_path: Path | None, as_json: bool) -> int:
+    """Judge observed hand-off facts or check every required rule on both its examples."""
+    gnd = shutil.which('gnd')
+    if not gnd:
+        raise Problem('gnd not found; install the pinned GND with the synth extra')
+    try:
+        path = Path(__file__).resolve().parents[1] / 'references/handoff-rules.json'
+        pack = json.loads(path.read_bytes())
+        types, rules = pack['types'], pack['rules']
+        if {r['id'] for r in rules} != HANDOFF_RULE_IDS or len(rules) != len(HANDOFF_RULE_IDS):
+            raise ValueError('expected the three shipped hand-off rule ids')
+        facts = json.loads(pop_path.read_bytes())['facts'] if pop_path is not None else None
+        results = []
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch)
+            def evaluate(selected, rows):
+                doc = {'facts': {name: rows.get(name, []) for name in types['facts']}, 'revision': 'handoff'}
+                (folder / 'model.json').write_text(json.dumps(model(types, selected)), encoding='utf-8')
+                return judge([gnd], folder, doc, None, diagnose=True)
+
+            if facts is None and pop_path is None:
+                for rule in rules:
+                    examples = example_sets(rule) or []
+                    if {kind for kind, _, _ in examples} != {'fails', 'passes'}:
+                        raise ValueError(f"{rule['id']}: both failing and passing examples are required")
+                    for kind, _, rows in examples:
+                        report = evaluate([rule], rows)
+                        broken, unclear = findings(report, [rule])
+                        if unclear or not bindings(report).get(rule['id']) or bool(broken) != (kind == 'fails'):
+                            raise ValueError(f"{rule['id']}: {kind} example did not demonstrate its verdict")
+                        results.append(f"{rule['id']}: {kind} example judged")
+            else:
+                if not isinstance(facts, dict) or set(facts) != set(types['facts']):
+                    raise ValueError('incomplete hand-off population')
+                broken, unclear = findings(evaluate(rules, facts), rules)
+                if unclear:
+                    raise ValueError('GND could not judge ' + ', '.join(r['id'] for _, r, _ in unclear))
+                results = [f"{rule['id']}: {describe(row)} {rule['remedy']}" for _, rule, row, _ in broken]
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        raise Problem(f'hand-off rules: {exc}') from exc
+    print(json.dumps({'results': results}) if as_json else '\n'.join(results) or 'hand-off rules: no findings')
+    return int(pop_path is not None and bool(results))
+
+
 def joined(gnd: list, head: dict) -> dict:
     """GND's guarded-join discovery over the component facts: the report of `gnd discover`."""
     areas = {row['area'] for row in head['facts']['component_in_area']}
@@ -1072,10 +1119,12 @@ def main(argv: list[str] | None = None) -> int:
     run_check = commands.add_parser('check')
     run_check.add_argument('--base', default='', help='report only what is new since the merge base with this branch')
     run_check.add_argument('--phase', default='', help='judge the plans of this phase by the rules about plans')
+    run_check.add_argument('--handoff', type=Path, metavar='POPULATION', help='judge a hand-off population')
     run_check.add_argument('--strict', action='store_true', help='also fail on a warning')
     run_check.add_argument('--require', action='store_true', help='fail when GND is not installed')
     run_check.add_argument('--format', choices=('text', 'json'), default='text')
     try_examples = commands.add_parser('test')
+    try_examples.add_argument('--handoff', action='store_true', help='verify the three shipped hand-off rules')
     try_examples.add_argument('--require', action='store_true', help='fail when GND is not installed')
     try_examples.add_argument('--format', choices=('text', 'json'), default='text')
     find = commands.add_parser('suggest')
@@ -1085,6 +1134,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == 'check' and args.phase and args.base:
         parser.error('--phase judges the plans as written: leave out --base')
     try:
+        if getattr(args, 'handoff', None):
+            return handoff_rules(args.handoff if args.command == 'check' else None, args.format == 'json')
         if args.command == 'init':
             return init(args.root, args.show)
         if args.command == 'test':
