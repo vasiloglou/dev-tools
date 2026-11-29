@@ -169,6 +169,8 @@ general rule, with that input as its focused test, never a wider pattern.
 Without such an input it is style. A reviewer must not create another full-suite,
 replay, oracle-validation or evidence-review round.
 
+When a project uses coders, a commit fixing a reproduced review finding carries the trailer from `stamp --repairs ROUND/FN` alongside its coder trailer. Repeat the option for each finding repaired in the commit.
+
 ### 2.6 Commit
 
 Commit when the focused tests are green and the task is in scope: `git add <task files + new tests/unit/**>` then `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.

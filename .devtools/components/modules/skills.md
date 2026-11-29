@@ -8,23 +8,32 @@ Name the coder on a commit and count the lines attributed to each coder.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Refused` | class(ValueError) | 29 | A part of a coder trailer does not match the grammar. |
-| `git(root, *args)` | function | 33 | (no docstring) |
-| `load_settings(root)` | function | 41 | (no docstring) |
-| `parse_trailer(value, tools) -> dict` | function | 70 | (no docstring) |
-| `coder_name(parsed)` | function | 98 | (no docstring) |
-| `coder_of(trailers, coauthors, settings)` | function | 102 | (no docstring) |
-| `trailer_fields(block)` | function | 117 | (no docstring) |
-| `sibling_json(root, script, *args)` | function | 126 | (no docstring) |
-| `stamp(root, args, settings)` | function | 133 | (no docstring) |
-| `counted(path, settings)` | function | 169 | (no docstring) |
-| `zpaths(raw)` | function | 173 | (no docstring) |
-| `octopus_paths(root, commit, parents)` | function | 177 | (no docstring) |
-| `changed_paths(root, sha, parents)` | function | 189 | (no docstring) |
-| `check_rows(root, base, pending, settings)` | function | 200 | (no docstring) |
-| `component_map(root, settings, required)` | function | 244 | (no docstring) |
-| `who_rows(root, paths, by, settings)` | function | 261 | (no docstring) |
-| `main(argv)` | function | 309 | (no docstring) |
+| `Refused` | class(ValueError) | 30 | A part of a coder trailer does not match the grammar. |
+| `git(root, *args)` | function | 34 | (no docstring) |
+| `load_settings(root)` | function | 42 | (no docstring) |
+| `parse_trailer(value, tools) -> dict` | function | 71 | (no docstring) |
+| `coder_name(parsed)` | function | 99 | (no docstring) |
+| `coder_of(trailers, coauthors, settings)` | function | 103 | (no docstring) |
+| `trailer_fields(block)` | function | 118 | (no docstring) |
+| `sibling_json(root, script, *args)` | function | 127 | (no docstring) |
+| `stamp(root, args, settings)` | function | 134 | (no docstring) |
+| `counted(path, settings)` | function | 174 | (no docstring) |
+| `zpaths(raw)` | function | 178 | (no docstring) |
+| `octopus_paths(root, commit, parents)` | function | 182 | (no docstring) |
+| `changed_paths(root, sha, parents)` | function | 194 | (no docstring) |
+| `check_rows(root, base, pending, settings)` | function | 205 | (no docstring) |
+| `component_map(root, settings, required)` | function | 251 | (no docstring) |
+| `history_coders(root, head, settings)` | function | 268 | (no docstring) |
+| `who_rows(root, paths, by, settings)` | function | 279 | (no docstring) |
+| `repairs_field(value)` | function | 318 | (no docstring) |
+| `revisions(root, since)` | function | 324 | Select commit events while preserving access to older lines for attribution. |
+| `file_changes(root, before, after)` | function | 342 | Yield both pathnames and modes, including a detected rename. |
+| `blame_intervals(root, revision, path)` | function | 354 | (no docstring) |
+| `text_sizes(root, empty, revision, paths)` | function | 363 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
+| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 378 | (no docstring) |
+| `report_rows(root, since, by, settings)` | function | 391 | (no docstring) |
+| `print_report(report)` | function | 485 | (no docstring) |
+| `main(argv)` | function | 497 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index

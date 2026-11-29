@@ -48,6 +48,15 @@ group	coder	lines
 coders.attribution	codex/gpt-6.2-astra	357
 coders.attribution	claude/claude-fable-5-1 (inferred)	3</pre></div>
   <p class="caption">Captured at commit <code>2d0c8f9</code> with the project’s component index.</p>
+  <h2>Repairs and rewrites</h2>
+  <p><code>report --since COMMIT</code> measures additions and replacements after a commit. Use <code>--by component</code> to group them. A fix commit or a <code>Repairs</code> trailer marks a repair. Other replacements are rewrites. The repair share gives repaired lines divided by all removed lines, and stays undefined when none were removed.</p>
+  <div class="terminal"><pre>$ coders report
+since: all history; repairs: 1; findings: 0
+unknown standing lines: 0
+group	inferred	lines_written	lines_standing	repaired_lines	repairs_charged	repairs_made	lines_repaired_by	findings	self_rewrites	other_rewrites	repair_share
+codex/default	False	3	2	1	1	0	0	0	0	0	1/1 (100.0%)
+human	False	4	3	0	0	1	1	0	1	0	0/1 (0.0%)</pre></div>
+  <p class="caption">Two authors, one spelling repair and one rewrite in a four-commit fixture. Standing lines describe its final commit.</p>
   <h2>Reading the counts</h2>
   <p>The default exclusions cover planning files and generated component indexes. Configure additional paths in <code>coders_tool.settings.json</code>. Files without historical attribution contribute to <code>unknown</code>. An optional mapping marks credited co-authors as inferred. The table measures lines and depends on the committer’s attribution and Git’s ability to follow moves.</p>
 </div></section>

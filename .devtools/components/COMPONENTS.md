@@ -227,6 +227,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - remedy: components.rules
 - remove stale plugin files: plugins.build
 - removed names still described: components.index
+- report repairs: coders.attribution
+- report rewrites: coders.attribution
 - requirements coverage: phase.state
 - restarted phase numbering: migrate.from_gsd
 - review brief: review.rounds
@@ -299,8 +301,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The plugins
 
 ### coders.attribution
-- does: Stamp coder trailers, check commits for attribution, and count lines at HEAD by coder and component (coders_tool.py)
-- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author
+- does: Stamp coder trailers, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component (coders_tool.py)
+- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites
 - status: canonical
 - modules: skills/coders/scripts/coders_tool.py
 - uses: (none)
