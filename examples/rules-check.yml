@@ -20,7 +20,7 @@ jobs:
       # The pinned release supports guarded diagnostics.
       # The synth extra builds cases from each rule.
       - name: Install GND
-        run: pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.5.2"
+        run: pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
       - name: Test each rule on its own examples
         run: python .claude/skills/components/scripts/rules_check.py test --require
       - name: Check the rules

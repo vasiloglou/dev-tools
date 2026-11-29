@@ -21,7 +21,7 @@ does; this skill is how you use and maintain it. The entry format is defined in
 Paths below assume the default settings (`docs_dir` = `docs/components`, script at
 `scripts/`). A project changes them in `components_index.settings.json` beside the script
 (`package_dir`, `import_prefix`, `extra_source_dirs`, `count_extra_dirs`, `allow_baseline`,
-`docs_dir`, `script_path`, `verb_list`). `count_extra_dirs` (true or false, default false;
+`docs_dir`, `script_path`, `verb_list`, `require_search`, `growth_lines`). `count_extra_dirs` (true or false, default false;
 from plugin 0.1.5) makes the modules of `extra_source_dirs` count like the package's, for a
 project whose code sits in more than one folder. A settings file the script cannot use (an unknown
 key, a wrong value, text that is not a JSON object) stops it with the reason and exit 2.
@@ -175,6 +175,15 @@ Do this for every capability you are about to build, not once per phase.
 
 Record the decision where the work is planned:
 
+- **Projects with `require_search` enabled.** Run each search with
+  `search --record`. Use the returned receipt id with
+  `decision --action adapt --reason "why this fits" --file src/example.py --receipt ID`.
+  Stage the receipts and decisions under the index with the change. A new
+  module must be absent from its receipt. The search sees the working checkout;
+  a file removed before searching or created in a second checkout is outside
+  that observation. `changed --staged` checks exactly what will be committed.
+  The pull request uses `changed --range BASE..TIP`. GND judges each commit
+  against its parent. See the search rules in `references/rules.md`.
 - **Phase plans** (`NN-MM-PLAN.md`): the `## Reuse` section, which `phase_tool.py check --plan` checks:
   ```markdown
   ## Reuse
@@ -293,7 +302,7 @@ leads, reread every entry against its modules, repair the index, and write the c
 changes you would suggest to `REVIEW.md` in `docs/components/`. The review changes no code;
 the user decides which suggestions become work.
 
-## Project rules: an optional check
+## Project rules and the search requirement
 
 Follow [`references/rules.md`](references/rules.md), which also covers rules about the plans of a
 phase (`check --phase NN`, for a project on the phase workflow). In short: a project that wants rules

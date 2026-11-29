@@ -275,14 +275,14 @@ to = "cli"</pre></div>
   <div class="two">
     <div class="prose">
       <h2>What it costs</h2>
-      <p>The skills are plain files with nothing to install, and that is one of the ideas they are built on. GND is the one exception, which is why it is optional.</p>
+      <p>The skills are plain files with nothing to install, and that is one of the ideas they are built on. GND is the one exception, and projects that enable the search requirement install it wherever they run the checks.</p>
       <ul>
         <li><strong>Nothing depends on it.</strong> Without GND the check prints <code>skip:</code> and passes. Both workflows, the index and the export of facts work the same.</li>
-        <li><strong>One install.</strong> GND is on PyPI as <code>get-nick-done</code> up to 0.3.0, under the Apache 2.0 licence, and needs Python 3.11 or newer. Version 0.3.1 is not on PyPI; it installs from the git tag <code>v0.3.1</code>, as below. A project that would rather not install it sets the command to run it through <code>uvx</code>.</li>
+        <li><strong>One install.</strong> The search requirement runs on GND 0.6.0 with the synth extra. Install the tagged source in the environment where the checks run.</li>
         <li><strong>A known version.</strong> The check needs release 0.2.0 or newer and was last tried with 0.3.1. It uses what 0.3.1 adds when it is there. It stops on a report in a version it does not know.</li>
         <li><strong>In automated checks, say it is required.</strong> With <code>--require</code> a missing GND is a failure, so a job cannot pass by not running. An example job for GitHub ships in <code>examples/rules-check.yml</code>.</li>
       </ul>
-<pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.3.1"
+<pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
 python3 .claude/skills/components/scripts/rules_check.py init
 python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
       <p class="caption">Install 0.3.1 from its git tag, write the two starter files, check a branch against its base. The <code>[synth]</code> extra is needed only for the cases <code>test</code> asks GND to build.</p>
@@ -333,6 +333,11 @@ python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
     <a class="btn primary" href="components.html">Back to the component index</a>
     <a class="btn" href="https://github.com/vasiloglou/gnd-public">GND on GitHub</a>
   </div>
+</div></section>
+<section><div class="wrap narrow">
+  <h2>Rules for a recorded component search</h2>
+  <p>Enable <code>require_search</code> in the component index settings to judge new modules, grown modules and coder briefs. <code>changed --staged</code> reads the Git index. <code>changed --range BASE..TIP</code> judges each commit against its parent. A finding that was already present in the parent is standing.</p>
+  <p>The search rules allow a decision that cites a search or a recorded override scoped to the file. Both a new and a grown module need a component. Projects can change remedies and warning levels in their own <code>search-rules.json</code>. The examples run with <code>rules_check.py test --search --require</code>.</p>
 </div></section>
 </main>
 

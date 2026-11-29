@@ -16,12 +16,13 @@
 # Keep the gate commands below in step with gates.yml; tests/test_ci_local.py checks it.
 set -uo pipefail
 
-GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.5.2'
+GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0'
 GATES='set -e
 python3 devtools/build_plugins.py --check
 python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict
 python3 plugins/dvt-milestone/skills/components/scripts/components_index.py changed --base origin/main
 python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require
+python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require
 uv run --no-project --python "$PY" --with pytest python -m pytest tests -q -rs -p no:cacheprovider'
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)

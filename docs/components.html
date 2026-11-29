@@ -278,6 +278,24 @@ the main paths through the system are not described
 </div></section>
 
 <section><div class="wrap narrow">
+  <h2>A search receipt before a new module</h2>
+  <p>A project can enable <code>require_search</code> to check for a recorded search and a reuse decision. In this scratch checkout the first staged change has neither. The second cites a search taken after <code>src/read.py</code> existed. The third cites a search taken before the file was added.</p>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><b>Staged change with GND 0.6.0</b><em>captured</em></div>
+  <pre>$ components changed --staged
+staged fail: module_search p=src/read.py Record a decision citing an ancestral search or record a scoped override.
+staged fail: prior_search_for_addition p=src/read.py Record the search before adding the module or record a scoped override.
+exit 1
+
+$ components changed --staged
+staged fail: prior_search_for_addition p=src/read.py Record the search before adding the module or record a scoped override.
+exit 1
+
+$ components changed --staged
+search rules: no new findings
+exit 0</pre></div>
+  <p>Stage the receipt and decision with the change. The receiving check can inspect the checkout a search observed. It cannot tell whether someone read the hits or worked in another checkout.</p>
+</div></section>
+<section><div class="wrap narrow">
   <h2>What it changes in practice</h2>
   <div class="table-scroll"><table>
     <tr><th>Moment</th><th>Without the index</th><th>With it</th></tr>

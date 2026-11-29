@@ -21,7 +21,7 @@ and a trial is a GND experiment (the owner's direction of 2026-11-29).
   owner's word.
 - **The issues as read:** [notes/issues-2026-11-28.md](notes/issues-2026-11-28.md).
 - **Phase specs:** [notes/phase-1-spec.md](notes/phase-1-spec.md), approved by the owner
-  on 2026-11-29 with D1 to D8 as proposed. Phase 2 has a [spec](notes/phase-2-spec.md) and a [delegated owner gate](notes/phase-2-spec-gate.md). Phases 3–6 are outlines in the plan.
+  on 2026-11-29 with D1 to D8 as proposed. Phase 2 has a [spec](notes/phase-2-spec.md) and a [delegated owner gate](notes/phase-2-spec-gate.md). Phase 3 has a [spec](notes/phase-3-spec.md) and a [delegated owner gate](notes/phase-3-spec-gate.md). Phases 4–6 are outlines in the plan.
 - **Phase 1:** implemented and reviewed, record [002-phase-1.md](002-phase-1.md). One
   review round of the diff, `notes/reviews/phase-1-r1` (Codex, read-only): changes
   requested, 17 findings, all reproduced; 15 fixed (F8 by the owner's ruling: announced,
@@ -30,7 +30,13 @@ and a trial is a GND experiment (the owner's direction of 2026-11-29).
   `auto=true`. Phase 2 is implemented and recorded locally in [003-phase-2.md](003-phase-2.md).
   Claude Code requested changes in [the diff review](notes/reviews/phase-2-r1/review.md).
   The [findings ledger](notes/reviews/phase-2-r1/FINDINGS.md) records the nine dispositions.
-  The phase 2 pull request is the next owner action. Phase 3 starts from merged main.
+  [PR 58](https://github.com/vasiloglou/dev-tools/pull/58) merged at `7ade622` after all three
+  GitHub checks succeeded. The owner authorized a one-time review bypass at `c48bf63`.
+- **Phase 3:** started from that merge with `auto=true` and local commits authorized.
+  The failing search check and spec gate are in `820d0a9`. [Record 004](004-phase-3.md)
+  covers the receipt, change and coder-brief checks. Claude Code returned nine findings.
+  Seven repairs are in `df281ba`. The [findings ledger](notes/reviews/phase-3-r1/FINDINGS.md)
+  gives the reasons for the two rejected changes. Publication is the next owner gate.
 - **Phases:**
   1. The index sees a script that runs another (issue 39).
   2. A hand-off note's inventory is data (issue 40).
@@ -52,4 +58,4 @@ and a trial is a GND experiment (the owner's direction of 2026-11-29).
 - On 2026-11-29 the owner authorized opening phase 1's pull request against `main`
   after local CI.
 - **Records:** [001-plan.md](001-plan.md), the plan gate; [002-phase-1.md](002-phase-1.md),
-  phase 1; [003-phase-2.md](003-phase-2.md), phase 2.
+  phase 1; [003-phase-2.md](003-phase-2.md), phase 2; [004-phase-3.md](004-phase-3.md), phase 3.
