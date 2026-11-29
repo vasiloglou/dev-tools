@@ -496,3 +496,33 @@ def test_report_fix_subject_separator(repo):
     commit(repo, "fix(scope)!: normal separator", GOOD)
     result = json.loads(tool(repo, "report", "--json").stdout)
     assert result["repairs"] == 1
+
+
+def test_versions_due_corpus(repo, local_tool, tmp_path, monkeypatch):
+    from datetime import datetime, timezone, timedelta
+
+    expected = json.loads((ROOT / "tests/coders_corpus/versions.json").read_text())
+    logs = tmp_path / "calls"
+    for name in ("codex", "npm"):
+        fake = tmp_path / name
+        fake.write_text(f'#!/bin/sh\necho "{name} $*" >> "{logs}"\necho 1.2.3\n')
+        fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    path = repo / ".devtools/coders.local.json"
+    path.parent.mkdir()
+    today = datetime.now(timezone.utc).date()
+    for case in expected["due"]:
+        if case["age"] is not None:
+            date = (today - timedelta(days=case["age"])).isoformat()
+            path.write_text(json.dumps({"version":1,"date":date,"answer":"keep"}))
+        logs.write_text("")
+        result = tool(repo, "versions", "--driver", "codex", "--due", "--json", code=case["exit"], script=local_tool)
+        if case["exit"] == 3:
+            row, = json.loads(result.stdout)
+            assert (row["role"], row["installed"], row["latest"]) == ("driver", "1.2.3", "1.2.3")
+            assert logs.read_text().splitlines() == ["codex --version", "npm view @openai/codex version"]
+        else:
+            assert not result.stdout and not result.stderr and not logs.read_text()
+    for answer in expected["answers"]:
+        tool(repo, "versions", "--answered", answer, script=local_tool)
+        assert json.loads(path.read_text()) == {"version":1,"answer":answer,"date":today.isoformat()}
