@@ -352,7 +352,17 @@ def local_config_path(root: Path) -> Path:
 
 
 def load_config(root: Path) -> dict:
-    return deep_merge(load_toml(root / TEAM_CONFIG), load_toml(local_config_path(root)))
+    team = load_toml(root / TEAM_CONFIG)
+    team.pop("trials", None)
+    path = local_config_path(root)
+    local = load_toml(path)
+    if "trials" in local:
+        # A tracked file can be supplied by another developer at checkout.
+        tracked = subprocess.run(["git", "-C", str(path.parent), "ls-files", "--", path.name],
+                                 capture_output=True)
+        if path.resolve() != path.absolute() or tracked.returncode or tracked.stdout or path.resolve() == (root / TEAM_CONFIG).resolve():
+            raise SystemExit("trials require a developer-local, untracked configuration file")
+    return deep_merge(team, local)
 
 
 def table(config: dict, *names: str) -> dict:
@@ -395,6 +405,26 @@ def coder_accounts(config: dict, tool: str, model=None) -> list:
         }
         for account in accounts
     ]
+
+
+def trial_policy(config):
+    table_ = table(config, "trials")
+    if set(table_) - {"coders", "primaries", "every", "max_runs_per_phase"}:
+        raise SystemExit("unknown trials setting")
+    coders = table_.get("coders", [])
+    primaries = table_.get("primaries", ["codex"])
+    if not isinstance(coders, list) or not isinstance(primaries, list):
+        raise SystemExit("trials coders and primaries must be lists")
+    for item in coders + primaries:
+        if not isinstance(item, str):
+            raise SystemExit("expected a trials tool or tool/model")
+        tool, slash, model = item.partition("/")
+        if tool not in KNOWN_TOOLS or (slash and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]*", model)):
+            raise SystemExit("invalid trials tool or model")
+    every, cap = table_.get("every", 0), table_.get("max_runs_per_phase", 3)
+    if any(type(v) is not int or v < 0 for v in (every, cap)):
+        raise SystemExit("trial interval and cap must be nonnegative integers")
+    return dict(coders=list(dict.fromkeys(coders)), primaries=primaries, every=every, max_runs_per_phase=cap)
 
 
 def resolve(config: dict, installed: dict) -> dict:
@@ -443,8 +473,11 @@ def resolve(config: dict, installed: dict) -> dict:
     capacity = len({(row["tool"], row["account"]) for row in pool}) * limits["max_sessions_per_account"]
     coders = {"pool": pool, "fallback": fallback, **limits, "capacity": capacity,
               "effective_tracks": min(limits["max_tracks"], capacity)}
-    return {"configured_coders": configured, "installed": {name: path for name, path in installed.items() if path},
+    result = {"configured_coders": configured, "installed": {name: path for name, path in installed.items() if path},
             "coders": coders, "warnings": warnings}
+    if "trials" in config:
+        result["trials"] = trial_policy(config)
+    return result
 
 
 def render(resolved: dict) -> str:
@@ -460,6 +493,10 @@ def render(resolved: dict) -> str:
         lines.append("  (fallback: Claude Code coder)")
     lines.append("parallel:")
     lines += ["  %s: %s" % (key, coders[key]) for key in (*LIMITS, "capacity", "effective_tracks")]
+    if "trials" in resolved:
+        t = resolved["trials"]
+        lines.append("trials: %s; primaries=%s every=%s max_runs_per_phase=%s" % (
+            ", ".join(t["coders"]) or "(none)", ", ".join(t["primaries"]), t["every"], t["max_runs_per_phase"]))
     lines += ["warning: " + warning for warning in resolved["warnings"]]
     return "\n".join(lines)
 

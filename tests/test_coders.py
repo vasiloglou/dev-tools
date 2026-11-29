@@ -891,3 +891,34 @@ def test_trial_concurrent_cap(repo, trial_project):
         out, err = p.communicate(timeout=45)
         assert p.returncode == 0, (out,err)
     assert len(list((repo/PHASE).rglob("result.json"))) == 3
+
+
+def test_trial_test_not_started_and_local_authority(repo, trial_project):
+    trial_config(repo)
+    args = trial_args()
+    args[args.index("--test") + 1] = '["missing-fixture-command"]'
+    reply = json.loads(tool(repo, *args, script=trial_project).stdout)
+    saved = json.loads((repo / reply["result"]).read_text())
+    row, = saved["rounds"]
+    assert (row["scope_exit"],row["test_exit"],row["outcome"]) == (0, "not run", "test-not-run")
+    tool(repo,"trial","--phase-dir",PHASE,"--import-result",reply["result"],script=trial_project)
+    git(repo,"add","--",".devtools/coders.local.toml")
+    check = tool(repo, *trial_args(task="04-01-T2"), code=2, script=trial_project)
+    assert "pool.py exited" in check.stderr
+
+
+def test_trial_commits_remain_private(repo, trial_project, monkeypatch):
+    import shutil
+    trial_config(repo)
+    fake = Path(shutil.which("qwen"))
+    fake.write_text(fake.read_text() +
+        "\nimport subprocess\nsubprocess.run(['git','switch','-qc','trial-only'],check=True)\n"
+        "subprocess.run(['git','add','answer'],check=True)\n"
+        "subprocess.run(['git','-c','user.name=Fixture','-c','user.email=test@example.invalid','commit','-qm','trial'],check=True)\n")
+    head = git(repo,"rev-parse","HEAD")
+    branches = git(repo,"branch","--list")
+    reply = json.loads(tool(repo,*trial_args(),script=trial_project).stdout)
+    result = json.loads((repo/reply["result"]).read_text())
+    assert result["rounds"][0]["test_exit"] == 0
+    assert git(repo,"rev-parse","HEAD") == head and git(repo,"branch","--list") == branches
+    assert b"new file" in (repo/reply["result"]).with_name("trial.patch").read_bytes()

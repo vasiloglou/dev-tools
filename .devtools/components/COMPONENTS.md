@@ -62,6 +62,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - coding assistants: phase.coder_pool
 - coding round gate: phase.codex_gate
 - compare before replacing: sync.copies
+- compare trials: coders.attribution
 - complete phase: phase.state
 - completed phases: phase.test_selection
 - component catalog: components.index
@@ -140,6 +141,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - import graph: components.index
 - import loop rule: components.rules
 - import loops: components.index
+- import trial result: coders.attribution
 - independent review: review.rounds
 - inferred co-author: coders.attribution
 - init phase folder: phase.state
@@ -236,6 +238,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - report repairs: coders.attribution
 - report rewrites: coders.attribution
 - requirements coverage: phase.state
+- reserve trial: coders.attribution
 - restarted phase numbering: migrate.from_gsd
 - review brief: review.rounds
 - review round: review.rounds
@@ -290,6 +293,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - toml without tomllib: phase.coder_pool
 - track cap: subsystem.phase_status
 - tracked files never replaced: handoff.notes
+- trial policy: phase.coder_pool
 - unanswered reread line: components.index
 - unassigned baseline: components.index
 - unassigned modules: components.index
@@ -309,8 +313,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The plugins
 
 ### coders.attribution
-- does: Stamp coder trailers from explicit or model-selected pool entries, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, and record coding rounds and verify their task commits (coders_tool.py)
-- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits, select pool model
+- does: Stamp coder trailers from explicit or model-selected pool entries, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, record coding rounds, verify their task commits, and run and compare isolated secondary trials (coders_tool.py)
+- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits, select pool model, reserve trial, import trial result, compare trials
 - status: canonical
 - modules: skills/coders/scripts/coders_tool.py
 - uses: (none)
@@ -430,8 +434,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is one envelope with exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value checked for its type; the settings envelope after the parser); does and verbs still true
 
 ### phase.coder_pool
-- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, and expose configured models including unavailable tools (coder_pool.py show)
-- verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, gemini coder, qwen coder, kimi coder, claude fallback, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib
+- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
+- verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, gemini coder, qwen coder, kimi coder, claude fallback, trial policy, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib
 - status: canonical
 - modules: skills/phase/process-phase/scripts/coder_pool.py
 - uses: (none)
@@ -489,4 +493,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: phase.state -> phase.coder_pool
 - notes: A run-time call, which the import graph cannot see: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
-- reread: 2026-11-29, agent-quality phase 5: phase_tool.py still reads coders.effective_tracks from show --json. Selecting multiple models on one tool/account now shares its session limit, so the plan-wave warning uses the available account capacity.
+- reread: 2026-11-29, agent-quality phase 6: phase_tool.py still consumes coders.effective_tracks; the optional top-level trials policy has a separate phase-wide run cap.

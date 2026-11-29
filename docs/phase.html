@@ -451,6 +451,8 @@ parallel:
   capacity: 1
   effective_tracks: 1</pre></div>
   <p class="caption">Captured from <code>coder_pool.py show</code> with the two models selected and <code>max_sessions_per_account = 1</code>.</p>
+  <h3>Try a secondary coder on the same task</h3>
+  <p>A developer can enable trials in the local coder configuration. The supervisor announces sampled tasks, gives each trial the primary brief and base commit, and checks its scope and tests in a disposable working tree. A cap limits runs across tracks. The supervisor imports the result between tasks. <a href="coders.html">See the measured trial.</a></p>
   <h2 id="parallel">Plans that run side by side</h2>
   <p>Independent plans share a wave and run at the same time, each in its own working copy. That only works when they touch different files. Before you approve the plans, one check reads them together. It lists two plans of one wave that name the same file, a plan that depends on one in a later wave, and a plan whose list of tests differs from what its tasks claim.</p>
 <div class="term"><div class="bar"><i></i><i></i><i></i><b>a scratch project · two plans in one wave</b><em>captured</em></div>
