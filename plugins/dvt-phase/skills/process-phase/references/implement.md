@@ -191,9 +191,13 @@ replay, oracle-validation or evidence-review round.
 
 Commit when the focused tests are green and the task is in scope: `git add <task files + new tests/unit/**>` then `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
 
+When the project takes the coders skill, the supervisor obtains `line` first with `stamp --from-pool TOOL/ACCOUNT` and the model that actually ran. For supervisor edits, use `stamp --tool TOOL --model MODEL`. On success add `--trailer "$line"` to the commit and immediately run the coder check with `--base HEAD~1`. Follow the coders skill if it refuses.
+
 ## 3. Locked acceptance tests
 
 `check --testlock NN` covers every file in `tests/acceptance/pNN_<slug>/` (helpers too) and every declared fixture. If a locked test looks wrong, stop and show the evidence. The only way forward: a DEC (test id, problem, replacement) → the user approves → you (not codex) edit the test → `phase_tool.py testlock --phase NN --write --relock --dec DEC-NNN` → its own commit `test(NN): re-lock acceptance tests (DEC-NNN)`, never bundled into a `feat` commit.
+
+For a project using coders, the supervisor stamps the re-lock commit with its own tool and model, adds the resulting trailer, then checks `--base HEAD~1`.
 
 **Oracle correction.** When an independent check shows that a locked test's helper or expected value is wrong while the product is right (a counterexample run on real data, attached), the supervisor writes the DEC with the counterexample. Such DECs are batched: the user approves them together at the next status line, then there is one re-lock and one commit. A change to what the product must do (a contract change) is never an oracle correction. It keeps the per-DEC gate.
 
@@ -213,6 +217,7 @@ Commit when the focused tests are green and the task is in scope: `git add <task
 
 - Record material deviations briefly. One that changes a LOCKED CX, a thesis or a test needs a human gate. DISCRETION choices get a one-line rationale.
 - Per plan, write `NN-MM-SUMMARY.md` (`templates/SUMMARY.md`): commits, focused tests/results, material deviations and unresolved failures. Do not create per-round evidence packets. Commit `docs(NN-MM): summary`.
+- For a counted WIP commit in a project using coders, stamp the coder or coders who wrote the staged work and immediately check `--base HEAD~1`. Resolve unknown authorship with the owner before committing.
 - To pause, fill `.continue-here.md` (include the coder session id and its pool) and commit `wip(NN): pause at NN-MM-T<k>`.
 - When the phase continues with another assistant, on another machine or in a later session, also write the branch's hand-off note with the `dev-handoff` skill, where the project has it: a coder session id does not resolve elsewhere, so the note carries the running jobs, the spend so far and the user's instructions for this phase.
 - To leave: required acceptance/focused results are current and green, `check --testlock NN` clean, then `advance --to implemented`. Verify reuses these results and performs the one final full regression run; no fresh verifier is mandatory.

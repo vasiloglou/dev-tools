@@ -39,6 +39,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - carry ignored files: handoff.notes
 - changed paths: phase.codex_gate
 - changed since base: components.index
+- check commit attribution: coders.attribution
 - check copies: sync.copies
 - check index stale: components.index
 - check plans: phase.state
@@ -140,6 +141,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - import loop rule: components.rules
 - import loops: components.index
 - independent review: review.rounds
+- inferred co-author: coders.attribution
 - init phase folder: phase.state
 - inserted phase: phase.test_selection
 - install skills: sync.copies
@@ -154,6 +156,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - layers toml: components.rules
 - ledger validation: review.rounds
 - line budget: phase.codex_gate
+- lines by coder: coders.attribution
 - lines only the project has: sync.copies
 - link without its target: components.index
 - list components by area: components.index
@@ -264,6 +267,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - source encoding: components.index
 - spec_from_file_location: components.index
 - stale local main: components.index
+- stamp coder: coders.attribution
 - standing check for code fitted to its examples: review.rounds
 - starter catalog: components.index
 - starter config: sync.copies
@@ -305,8 +309,19 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ## The plugins
 
+### coders.attribution
+- does: Stamp coder trailers, check commits for attribution, and count lines at HEAD by coder and component (coders_tool.py)
+- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author
+- status: canonical
+- modules: skills/coders/scripts/coders_tool.py
+- uses: (none)
+- used_by: (none)
+- runs: components.index, phase.coder_pool
+- also_runs: components.index, phase.coder_pool
+- tests: tests/test_coders.py, tests/test_plugins.py
+
 ### plugins.build
-- does: Build the dvt-phase and dvt-milestone plugins in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
+- does: Build the dvt-phase and dvt-milestone plugins including their shared coder attribution skill in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
 - verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvt-phase, dvt-milestone, installed from plugin note, plugin agents, file modes, remove stale plugin files
 - status: canonical
 - modules: devtools/build_plugins.py
@@ -366,7 +381,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.rules
-- run_by: components.rules
+- run_by: coders.attribution, components.rules
 - part_of: subsystem.rule_check
 - also_runs: components.rules
 - tests: tests/test_tools.py, tests/test_index_cache.py
@@ -438,7 +453,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/phase/process-phase/scripts/coder_pool.py
 - uses: (none)
 - used_by: (none)
-- run_by: phase.state
+- run_by: coders.attribution, phase.state
 - part_of: subsystem.phase_status
 - tests: tests/test_tools.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). show exits 0 even with an empty pool (nothing on PATH gives effective_tracks 0); bad limits warn and use 4, bad TOML exits 1. A linked worktree without a local file of its own reads the main checkout's. It carries its own small TOML reader for a Python without tomllib. phase_tool.py runs show --json (subsystem.phase_status).

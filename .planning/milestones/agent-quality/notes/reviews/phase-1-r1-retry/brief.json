@@ -1,0 +1,215 @@
+{
+  "base": "9d8aa4d",
+  "claims": [
+    "Counted roots, pending changes and authored merge resolutions receive a validated attribution.",
+    "Standing line counts agree with Git and every counted file is grouped once.",
+    "Both plugins and both synced examples can use the commands their layout supports."
+  ],
+  "created": "2026-11-29T15:44:11.536998+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/agent-quality/notes/reviews/phase-1-r1-retry/diff.patch",
+      "sha256": "75d04b8a671b462b9d56bdfe478b6d085265948f9f7bdf7a3ccd835c7f680b7d"
+    },
+    {
+      "path": ".devtools/coders_tool.settings.json",
+      "sha256": "5e647ee7ce8d73292f37dc6added5af02511f209ec94af7e6530c4925cc923fa"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "5d8e9605625bc51d754779cc02b5c682ef08929f9047d59c3966c2020bc1ef78"
+    },
+    {
+      "path": ".devtools/components/graph.md",
+      "sha256": "cd0a8e33e7fcb123f640be9281c962d56186edc03c9bc6cbb7a67327875684c8"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "cd2a49c0d7fc50fdbb4f1d2fb67ca01bcaa5bc87ef395db8d0aead14d9b975b6"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "7821e3d9405ffd92079c327e0a692d08a0037e08f27bdba7c02f1b9fe545511b"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/README.md",
+      "sha256": "f0c65f8efc072ac07361858be7a762fe02cd99a3eebe25f272ffe6b12cfd0179"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/phase-1-gate.md",
+      "sha256": "e16183ba81846392a9c7a678d932946b937d0f41574c6ff09099d3c4227fbdf8"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/phase-1-spec.md",
+      "sha256": "36c93a9f5a31cef6c830b8d81caafc0d5caf180cddd5805cf3a4ec64b36c2eab"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "228f55050da4d6aa2825633f0130dfa59d8d7d88d48356f0b5ea029131630a6b"
+    },
+    {
+      "path": "README.md",
+      "sha256": "fdd42fc64152783053f723fb59e378da0ab364bd7f092898d916586929f55a8f"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "fecf23c4b3c2c29381d4c14cacb998939eb53f5791b99ab7e4e0bc7972c44524"
+    },
+    {
+      "path": "devtools/build_plugins.py",
+      "sha256": "cb2189e5b923f86b13c2199ab84f964145b935cc2bb8e035908082fe30273a39"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "33aa0465c4d92efc616882e4527072b5cbcf7d977925c5228add7fa9d93bef9b"
+    },
+    {
+      "path": "docs/index.html",
+      "sha256": "7fa394862dac84500acac3bdef17aefe80d6274d15dc2e548826cf91b84e5b9c"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "39531f61ee22a8f12f649838ce06b50f37bfa4eb6ce7f13c47476aa6f5856886"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "d513ab4c8b4aaf51afc9782dfd3fd7ac15e2974e5620e440c3b4870c41148244"
+    },
+    {
+      "path": "examples/milestone-project.devtools.toml",
+      "sha256": "cb8fe6dcfc1fa6c61ac88a79b5d0cef1b7c7b9fd2984f3a7460219e7724a0dbf"
+    },
+    {
+      "path": "examples/phase-project.devtools.toml",
+      "sha256": "7e321fa0fa890fa862c2929809093e26b7957043267d0cbc75bf5aa0219c65e7"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "239dad9b9aa62c1d690e55227fd76d5108cd353feee7063d0ac7674be7d16d9d"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/coders/SKILL.md",
+      "sha256": "80aeecc60356bfb72e6668cbf5edd5bfe25f91db8cb60fa8293d71b63901620f"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/coders/scripts/coders_tool.py",
+      "sha256": "22d1f5b4c826e31c3335fef85700ca5ac349ff9fbb988949346775fdeb271952"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/process-phase/SKILL.md",
+      "sha256": "e2b1e535182cd8718620d0d9216a3d7a63e7e6c782a6850a6c82225fe844fd50"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "d644144ec869c26f063279fac62d3a04230add0f8b1c6bed5182d93d56beed4e"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/coders/SKILL.md",
+      "sha256": "1d5fe83298e3de9850f3570dadc3b3704286ed759b8502e7f80b24f30d68683f"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/coders/scripts/coders_tool.py",
+      "sha256": "22d1f5b4c826e31c3335fef85700ca5ac349ff9fbb988949346775fdeb271952"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/SKILL.md",
+      "sha256": "a48adc18b87d5ee4fbf09726e5d1ace7a8db1dc5dee26d2d80dcd104b4c75cd4"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/close.md",
+      "sha256": "070ede33449e235a9fccaef33676f953d6581034eb19e9c05f58007e6e161f18"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/implement.md",
+      "sha256": "335e3ff566638995c572c61f977fd95b5116b84cfeb96e746598dbc7ad5941f6"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/specify.md",
+      "sha256": "832d2bb12668e5c1c430d2b8683998d89906e552f521d41e7b488039ebb8cafd"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "8334480c86ef5c5495b08a8c5be4a6217f6d39b7afec06b5be8b555a0060734c"
+    },
+    {
+      "path": "skills/coders/scripts/coders_tool.py",
+      "sha256": "22d1f5b4c826e31c3335fef85700ca5ac349ff9fbb988949346775fdeb271952"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "345a0174708157bad866c8e58c93be316422b217e3d055150c40677f9b83fb53"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "4f22446998275d27ae99b3b2b0dbf5311026fe54b4f98f6d405265f20933def1"
+    },
+    {
+      "path": "skills/phase/process-phase/references/close.md",
+      "sha256": "6d39ab3bd411f40a6c88d5ac63530d3d3944585f15770de6c7a3484dfd1256f5"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "f80da59850203df7d5a2328f630ba3808d3d6d8271db908453a821f8e1a7d993"
+    },
+    {
+      "path": "skills/phase/process-phase/references/specify.md",
+      "sha256": "d4cc331d60c27631a42783764a77ce52ef096f56361211cae566f8d5c4485016"
+    },
+    {
+      "path": "tests/coders_corpus/README.md",
+      "sha256": "c16e67a7c72011fe52bd8d49f6a8578c91e9b01c1a1bce98cc34bcfd442dc3be"
+    },
+    {
+      "path": "tests/coders_corpus/expected.json",
+      "sha256": "cea751218653394fe43d840d22bdb75c75a48cdbdd6c7ac7d189a1e54541aeed"
+    },
+    {
+      "path": "tests/test_coders.py",
+      "sha256": "466ecb54c8e5e1cdc93f658f40bcb7af97e59b0af633cc33d8c77479f65e0121"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "ff4f1425b3bda9e6789d2fe19e48936f7ecbf5055ecc2b65d6dbb149bdc113b8"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "765aec12c74539b1a90d44a1d03219f73ca1826bc00580fb523ed6556df58e6d"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "437956488775f121871775a24faec11853c18ed44b418c1a36fc4b1e465ebd29"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "04f5b429851e44b209aaeaa0b16e1a20076594a7bedb7ec4dcf680a485e48ca1"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "75d04b8a671b462b9d56bdfe478b6d085265948f9f7bdf7a3ccd835c7f680b7d"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/reviews/phase-1-r1/review.md",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/reviews/phase-1-r1/run.json",
+      "sha256": "1bd39e59bc26cf9ad25d99921ee9443ac3d069e03221fc07c9e894a14fa2a5f6"
+    }
+  ],
+  "head": "2d0c8f9412e4a54404801f624a47bff9f19bb578",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/agent-quality/notes/reviews/phase-1-r1/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/agent-quality/notes/reviews/phase-1-r1/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/agent-quality/notes/reviews/phase-1-r1/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/agent-quality/notes/reviews/phase-1-r1/diff.patch (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/agent-quality/notes/reviews/phase-1-r1/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/agent-quality/notes/reviews/phase-1-r1/run.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Which legal Git histories, delivered layouts, or workflow commit sites contradict the phase 1 spec? Evaluate the diff, including the real CLI and its tests.",
+  "subject": "phase",
+  "version": 1
+}

@@ -1,0 +1,105 @@
+{
+  "trailers": {
+    "human": {
+      "value": "human",
+      "refused_part": null
+    },
+    "simple": {
+      "value": "codex/m",
+      "refused_part": null
+    },
+    "vendor": {
+      "value": "gemini/acme/Model-1.2:v3",
+      "refused_part": null
+    },
+    "attributes": {
+      "value": "claude/m; effort=high; cli=2.1.0-rc+1",
+      "refused_part": null
+    },
+    "reversed": {
+      "value": "codex/m; cli=1; effort=low",
+      "refused_part": null
+    },
+    "folded": {
+      "value": "codex/m;\n effort=high",
+      "refused_part": null
+    },
+    "empty": {
+      "value": "",
+      "refused_part": "empty"
+    },
+    "model": {
+      "value": "codex/",
+      "refused_part": "model"
+    },
+    "tool": {
+      "value": "mystery/m",
+      "refused_part": "tool"
+    },
+    "field": {
+      "value": "codex/m; region=west",
+      "refused_part": "region"
+    },
+    "empty-effort": {
+      "value": "codex/m; effort=",
+      "refused_part": "effort"
+    },
+    "repeat": {
+      "value": "codex/m; cli=1; cli=2",
+      "refused_part": "cli"
+    },
+    "version": {
+      "value": "codex/m; cli=v2",
+      "refused_part": "cli"
+    },
+    "separator": {
+      "value": "codex/m;effort=high",
+      "refused_part": "separator"
+    },
+    "control": {
+      "value": "codex/m\u001fother",
+      "refused_part": "model"
+    },
+    "human-model": {
+      "value": "human/m",
+      "refused_part": "human"
+    },
+    "effort-case": {
+      "value": "codex/m; effort=High",
+      "refused_part": "effort"
+    }
+  },
+  "histories": {
+    "missing": {
+      "exit": 1,
+      "refused": [
+        "change"
+      ]
+    },
+    "excluded": {
+      "exit": 0,
+      "refused": []
+    },
+    "old": {
+      "exit": 0,
+      "refused": []
+    },
+    "mixed": {
+      "exit": 1,
+      "refused": [
+        "first",
+        "last"
+      ]
+    },
+    "closing": {
+      "exit": 0,
+      "refused": []
+    },
+    "root": {
+      "exit": 1,
+      "refused": [
+        "base"
+      ]
+    }
+  }
+}

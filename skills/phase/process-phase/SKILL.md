@@ -153,6 +153,8 @@ silent paid calls.
 Keep a concise task/plan summary, check the lock, and advance to `implemented`
 when required focused/acceptance tests pass.
 
+Where the project takes the `coders` skill, stamp counted commits and check their attribution. Specify names the test writer, Implement names each task coder, and Close checks the phase range.
+
 Details: `references/implement.md`; template: `templates/SUMMARY.md`.
 
 ## Step 5 — Verify

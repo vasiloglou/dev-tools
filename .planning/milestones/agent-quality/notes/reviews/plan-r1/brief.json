@@ -1,0 +1,102 @@
+{
+  "base": null,
+  "claims": [
+    "The baseline in plan section 3 describes what this repository's scripts and skills do at d878631: who codes in each workflow, what coder_pool.py show --json prints, and what components_index.py facts --modules prints.",
+    "A Coded-By trailer written as the phase 1 spec's grammar says is returned by git's own trailer reader with the format string the spec names, survives git cherry-pick and git rebase, and is refused or accepted by the grammar table with no ambiguous case.",
+    "Under the phase 1 design, check --base with --pending covers every commit of a phase in both workflows, including the commit that carries the phase record, and a project with no trailers in its history can adopt the gate without rewriting history.",
+    "Under the phase 1 design, the lines who reports sum to the line counts of the counted files, and every line whose commit has no trailer is reported as unknown.",
+    "The default locations of the pool script and the index script in the phase 1 spec resolve in a plugin install and in a project synced from each example config, and the sync and the plugin build need only the changes the spec lists.",
+    "The definitions of a repair and a rewrite in plan section 2 and decisions D7 and D8 give every later change to a coder's line exactly one outcome that git history can decide.",
+    "Phases 3 to 6 as outlined can each be specified without a decision the plan does not list, and no phase depends on one the plan lets the owner cut.",
+    "Every completion predicate C1 to C10 has a gate or ruling that can fail it, every criterion of section 4 can be tested without a real coding agent or the network except where the plan says a real run is needed, and every gate command in plan section 9 that is not marked unresolved can run as written from the repository root.",
+    "Each of the nine design rules S0.1 to S0.9 can be discharged by the phases as outlined, and none contradicts another rule, a project standing rule or a criterion."
+  ],
+  "created": "2026-11-29T14:39:57.348677+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/agent-quality/notes/agent-quality-plan.md",
+      "sha256": "0df9d9a5466541e56112142b46715f848e8d26994e80fad31963d95de2583d0d"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/phase-1-spec.md",
+      "sha256": "335cc97d0336164ac5e34b43302d89db75ba43ace6ef9cc7a44064015602c412"
+    },
+    {
+      "path": ".devtools/project.md",
+      "sha256": "407c6dab4a56b6276f17e18efce48b831b35eb7d5b9d92271ebb6a2e64546ca6"
+    },
+    {
+      "path": ".planning/PROJECT.md",
+      "sha256": "d6b274e2937a8e44fa652ba46e4fdf1260460a8fb1a2a28dd37d67eea591df08"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "2aa20beafc95d7fda49583f5c852b8091f40ff64e1d21c5c0ee0c1c3c9730e60"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "0f359a57bd055a2545989724bf13f6f455ca3887d86c8dfe958a1d4d462bcdbe"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/coder_pool.py",
+      "sha256": "3f23de0f51ca2d96df305c550c50ff839ab93b48fb1a46611bf6183abd99f585"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/codex_gate.py",
+      "sha256": "66f9cfeae96b82e6a4b3a757da94278c95a08dba2d8b2ccadcbc1524bae3e698"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "5b87c07077c8fbc343512f2c5f17fced82b27e712ffbefa5d62afd57bd581066"
+    },
+    {
+      "path": "skills/phase/process-phase/references/close.md",
+      "sha256": "cc5dc9512acf930ffa9099c2f4e4edea88109a0b23def26ed5b27689b52575f1"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "103e6f5482493fd631971a89bfb0262c2de7d38b19ad2a91f3e88bff440c12bd"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "a8658f13966b03f5fa387741fae26cedece0da7fef4b7dc5e2a1e8d9338585d2"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/milestone-record-format.md",
+      "sha256": "972994875107bb610a8b18f262c42ddd1777affd2efd6e1d8583b82c7f5d9f09"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "c95e475d6f4cdaccb10a1a6c7c0681f2079c09c8ed66f90eb23c1486d8ed8422"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "d002d06876650a2e3a20ae3946361f4f96a91a7e34e9d11dd4a3638082656efb"
+    },
+    {
+      "path": "devtools/build_plugins.py",
+      "sha256": "a98b0d93ef4df6286c4c72d74986464d2f80c4b9c7d4b80eb09fc3e0b04ca674"
+    },
+    {
+      "path": "devtools/sync.py",
+      "sha256": "c3632fc092eb44208e20e04a3124e2a109c3a6031b6c6a0b58b3fc85160d27fd"
+    },
+    {
+      "path": "examples/milestone-project.devtools.toml",
+      "sha256": "7221089d737f9e94711e1da7eed26a1140d4e5e50d41b139e376f5351945a2e3"
+    },
+    {
+      "path": "examples/phase-project.devtools.toml",
+      "sha256": "71caa4a90c9d365c5a9e77dde8267fa6a74a962ca9c085bc82074b58647b8769"
+    }
+  ],
+  "head": "d8786310f73504f2a6c1b8635cb27ed98efbad6a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can each phase of this plan be implemented and tested as written, and would a project that takes the result be able to tell which coding agent wrote its code and what later happened to that code?",
+  "subject": "plan",
+  "version": 1
+}

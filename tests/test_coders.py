@@ -1,0 +1,364 @@
+"""CLI contracts for coder attribution, against disposable Git repositories."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "skills/coders/scripts/coders_tool.py"
+CORPUS = json.loads((ROOT / "tests/coders_corpus/expected.json").read_text())
+GOOD = "Coded-By: codex/m"
+
+
+def run(repo, *args, **kwargs):
+    return subprocess.run(args, cwd=repo, capture_output=True, text=True, **kwargs)
+
+
+def git(repo, *args):
+    result = run(repo, "git", *args)
+    assert result.returncode == 0, result.stderr
+    return result.stdout.strip()
+
+
+def commit(repo, subject, trailers="", path="src/a.py", content=None):
+    target = repo / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content if content is not None else subject + "\n")
+    git(repo, "add", "--", path)
+    git(repo, "commit", "-qm", subject + "\n\n" + trailers)
+    return git(repo, "rev-parse", "HEAD")
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    root = tmp_path / "repo"
+    root.mkdir()
+    git(root, "init", "-qb", "main")
+    git(root, "config", "user.name", "Fixture")
+    git(root, "config", "user.email", "fixture@example.invalid")
+    return root
+
+
+def tool(repo, *args, code=0, script=SCRIPT):
+    result = run(repo, sys.executable, str(script), *args)
+    assert result.returncode == code, (result.stdout, result.stderr)
+    return result
+
+
+@pytest.mark.parametrize("case", CORPUS["trailers"])
+@pytest.mark.parametrize("configured", [False, True], ids=["defaults", "custom-git"])
+def test_trailer_corpus(repo, case, configured):
+    base = commit(repo, "base")
+    if configured:
+        git(repo, "config", "trailer.separators", "=")
+        git(repo, "config", "i18n.logOutputEncoding", "UTF-16LE")
+    entry = CORPUS["trailers"][case]
+    trailer = "Coded-By: " + entry["value"]
+    refused = entry["refused_part"]
+    for label, block in [("alone", trailer), ("paired", trailer + "\n" + GOOD)]:
+        commit(repo, label, block)
+        check = tool(repo, "check", "--base", base, code=int(bool(refused)))
+        if refused:
+            assert refused in check.stdout
+        base = git(repo, "rev-parse", "HEAD")
+
+
+@pytest.mark.parametrize("case", CORPUS["histories"])
+def test_history_corpus(repo, case):
+    commits = {"base": commit(repo, "base")}
+    base = commits["base"]
+    if case == "missing":
+        commits["change"] = commit(repo, "change")
+    elif case == "excluded":
+        commit(repo, "plan", path=".planning/plan.md")
+    elif case == "old":
+        commit(repo, "credited", GOOD)
+    elif case == "mixed":
+        commits["first"] = commit(repo, "first")
+        commit(repo, "credited", GOOD)
+        commits["last"] = commit(repo, "last")
+    elif case == "closing":
+        commit(repo, "close", GOOD + "\nRecord: .planning/record.md")
+    else:
+        assert case == "root"
+    args = ["--all"] if case == "root" else ["--base", base]
+    expected = CORPUS["histories"][case]
+    check = tool(repo, "check", *args, "--json", code=expected["exit"])
+    rows = json.loads(check.stdout)
+    assert sorted(r["commit"] for r in rows) == sorted(commits[k] for k in expected["refused"])
+
+
+@pytest.fixture
+def local_tool(tmp_path):
+    import shutil
+
+    folder = tmp_path / "skills/coders/scripts"
+    folder.mkdir(parents=True)
+    return Path(shutil.copy(SCRIPT, folder))
+
+
+def configure(script, **settings):
+    script.with_suffix(".settings.json").write_text(json.dumps(settings))
+
+
+def test_stamp_pending_and_committed(repo, tmp_path):
+    base = commit(repo, "base")
+    (repo / "src/a.py").write_text("staged\n")
+    git(repo, "add", "src")
+    message = tmp_path / "message"
+    message.write_text("close\n")
+    check = lambda code: tool(repo, "check", "--base", base, "--pending", str(message), code=code)
+    assert "(pending)" in check(1).stdout
+    stamp = tool(repo, "stamp", "--tool", "codex", "--model", "m1", "--cli-version", "1").stdout
+    message.write_text("close\n\n" + stamp + "Record: .planning/record.md\n")
+    check(0)
+    (repo / "second").write_text("also staged\n")
+    git(repo, "add", "second")
+    git(repo, "commit", "-qF", str(message))
+    assert "1 commit(s) checked" in tool(repo, "check", "--base", base).stdout
+    git(repo, "commit", "--amend", "-qm", "other message")
+    assert git(repo, "rev-parse", "--short", "HEAD") in tool(repo, "check", "--base", base, code=1).stdout
+
+
+def test_pool_stamp(repo, local_tool, tmp_path, monkeypatch):
+    fake = tmp_path / "codex"
+    fake.write_text("#!/bin/sh\necho codex-cli 9.9.9\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    pool = repo / "pool.py"
+    configure(local_tool, pool_script="pool.py")
+    for model, effort in [("actual", "high"), ("", "")]:
+        entry = dict(tool="codex", account="private", env={"TEST": "private-value"}, model=model, effort=effort)
+        pool.write_text("import json\nprint(json.dumps(" + repr({"coders": {"pool": [entry]}}) + "))\n")
+        args = ["stamp", "--from-pool", "codex/private"]
+        if model:
+            result = tool(repo, *args, script=local_tool)
+            assert result.stdout == "Coded-By: codex/actual; effort=high; cli=9.9.9\n"
+            assert not result.stderr
+        else:
+            assert "--model" in tool(repo, *args, script=local_tool, code=2).stderr
+        override = "m2" if model else "default"
+        result = tool(repo, *args, "--model", override, script=local_tool)
+        assert result.stdout == f"Coded-By: codex/{override}" + ("; effort=high" if effort else "") + "; cli=9.9.9\n"
+        assert not result.stderr
+
+
+def test_counts_groups_and_historical_identity(repo, local_tool):
+    configure(local_tool, index_script="index.py", coauthor_map={"Historical Writer": "claude/older"})
+    commit(repo, "first", GOOD, content="".join(f"value {n}\n" for n in range(10)))
+    commit(repo, "mixed", GOOD + "\nCoded-By: claude/m", "b", "last line")
+    commit(repo, "empty", path="empty", content="")
+    commit(repo, "old", "Co-Authored-By: Historical Writer <fixture@example.invalid>", "old")
+    commit(repo, "body", "Co-Authored-By: Historical Writer <fixture@example.invalid>\n\nend of body", "unknown")
+    (repo / "link").symlink_to("b")
+    (repo / "binary").write_bytes(b"\0abc")
+    git(repo, "add", "link", "binary")
+    git(repo, "commit", "-qm", "other")
+    rows = [{"component": group, "path": path} for group, path in
+            [("a.x", "src/a.py"), ("b.y", "src/a.py"), ("a.x", "b")]]
+    (repo / "index.py").write_text("import json\nprint(json.dumps(" + repr({"facts": {"component_has_module": rows}}) + "))")
+    (repo / "b").write_text("working tree differs\n")
+    result = tool(repo, "who", "--json", script=local_tool)
+    assert json.loads(result.stdout) == [
+        dict(group="(no component)", coder="claude/older", inferred=True, lines=1),
+        dict(group="(no component)", coder="unknown", inferred=False, lines=1),
+        dict(group="a.x", coder="claude/m + codex/m", inferred=False, lines=1),
+        dict(group="a.x + b.y", coder="codex/m", inferred=False, lines=10),
+    ]
+    assert "skipped: 2 file(s)" in result.stderr and "note:" in result.stderr
+    refused = json.loads(tool(repo, "check", "--all", "--json", code=1, script=local_tool).stdout)
+    assert {"old", "body"} <= {row["subject"] for row in refused}
+
+
+def test_pathspec_fallback_and_settings_errors(repo, local_tool, tmp_path):
+    for path in ("src/a/x.py", "src/b/x.py", "src/b/y.py"):
+        commit(repo, path, GOOD, path)
+    result = tool(repo, "who", "--json", "src/*/x.py", script=local_tool)
+    assert [r["group"] for r in json.loads(result.stdout)] == ["src/a/x.py", "src/b/x.py"]
+    assert not result.stderr
+    rows = json.loads(tool(repo, "who", "--by", "folder", "--json", script=local_tool).stdout)
+    assert [(r["group"], r["lines"]) for r in rows] == [("src/a", 1), ("src/b", 2)]
+    assert "index_script" in tool(repo, "who", "--by", "component", script=local_tool, code=2).stderr
+    assert "pool_script" in tool(repo, "stamp", "--from-pool", "codex", script=local_tool, code=2).stderr
+    assert "git" in tool(tmp_path, "who", code=2).stderr
+    assert tool(repo, "check", "--base", "no-such-base", code=2).stderr
+    configure(local_tool, surprise=True)
+    assert "surprise" in tool(repo, "who", script=local_tool, code=2).stderr
+
+
+def test_cherry_pick_rebase_and_moved_block(repo):
+    base = commit(repo, "base")
+    git(repo, "checkout", "-qb", "source")
+    block = "an identifiable line that belongs to the first coder\n" * 4
+    other = "another distinctive line that stays in the file\n" * 8
+    pick = commit(repo, "block", GOOD, "story", block + other)
+    git(repo, "checkout", "-qb", "target", base)
+    commit(repo, "target", GOOD, "target")
+    git(repo, "cherry-pick", pick)
+    for _ in range(2):
+        tool(repo, "check", "--base", base)
+        assert json.loads(tool(repo, "who", "--json", "story").stdout)[0]["coder"] == "codex/m"
+        if _ == 0:
+            git(repo, "checkout", "-qb", "third", base)
+            commit(repo, "third", GOOD, "third")
+            git(repo, "rebase", "third", "target")
+    commit(repo, "move", "Coded-By: claude/m", "story", other + "".join("  " + s for s in block.splitlines(True)))
+    assert json.loads(tool(repo, "who", "--json", "story").stdout) == [
+        dict(group="story", coder="codex/m", inferred=False, lines=12)
+    ]
+
+
+@pytest.mark.parametrize("kind", ["independent", "same-file", "conflict", "extra", "octopus", "octopus-extra"])
+def test_merge_gate(repo, kind, tmp_path, monkeypatch):
+    import shutil
+
+    base = commit(repo, "base", content="one\ntwo\nthree\nfour\nfive\n")
+    git(repo, "checkout", "-qb", "side")
+    commit(repo, "side", GOOD, content="One\ntwo\nthree\nfour\nfive\n")
+    git(repo, "checkout", "-q", "main")
+    if kind == "conflict":
+        commit(repo, "main", GOOD, content="ONE\ntwo\nthree\nfour\nfive\n")
+        assert run(repo, "git", "merge", "--no-commit", "side").returncode == 1
+        git(repo, "checkout", "--ours", "src/a.py")
+        git(repo, "add", "src/a.py")
+    else:
+        if kind == "same-file":
+            commit(repo, "main", GOOD, content="one\ntwo\nthree\nfour\nFIVE\n")
+        else:
+            commit(repo, "main", GOOD, "main-file")
+        branches = ["side"]
+        if kind.startswith("octopus"):
+            git(repo, "checkout", "-qb", "third", base)
+            commit(repo, "third", GOOD, "third-file")
+            git(repo, "checkout", "-q", "main")
+            branches.append("third")
+        git(repo, "merge", "--no-ff", "--no-commit", *branches)
+        if kind.endswith("extra"):
+            (repo / "extra").write_text("added in the merge")
+            git(repo, "add", "extra")
+    git(repo, "commit", "-qm", "merge")
+    refused = kind in ("extra", "conflict", "octopus-extra")
+    rows = json.loads(tool(repo, "check", "--base", base, "--json", code=int(refused)).stdout)
+    assert [r["commit"] for r in rows] == ([git(repo, "rev-parse", "HEAD")] if refused else [])
+    git(repo, "commit", "--amend", "-qm", "merge\n\n" + GOOD)
+    tool(repo, "check", "--base", base)
+    if kind == "conflict":
+        real = shutil.which("git")
+        fake = tmp_path / "git"
+        fake.write_text(f'#!/bin/sh\ncase " $* " in *" --version "*) echo "git version 2.30";; *) exec "{real}" "$@";; esac\n')
+        fake.chmod(0o755)
+        monkeypatch.setenv("PATH", str(tmp_path) + ":" + os.environ["PATH"])
+        assert "2.36" in tool(repo, "check", "--base", base, code=2).stderr
+
+
+def test_attribute_snapshot_and_refused_trailers(repo):
+    commit(repo, "attributes", GOOD, ".gitattributes", "data -diff\n")
+    commit(repo, "data", GOOD, "data", "binary by attribute\n")
+    commit(repo, "unusable", GOOD + "\nCoded-By: invalid", "other")
+    (repo / ".gitattributes").write_text("data diff\n")
+    rows = json.loads(tool(repo, "who", "--by", "file", "--json").stdout)
+    assert all(r["group"] != "data" for r in rows)
+    assert next(r["coder"] for r in rows if r["group"] == "other") == "unknown"
+
+
+def test_custom_excludes_and_root_summary(repo, local_tool):
+    configure(local_tool, exclude=["notes/", "generated"])
+    commit(repo, "base", path="generated")
+    commit(repo, "notes", path="notes/entry")
+    assert "0 commit(s) checked" in tool(repo, "check", "--all", script=local_tool).stdout
+    git(repo, "mv", "generated", "counted")
+    git(repo, "commit", "-qm", "rename")
+    assert "no Coded-By trailer" in tool(repo, "check", "--all", script=local_tool, code=1).stdout
+
+
+def test_workflows_locate_the_attribution_gates():
+    phase = ROOT / "skills/phase/process-phase"
+    for path in [phase / "SKILL.md", ROOT / "skills/milestone/process-phase/SKILL.md"]:
+        assert "the `coders` skill" in path.read_text()
+    for name in ["implement", "specify"]:
+        text = (phase / f"references/{name}.md").read_text()
+        assert text.index("stamp") < text.index("--base HEAD~1")
+    impl = (phase / "references/implement.md").read_text().split("## 3. Locked acceptance tests")[1]
+    assert "stamps the re-lock commit" in impl and "--base HEAD~1" in impl
+    close = (phase / "references/close.md").read_text()
+    assert close.index("pending-message") < close.index("merge --no-ff -F") < close.index("--base HEAD^1")
+
+
+def test_signature_display_does_not_change_machine_records(repo, tmp_path):
+    key = tmp_path / "fixture-signing-key"
+    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
+    signers = tmp_path / "allowed-signers"
+    signers.write_text("fixture@example.invalid " + key.with_suffix(".pub").read_text())
+    for name, value in [("gpg.format", "ssh"), ("user.signingkey", str(key)), ("commit.gpgsign", "true"),
+                        ("gpg.ssh.allowedSignersFile", str(signers)), ("log.showSignature", "true")]:
+        git(repo, "config", name, value)
+    base = commit(repo, "root")
+    commit(repo, "signed", GOOD)
+    tool(repo, "check", "--base", base)
+    rows = json.loads(tool(repo, "who", "--json").stdout)
+    assert [r["coder"] for r in rows] == ["codex/m"]
+
+
+def test_blame_ignores_local_revision_preferences(repo):
+    commit(repo, "root", GOOD)
+    git(repo, "config", "blame.ignoreRevsFile", "absent-ignore-file")
+    assert json.loads(tool(repo, "who", "--json").stdout)[0]["coder"] == "codex/m"
+
+
+def test_pending_first_commit(repo, tmp_path):
+    (repo / "first").write_text("first\n")
+    git(repo, "add", "first")
+    message = tmp_path / "message"
+    for trailer, code in [("", 1), (GOOD, 0)]:
+        message.write_text(f"root\n\n{trailer}\n")
+        result = tool(repo, "check", "--all", "--pending", str(message), code=code)
+        assert "1 commit(s) checked" in result.stdout
+
+
+def test_pause_commit_sites_require_attribution():
+    scripts = [ROOT / "skills/phase/process-phase/references/implement.md",
+               ROOT / "skills/phase/process-phase/references/orient.md",
+               ROOT / "skills/dev-handoff/SKILL.md"]
+    for path in scripts:
+        text = path.read_text().lower()
+        assert any("stamp" in line and "wip" in line and "--base head~1" in line for line in text.splitlines()), path
+
+
+def test_pathspec_from_subdirectory(repo):
+    commit(repo, "root", GOOD)
+    commit(repo, "other", GOOD, "other")
+    for spec, group in [("a.py", "src/a.py"), (":(top)other", "other")]:
+        rows = json.loads(tool(repo / "src", "who", "--by", "file", "--json", spec).stdout)
+        assert [r["group"] for r in rows] == [group]
+
+
+def test_coders_references_resolve_in_source():
+    entry = ROOT / "skills/coders/SKILL.md"
+    assert "name: coders" in entry.read_text()
+    for workflow in ("phase", "milestone"):
+        spec = ROOT / f"skills/{workflow}/process-phase/SKILL.md"
+        assert "the `coders` skill" in spec.read_text()
+        assert "../coders/SKILL.md" not in spec.read_text()
+
+
+def test_close_merge_preserves_prepared_trailer(repo, tmp_path):
+    base = commit(repo, "base")
+    git(repo, "checkout", "-qb", "phase")
+    commit(repo, "phase edit", GOOD)
+    git(repo, "checkout", "-q", "main")
+    commit(repo, "base edit", GOOD)
+    msg = tmp_path / "merge-message"
+    msg.write_text("merge phase\n\n" + GOOD + "\n")
+    merge = run(repo, "git", "merge", "--no-ff", "-F", str(msg), "phase")
+    assert merge.returncode == 1
+    git(repo, "checkout", "--theirs", "src/a.py")
+    git(repo, "add", "src/a.py")
+    git(repo, "commit", "--no-edit")
+    assert GOOD in git(repo, "log", "-1", "--format=%B")
+    tool(repo, "check", "--base", base)

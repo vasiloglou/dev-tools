@@ -155,3 +155,10 @@ dest = ".claude/skills/dev-takeover"
 # [[sync]]
 # source = "examples/rules-check.yml"
 # dest = ".github/workflows/rules-check.yml"
+
+[[sync]]
+source = "skills/coders"
+dest = ".claude/skills/coders"
+
+[sync.settings."scripts/coders_tool.settings.json"]
+index_script = "scripts/components_index.py"
