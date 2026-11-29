@@ -219,7 +219,7 @@ def changed_paths(root, sha, parents):
     return git(root, "log", "-1", "--remerge-diff", "--no-renames", "--name-only", "-z", "--format=", sha)
 
 
-def check_rows(root, base, pending, settings):
+def check_rows(root, base, pending, settings, phase_tasks=None):
     rows = []
     checked = 0
 
@@ -261,7 +261,10 @@ def check_rows(root, base, pending, settings):
             sha, parents, subject, block = record.split(b"\n", 3)
             sha = sha.decode()
             names = changed_paths(root, sha, parents.decode().split())
-            inspect(sha, os.fsdecode(subject), names, trailer_fields(block))
+            fields = trailer_fields(block)
+            if phase_tasks is not None:
+                phase_tasks.update(fields[b"task"])
+            inspect(sha, os.fsdecode(subject), names, fields)
     if pending:
         fields = trailer_fields(git(root, "interpret-trailers", "--parse", str(pending.resolve())))
         names = git(root, "diff", "--cached", "--no-renames", "--name-only", "-z")
@@ -742,7 +745,9 @@ def read_phase_rounds(root, phase, settings):
     return {str(p.parent.relative_to(root)): read_rounds(p, settings["tools"]) for p in paths if p.exists()}
 
 
-def check_round_commits(root, rows, settings):
+def check_round_commits(root, phase, phase_tasks, settings):
+    phases = read_phase_rounds(root, phase, settings)
+    rows = next(iter(phases.values()), {})
     expected = defaultdict(set)
     for row in rows.values():
         if row["run"] == "primary":
@@ -758,6 +763,15 @@ def check_round_commits(root, rows, settings):
             for task in set(fields[b"task"]).intersection(expected):
                 matches[task].append((sha.decode(), fields))
     failures = []
+    missing = phase_tasks.difference(expected)
+    if missing:
+        # A broad attribution range may also contain another phase's task commits.
+        for other, ledger in read_phase_rounds(root, None, settings).items():
+            if other not in phases:
+                missing.difference_update(r["task"] for r in ledger.values() if r["run"] == "primary")
+        for task in sorted(missing):
+            failures.append(dict(commit="phase", subject=task, why=f"{task} has no primary round",
+                                 paths=1, first_path=ROUND_FILE))
     for task, coders in expected.items():
         commits = matches[task]
         problem = None
@@ -888,10 +902,10 @@ def main(argv=None):
                 if phases:
                     print_round_report(report["rounds"])
         elif args.cmd == "check":
-            rows, n = check_rows(root, args.base, args.pending, settings)
+            phase_tasks = set() if args.phase_dir else None
+            rows, n = check_rows(root, args.base, args.pending, settings, phase_tasks)
             if args.phase_dir:
-                for rounds in read_phase_rounds(root, args.phase_dir, settings).values():
-                    rows.extend(check_round_commits(root, rounds, settings))
+                rows.extend(check_round_commits(root, args.phase_dir, phase_tasks, settings))
             if args.json:
                 print(json.dumps(rows))
             else:

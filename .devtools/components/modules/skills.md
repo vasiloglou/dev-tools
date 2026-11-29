@@ -21,34 +21,34 @@ Name the coder on a commit and count the lines attributed to each coder.
 | `zpaths(raw)` | function | 195 | (no docstring) |
 | `octopus_paths(root, commit, parents)` | function | 199 | (no docstring) |
 | `changed_paths(root, sha, parents)` | function | 211 | (no docstring) |
-| `check_rows(root, base, pending, settings)` | function | 222 | (no docstring) |
-| `component_map(root, settings, required)` | function | 272 | (no docstring) |
-| `history_coders(root, head, settings)` | function | 289 | (no docstring) |
-| `who_rows(root, paths, by, settings)` | function | 300 | (no docstring) |
-| `repairs_field(value)` | function | 339 | (no docstring) |
-| `revisions(root, since)` | function | 345 | Select commit events while preserving access to older lines for attribution. |
-| `file_changes(root, before, after)` | function | 363 | Yield both pathnames and modes, including a detected rename. |
-| `blame_intervals(root, revision, path)` | function | 375 | (no docstring) |
-| `text_sizes(root, empty, revision, paths)` | function | 384 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
-| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 399 | (no docstring) |
-| `report_rows(root, since, by, settings)` | function | 412 | (no docstring) |
-| `print_report(report)` | function | 507 | (no docstring) |
-| `version_probe(command, timeout)` | function | 522 | (no docstring) |
-| `stamp_path(root)` | function | 532 | (no docstring) |
-| `write_answer(path, today, answer)` | function | 547 | (no docstring) |
-| `read_answer(path, today)` | function | 563 | (no docstring) |
-| `version_roles(root, driver, settings)` | function | 578 | (no docstring) |
-| `versions(root, args, settings)` | function | 603 | (no docstring) |
-| `task_id(value)` | function | 648 | (no docstring) |
-| `round_path(root, phase, settings)` | function | 654 | (no docstring) |
-| `validate_round(row, tools)` | function | 665 | (no docstring) |
-| `read_rounds(path, tools)` | function | 689 | (no docstring) |
-| `write_round(root, args, settings)` | function | 705 | (no docstring) |
-| `read_phase_rounds(root, phase, settings)` | function | 736 | (no docstring) |
-| `check_round_commits(root, rows, settings)` | function | 745 | (no docstring) |
-| `round_report(phases)` | function | 779 | (no docstring) |
-| `print_round_report(report)` | function | 810 | (no docstring) |
-| `main(argv)` | function | 822 | (no docstring) |
+| `check_rows(root, base, pending, settings, phase_tasks)` | function | 222 | (no docstring) |
+| `component_map(root, settings, required)` | function | 275 | (no docstring) |
+| `history_coders(root, head, settings)` | function | 292 | (no docstring) |
+| `who_rows(root, paths, by, settings)` | function | 303 | (no docstring) |
+| `repairs_field(value)` | function | 342 | (no docstring) |
+| `revisions(root, since)` | function | 348 | Select commit events while preserving access to older lines for attribution. |
+| `file_changes(root, before, after)` | function | 366 | Yield both pathnames and modes, including a detected rename. |
+| `blame_intervals(root, revision, path)` | function | 378 | (no docstring) |
+| `text_sizes(root, empty, revision, paths)` | function | 387 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
+| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 402 | (no docstring) |
+| `report_rows(root, since, by, settings)` | function | 415 | (no docstring) |
+| `print_report(report)` | function | 510 | (no docstring) |
+| `version_probe(command, timeout)` | function | 525 | (no docstring) |
+| `stamp_path(root)` | function | 535 | (no docstring) |
+| `write_answer(path, today, answer)` | function | 550 | (no docstring) |
+| `read_answer(path, today)` | function | 566 | (no docstring) |
+| `version_roles(root, driver, settings)` | function | 581 | (no docstring) |
+| `versions(root, args, settings)` | function | 606 | (no docstring) |
+| `task_id(value)` | function | 651 | (no docstring) |
+| `round_path(root, phase, settings)` | function | 657 | (no docstring) |
+| `validate_round(row, tools)` | function | 668 | (no docstring) |
+| `read_rounds(path, tools)` | function | 692 | (no docstring) |
+| `write_round(root, args, settings)` | function | 708 | (no docstring) |
+| `read_phase_rounds(root, phase, settings)` | function | 739 | (no docstring) |
+| `check_round_commits(root, phase, phase_tasks, settings)` | function | 748 | (no docstring) |
+| `round_report(phases)` | function | 793 | (no docstring) |
+| `print_round_report(report)` | function | 824 | (no docstring) |
+| `main(argv)` | function | 836 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index

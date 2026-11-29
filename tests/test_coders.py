@@ -700,3 +700,41 @@ def test_round_schema_refusals(repo):
     (folder / "coders-rounds.jsonl").write_text('{"version":73}\n')
     assert "73" in tool(repo, "report", "--json", code=2).stderr
     assert "73" in add_round(repo, code=2).stderr
+
+
+@pytest.mark.parametrize("first_kept", [True, False])
+def test_supervisor_round_retention(repo, first_kept):
+    base = commit(repo, "base", GOOD)
+    folder = repo / PHASE
+    folder.mkdir(parents=True)
+    add_round(repo, outcome="test-failed", kept=first_kept)
+    trailers = "Task: 04-01-T1\nCoded-By: claude/supervisor"
+    if first_kept:
+        trailers += "\n" + GOOD
+    commit(repo, "finish task", trailers)
+    check = ("check", "--phase-dir", PHASE, "--base", base)
+    assert "04-01-T1" in tool(repo, *check, code=1).stdout
+    add_round(repo, coder="claude/supervisor", number=2)
+    tool(repo, *check)
+    ledger = folder / "coders-rounds.jsonl"
+    with ledger.open("a") as out:
+        out.write("\n")
+    assert "line 3" in tool(repo, *check, code=2).stderr
+
+
+def test_task_commit_needs_primary_ledger_in_its_phase(repo):
+    base = commit(repo, "base", GOOD)
+    (repo / PHASE).mkdir(parents=True)
+    commit(repo, "task", GOOD + "\nTask: 04-01-T1")
+    check = ("check", "--phase-dir", PHASE, "--base", base)
+    assert "primary round" in tool(repo, *check, code=1).stdout
+    add_round(repo, run_id="trial/codex/m", kept=False)
+    assert "primary round" in tool(repo, *check, code=1).stdout
+    add_round(repo)
+    tool(repo, *check)
+    other = repo / ".planning/phases/05-other"
+    other.mkdir()
+    commit(repo, "another task", GOOD + "\nTask: 05-01-T2")
+    tool(repo, "round", "--phase-dir", str(other), "--task", "05-01-T2", "--coder", "codex/m",
+         "--round", "1", "--outcome", "accepted", "--scope-exit", "0", "--seconds", "1", "--added", "1", "--kept")
+    tool(repo, *check)
