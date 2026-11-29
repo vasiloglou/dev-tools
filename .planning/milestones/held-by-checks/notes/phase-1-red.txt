@@ -1,0 +1,116 @@
+# The phase's tests run against the code at dce37e4 (the index script as at d878631), 2026-11-29
+# command: uv run --no-project --with pytest python -m pytest tests/test_tools.py -q --tb=line -p no:cacheprovider -k "loaded_by_path or loads_or_runs or does_not_spell or self_start or any_shape or own_wrapper or through_a_setting or retired_component_that_is_run or no_load or last_release or rule_about_runs"
+FFFFFFFFFFF                                                              [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert ('- uses: (none)\n- used_by: (none)\n- runs: core.b\n' in '### core.a\n- does: Load b\n- verbs: a\n- status: canonical\n- modules: src/widget/a.py\n- uses: (none)\n- used_by: (none)\n- part_of: subsystem.load\n\n')
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 67}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+<base>/tests/test_tools.py:3286: AssertionError: assert ('- uses: (none)\n- used_by: (none)\n- runs: core.b\n' in '### core.a\n- does: Load b\n- verbs: a\n- status: canonical\n- modules: src/widget/a.py\n- uses: (none)\n- used_by: (none)\n- part_of: subsystem.load\n\n')
+E   KeyError: 'module_runs'
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 67}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+<base>/tests/test_tools.py:3259: KeyError: 'module_runs'
+E   KeyError: 'module_runs'
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 67}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+<base>/tests/test_tools.py:3259: KeyError: 'module_runs'
+E   KeyError: 'module_runs'
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 67}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+<base>/tests/test_tools.py:3259: KeyError: 'module_runs'
+E   KeyError: 'module_runs'
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 67}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+<base>/tests/test_tools.py:3419: KeyError: 'module_runs'
+E   KeyError: 'module_runs'
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 67}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+<base>/tests/test_tools.py:3259: KeyError: 'module_runs'
+E   AssertionError: 
+    assert (0 == 1)
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 67}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+<base>/tests/test_tools.py:3456: AssertionError:
+E   KeyError: 'component_runs'
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 67}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+<base>/tests/test_tools.py:3484: KeyError: 'component_runs'
+E   KeyError: 'component_runs'
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 67}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+<base>/tests/test_tools.py:3528: KeyError: 'component_runs'
+E   AssertionError: Traceback (most recent call last):
+        File "<string>", line 1, in <module>
+          import json, sys; from pathlib import Path; sys.path.insert(0, '/private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/pytest-of-nikolaosvasiloglou/pytest-13561/test_the_last_release_reads_a_0/widget/.claude/skills/components/scripts'); import rules_check as rc; doc = rc.read_facts(Path('.')); types = rc.vocabulary(Path('.')); print(json.dumps([doc['facts']['component_runs'], sorted(types['facts'])]))
+                                                                                                                                                                                                                                                                                                                                                                       ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+      KeyError: 'component_runs'
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['<home>/.cache/uv/builds-v0/.tmpWNDSH3/bin/python', '-I', '-c', "import json...                                                       ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nKeyError: \'component_runs\'\n').returncode
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 67}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+<base>/tests/test_tools.py:3546: AssertionError: Traceback (most recent call last):
+E   AssertionError: 
+    assert (0 == 0 and 'component_runs' in ['area_has_rank', 'area_must_not_use', 'component_has_module', 'component_has_status', 'component_has_test', 'component_in_area', ...])
+     +  where 0 = CompletedProcess(args=['<home>/.cache/uv/builds-v0/.tmpWNDSH3/bin/python', '-I', '-c', "import json...ads_component", "task_reads_first", "task_touches_component", "task_turns_green", "test_is_in_contract"]\n', stderr='').returncode
+     +  and   ['area_has_rank', 'area_must_not_use', 'component_has_module', 'component_has_status', 'component_has_test', 'component_in_area', ...] = <function loads at 0x1016fb480>('["area_has_rank", "area_must_not_use", "component_has_module", "component_has_status", "component_has_test", "compone...e", "task_reads_component", "task_reads_first", "task_touches_component", "task_turns_green", "test_is_in_contract"]\n')
+     +    where <function loads at 0x1016fb480> = json.loads
+     +    and   '["area_has_rank", "area_must_not_use", "component_has_module", "component_has_status", "component_has_test", "compone...e", "task_reads_component", "task_reads_first", "task_touches_component", "task_turns_green", "test_is_in_contract"]\n' = CompletedProcess(args=['<home>/.cache/uv/builds-v0/.tmpWNDSH3/bin/python', '-I', '-c', "import json...ads_component", "task_reads_first", "task_touches_component", "task_turns_green", "test_is_in_contract"]\n', stderr='').stdout
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 67}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+<base>/tests/test_tools.py:3582: AssertionError:
+=========================== short test summary info ============================
+FAILED tests/test_tools.py::test_a_module_loaded_by_path_is_an_edge_in_the_catalog_the_facts_the_graph_and_show
+FAILED tests/test_tools.py::test_every_call_that_loads_or_runs_a_file_is_read_however_it_is_named_and_passed
+FAILED tests/test_tools.py::test_a_path_the_source_does_not_spell_is_a_lead_and_never_an_edge
+FAILED tests/test_tools.py::test_a_path_to_no_module_data_for_another_program_and_a_self_start_are_nothing
+FAILED tests/test_tools.py::test_calls_of_any_shape_are_read_without_a_traceback
+FAILED tests/test_tools.py::test_a_call_through_the_files_own_wrapper_is_read_one_level_deep
+FAILED tests/test_tools.py::test_a_load_through_a_setting_is_stated_in_the_entry_and_checked_against_the_code
+FAILED tests/test_tools.py::test_a_retired_component_that_is_run_is_still_called_and_a_new_load_of_it_warns
+FAILED tests/test_tools.py::test_a_project_with_no_load_gets_the_files_the_last_release_wrote
+FAILED tests/test_tools.py::test_the_last_release_reads_a_catalog_and_a_facts_document_this_one_wrote
+FAILED tests/test_tools.py::test_a_rule_about_runs_can_be_tested_in_a_project_with_no_load
+11 failed, 213 deselected in 6.92s
+exit: not captured by the shell; the summary line above says 11 failed
+
+# The two cases added after the first run, against the same code
+# command: uv run --no-project --with pytest python -m pytest tests/test_index_cache.py tests/test_own_index.py -q --tb=line -p no:cacheprovider -k "earlier_version_kept or which_script_runs_which"
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+E   assert (7 == 8)
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 67}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+<base>/tests/test_index_cache.py:83: assert (7 == 8)
+E   AssertionError: plugins.release runs plugins.build: read from the code
+    assert '- runs: plugins.build\n' in '### plugins.release\n- does: Release the plugins: status says whether a release is due or plugins/ is stale, bump rai... with importlib when imported, and every command uses it (subsystem.release).\n\n## Taking the skills into a project\n'
+     +  where '### plugins.release\n- does: Release the plugins: status says whether a release is due or plugins/ is stale, bump rai... with importlib when imported, and every command uses it (subsystem.release).\n\n## Taking the skills into a project\n' = <function test_the_index_shows_which_script_runs_which.<locals>.entry at 0x106f8a350>('plugins.release')
+<base>/tests/test_own_index.py:139: AssertionError: plugins.release runs plugins.build: read from the code
+=========================== short test summary info ============================
+FAILED tests/test_index_cache.py::test_what_an_earlier_version_kept_is_not_read_as_rows_of_this_one
+FAILED tests/test_own_index.py::test_the_index_shows_which_script_runs_which
+2 failed, 11 deselected in 1.86s

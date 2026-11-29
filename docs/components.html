@@ -71,7 +71,7 @@ coverage: 4/4 src/shelf modules assigned to components; external: none</pre></di
 - uses: format.sizes, fs.scan
 - used_by: (none)
 - tests: tests/unit/shelf/test_report.py</pre></div>
-      <p class="caption">The purpose, verbs, files and tests were written by hand. The two lines saying what it uses and what uses it were generated.</p>
+      <p class="caption">The purpose, verbs, files and tests were written by hand. The two lines saying what it uses and what uses it were generated. Where one script loads or starts another by its file path, with no import, two more generated lines say so, <code>runs</code> and <code>run_by</code>; a path the source does not spell (one that comes from a setting) is listed by the review, and the entry can state what it reaches with <code>also_runs</code>. The skill's build reference (<code>references/build.md</code>, "What the script reads between components") lists what is read and what is not.</p>
     </div>
   </div>
 
@@ -262,7 +262,7 @@ report.csv
 the main paths through the system are not described
 
 …</pre></div>
-      <p class="caption">Eight leads after four ordinary commits, while every check that runs with a change was passing. The groups with nothing in them are cut.</p>
+      <p class="caption">Eight leads after four ordinary commits, while every check that runs with a change was passing. The groups with nothing in them are cut. This was captured before the tool read one script starting another: the third heading now ends "imports or runs", and two more groups list such loads.</p>
 <div class="table-scroll"><table>
         <tr><th>Kind</th><th>What</th><th>Checked how</th></tr>
         <tr><td>Defect</td><td><code>to_csv</code> joins the fields with commas and quotes nothing, so a path with a comma, a quote or a line break gives a broken row</td><td>ran <code>to_csv([FileEntry(&#x27;a,b.txt&#x27;, 3)])</code>: <code>csv.reader</code> reads four fields under a three-column header</td></tr>

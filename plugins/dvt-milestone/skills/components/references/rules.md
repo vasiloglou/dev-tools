@@ -190,6 +190,7 @@ The facts a rule can name (`python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scri
 | `component_in_area` | `component`, `area` | The first part of its id |
 | `component_uses` | `caller`, `callee` | A module of one imports a module of the other at run time |
 | `component_uses_in_cycle` | `caller`, `callee` | That import lies inside a loop of imports (the imports a package `__init__` makes are not counted) |
+| `component_runs` | `caller`, `callee` | A module of one loads or starts a module of the other by its path, or the caller's entry states it (`also_runs`); what the script reads as such a load is listed in [`build.md`](build.md), "What the script reads between components". Declared in every project, with no rows where there is no load. Not counted by `component_uses` or the cycle facts, so a rule about imports judges what it judged before |
 | `component_has_test` | `component`, `path` | A path on its `tests:` line |
 | `subsystem_has_member` | `subsystem`, `component` | A component on a subsystem's `components:` line |
 | `area_has_rank` | `area`, `rank` | From `[rank]` in `layers.toml` |
@@ -197,8 +198,9 @@ The facts a rule can name (`python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scri
 | `component_has_module` | `component`, `path` | A package file the component holds |
 | `module_imports` | `importer`, `imported` | One file imports another; a component holds each |
 | `module_is_private` | `path` | The file's name, or a folder above it inside the package, starts with one `_` (`__init__.py` and `__main__.py` are not private) |
+| `module_runs` | `runner`, `run` | One file loads or starts another by its path, read from the code; a component holds each |
 
-The last three are facts about files (`facts --modules` prints them). `check` asks for them
+The last four are facts about files (`facts --modules` prints them). `check` asks for them
 only when a rule it judges names one, so a project whose rules name no file is judged on
 the component facts alone, as before.
 

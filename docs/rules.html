@@ -304,7 +304,7 @@ python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
 <section class="band"><div class="wrap">
   <div class="section-head">
     <h2>The facts a rule can name</h2>
-    <p>A rule about components is a statement over the first nine kinds of fact. The last three are about single files. Rules about plans have more, listed in the guide that ships with the skill.</p>
+    <p>A rule about components is a statement over the first ten kinds of fact. The last four are about single files. Rules about plans have more, listed in the guide that ships with the skill.</p>
   </div>
   <div class="table-scroll"><table>
     <tr><th>Fact</th><th>Roles</th><th>Meaning</th></tr>
@@ -313,6 +313,7 @@ python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
     <tr><td><code>component_in_area</code></td><td><code>component</code>, <code>area</code></td><td>The first part of its id: <code>core.sizes</code> is in <code>core</code></td></tr>
     <tr><td><code>component_uses</code></td><td><code>caller</code>, <code>callee</code></td><td>A file of one imports a file of the other</td></tr>
     <tr><td><code>component_uses_in_cycle</code></td><td><code>caller</code>, <code>callee</code></td><td>That import lies inside a loop of imports</td></tr>
+    <tr><td><code>component_runs</code></td><td><code>caller</code>, <code>callee</code></td><td>A file of one loads or starts a file of the other by its path, or the caller's entry states it. Not counted as a use</td></tr>
     <tr><td><code>component_has_test</code></td><td><code>component</code>, <code>path</code></td><td>A test the component lists</td></tr>
     <tr><td><code>subsystem_has_member</code></td><td><code>subsystem</code>, <code>component</code></td><td>A component that belongs to a subsystem</td></tr>
     <tr><td><code>area_has_rank</code></td><td><code>area</code>, <code>rank</code></td><td>From the ranks in <code>layers.toml</code></td></tr>
@@ -320,6 +321,7 @@ python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
     <tr><td><code>component_has_module</code></td><td><code>component</code>, <code>path</code></td><td>A package file the component holds</td></tr>
     <tr><td><code>module_imports</code></td><td><code>importer</code>, <code>imported</code></td><td>One file imports another</td></tr>
     <tr><td><code>module_is_private</code></td><td><code>path</code></td><td>The file's name, or a folder above it, starts with <code>_</code></td></tr>
+    <tr><td><code>module_runs</code></td><td><code>runner</code>, <code>run</code></td><td>One file loads or starts another by its path</td></tr>
   </table></div>
 </div></section>
 
