@@ -1,0 +1,112 @@
+{
+  "base": "a30a23d",
+  "claims": [
+    "Multiple explicit models on one account can be independently selected and stamped without multiplying account capacity. The prove evidence distinguishes process completion from scope and test exits."
+  ],
+  "created": "2026-11-29T18:34:50.025965+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/agent-quality/notes/reviews/phase-5-r1/diff.patch",
+      "sha256": "d414bf3b0c7c0ee7c1c65390d2b3b06733992921b80d8afda6377e3977442b92"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "4116b95ff16970e65e3d651f08594ea423cc43d76d3938a654676e6809998d02"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "06c220029321f7f7905609903fb9823cfd8130ef9aca964c0cc34bef150af7f8"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/phase-5-gate.md",
+      "sha256": "668d75afe6ba0c371badb492fc4eb8dd2aae12c6cd6880ec7f56f07254794363"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/phase-5-spec.md",
+      "sha256": "aa6998274038376b9f91346ddf41964ed8264c81a52b525c635037d444e91df5"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "9940d4b5219de8404015bc18af844c88d7e9e9105682a5d47b1d369d027dbd25"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "64ea918ec3d31e60c4b31d784b9758f979c7cca3d26b3f9095dfb23c3cfbfcc7"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "f6db1ed17a17f8d49d6c10f3f0e8a0c38891cab204e7b519292f2060d192f9fe"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "c3fad0f5b75a0311632721764c76a100918492bf9eca073422cefaf99933e075"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/coders/SKILL.md",
+      "sha256": "0dd1fc2f1f92bb6479cc11d1632ba99ad1a56db07a6a04c85ca5050766a777d3"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/coders/scripts/coders_tool.py",
+      "sha256": "94290f2f8d637bb96ef7a58cf62941f3d7a3df4dd01ccbcf2c590f5b186cc946"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "2a3be9b32078c65a29106691256fa6f3ea634c4271a7a49ba6d6ee64410f0433"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/coders/SKILL.md",
+      "sha256": "e180eb104727b3ddd63f6c61df3de8c44d29a1dcf5fdc4163cc6e4fb50401a74"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/coders/scripts/coders_tool.py",
+      "sha256": "94290f2f8d637bb96ef7a58cf62941f3d7a3df4dd01ccbcf2c590f5b186cc946"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/implement.md",
+      "sha256": "b89fb1b43e894348c8ba1d2b72e8fbcb4c53a2b78237785c3f13ca73c9450203"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/scripts/coder_pool.py",
+      "sha256": "ce693ec32399298828dff86ba1346b3f414e2e0699101ee0a09d437c030e3b56"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "b230b9014dc28d3f2f673d4422280a55e708f19f341812db5999b04920e9c3d2"
+    },
+    {
+      "path": "skills/coders/scripts/coders_tool.py",
+      "sha256": "94290f2f8d637bb96ef7a58cf62941f3d7a3df4dd01ccbcf2c590f5b186cc946"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "ebe7f85e36aafe78a206d03834bfe675dc3fc72f196fc2aeea9af28e85f99826"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/coder_pool.py",
+      "sha256": "ce693ec32399298828dff86ba1346b3f414e2e0699101ee0a09d437c030e3b56"
+    },
+    {
+      "path": "tests/test_coders.py",
+      "sha256": "d50ba5512520a5665ddd14066fed41066cdef20ccf0f04e396b0474d2625b640"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "7810f03155e35ded121133d7da4c25d409ce4a245ff379ef31c057f1c554d3d3"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/phase-5-prove.md",
+      "sha256": "691ea11ea5452dfc6ad6685612b3ccfa92fe2d01761130855c991dca7eaa6bf2"
+    }
+  ],
+  "head": "32f610d55ce495e1de0b2cbc18e5f0c137b13460",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/agent-quality/notes/phase-5-prove.md (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Does the implementation meet P5.1\u2013P5.5, preserve existing account and fallback behavior, and document the proven command lines and their limits?",
+  "subject": "phase",
+  "version": 1
+}

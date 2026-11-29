@@ -26,13 +26,13 @@ review is optional, not part of every write round. The validation policy in
 
 Coders and parallelism are per developer. Resolve them once per Implement session with `python3 .claude/skills/process-phase/scripts/coder_pool.py show` (`--json` for a script). A project with neither file below gets the team defaults at the end of this list. The command merges the team file `.devtools/coders.toml` with the developer's local, gitignored `.devtools/coders.local.toml` (a worktree without one reads the main checkout's) and prints:
 
-- **`coders:`** the pool, one line per `tool/account`, in preference order, with its `model`, `effort`, `risk` and `env`, and its `stuck_model` when it has one. Each line is a pool you can send tracks to. Prefix the account's `env` to every command of that pool, resume included; a track keeps its account for all its rounds.
-- **`parallel:`** `max_tracks`, `max_sessions_per_account`, `capacity` and `effective_tracks = min(max_tracks, capacity)`. At most `max_sessions_per_account` concurrent sessions per account and at most `effective_tracks` tracks in total.
+- **`coders:`** the pool, one line per selected model and account, in preference order, with its `model`, `effort`, `risk` and `env`, and its `stuck_model` when it has one. Each line is a pool you can send tracks to. Prefix the account's `env` to every command of that pool, resume included; a track keeps its account for all its rounds.
+- **`parallel:`** `max_tracks`, `max_sessions_per_account`, `capacity` and `effective_tracks = min(max_tracks, capacity)`. Models on the same tool/account share its limit. At most `max_sessions_per_account` concurrent sessions per account and at most `effective_tracks` tracks in total.
 - **Assignment.** High-risk and critical-path tracks (goldens, project invariants) go to the first pool entry with `risk = any`; a pool with `risk = medium` takes medium-risk tracks only, and a task stuck there after 2 rounds moves to the first `any` pool (record the move in the SUMMARY).
-- **Fallback.** When no configured coder is on PATH, the pool is `claude`. Tell the user in one line and continue with §2.2's Claude Code coder. When the pool is empty (`claude` missing too), stop and ask the user. Check each coder once before its first task (`codex --version`, `gemini --version`, `claude --version`).
+- **Fallback.** When no configured coder is on PATH, the pool is `claude`. Tell the user in one line and continue with §2.2's Claude Code coder. When the pool is empty (`claude` missing too), stop and ask the user. Check each coder once before its first task with its `--version` flag.
 - Team defaults: `coders = ["codex"]`, 4 tracks, 4 sessions per account. Accounts, homes and other personal paths go in the local file only.
 
-Both files have the same shape, and every part is optional. Tables merge; a value or a list in the local file replaces the team's. The two paths are settings in `coder_pool.settings.json` beside the script. Never put keys or tokens in either file.
+In `roles.coders`, use a tool name for its configured default or `tool/model` for a specific model. An explicit model uses the Coded-By model grammar and inherits its tool’s accounts, effort and risk. Repeating the same selection produces one entry per account. An invalid model suffix on a known tool exits 1 as a configuration error. Both files have the same shape, and every part is optional. Tables merge; a value or a list in the local file replaces the team's. The two paths are settings in `coder_pool.settings.json` beside the script. Never put keys or tokens in either file.
 
 ```toml
 [roles]
@@ -132,6 +132,28 @@ python3 scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round2.prom
   - For a follow-up, use the same checked `-p` call with the round 2 prompt file. The CLI has no `resume`, so the prompt carries the failure or review list together with the original task.
   - Configure gemini with `risk = "medium"` for medium-risk tracks only (§1.1).
 
+#### qwen
+
+In the track worktree, use the selected provider's trusted environment for the OpenAI-compatible route (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` equal to the pool model). The prove runs set `QWEN_HOME` to an isolated directory for each coder. The command reads the brief on standard input:
+
+```sh
+qwen --bare --auth-type openai -m "$model" --approval-mode auto-edit \
+  --max-session-turns 8 --max-wall-time 240s --output-format stream-json \
+  -p "Complete the brief on standard input." < "$brief" > "$transcript" 2>&1
+```
+
+This route ran with DeepSeek, Qwen and GLM models. Qwen reports exit 55 when its wall-time budget expires. A follow-up is a fresh invocation with the original brief and the focused failure in the input file. Record the model from the stream's initialization event. The process needs provider network access. Run the scope gate and the brief's tests after it exits.
+
+#### kimi
+
+Run in the track worktree using the CLI's configured provider. Prompt mode accepts the brief as one argument read from the supervisor's file:
+
+```sh
+kimi --output-format stream-json -p "$(cat "$brief")" > "$transcript" 2>&1
+```
+
+The measured run used the configured default model. Use this invocation for a Kimi entry selecting the CLI default. A named Kimi model needs its own successful prove run before using that route. Record the actual model when reported, or `default` when unknown. Omit interactive approval flags in prompt mode. Use a fresh prompt containing the brief and failure for a corrective round. The CLI has network access. Check scope and run the task's tests before retaining the work.
+
 #### Claude Code (fallback, or when configured)
 
 ```bash
@@ -203,7 +225,7 @@ When a project uses coders, a commit fixing a reproduced review finding carries 
 
 Commit when the focused tests are green and the task is in scope: `git add <task files + new tests/unit/**>` then `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
 
-When the project takes the coders skill, the supervisor obtains `line` first with `stamp --from-pool TOOL/ACCOUNT` and the model that actually ran. For supervisor edits, use `stamp --tool TOOL --model MODEL`. For each coder whose primary work was kept, add its stamped line with a separate `--trailer` argument. Add the line from `stamp --task TASK_ID` as one more trailer on the task commit. Immediately run the coder check with `--base HEAD~1`. Follow the coders skill if it refuses.
+When the project takes the coders skill, the supervisor obtains `line` first with `stamp --from-pool TOOL/ACCOUNT`. Add `--pool-model CONFIGURED_MODEL` when multiple models share the account. Use `--model ACTUAL_MODEL` when the round ran a different model. For supervisor edits, use `stamp --tool TOOL --model MODEL`. For each coder whose primary work was kept, add its stamped line with a separate `--trailer` argument. Add the line from `stamp --task TASK_ID` as one more trailer on the task commit. Immediately run the coder check with `--base HEAD~1`. Follow the coders skill if it refuses.
 
 ## 3. Locked acceptance tests
 

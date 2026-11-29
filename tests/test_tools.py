@@ -1914,7 +1914,7 @@ def test_with_no_configured_coder_on_path_the_pool_is_claude(project):
     assert code == 0 and out.startswith(
         "coders:\n  claude/default: model= effort= risk=any\n  (fallback: Claude Code coder)\nparallel:\n")
     assert "effective_tracks: 4" in out and "warning: coders: codex not on PATH, dropped" in out
-    assert "warning: coders: other is not one of claude, codex, gemini, dropped" in out
+    assert "warning: coders: other is not one of claude, codex, gemini, qwen, kimi, dropped" in out
     assert "warning: coders: no configured coder on PATH; falling back to the Claude Code coder (claude -p)" in out
     assert json.loads(pool(project, ["claude"], "--json")[1])["coders"]["fallback"] is True
     code, out = pool(project, ["gemini"])
