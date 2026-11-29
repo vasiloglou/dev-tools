@@ -32,6 +32,8 @@ on the same task as the primary.
 - **Execution:** `process-phase 1 agent-quality`, with `auto=false`: each spec's owner
   gate and the close stop for the owner. Committing, pushing, the pull request, merging,
   tagging and anything posted to GitHub need the owner.
-- **Next action:** the owner's: whether to commit the planning files, and when phase 1
-  starts.
+- **Next action:** `process-phase 1 agent-quality`: complete the draft spec (step 0's
+  harvest, the anchor check) and stop at its owner gate, where S1 to S7 are ruled. The
+  plan and the plan gate are committed at `c7ca629`. Either ledger's "Repaired at" cells
+  still say "uncommitted"; `c7ca629` is the commit that holds those repairs.
 - **Records:** [001-plan.md](001-plan.md): the plan gate and the two review rounds.
