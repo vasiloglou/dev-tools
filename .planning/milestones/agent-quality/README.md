@@ -15,8 +15,7 @@ on the same task as the primary.
   committed.
 - **Lane:** the evidence lane, as this milestone of six phases (D1), ruled by the owner
   on 2026-11-29.
-- **Phase specs:** [notes/phase-1-spec.md](notes/phase-1-spec.md), a draft awaiting its
-  own owner gate.
+- **Phase 1 spec:** [approved spec](notes/phase-1-spec.md) and [delegated gate](notes/phase-1-gate.md).
 - **Phases:**
   1. A commit names its coder: the `Coded-By` trailer, a check that refuses a commit
      without one, and lines by coder and component.
@@ -28,12 +27,6 @@ on the same task as the primary.
   6. Trials: the same brief to a secondary coder, scored and never merged.
   7. Close.
 - **Ruled by the owner, 2026-11-29:** D1 to D19 of the plan, as proposed.
-- **Pending decisions:** S1 to S7 of the phase 1 spec, at that spec's owner gate.
-- **Execution:** `process-phase 1 agent-quality`, with `auto=false`: each spec's owner
-  gate and the close stop for the owner. Committing, pushing, the pull request, merging,
-  tagging and anything posted to GitHub need the owner.
-- **Next action:** `process-phase 1 agent-quality`: complete the draft spec (step 0's
-  harvest, the anchor check) and stop at its owner gate, where S1 to S7 are ruled. The
-  plan and the plan gate are committed at `c7ca629`. Either ledger's "Repaired at" cells
-  still say "uncommitted"; `c7ca629` is the commit that holds those repairs.
+- **Execution, 2026-11-29.** The owner invoked `process-milestone agent-quality auto=true` and authorized local milestone commits and Claude Code subscription reviews.
+- **Readiness.** Phase 1 has its plan and spec gates. Its implementation, diff review and phase record are pending. Phases 2 and 3 need phase 1, phase 4 needs phases 1 and 2, phase 5 needs phase 1 and individual prove-run approvals, and phase 6 needs phases 4 and 5. The close needs all six phase records and its own review.
 - **Records:** [001-plan.md](001-plan.md): the plan gate and the two review rounds.

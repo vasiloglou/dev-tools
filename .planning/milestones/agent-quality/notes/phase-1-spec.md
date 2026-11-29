@@ -2,13 +2,7 @@
 
 ## 1. Status
 
-Draft, 2026-11-29, written by `start-milestone` with the plan and repaired after plan
-reviews r1 and r2. **Awaiting owner review.** The plan gate is ruled (2026-11-29,
-`001-plan.md`): D2 (the trailer), D3 (what identifies a coder), D4 (the new skill), D5
-(history before the trailer) and D6 (the check is a gate) as proposed, which is what
-this spec is written to. `process-phase` completes it (step 0's harvest by its own
-readers, the anchor check) and brings it to its owner gate, where S1 to S7 are open. No
-code is written.
+Delegated approval (auto=true), 2026-11-29. The gate receipt in this folder binds the spec and corpus. The plan gate remains the owner’s ruling in record 001.
 
 ## 2. Provenance
 
@@ -48,6 +42,7 @@ code is written.
 | O16 | The by-hand runs of plan section 9 on this repository | Section 8, "By hand" |
 | O17 | The index is current and the plugins match (plan C8) | Section 8, gates |
 | O18 | K2: the trailer is a statement, and the record says so | Section 9; the record's boundary |
+| O20 | P1.10b and section 5 require both workflow entry points, a stamp at test re-lock, and a check after the merge | T19 reads the shipped instructions. Verify the concrete merge command in a fixture. |
 | O19 | K3: a moved or re-indented block keeps its coder | T12 |
 
 ## 4. The standing rules, bound to this phase
@@ -397,7 +392,7 @@ the sentence on a phase's commits and the row of gates (r1 F15).
 
 ## 7. Decisions
 
-Open until the owner gate. The plan's D2 to D6 are ruled at the plan gate, not here.
+Delegated ruling, 2026-11-29. S1 through S7 take the proposed column. S7 accepts that a provider default can change without leaving a distinguishable model identity. The plan gate ruled D2 through D6.
 
 | # | Question | Readings and their cost | Proposed |
 |---|---|---|---|
@@ -510,3 +505,17 @@ makes corpus-first the default answer. Proposed: a corpus at
   or the refused part; for each history, the exit of `check` and the commits it names.
 
 `stamp`, `who`, the skill text and the pages are approved as this prose.
+
+## Phase 1 gate supplement, 2026-11-29
+
+One reader harvested the plan and both review ledgers. Record 001 matched all eight recorded digests at branch head 9d8aa4d. Only planning files changed since d878631. R2 F9 goes to S7 above. Q8 belongs to phase 2. Phase 1 inherits no residual. K2 limits the authorship claim to the statement on the commit. K3 limits attribution of moves to Git's blame heuristics.
+
+The anchor check located the task and re-lock instructions at implement.md section 2.6, the red acceptance commit at specify.md line 107, the close commit and merge at close.md sections 3 and 4, and the milestone gate at process-phase step 6. Both workflow entry points must link to the coders skill when taken. The builder's PLUGINS and REWRITES, sync.shipped_units, coder_pool.resolve and the index's component_has_module fact exist at the base. Searches for “coder pool” and “git history” confirmed the reuse table. The two example configs and both plugin layouts match section 6.
+
+The implementability sweep yielded these clarifications.
+
+- Git 2.53's merge help offers `-F` for a prepared message. Use that form for a stamped merge. The draft suggested `git merge --trailer`; that option is absent. T19 checks the workflow sites. An octopus merge needs a separate reconstruction because remerge-diff only supports two parents. Compare its tree with a clean octopus replay in an isolated scratch clone. If reconstruction fails, return exit 2 with the merge id. T18 includes a clean octopus and one with a counted edit.
+- Under JSON output the sole stdout document is the rows array. Diagnostics for skipped files or dirty trees use stderr. T11(a)'s silent fixture contains only tracked, regular text files. For historical trees read text/binary attributes at the snapshot where supported, and verify blame totals before returning rows.
+- The two supplied layouts determine which settings file to use. Non-UTF-8 names round-trip with the filesystem encoding. Python 3.9 signatures avoid evaluating newer union syntax. Standard-library imports may include os, tempfile and shutil for those requirements.
+- C9 needs a fixture capture as well as the repository measurement. T19 checks both workflow entry points and the order of stamp, commit and check at the task, re-lock, close and merge sites. T4 uses the approved corpus, runs under both Git configurations, and checks each value alone and beside a good trailer.
+- The red corpus commit precedes tool implementation. The owner explicitly authorized local milestone commits and subscription-backed Claude Code reviews in this chat on 2026-11-29. For phase diffs and close the independent reviewer is Claude Code while Codex drives. Prior plan reviews keep their original scope. Budget one initial diff round, at most one follow-up over a reproduced blocking repair, zero optional spec reviews. No paid provider prove run is included.
