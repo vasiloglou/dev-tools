@@ -152,6 +152,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - judge rules over facts: subsystem.rule_check
 - key decisions to decisions md: migrate.from_gsd
 - key files: handoff.notes
+- kimi coder: phase.coder_pool
 - layers: components.rules
 - layers toml: components.rules
 - ledger validation: review.rounds
@@ -217,6 +218,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - push release tag: plugins.release
 - pytest phase option: phase.test_selection
 - pytest plugin: phase.test_selection
+- qwen coder: phase.coder_pool
 - raise version: plugins.release
 - rebuild plugins: plugins.build
 - receipt: sync.copies
@@ -254,6 +256,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - search components: components.index
 - secret in note: handoff.notes
 - select acceptance tests: phase.test_selection
+- select pool model: coders.attribution
 - sessions per account: phase.coder_pool
 - settings files: sync.copies
 - sha256 repository: components.index
@@ -306,8 +309,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The plugins
 
 ### coders.attribution
-- does: Stamp coder trailers, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, and record coding rounds and verify their task commits (coders_tool.py)
-- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits
+- does: Stamp coder trailers from explicit or model-selected pool entries, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, and record coding rounds and verify their task commits (coders_tool.py)
+- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits, select pool model
 - status: canonical
 - modules: skills/coders/scripts/coders_tool.py
 - uses: (none)
@@ -427,8 +430,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is one envelope with exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value checked for its type; the settings envelope after the parser); does and verbs still true
 
 ### phase.coder_pool
-- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, give each account's model, effort and env, and expose configured coder models including unavailable tools (coder_pool.py show)
-- verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, gemini coder, claude fallback, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib
+- does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, and expose configured models including unavailable tools (coder_pool.py show)
+- verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, gemini coder, qwen coder, kimi coder, claude fallback, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib
 - status: canonical
 - modules: skills/phase/process-phase/scripts/coder_pool.py
 - uses: (none)
@@ -486,4 +489,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: phase.state -> phase.coder_pool
 - notes: A run-time call, which the import graph cannot see: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
-- reread: 2026-11-23, issue-sweep phase 3: its members changed (a phase_tool.py settings file it cannot use is one envelope, exit 2; coder_pool.py's docstring only); the flow and the call are as described
+- reread: 2026-11-29, agent-quality phase 5: phase_tool.py still reads coders.effective_tracks from show --json. Selecting multiple models on one tool/account now shares its session limit, so the plan-wave warning uses the available account capacity.

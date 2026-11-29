@@ -12,7 +12,7 @@ checkout's. Only coders found on PATH are kept, and with none left the pool is t
 Claude Code coder when ``claude`` is on PATH, and empty otherwise (read the warnings).
 
     [roles]
-    coders = ["codex", "gemini"]     # in preference order
+    coders = ["codex", "gemini"]     # tool or tool/model, in preference order
 
     [parallel]
     max_tracks = 4
@@ -91,7 +91,7 @@ TEAM_CONFIG = SETTINGS["team_config"]
 LOCAL_CONFIG = SETTINGS["local_config"]
 
 # The coders references/implement.md has a command line for.
-KNOWN_TOOLS = ("claude", "codex", "gemini")
+KNOWN_TOOLS = ("claude", "codex", "gemini", "qwen", "kimi")
 FALLBACK_TOOL = "claude"
 # What a project gets when neither file names a coder or a limit.
 DEFAULT_CODERS = ["codex"]
@@ -372,7 +372,7 @@ def detect(which=shutil.which) -> dict:
     return {name: which(name) for name in KNOWN_TOOLS}
 
 
-def coder_accounts(config: dict, tool: str) -> list:
+def coder_accounts(config: dict, tool: str, model=None) -> list:
     """One pool entry per account of a coder. A coder with no model or effort of its own
     takes them from a [tools.<name>] table when the files have one."""
     cfg = table(config, "coders", tool)
@@ -388,7 +388,7 @@ def coder_accounts(config: dict, tool: str) -> list:
             "tool": tool,
             "account": account["name"],
             "env": dict(account.get("env", {})),
-            "model": cfg.get("model", defaults.get("model", "")),
+            "model": model if model is not None else cfg.get("model", defaults.get("model", "")),
             "effort": cfg.get("effort", defaults.get("effort", "")),
             "stuck_model": cfg.get("stuck_model", ""),
             "risk": cfg.get("risk", "any"),
@@ -405,21 +405,34 @@ def resolve(config: dict, installed: dict) -> dict:
     candidates = roles.get("coders", [implementer] if implementer else DEFAULT_CODERS)
     if not isinstance(candidates, list) or not all(isinstance(name, str) for name in candidates):
         raise SystemExit("coder pool configuration: roles.coders must be a list of tool names")
-    available = []
-    for name in candidates:
+    configured = []
+    pool = []
+    available = False
+    for candidate in dict.fromkeys(candidates):
+        name, slash, model = candidate.partition("/")
+        if name not in KNOWN_TOOLS:
+            warnings.append("coders: %s is not one of %s, dropped" % (candidate, ", ".join(KNOWN_TOOLS)))
+            continue
+        # Explicit model selectors must fit the model field of a Coded-By trailer.
+        if slash and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]*", model):
+            raise SystemExit("coder pool configuration: expected tool/model in roles.coders")
+        if not slash:
+            model = table(config, "coders", name).get("model", table(config, "tools", name).get("model", ""))
+        selection = {"tool": name, "model": model}
+        if selection in configured:
+            continue
+        configured.append(selection)
         if installed.get(name):
-            available.append(name)
-        elif name in KNOWN_TOOLS:
-            warnings.append("coders: %s not on PATH, dropped" % name)
+            available = True
+            pool.extend(coder_accounts(config, name, model))
         else:
-            warnings.append("coders: %s is not one of %s, dropped" % (name, ", ".join(KNOWN_TOOLS)))
+            warnings.append("coders: %s not on PATH, dropped" % name)
     fallback = not available and bool(installed.get(FALLBACK_TOOL))
     if fallback:
-        available = [FALLBACK_TOOL]
+        pool = coder_accounts(config, FALLBACK_TOOL)
         warnings.append("coders: no configured coder on PATH; falling back to the Claude Code coder (claude -p)")
     elif not available:
         warnings.append("coders: no coder on PATH; ask the user before Implement")
-    pool = [entry for tool in available for entry in coder_accounts(config, tool)]
     limits = {}
     for key in LIMITS:
         value = table(config, "parallel").get(key, DEFAULT_LIMIT)
@@ -427,15 +440,9 @@ def resolve(config: dict, installed: dict) -> dict:
             warnings.append("parallel: %s must be an integer >= 1, using %d" % (key, DEFAULT_LIMIT))
             value = DEFAULT_LIMIT
         limits[key] = value
-    capacity = len(pool) * limits["max_sessions_per_account"]
+    capacity = len({(row["tool"], row["account"]) for row in pool}) * limits["max_sessions_per_account"]
     coders = {"pool": pool, "fallback": fallback, **limits, "capacity": capacity,
               "effective_tracks": min(limits["max_tracks"], capacity)}
-    configured = []
-    for name in dict.fromkeys(candidates):
-        if name in KNOWN_TOOLS:
-            defaults = table(config, "tools", name)
-            model = table(config, "coders", name).get("model", defaults.get("model", ""))
-            configured.append({"tool": name, "model": model})
     return {"configured_coders": configured, "installed": {name: path for name, path in installed.items() if path},
             "coders": coders, "warnings": warnings}
 

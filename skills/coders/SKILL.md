@@ -12,10 +12,11 @@ Before committing counted files, take the trailer from `coders stamp`. The drivi
 ```
 coders stamp --tool TOOL --model MODEL
 coders stamp --from-pool TOOL/ACCOUNT --model MODEL
+coders stamp --from-pool TOOL/ACCOUNT --pool-model CONFIGURED_MODEL --model ACTUAL_MODEL
 coders stamp --human
 ```
 
-The account selects the pool entry locally. Only the tool, model and optional effort and CLI version appear in the trailer. An explicit model or effort overrides the entry, including a switch to a stuck-task model. When the entry has no model, pass the one in the transcript or the literal `default` when the transcript gives none. Reports group all such defaults for a tool together. For a joint change, take one trailer per coder.
+The tool/account and optional `--pool-model` select one pool entry locally. Set the selector when several models share one account. Qwen and Kimi are accepted tool names by default. Only the tool, model and optional effort and CLI version appear in the trailer. An explicit model or effort overrides the entry, including a switch to a stuck-task model. When the entry has no model, pass the one in the transcript or the literal `default` when the transcript gives none. Reports group all such defaults for a tool together. For a joint change, take one trailer per coder.
 
 ## Check a commit
 

@@ -770,3 +770,11 @@ def test_models_share_one_account_and_stamp_separately(repo, local_tool, tmp_pat
     assert tool(repo, *select, "--pool-model", "qwen3.7-max", "--model", "stuck", script=local_tool).stdout == "Coded-By: qwen/stuck; cli=1.2.3\n"
     assert tool(repo, "stamp", "--from-pool", "kimi", script=local_tool).stdout == "Coded-By: kimi/vendor/model; cli=1.2.3\n"
     tool(repo, "stamp", "--tool", "kimi", "--model", "m", "--pool-model", "not-a-selector", code=2, script=local_tool)
+
+
+@pytest.mark.parametrize("candidate", ["qwen/", "qwen/@unusable", "qwen/a b"])
+def test_explicit_pool_model_is_stampable(repo, candidate):
+    (repo / ".devtools").mkdir()
+    (repo / ".devtools/coders.toml").write_text(f'[roles]\ncoders=["{candidate}"]\n')
+    result = run(repo, sys.executable, str(ROOT / "skills/phase/process-phase/scripts/coder_pool.py"), "show")
+    assert result.returncode == 1 and "tool/model" in result.stderr

@@ -17,7 +17,7 @@ import tempfile
 HERE = Path(__file__).resolve()
 DEFAULT_SETTINGS = {
     "exclude": [".planning/", ".devtools/components/", "docs/components/"],
-    "tools": ["claude", "codex", "gemini"],
+    "tools": ["claude", "codex", "gemini", "qwen", "kimi"],
     "coauthor_map": {},
     "pool_script": "",
     "index_script": "",
@@ -145,6 +145,8 @@ def sibling_json(root, script, *args):
 
 
 def stamp(root, args, settings):
+    if args.pool_model is not None and not args.from_pool:
+        raise ValueError("--pool-model requires --from-pool")
     if args.task is not None:
         if args.model or args.effort or args.cli_version != "auto":
             raise ValueError("--task takes only a task identifier")
@@ -165,8 +167,10 @@ def stamp(root, args, settings):
             raise ValueError("pool_script is missing")
         entries = sibling_json(root, script, "show", "--json")["coders"]["pool"]
         matches = [e for e in entries if e["tool"] == tool and (not account or e["account"] == account)]
+        if args.pool_model is not None:
+            matches = [e for e in matches if e["model"] == args.pool_model]
         if len(matches) != 1:
-            raise ValueError("--from-pool must identify one configured entry (tool/account)")
+            raise ValueError("--from-pool must identify one entry; select tool/account and --pool-model")
         model = model or matches[0]["model"]
         effort = effort or matches[0]["effort"]
     if not model:
@@ -519,7 +523,8 @@ def print_report(report):
               f"{share['numerator']}/{share['denominator']} ({rate})", sep="\t")
 
 
-PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code", "gemini": "@google/gemini-cli"}
+PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code", "gemini": "@google/gemini-cli",
+                 "qwen": "@qwen-code/qwen-code"}
 
 
 def version_probe(command, timeout):
@@ -844,6 +849,7 @@ def main(argv=None):
     source.add_argument("--task")
     source.add_argument("--human", action="store_true")
     p.add_argument("--model")
+    p.add_argument("--pool-model", help="configured model to select in the pool")
     p.add_argument("--effort")
     p.add_argument("--cli-version", default="auto")
     p = sub.add_parser("check")

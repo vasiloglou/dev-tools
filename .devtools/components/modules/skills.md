@@ -17,38 +17,38 @@ Name the coder on a commit and count the lines attributed to each coder.
 | `trailer_fields(block)` | function | 131 | (no docstring) |
 | `sibling_json(root, script, *args)` | function | 140 | (no docstring) |
 | `stamp(root, args, settings)` | function | 147 | (no docstring) |
-| `counted(path, settings)` | function | 191 | (no docstring) |
-| `zpaths(raw)` | function | 195 | (no docstring) |
-| `octopus_paths(root, commit, parents)` | function | 199 | (no docstring) |
-| `changed_paths(root, sha, parents)` | function | 211 | (no docstring) |
-| `check_rows(root, base, pending, settings, phase_tasks)` | function | 222 | (no docstring) |
-| `component_map(root, settings, required)` | function | 275 | (no docstring) |
-| `history_coders(root, head, settings)` | function | 292 | (no docstring) |
-| `who_rows(root, paths, by, settings)` | function | 303 | (no docstring) |
-| `repairs_field(value)` | function | 342 | (no docstring) |
-| `revisions(root, since)` | function | 348 | Select commit events while preserving access to older lines for attribution. |
-| `file_changes(root, before, after)` | function | 366 | Yield both pathnames and modes, including a detected rename. |
-| `blame_intervals(root, revision, path)` | function | 378 | (no docstring) |
-| `text_sizes(root, empty, revision, paths)` | function | 387 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
-| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 402 | (no docstring) |
-| `report_rows(root, since, by, settings)` | function | 415 | (no docstring) |
-| `print_report(report)` | function | 510 | (no docstring) |
-| `version_probe(command, timeout)` | function | 525 | (no docstring) |
-| `stamp_path(root)` | function | 535 | (no docstring) |
-| `write_answer(path, today, answer)` | function | 550 | (no docstring) |
-| `read_answer(path, today)` | function | 566 | (no docstring) |
-| `version_roles(root, driver, settings)` | function | 581 | (no docstring) |
-| `versions(root, args, settings)` | function | 606 | (no docstring) |
-| `task_id(value)` | function | 651 | (no docstring) |
-| `round_path(root, phase, settings)` | function | 657 | (no docstring) |
-| `validate_round(row, tools)` | function | 668 | (no docstring) |
-| `read_rounds(path, tools)` | function | 692 | (no docstring) |
-| `write_round(root, args, settings)` | function | 708 | (no docstring) |
-| `read_phase_rounds(root, phase, settings)` | function | 739 | (no docstring) |
-| `check_round_commits(root, phase, phase_tasks, settings)` | function | 748 | (no docstring) |
-| `round_report(phases)` | function | 793 | (no docstring) |
-| `print_round_report(report)` | function | 824 | (no docstring) |
-| `main(argv)` | function | 836 | (no docstring) |
+| `counted(path, settings)` | function | 195 | (no docstring) |
+| `zpaths(raw)` | function | 199 | (no docstring) |
+| `octopus_paths(root, commit, parents)` | function | 203 | (no docstring) |
+| `changed_paths(root, sha, parents)` | function | 215 | (no docstring) |
+| `check_rows(root, base, pending, settings, phase_tasks)` | function | 226 | (no docstring) |
+| `component_map(root, settings, required)` | function | 279 | (no docstring) |
+| `history_coders(root, head, settings)` | function | 296 | (no docstring) |
+| `who_rows(root, paths, by, settings)` | function | 307 | (no docstring) |
+| `repairs_field(value)` | function | 346 | (no docstring) |
+| `revisions(root, since)` | function | 352 | Select commit events while preserving access to older lines for attribution. |
+| `file_changes(root, before, after)` | function | 370 | Yield both pathnames and modes, including a detected rename. |
+| `blame_intervals(root, revision, path)` | function | 382 | (no docstring) |
+| `text_sizes(root, empty, revision, paths)` | function | 391 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
+| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 406 | (no docstring) |
+| `report_rows(root, since, by, settings)` | function | 419 | (no docstring) |
+| `print_report(report)` | function | 514 | (no docstring) |
+| `version_probe(command, timeout)` | function | 530 | (no docstring) |
+| `stamp_path(root)` | function | 540 | (no docstring) |
+| `write_answer(path, today, answer)` | function | 555 | (no docstring) |
+| `read_answer(path, today)` | function | 571 | (no docstring) |
+| `version_roles(root, driver, settings)` | function | 586 | (no docstring) |
+| `versions(root, args, settings)` | function | 611 | (no docstring) |
+| `task_id(value)` | function | 656 | (no docstring) |
+| `round_path(root, phase, settings)` | function | 662 | (no docstring) |
+| `validate_round(row, tools)` | function | 673 | (no docstring) |
+| `read_rounds(path, tools)` | function | 697 | (no docstring) |
+| `write_round(root, args, settings)` | function | 713 | (no docstring) |
+| `read_phase_rounds(root, phase, settings)` | function | 744 | (no docstring) |
+| `check_round_commits(root, phase, phase_tasks, settings)` | function | 753 | (no docstring) |
+| `round_report(phases)` | function | 798 | (no docstring) |
+| `print_round_report(report)` | function | 829 | (no docstring) |
+| `main(argv)` | function | 841 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index
@@ -299,10 +299,10 @@ coder_pool.py: the coding assistants Implement may use, and how many at once (pr
 | `load_config(root) -> dict` | function | 354 | (no docstring) |
 | `table(config, *names) -> dict` | function | 358 | config[a][b]..., which must be a table; {} when it is absent. |
 | `detect(which) -> dict` | function | 370 | Map each known tool to its PATH location (None when absent). |
-| `coder_accounts(config, tool) -> list` | function | 375 | One pool entry per account of a coder. A coder with no model or effort of its own |
+| `coder_accounts(config, tool, model) -> list` | function | 375 | One pool entry per account of a coder. A coder with no model or effort of its own |
 | `resolve(config, installed) -> dict` | function | 400 | The coder pool and its parallel limits, with what was dropped or replaced as warnings. |
-| `render(resolved) -> str` | function | 443 | (no docstring) |
-| `main(argv) -> int` | function | 460 | (no docstring) |
+| `render(resolved) -> str` | function | 450 | (no docstring) |
+| `main(argv) -> int` | function | 467 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.codex_gate — `skills/phase/process-phase/scripts/codex_gate.py`
 Components: phase.codex_gate

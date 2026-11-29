@@ -440,6 +440,17 @@ parallel:
   capacity: 12
   effective_tracks: 6</pre></div>
   <p class="caption">Three places to send work, and at most six tasks at once. An empty model means the assistant's own default. Gemini is marked for medium-risk tasks only.</p>
+  <h3>Two models on one account</h3>
+  <p>Entries in <code>roles.coders</code> can name a tool and model together. This pool gives two Qwen models one shared session slot.</p>
+  <div class="terminal"><pre>coders:
+  qwen/default: model=qwen4-max effort= risk=any
+  qwen/default: model=glm-5.2 effort= risk=any
+parallel:
+  max_tracks: 4
+  max_sessions_per_account: 1
+  capacity: 1
+  effective_tracks: 1</pre></div>
+  <p class="caption">Captured from <code>coder_pool.py show</code> with the two models selected and <code>max_sessions_per_account = 1</code>.</p>
   <h2 id="parallel">Plans that run side by side</h2>
   <p>Independent plans share a wave and run at the same time, each in its own working copy. That only works when they touch different files. Before you approve the plans, one check reads them together. It lists two plans of one wave that name the same file, a plan that depends on one in a later wave, and a plan whose list of tests differs from what its tasks claim.</p>
 <div class="term"><div class="bar"><i></i><i></i><i></i><b>a scratch project · two plans in one wave</b><em>captured</em></div>
