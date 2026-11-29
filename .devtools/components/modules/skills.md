@@ -300,12 +300,13 @@ Check a coding round's changed paths and added-line budget.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `git(*args)` | function | 20 | (no docstring) |
-| `read_object(path)` | function | 24 | (no docstring) |
-| `base_file(root, path, revision, read)` | function | 33 | Look up a project-relative file in the round's base, including a nested project. |
-| `project_checks(checkout, revision)` | function | 43 | Find installed tools and their project-local configuration, including relocated syncs. |
-| `run_project_checks(root, revision, commands, log, scope_code)` | function | 108 | (no docstring) |
-| `main()` | function | 139 | (no docstring) |
+| `git_environment()` | function | 20 | Suppress optional writes and diff's separate stat-cache refresh in every child. |
+| `git(*args)` | function | 27 | (no docstring) |
+| `read_object(path)` | function | 31 | (no docstring) |
+| `base_file(root, path, revision, read)` | function | 40 | Look up a project-relative file in the round's base, including a nested project. |
+| `project_checks(checkout, revision)` | function | 50 | Find installed tools and their project-local configuration, including relocated syncs. |
+| `run_project_checks(root, revision, commands, log, scope_code)` | function | 115 | (no docstring) |
+| `main()` | function | 146 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.phase_tool — `skills/phase/process-phase/scripts/phase_tool.py`
 Components: phase.state

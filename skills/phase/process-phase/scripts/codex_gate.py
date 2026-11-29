@@ -17,8 +17,15 @@ import tempfile
 from pathlib import Path
 
 
+def git_environment():
+    """Suppress optional writes and diff's separate stat-cache refresh in every child."""
+    slot = int(os.environ.get("GIT_CONFIG_COUNT") or 0)
+    return {**os.environ, "GIT_OPTIONAL_LOCKS": "0", "GIT_CONFIG_COUNT": str(slot + 1),
+            f"GIT_CONFIG_KEY_{slot}": "diff.autoRefreshIndex", f"GIT_CONFIG_VALUE_{slot}": "false"}
+
+
 def git(*args):
-    return subprocess.run(["git", "--no-optional-locks", *args], check=True, capture_output=True).stdout
+    return subprocess.run(["git", *args], check=True, capture_output=True, env=git_environment()).stdout
 
 
 def read_object(path):
@@ -35,8 +42,8 @@ def base_file(root, path, revision, read=False):
     if not path.is_relative_to(root):
         return None
     blob = revision + ":./" + path.relative_to(root).as_posix()
-    command = ["git", "--no-optional-locks", *(["show", blob] if read else ["cat-file", "-e", blob])]
-    done = subprocess.run(command, cwd=root, capture_output=True)
+    command = ["git", *(["show", blob] if read else ["cat-file", "-e", blob])]
+    done = subprocess.run(command, cwd=root, capture_output=True, env=git_environment())
     return done.stdout if done.returncode == 0 else None
 
 
@@ -110,7 +117,7 @@ def run_project_checks(root, revision, commands, log, scope_code):
     codes = [scope_code]
     # A checker's optional cache and Python import cache must not alter the round under review.
     with tempfile.TemporaryDirectory() as cache:
-        env = dict(os.environ, XDG_CACHE_HOME=cache, GIT_OPTIONAL_LOCKS="0", PYTHONDONTWRITEBYTECODE="1")
+        env = dict(git_environment(), XDG_CACHE_HOME=cache, PYTHONDONTWRITEBYTECODE="1")
         for label, argv in commands:
             script, *args = argv
             done = subprocess.run([sys.executable, str(script), *args], cwd=root, env=env, capture_output=True)

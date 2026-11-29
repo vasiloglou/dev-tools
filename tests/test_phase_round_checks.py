@@ -1,5 +1,6 @@
 """A real supervisor round reads the working tree and leaves the index alone."""
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -129,7 +130,7 @@ def test_plugin_checks_custom_catalog_from_its_worktree_settings(tmp_path):
 
 
 @pytest.mark.skipif(not shutil.which("gnd"), reason="exercises the installed project rule judge")
-def test_round_reports_a_real_project_rule_on_an_unstaged_edit(tmp_path):
+def test_round_reports_a_real_project_rule_on_an_unstaged_edit(tmp_path, monkeypatch):
     root = new_project(tmp_path)
     assert phase(root, "setup")[0] == 0
     assert phase(root, "init", "--phase", "1")[0] == 0
@@ -139,6 +140,14 @@ def test_round_reports_a_real_project_rule_on_an_unstaged_edit(tmp_path):
     with module.open("a") as stream:
         stream.write("from widget import sizes\n")
     assert tool(root, "write", script=INDEX)[0] == 0
+    # Every Git diff in the round sees a stat-only change alongside the real edit.
+    # Its default automatic refresh would update the index even with optional locks off.
+    unchanged = root / "src/widget/__init__.py"
+    metadata = unchanged.stat()
+    os.utime(unchanged, ns=(metadata.st_atime_ns, metadata.st_mtime_ns + 4_000_000_000))
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "diff.autoRefreshIndex")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "true")
     original = index_bytes(root)
     code, out = round_check(root)
     assert code == 1 and "project rules exited 1" in out and "cli" in out, out
