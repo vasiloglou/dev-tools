@@ -20,8 +20,12 @@ and a trial is a GND experiment (the owner's direction of 2026-11-29).
 - **Asked of GND:** GR-D13, vasiloglou/gnd-public issue 357, posted 2026-11-29 on the
   owner's word.
 - **The issues as read:** [notes/issues-2026-11-28.md](notes/issues-2026-11-28.md).
-- **Phase specs:** [notes/phase-1-spec.md](notes/phase-1-spec.md), a draft with eight
-  open decisions, not approved by the plan gate. The other phases are outlines in the plan.
+- **Phase specs:** [notes/phase-1-spec.md](notes/phase-1-spec.md), approved by the owner
+  on 2026-11-29 with D1 to D8 as proposed. The other phases are outlines in the plan.
+- **Phase 1:** implemented and reviewed, record [002-phase-1.md](002-phase-1.md). One
+  review round of the diff, `notes/reviews/phase-1-r1` (Codex, read-only): changes
+  requested, 17 findings, all reproduced; 15 fixed (F8 by the owner's ruling: announced,
+  `write` unchanged), 1 deferred, 1 rejected. The repairs are unreviewed.
 - **Phases:**
   1. The index sees a script that runs another (issue 39).
   2. A hand-off note's inventory is data (issue 40).
@@ -37,9 +41,12 @@ and a trial is a GND experiment (the owner's direction of 2026-11-29).
   line in the instruction file) and D18 (a trial is a folder; a branch only on request,
   written in the trial's row), both as proposed. **2026-11-29:** the plan is amended to
   build on GND; the GND used is the latest tag on GitHub, `v0.5.2` today (D26).
-- **Pending decisions:** none of the plan's. D1 to D8 of the phase 1 spec, at its owner
-  gate.
-- **Next action:** the owner's: the phase 1 spec's owner gate (`process-phase`). The
-  plan and its review rounds are committed at `771928b`, the ledgers and the record in
-  the commit after it. Nothing is pushed.
-- **Records:** [001-plan.md](001-plan.md), the plan gate.
+- **Pending decisions:** none of the plan's. One of phase 1, in its record: whether the
+  old capture on the site page stays with its caption (I13). Ruled 2026-11-29: an
+  authored `runs` or `run_by` line is replaced by `write`, and that is announced (F8).
+- **Next action:** the owner's: the decision above, then the word to open phase 1's
+  pull request. Phase 1 is committed at `dc057f7`, its ledger and record in the commit
+  after it. The branch is handed off on the owner's word (the hand-off note, in
+  `.planning/handoffs/`, says where it stands), which pushes it; no pull request is open.
+- **Records:** [001-plan.md](001-plan.md), the plan gate; [002-phase-1.md](002-phase-1.md),
+  phase 1.
