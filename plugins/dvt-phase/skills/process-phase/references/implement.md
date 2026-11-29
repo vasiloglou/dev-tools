@@ -31,7 +31,7 @@ Coders and parallelism are per developer. Resolve them once per Implement sessio
 - **Fallback.** When no configured coder is on PATH, the pool is `claude`. Tell the user in one line and continue with §2.2's Claude Code coder. When the pool is empty (`claude` missing too), stop and ask the user. Check each coder once before its first task with its `--version` flag.
 - Team defaults: `coders = ["codex"]`, 4 tracks, 4 sessions per account. Accounts, homes and other personal paths go in the local file only.
 
-In `roles.coders`, use a tool name for its configured default or `tool/model` for a specific model. An explicit model uses the Coded-By model grammar and inherits its tool’s accounts, effort and risk. Both files have the same shape, and every part is optional. Tables merge; a value or a list in the local file replaces the team's. The two paths are settings in `.devtools/coder_pool.settings.json` in the project. Never put keys or tokens in either file.
+In `roles.coders`, use a tool name for its configured default or `tool/model` for a specific model. An explicit model uses the Coded-By model grammar and inherits its tool’s accounts, effort and risk. Repeating the same selection produces one entry per account. An invalid model suffix on a known tool exits 1 as a configuration error. Both files have the same shape, and every part is optional. Tables merge; a value or a list in the local file replaces the team's. The two paths are settings in `.devtools/coder_pool.settings.json` in the project. Never put keys or tokens in either file.
 
 ```toml
 [roles]
@@ -116,7 +116,7 @@ codex exec resume --last -c model_reasoning_effort=<effort> \
 
 #### qwen
 
-In the track worktree, use the selected provider's trusted environment for the OpenAI-compatible route (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` equal to the pool model). The measured command reads the brief on standard input:
+In the track worktree, use the selected provider's trusted environment for the OpenAI-compatible route (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` equal to the pool model). The prove runs set `QWEN_HOME` to an isolated directory for each coder. The command reads the brief on standard input:
 
 ```sh
 qwen --bare --auth-type openai -m "$model" --approval-mode auto-edit \
@@ -124,7 +124,7 @@ qwen --bare --auth-type openai -m "$model" --approval-mode auto-edit \
   -p "Complete the brief on standard input." < "$brief" > "$transcript" 2>&1
 ```
 
-This route ran with DeepSeek, Qwen and GLM models. A follow-up is a fresh invocation with the original brief and the focused failure in the input file. Record the model from the stream's initialization event. The process needs provider network access. Run the scope gate and the brief's tests after it exits.
+This route ran with DeepSeek, Qwen and GLM models. Qwen reports exit 55 when its wall-time budget expires. A follow-up is a fresh invocation with the original brief and the focused failure in the input file. Record the model from the stream's initialization event. The process needs provider network access. Run the scope gate and the brief's tests after it exits.
 
 #### kimi
 
@@ -134,7 +134,7 @@ Run in the track worktree using the CLI's configured provider. Prompt mode accep
 kimi --output-format stream-json -p "$(cat "$brief")" > "$transcript" 2>&1
 ```
 
-The measured run used the configured default model. For a pool entry with an explicit model, Kimi accepts `-m "$model"` before `-p`; the prove run covered the default. Record the actual model when reported, or `default` when unknown. Omit interactive approval flags in prompt mode. Use a fresh prompt containing the brief and failure for a corrective round. The CLI has network access. Check scope and run the task's tests before retaining the work.
+The measured run used the configured default model. Use this invocation for a Kimi entry selecting the CLI default. A named Kimi model needs its own successful prove run before using that route. Record the actual model when reported, or `default` when unknown. Omit interactive approval flags in prompt mode. Use a fresh prompt containing the brief and failure for a corrective round. The CLI has network access. Check scope and run the task's tests before retaining the work.
 
 #### Claude Code (fallback, or when configured)
 
