@@ -1,0 +1,7 @@
+[
+  {"case":"clone without report %.dat","command":"takeover","exit":0,"missing_ignored":["report %.dat"],"missing_keys":[],"unlisted_ignored":0,"ready":false},
+  {"case":"clone with report %.dat","command":"takeover","exit":0,"missing_ignored":[],"missing_keys":[],"unlisted_ignored":0,"ready":true},
+  {"case":"empty legacy note inventory with no stated count","command":"takeover","exit":0,"missing_ignored":[],"missing_keys":[],"unlisted_ignored":null,"ready":false},
+  {"case":"missing inventory companion","command":"takeover","exit":0,"missing_ignored":[],"missing_keys":[],"unlisted_ignored":null,"ready":false},
+  {"case":"missing path with verified waiver","command":"takeover","exit":0,"missing_ignored":["report %.dat"],"waived_ignored":["report %.dat"],"missing_keys":[],"unlisted_ignored":0,"ready":false}
+]
