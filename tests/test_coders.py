@@ -362,3 +362,44 @@ def test_close_merge_preserves_prepared_trailer(repo, tmp_path):
     git(repo, "commit", "--no-edit")
     assert GOOD in git(repo, "log", "-1", "--format=%B")
     tool(repo, "check", "--base", base)
+
+
+def test_report_charges_the_original_coder(repo):
+    expected = json.loads((ROOT / "tests/coders_corpus/report-expected.json").read_text())
+    a = "".join(f"a{n}\n" for n in range(10))
+    b = "".join(f"b{n}\n" for n in range(10))
+    commit(repo, "first", GOOD, "first", a)
+    commit(repo, "second", "Coded-By: claude/n", "second", b)
+    git(repo, "mv", "first", "renamed")
+    git(repo, "commit", "-qm", "rename\n\nCoded-By: human")
+    repair = commit(repo, "fix(parser): repair three", "Coded-By: human", "renamed",
+                    "".join(f"new{n}\n" if n < 3 else f"a{n}\n" for n in range(10)))
+    commit(repo, "rewrite", "Coded-By: human", "second", b.replace("b", "B", 5))
+    commit(repo, "missing check", "Coded-By: human\nRepairs: phase-2-r1/F3\nRepairs: pr-57-r2/F10", "new")
+    report = json.loads(tool(repo, "report", "--json").stdout)
+    assert (report["repairs"], report["findings"]) == (expected["repairs"], expected["findings"])
+    rows = {r["group"]: r for r in report["rows"]}
+    for name in ("codex/m", "claude/n"):
+        assert {k: rows[name][k] for k in expected[name]} == expected[name]
+        assert rows[name]["lines_written"] == 10
+    assert rows["codex/m"]["lines_standing"] == 7
+    assert rows["human"]["repairs_made"] == 2 and rows["human"]["lines_repaired_by"] == 3
+    assert rows["codex/m"]["repair_share"] == {"numerator": 3, "denominator": 3, "rate": 1}
+    assert set(rows["codex/m"]) == {"group", "inferred", "lines_written", "lines_standing",
+        "repaired_lines", "repairs_charged", "repairs_made", "lines_repaired_by", "findings",
+        "self_rewrites", "other_rewrites", "repair_share"}
+    bounded = json.loads(tool(repo, "report", "--json", "--since", repair).stdout)
+    assert bounded["since"] == repair and bounded["repairs"] == 1
+    assert json.loads(tool(repo, "report", "--json", "--since", "2099-01-01").stdout)["repairs"] == 0
+
+
+def test_repairs_trailer_corpus(repo):
+    expected = json.loads((ROOT / "tests/coders_corpus/report-expected.json").read_text())
+    for ref in expected["accepted_references"]:
+        assert tool(repo, "stamp", "--repairs", ref).stdout == f"Repairs: {ref}\n"
+    for ref in expected["refused_references"]:
+        tool(repo, "stamp", "--repairs", ref, code=2)
+        commit(repo, "invalid " + ref, GOOD + "\nRepairs: " + ref)
+    rows = json.loads(tool(repo, "check", "--all", "--json", code=1).stdout)
+    assert len(rows) == len(expected["refused_references"])
+    assert all("Repairs" in r["why"] for r in rows)
