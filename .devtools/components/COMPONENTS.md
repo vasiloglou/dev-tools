@@ -167,6 +167,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - marketplace json: plugins.build
 - max added: phase.codex_gate
 - max tracks: phase.coder_pool
+- measure scope refusals: phase.codex_gate
 - merge toml settings: phase.coder_pool
 - migrate gsd: migrate.from_gsd
 - migration check: phase.state
@@ -438,8 +439,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's fallback sentence only); does and verbs still true
 
 ### phase.codex_gate
-- does: Check a coding round's changed paths against an allowlist and its added lines against a budget (codex_gate.py)
-- verbs: coding round gate, changed paths, allowlist, added lines, line budget, max added, outside allowlist, untracked files, ignore supervisor files, git numstat
+- does: Check a coding round's changed paths against an allowlist and its added lines against a budget, and emit counts and violations as JSON for coding rounds (codex_gate.py)
+- verbs: coding round gate, changed paths, allowlist, added lines, line budget, max added, outside allowlist, untracked files, ignore supervisor files, git numstat, measure scope refusals
 - status: canonical
 - modules: skills/phase/process-phase/scripts/codex_gate.py
 - uses: (none)

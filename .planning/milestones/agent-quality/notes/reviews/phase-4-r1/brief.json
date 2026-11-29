@@ -1,0 +1,114 @@
+{
+  "base": "46a6835",
+  "claims": [
+    "The primary and trial round keys are independent, and a phase checks retained work against reachable task commits."
+  ],
+  "created": "2026-11-29T16:41:56.813269+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/agent-quality/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "349ee8a450b9783eb3c0fef44ae516eaccf78ad3c515eabb64e189a3df1cfdba"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "746beb57b47b0a831547e027feea7ab9a521dd9a54f2efa2086ab10444ee1bca"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "cfe3441c375b6c29635e7e26c2e0ea337363ba8c83c85901f38179aef8f3f64c"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/phase-4-gate.md",
+      "sha256": "624170faab6995ed56f4dc4de5e7a68db054f772ac9ba135393e2332427b0e3e"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/phase-4-spec.md",
+      "sha256": "639303c43a58bdc7e540f82990387e73e238f0e0a91816af780e9bcf88a7de20"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "976e7492a0ab4e0e742f1c8af5c345fde0d450bfb22c01b0e40c4cf80a42cd10"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "96244f63225f9bbe467884b96dc5a1bdb26c4802e7529880e336a37544ff434e"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "5d5488f1d081b1a7d76f162d716e1104c3051829e634a1ad36711e1aaa3149be"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "5d5da980e2acce9d9e43a4612afe91dcb9dbdcd28e2a914298348fb133165bb5"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/coders/SKILL.md",
+      "sha256": "5bf70b35ec901f933fb781db9af89ee39ebd4b219d81fd5e29436530c1f9c605"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/coders/scripts/coders_tool.py",
+      "sha256": "ed3074b80a942f868eee6f82d27c62b600e7ef9d4a885830d32062835d589a19"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "3bd73433f78632c10e466d6522f05b7c7248d128ebae22b80a03c267886a7657"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/coders/SKILL.md",
+      "sha256": "e346da0a34745a38f8d26255d0db7d527bd3f718f3922d0bb335558eea9a2229"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/coders/scripts/coders_tool.py",
+      "sha256": "ed3074b80a942f868eee6f82d27c62b600e7ef9d4a885830d32062835d589a19"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/close.md",
+      "sha256": "790615afc22b3c7b2ecb41503d6cef9f9a79a65fee8391826fb1dffadc4f1bb3"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/implement.md",
+      "sha256": "1e37c6ffa2e638becb31e65ce28896b77876345b99300239555675013529001b"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/scripts/codex_gate.py",
+      "sha256": "f66c5502612a195b449603952b08625325702cdf50f2c840b094629fe2dce861"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "fae261df02d1219581e6fccb74c8c2c8642300c72836708d5201056de2228376"
+    },
+    {
+      "path": "skills/coders/scripts/coders_tool.py",
+      "sha256": "ed3074b80a942f868eee6f82d27c62b600e7ef9d4a885830d32062835d589a19"
+    },
+    {
+      "path": "skills/phase/process-phase/references/close.md",
+      "sha256": "198eca139efe1a05b1d17ab6d785262266516afc5705020d00928e33b1bbb7ff"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "bbb3ba9bc352bbcfa4fb835666608739836fe3e513e8f9676945fd40a3a008c3"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/codex_gate.py",
+      "sha256": "f66c5502612a195b449603952b08625325702cdf50f2c840b094629fe2dce861"
+    },
+    {
+      "path": "tests/test_coders.py",
+      "sha256": "539d4e3ea09984053be7ec8aa491d4ff5874d045dbda9e8b76114187cb164f17"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "014cdddc8ab936914b898941373632afae43694609297217f2d26f5c832dcef2"
+    }
+  ],
+  "head": "a1e70e513f20f26ef8743702b9d11ee4ab56f277",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does phase 4 fulfil P4.1 through P4.9, including the scope gate, task join, report, and phase workflow?",
+  "subject": "phase",
+  "version": 1
+}
