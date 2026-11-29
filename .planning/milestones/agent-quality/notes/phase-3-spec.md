@@ -21,3 +21,7 @@ S0.1 marks a built-in model and leaves an unknown driver model unnamed. S0.2 has
 **A script change comes with a test** — the corpus, real sibling helper calls and fake probe log. **The plugins are rebuilt, and released under a new version** — bump, rebuild and check. **A wording change says what prompted it** — D10 asks at the start of work. **Shared skills stay general** — the interval is a project setting. **Both agents read the same file** — each names its own driver and handles the same exit codes. **Captures on the site are real output** — a measured run in a fresh checkout. **The page that describes it is updated too** — docs/coders.html and README.
 
 Estimated 100–170 implementation lines and 75–130 test lines. Provider model discovery and upgrades themselves are outside scope. D18 distinguishes role provenance and D11 admits network failure as unknown.
+
+## Implementation findings, 2026-11-29
+
+Approval bytes are retained at 6d10dd5. Review round phase-3-r1 reproduced five findings. A display-only model can have bracketed aliases outside the trailer grammar. A partial helper failure retains the available role rows, and a fallback has its own selection marker. The worktree lookup falls back to Git's common directory when worktree porcelain lacks NUL output. A bare main repository deliberately keeps its stamp inside the bare directory. The reviewer dispositions identify the fixture controls. Repair 3642585 refreshed the real table capture.
