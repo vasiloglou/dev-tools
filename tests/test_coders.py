@@ -922,3 +922,68 @@ def test_trial_commits_remain_private(repo, trial_project, monkeypatch):
     assert result["rounds"][0]["test_exit"] == 0
     assert git(repo,"rev-parse","HEAD") == head and git(repo,"branch","--list") == branches
     assert b"new file" in (repo/reply["result"]).with_name("trial.patch").read_bytes()
+
+
+def test_trial_retry_excludes_test_side_effects(repo, trial_project, monkeypatch):
+    trial_config(repo)
+    monkeypatch.setenv("TRIAL_MODE","retry")
+    args=trial_args()
+    args[args.index("--test")+1]=json.dumps([sys.executable,"-c",
+        "from pathlib import Path; Path('test-output').write_text('scratch'); exec(Path('verify.py').read_text())"])
+    reply=json.loads(tool(repo,*args,script=trial_project).stdout)
+    path=repo/reply["result"]
+    assert json.loads(path.read_text())["rounds"][-1]["outcome"] == "accepted"
+    assert b"test-output" not in path.with_name("trial.patch").read_bytes()
+
+
+@pytest.mark.skipif(os.name=="nt", reason="POSIX signal and process group")
+@pytest.mark.parametrize("signum", [2, 15])
+def test_trial_interrupt_stops_child(repo, trial_project, monkeypatch, tmp_path, signum):
+    import signal
+    import shutil
+    import time
+    trial_config(repo)
+    fake=Path(shutil.which("qwen"))
+    marker=tmp_path/"running.json"
+    fake.write_text("#!"+sys.executable+"\nimport os,time,json\nfrom pathlib import Path\n"+
+                    f"Path({str(marker)!r}).write_text(json.dumps([os.getpid(),os.getcwd()]))\ntime.sleep(30)\n")
+    proc=subprocess.Popen([sys.executable,str(trial_project),*trial_args(timeout=60)],cwd=repo,
+                          stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    pid = None
+    try:
+        for _ in range(200):
+            if marker.exists(): break
+            time.sleep(.05)
+        pid,tree=json.loads(marker.read_text())
+        proc.send_signal(signum)
+        assert proc.wait(timeout=10) != 0
+        with pytest.raises(ProcessLookupError):
+            os.kill(pid,0)
+        assert not Path(tree).exists()
+    finally:
+        if pid:
+            try: os.kill(pid,signal.SIGKILL)
+            except ProcessLookupError: pass
+        if proc.poll() is None:
+            proc.kill(); proc.wait()
+
+
+def test_trial_success_denominator_excludes_unmeasured(repo,trial_project):
+    trial_config(repo)
+    add_round(repo,task="04-T0",coder="qwen/m",run_id="trial/qwen/m",kept=False)
+    before=json.loads(tool(repo,"report","--json",script=trial_project).stdout)["trials"][0]
+    assert before["success"] == {"numerator":0,"denominator":0,"rate":None}
+    reply=json.loads(tool(repo,*trial_args(),script=trial_project).stdout)
+    tool(repo,"trial","--phase-dir",PHASE,"--import-result",reply["result"],script=trial_project)
+    after=json.loads(tool(repo,"report","--json",script=trial_project).stdout)["trials"][0]
+    assert after["runs"] == 2 and after["success"] == {"numerator":1,"denominator":1,"rate":1.0}
+
+
+@pytest.mark.parametrize("status", [1,2])
+def test_trial_scope_gate_error_is_not_a_refusal(repo,trial_project,status):
+    trial_config(repo)
+    (repo/"gate.py").write_text(f"raise SystemExit({status})\n")
+    reply=json.loads(tool(repo,*trial_args(),script=trial_project).stdout)
+    row,=json.loads((repo/reply["result"]).read_text())["rounds"]
+    assert (row["scope_exit"],row["test_exit"],row["outcome"]) == (status,"not run","scope-error")
+    tool(repo,"trial","--phase-dir",PHASE,"--import-result",reply["result"],script=trial_project)

@@ -63,3 +63,7 @@ The supervisor measured git rev-parse HEAD, git write-tree, all refs, registered
 trial coder	runs	success	paired tasks	primary added	trial added	unmeasured
 qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0
 ```
+
+## Replay after the review repairs
+
+The supervisor replayed the retained patch through the repaired built runner using a local fixture executable, the original task commit and the same dirty primary inputs. The fixture checked the original brief digest. The runner produced the same patch digest, added-line count, coder and all three exits. After separate import the reporter counted one primary round and one successful measured trial. No external service was called for this replay. The original before/after evidence and paid-run digest above retain their original scope.

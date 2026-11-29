@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import signal
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -699,7 +700,7 @@ def validate_round(row, tools):
     if version == 2:
         if row["trial"] is not True or row["run"] == "primary" or row["round"] > 2:
             raise ValueError("invalid measured trial round")
-        if row["outcome"] != measured_outcome(row["cli_exit"], row["scope_exit"], row["test_exit"]):
+        if row["outcome"] != measured_outcome(row["cli_exit"], row["scope_exit"], row["test_exit"], row["outcome"] == "scope-error"):
             raise ValueError("trial outcome inconsistent with exits")
     elif row["outcome"] not in ROUND_OUTCOMES or (row["scope_exit"] != 0) != (row["outcome"] == "scope-refused"):
         raise ValueError("outcome inconsistent with scope exit")
@@ -860,15 +861,21 @@ def print_round_report(report):
 NOT_RUN = "not run"
 
 
-def measured_outcome(cli, scope, test):
+def measured_outcome(cli, scope, test, gate_error=False):
+    if cli == NOT_RUN and scope == test == NOT_RUN:
+        return "coder-not-run"
     if type(cli) is not int:
         raise ValueError("invalid trial CLI exit")
     if cli:
         if (scope, test) != (NOT_RUN, NOT_RUN):
             raise ValueError("a failed coder does not run the gates")
         return "timeout" if cli == 124 else "failed"
+    if gate_error and test == NOT_RUN and (type(scope) is int or scope == NOT_RUN):
+        return "scope-error"
     if type(scope) is not int:
         raise ValueError("invalid trial scope exit")
+    if scope not in (0, 1) and test == NOT_RUN:
+        return "scope-error"
     if scope:
         if test != NOT_RUN:
             raise ValueError("test must be not run after a scope refusal")
@@ -934,10 +941,7 @@ def trial_process(argv, tree, env, data, timeout):
                                 stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
     except OSError as exc:
         return NOT_RUN, str(exc).encode()
-    try:
-        output, _ = proc.communicate(data, timeout=timeout)
-        return proc.returncode, output
-    except subprocess.TimeoutExpired:
+    def stop():
         if os.name == "nt":
             proc.kill()
         else:
@@ -945,8 +949,16 @@ def trial_process(argv, tree, env, data, timeout):
                 os.killpg(proc.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
-        output, _ = proc.communicate()
-        return 124, output
+        return proc.communicate()[0]
+
+    try:
+        output, _ = proc.communicate(data, timeout=timeout)
+        return proc.returncode, output
+    except subprocess.TimeoutExpired:
+        return 124, stop()
+    except BaseException:
+        stop()
+        raise
 
 
 def trial_git(tree, env, *args):
@@ -975,32 +987,43 @@ def execute_trial(root, args, settings, base, command, test, brief, log_dir):
             started = time.monotonic()
             argv = [model if arg == "{model}" else prompt.decode(errors="replace") if arg == "{brief}" else arg for arg in command]
             cli, output = trial_process(argv, tree, env, b"" if "{brief}" in command else prompt, args.timeout)
-            if cli == NOT_RUN:
-                cli = 127
             with (log_dir / f"round-{number}.log").open("xb") as log:
                 log.write(output)
             logs.append(hashlib.sha256(output).hexdigest())
             scope = test_exit = NOT_RUN
-            added = 0
+            added = None
+            gate_error = False
             if cli == 0:
                 gate = [sys.executable, str(settings["scope_script"]), "--base", base,
                         "--max-added", str(args.max_added), "--json"]
                 for path in args.allow:
                     gate.extend(["--allow", path])
                 scope, counts = trial_process(gate, tree, local_env, b"", args.timeout)
+                gate_error = True
                 if scope in (0, 1):
-                    added = json.loads(counts)["added"]
+                    try:
+                        payload = json.loads(counts)
+                        count = payload["added"]
+                        if type(count) is int and count >= 0 and isinstance(payload["violations"], list) and bool(payload["violations"]) == bool(scope):
+                            added = count
+                            gate_error = False
+                    except (ValueError, TypeError, KeyError):
+                        pass
             # The private index captures new files, deletions and committed edits together.
             trial_git(tree, local_env, "add", "-A", "--", ".")
             patch = trial_git(tree, local_env, "diff", "--cached", "--binary", "--full-index", "--no-ext-diff",
                               "--no-textconv", base, "--")
-            if scope == NOT_RUN:
+            if added is None:
                 stats = trial_git(tree, local_env, "diff", "--cached", "--no-renames", "--numstat", "-z", base, "--")
                 added = sum(int(n) for entry in stats.split(b"\0") if entry
                             for n in [entry.split(b"\t", 1)[0]] if n != b"-")
-            if scope == 0:
-                test_exit, failure = trial_process(test, tree, local_env, b"", args.timeout)
-            outcome = measured_outcome(cli, scope, test_exit)
+            if scope == 0 and not gate_error:
+                # The test may create coverage files or rewrite a tracked fixture.
+                # Preserve the coder's exact tree for the patch and any follow-up.
+                with tempfile.TemporaryDirectory(prefix="coders-test-") as test_dir:
+                    shutil.copytree(tree, test_dir, symlinks=True, dirs_exist_ok=True)
+                    test_exit, failure = trial_process(test, Path(test_dir), local_env, b"", args.timeout)
+            outcome = measured_outcome(cli, scope, test_exit, gate_error)
             rounds.append(dict(version=2, trial=True, task=args.task, coder=args.coder,
                                run="trial/" + args.coder, round=number, cli_exit=cli, scope_exit=scope,
                                test_exit=test_exit, kept=False, added=added, outcome=outcome,
@@ -1097,7 +1120,14 @@ def trial(root, args, settings):
     folder.parent.mkdir(parents=True, exist_ok=True)
     common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
     log_dir = common / "coders-trial-logs" / folder.relative_to(root)
-    rounds, logs, patch = execute_trial(root, args, settings, base, command, test, brief, log_dir)
+    def terminate(signum, frame):
+        raise SystemExit(128 + signum)
+
+    previous = signal.signal(signal.SIGTERM, terminate)
+    try:
+        rounds, logs, patch = execute_trial(root, args, settings, base, command, test, brief, log_dir)
+    finally:
+        signal.signal(signal.SIGTERM, previous)
     result = dict(version=1, task=args.task, coder=args.coder, primary=args.primary, base=base,
                   brief_sha256=hashlib.sha256(brief).hexdigest(), patch_sha256=hashlib.sha256(patch).hexdigest(),
                   transcript_sha256=logs, rounds=rounds)
@@ -1132,8 +1162,8 @@ def trial_report(phases):
                 c["trial"] += row["added"]
     return [dict(coder=coder, runs=c["runs"], unmeasured=c["unmeasured"], paired=c["paired"],
                  paired_primary_added=c["primary"], paired_trial_added=c["trial"],
-                 success=dict(numerator=c["ok"], denominator=c["runs"], rate=c["ok"] / c["runs"]))
-            for coder, c in sorted(counts.items())]
+                 success=dict(numerator=c["ok"], denominator=measured, rate=c["ok"] / measured if measured else None))
+            for coder, c in sorted(counts.items()) for measured in [c["runs"] - c["unmeasured"]]]
 
 
 def main(argv=None):
@@ -1223,7 +1253,8 @@ def main(argv=None):
                     print("trial coder\truns\tsuccess\tpaired tasks\tprimary added\ttrial added\tunmeasured")
                     for row in report["trials"]:
                         rate = row["success"]
-                        share = f"{rate['numerator']}/{rate['denominator']} ({rate['rate']:.1%})"
+                        percent = f"{rate['rate']:.1%}" if rate["rate"] is not None else "undefined"
+                        share = f"{rate['numerator']}/{rate['denominator']} ({percent})"
                         print(row["coder"], row["runs"], share, row["paired"], row["paired_primary_added"],
                               row["paired_trial_added"], row["unmeasured"], sep="\t")
         elif args.cmd == "check":
