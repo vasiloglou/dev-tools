@@ -5,6 +5,8 @@ Verify consolidates TDD results and one final full regression run. It requires
 separate reviewer is not required. The validation policy in `../SKILL.md`
 supersedes older repeat-run requirements in plans and decisions.
 
+For a declared paid entry point, the transition into Verify reads previously recorded probe evidence for each mode. The launcher checks a matching rehearsal receipt for every paid request. See `references/trials.md`.
+
 1. Check that each approved acceptance outcome has a meaningful test/result.
    Reuse results for unchanged tested code. Run only any uncovered required tests
    (including relevant slow tests), rather than rerunning whole phase packages.
