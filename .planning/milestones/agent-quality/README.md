@@ -28,5 +28,5 @@ on the same task as the primary.
   7. Close.
 - **Ruled by the owner, 2026-11-29:** D1 to D19 of the plan, as proposed.
 - **Execution, 2026-11-29.** The owner invoked `process-milestone agent-quality auto=true` and authorized local milestone commits and Claude Code subscription reviews.
-- **Readiness.** Phase 1 has its plan and spec gates. Its implementation, diff review and phase record are pending. Phases 2 and 3 need phase 1, phase 4 needs phases 1 and 2, phase 5 needs phase 1 and individual prove-run approvals, and phase 6 needs phases 4 and 5. The close needs all six phase records and its own review.
+- **Readiness.** Phase 1 is recorded in [002-phase-1.md](002-phase-1.md). The full repository gate exited 0 with 670 passed and 3 skipped. Phases 2 and 3 need phase 1, phase 4 needs phases 1 and 2, phase 5 needs phase 1 and individual prove-run approvals, and phase 6 needs phases 4 and 5. The close needs all six phase records and its own review.
 - **Records:** [001-plan.md](001-plan.md): the plan gate and the two review rounds.
