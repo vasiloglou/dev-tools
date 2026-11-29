@@ -280,7 +280,7 @@ def test_custom_excludes_and_root_summary(repo, local_tool):
 def test_workflows_locate_the_attribution_gates():
     phase = ROOT / "skills/phase/process-phase"
     for path in [phase / "SKILL.md", ROOT / "skills/milestone/process-phase/SKILL.md"]:
-        assert "../coders/SKILL.md" in path.read_text()
+        assert "the `coders` skill" in path.read_text()
     for name in ["implement", "specify"]:
         text = (phase / f"references/{name}.md").read_text()
         assert text.index("stamp") < text.index("--base HEAD~1")
@@ -288,3 +288,77 @@ def test_workflows_locate_the_attribution_gates():
     assert "stamps the re-lock commit" in impl and "--base HEAD~1" in impl
     close = (phase / "references/close.md").read_text()
     assert close.index("pending-message") < close.index("merge --no-ff -F") < close.index("--base HEAD^1")
+
+
+def test_signature_display_does_not_change_machine_records(repo, tmp_path):
+    key = tmp_path / "fixture-signing-key"
+    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
+    signers = tmp_path / "allowed-signers"
+    signers.write_text("fixture@example.invalid " + key.with_suffix(".pub").read_text())
+    for name, value in [("gpg.format", "ssh"), ("user.signingkey", str(key)), ("commit.gpgsign", "true"),
+                        ("gpg.ssh.allowedSignersFile", str(signers)), ("log.showSignature", "true")]:
+        git(repo, "config", name, value)
+    base = commit(repo, "root")
+    commit(repo, "signed", GOOD)
+    tool(repo, "check", "--base", base)
+    rows = json.loads(tool(repo, "who", "--json").stdout)
+    assert [r["coder"] for r in rows] == ["codex/m"]
+
+
+def test_blame_ignores_local_revision_preferences(repo):
+    commit(repo, "root", GOOD)
+    git(repo, "config", "blame.ignoreRevsFile", "absent-ignore-file")
+    assert json.loads(tool(repo, "who", "--json").stdout)[0]["coder"] == "codex/m"
+
+
+def test_pending_first_commit(repo, tmp_path):
+    (repo / "first").write_text("first\n")
+    git(repo, "add", "first")
+    message = tmp_path / "message"
+    for trailer, code in [("", 1), (GOOD, 0)]:
+        message.write_text(f"root\n\n{trailer}\n")
+        result = tool(repo, "check", "--all", "--pending", str(message), code=code)
+        assert "1 commit(s) checked" in result.stdout
+
+
+def test_pause_commit_sites_require_attribution():
+    scripts = [ROOT / "skills/phase/process-phase/references/implement.md",
+               ROOT / "skills/phase/process-phase/references/orient.md",
+               ROOT / "skills/dev-handoff/SKILL.md"]
+    for path in scripts:
+        text = path.read_text().lower()
+        assert any("stamp" in line and "wip" in line and "--base head~1" in line for line in text.splitlines()), path
+
+
+def test_pathspec_from_subdirectory(repo):
+    commit(repo, "root", GOOD)
+    commit(repo, "other", GOOD, "other")
+    for spec, group in [("a.py", "src/a.py"), (":(top)other", "other")]:
+        rows = json.loads(tool(repo / "src", "who", "--by", "file", "--json", spec).stdout)
+        assert [r["group"] for r in rows] == [group]
+
+
+def test_coders_references_resolve_in_source():
+    entry = ROOT / "skills/coders/SKILL.md"
+    assert "name: coders" in entry.read_text()
+    for workflow in ("phase", "milestone"):
+        spec = ROOT / f"skills/{workflow}/process-phase/SKILL.md"
+        assert "the `coders` skill" in spec.read_text()
+        assert "../coders/SKILL.md" not in spec.read_text()
+
+
+def test_close_merge_preserves_prepared_trailer(repo, tmp_path):
+    base = commit(repo, "base")
+    git(repo, "checkout", "-qb", "phase")
+    commit(repo, "phase edit", GOOD)
+    git(repo, "checkout", "-q", "main")
+    commit(repo, "base edit", GOOD)
+    msg = tmp_path / "merge-message"
+    msg.write_text("merge phase\n\n" + GOOD + "\n")
+    merge = run(repo, "git", "merge", "--no-ff", "-F", str(msg), "phase")
+    assert merge.returncode == 1
+    git(repo, "checkout", "--theirs", "src/a.py")
+    git(repo, "add", "src/a.py")
+    git(repo, "commit", "--no-edit")
+    assert GOOD in git(repo, "log", "-1", "--format=%B")
+    tool(repo, "check", "--base", base)

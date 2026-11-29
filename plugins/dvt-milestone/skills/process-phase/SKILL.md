@@ -316,7 +316,7 @@ that stays, and record a `skip:` (the checker is not installed) or an exit 2
 and tangles the phase exposed in code it did not touch go to the step 5 answer
 as deferred refactors, not into this phase.
 
-When the project takes [coders](../coders/SKILL.md), stamp every counted commit with the driving tool and session model. Follow that skill’s record-commit order, quote the pending check in the record and run `check --base <phase-base>` on the resulting HEAD before reporting completion.
+When the project takes the `coders` skill, stamp every counted commit with the driving tool and session model. Follow that skill’s record-commit order, quote the pending check in the record and run `check --base <phase-base>` on the resulting HEAD before reporting completion.
 
 The commit uses the record contract's grammar with a phase scope token, an
 evidence-bearing body, `--` rather than em-dashes, **no backticks anywhere in

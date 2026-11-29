@@ -23,7 +23,7 @@ DEFAULT_SETTINGS = {
 TOOL = r"[a-z][a-z0-9-]*"
 MODEL = r"[A-Za-z0-9][A-Za-z0-9._:/-]*"
 VERSION = r"[0-9][0-9A-Za-z.+-]*"
-GIT_CONFIG = ["-c", "i18n.logOutputEncoding=UTF-8", "-c", "trailer.separators=:"]
+GIT_CONFIG = ["-c", "i18n.logOutputEncoding=UTF-8", "-c", "trailer.separators=:", "-c", "log.showSignature=false"]
 
 
 class Refused(ValueError):
@@ -220,7 +220,14 @@ def check_rows(root, base, pending, settings):
     if base is not None:
         resolved = git(root, "rev-parse", "--verify", "--end-of-options", base + "^{commit}").decode().strip()
         revision = resolved + "..HEAD"
-    log = git(root, "log", "-z", "--format=%H%n%P%n%s%n%(trailers:key=Coded-By,unfold=true)", revision, "--")
+    # --all --pending can validate the first commit before its branch ref exists.
+    if pending and base is None:
+        branch = subprocess.run(["git", "symbolic-ref", "--quiet", "HEAD"], cwd=root, capture_output=True)
+        if branch.returncode == 0:
+            present = subprocess.run(["git", "show-ref", "--quiet", "--verify", os.fsdecode(branch.stdout.rstrip(b"\n"))], cwd=root)
+            if present.returncode == 1:
+                revision = None
+    log = git(root, "log", "-z", "--format=%H%n%P%n%s%n%(trailers:key=Coded-By,unfold=true)", revision, "--") if revision else b""
     for record in log.split(b"\0"):
         if record:
             sha, parents, subject, block = record.split(b"\n", 3)
@@ -269,7 +276,7 @@ def who_rows(root, paths, by, settings):
             history[sha] = coder_of(fields[b"coded-by"], fields[b"co-authored-by"], settings)
     totals = Counter()
     skipped = 0
-    stats = git(root, "-c", f"attr.tree={head}", "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--numstat", "-z", empty, head, "--", *paths)
+    stats = git(Path.cwd(), "-c", f"attr.tree={head}", "diff", "--no-relative", "--no-ext-diff", "--no-textconv", "--no-renames", "--numstat", "-z", empty, head, "--", *paths)
     for entry in stats.split(b"\0"):
         if not entry:
             continue
@@ -286,7 +293,7 @@ def who_rows(root, paths, by, settings):
         elif by == "folder":
             group = str(Path(path).parent)
         blamed = 0
-        for line in git(root, "blame", "--no-textconv", "--incremental", "-w", "-M", "-C", head, "--", path).split(b"\n"):
+        for line in git(root, "blame", "--no-ignore-revs-file", "--no-textconv", "--incremental", "-w", "-M", "-C", head, "--", path).split(b"\n"):
             header = re.fullmatch(rb"([0-9a-f]{40}|[0-9a-f]{64}) \d+ \d+ (\d+)", line)
             if header:
                 identity = history[header[1]]

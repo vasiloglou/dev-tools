@@ -22,9 +22,9 @@ Name the coder on a commit and count the lines attributed to each coder.
 | `octopus_paths(root, commit, parents)` | function | 177 | (no docstring) |
 | `changed_paths(root, sha, parents)` | function | 189 | (no docstring) |
 | `check_rows(root, base, pending, settings)` | function | 200 | (no docstring) |
-| `component_map(root, settings, required)` | function | 237 | (no docstring) |
-| `who_rows(root, paths, by, settings)` | function | 254 | (no docstring) |
-| `main(argv)` | function | 302 | (no docstring) |
+| `component_map(root, settings, required)` | function | 244 | (no docstring) |
+| `who_rows(root, paths, by, settings)` | function | 261 | (no docstring) |
+| `main(argv)` | function | 309 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index
