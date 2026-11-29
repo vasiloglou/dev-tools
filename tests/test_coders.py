@@ -738,3 +738,35 @@ def test_task_commit_needs_primary_ledger_in_its_phase(repo):
     tool(repo, "round", "--phase-dir", str(other), "--task", "05-01-T2", "--coder", "codex/m",
          "--round", "1", "--outcome", "accepted", "--scope-exit", "0", "--seconds", "1", "--added", "1", "--kept")
     tool(repo, *check)
+
+
+def test_models_share_one_account_and_stamp_separately(repo, local_tool, tmp_path, monkeypatch):
+    import shutil
+
+    commands = tmp_path / "commands"
+    commands.mkdir()
+    for name in ("qwen", "kimi"):
+        fake = commands / name
+        fake.write_text("#!/bin/sh\necho 1.2.3\n")
+        fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(commands) + os.pathsep + os.environ["PATH"])
+    pool = repo / "pool.py"
+    shutil.copy(ROOT / "skills/phase/process-phase/scripts/coder_pool.py", pool)
+    configure(local_tool, pool_script="pool.py")
+    (repo / ".devtools").mkdir()
+    (repo / ".devtools/coders.toml").write_text(
+        '[roles]\ncoders=["qwen/deepseek-v4-pro","qwen/qwen3.7-max","kimi/vendor/model"]\n'
+        '[coders.qwen]\naccounts=[{name="private",env={PROFILE="private-value"}}]\n'
+        '[parallel]\nmax_sessions_per_account=1\n')
+    data = json.loads(run(repo, sys.executable, str(pool), "show", "--json").stdout)
+    assert [(e["tool"], e["model"]) for e in data["coders"]["pool"]] == [
+        ("qwen", "deepseek-v4-pro"), ("qwen", "qwen3.7-max"), ("kimi", "vendor/model")]
+    assert data["coders"]["capacity"] == 2
+    assert data["configured_coders"] == [{"tool": e["tool"], "model": e["model"]} for e in data["coders"]["pool"]]
+    select = ["stamp", "--from-pool", "qwen/private"]
+    tool(repo, *select, code=2, script=local_tool)
+    for model in ("deepseek-v4-pro", "qwen3.7-max"):
+        assert tool(repo, *select, "--pool-model", model, script=local_tool).stdout == f"Coded-By: qwen/{model}; cli=1.2.3\n"
+    assert tool(repo, *select, "--pool-model", "qwen3.7-max", "--model", "stuck", script=local_tool).stdout == "Coded-By: qwen/stuck; cli=1.2.3\n"
+    assert tool(repo, "stamp", "--from-pool", "kimi", script=local_tool).stdout == "Coded-By: kimi/vendor/model; cli=1.2.3\n"
+    tool(repo, "stamp", "--tool", "kimi", "--model", "m", "--pool-model", "not-a-selector", code=2, script=local_tool)
