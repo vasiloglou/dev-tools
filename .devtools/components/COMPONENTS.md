@@ -323,6 +323,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/coders/scripts/coders_tool.py
 - uses: (none)
 - used_by: (none)
+- runs: components.index, phase.coder_pool, review.rounds
+- also_runs: components.index, phase.coder_pool, review.rounds
 - tests: tests/test_coders.py, tests/test_plugins.py
 
 ### plugins.build
@@ -386,7 +388,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.rules
-- run_by: components.rules
+- run_by: coders.attribution, components.rules
 - part_of: subsystem.rule_check
 - also_runs: components.rules
 - tests: tests/test_tools.py, tests/test_index_cache.py
@@ -430,6 +432,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/milestone/process-phase/scripts/review_tool.py
 - uses: (none)
 - used_by: (none)
+- run_by: coders.attribution
 - tests: tests/test_review_tool.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is a Stop, exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value of the settings checked for its type); does and verbs still true
@@ -457,7 +460,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/phase/process-phase/scripts/coder_pool.py
 - uses: (none)
 - used_by: (none)
-- run_by: phase.state
+- run_by: coders.attribution, phase.state
 - part_of: subsystem.phase_status
 - tests: tests/test_tools.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). show exits 0 even with an empty pool (nothing on PATH gives effective_tracks 0); bad limits warn and use 4, bad TOML exits 1. A linked worktree without a local file of its own reads the main checkout's. It carries its own small TOML reader for a Python without tomllib. phase_tool.py runs show --json (subsystem.phase_status).
