@@ -21,7 +21,7 @@ and a trial is a GND experiment (the owner's direction of 2026-11-29).
   owner's word.
 - **The issues as read:** [notes/issues-2026-11-28.md](notes/issues-2026-11-28.md).
 - **Phase specs:** [notes/phase-1-spec.md](notes/phase-1-spec.md), approved by the owner
-  on 2026-11-29 with D1 to D8 as proposed. Phase 2 has a [spec](notes/phase-2-spec.md) and a [delegated owner gate](notes/phase-2-spec-gate.md). Phase 3 has a [spec](notes/phase-3-spec.md) and a [delegated owner gate](notes/phase-3-spec-gate.md). Phase 4 has a [spec](notes/phase-4-spec.md) and a [delegated owner gate](notes/phase-4-spec-gate.md). Phases 5–6 are outlines in the plan.
+  on 2026-11-29 with D1 to D8 as proposed. Phase 2 has a [spec](notes/phase-2-spec.md) and a [delegated owner gate](notes/phase-2-spec-gate.md). Phase 3 has a [spec](notes/phase-3-spec.md) and a [delegated owner gate](notes/phase-3-spec-gate.md). Phase 4 has a [spec](notes/phase-4-spec.md) and a [delegated owner gate](notes/phase-4-spec-gate.md). Phase 5 has a [spec](notes/phase-5-spec.md) and a [delegated owner gate](notes/phase-5-spec-gate.md). Phase 6 is outlined in the plan.
 - **Phase 1:** implemented and reviewed, record [002-phase-1.md](002-phase-1.md). One
   review round of the diff, `notes/reviews/phase-1-r1` (Codex, read-only): changes
   requested, 17 findings, all reproduced; 15 fixed (F8 by the owner's ruling: announced,
@@ -38,6 +38,8 @@ and a trial is a GND experiment (the owner's direction of 2026-11-29).
   Seven repairs are in `df281ba`. The [findings ledger](notes/reviews/phase-3-r1/FINDINGS.md)
   gives the reasons for the two rejected changes. [PR 61](https://github.com/vasiloglou/dev-tools/pull/61) merged at `a2d6389` after all three GitHub checks succeeded. The owner authorized a one-time bypass at `d708e9e`.
 - **Phase 4:** started on the merged main with `auto=true`. Commit `970177f` records the failing acceptance check and the spec gate. [Record 005](005-phase-4.md) covers trial registration, proof and the paid-launch checks. All twelve findings from the [Claude Code review](notes/reviews/phase-4-r1/review.md) have [recorded dispositions](notes/reviews/phase-4-r1/FINDINGS.md). The owner authorized publication after all three local CI jobs exit 0.
+- [PR 65](https://github.com/vasiloglou/dev-tools/pull/65) merged at `4ccb224` after the three [GitHub gates](https://github.com/vasiloglou/dev-tools/actions/runs/46318398818) succeeded. The owner authorized a one-time review bypass at `1c882f2`.
+- **Phase 5:** started on that merge with `auto=true`. Commit `0eb0a3a` records the failing registration control and the spec gate.
 - **Phases:**
   1. The index sees a script that runs another (issue 39).
   2. A hand-off note's inventory is data (issue 40).

@@ -33,6 +33,9 @@ capabilities_script = ""
 capabilities_target = "docs/CAPABILITIES.md"
 process_skill = ".claude/skills/process-phase"
 branch_prefix = "phase/"
+# Identify local branches holding phase work before advance and complete.
+# Install the pinned GND rule judge when enabling this on an existing project.
+phase_branch_check = true
 # First status at which `advance` blocks on missing files. A project whose earlier phases
 # ran when the first two steps only warned keeps "plan_approved".
 gated_from = "context_approved"

@@ -158,7 +158,7 @@ Reuse the result while relevant code/inputs are unchanged; record command,
 result and tested diff/revision. Do not run whole phases, earlier phases or the
 full suite automatically after each task, merge or handoff.
 
-Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/codex_gate.py --allow <file> … --ignore '.planning/phases/NN-<slug>/NN-EVIDENCE/*' --max-added <budget>` in the track worktree after every round of any coder (`--ignore` keeps the supervisor's own briefs and run logs out of the path check and the line count; in a pattern, `*` also matches `/`), then `git status --short` and `check --testlock NN`. Preserve unrelated work.
+Before accepting a delegated fix, read the round's diff, including untracked files. Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/codex_gate.py --base <round-start-commit> --allow <file> … --ignore '.planning/phases/NN-<slug>/NN-EVIDENCE/*' --max-added <budget>` in the track worktree. For a synced project in a subdirectory, run the gate from the project directory and give repository-relative allow and ignore patterns. The scope and line-budget checks honor those patterns (`*` also matches `/`). The component catalog, required searches and configured project rules check the working tree, including unstaged files. The gate prints their outcomes and appends the same line to the active phase's `NN-EVIDENCE/round-checks.log` when project checks apply. Then run `git status --short` and `check --testlock NN`. Preserve unrelated work.
 An unexpected edit needs inspection, not an indiscriminate reset or cleanup.
 The only full regression run belongs at the end of Verify, after focused fixes.
 
@@ -189,7 +189,7 @@ replay, oracle-validation or evidence-review round.
 
 ### 2.6 Commit
 
-Commit when the focused tests are green and the task is in scope: `git add <task files + new tests/unit/**>` then `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
+Commit after the focused tests and the round check in §2.3 exit 0. Cite the round check log in the SUMMARY, including any optional checks it reported as skipped. Stage the task files and new unit tests with `git add <task files + new tests/unit/**>`, then run `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
 
 ## 3. Locked acceptance tests
 

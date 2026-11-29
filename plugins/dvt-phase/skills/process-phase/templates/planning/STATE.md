@@ -5,6 +5,7 @@ active_step: null
 completed_phases: ""
 base_branch: {{BASE}}
 phase_branch: {{BASE}}
+registered_branches: {}
 release_branch: {{RELEASE}}
 last_activity: {{DATE}}
 blocked_on: null

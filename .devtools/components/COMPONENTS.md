@@ -30,6 +30,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - archive gsd files: migrate.from_gsd
 - as-is: sync.copies
 - base behind its upstream: components.index
+- branch registration: phase.state
 - build plugins: plugins.build
 - bump and rebuild plugins: subsystem.release
 - bump version: plugins.release
@@ -44,6 +45,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - check plans: phase.state
 - check plans of a phase: components.rules
 - check plugins stale: plugins.build
+- check round diff: phase.codex_gate
 - check strict: sync.copies
 - claims to test: review.rounds
 - claude fallback: phase.coder_pool
@@ -239,6 +241,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - rewrite script paths: plugins.build
 - roadmap: phase.state
 - roadmap lint: phase.state
+- round evidence: phase.codex_gate
 - rsync over ssh: handoff.notes
 - rule check: components.rules
 - rule check flow: subsystem.rule_check
@@ -293,6 +296,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - unassigned modules: components.index
 - unfinished phase: migrate.from_gsd
 - units not taken: sync.copies
+- unregistered phase work: phase.state
 - untracked files: phase.codex_gate
 - upstream commit: sync.copies
 - validate catalog: components.index
@@ -366,7 +370,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.rules
-- run_by: components.rules
+- run_by: components.rules, phase.codex_gate
 - part_of: subsystem.rule_check
 - also_runs: components.rules
 - tests: tests/test_tools.py, tests/test_index_cache.py
@@ -374,17 +378,17 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
 
 ### components.rules
-- does: Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py) It also judges an observed hand-off population and verifies the three required rules against their examples. Judges search receipts, scoped overrides and briefs against a baseline with GND. Also judges the prove and rehearsal populations supplied by phase.state and exercises the rule examples.
+- does: Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py) It also judges an observed hand-off population and verifies the three required rules against their examples. Judges search receipts, scoped overrides and briefs against a baseline with GND. Also judges the prove and rehearsal populations supplied by phase.state and exercises the rule examples. Judges phase work against explicit and trial branch registrations.
 - verbs: rule check, component rules, layers, forbidden imports, which areas may import which, gnd check, guarded rules, rules json, layers toml, starter rules, test rules on examples, suggest rules, near misses, check plans of a phase, new violation since base, remedy, import loop rule, canonical component has a test, private module rule
 - status: canonical
 - modules: skills/components/scripts/rules_check.py
 - uses: (none)
 - used_by: (none)
 - runs: components.index, phase.state
-- run_by: components.index, handoff.notes, phase.state
+- run_by: components.index, handoff.notes, phase.codex_gate, phase.state
 - part_of: subsystem.rule_check
 - also_runs: components.index, phase.state
-- tests: tests/test_tools.py
+- tests: tests/test_tools.py, tests/test_phase_branch_rules.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Without GND, check, test and suggest print skip: and exit 0 (1 with --require); a check that could not run exits 2. It runs components_index.py facts and phase_tool.py facts as subprocesses and loads phase_tool.py with importlib (subsystem.rule_check), and keeps its own copy of phase_tool's PLAN_KEYS. In a dvt-milestone install its default phase_script is missing (that plugin ships no phase_tool.py), so check --phase cannot run there. check --base relays the index script's note: line when facts were read at the upstream of a base that is behind it.
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (test skips a rule about plans without the phase tool; a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
 
@@ -417,17 +421,17 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The phase workflow
 
 ### phase.state
-- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches.
-- verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, plan facts, state md, json envelope
+- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete.
+- verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
 - status: canonical
 - modules: skills/phase/process-phase/scripts/phase_tool.py
 - uses: (none)
 - used_by: (none)
 - runs: components.rules, phase.coder_pool
-- run_by: components.rules
+- run_by: components.rules, phase.codex_gate
 - part_of: subsystem.phase_status, subsystem.rule_check
 - also_runs: components.rules
-- tests: tests/test_tools.py
+- tests: tests/test_tools.py, tests/test_phase_branches.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is one envelope with exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value checked for its type; the settings envelope after the parser); does and verbs still true
 
@@ -445,13 +449,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's fallback sentence only); does and verbs still true
 
 ### phase.codex_gate
-- does: Check a coding round's changed paths against an allowlist and its added lines against a budget (codex_gate.py)
-- verbs: coding round gate, changed paths, allowlist, added lines, line budget, max added, outside allowlist, untracked files, ignore supervisor files, git numstat
+- does: Check a coding round's changed paths against an allowlist and its added lines against a budget. Run applicable project checks on the round’s working tree and record their exits in the phase evidence folder (codex_gate.py)
+- verbs: coding round gate, changed paths, allowlist, added lines, line budget, max added, outside allowlist, untracked files, ignore supervisor files, git numstat, check round diff, round evidence
 - status: canonical
 - modules: skills/phase/process-phase/scripts/codex_gate.py
 - uses: (none)
 - used_by: (none)
-- tests: tests/test_tools.py
+- runs: components.index, components.rules, phase.state
+- also_runs: components.index, components.rules
+- tests: tests/test_tools.py, tests/test_phase_round_checks.py
 
 ### phase.test_selection
 - does: A pytest plugin that leaves out the acceptance tests of phases not yet complete, unless --phase NN or their path is named (phase_selection.py)
@@ -476,7 +482,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-29, held-by-checks phase 1 (issue 39): the load is now read from the code (plugins.release runs plugins.build); the flow is as described
 
 ### subsystem.rule_check
-- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial and launch observations to the installed checker.
+- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker.
 - verbs: rule check flow, judge rules over facts
 - status: canonical
 - components: components.rules, components.index, phase.state
@@ -486,7 +492,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-29, held-by-checks phase 1 (issue 39): the three calls go through paths from settings, which the index script lists as loads it cannot read and components.rules states with also_runs; the flow and the calls are as described
 
 ### subsystem.phase_status
-- does: Report a phase's plans and trial status. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, and checks probe evidence on the transition into Verify.
+- does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, and checks probe evidence on the transition into Verify.
 - verbs: track cap, plan waves, coder tracks
 - status: canonical
 - components: phase.state, phase.coder_pool

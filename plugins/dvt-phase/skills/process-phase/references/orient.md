@@ -50,6 +50,25 @@ git switch phase/02-<slug> 2>/dev/null || git switch -c phase/02-<slug> <base_br
 - Never commit on `base_branch` or `release_branch` during a phase; Close merges the phase branch back. The only exception is a bootstrap phase, whose STATE records `phase_branch` equal to `base_branch`.
 - `phase_branch` is not a status field and `advance` does not change it. After creating the phase branch, run `phase_tool.py branch --set phase/NN-<slug>`, the only writer of that key, and include `STATE.md` in the Discuss commit. Never edit STATE's frontmatter by hand.
 
+The phase example enables `phase_branch_check`. In a project that adopted
+the phase workflow earlier, set it to `true` in the phase tool's settings to
+enable the check. Install the GND version specified in the components rules
+reference on each machine that advances phases.
+
+Full `status` lists local branches with commits of their own to the phase
+folder or a plan's declared files. If another branch holds valid work for this
+phase, register it and include the updated `STATE.md` in your phase changes.
+
+```sh
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py branch --register topic/report --phase 02
+```
+
+Registration keeps the checkout on its current branch. The phase's primary
+branch and any branch named by a registered trial also count. `advance` and
+`complete` refuse while relevant work remains on an unregistered branch.
+An unavailable judge must be restored before either transition can proceed.
+The observations cover local branches in this clone.
+
 ## 4. Dirty-tree policy
 
 | Situation | Action |

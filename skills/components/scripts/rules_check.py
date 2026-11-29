@@ -1058,26 +1058,28 @@ def trial_gnd_command():
     return gnd, shutil.which(gnd[0]) is not None
 
 
-def trial_rules(pop_path: Path | None, as_json: bool) -> int:
-    """Judge observed trial and rehearsal facts or verify the examples shipped with these rules."""
+def phase_rules(kind: str, pop_path: Path | None, as_json: bool) -> int:
+    """Judge the supplied phase observations or exercise the installed rules' examples."""
     gnd, available = trial_gnd_command()
     install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
     if not available:
-        raise Problem(f'trial rules require GND: {install}')
-    path = Path(__file__).resolve().parents[1] / 'references/phase-trial-rules.json'
+        raise Problem(f'{kind} rules require GND: {install}')
+    path = Path(__file__).resolve().parents[1] / 'references' / f'phase-{kind}-rules.json'
     pack = json.loads(path.read_bytes())
     types, rules = pack['types'], pack['rules']
-    if (len(rules) != len(TRIAL_RULE_IDS) or {r['id'] for r in rules} != TRIAL_RULE_IDS
+    required = TRIAL_RULE_IDS if kind == 'trial' else {'phase_work_branch_registered'}
+    if (len(rules) != len(required) or {r['id'] for r in rules} != required
             or any(not r.get('remedy') for r in rules)):
-        raise Problem('the installed phase trial rules are incomplete')
+        raise Problem(f'the installed phase {kind} rules are incomplete')
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         def evaluate(selected, rows):
             (folder / 'model.json').write_text(json.dumps(model(types, selected)), encoding='utf-8')
-            head = {'facts': {k: rows.get(k, []) for k in types['facts']}, 'revision': 'phase-trials'}
-            # The rule premise is per launch, even when several receipts were recorded for its entry.
-            entries = sorted({r['entry'] for r in rows.get('receipt', [])})
-            head['facts']['entry_with_receipt'] = [{'entry': e} for e in entries]
+            head = {'facts': {k: rows.get(k, []) for k in types['facts']}, 'revision': f'phase-{kind}'}
+            if kind == 'trial':
+                # The rule premise is per launch, even when several receipts were recorded for its entry.
+                entries = sorted({r['entry'] for r in rows.get('receipt', [])})
+                head['facts']['entry_with_receipt'] = [{'entry': e} for e in entries]
             return judge(gnd, folder, head, None, diagnose=True)
 
         try:
@@ -1086,9 +1088,12 @@ def trial_rules(pop_path: Path | None, as_json: bool) -> int:
                 lines = results
             else:
                 rows = json.loads(pop_path.read_bytes())['facts']
-                if (not isinstance(rows, dict) or set(rows) - types['facts'].keys()
-                        or not (rows.get('prove_document') or rows.get('launch'))):
+                if not isinstance(rows, dict) or set(rows) - types['facts'].keys():
+                    raise Problem(f'invalid phase {kind} population: unexpected facts')
+                if kind == 'trial' and not (rows.get('prove_document') or rows.get('launch')):
                     raise Problem('invalid phase trial population: expected trial facts for a prove document or launch')
+                if kind == 'branch' and (rows.keys() != types['facts'].keys() or not rows['branch_scan']):
+                    raise Problem('invalid phase branch population: a complete branch scan is required')
                 broken, unclear = findings(evaluate(rules, rows), rules)
                 if unclear:
                     raise Problem('GND could not judge ' + ', '.join(r['id'] for _, r, _ in unclear))
@@ -1097,7 +1102,7 @@ def trial_rules(pop_path: Path | None, as_json: bool) -> int:
                 lines = [f"{r['rule']}: {describe(r['binding'])} {r['remedy']}" for r in results]
         except Problem as exc:
             raise Problem(f'{exc}; {install}') from exc
-    print(json.dumps({'results': results}) if as_json else '\n'.join(lines) or 'trial rules: no findings')
+    print(json.dumps({'results': results}) if as_json else '\n'.join(lines) or f'{kind} rules: no findings')
     return int(pop_path is not None and bool(results))
 
 
@@ -1279,6 +1284,7 @@ def main(argv: list[str] | None = None) -> int:
     search_view.add_argument('--range', dest='revision_range', help='judge each commit in BASE..TIP')
     run_check.add_argument('--handoff', type=Path, metavar='POPULATION', help='judge a hand-off population')
     run_check.add_argument('--trials', type=Path, metavar='POPULATION', help='judge phase trials or a paid launch')
+    run_check.add_argument('--branches', type=Path, metavar='POPULATION', help='judge local phase branch registrations')
     run_check.add_argument('--strict', action='store_true', help='also fail on a warning')
     run_check.add_argument('--require', action='store_true', help='fail when GND is not installed')
     run_check.add_argument('--format', choices=('text', 'json'), default='text')
@@ -1286,6 +1292,7 @@ def main(argv: list[str] | None = None) -> int:
     try_examples.add_argument('--search', action='store_true', help='exercise the search requirement rules')
     try_examples.add_argument('--handoff', action='store_true', help='verify the three shipped hand-off rules')
     try_examples.add_argument('--trials', action='store_true', help='verify the shipped trial and rehearsal rules')
+    try_examples.add_argument('--branches', action='store_true', help='verify the shipped phase branch rule')
     try_examples.add_argument('--require', action='store_true', help='fail when GND is not installed')
     try_examples.add_argument('--format', choices=('text', 'json'), default='text')
     find = commands.add_parser('suggest')
@@ -1299,8 +1306,9 @@ def main(argv: list[str] | None = None) -> int:
             command, available = trial_gnd_command()
             print(json.dumps({'command': command, 'available': available}))
             return 0
-        if getattr(args, 'trials', None):
-            return trial_rules(args.trials if args.command == 'check' else None, args.format == 'json')
+        for option, kind in (('trials', 'trial'), ('branches', 'branch')):
+            if selected := getattr(args, option, None):
+                return phase_rules(kind, selected if args.command == 'check' else None, args.format == 'json')
         if getattr(args, 'search', None):
             return search_requirement(args.root, json.loads(args.search.read_bytes()) if args.command == 'check' else None, args.format == 'json')
         if getattr(args, 'staged', False) or getattr(args, 'revision_range', None) or getattr(args, 'working_tree', None):
