@@ -1,0 +1,218 @@
+"""Public phase commands for registered analysis experiments and legacy prove records."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOL = ROOT / "skills/phase/process-phase/scripts/phase_tool.py"
+OLD_HEADER = ("Goal", "Asset (hash)", "Metric before → after; items lost", "Inputs given (paths)",
+              "Tools allowed", "Instruction file (path, sha256)", "Model, effort", "Turns",
+              "Wall", "Spend", "Evidence folder")
+GND = shutil.which("gnd")
+
+
+@pytest.fixture
+def project(tmp_path):
+    repo = tmp_path / "project"
+    phase = repo / ".planning/phases/04-local"
+    phase.mkdir(parents=True)
+    planning = repo / ".planning"
+    (phase / "04-CONTEXT.md").write_text("---\ntrial_home: trials/04\n---\n")
+    (planning / "STATE.md").write_text("---\ncurrent_phase: 04\nphase_status: context_approved\nphase_branch: main\nbase_branch: main\n---\n")
+    (planning / "ROADMAP.md").write_text("## Phase 4: Local\n- **Slug:** local\n")
+    (planning / "DECISIONS.md").write_text("| DEC-001 | Allow fixture |\n")
+    for args in [("init", "-qb", "main"), ("add", "."), ("-c", "user.name=Test", "-c", "user.email=test@invalid", "commit", "-qm", "base")]:
+        subprocess.run(["git", *args], check=True, cwd=repo)
+    bin_dir = tmp_path / "plain-bin"
+    bin_dir.mkdir()
+    (bin_dir / "git").symlink_to(shutil.which("git"))
+
+    def run(*args, plain=False, code=0):
+        env = dict(os.environ, PATH=str(bin_dir) if plain else os.environ["PATH"])
+        done = subprocess.run([sys.executable, TOOL, "--root", repo, "--format", "json", *args],
+                              cwd=repo, capture_output=True, text=True, env=env)
+        assert done.returncode == code, (done.stdout, done.stderr)
+        return json.loads(done.stdout)
+
+    return repo, run
+
+
+def register(run, *args, plain=False):
+    return run("trial", "--phase", "04", "--new", "--question", "Will | this `work`?\nsecond line",
+               "--asset", "fixture", "--rerun", "printf '| ` \n'", *args, plain=plain)["data"]["id"]
+
+
+def method(repo, trial=None, folder="trials/04", version=True):
+    path = repo / ".planning/phases/04-local/04-EVIDENCE/prove.md"
+    path.parent.mkdir(exist_ok=True)
+    header = list(OLD_HEADER)
+    row = ["G1", *(["none"] * 9), folder]
+    if version:
+        header.append("Trial id")
+        row.append(trial or "unknown")
+    lines = ["---\nprove_format: 2\n---" if version else "", "### Method record",
+             *["| " + " | ".join(cells) + " |" for cells in (header, ["---"] * len(header), row)]]
+    path.write_text("\n".join(lines) + "\n")
+
+
+def test_plain_register_branch_and_close_round_trip(project):
+    repo, run = project
+    first = register(run, plain=True)
+    assert subprocess.check_output(["git", "branch", "--list"], cwd=repo, text=True).strip() == "* main"
+    second = register(run, "--branch", plain=True)
+    log = repo / "trials/04/trials.jsonl"
+    rows = [json.loads(line) for line in log.read_text().splitlines()]
+    assert len(rows) == 2 and rows[0]["id"] == first and rows[0]["experiment"] is False
+    assert rows[0]["rerun"] == "printf '| ` \n'" and rows[0]["question"].endswith("?\nsecond line")
+    assert subprocess.check_output(["git", "branch", "--show-current"], cwd=repo, text=True).strip() == "main"
+    run("trial", "--close", second, "--phase", "04", "--result", "negative\nno improvement",
+        "--disposition", "dropped", plain=True)
+    assert "trial/04/002" in json.dumps(run("status", "--phase", "04", plain=True))
+    run("trial", "--close", "EXP-900-unknown", "--phase", "04", plain=True, code=1)
+    assert (repo / "trials/04" / first).is_dir()
+
+
+def test_old_prove_header_stays_valid_only_without_a_trial_home(project):
+    repo, run = project
+    method(repo, version=False)
+    result = run("check", "--prove", "04", plain=True, code=1)
+    assert "prove_format" in json.dumps(result)
+    (repo / ".planning/phases/04-local/04-CONTEXT.md").write_text("# Legacy\n")
+    run("check", "--prove", "04", plain=True)
+    run("trial", "--new", "--phase", "04", "--question", "q", "--asset", "a", "--rerun", "c",
+        plain=True, code=1)
+
+
+def conclusions(path, kind="answered", disposition="kept", evidence="measure.txt"):
+    (path / "measure.txt").write_text("measured 3\n")
+    reason = "\n    reason: No signal" if kind == "unanswered" else ""
+    (path / "CONCLUSIONS.md").write_text(
+        f"---\nid: {path.name}\ndisposition: {disposition}\nresolves:\n  - id: Q1\n    outcome: {kind}"
+        f"{reason}\n    evidence: {evidence}\n---\nMeasurement.\n"
+    )
+
+
+@pytest.mark.skipif(not GND, reason="requires the pinned GND experiment CLI")
+def test_native_close_records_only_success_and_rechecks_the_digest(project):
+    repo, run = project
+    identifier = register(run)
+    home = repo / "trials/04"
+    path = home / identifier
+    subprocess.run([GND, "exp", "validate", path], check=True, capture_output=True)
+    log = home / "trials.jsonl"
+    before = log.read_bytes()
+    close = ["trial", "--close", identifier, "--phase", "04"]
+    result = run(*close, code=1)
+    assert "14" in json.dumps(result) and log.read_bytes() == before
+    (path / "CONCLUSIONS.md").write_text("---\nresolves: [\n---\n")
+    result = run(*close, code=1)
+    assert "3" in json.dumps(result) and log.read_bytes() == before
+    conclusions(path, evidence="../elsewhere")
+    run(*close, code=1)
+    assert log.read_bytes() == before
+    conclusions(path)
+    method(repo, identifier, "trials/04/" + identifier)
+    run("check", "--prove", "04", code=1)  # Native close succeeds, but the trial is still open.
+    run(*close)
+    run("check", "--prove", "04")
+    with (path / "CONCLUSIONS.md").open("a") as out:
+        out.write("A different measurement.\n")
+    run("check", "--prove", "04", code=1)
+
+
+def test_status_lists_trials_orphan_folders_and_unregistered_empty_branches(project):
+    repo, run = project
+    subprocess.run(["git", "branch", "trial/04/777"], cwd=repo, check=True)
+    assert "trial/04/777" in json.dumps(run("status", "--phase", "04", plain=True))
+    orphan = repo / "trials/04/EXP-400-interrupted"
+    orphan.mkdir(parents=True)
+    result = run("trial", "--phase", "04", "--new", "--question", "q", "--asset", "asset",
+                 "--rerun", "repeat", plain=True)["data"]
+    assert result["orphan_folders"] == [orphan.name]
+    trial = result["id"]
+    summary = run("status", "--phase", "04", plain=True)["data"]["trial_status"]
+    assert summary["trials"][0]["id"] == trial and summary["trials"][0]["state"] == "open"
+    assert summary["orphan_folders"] == [orphan.name]
+    run("trial", "--phase", "04", "--close", trial, "--result", "measurement", "--disposition", "kept", plain=True)
+    assert run("status", "--phase", "04", plain=True)["data"]["trial_status"]["trials"][0]["state"] == "kept"
+
+
+@pytest.mark.skipif(not GND, reason="requires the pinned GND experiment CLI")
+def test_three_trials_judged_by_registered_answers_and_scoped_folders(project):
+    repo, run = project
+    home = repo / "trials/04"
+    kept = register(run)
+    dropped = register(run, "--branch")
+    open_id = register(run)
+    conclusions(home / kept)
+    conclusions(home / dropped, "unanswered", "dropped")
+    run("trial", "--close", kept, "--phase", "04")
+    run("trial", "--close", dropped, "--phase", "04")
+    method(repo, kept, "trials/04/" + kept)
+    run("check", "--prove", "04")
+    for other, evidence in [(dropped, "trials/04/" + dropped), (open_id, "trials/04/" + open_id),
+                            ("EXP-999-no-row", "trials/04"), (kept, ".planning")]:
+        method(repo, other, evidence)
+        run("check", "--prove", "04", code=1)
+    method(repo, kept, "trials/04/" + kept)
+    conclusions(home / open_id, "unanswered", "kept")
+    run("trial", "--close", open_id, "--phase", "04")
+    assert "answered" in json.dumps(run("check", "--prove", "04", code=1))
+
+
+@pytest.mark.skipif(not GND, reason="requires the pinned GND experiment CLI")
+def test_plain_log_findings_and_missing_log(project):
+    repo, run = project
+    run("trial", "--phase", "04", "--new", "--paid", "--decision", "DEC-404", "--question", "q", "--asset", "a",
+        "--rerun", "c", plain=True, code=1)
+    ident = register(run, "--paid", "--decision", "DEC-001", "--branch", plain=True)
+    home = repo / "trials/04"
+    method(repo, ident, "trials/04/" + ident)
+    log = home / "trials.jsonl"
+    row = json.loads(log.read_text())
+    row["rerun"] = ""
+    row["spend_decision"] = "DEC-404"
+    log.write_text(json.dumps(row) + "\n")
+    subprocess.run(["git", "branch", "-D", "trial/04/001"], cwd=repo, check=True, capture_output=True)
+    data = json.dumps(run("check", "--prove", "04", code=1))
+    assert all(word in data for word in ("rerun", "decision", "branch"))
+    log.unlink()
+    assert "log" in json.dumps(run("check", "--prove", "04", code=1))
+
+
+def test_branch_starts_from_the_named_phase_and_nested_orphans_are_reported(project):
+    repo, run = project
+    subprocess.run(["git", "switch", "-qc", "another-checkout"], cwd=repo, check=True)
+    subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@invalid",
+                    "commit", "--allow-empty", "-qm", "another tip"], cwd=repo, check=True)
+    nested = repo / "trials/04/archive/EXP-200-orphan"
+    nested.mkdir(parents=True)
+    ident = register(run, "--branch", plain=True)
+    branch = run("status", "--phase", "04", plain=True)["data"]["trial_status"]["trials"][0]["branch"]
+    assert subprocess.check_output(["git", "rev-parse", branch], cwd=repo) == subprocess.check_output(["git", "rev-parse", "main"], cwd=repo)
+    assert subprocess.check_output(["git", "branch", "--show-current"], cwd=repo, text=True).strip() == "another-checkout"
+    listing = run("status", "--phase", "04", plain=True)["data"]["trial_status"]
+    assert listing["orphan_folders"] == ["archive/" + nested.name]
+    assert ident in json.dumps(listing)
+    state = repo / ".planning/STATE.md"
+    state.write_text(state.read_text().replace("current_phase: 04", "current_phase: 05"))
+    result = run("trial", "--new", "--phase", "04", "--question", "q", "--asset", "sample", "--rerun", "c",
+                 "--branch", plain=True, code=1)
+    assert "phase branch" in json.dumps(result)
+
+
+@pytest.mark.skipif(not GND, reason="requires the pinned GND experiment CLI")
+def test_native_folder_and_other_refs_under_the_prefix_are_not_trial_branches(project):
+    repo, run = project
+    context = repo / ".planning/phases/04-local/04-CONTEXT.md"
+    context.write_text("---\ntrial_home: trial/04\n---\n")
+    subprocess.run(["git", "branch", "trial/04/notes"], cwd=repo, check=True)
+    register(run)
+    listing = run("status", "--phase", "04")["data"]["trial_status"]
+    assert listing["trials"][0]["branch"] is None
+    assert listing["unregistered_branches"] == []

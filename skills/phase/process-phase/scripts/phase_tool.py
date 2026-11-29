@@ -32,10 +32,15 @@ import datetime
 import fnmatch
 import hashlib
 import json
+import shutil
 import re
 import runpy
 import subprocess
+import os
+import shlex
 import sys
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 VERSION = "1.0.0"
@@ -70,6 +75,7 @@ SETTINGS_FILE = (checkout_root() / ".devtools" / "phase_tool.settings.json" if P
                  else Path(__file__).resolve().with_suffix(".settings.json"))
 DEFAULT_SETTINGS = {
     "planning_dir": ".planning",
+    "paid_entry_points": {},
     "acceptance_dir": "tests/acceptance",
     "golden_dir": "tests/golden",
     "package_prefix": "",
@@ -94,7 +100,36 @@ DEFAULT_SETTINGS = {
     # pattern with *), beside the component index, which is always one. ``check --plans`` reads it.
     "shared_files": [],
 }
+TRIAL_POINTER = "Register every proposed trial with `trial --new` as described in the process-phase trials reference."
 RECEIPT = ".devtools-receipt.json"  # written by the sync; lists every file it delivered
+
+
+def validate_paid_entries(entries):
+    if not isinstance(entries, dict):
+        raise ValueError("paid_entry_points must be an object keyed by entry name")
+
+    def argv(value):
+        return isinstance(value, list) and bool(value) and all(isinstance(arg, str) and arg for arg in value)
+
+    def name(value):
+        return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", value)
+
+    for key, entry in entries.items():
+        if not name(key) or not isinstance(entry, dict):
+            raise ValueError("invalid paid entry point: %r" % key)
+        if set(entry) != {"paths", "rehearsal", "modes", "min_assets"}:
+            raise ValueError("%s needs paths, rehearsal, modes and min_assets" % key)
+        if not argv(entry["paths"]) or any(
+            Path(path).is_absolute() or ".." in Path(path).parts for path in entry["paths"]
+        ):
+            raise ValueError("%s paths must be literal project-relative paths" % key)
+        modes = entry["modes"]
+        if not argv(entry["rehearsal"]) or not isinstance(modes, dict) or not modes or not all(
+            name(mode) and argv(command) for mode, command in modes.items()
+        ):
+            raise ValueError("%s needs a rehearsal argv and a probe argv for each mode" % key)
+        if type(entry["min_assets"]) is not int or entry["min_assets"] < 1:
+            raise ValueError("%s min_assets must be a positive integer" % key)
 
 
 def load_settings(path: Path = SETTINGS_FILE) -> dict:
@@ -111,6 +146,9 @@ def load_settings(path: Path = SETTINGS_FILE) -> dict:
         if unknown:
             raise ValueError("%s: unknown setting(s): %s" % (path, ", ".join(unknown)))
         for key, value in loaded.items():  # each value has its default's type; a list holds strings
+            if key == "paid_entry_points":
+                validate_paid_entries(value)
+                continue
             kind = type(DEFAULT_SETTINGS[key])
             if type(value) is not kind or (kind is list and not all(isinstance(item, str) for item in value)):
                 if key != "shared_files":  # its own message below says what it holds
@@ -524,6 +562,7 @@ def cmd_status(pl: Planning, args) -> dict:
         "branch": branch.strip() if branch else None,
         "dirty": bool(porcelain.strip()) if porcelain is not None else None,
     })
+    data.update(trial_status(pl, nn))
     return data
 
 
@@ -577,6 +616,9 @@ def cmd_setup(pl: Planning, args) -> dict:
             text = text.replace(key, value)
         dest.write_text(text, encoding="utf-8")
         created.append(rel(pl.root, dest))
+    if not any((pl.root / name).exists() for name in ("AGENTS.md", "CLAUDE.md")):
+        (pl.root / "AGENTS.md").write_text(TRIAL_POINTER + "\n", encoding="utf-8")
+        created.append("AGENTS.md")
     return {"created": created, "kept": kept,
             "next": ["describe the first phase in %s/ROADMAP.md and its requirement in REQUIREMENTS.md" % PLANNING,
                      "put your name on the DEC-001 row in %s/DECISIONS.md" % PLANNING,
@@ -589,7 +631,8 @@ def cmd_init(pl: Planning, args) -> dict:
     phase = pl.phase(nn) or {}
     pdir = pl.ensure_phase_dir(nn)
     subs = {"{{PHASE}}": nn, "{{TITLE}}": phase.get("title", "Phase " + nn),
-            "{{SLUG}}": phase.get("slug", "phase")}
+            "{{SLUG}}": phase.get("slug", "phase"),
+            "{{TRIAL_HOME}}": rel(pl.root, pdir / (nn + "-EVIDENCE") / "trials")}
     created = []
     for template, target in [("CONTEXT.md", "CONTEXT.md"), ("DISCUSSION-LOG.md", "DISCUSSION-LOG.md"),
                              ("TESTS.md", "TESTS.md"),
@@ -609,6 +652,11 @@ def cmd_init(pl: Planning, args) -> dict:
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(text, encoding="utf-8")
         created.append(rel(pl.root, dest))
+        if template == "CONTEXT.md":
+            home = trial_home(pl, nn)
+            if home is not None:
+                home.mkdir(parents=True, exist_ok=True)
+                (home / "trials.jsonl").touch(exist_ok=True)
     keep = pdir / ("%s-EVIDENCE" % nn) / ".gitkeep"
     if not keep.exists():
         keep.parent.mkdir(parents=True, exist_ok=True)
@@ -1483,19 +1531,373 @@ def markdown_tables(text: str) -> list:
             and all(re.fullmatch(r":?-+:?", c) for c in table[1][1])]
 
 
+# The original header belongs to already-written prove records, independent of the installed template.
+PROVE_HEADER = ["Goal", "Asset (hash)", "Metric before → after; items lost", "Inputs given (paths)",
+                "Tools allowed", "Instruction file (path, sha256)", "Model, effort", "Turns", "Wall",
+                "Spend", "Evidence folder"]
+TRIAL_ID = re.compile(r"EXP-(\d{3})-[a-z0-9][a-z0-9-]*")
+
+
+def trial_home(pl, nn):
+    folder = pl.phase_dir(nn)
+    context = folder / (nn + "-CONTEXT.md") if folder else None
+    value = parse_frontmatter(context.read_text(encoding="utf-8")).get("trial_home") if context and context.is_file() else None
+    if not value:
+        return None
+    relative = Path(value)
+    home = pl.root / relative
+    if relative.is_absolute() or ".." in relative.parts or home.resolve() == pl.root or home.resolve() != home:
+        raise ToolError("TRIAL_HOME", "trial_home must name a folder inside the project without symbolic links")
+    return home
+
+
+def read_trials(home):
+    path = home / "trials.jsonl"
+    if path.is_symlink():
+        raise ToolError("TRIAL_LOG", f"{path} must be a regular file", exit_code=2)
+    rows = {}
+    if path.is_file():
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            try:
+                row = json.loads(line)
+                if (not isinstance(row, dict) or not isinstance(row.get("id"), str)
+                        or not TRIAL_ID.fullmatch(row["id"]) or row["id"] in rows
+                        or type(row.get("experiment")) is not bool or row.get("version") != 1):
+                    raise ValueError("invalid or repeated registration")
+                rows[row["id"]] = row
+            except ValueError as exc:
+                raise ToolError("TRIAL_LOG", f"{path}:{n}: {exc}", exit_code=2) from exc
+    return rows
+
+
+def trial_registration(pl, nn, trial_id):
+    home = trial_home(pl, nn)
+    row = read_trials(home).get(trial_id) if home else None
+    if not row or row.get("phase") != nn:
+        raise ToolError("UNKNOWN_TRIAL", f"no registered trial {trial_id} for phase {nn}")
+    return home, row
+
+
+def experiment_call(pl, *args):
+    executable = shutil.which("gnd")
+    if not executable:
+        raise ToolError("GND_UNAVAILABLE", "install the pinned GND to read the registered experiment", exit_code=2)
+    run = subprocess.run([executable, "exp", *map(str, args)], cwd=pl.root, capture_output=True, text=True)
+    if run.returncode:
+        raise ToolError("EXPERIMENT_FAILED", f"gnd exp {args[0]} exited {run.returncode}: "
+                        + (run.stderr + run.stdout).strip(), exit_code=1 if run.returncode in (3, 14) else 2)
+    return run.stdout
+
+
+def experiment_list(pl, home):
+    rows = json.loads(experiment_call(pl, "list", "--format", "json", home))
+    return {row["path"]: row for row in rows}
+
+
+def answered_experiment(folder):
+    # exp list reports disposition. The pinned package's reader supplies individual outcomes
+    # from the same validated, size-limited frontmatter; the command's prose is for the owner.
+    executable = Path(shutil.which("gnd")).resolve()
+    python = executable.with_name("python.exe" if os.name == "nt" else "python")
+    script = ("import json, sys; from gnd.exp.conclusions import read_conclusions; "
+              "print(json.dumps(any(a.outcome == 'answered' for a in read_conclusions(sys.argv[1]).resolves)))")
+    run = subprocess.run([str(python) if python.is_file() else sys.executable, "-I", "-c", script,
+                          str(folder / "CONCLUSIONS.md")], capture_output=True, text=True)
+    if run.returncode:
+        raise ToolError("EXPERIMENT_DATA", f"could not read the outcomes in {folder / 'CONCLUSIONS.md'} "
+                        "with the installed GND", exit_code=2)
+    return json.loads(run.stdout)
+
+
+def trial_directory(home, ident):
+    folder = home / ident
+    return folder.is_dir() and not folder.is_symlink()
+
+
+def trial_folders(home):
+    """Match GND's recursive experiment inventory, without descending directory links."""
+    found = set()
+    for prefix, dirs, _ in os.walk(home):
+        for name in dirs:
+            if TRIAL_ID.fullmatch(name):
+                found.add((Path(prefix) / name).relative_to(home).as_posix())
+    return found
+
+
+def conclusions_digest(folder):
+    path = folder / "CONCLUSIONS.md"
+    try:
+        if not path.is_file() or path.is_symlink():
+            return None
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(65536), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+    except OSError:
+        return None
+
+
+def is_trial_branch(name, nn):
+    return isinstance(name, str) and re.fullmatch(r"trial/" + re.escape(nn) + r"/[0-9]{3}", name) is not None
+
+
+def trial_branches(pl, nn):
+    refs = git(pl.root, "for-each-ref", "--format=%(refname:short)", "refs/heads/trial/" + nn + "/")
+    if refs is None:
+        raise ToolError("TRIAL_BRANCHES", "could not list local trial branches", exit_code=2)
+    return {ref for ref in refs.splitlines() if is_trial_branch(ref, nn)}
+
+
+def trial_branch(row, native, nn):
+    location = native.get("location") if row["experiment"] else row.get("branch")
+    return location if is_trial_branch(location, nn) else None
+
+
+def trial_status(pl, nn):
+    try:
+        home = trial_home(pl, nn)
+        if home is None:
+            return {}
+        rows = read_trials(home)
+        own = [r for r in rows.values() if r.get("phase") == nn]
+        folders = trial_folders(home)
+        native_rows = any(r["experiment"] for r in own)
+        native = experiment_list(pl, home) if native_rows and shutil.which("gnd") else {}
+        refs = trial_branches(pl, nn)
+        registered, dropped, trials = set(), set(), []
+        for row in own:
+            meta = native.get(row["id"], {}) if row["experiment"] else row
+            branch = trial_branch(row, meta, nn)
+            close = row.get("close")
+            disposition = meta.get("disposition") if row["experiment"] else (close or {}).get("disposition")
+            state = (disposition or "closed") if close else "open"
+            trials.append({"id": row["id"], "asset": row.get("asset"), "rerun": row.get("rerun"),
+                           "state": state, "cost": meta.get("cost"), "branch": branch,
+                           "experiment": row["experiment"]})
+            if branch:
+                registered.add(branch)
+                if state == "dropped":
+                    dropped.add(branch)
+        summary = {"trials": trials, "dropped_branches": sorted(refs & dropped),
+                   "orphan_folders": sorted(folders - rows.keys())}
+        if native_rows and not shutil.which("gnd"):
+            summary["warning"] = "GND is unavailable to identify native trial branches and dispositions."
+        else:
+            summary["unregistered_branches"] = sorted(refs - registered)
+        return {"trial_status": summary}
+    except (ToolError, ValueError, OSError) as exc:
+        return {"trial_status": {"warning": str(exc)}}
+
+
+def trial_facts(pl, nn, methods=None):
+    facts = {"prove_document": [{"phase": nn}]}
+    def add(relation, **roles):
+        facts.setdefault(relation, []).append(roles)
+    home = trial_home(pl, nn)
+    if home is None:
+        return facts
+    add("trial_home", phase=nn)
+    if (home / "trials.jsonl").is_file():
+        add("trial_log", phase=nn)
+    rows = read_trials(home)
+    own = [row for row in rows.values() if row.get("phase") == nn]
+    folders = trial_folders(home)
+    others = {key for key, row in rows.items() if row.get("phase") != nn}
+    for folder in sorted(folders - others):
+        add("folder_id", trial=folder)
+    for branch in sorted(trial_branches(pl, nn)):
+        add("local_branch", branch=branch)
+    register = pl.dir / "DECISIONS.md"
+    for decision in sorted(set(DEC_ROW.findall(register.read_text(encoding="utf-8") if register.is_file() else ""))):
+        add("known_decision", decision=decision)
+    native = experiment_list(pl, home) if any(r["experiment"] for r in own) else {}
+    for row in own:
+        ident = row["id"]
+        folder = home / ident
+        add("trial", trial=ident)
+        if isinstance(row.get("rerun"), str) and row["rerun"].strip():
+            add("trial_rerun", trial=ident)
+        if trial_directory(home, ident):
+            add("trial_folder", trial=ident)
+        meta = native.get(ident, {}) if row["experiment"] else row
+        branch = trial_branch(row, meta, nn)
+        if branch:
+            add("registered_branch", trial=ident, branch=branch)
+        if meta.get("cost") == "paid":
+            add("paid_trial", trial=ident)
+        if meta.get("spend_decision"):
+            add("trial_decision", trial=ident, decision=meta["spend_decision"])
+        close = row.get("close")
+        if not close:
+            continue
+        add("closed_trial", trial=ident)
+        if row["experiment"]:
+            disposition = meta.get("disposition")
+            if meta.get("close_exit") == 0 and trial_directory(home, ident):
+                add("closable_trial", trial=ident)
+                if answered_experiment(folder):
+                    add("answered_trial", trial=ident)
+            digest = conclusions_digest(folder) if trial_directory(home, ident) else None
+        else:
+            disposition = close.get("disposition")
+            result = close.get("result", "")
+            digest = hashlib.sha256(result.encode()).hexdigest()
+            if result.strip() and disposition in ("kept", "dropped"):
+                add("closable_trial", trial=ident)
+                if disposition == "kept":
+                    add("answered_trial", trial=ident)
+        if digest is not None and digest == close.get("sha256"):
+            add("unchanged_conclusions", trial=ident)
+        if disposition == "kept":
+            add("kept_trial", trial=ident)
+    if methods is None:
+        path = (pl.phase_dir(nn) or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        _, tables = method_table(text)
+        methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == PROVE_HEADER + ["Trial id"] else []
+    for index, cells in enumerate(methods, 1):
+        if len(cells) != len(PROVE_HEADER) + 1:
+            continue
+        goal, evidence, trial = cells[0], cells[-2], cells[-1]
+        method = f"{goal} (method row {index})"
+        add("method_trial", method=method, trial=trial)
+        path = pl.root / evidence
+        if not Path(evidence).is_absolute() and path.resolve().is_relative_to(home) and path.is_dir():
+            add("method_inside_home", method=method)
+    return facts
+
+
+@contextmanager
+def trial_writer(home):
+    # A separate lock survives atomic replacement of the JSONL. Process exit releases it,
+    # leaving an interrupted experiment folder visible for the next registration and status.
+    home.mkdir(parents=True, exist_ok=True)
+    lock = home / ".trials.lock"
+    if lock.is_symlink():
+        raise ToolError("TRIAL_LOG", "trial lock must be a regular file", exit_code=2)
+    with lock.open("a+b") as handle:
+        if os.name == "nt":
+            import msvcrt
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
+
+
+def save_trials(home, rows):
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=home, delete=False) as stream:
+        temporary = Path(stream.name)
+        for row in rows.values():
+            stream.write(json.dumps(row, ensure_ascii=True, sort_keys=True) + "\n")
+    try:
+        temporary.replace(home / "trials.jsonl")
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def cmd_trial(pl, args):
+    pl.require()
+    nn = norm_phase(args.phase)
+    home = trial_home(pl, nn)
+    if home is None:
+        raise ToolError("TRIAL_HOME", f"phase {nn} CONTEXT needs a project-relative trial_home")
+    with trial_writer(home):
+        rows = read_trials(home)
+        if args.new:
+            for name in ("question", "asset", "rerun"):
+                if not (getattr(args, name) or "").strip():
+                    raise ToolError("TRIAL_INPUT", f"trial --new requires --{name}", exit_code=2)
+            if args.paid:
+                require_dec(pl, args.decision)
+            folders = trial_folders(home)
+            ids = folders | rows.keys()
+            seq = max((int(TRIAL_ID.fullmatch(Path(i).name)[1]) for i in ids), default=0) + 1
+            ident = f"EXP-{seq:03d}-trial"
+            if not TRIAL_ID.fullmatch(ident):
+                raise ToolError("TRIAL_ID", "no three-digit experiment id remains in this trial home")
+            branch = f"trial/{nn}/{seq:03d}" if args.branch else None
+            if branch:
+                state = pl.state()
+                if norm_phase(state.get("current_phase", "00")) != nn:
+                    raise ToolError("TRIAL_BRANCH", f"the registered phase branch is for phase {state.get('current_phase')}, not {nn}")
+                base = state.get("phase_branch") or state.get("base_branch")
+                if not base or git(pl.root, "show-ref", "--verify", "refs/heads/" + base) is None:
+                    raise ToolError("TRIAL_BRANCH", "the registered phase branch must exist before branching")
+                if branch in trial_branches(pl, nn):
+                    raise ToolError("TRIAL_BRANCH", f"local branch {branch} already exists")
+            folder = home / ident
+            native = bool(shutil.which("gnd"))
+            row = {"version": 1, "id": ident, "phase": nn, "asset": args.asset, "rerun": args.rerun, "experiment": native}
+            cost = "paid" if args.paid else "unpaid"
+            if native:
+                flags = ["--spend-decision", args.decision] if args.paid else []
+                experiment_call(pl, "init", ident, "--kind", "analysis", "--out", home, "--question", "Q1=" + args.question,
+                                "--location", branch or rel(pl.root, folder), "--cost", cost, *flags)
+            else:
+                folder.mkdir()
+                row.update(question=args.question, cost=cost, spend_decision=args.decision, branch=branch)
+            if branch and git(pl.root, "branch", "--", branch, "refs/heads/" + base) is None:
+                raise ToolError("TRIAL_BRANCH", f"could not create {branch}; {rel(pl.root, folder)} has no registration")
+            rows[ident] = row
+            save_trials(home, rows)
+            data = {"id": ident, "folder": rel(pl.root, folder), "experiment": native, "branch": branch}
+            if not native:
+                data["note"] = "GND unavailable; registered a plain folder with no experiment."
+            if orphans := sorted(folders - (rows.keys() - {ident})):
+                data["orphan_folders"] = orphans
+            return data
+
+        ident = args.close
+        if ident not in rows or rows[ident].get("phase") != nn:
+            raise ToolError("UNKNOWN_TRIAL", f"no registered trial {ident} for phase {nn}")
+        row = rows[ident]
+        if row.get("close"):
+            raise ToolError("CLOSED_TRIAL", f"trial {ident} already has a recorded close")
+        if not trial_directory(home, ident):
+            raise ToolError("TRIAL_FOLDER", f"missing trial folder under {home}: {ident}")
+        if row["experiment"]:
+            before = conclusions_digest(home / ident)
+            experiment_call(pl, "close", home / ident)
+            meta = experiment_list(pl, home).get(ident, {})
+            if meta.get("close_exit") != 0 or before is None or before != conclusions_digest(home / ident):
+                raise ToolError("TRIAL_CHANGED", "the conclusions changed during close; validate them again")
+            disposition = meta.get("disposition")
+            if disposition not in ("kept", "dropped") or (args.disposition and args.disposition != disposition):
+                raise ToolError("TRIAL_DISPOSITION", "CONCLUSIONS.md must declare the matching kept or dropped disposition")
+            close = {"sha256": before}
+            if args.result:
+                close["result"] = args.result
+        else:
+            if not (args.result or "").strip() or args.disposition not in ("kept", "dropped"):
+                raise ToolError("TRIAL_RESULT", "a plain folder close requires --result and --disposition", exit_code=2)
+            disposition = args.disposition
+            close = {"result": args.result, "disposition": disposition, "sha256": hashlib.sha256(args.result.encode()).hexdigest()}
+        row["close"] = close
+        save_trials(home, rows)
+        return {"id": ident, "disposition": disposition, "sha256": close["sha256"]}
+
+
+def method_table(text):
+    heading = re.search(r"^### Method record(?:[ \t].*)?$", text, re.M)
+    section = re.split(r"^#{1,3} ", text[heading.end():], maxsplit=1, flags=re.M)[0] if heading else ""
+    return heading, markdown_tables(section)
+
+
 def check_prove(pl: Planning, nn: str) -> list:
     pdir = pl.phase_dir(nn)
     path = (pdir or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    heading = re.search(r"^### Method record(?:[ \t].*)?$", text, re.M)
-    section = re.split(r"^#{1,3} ", text[heading.end():], maxsplit=1, flags=re.M)[0] if heading else ""
-    tables = markdown_tables(section)
-    template = (TEMPLATES_DIR / "PROVE.md").read_text(encoding="utf-8")
-    header = next(line for line in template.splitlines() if line.startswith("| Goal |"))
-    expected = [c.strip() for c in header.strip("|").split("|")]
+    heading, tables = method_table(text)
+    version = parse_frontmatter(text).get("prove_format")
+    expected = PROVE_HEADER + (["Trial id"] if version == "2" else [])
     issues, goals = [], set()
+    if version not in (None, "2") or (version is None and trial_home(pl, nn) is not None):
+        issues.append(issue(rel(pl.root, path), 0, "prove", "a phase with a trial home requires prove_format: 2"))
     if not heading or not tables or not tables[0] or tables[0][0][1] != expected:
-        issues.append(issue(rel(pl.root, path), 0, "prove", "Method record requires the template's 11-column table"))
+        issues.append(issue(rel(pl.root, path), 0, "prove", "Method record requires the template's %d-column table" % len(expected)))
     else:
         offset = text[:heading.end()].count("\n")
         for lineno, cells in tables[0][1:]:
@@ -1514,6 +1916,14 @@ def check_prove(pl: Planning, nn: str) -> list:
         for _, cells in table[1:]:
             if len(cells) > verdict and cells[verdict].startswith(("Go", "Pivot")) and cells[0] not in goals:
                 issues.append(issue(rel(pl.root, path), 0, "prove", "missing method record for " + cells[0]))
+    if version == "2":
+        methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []
+        facts = trial_facts(pl, nn, methods)
+        # Plain, unpaid registrations keep the original structural prove gate on a machine
+        # without GND. An enabled requirement or native experiment still needs its judge.
+        if (shutil.which("gnd") or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
+                or not facts.get("trial_home") or not facts.get("trial_log")):
+            issues.extend(judge_trial_facts(pl, facts))
     return issues
 
 
@@ -1521,7 +1931,7 @@ def cmd_check(pl: Planning, args) -> dict:
     pl.require()
     run_all = args.all or not any([args.context, args.plan, args.skill, args.ignored, args.testlock,
                                    args.docs, args.roadmap, args.requirements, args.state, args.prove,
-                                   args.plans, args.scope])
+                                   args.plans, args.scope, getattr(args, "probe", None)])
     issues, ran = [], []
 
     def run(name, fn):
@@ -1558,7 +1968,14 @@ def cmd_check(pl: Planning, args) -> dict:
         run("prove", lambda: check_prove(pl, norm_phase(args.prove)))
     if args.plan:
         run("plan", lambda: check_doc_file(pl.root, Path(args.plan).resolve(), "plan", True))
+    if getattr(args, "probe", None):
+        run("probe", lambda: probe_rehearsals(pl, norm_phase(args.probe)))
     data = {"checks": ran, "issues": issues}
+    if run_all and not any(
+        path.is_file() and "trial --new" in path.read_text(encoding="utf-8")
+        for path in (pl.root / "AGENTS.md", pl.root / "CLAUDE.md")
+    ):
+        data["notes"] = ["Phase trial pointer missing from AGENTS.md or CLAUDE.md. " + TRIAL_POINTER]
     for name, wanted, fn in (("plans", args.plans, lambda: check_plans(pl, norm_phase(args.plans))),
                              ("scope", args.scope, lambda: check_scope(pl, norm_phase(args.scope), args.base))):
         if wanted:
@@ -1665,6 +2082,8 @@ def gate_problems(pl: Planning, nn: str, target: str) -> list:
             and parse_frontmatter(context.read_text(encoding="utf-8")).get("evidence_gate") == "required"
             and (pdir / (nn + "-EVIDENCE/prove.md")).is_file()):
         problems.extend("prove: " + i["message"] for i in check_prove(pl, nn))
+    if target == "implemented" and SETTINGS["paid_entry_points"]:
+        problems.extend(row["message"] for row in check_rehearsal_probes(pl, nn))
     if target == "implemented" and pdir:
         for plan in sorted(pdir.glob(nn + "-*-PLAN.md")):
             goal = parse_frontmatter(plan.read_text(encoding="utf-8")).get("prove_method")
@@ -1879,6 +2298,264 @@ def golden_base(pl: Planning, state: dict, explicit):
     return "HEAD", "base branch %s not found; compared with HEAD only" % base
 
 
+# --------------------------------------------------------------------------- rehearsal receipts and launcher probes
+
+
+def rehearsal_json(value) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def rehearsal_store(path: Path, value) -> None:
+    """Publish a completed receipt or probe result without exposing a partial write."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(rehearsal_json(value) + "\n")
+            stream.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def rehearsal_folder(pl: Planning, nn: str) -> Path:
+    directory = pl.phase_dir(nn)
+    if directory is None:
+        raise ToolError("NO_PHASE", f"no phase directory for {nn}", "initialize the phase first")
+    folder = directory / "rehearsals"
+    if folder.resolve() != folder:
+        raise ToolError("REHEARSAL_PATH", "the phase's rehearsal folder crosses a symbolic link", exit_code=2)
+    return folder
+
+
+def rehearsal_snapshot(root: Path, paths: list) -> tuple:
+    """Hash checked-out bytes, presence and executable bits of the declared Git paths."""
+    def git_bytes(*args):
+        try:
+            return subprocess.run(["git", "--literal-pathspecs", *args], cwd=root, capture_output=True,
+                                  check=True, timeout=30).stdout
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise ToolError("REHEARSAL_GIT", f"could not inspect declared Git paths: {exc}", exit_code=2)
+
+    names = set()
+    ready = True
+    for scope in paths:
+        listed = os.fsdecode(git_bytes("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", scope))
+        if not listed:
+            ready = False
+        names.update(listed.rstrip("\0").split("\0") if listed else ())
+    status = git_bytes("status", "--porcelain=v1", "-z", "--untracked-files=all", "--", *paths)
+    files = []
+    for name in sorted(names):
+        path = root / name
+        if path.is_symlink() or not path.is_file() or path.resolve() != path:
+            ready = False
+            files.append([name, "missing or nonregular"])
+            continue
+        with path.open("rb") as stream:
+            digest = hashlib.sha256()
+            for block in iter(lambda: stream.read(65536), b""):
+                digest.update(block)
+        files.append([name, path.stat().st_mode & 0o111, digest.hexdigest()])
+    digest = hashlib.sha256(rehearsal_json([sorted(paths), files]).encode()).hexdigest()
+    return digest, ready, not status
+
+
+def rehearsal_override(pl: Planning, folder: Path, requested: dict, paths: list, mode: str):
+    """Only committed, unmodified records for this exact launch are potential overrides."""
+    overrides = folder / "overrides"
+    if overrides.resolve() != overrides:
+        raise ToolError("REHEARSAL_PATH", "the override directory crosses a symbolic link", exit_code=2)
+    for path in sorted(overrides.glob("*.json")):
+        name = rel(pl.root, path)
+        if path.is_symlink() or not path.is_file():
+            continue
+        committed = git(pl.root, "show", "HEAD:" + name)
+        if committed is None or git(pl.root, "--literal-pathspecs", "status", "--porcelain", "--", name) != "":
+            continue
+        try:
+            row = json.loads(committed)
+        except ValueError as exc:
+            raise ToolError("REHEARSAL_OVERRIDE", f"invalid JSON in {name}: {exc}", exit_code=2)
+        if (isinstance(row, dict) and row.get("version") == 1 and row.get("entry") == requested["entry"]
+                and row.get("phase") == requested["phase"] and row.get("mode") == mode
+                and rehearsal_json(row.get("request")) == rehearsal_json(requested["request"])
+                and isinstance(row.get("files"), list) and set(row["files"]) == set(paths)
+                and isinstance(row.get("reason"), str) and row["reason"].strip()
+                and isinstance(row.get("decision"), str)):
+            yield name, row
+
+
+def cmd_rehearsal(pl: Planning, args) -> dict:
+    entries = SETTINGS["paid_entry_points"]
+    if not entries and not args.record:
+        return {"facts": {}} if args.facts else {"skipped": "no paid entry points declared"}
+    pl.require()
+    state = pl.state()
+    nn = norm_phase(args.phase or state.get("current_phase", "00"))
+    if nn != norm_phase(state.get("current_phase", "00")):
+        raise ToolError("REHEARSAL_PHASE", f"phase {nn} is not the current phase")
+    entry = args.entry
+    if entry not in entries:
+        raise ToolError("REHEARSAL_ENTRY", f"unknown paid entry point: {entry}", exit_code=2)
+    config = entries[entry]
+    modes, assets = sorted(set(args.mode or ())), sorted(set(args.asset or ()))
+    if not modes or any(m not in config["modes"] for m in modes) or (not args.record and len(modes) != 1):
+        raise ToolError("REHEARSAL_MODE", "choose a declared mode (exactly one at launch)", exit_code=1)
+    if args.check and os.environ.get("DVT_REHEARSAL_PROBE"):
+        # The parent allocated this temporary folder and named the expected call.
+        # A real launcher that ignores a refusal but returns its code is indistinguishable.
+        marker = Path(os.environ["DVT_REHEARSAL_PROBE"])
+        expected = {"phase": nn, "entry": entry, "mode": modes[0]}
+        if (marker.parent == Path(tempfile.gettempdir()).resolve() and marker.name.startswith("dvt-probe-")
+                and not marker.is_symlink() and (marker / "expected").read_text() == rehearsal_json(expected)):
+            (marker / "observed").write_text(rehearsal_json(expected))
+        raise ToolError("PROBE_REFUSAL", "local fixture: rehearsal check refused the probe launch")
+    try:
+        request = json.loads(args.request)
+        key = hashlib.sha256(rehearsal_json([entry, request]).encode()).hexdigest()
+    except (ValueError, TypeError) as exc:
+        raise ToolError("REHEARSAL_REQUEST", f"request must be JSON: {exc}", exit_code=2)
+    folder = rehearsal_folder(pl, nn)
+    receipt_file = folder / "receipts" / (key + ".json")
+    if receipt_file.resolve() != receipt_file:
+        raise ToolError("REHEARSAL_PATH", "receipt path crosses a symbolic link", exit_code=2)
+    digest, readable, clean = rehearsal_snapshot(pl.root, config["paths"])
+    step = state.get("active_step") or NEXT_STEP.get(state.get("phase_status"), "")
+    requested = {"phase": nn, "entry": entry, "request": request, "step": step}
+    if args.record:
+        if not readable or not clean:
+            raise ToolError("REHEARSAL_DIRTY", "declared paths must exist and have no uncommitted changes")
+        if not assets or any(not a.strip() for a in assets) or len(assets) < config["min_assets"]:
+            raise ToolError("REHEARSAL_MINIMUM", f"rehearsal needs at least {config['min_assets']} distinct assets")
+        if not args.trial:
+            raise ToolError("NO_TRIAL", "a rehearsal needs a registered --trial")
+        home, trial = trial_registration(pl, nn, args.trial)
+        if trial["asset"] not in assets or shlex.split(trial["rerun"]) != config["rehearsal"]:
+            raise ToolError("REHEARSAL_TRIAL", "registered trial must name a rehearsed asset and the declared rerun command")
+        inputs = dict(requested, assets=assets, modes=modes, trial=args.trial, trial_home=rel(pl.root, home))
+        try:
+            result = subprocess.run(config["rehearsal"], cwd=pl.root, stdout=sys.stderr,
+                                    env={**os.environ, "DVT_REHEARSAL_INPUT": rehearsal_json(inputs)})
+        except OSError as exc:
+            raise ToolError("REHEARSAL_COMMAND", f"could not start rehearsal: {exc}", exit_code=2)
+        if result.returncode:
+            raise ToolError("REHEARSAL_FAILED", f"rehearsal exited {result.returncode}")
+        if rehearsal_snapshot(pl.root, config["paths"]) != (digest, True, True):
+            raise ToolError("REHEARSAL_CHANGED", "declared paths changed during the rehearsal")
+        receipt = dict(inputs, version=1, digest=digest)
+        rehearsal_store(receipt_file, receipt)
+        return {"receipt": rel(pl.root, receipt_file), **receipt}
+
+    facts, overrides = rehearsal_launch_facts(pl, requested, modes[0], assets, args.dec, digest, config, receipt_file)
+    if args.facts:
+        return {"facts": facts}
+    findings = judge_trial_facts(pl, facts)
+    if findings:
+        raise ToolError("SPEND_REFUSED", "rehearsal check refused the launch", "resolve the listed findings",
+                        1, {"issues": findings, "overrides": overrides})
+    return {"phase": nn, "entry": entry, "mode": modes[0], "overrides": overrides}
+
+
+def rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file):
+    """Gather one launch, its checked-out paths, and the evidence for its exact request."""
+    entry, nn, request = requested["entry"], requested["phase"], requested["request"]
+    folder = receipt_file.parent.parent
+    decisions = pl.dir / "DECISIONS.md"
+    decision_ids = DEC_ROW.findall(decisions.read_text()) if decisions.is_file() else []
+    facts = {"launch": [{"entry": entry, "mode": mode, "step": requested["step"]}],
+             "launch_decision": [{"entry": entry, "decision": dec}] if dec else [],
+             "known_decision": [{"decision": dec} for dec in decision_ids],
+             "launch_digest": [{"entry": entry, "digest": digest}],
+             "launch_request": [{"entry": entry, "request": rehearsal_json(request)}],
+             "asset_minimum": [{"entry": entry, "count": config["min_assets"]}]}
+    overrides = []
+    if receipt_file.is_file():
+        try:
+            receipt = json.loads(receipt_file.read_bytes())
+            if (receipt["version"] != 1 or receipt["entry"] != entry or receipt["phase"] != nn
+                    or not isinstance(receipt["digest"], str) or not isinstance(receipt["modes"], list)
+                    or not isinstance(receipt["assets"], list) or not all(isinstance(v, str) and v.strip()
+                        for v in [*receipt["modes"], *receipt["assets"]])):
+                raise ValueError("invalid receipt scope or fields")
+            recorded_request = rehearsal_json(receipt["request"])
+            if assets:
+                facts["launch_request"][0]["request"] = rehearsal_json([request, assets])
+                recorded_request = rehearsal_json([receipt["request"], sorted(set(receipt["assets"]))])
+            facts.update(receipt=[{"entry": entry}], receipt_request=[{"entry": entry, "request": recorded_request}],
+                         receipt_digest=[{"entry": entry, "digest": receipt["digest"]}],
+                         receipt_mode=[{"entry": entry, "mode": m} for m in sorted(set(receipt["modes"]))],
+                         receipt_assets=[{"entry": entry, "count": len(set(receipt["assets"]))}])
+        except (OSError, KeyError, ValueError, TypeError) as exc:
+            raise ToolError("REHEARSAL_RECEIPT", f"unreadable rehearsal receipt: {exc}", exit_code=2)
+    else:
+        facts["override"] = []
+        for name, row in rehearsal_override(pl, folder, requested, config["paths"], mode):
+            facts["override"].append({"entry": entry, "mode": mode, "decision": row["decision"]})
+            if row["decision"] in decision_ids:
+                overrides.append({"record": name, "decision": row["decision"], "reason": row["reason"]})
+    return facts, overrides
+
+
+def rehearsal_probe_results(pl: Planning, nn: str, execute: bool) -> list:
+    """Explicit probes may launch the declared fixtures; transitions only read previous results."""
+    issues = []
+    for entry, config in SETTINGS["paid_entry_points"].items():
+        folder = rehearsal_folder(pl, nn) / "probes"
+        path = folder / (entry + ".json")
+        if path.resolve() != path:
+            raise ToolError("REHEARSAL_PATH", "probe result crosses a symbolic link", exit_code=2)
+        digest, readable, _ = rehearsal_snapshot(pl.root, config["paths"])
+        if not readable:
+            for mode in config["modes"]:
+                issues.append(issue(rel(pl.root, path), 0, "probe", f"{entry}/{mode}: no current probe can bind "
+                                    "missing or nonregular declared paths"))
+            continue
+        if execute:
+            passed = {}
+            for mode, argv in config["modes"].items():
+                expected = {"entry": entry, "mode": mode, "phase": nn}
+                print(f"probe {entry} {mode}: {shlex.join(argv)}", file=sys.stderr, flush=True)
+                with tempfile.TemporaryDirectory(prefix="dvt-probe-") as temp:
+                    marker = Path(temp).resolve()
+                    (marker / "expected").write_text(rehearsal_json(expected))
+                    env = {**os.environ, "DVT_REHEARSAL_PROBE": str(marker),
+                           "DVT_REHEARSAL_PHASE": nn, "DVT_REHEARSAL_ENTRY": entry, "DVT_REHEARSAL_MODE": mode}
+                    try:
+                        done = subprocess.run(argv, cwd=pl.root, env=env, stdout=sys.stderr, stderr=sys.stderr)
+                    except OSError as exc:
+                        issues.append(issue(rel(pl.root, path), 0, "probe", f"{entry}/{mode}: could not start fixture: {exc}"))
+                        continue
+                    observed = marker / "observed"
+                    if (observed.is_file() and observed.read_text() == rehearsal_json(expected)
+                            and done.returncode == 1):
+                        passed[mode] = argv
+            if rehearsal_snapshot(pl.root, config["paths"])[0] != digest:
+                passed.clear()
+            stored = {"version": 1, "phase": nn, "entry": entry, "digest": digest, "passed": passed}
+            rehearsal_store(path, stored)
+        else:
+            try:
+                stored = json.loads(path.read_bytes()) if path.is_file() else {}
+            except (OSError, ValueError) as exc:
+                raise ToolError("PROBE_EVIDENCE", f"unreadable probe result {path}: {exc}", exit_code=2)
+        for mode, argv in config["modes"].items():
+            if (not isinstance(stored, dict) or stored.get("version") != 1 or stored.get("phase") != nn
+                    or stored.get("entry") != entry or stored.get("digest") != digest
+                    or not isinstance(stored.get("passed"), dict) or stored["passed"].get(mode) != argv):
+                issues.append(issue(rel(pl.root, path), 0, "probe", f"{entry}/{mode}: no current probe observed "
+                                    "the spend check and its refusal code from the launcher"))
+    return issues
+
+
+def probe_rehearsals(pl: Planning, nn: str) -> list:
+    return rehearsal_probe_results(pl, nn, execute=True)
+
+
+def check_rehearsal_probes(pl: Planning, nn: str) -> list:
+    return rehearsal_probe_results(pl, nn, execute=False)
+
+
 def cmd_golden_diff(pl: Planning, args) -> dict:
     """Golden files changed on this phase (committed since the base or uncommitted) must be declared."""
     pl.require()
@@ -1944,6 +2621,42 @@ FACT_TYPES = {
 }
 
 
+def judge_trial_facts(pl: Planning, facts: dict) -> list:
+    checker = SCRIPT_DIR.parents[1] / "components/scripts/rules_check.py"
+    if not PLUGIN:
+        if SCRIPT_DIR.parents[1].name == "phase" and SCRIPT_DIR.parents[2].name == "skills":
+            checker = SCRIPT_DIR.parents[2] / "components/scripts/rules_check.py"
+        receipt = pl.root / RECEIPT
+        if receipt.is_file():
+            delivered = json.loads(receipt.read_bytes()).get("files", {})
+            for dest, entry in delivered.items():
+                if entry.get("origin") == "skills/components/scripts/rules_check.py":
+                    candidate = (pl.root / dest).resolve()
+                    if candidate.is_relative_to(pl.root.resolve()):
+                        checker = candidate
+                    break
+    if not checker.is_file():
+        raise ToolError("TRIAL_JUDGE", "the installed components rule checker is missing",
+                        "install the components skill and GND v0.6.0", 2)
+    with tempfile.TemporaryDirectory() as directory:
+        packet = Path(directory) / "trial-facts.json"
+        packet.write_text(json.dumps({"facts": facts}), encoding="utf-8")
+        result = subprocess.run([sys.executable, str(checker), "--root", str(pl.root), "check",
+                                 "--trials", str(packet), "--format", "json"], cwd=pl.root,
+                                capture_output=True, text=True)
+    if result.returncode not in (0, 1):
+        raise ToolError("TRIAL_JUDGE", result.stderr.strip() or "trial judgment unavailable",
+                        "check the installed components skill and GND v0.6.0", 2)
+    try:
+        findings = json.loads(result.stdout)["results"]
+        if not isinstance(findings, list) or bool(findings) != bool(result.returncode):
+            raise ValueError("inconsistent trial verdict")
+        return [issue(PLANNING, 0, row["rule"], "%s %s" % (row["remedy"], json.dumps(row["binding"], sort_keys=True)))
+                for row in findings]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ToolError("TRIAL_JUDGE", "invalid trial verdict: %s" % exc, exit_code=2) from exc
+
+
 def cmd_facts(pl: Planning, args) -> dict:
     """The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`).
 
@@ -1954,6 +2667,8 @@ def cmd_facts(pl: Planning, args) -> dict:
     or a pattern with *. The plan file behind each plan is under `evidence`, for printing."""
     pl.require()
     nn = norm_phase(args.phase)
+    if getattr(args, "trials", False):
+        return {"phase": nn, "facts": trial_facts(pl, nn)}
     plans = phase_plans(pl, nn)
     if not plans:
         raise ToolError("NO_PLANS", "phase %s has no plan" % nn, "write the plans first (the Plan step)")
@@ -2001,6 +2716,7 @@ COMMANDS = {
     "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
     "req-coverage": cmd_req_coverage, "testlock": cmd_testlock, "advance": cmd_advance,
     "complete": cmd_complete, "branch": cmd_branch, "migration-check": cmd_migration_check,
+    "trial": cmd_trial, "rehearsal": cmd_rehearsal,
     "golden-diff": cmd_golden_diff, "evidence-check": cmd_evidence_check, "facts": cmd_facts,
 }
 
@@ -2033,6 +2749,28 @@ def build_parser() -> Parser:
         p.add_argument(flag, action="store_true")
     for flag in ("--context", "--plan", "--skill", "--testlock", "--prove", "--plans", "--scope", "--base"):
         p.add_argument(flag)
+    p.add_argument("--probe", metavar="PHASE", help="explicitly run the declared per-mode probe commands")
+    p = sub.add_parser("trial", parents=[common])
+    action = p.add_mutually_exclusive_group(required=True)
+    action.add_argument("--new", action="store_true")
+    action.add_argument("--close", metavar="TRIAL")
+    p.add_argument("--phase", required=True)
+    for flag in ("--question", "--asset", "--rerun", "--decision", "--result"):
+        p.add_argument(flag)
+    p.add_argument("--disposition", choices=("kept", "dropped"))
+    p.add_argument("--branch", action="store_true")
+    p.add_argument("--paid", action="store_true")
+    p = sub.add_parser("rehearsal", parents=[common])
+    action = p.add_mutually_exclusive_group(required=True)
+    action.add_argument("--record", action="store_true")
+    action.add_argument("--check", action="store_true")
+    action.add_argument("--facts", action="store_true", help="emit the observations for this launch without judging or starting it")
+    for flag in ("--phase", "--entry", "--request"):
+        p.add_argument(flag, required=True)
+    p.add_argument("--mode", action="append", required=True)
+    p.add_argument("--asset", action="append", default=[])
+    p.add_argument("--trial")
+    p.add_argument("--dec")
     sub.add_parser("req-coverage", parents=[common])
     p = sub.add_parser("testlock", parents=[common])
     p.add_argument("--phase", required=True)
@@ -2048,7 +2786,9 @@ def build_parser() -> Parser:
     sub.add_parser("migration-check", parents=[common])
     sub.add_parser("golden-diff", parents=[common]).add_argument("--base")
     sub.add_parser("evidence-check", parents=[common]).add_argument("--phase")
-    sub.add_parser("facts", parents=[common]).add_argument("--phase", required=True)
+    p = sub.add_parser("facts", parents=[common])
+    p.add_argument("--phase", required=True)
+    p.add_argument("--trials", action="store_true")
     return parser
 
 

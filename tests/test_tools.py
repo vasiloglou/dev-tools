@@ -99,7 +99,8 @@ def commit(project):
 def test_a_new_project_is_clean_after_sync_and_setup(project):
     assert (project / "docs/components/COMPONENTS.md").is_file(), "the first sync writes a starter catalog"
     code, env = phase(project, "setup", "--name", "widget")
-    assert code == 0 and len(env["data"]["created"]) == 11
+    assert code == 0 and len(env["data"]["created"]) == 12
+    assert "AGENTS.md" in env["data"]["created"] and "trial --new" in (project / "AGENTS.md").read_text()
     commit(project)
     code, env = phase(project, "check", "--all")
     assert code == 0, env
@@ -3234,6 +3235,81 @@ def old_script(name):
     """A shipped script as it was at the last release before this change, read from git."""
     return subprocess.run([GIT, "show", f"{OLD_TAG}:skills/components/scripts/{name}"], cwd=ROOT, check=True,
                           capture_output=True, text=True).stdout
+
+
+def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, monkeypatch):
+    old = tmp_path / "dev-tools-0.1.9"
+    subprocess.run([GIT, "clone", "-q", "--local", "--branch", OLD_TAG, str(ROOT), str(old)], check=True)
+    project = tmp_path / "upgrade"
+    (project / "src/widget").mkdir(parents=True)
+    (project / "src/widget/__init__.py").write_text("")
+    config = (old / "examples/phase-project.devtools.toml").read_text().replace("myapp", "widget")
+    (project / ".devtools.toml").write_text(config)
+    instructions = "Use the local test data.\n"
+    (project / "CLAUDE.md").write_text(instructions)
+    git_in(project, "init", "-qb", "main")
+
+    # The sync uses python3 for its after_apply command. Neither checkout can see a GND executable.
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "git").symlink_to(GIT)
+    (bin_dir / "python3").symlink_to(sys.executable)
+    monkeypatch.setenv("PATH", str(bin_dir))
+    assert shutil.which("gnd") is None
+    subprocess.run([sys.executable, old / "devtools/sync.py", "apply", "--project", str(project)], check=True)
+    assert phase(project, "setup", "--name", "widget")[0] == 0
+    commit(project)
+    baseline = tmp_path / "baseline"
+    git_in(tmp_path, "clone", "-q", "--local", str(project), str(baseline))
+    settings = Path(PHASE_TOOL).with_suffix(".settings.json")
+    original_settings = (project / settings).read_bytes()
+    assert "paid_entry_points" not in json.loads(original_settings)
+
+    assert sync.main(["apply", "--project", str(project)]) == 0
+    assert (project / ".devtools.toml").read_text() == config
+    assert (project / settings).read_bytes() == original_settings
+    assert phase(project, "setup")[0] == 0
+    assert (project / "CLAUDE.md").read_text() == instructions and not (project / "AGENTS.md").exists()
+    commit(project)
+
+    old_code, old_checks = phase(baseline, "check", "--all")
+    new_code, new_checks = phase(project, "check", "--all")
+    assert old_code == new_code == 0, (old_checks, new_checks)
+    notes = new_checks["data"].pop("notes")
+    assert len(notes) == 1 and "trial --new" in notes[0]
+    assert new_checks["data"] == old_checks["data"]
+
+    advances = []
+    for root in (baseline, project):
+        code, init = phase(root, "init", "--phase", "1")
+        assert code == 0, init
+        evidence = root / init["data"]["phase_dir"] / "01-EVIDENCE"
+        method = ["G1", *(["none"] * 9), str(evidence.relative_to(root))]
+        if root == project:
+            code, new = phase(root, "trial", "--new", "--phase", "1", "--question", "Does the fixture open?",
+                              "--asset", "widget", "--rerun", "python3 -V")
+            assert code == 0 and new["data"]["experiment"] is False, new
+            folder = root / new["data"]["folder"]
+            assert folder.is_dir() and not (folder / "SPEC.md").exists()
+            trial = new["data"]["id"]
+            code, close = phase(root, "trial", "--close", trial, "--phase", "1", "--result", "Opened once",
+                                "--disposition", "kept")
+            assert code == 0, close
+            row = json.loads((folder.parent / "trials.jsonl").read_text())
+            assert row["experiment"] is False and row["close"]["disposition"] == "kept"
+            method[-1] = str(folder.relative_to(root))
+            method.append(trial)
+        template = root / ".claude/skills/process-phase/templates/PROVE.md"
+        before, section = template.read_text().split("### Method record", 1)
+        sample = next(line for line in section.splitlines() if line.startswith("| G1 |"))
+        (evidence / "prove.md").write_text(before + "### Method record" + section.replace(
+            sample, "| " + " | ".join(method) + " |", 1))
+        code, proved = phase(root, "check", "--prove", "1")
+        assert code == 0 and proved["data"]["issues"] == [], proved
+        advances.append([phase(root, "advance", "--to", status)
+                         for status in ("context_approved", "tests_approved")])
+    assert advances[0] == advances[1]
+    assert [code for code, _ in advances[1]] == [0, 1]
 
 
 def runners(project, *bodies, write=True):
