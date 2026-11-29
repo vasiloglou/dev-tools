@@ -8,38 +8,47 @@ Name the coder on a commit and count the lines attributed to each coder.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Refused` | class(ValueError) | 34 | A part of a coder trailer does not match the grammar. |
-| `git(root, *args)` | function | 38 | (no docstring) |
-| `load_settings(root)` | function | 46 | (no docstring) |
-| `parse_trailer(value, tools) -> dict` | function | 80 | (no docstring) |
-| `coder_name(parsed)` | function | 108 | (no docstring) |
-| `coder_of(trailers, coauthors, settings)` | function | 112 | (no docstring) |
-| `trailer_fields(block)` | function | 127 | (no docstring) |
-| `sibling_json(root, script, *args)` | function | 136 | (no docstring) |
-| `stamp(root, args, settings)` | function | 143 | (no docstring) |
-| `counted(path, settings)` | function | 183 | (no docstring) |
-| `zpaths(raw)` | function | 187 | (no docstring) |
-| `octopus_paths(root, commit, parents)` | function | 191 | (no docstring) |
-| `changed_paths(root, sha, parents)` | function | 203 | (no docstring) |
-| `check_rows(root, base, pending, settings)` | function | 214 | (no docstring) |
-| `component_map(root, settings, required)` | function | 260 | (no docstring) |
-| `history_coders(root, head, settings)` | function | 277 | (no docstring) |
-| `who_rows(root, paths, by, settings)` | function | 288 | (no docstring) |
-| `repairs_field(value)` | function | 327 | (no docstring) |
-| `revisions(root, since)` | function | 333 | Select commit events while preserving access to older lines for attribution. |
-| `file_changes(root, before, after)` | function | 351 | Yield both pathnames and modes, including a detected rename. |
-| `blame_intervals(root, revision, path)` | function | 363 | (no docstring) |
-| `text_sizes(root, empty, revision, paths)` | function | 372 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
-| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 387 | (no docstring) |
-| `report_rows(root, since, by, settings)` | function | 400 | (no docstring) |
-| `print_report(report)` | function | 495 | (no docstring) |
-| `version_probe(command, timeout)` | function | 510 | (no docstring) |
-| `stamp_path(root)` | function | 520 | (no docstring) |
-| `write_answer(path, today, answer)` | function | 535 | (no docstring) |
-| `read_answer(path, today)` | function | 551 | (no docstring) |
-| `version_roles(root, driver, settings)` | function | 566 | (no docstring) |
-| `versions(root, args, settings)` | function | 591 | (no docstring) |
-| `main(argv)` | function | 630 | (no docstring) |
+| `Refused` | class(ValueError) | 35 | A part of a coder trailer does not match the grammar. |
+| `git(root, *args)` | function | 39 | (no docstring) |
+| `load_settings(root)` | function | 47 | (no docstring) |
+| `parse_trailer(value, tools) -> dict` | function | 84 | (no docstring) |
+| `coder_name(parsed)` | function | 112 | (no docstring) |
+| `coder_of(trailers, coauthors, settings)` | function | 116 | (no docstring) |
+| `trailer_fields(block)` | function | 131 | (no docstring) |
+| `sibling_json(root, script, *args)` | function | 140 | (no docstring) |
+| `stamp(root, args, settings)` | function | 147 | (no docstring) |
+| `counted(path, settings)` | function | 191 | (no docstring) |
+| `zpaths(raw)` | function | 195 | (no docstring) |
+| `octopus_paths(root, commit, parents)` | function | 199 | (no docstring) |
+| `changed_paths(root, sha, parents)` | function | 211 | (no docstring) |
+| `check_rows(root, base, pending, settings)` | function | 222 | (no docstring) |
+| `component_map(root, settings, required)` | function | 272 | (no docstring) |
+| `history_coders(root, head, settings)` | function | 289 | (no docstring) |
+| `who_rows(root, paths, by, settings)` | function | 300 | (no docstring) |
+| `repairs_field(value)` | function | 339 | (no docstring) |
+| `revisions(root, since)` | function | 345 | Select commit events while preserving access to older lines for attribution. |
+| `file_changes(root, before, after)` | function | 363 | Yield both pathnames and modes, including a detected rename. |
+| `blame_intervals(root, revision, path)` | function | 375 | (no docstring) |
+| `text_sizes(root, empty, revision, paths)` | function | 384 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
+| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 399 | (no docstring) |
+| `report_rows(root, since, by, settings)` | function | 412 | (no docstring) |
+| `print_report(report)` | function | 507 | (no docstring) |
+| `version_probe(command, timeout)` | function | 522 | (no docstring) |
+| `stamp_path(root)` | function | 532 | (no docstring) |
+| `write_answer(path, today, answer)` | function | 547 | (no docstring) |
+| `read_answer(path, today)` | function | 563 | (no docstring) |
+| `version_roles(root, driver, settings)` | function | 578 | (no docstring) |
+| `versions(root, args, settings)` | function | 603 | (no docstring) |
+| `task_id(value)` | function | 648 | (no docstring) |
+| `round_path(root, phase, settings)` | function | 654 | (no docstring) |
+| `validate_round(row, tools)` | function | 665 | (no docstring) |
+| `read_rounds(path, tools)` | function | 689 | (no docstring) |
+| `write_round(root, args, settings)` | function | 705 | (no docstring) |
+| `read_phase_rounds(root, phase, settings)` | function | 736 | (no docstring) |
+| `check_round_commits(root, rows, settings)` | function | 745 | (no docstring) |
+| `round_report(phases)` | function | 779 | (no docstring) |
+| `print_round_report(report)` | function | 810 | (no docstring) |
+| `main(argv)` | function | 822 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index
@@ -301,8 +310,8 @@ Check a coding round's changed paths and added-line budget.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `git(*args)` | function | 14 | (no docstring) |
-| `main()` | function | 18 | (no docstring) |
+| `git(*args)` | function | 15 | (no docstring) |
+| `main()` | function | 19 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.phase_tool — `skills/phase/process-phase/scripts/phase_tool.py`
 Components: phase.state

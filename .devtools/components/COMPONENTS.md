@@ -46,6 +46,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - check plans of a phase: components.rules
 - check plugins stale: plugins.build
 - check strict: sync.copies
+- check task commits: coders.attribution
 - claims to test: review.rounds
 - claude fallback: phase.coder_pool
 - claude reviewer: review.rounds
@@ -219,6 +220,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - rebuild plugins: plugins.build
 - receipt: sync.copies
 - receipt only: sync.copies
+- record rounds: coders.attribution
 - refuse a baseline: components.index
 - regenerate plugins: plugins.build
 - release flow: subsystem.release
@@ -303,8 +305,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The plugins
 
 ### coders.attribution
-- does: Stamp coder trailers, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, and ask when agent versions are due for confirmation (coders_tool.py)
-- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence
+- does: Stamp coder trailers, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, and record coding rounds and verify their task commits (coders_tool.py)
+- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits
 - status: canonical
 - modules: skills/coders/scripts/coders_tool.py
 - uses: (none)

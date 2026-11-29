@@ -59,3 +59,11 @@ Use `coders versions --driver TOOL` to see which CLI and model each role uses. A
 The four workflow entry points call `versions --due`. Exit 3 requests an answer and a fresh stamp exits 0 silently. Record the owner's answer with `versions --answered keep`, `update` or `later`. Each answer starts a fresh interval. Version checks may run CLI version flags and npm registry reads. Update commands in the table describe npm-managed installations; execute a command only on the owner's explicit approval. Add `.devtools/coders.local.json` to the project's Git ignore rules. A linked worktree uses the main checkout's stamp when it has none of its own.
 
 `interval_days` defaults to 14. `version_timeout_seconds` defaults to 4 per probe. `review_script` overrides the adjacent milestone review helper with a project-relative path. Neither a pool nor a reviewer script is required to show the driving tool.
+
+## Coding rounds
+
+The phase supervisor records each scope gate and retention decision with `round --phase-dir FOLDER --task ID --coder TOOL/MODEL --round N --outcome accepted|scope-refused|test-failed|failed --scope-exit N --added N --seconds N` and one of `--kept` or `--discarded`. Use the actual model after a switch. Round numbers start at one. The default run is primary. A trial run uses `--run trial/TOOL/MODEL --discarded`. Use `--replace` to correct the same task, run and round.
+
+The committed file is FOLDER/coders-rounds.jsonl, one JSON object per line with version 1, task, run, round, coder, outcome, scope_exit, added, seconds and kept. FOLDER is a direct child of the project setting `phases_dir` (default .planning/phases). Obtain the project-unique task trailer from `stamp --task NN-MM-T1`. Each task with retained work gets one commit with that trailer and one author trailer per contributing coder. At phase close use `check --base BASE --phase-dir FOLDER`. The check searches reachable history for the task commit, including after a cherry-pick.
+
+The report adds primary round counts when a ledger exists. Use `--phase-dir FOLDER` to select one phase. The Git history bound applies to commit metrics. Each participating coder gets one task credit. Only round one's coder gets the first-round opportunity. A run's final outcome comes from its highest numbered round.

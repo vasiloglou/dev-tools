@@ -7,6 +7,7 @@ they are neither checked against the allowlist nor counted.
 
 import argparse
 import fnmatch
+import json
 import subprocess
 from pathlib import Path
 
@@ -21,6 +22,7 @@ def main():
     parser.add_argument("--max-added", type=int, required=True)
     parser.add_argument("--base", default="HEAD")
     parser.add_argument("--ignore", action="append", default=[])
+    parser.add_argument("--json", action="store_true", help="emit counts and violations for the round ledger")
     args = parser.parse_args()
     root = Path(git("rev-parse", "--show-toplevel").decode().strip())
     paths, added, counts = set(), 0, {}
@@ -46,6 +48,9 @@ def main():
                   if not any(fnmatch.fnmatch(p, pattern) for pattern in args.allow)]
     if added > args.max_added:
         violations.append("added %d lines exceeds max-added %d" % (added, args.max_added))
+    if args.json:
+        print(json.dumps(dict(files=len(paths), added=added, violations=violations)))
+        return int(bool(violations))
     if violations:
         print("\n".join(violations))
         return 1

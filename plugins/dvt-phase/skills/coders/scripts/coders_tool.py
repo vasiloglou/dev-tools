@@ -22,6 +22,7 @@ DEFAULT_SETTINGS = {
     "pool_script": "",
     "index_script": "",
     "review_script": "",
+    "phases_dir": ".planning/phases",
     "interval_days": 14,
     "version_timeout_seconds": 4,
 }
@@ -74,6 +75,9 @@ def load_settings(root):
         if not isinstance(value, str) or Path(value).is_absolute():
             raise ValueError(f"{key}: expected a project-relative path")
         settings[key] = root / value if value else HERE.parents[2] / relative
+    phases = settings["phases_dir"]
+    if not isinstance(phases, str) or not phases or Path(phases).is_absolute() or ".." in Path(phases).parts:
+        raise ValueError("phases_dir must be project-relative")
     return settings
 
 
@@ -141,6 +145,10 @@ def sibling_json(root, script, *args):
 
 
 def stamp(root, args, settings):
+    if args.task is not None:
+        if args.model or args.effort or args.cli_version != "auto":
+            raise ValueError("--task takes only a task identifier")
+        return "Task: " + task_id(args.task)
     if args.repairs:
         if args.effort or args.model or args.cli_version != "auto":
             raise ValueError("--repairs takes only finding identifiers")
@@ -222,6 +230,10 @@ def check_rows(root, base, pending, settings):
             return
         checked += 1
         try:
+            if len(fields[b"task"]) > 1:
+                raise Refused("multiple Task trailers")
+            for task in fields[b"task"]:
+                task_id(task)
             for ref in fields[b"repairs"]:
                 repairs_field(ref)
             trailers = fields[b"coded-by"]
@@ -627,6 +639,186 @@ def versions(root, args, settings):
     return 3 if args.due else 0
 
 
+TASK_ID = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
+ROUND_FILE = "coders-rounds.jsonl"
+ROUND_OUTCOMES = ("accepted", "scope-refused", "test-failed", "failed")
+ROUND_FIELDS = {"version", "task", "run", "round", "coder", "outcome", "scope_exit", "added", "seconds", "kept"}
+
+
+def task_id(value):
+    if not isinstance(value, str) or not re.fullmatch(TASK_ID, value):
+        raise Refused("invalid Task identifier")
+    return value
+
+
+def round_path(root, phase, settings):
+    phases = (root / settings["phases_dir"]).resolve()
+    folder = (root / phase).resolve()
+    if root not in phases.parents or folder.parent != phases or not folder.is_dir():
+        raise ValueError("phase directory must be an existing child of phases_dir")
+    path = folder / ROUND_FILE
+    if path.is_symlink():
+        raise ValueError("rounds file must not be a symbolic link")
+    return path
+
+
+def validate_round(row, tools):
+    if not isinstance(row, dict):
+        raise ValueError("round must be an object")
+    version = row.get("version")
+    if type(version) is not int or version != 1:
+        raise ValueError(f"unsupported rounds version {version!r}")
+    if row.keys() != ROUND_FIELDS:
+        raise ValueError("missing or unknown round fields")
+    task_id(row["task"])
+    coder = row["coder"]
+    if coder_name(parse_trailer(coder, tools)) != coder:
+        raise ValueError("coder must be a tool/model or human")
+    if row["run"] not in ("primary", "trial/" + coder):
+        raise ValueError("run must be primary or trial/TOOL/MODEL for this coder")
+    for field in ("round", "scope_exit", "added", "seconds"):
+        if type(row[field]) is not int or row[field] < int(field == "round"):
+            raise ValueError(f"invalid {field}")
+    if row["outcome"] not in ROUND_OUTCOMES or (row["scope_exit"] != 0) != (row["outcome"] == "scope-refused"):
+        raise ValueError("outcome inconsistent with scope exit")
+    if type(row["kept"]) is not bool or row["kept"] and row["run"] != "primary":
+        raise ValueError("only primary work may be kept")
+    return (row["task"], row["run"], row["round"])
+
+
+def read_rounds(path, tools):
+    rows = {}
+    if path.exists():
+        with path.open(encoding="utf-8") as source:
+            for line_no, line in enumerate(source, 1):
+                try:
+                    row = json.loads(line)
+                    key = validate_round(row, tools)
+                    if key in rows:
+                        raise ValueError(f"duplicate round {key}")
+                    rows[key] = row
+                except (ValueError, TypeError, AttributeError) as exc:
+                    raise ValueError(f"{path.name} line {line_no}: {exc}") from exc
+    return rows
+
+
+def write_round(root, args, settings):
+    path = round_path(root, args.phase_dir, settings)
+    row = {field: getattr(args, field) for field in ROUND_FIELDS - {"version"}}
+    row["version"] = 1
+    key = validate_round(row, settings["tools"])
+    common = root / os.fsdecode(git(root, "rev-parse", "--git-common-dir").rstrip(b"\n"))
+    with (common / "coders-rounds.lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        rows = read_rounds(path, settings["tools"])
+        if key in rows and not args.replace:
+            raise ValueError(f"duplicate round {key}; use --replace")
+        rows[key] = row
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8") as out:
+                temporary = Path(out.name)
+                for identity in sorted(rows):
+                    print(json.dumps(rows[identity], sort_keys=True), file=out)
+            os.replace(temporary, path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+    print(json.dumps(row, sort_keys=True))
+
+
+def read_phase_rounds(root, phase, settings):
+    if phase:
+        paths = [round_path(root, phase, settings)]
+    else:
+        phases = root / settings["phases_dir"]
+        paths = [round_path(root, p.parent, settings) for p in sorted(phases.glob("*/" + ROUND_FILE))]
+    return {str(p.parent.relative_to(root)): read_rounds(p, settings["tools"]) for p in paths if p.exists()}
+
+
+def check_round_commits(root, rows, settings):
+    expected = defaultdict(set)
+    for row in rows.values():
+        if row["run"] == "primary":
+            coders = expected[row["task"]]
+            if row["kept"]:
+                coders.add(row["coder"])
+    matches = defaultdict(list)
+    if expected:
+        entries = git(root, "log", "-z", "--format=%H%n%(trailers:unfold=true)", "HEAD", "--")
+        for entry in filter(None, entries.split(b"\0")):
+            sha, block = entry.split(b"\n", 1)
+            fields = trailer_fields(block)
+            for task in set(fields[b"task"]).intersection(expected):
+                matches[task].append((sha.decode(), fields))
+    failures = []
+    for task, coders in expected.items():
+        commits = matches[task]
+        problem = None
+        if len(commits) != int(bool(coders)):
+            problem = f"{len(commits)} commits for {task}, expected {int(bool(coders))}"
+        elif commits:
+            fields = commits[0][1]
+            try:
+                claimed = {coder_name(parse_trailer(v, settings["tools"])) for v in fields[b"coded-by"]}
+                if fields[b"task"] != [task] or claimed != coders:
+                    problem = f"{task} requires one Task trailer and coders {', '.join(sorted(coders))}"
+            except Refused as exc:
+                problem = f"{task}: {exc}"
+        if problem:
+            failures.append(dict(commit="phase", subject=task, why=problem, paths=1, first_path=ROUND_FILE))
+    return failures
+
+
+def round_report(phases):
+    counts = defaultdict(Counter)
+    tasks = defaultdict(list)
+    for phase, rows in phases.items():
+        for row in rows.values():
+            if row["run"] == "primary":
+                tasks[phase, row["task"]].append(row)
+    outcomes = Counter()
+    for rounds in tasks.values():
+        rounds.sort(key=lambda r: r["round"])
+        outcomes[rounds[-1]["outcome"]] += 1
+        for coder in {r["coder"] for r in rounds}:
+            counts[coder]["tasks"] += 1
+        for row in rounds:
+            c = counts[row["coder"]]
+            c["rounds"] += 1
+            c["scope_refusals"] += int(row["scope_exit"] != 0)
+            if row["round"] == 1:
+                c["first"] += 1
+                c["accepted"] += int(len(rounds) == 1 and row["outcome"] == "accepted")
+
+    def ratio(n, d):
+        return dict(numerator=n, denominator=d, rate=n / d if d else None)
+
+    return dict(phases=sorted(phases), tasks=len(tasks), rounds=sum(len(r) for r in tasks.values()),
+                outcomes=dict(outcomes), rows=[
+                    dict(coder=coder, tasks=c["tasks"], rounds=c["rounds"], scope_refusals=c["scope_refusals"],
+                         rounds_per_task=ratio(c["rounds"], c["tasks"]), first_acceptance=ratio(c["accepted"], c["first"]))
+                    for coder, c in sorted(counts.items())])
+
+
+def print_round_report(report):
+    print(f"primary rounds: {report['rounds']}, tasks: {report['tasks']}")
+    print("coder\ttasks\trounds\tscope refusals\trounds/task\tfirst acceptance")
+    for row in report["rows"]:
+        rates = []
+        for field in ("rounds_per_task", "first_acceptance"):
+            r = row[field]
+            value = f"{r['rate']:.2f}" if r["rate"] is not None else "undefined"
+            rates.append(f"{r['numerator']}/{r['denominator']} ({value})")
+        print(row["coder"], row["tasks"], row["rounds"], row["scope_refusals"], *rates, sep="\t")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -635,6 +827,7 @@ def main(argv=None):
     source.add_argument("--tool")
     source.add_argument("--from-pool")
     source.add_argument("--repairs", action="append")
+    source.add_argument("--task")
     source.add_argument("--human", action="store_true")
     p.add_argument("--model")
     p.add_argument("--effort")
@@ -643,6 +836,7 @@ def main(argv=None):
     bounds = p.add_mutually_exclusive_group(required=True)
     bounds.add_argument("--base")
     bounds.add_argument("--all", action="store_true")
+    p.add_argument("--phase-dir")
     p.add_argument("--pending", type=Path)
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("who")
@@ -650,9 +844,21 @@ def main(argv=None):
     p.add_argument("--by", choices=["component", "file", "folder"])
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("report")
+    p.add_argument("--phase-dir")
     p.add_argument("--since")
     p.add_argument("--by", choices=["coder", "component"], default="coder")
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("round")
+    for name in ("phase-dir", "task", "coder"):
+        p.add_argument("--" + name, required=True)
+    for name in ("round", "scope-exit", "added", "seconds"):
+        p.add_argument("--" + name, required=True, type=int)
+    p.add_argument("--run", default="primary")
+    p.add_argument("--outcome", required=True, choices=ROUND_OUTCOMES)
+    kept = p.add_mutually_exclusive_group(required=True)
+    kept.add_argument("--kept", action="store_true")
+    kept.add_argument("--discarded", dest="kept", action="store_false")
+    p.add_argument("--replace", action="store_true")
     p = sub.add_parser("versions")
     cadence = p.add_mutually_exclusive_group()
     cadence.add_argument("--due", action="store_true")
@@ -666,16 +872,26 @@ def main(argv=None):
         settings = load_settings(root)
         if args.cmd == "versions":
             return versions(root, args, settings)
-        if args.cmd == "stamp":
+        if args.cmd == "round":
+            write_round(root, args, settings)
+        elif args.cmd == "stamp":
             print(stamp(root, args, settings))
         elif args.cmd == "report":
+            phases = read_phase_rounds(root, args.phase_dir, settings)
             report = report_rows(root, args.since, args.by, settings)
+            if phases:
+                report["rounds"] = round_report(phases)
             if args.json:
                 print(json.dumps(report))
             else:
                 print_report(report)
+                if phases:
+                    print_round_report(report["rounds"])
         elif args.cmd == "check":
             rows, n = check_rows(root, args.base, args.pending, settings)
+            if args.phase_dir:
+                for rounds in read_phase_rounds(root, args.phase_dir, settings).values():
+                    rows.extend(check_round_commits(root, rounds, settings))
             if args.json:
                 print(json.dumps(rows))
             else:
