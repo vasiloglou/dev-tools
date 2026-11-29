@@ -20,12 +20,14 @@ Read this first, then `AGENTS.md`. Delete this file before the branch merges.
 - Skills load by name only in the assistant they are installed for. For any other reader they are documents: open the `SKILL.md` a step names, when the repository holds it.
 - Without the dev-takeover skill: run the commands under "Commands" and compare the result with "Done so far" (the code wins), check each item under "Outside git", then continue from "Next step". This note informs and approves nothing: spend, deployments, merges and releases need the user's yes again.
 - New machine: `handoff.py takeover`, which also checks the machine.
-- Branch `claude/open-issues-bf5deb` at `df81f7e`, base `origin/main` (4 commits ahead)
+- Branch `claude/open-issues-bf5deb` at `4f5ffc4`, base `origin/main` (6 commits ahead)
 - Remote: https://github.com/vasiloglou/dev-tools.git; upstream: no upstream; the branch is not pushed
 - Stashes on this machine: 0 (a stash does not travel; commit instead)
 
 Commits since the base (newest first):
 
+- 4f5ffc4 test(phase-1): keep the deep-expression case inside 3.11's parser
+- b8de134 wip: hand-off note for claude/open-issues-bf5deb
 - df81f7e docs(phase-1): record phase 1 of held-by-checks and its review
 - dc057f7 feat(phase-1): index run-time loads; runs, run_by now generated
 - dce37e4 docs(plan): record the plan gate of held-by-checks
@@ -68,9 +70,14 @@ merged by the owner. Phases 2 to 6 each get a branch and a pull request of their
 - One review round of the diff, `notes/reviews/phase-1-r1` (Codex, read-only): changes requested, 17
   findings, all reproduced; 15 fixed, F3 deferred, F12 rejected. The repairs replaced the reader's lookup
   of names and are unreviewed.
-- `devtools/ci_local.sh` (the three jobs of `gates.yml`, Linux through podman) was started before the push
-  that hands this off. Its result is not in this note: run it again on the receiving machine before any
-  further push.
+- `devtools/ci_local.sh` ran once over `df81f7e`: macos-3.14 exited 0 (630 passed, 3 skipped), linux-3.14
+  exited 0 (629 passed, 4 skipped), linux-3.11 exited 1 (1 failed, 628 passed, 4 skipped). The failure was
+  in a new test, not the product: the test's own `ast.parse` of a 3,000-step path expression raised
+  RecursionError on Linux with Python 3.11. The commit after `df81f7e` (`test(phase-1): keep the
+  deep-expression case inside 3.11's parser`) makes that case fall back to 150 steps; the reader tests then
+  ran on macOS under Python 3.11 and 3.14, 11 passed each. A second run of `ci_local.sh` was started and
+  not waited for: the owner said the Linux run is not needed to hand off. So linux-3.11 is not known to
+  exit 0. Run `bash devtools/ci_local.sh` before the pull request.
 
 ## Next step
 
@@ -93,7 +100,9 @@ its own owner gate (`process-phase 2 held-by-checks`, the skill at
   from the git tag and not from PyPI. Phase 1 adds no rule, so it did not matter yet. Phase 2 needs 0.5.2.
 - `handoff.py write` took `proposal/package-design` as this project's base branch; the base is `main`.
   Pass `--base main`.
-- No failing test is known.
+- linux-3.11 of local CI failed once and its repair is unproven on Linux (see "Done so far").
+- The record `002-phase-1.md` was written before that run and says local CI had not run; it is not edited
+  after its commit. This note is where the CI result is.
 
 ## Decisions made
 
