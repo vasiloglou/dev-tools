@@ -59,6 +59,7 @@ Run from the repository root, with Python 3.11 or newer.
 | The plugins match the skills | `python3 devtools/build_plugins.py --check` |
 | The three hand-off rules judge their examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require` |
 | The search requirement rules judge their examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require` |
+| The trial and rehearsal rules judge their examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require` |
 | Whether a release is due | `python3 devtools/release_plugins.py status` |
 | The component index is current, and no baseline is kept (`allow_baseline` is false here; when a phase closes; `tests/test_own_index.py` runs it too) | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict` |
 | The index against what a change touched (before a pull request, after `git fetch origin`) | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py changed --base origin/main` |

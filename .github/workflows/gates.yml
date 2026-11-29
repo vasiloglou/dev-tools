@@ -67,5 +67,8 @@ jobs:
       - name: Judge the shipped search requirement examples
         run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require
 
+      - name: Judge the shipped trial and rehearsal examples
+        run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require
+
       - name: All tests
         run: uv run --no-project --python "${{ matrix.python }}" --with pytest python -m pytest tests -q -rs
