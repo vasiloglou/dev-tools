@@ -1,0 +1,112 @@
+{
+  "base": "c2f6fc2",
+  "claims": [
+    "Repairs and rewrites partition removed lines and charge their original coders.",
+    "Dates, commit bounds, merges, renamed files, inferred and joint identities preserve their specified meaning.",
+    "The new trailer is produced and validated and existing phase 1 outputs are compatible."
+  ],
+  "created": "2026-11-29T16:13:59.373641+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/agent-quality/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "9728924e1392fd897aba015762e157af8de967d6846b798de414b58d1b0e1b7d"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "f651fa5e9e1722bad4ba20b7e6dff4cc716e4dac6aa50b1809db5a27e4aa55fd"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "a23ce64b39f628906045c8cd0bd0d8630bbb75b87f83a4e062a7948e189daeb1"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/phase-2-gate.md",
+      "sha256": "d1797e0b4d53b952fba22e95fd8a4dcf5615aaad050c66a04225abb4ffaad08c"
+    },
+    {
+      "path": ".planning/milestones/agent-quality/notes/phase-2-spec.md",
+      "sha256": "84117c46857b489fd14b50585ffc1c33bb729435a1ad56ed6f04a1da8e2e9efe"
+    },
+    {
+      "path": "README.md",
+      "sha256": "8ef7ee86d83786cf282636201f25aaefc1dd333bc398479e1494fbb4ecfdd2fd"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "66d60356172ccafdd334fca9bf33243c8409216a733dcde0d66a24fd70ee8132"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "8d0edd4a7aac0c9d332b9a58619856dd2f5dd7a871108462bf98eb1060e2bdbf"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "bb46b3eb14abae7d59a8d5b2d56254ce1724c987f22227105cfab69ae3ea14cd"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/coders/SKILL.md",
+      "sha256": "67005fd6bf7ee951a6184da5849849bca5dce8818e874549be6d385a83a61300"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/coders/scripts/coders_tool.py",
+      "sha256": "6e8f7b98e320c34f46b163eaa6736fbeb239adf42716770dc49cf6ec42feca83"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/process-phase/references/review-and-record.md",
+      "sha256": "034ad8ce0d410a47eb3398fa8c18a60cf052416b3caa625120e17bf6e819e14d"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "87d434c80bdf6157dceead3bcb8d40340ab7e05854e6471491889d90dce4ea10"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/coders/SKILL.md",
+      "sha256": "632ccd805ce350751e8f53ca7d96527c092d1def87713803c707636e180a0d6c"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/coders/scripts/coders_tool.py",
+      "sha256": "6e8f7b98e320c34f46b163eaa6736fbeb239adf42716770dc49cf6ec42feca83"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/implement.md",
+      "sha256": "59d2fc331f8d1c941baad826f2331ee48fca25d5cd751cf37946225901769384"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "dadab8a79553f81907bea5956540034c323f7d7a2435766c35ba1070e1fd5a8d"
+    },
+    {
+      "path": "skills/coders/scripts/coders_tool.py",
+      "sha256": "6e8f7b98e320c34f46b163eaa6736fbeb239adf42716770dc49cf6ec42feca83"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/review-and-record.md",
+      "sha256": "b927b292fed0b1e010ef4cbabaa5192189a2fe876965c93761476d7af447b632"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "d286e0bd314b8ba63918ee03b4dedcd0a132c083d3da04d5d43f95b03d839456"
+    },
+    {
+      "path": "tests/coders_corpus/report-expected.json",
+      "sha256": "94b46af25a1e92c41359667d55d2349e328d7f5bb66ab2225c41e6f66624e717"
+    },
+    {
+      "path": "tests/coders_corpus/report.md",
+      "sha256": "1a51283458dc399e8c0e02f9215e08b007fc9d954c871499d2a4665e668726a2"
+    },
+    {
+      "path": "tests/test_coders.py",
+      "sha256": "bdbd143d3de56b8b705b14ce4a469e4437e4850fe253e5929e5c9554d7a0de19"
+    }
+  ],
+  "head": "64d4ace32020116558a0c81162a027363b23aea0",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Which legal histories give an incorrect repair, rewrite, or standing-line count under the phase 2 spec? Check the CLI and the changed workflow sites.",
+  "subject": "phase",
+  "version": 1
+}
