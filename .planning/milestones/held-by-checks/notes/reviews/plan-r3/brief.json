@@ -1,0 +1,116 @@
+{
+  "base": null,
+  "claims": [
+    "K1. Rule S0.8 and the three-part table of section 2 (gather, judge, hold) are consistent with rules S0.1 to S0.7 and with how rules_check.py, components_index.py, phase_tool.py and handoff.py work at these bytes: each named script can gather the facts assigned to it, and rules_check.py can judge them, without one shipped script importing another.",
+    "K2. Every check the amended plan assigns to a GND rule (the search requirement, the brief, the prove step, the spend check, the branch check, the three hand-off rules) can be written in the constraint language rules_check.py passes to 'gnd check', over facts a script or a verified extraction can supply; none needs something a guarded rule cannot express.",
+    "K3. Exit 2 for a check that did not run is kept apart from 0 and 1 on every path the plan names (the commit hook, the pull-request job, the phase tool's transitions, the launcher's call, takeover), and with default settings no command changes its lines or exit from d878631.",
+    "K4. Phase 2 as amended still answers issue 40: takeover's verdict comes from data a script wrote and reads with a parser, an old note and an old reader are each handled as S0.6 asks, the prose facts can only do what D24 says, and takeover works with no GND as D23 proposes.",
+    "K5. Phase 4 as amended agrees with D16 and D18 as the owner ruled them, with what 'gnd exp' does at 0.5.1, and with its own criteria: the experiment and the trial log's row cannot disagree in a way no criterion catches.",
+    "K6. The completion predicates (C1 to C9, C3b, C4b), the criteria of section 4, the gates of section 9, the decisions D22 to D25 and the obligation map agree with one another after the amendment, and the dependency table names every ruling each phase waits for.",
+    "K7. What the plan says the three trials of section 3 showed is no more than such trials can show, and nothing in sections 2 to 10 relies on a property of GND that the plan marks as read and not run."
+  ],
+  "created": "2026-11-29T13:10:58.057389+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/held-by-checks/notes/held-by-checks-plan.md",
+      "sha256": "53f9bf2f9b9f64bc052448623aefeac0c85adee051c10ef29d4b824927578d8d"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/notes/phase-1-spec.md",
+      "sha256": "8abfa3d42d985d697b2e36372e7b6969a1fa601c143ebac06242f3359ef83f8c"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/notes/issues-2026-11-28.md",
+      "sha256": "93f918bb2f981322b4a7ec39d329468369b028da647e543735170c36d4293536"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/README.md",
+      "sha256": "7b2c7d571ce9328865496c62daa7741fef03a5bb4c377051be013396d10f7d46"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/notes/reviews/plan-r1/review.md",
+      "sha256": "7635bde9a667772998fe465adf5cdf09d6f43a4bb7d147e0e6763e289d772c45"
+    },
+    {
+      "path": ".planning/milestones/held-by-checks/notes/reviews/plan-r2/review.md",
+      "sha256": "5e4058fa2285afe758af6e3c5286c90b680b81595e076ef5612a6d2a3176ed0a"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "d002d06876650a2e3a20ae3946361f4f96a91a7e34e9d11dd4a3638082656efb"
+    },
+    {
+      "path": "skills/components/scripts/rules_check.py",
+      "sha256": "406421faffc39d0bc2461011c19e21e8d9fd366002aa679490bd60203d2f1203"
+    },
+    {
+      "path": "skills/components/references/rules.md",
+      "sha256": "ef9f5fbc1a5334f27ac06c9c65cb151b70e2cf9c2b9c9e404c691777deaade3d"
+    },
+    {
+      "path": "skills/components/SKILL.md",
+      "sha256": "42a9dfa332466aa49a1342792457aed7380b0b6c41f87b342f475464a94bdb18"
+    },
+    {
+      "path": "skills/dev-handoff/scripts/handoff.py",
+      "sha256": "49836ced0ebfb9526c4c1f457f8e8c150f711ba0e738a64ed113883ce9703fd9"
+    },
+    {
+      "path": "skills/dev-handoff/references/handoff.md",
+      "sha256": "4ab09c9621c60c1f7afdef00aa1eba4d4626d6490cf39fa8bc3222ec55a85629"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "25a1d5cc83853f40c42ebb0edfc682384b332e73971de9b8b6673bab28dbe445"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/codex_gate.py",
+      "sha256": "66f9cfeae96b82e6a4b3a757da94278c95a08dba2d8b2ccadcbc1524bae3e698"
+    },
+    {
+      "path": "skills/phase/process-phase/references/discuss.md",
+      "sha256": "3d1fccf4725d39ddb2c41b68dd1912601fbd85c27b9903d5c6cdd373d475985e"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "5b87c07077c8fbc343512f2c5f17fced82b27e712ffbefa5d62afd57bd581066"
+    },
+    {
+      "path": "skills/phase/process-phase/templates/PROVE.md",
+      "sha256": "46c72996b64727ea360f4d7b9e666c191b6d6c1692ebdd77bc88154b276b44ec"
+    },
+    {
+      "path": "examples/milestone-project.devtools.toml",
+      "sha256": "7221089d737f9e94711e1da7eed26a1140d4e5e50d41b139e376f5351945a2e3"
+    },
+    {
+      "path": "examples/phase-project.devtools.toml",
+      "sha256": "71caa4a90c9d365c5a9e77dde8267fa6a74a962ca9c085bc82074b58647b8769"
+    },
+    {
+      "path": ".devtools/project.md",
+      "sha256": "407c6dab4a56b6276f17e18efce48b831b35eb7d5b9d92271ebb6a2e64546ca6"
+    },
+    {
+      "path": ".github/workflows/gates.yml",
+      "sha256": "c508800e07d1b319edd109a1a3db746cc1a3dc5f7ad5f3dafa0497c79e3ef5df"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "f56c608e64a410b5123cf70fe50b7c24fdb554d1467f07d5ecb9338105017c3b"
+    },
+    {
+      "path": "README.md",
+      "sha256": "914ffdefc044d530c3042298f4d3d4ebc6be111abacc6311e4a75c7b294f4be4"
+    }
+  ],
+  "head": "d8786310f73504f2a6c1b8635cb27ed98efbad6a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "The plan was amended on 2026-11-29, after reviews plan-r1 and plan-r2 (their review.md files are listed), to have GND judge the checks of phases 2 to 5 and to make a trial a GND experiment; the phase 1 spec was not changed. Can each phase be implemented and tested as now written, and what in the amended plan is wrong, missing, unprovable, or contradicts another part of it or the code and tools it names? GND 0.5.1 is installed as 'gnd' on this machine and may be run read-only (for example 'gnd --help', 'gnd exp --help', 'gnd check --help').",
+  "subject": "plan",
+  "version": 1
+}
