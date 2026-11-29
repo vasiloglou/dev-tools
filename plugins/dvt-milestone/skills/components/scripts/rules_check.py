@@ -216,6 +216,10 @@ class Problem(Exception):
     """The check could not run."""
 
 
+class SearchFinding(Exception):
+    """The facts command reported a mandatory search finding."""
+
+
 def settings_error(message: str):
     """A settings file this script cannot use: say why on standard error and exit 2, the code for a command
     that could not run."""
@@ -416,7 +420,8 @@ def read_facts(root: Path, base: str = '', modules: bool = False, view: tuple = 
     done = run([sys.executable, str(script), '--root', str(root), 'facts', *(['--base', base] if base else []),
                 *(['--modules'] if modules else []), *view], 'the index script')
     if done.returncode:
-        raise Problem(f'{SETTINGS["index_script"]} facts: {(done.stderr or done.stdout).strip()}')
+        error = SearchFinding if view and done.returncode == 1 else Problem
+        raise error(f'{SETTINGS["index_script"]} facts: {(done.stderr or done.stdout).strip()}')
     for line in done.stderr.splitlines():  # which base the facts are of, when it is not the one asked for
         if line.startswith('note: '):
             print(line, file=sys.stderr)
@@ -973,7 +978,9 @@ def search_requirement(root: Path, packet: dict | None, as_json: bool) -> int:
             def doc(rows):
                 return {'facts': {k: rows.get(k, []) for k in types['facts']}, 'revision': 'search'}
             try:
-                return judge(gnd, folder, doc(head), None if base is None else doc(base), diagnose=True)
+                report = judge(gnd, folder, doc(head), None if base is None else doc(base), diagnose=True)
+                broken, unclear = findings(report, rules)
+                return report, broken, unclear
             except Problem as exc:
                 raise Problem(f'{exc}; {install}') from exc
 
@@ -997,8 +1004,7 @@ def search_requirement(root: Path, packet: dict | None, as_json: bool) -> int:
                             lines.append(f'{rule["id"]}: missing consequent')
                             status = 1
                             break
-                        report = evaluate([rule], rows)
-                        broken, unclear = findings(report, [rule])
+                        report, broken, unclear = evaluate([rule], rows)
                         if unclear or not bindings(report).get(rule['id']) or bool(broken) != (kind == 'fails'):
                             lines.append(f'{rule["id"]}: incorrect {kind} example')
                             status = 1
@@ -1006,7 +1012,7 @@ def search_requirement(root: Path, packet: dict | None, as_json: bool) -> int:
                             lines.append(f'{rule["id"]}: {kind} example judged')
             else:
                 if rules:
-                    broken, unclear = findings(evaluate(rules, comparison['head'], comparison.get('base')), rules)
+                    _, broken, unclear = evaluate(rules, comparison['head'], comparison.get('base'))
                     if unclear:
                         raise Problem(f'GND could not judge {unclear[0][1]["id"]}; {install}')
                     for level, rule, binding, new in broken:
@@ -1238,6 +1244,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.phase:
             return check_phase(args.root, args.phase, args.strict, args.require, args.format == 'json')
         return check(args.root, args.base, args.strict, args.require, args.format == 'json')
+    except SearchFinding as exc:
+        print(f'rules_check: {exc}', file=sys.stderr)
+        return 1
     except (Problem, ValueError, OSError, KeyError, TypeError) as exc:
         print(f'rules_check: {exc}', file=sys.stderr)
         return 2

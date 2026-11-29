@@ -78,11 +78,11 @@ A coder has no Skill tool and no session context: inline or point to everything.
 
 This file is the only owner of the coder command lines. Use the line for the pool's tool, with the pool's `model`, `effort` and `env` from §1.1. Every coder gets the same brief (§2.1) and the same scope check (§2.3).
 
-When the project uses the component index, stamp the finished prompt for each
+When the project enables `require_search`, stamp the finished prompt for each
 round with the decisions and files it covers. Use the script path from the
 project's index settings or the installed components skill. The command lines
-below use the synced path. For a project without this skill, invoke the same
-coder with its prompt file directly.
+below use the synced path. Projects with the check disabled or an older
+component index can invoke the coder directly with the same prompt file.
 
 ```bash
 python3 scripts/components_index.py brief --write <scratch>/NN-MM-Tk-round1.prompt.md \
@@ -90,8 +90,9 @@ python3 scripts/components_index.py brief --write <scratch>/NN-MM-Tk-round1.prom
 ```
 
 Put follow-up instructions in the next round's prompt and stamp that file too.
-The guard checks the entire prompt, prints its SHA-256 when enabled and only
-then passes those bytes to the coder. Keep the pipeline's exit status with
+The guard checks the entire prompt, prints its SHA-256 to stderr when enabled
+and passes those bytes to the coder. The coder's transcript goes to stdout.
+Keep the pipeline's exit status with
 `set -o pipefail` when collecting a log with `tee`.
 
 #### codex

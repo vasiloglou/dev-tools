@@ -934,11 +934,24 @@ def check_plan_reuse(root: Path, text: str, filename: str) -> list:
     messages.extend(f"unknown component id in reuse: {name}" for name in sorted(named - ids))
     config = root / (".devtools/components_index.settings.json" if PLUGIN else "scripts/components_index.settings.json")
     try:
+        if not PLUGIN and not config.is_file():
+            config = root / ".claude/skills/components/scripts/components_index.settings.json"
+        if not PLUGIN and (root / RECEIPT).is_file():
+            delivered = json.loads((root / RECEIPT).read_bytes()).get("files", {})
+            for dest, entry in delivered.items():
+                if isinstance(entry, dict) and entry.get("origin") == "skills/components/scripts/components_index.py":
+                    adjacent = (root / dest).with_suffix(".settings.json")
+                    if adjacent.resolve().is_relative_to(root.resolve()) and adjacent.is_file():
+                        config = adjacent
+                        break
         index_settings = json.loads(config.read_bytes()) if config.is_file() else {}
         if index_settings.get("require_search") is True:
             folder = root / index_settings.get("docs_dir", "docs/components") / "receipts"
             for line in fields.get("searched", []):
-                for rid in line.replace(",", " ").split():
+                receipt_ids = line.replace(",", " ").split()
+                if not receipt_ids:
+                    messages.append("searched: name at least one search receipt")
+                for rid in receipt_ids:
                     if not re.fullmatch(r"[A-Za-z0-9_-]+", rid):
                         messages.append(f"invalid search receipt id: {rid}")
                         continue

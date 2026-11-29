@@ -419,11 +419,16 @@ check reads Git's index, including its decisions and receipts. A working-tree
 check uses `changed --base REF`. A range uses `changed --range BASE..TIP`.
 Inspect the judged populations with `facts --search --staged` or
 `facts --search --range BASE..TIP`. Each comparison lists the head and base
-facts, label, any project rules and advisory notes.
+facts, label, any project rules and advisory notes. With `require_search` off,
+the staged and range commands exit 0 silently. The existing catalog check
+continues to run through `changed --base REF --strict`.
 
 The shipped `search-rules.json` declares module, added, grown, assigned,
-decision-file, decision-receipt, eligible receipt, prior-search, override and
-brief facts. The module rule uses an existential join or a scoped override.
+decision-file, decision-receipt, receipt eligibility, observed and omitted
+paths, unresolved receipt counts, overrides and brief facts. A decision
+must resolve all cited receipts. For an addition, at least one eligible
+receipt must omit the new path. A later confirming search may also be cited.
+The module rule accepts a matching decision or a scoped override.
 GND reports a missing decision already present at the base as standing. A
 grown module or new brief is judged against the facts of this change.
 New or grown modules also need an assignment.
@@ -436,7 +441,7 @@ each rule. `rules_check.py check` accepts `--staged`, `--working-tree BASE` and
 reports a new mandatory finding. Exit 2 means the judgment could not run.
 
 An override is `<docs_dir>/overrides/<id>.json`. Record `version: 1`, a
-`files` array and a nonempty `reason`. Where `.planning/DECISIONS.md` exists,
+`files` array and a nonempty `reason`. When the configured planning directory contains a decision register,
 also record its decision id in `decision`. The check prints each applicable
 override. Commit it with the change. A scoped override excuses a missing or
 late search. Assignment and brief checks continue to apply.

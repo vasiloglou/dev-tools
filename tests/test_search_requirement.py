@@ -87,6 +87,21 @@ def test_staged_and_range_use_their_own_records(repo):
 
 
 @needs_gnd
+def test_a_later_confirmation_keeps_the_prior_receipt_valid(repo):
+    early = record(repo)
+    (repo / "src/new.py").write_text("value = 1\n")
+    confirming = record(repo)
+    index(repo, "decision", "--file", "src/new.py", "--receipt", early, "--receipt", confirming,
+          "--action", "new", "--reason", "Searched before adding the reader, then confirmed the addition.")
+    git(repo, "add", ".")
+    assert "no new findings" in index(repo, "changed", "--staged")
+
+    (repo / f"docs/components/receipts/{confirming}.json").unlink()
+    git(repo, "add", "-u")
+    assert "module_search" in index(repo, "changed", "--staged", expected=1)
+
+
+@needs_gnd
 def test_late_search_growth_override_and_absent_gnd(repo, tmp_path, monkeypatch):
     module = repo / "src/new.py"
     module.write_text("v=1\n")
@@ -239,3 +254,21 @@ def test_a_search_on_an_unrelated_revision_cannot_support_a_decision(repo):
     git(repo, "add", ".")
     out = index(repo, "changed", "--staged", expected=1)
     assert "module_search" in out and "prior_search_for_addition" in out
+
+
+@pytest.mark.parametrize(("filename", "content", "exit_code", "diagnostic"), [
+    ("receipts/truncated.json", "{", 2, "truncated.json"),
+    ("search-rules.json", "{}", 2, "rules"),
+    ("overrides/manual.json", '{"version": 1, "reason": "restore", "files": ["src/new.py"]}', 1, "decision id"),
+])
+def test_search_views_agree_on_unreadable_inputs_and_override_findings(repo, filename, content, exit_code, diagnostic):
+    path = repo / "docs/components" / filename
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(content)
+    register = repo / ".planning/DECISIONS.md"
+    register.parent.mkdir()
+    register.write_text("| DEC-001 | Restore the reader |\n")
+    git(repo, "add", ".")
+    for script, command in [(INDEX, "changed"), (RULES, "check")]:
+        result = run(repo, sys.executable, script, command, "--staged", expected=exit_code)
+        assert diagnostic in result and "Traceback" not in result

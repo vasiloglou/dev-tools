@@ -4,7 +4,8 @@
       "path_name": "String",
       "decision_name": "String",
       "receipt_name": "String",
-      "brief_name": "String"
+      "brief_name": "String",
+      "count_value": "Integer"
     },
     "facts": {
       "module": {
@@ -100,19 +101,6 @@
           ]
         ]
       },
-      "prior_search": {
-        "reading": "prior search {Decision_name} {Path_name}",
-        "roles": [
-          [
-            "decision",
-            "decision_name"
-          ],
-          [
-            "path",
-            "path_name"
-          ]
-        ]
-      },
       "known_decision": {
         "reading": "known decision {Decision_name}",
         "roles": [
@@ -156,6 +144,32 @@
             "path_name"
           ]
         ]
+      },
+      "omitted": {
+        "reading": "Receipt {Receipt_name} omitted {Path_name} from its observed modules",
+        "roles": [
+          [
+            "receipt",
+            "receipt_name"
+          ],
+          [
+            "path",
+            "path_name"
+          ]
+        ]
+      },
+      "unresolved_receipts": {
+        "reading": "Decision {Decision_name} has {Count_value} unresolved receipt references",
+        "roles": [
+          [
+            "decision",
+            "decision_name"
+          ],
+          [
+            "count",
+            "count_value"
+          ]
+        ]
       }
     }
   },
@@ -195,6 +209,13 @@
                   "fact_type": "eligible",
                   "bind": {
                     "receipt": "$r"
+                  }
+                },
+                {
+                  "fact_type": "unresolved_receipts",
+                  "bind": {
+                    "decision": "$d",
+                    "count": 0
                   }
                 }
               ]
@@ -243,6 +264,12 @@
           "eligible": [
             {
               "receipt": "r"
+            }
+          ],
+          "unresolved_receipts": [
+            {
+              "decision": "d",
+              "count": 0
             }
           ]
         }
@@ -284,6 +311,13 @@
                   "bind": {
                     "receipt": "$r"
                   }
+                },
+                {
+                  "fact_type": "unresolved_receipts",
+                  "bind": {
+                    "decision": "$d",
+                    "count": 0
+                  }
                 }
               ]
             }
@@ -332,6 +366,12 @@
             {
               "receipt": "r"
             }
+          ],
+          "unresolved_receipts": [
+            {
+              "decision": "d",
+              "count": 0
+            }
           ]
         }
       }
@@ -354,9 +394,36 @@
             "exists": {
               "atoms": [
                 {
-                  "fact_type": "prior_search",
+                  "fact_type": "decision_file",
                   "bind": {
                     "decision": "$d",
+                    "path": "$p"
+                  }
+                },
+                {
+                  "fact_type": "decision_receipt",
+                  "bind": {
+                    "decision": "$d",
+                    "receipt": "$r"
+                  }
+                },
+                {
+                  "fact_type": "eligible",
+                  "bind": {
+                    "receipt": "$r"
+                  }
+                },
+                {
+                  "fact_type": "unresolved_receipts",
+                  "bind": {
+                    "decision": "$d",
+                    "count": 0
+                  }
+                },
+                {
+                  "fact_type": "omitted",
+                  "bind": {
+                    "receipt": "$r",
                     "path": "$p"
                   }
                 }
@@ -391,8 +458,32 @@
               "path": "file"
             }
           ],
-          "overridden": [
+          "decision_file": [
             {
+              "decision": "d",
+              "path": "file"
+            }
+          ],
+          "decision_receipt": [
+            {
+              "decision": "d",
+              "receipt": "r"
+            }
+          ],
+          "eligible": [
+            {
+              "receipt": "r"
+            }
+          ],
+          "unresolved_receipts": [
+            {
+              "decision": "d",
+              "count": 0
+            }
+          ],
+          "omitted": [
+            {
+              "receipt": "r",
               "path": "file"
             }
           ]
@@ -682,6 +773,13 @@
       "remedy": "Restore each receipt cited by the decision.",
       "antecedent": [
         {
+          "fact_type": "brief_decision",
+          "bind": {
+            "brief": "$b",
+            "decision": "$d"
+          }
+        },
+        {
           "fact_type": "decision_receipt",
           "bind": {
             "decision": "$d",
@@ -708,6 +806,12 @@
               "decision": "d",
               "receipt": "r"
             }
+          ],
+          "brief_decision": [
+            {
+              "brief": "b",
+              "decision": "d"
+            }
           ]
         },
         "passes": {
@@ -720,6 +824,12 @@
           "eligible": [
             {
               "receipt": "r"
+            }
+          ],
+          "brief_decision": [
+            {
+              "brief": "b",
+              "decision": "d"
             }
           ]
         }
