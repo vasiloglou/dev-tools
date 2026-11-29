@@ -39,7 +39,8 @@ moved the catalog finds them there.
    introduced the checks of a rule itself and the suggestion command. The `synth`
    extra is needed only for the cases GND builds from a rule. The script asks each
    command's `--help` whether a check is there and works as before when it is not, so
-   0.3.0 from PyPI (`get-nick-done==0.3.0`) still runs every rule. A project that would
+   0.3.0 from PyPI (`get-nick-done==0.3.0`) can still run the original architecture rules.
+   The opt-in search rules use the pin above. A project that would
    rather not install it sets
    `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0' gnd"`. The script
    stops (exit 2) when GND has no `--rule-ids` (release 0.1.0), and on a report of a
@@ -164,6 +165,9 @@ A rule is one object in the `rules` list of `rules.json`:
   - `atom`: this fact must exist;
   - `exists`: some facts must exist, with names of their own (`{"atoms": [...]}`);
   - `comparison`: two values compared with `=`, `!=`, `<`, `<=`, `>`, `>=`.
+  - `any_of`: at least two alternatives. Each can use `atom`, `absence`,
+    `exists` or `comparison`. The search rules accept either a qualifying
+    decision or a scoped override this way.
 - The script adds what GND also wants on a rule (its modality, source, status and
   provenance); do not write those.
 
@@ -172,8 +176,12 @@ population, runs `gnd check` with `--rule-ids --allow-vacuous`, and with `--base
 `--baseline` so that GND marks each violation new or standing. GND's own account of
 those flags: <https://github.com/vasiloglou/gnd-public/blob/main/docs/how-to/adopt-rules-with-a-baseline.md>.
 
-An antecedent has no "not" and no "or": a rule that needs "unless both are in the same
-area" has to be turned around until the exception is in the consequent, or split in two.
+In GND 0.6.0 the positive `antecedent` atoms bind the variables. A
+`negate` list beside the antecedent excludes a binding when one of its
+atoms matches. A `where` list keeps bindings that satisfy its comparisons.
+Both filters use variables already bound by positive atoms. Declare the
+relations used by negative filters in the population's coverage so GND can
+judge whether matching rows are absent.
 The component a line's import is read from is the first `component_uses` (or
 `component_uses_in_cycle`) fact in the antecedent, so put it first.
 
