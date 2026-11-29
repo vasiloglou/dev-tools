@@ -57,9 +57,12 @@ git add .planning/ docs/components/
 git commit -m "docs(NN): complete phase — <one-line outcome>"
 ```
 
+When the project takes coders, follow its pending-message order for a counted close commit. Run the coder check on the finished phase before merging, with `--base` set to the merge base of the phase and base branch. For bootstrap on the base branch use the parent of the phase’s first commit (or `--all` when it starts at the root). Record the command and exit.
+
 ## 4. Merge back into base_branch
 
 - Ask the user to approve merging `phase/NN-<slug>` into `base_branch` (STATE frontmatter). On yes: `git switch <base_branch> && git merge --no-ff phase/NN-<slug> -m "merge: phase NN <title>"`. This is local; nothing is pushed.
+- For an approved merge in a project using coders, first stamp the driving tool and model. Put that trailer in the final paragraph of a prepared merge message, then use `git merge --no-ff -F MESSAGE_FILE PHASE_BRANCH`. After a conflict resolution keep the trailer in the merge commit. Run the coder check with `--base HEAD^1` immediately after the merge.
 - If the user prefers a PR, offer one from `phase/NN-<slug>` to `base_branch` with the summary, tests turned green, gates and evidence links. `git push` and `gh pr create` are deliberately **not** in the skill's `allowed-tools`, so they always prompt. Push only after the user says yes, for this push.
 
 ## 5. Release to main (separate gate)

@@ -43,6 +43,7 @@ Use these words, in plans, records, commits, pull requests and conversation.
 | standing design rule | A rule every spec discharges by name. Listed in `.devtools/project.md`. |
 | obligation, carryover, residual | What a source assigns to a phase; what an earlier milestone left for this one; what a close accepts as not done. |
 | refuted premise, open question | A belief a run disproved, and a question a run raised. Both are sections of a record. |
+| coder | The tool and model, or person, credited on a commit that changes a counted file. |
 | component, component index | A unit of what the code already does, and the searchable map of them. |
 | hand-off, takeover | Moving unfinished work on a branch to another assistant or machine, and continuing from its note. |
 | release | A plugin version, tagged `plugins-vX.Y.Z`. Not a milestone. |

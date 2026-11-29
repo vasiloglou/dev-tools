@@ -98,3 +98,7 @@ dest = ".claude/skills/dev-takeover"
 # source = "skills/milestone/process-phase"
 # dest = ".agents/skills/process-phase"
 # values = { planning_dir = ".planning" }
+
+[[sync]]
+source = "skills/coders"
+dest = ".claude/skills/coders"

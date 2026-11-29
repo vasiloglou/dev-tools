@@ -1,0 +1,360 @@
+"""Name the coder on a commit and count the lines attributed to each coder."""
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+
+HERE = Path(__file__).resolve()
+DEFAULT_SETTINGS = {
+    "exclude": [".planning/", ".devtools/components/", "docs/components/"],
+    "tools": ["claude", "codex", "gemini"],
+    "coauthor_map": {},
+    "pool_script": "",
+    "index_script": "",
+}
+TOOL = r"[a-z][a-z0-9-]*"
+MODEL = r"[A-Za-z0-9][A-Za-z0-9._:/-]*"
+VERSION = r"[0-9][0-9A-Za-z.+-]*"
+GIT_CONFIG = ["-c", "i18n.logOutputEncoding=UTF-8", "-c", "trailer.separators=:"]
+
+
+class Refused(ValueError):
+    """A part of a coder trailer does not match the grammar."""
+
+
+def git(root, *args):
+    cmd = ["git", *GIT_CONFIG, *args]
+    proc = subprocess.run(cmd, cwd=root, capture_output=True)
+    if proc.returncode:
+        raise ValueError(os.fsdecode(proc.stderr).strip() or f"git {args[0]} failed")
+    return proc.stdout
+
+
+def load_settings(root):
+    installed = len(HERE.parents) > 3 and (HERE.parents[3] / ".claude-plugin/plugin.json").is_file()
+    path = root / ".devtools/coders_tool.settings.json" if installed else HERE.with_suffix(".settings.json")
+    values = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if not isinstance(values, dict):
+        raise ValueError(f"{path.name}: expected a settings object")
+    extra = values.keys() - DEFAULT_SETTINGS.keys()
+    if extra:
+        raise ValueError("unknown setting(s): " + ", ".join(sorted(extra)))
+    settings = {**DEFAULT_SETTINGS, **values}
+    for key in ("exclude", "tools"):
+        if not isinstance(settings[key], list) or not all(isinstance(v, str) and v for v in settings[key]):
+            raise ValueError(f"{key}: expected a list of names")
+    if not all(re.fullmatch(TOOL, v) for v in settings["tools"]):
+        raise ValueError("tools: invalid tool name")
+    if not isinstance(settings["coauthor_map"], dict):
+        raise ValueError("coauthor_map: expected an object")
+    for name, coder in settings["coauthor_map"].items():
+        if not name or not isinstance(coder, str) or coder_name(parse_trailer(coder, settings["tools"])) != coder:
+            raise ValueError("coauthor_map: expected coder names")
+    for key, relative in [("pool_script", "process-phase/scripts/coder_pool.py"),
+                          ("index_script", "components/scripts/components_index.py")]:
+        value = settings[key]
+        if not isinstance(value, str) or Path(value).is_absolute():
+            raise ValueError(f"{key}: expected a project-relative path")
+        settings[key] = root / value if value else HERE.parents[2] / relative
+    return settings
+
+
+def parse_trailer(value: str, tools) -> dict:
+    if not value:
+        raise Refused("empty Coded-By value")
+    parts = value.split("; ")
+    if any(";" in part for part in parts):
+        raise Refused("attribute separator must be semicolon and space")
+    name = parts[0]
+    tool, _, model = name.partition("/")
+    parsed = dict(tool=tool, model=None, effort=None, cli=None)
+    if tool == "human":
+        if value != "human":
+            raise Refused("human takes no model or attributes")
+        return parsed
+    if not re.fullmatch(TOOL, tool) or tool not in tools:
+        raise Refused("unknown tool")
+    if not re.fullmatch(MODEL, model):
+        raise Refused("missing or invalid model")
+    parsed["model"] = model
+    for attr in parts[1:]:
+        key, _, val = attr.partition("=")
+        if key not in ("cli", "effort"):
+            raise Refused(f"unknown attribute {key!r}")
+        if parsed[key] is not None or not re.fullmatch(VERSION if key == "cli" else r"[a-z]+", val):
+            raise Refused(f"duplicate or invalid {key}")
+        parsed[key] = val
+    return parsed
+
+
+def coder_name(parsed):
+    return parsed["tool"] + ("/" + parsed["model"] if parsed["model"] else "")
+
+
+def coder_of(trailers, coauthors, settings):
+    if trailers:
+        try:
+            names = {coder_name(parse_trailer(v, settings["tools"])) for v in trailers}
+        except Refused:
+            names = set()
+        inferred = False
+    else:
+        mapping = settings["coauthor_map"]
+        names = {mapping[name] for value in coauthors
+                 for name in [value.rsplit(" <", 1)[0]] if name in mapping}
+        inferred = bool(names)
+    return {"coder": " + ".join(sorted(names)) or "unknown", "inferred": inferred}
+
+
+def trailer_fields(block):
+    fields = defaultdict(list)
+    for line in block.split(b"\n"):
+        key, colon, value = line.partition(b":")
+        if colon:
+            fields[key.lower()].append(os.fsdecode(value.strip(b" \t")))
+    return fields
+
+
+def sibling_json(root, script, *args):
+    result = subprocess.run([sys.executable, str(script), *args], cwd=root, capture_output=True)
+    if result.returncode:
+        raise ValueError(f"{script.name} exited {result.returncode}")
+    return json.loads(result.stdout)
+
+
+def stamp(root, args, settings):
+    if args.human:
+        if args.model or args.effort or args.cli_version != "auto":
+            raise ValueError("--human takes no model, effort or CLI version")
+        return "Coded-By: human"
+    tool, model, effort = args.tool, args.model, args.effort
+    if args.from_pool:
+        tool, _, account = args.from_pool.partition("/")
+        script = settings["pool_script"]
+        if not script.is_file():
+            raise ValueError("pool_script is missing")
+        entries = sibling_json(root, script, "show", "--json")["coders"]["pool"]
+        matches = [e for e in entries if e["tool"] == tool and (not account or e["account"] == account)]
+        if len(matches) != 1:
+            raise ValueError("--from-pool must identify one configured entry (tool/account)")
+        model = model or matches[0]["model"]
+        effort = effort or matches[0]["effort"]
+    if not model:
+        raise ValueError("--model is required when the pool names none")
+    value = f"{tool}/{model}" + (f"; effort={effort}" if effort else "")
+    parse_trailer(value, settings["tools"])
+    version = args.cli_version
+    if version == "auto":
+        try:
+            proc = subprocess.run([tool, "--version"], capture_output=True, timeout=5)
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            version = None
+        else:
+            tokens = os.fsdecode(proc.stdout).split() if proc.returncode == 0 else []
+            version = next((v for v in tokens if re.fullmatch(VERSION, v)), None)
+    if version is not None:
+        value += f"; cli={version}"
+    parse_trailer(value, settings["tools"])
+    return "Coded-By: " + value
+
+
+def counted(path, settings):
+    return not any(path.startswith(x) if x.endswith("/") else path == x for x in settings["exclude"])
+
+
+def zpaths(raw):
+    return [os.fsdecode(p) for p in raw.split(b"\0") if p]
+
+
+def octopus_paths(root, commit, parents):
+    with tempfile.TemporaryDirectory() as tmp:
+        git(root, "clone", "--quiet", "--no-local", "--no-checkout", "--", str(root), tmp)
+        git(tmp, "checkout", "--quiet", "--detach", parents[0])
+        try:
+            git(tmp, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                "merge", "--no-commit", "--no-ff", "-s", "octopus", *parents[1:])
+        except ValueError as exc:
+            raise ValueError(f"cannot reconstruct octopus merge {commit}") from exc
+        return git(tmp, "diff", "--cached", "--no-renames", "--name-only", "-z", commit)
+
+
+def changed_paths(root, sha, parents):
+    if len(parents) < 2:
+        return git(root, "diff-tree", "--root", "--no-renames", "--no-commit-id", "--name-only", "-r", "-z", sha)
+    if len(parents) > 2:
+        return octopus_paths(root, sha, parents)
+    version = git(root, "--version")
+    if tuple(map(int, re.search(rb"(\d+)\.(\d+)", version).groups())) < (2, 36):
+        raise ValueError("merge checks require git 2.36 or newer")
+    return git(root, "log", "-1", "--remerge-diff", "--no-renames", "--name-only", "-z", "--format=", sha)
+
+
+def check_rows(root, base, pending, settings):
+    rows = []
+    checked = 0
+
+    def inspect(sha, subject, names, fields):
+        nonlocal checked
+        paths = [p for p in zpaths(names) if counted(p, settings)]
+        if not paths:
+            return
+        checked += 1
+        try:
+            trailers = fields[b"coded-by"]
+            if not trailers:
+                raise Refused("no Coded-By trailer")
+            for value in trailers:
+                parse_trailer(value, settings["tools"])
+        except Refused as exc:
+            rows.append(dict(commit=sha, subject=subject, why=str(exc), paths=len(paths), first_path=paths[0]))
+
+    revision = "HEAD"
+    if base is not None:
+        resolved = git(root, "rev-parse", "--verify", "--end-of-options", base + "^{commit}").decode().strip()
+        revision = resolved + "..HEAD"
+    log = git(root, "log", "-z", "--format=%H%n%P%n%s%n%(trailers:key=Coded-By,unfold=true)", revision, "--")
+    for record in log.split(b"\0"):
+        if record:
+            sha, parents, subject, block = record.split(b"\n", 3)
+            sha = sha.decode()
+            names = changed_paths(root, sha, parents.decode().split())
+            inspect(sha, os.fsdecode(subject), names, trailer_fields(block))
+    if pending:
+        fields = trailer_fields(git(root, "interpret-trailers", "--parse", str(pending.resolve())))
+        names = git(root, "diff", "--cached", "--no-renames", "--name-only", "-z")
+        inspect("(pending)", "", names, fields)
+    return rows, checked
+
+
+def component_map(root, settings, required):
+    script = settings["index_script"]
+    if script.is_file():
+        try:
+            facts = sibling_json(root, script, "facts", "--modules")["facts"]
+            groups = defaultdict(set)
+            for row in facts["component_has_module"]:
+                groups[row["path"]].add(row["component"])
+            return {p: " + ".join(sorted(names)) for p, names in groups.items()}
+        except (KeyError, ValueError) as exc:
+            if required:
+                raise ValueError(f"index_script: {exc}") from exc
+    if required:
+        raise ValueError("index_script is missing")
+    return None
+
+
+def who_rows(root, paths, by, settings):
+    groups = component_map(root, settings, by == "component") if by in (None, "component") else None
+    empty = git(root, "hash-object", "-t", "tree", os.devnull).decode().strip()
+    head = git(root, "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
+    modes = {}
+    for entry in git(root, "ls-tree", "-r", "-z", head).split(b"\0"):
+        if entry:
+            info, path = entry.split(b"\t", 1)
+            modes[path] = info.split()[0]
+    history = {}
+    fmt = "--format=%H%n%(trailers:unfold=true)"
+    for rec in git(root, "log", "-z", fmt, head, "--").split(b"\0"):
+        if rec:
+            sha, _, block = rec.partition(b"\n")
+            fields = trailer_fields(block)
+            history[sha] = coder_of(fields[b"coded-by"], fields[b"co-authored-by"], settings)
+    totals = Counter()
+    skipped = 0
+    stats = git(root, "-c", f"attr.tree={head}", "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--numstat", "-z", empty, head, "--", *paths)
+    for entry in stats.split(b"\0"):
+        if not entry:
+            continue
+        added, _, raw_path = entry.split(b"\t", 2)
+        path = os.fsdecode(raw_path)
+        if not counted(path, settings):
+            continue
+        if added == b"-" or modes[raw_path] not in (b"100644", b"100755"):
+            skipped += 1
+            continue
+        group = path
+        if groups is not None:
+            group = groups.get(path, "(no component)")
+        elif by == "folder":
+            group = str(Path(path).parent)
+        blamed = 0
+        for line in git(root, "blame", "--no-textconv", "--incremental", "-w", "-M", "-C", head, "--", path).split(b"\n"):
+            header = re.fullmatch(rb"([0-9a-f]{40}|[0-9a-f]{64}) \d+ \d+ (\d+)", line)
+            if header:
+                identity = history[header[1]]
+                lines = int(header[2])
+                totals[group, identity["coder"], identity["inferred"]] += lines
+                blamed += lines
+        if blamed != int(added):
+            raise ValueError(f"blame counted {blamed} lines in {path!r}, expected {int(added)}")
+    rows = [dict(group=g, coder=c, inferred=i, lines=n) for (g, c, i), n in totals.items()]
+    return sorted(rows, key=lambda r: (r["group"], -r["lines"], r["coder"], r["inferred"])), skipped
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("stamp")
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--tool")
+    source.add_argument("--from-pool")
+    source.add_argument("--human", action="store_true")
+    p.add_argument("--model")
+    p.add_argument("--effort")
+    p.add_argument("--cli-version", default="auto")
+    p = sub.add_parser("check")
+    bounds = p.add_mutually_exclusive_group(required=True)
+    bounds.add_argument("--base")
+    bounds.add_argument("--all", action="store_true")
+    p.add_argument("--pending", type=Path)
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("who")
+    p.add_argument("paths", nargs="*")
+    p.add_argument("--by", choices=["component", "file", "folder"])
+    p.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        root = Path(os.fsdecode(git(Path.cwd(), "rev-parse", "--show-toplevel").removesuffix(b"\n")))
+        settings = load_settings(root)
+        if args.cmd == "stamp":
+            print(stamp(root, args, settings))
+        elif args.cmd == "check":
+            rows, n = check_rows(root, args.base, args.pending, settings)
+            if args.json:
+                print(json.dumps(rows))
+            else:
+                for row in rows:
+                    print(f"fail: {row['commit'][:12]} {row['subject']} — {row['why']} ({row['first_path']!r})")
+                bounds = f" after {args.base}" if args.base else ""
+                print(f"check: {n} commit(s) checked{bounds}, {len(rows)} refused")
+            return int(bool(rows))
+        else:
+            rows, skipped = who_rows(root, args.paths, args.by, settings)
+            if args.json:
+                print(json.dumps(rows))
+            else:
+                print("group\tcoder\tlines")
+                for row in rows:
+                    inferred = " (inferred)" if row["inferred"] else ""
+                    print(f"{row['group']}\t{row['coder']}{inferred}\t{row['lines']}")
+            out = sys.stderr if args.json else sys.stdout
+            if skipped:
+                print(f"skipped: {skipped} file(s)", file=out)
+            if git(root, "status", "--porcelain", "-z"):
+                print("note: the working tree differs from HEAD; components are the working tree's", file=out)
+        return 0
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        print(f"coders: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

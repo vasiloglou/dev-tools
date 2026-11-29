@@ -101,6 +101,8 @@ It covers every file in the phase's acceptance directory (data files too, caches
   - the classification from section 4.
 - The user approves, or asks for changes. A change means edit, re-run red, and re-lock.
 
+Where the project takes the coders skill, obtain its stamp first for the driving tool and the model that wrote the tests (the test writer’s model when delegated). On success add `--trailer "$line"` to the commit below and immediately run the coder check with `--base HEAD~1`.
+
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py advance --to tests_approved
 git add tests/acceptance/pNN_<slug>/ .planning/phases/NN-<slug>/{NN-TESTS.md,NN-TESTLOCK.json,NN-EVIDENCE/red.txt} .planning/STATE.md .planning/ROADMAP.md

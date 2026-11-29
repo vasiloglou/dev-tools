@@ -1,0 +1,47 @@
+---
+name: coders
+description: Record who wrote a change, check commit attribution and show which coder wrote the lines in each file or component.
+---
+
+> **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+
+# Name the coder
+
+Use `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py` from the project root. The examples below abbreviate that command as `coders`.
+
+Before committing counted files, take the trailer from `coders stamp`. The driving agent names the tool and model of its own session. Read the session model identifier in either harness. Ask the owner if it is unavailable. For acceptance tests from a delegated writer, name that writer's model. For work from the coder pool the supervisor uses the entry that wrote it.
+
+```
+coders stamp --tool TOOL --model MODEL
+coders stamp --from-pool TOOL/ACCOUNT --model MODEL
+coders stamp --human
+```
+
+The account selects the pool entry locally. Only the tool, model and optional effort and CLI version appear in the trailer. An explicit model or effort overrides the entry, including a switch to a stuck-task model. When the entry has no model, pass the one in the transcript or the literal `default` when the transcript gives none. Reports group all such defaults for a tool together. For a joint change, take one trailer per coder.
+
+## Check a commit
+
+`check --base BASE` checks counted changes reachable from HEAD after the base. `check --all` includes root commits. A conflict resolution or extra counted edit in a merge needs a trailer. Git 2.36 or later is required for two-parent merges. Reconstruction of an octopus merge uses a temporary clone. Exit 0 accepts the range, exit 1 identifies refused commits, and exit 2 reports a check that could not run.
+
+For an ordinary task, run the stamp first. On success, commit the staged files with the printed line as the argument to `git commit --trailer`. Immediately run `check --base HEAD~1`. Repair a refused attribution while the commit is still HEAD.
+
+For a record commit:
+
+1. Stage the intended files by path. Write the complete commit message to a file, with the printed coder trailer and the closing `Record: PATH` line together in its last paragraph.
+2. Run `coders check --base BASE --pending MESSAGE_FILE`. Quote the command and exit in the record. Stage the record last.
+3. Commit using `git commit -F MESSAGE_FILE`. Run `coders check --base BASE` against the new HEAD before reporting completion. Repair a local refusal and repeat the check.
+
+The gate verifies what the committer declares. Authorship remains the committer's statement.
+
+## Count lines at HEAD
+
+`coders who [PATH ...] [--by component|file|folder] [--json]` counts lines in regular text files. Git blame follows moves and whitespace changes where it can. The component map comes from the current working tree. Without an index the default grouping is by file. The same line can belong to a group of joint coders or joint components. It contributes one line to that group. An unmapped line is `unknown`. An opted-in historical co-author mapping is marked inferred. JSON output is an array. Diagnostics go to standard error.
+
+## Project settings
+
+Use `.devtools/coders_tool.settings.json` in the project. Each key is optional.
+
+- `exclude` lists exact paths and directory prefixes ending in a slash. The defaults exclude .planning/, .devtools/components/ and docs/components/. Supply the full list when overriding it.
+- `tools` lists tool names accepted in addition to the special trailer `human`.
+- `coauthor_map` maps the display name of a historical Git co-author to a tool/model. The default map is empty.
+- `index_script` and `pool_script` are project-relative paths. By default the tool looks in the sibling components and process-phase skills. A pool stamp needs the pool script. An explicit component grouping needs the index script.
