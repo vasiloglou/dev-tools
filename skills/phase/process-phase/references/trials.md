@@ -16,14 +16,26 @@ Add `--branch` when the trial needs its own branch. A paid trial needs
 For a GND experiment, put the evidence and `CONCLUSIONS.md` in the trial
 folder. Resolve the questions, cite files within that folder and declare
 the disposition. Record the close with `trial --close EXP-ID --phase 04`.
+A native close records the question outcomes as its result unless you supply
+your own `--result`.
 A kept method cites that trial id and an evidence folder inside the home.
 `status --phase 04` lists trials and branches. `check --prove 04` checks
 the method record against registration and close evidence.
 
-Install the pinned GND release for native experiments. Without GND, a trial
+Native experiments and the rule judge use the components checker's
+`gnd_command` setting. Install the pinned GND release for these checks.
+Without GND, a trial
 uses a marked plain folder and a local registration. Give its result and
-disposition on close. Existing contexts without a trial home retain their old
-method-record format.
+disposition on close. The plain-folder digest covers the recorded result text.
+Other files in the folder can change independently. Native conclusions carry
+the question resolutions and evidence references that GND validates.
+In an unpaid, plain-folder phase, `check --prove` checks the method table
+and prints a note when GND is unavailable to judge the trial rules.
+Existing contexts without a trial home retain their old method-record format.
+
+Trial writers share `.trials.lock` in the trial home. Leave the file in
+place between commands so concurrent writers use the same lock. To keep
+it out of Git status, add `/.trials.lock` to that directory's `.gitignore`.
 
 ## Rehearse a paid launch
 
@@ -32,6 +44,10 @@ command, its code paths, a minimum number of distinct assets, and a safe probe
 command for each launch mode. Start and resume are distinct modes. Run a
 rehearsal from its registered trial. Supply the same structured request to
 the check in the launcher before dispatch.
+
+The declared paths follow Git's inventory. Track every input whose changes
+must invalidate a receipt. Nonignored, untracked files in a declared
+directory make it dirty. Git-ignored, untracked files are outside the digest.
 
 ```sh
 python3 .claude/skills/process-phase/scripts/phase_tool.py rehearsal --record \

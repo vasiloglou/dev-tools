@@ -104,6 +104,7 @@ def test_a_new_project_is_clean_after_sync_and_setup(project):
     commit(project)
     code, env = phase(project, "check", "--all")
     assert code == 0, env
+    assert not env["data"].get("notes"), env
     code, env = phase(project, "setup")
     assert env["data"]["created"] == [] and len(env["data"]["kept"]) == 11, "setup never overwrites"
 
@@ -3245,7 +3246,7 @@ def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, mo
     (project / "src/widget/__init__.py").write_text("")
     config = (old / "examples/phase-project.devtools.toml").read_text().replace("myapp", "widget")
     (project / ".devtools.toml").write_text(config)
-    instructions = "Use the local test data.\n"
+    instructions = "Use the local test data. The old guide mentioned `trial --new`.\n"
     (project / "CLAUDE.md").write_text(instructions)
     git_in(project, "init", "-qb", "main")
 

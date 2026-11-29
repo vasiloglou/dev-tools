@@ -155,8 +155,8 @@ def test_the_index_shows_which_script_runs_which():
         line, _, component = rest.partition(" ")
         call = (ROOT / path).read_text().splitlines()[int(line) - 1]
         found.append((path, component, how, "spec_from_file_location" in call, "run(" in call or "run_path(" in call))
-    assert len({row.split(" ")[0] for row in unread}) == 6, "six call sites, each on a line of its own"
+    assert len({row.split(" ")[0] for row in unread}) == 7, "seven call sites, each on a line of its own"
     assert sorted(found) == sorted([("skills/components/scripts/components_index.py", "(components.index)", "runs", False, True),
                                     (rules_script, "(components.rules)", "loads", True, False)]
                                    + [(rules_script, "(components.rules)", "runs", False, True)] * 2
-                                   + [(phase_script, "(phase.state)", "runs", False, True)] * 2), unread
+                                   + [(phase_script, "(phase.state)", "runs", False, True)] * 3), unread

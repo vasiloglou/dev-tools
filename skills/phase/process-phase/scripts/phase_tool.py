@@ -357,6 +357,8 @@ class Planning:
     def __init__(self, root: Path):
         self.root = root
         self.dir = root / PLANNING
+        self.gnd_command = None
+        self.gnd_python = None
 
     def require(self) -> None:
         if not self.dir.is_dir():
@@ -1593,11 +1595,35 @@ def trial_registration(pl, nn, trial_id):
     return home, row
 
 
+def trial_gnd(pl):
+    """Use the same configured command for experiments, status and rule judgments."""
+    if pl.gnd_command is None:
+        checker = trial_checker(pl)
+        if checker.is_file():
+            run = subprocess.run([sys.executable, str(checker), "--root", str(pl.root), "trial-gnd"],
+                                 cwd=pl.root, capture_output=True, text=True)
+            if run.returncode:
+                raise ToolError("TRIAL_JUDGE", run.stderr.strip() or "cannot read the configured GND command", exit_code=2)
+            try:
+                data = json.loads(run.stdout)
+                command = data["command"]
+                if (not isinstance(command, list) or not command or not all(isinstance(v, str) for v in command)
+                        or type(data["available"]) is not bool):
+                    raise ValueError("expected a command and its availability")
+                pl.gnd_command = command if data["available"] else []
+            except (ValueError, KeyError, TypeError) as exc:
+                raise ToolError("TRIAL_JUDGE", f"invalid GND command report: {exc}", exit_code=2) from exc
+        else:
+            # A standalone phase tool can register plain trials without the rule checker.
+            pl.gnd_command = ["gnd"] if shutil.which("gnd") else []
+    return pl.gnd_command
+
+
 def experiment_call(pl, *args):
-    executable = shutil.which("gnd")
-    if not executable:
+    command = trial_gnd(pl)
+    if not command:
         raise ToolError("GND_UNAVAILABLE", "install the pinned GND to read the registered experiment", exit_code=2)
-    run = subprocess.run([executable, "exp", *map(str, args)], cwd=pl.root, capture_output=True, text=True)
+    run = subprocess.run([*command, "exp", *map(str, args)], cwd=pl.root, capture_output=True, text=True)
     if run.returncode:
         raise ToolError("EXPERIMENT_FAILED", f"gnd exp {args[0]} exited {run.returncode}: "
                         + (run.stderr + run.stdout).strip(), exit_code=1 if run.returncode in (3, 14) else 2)
@@ -1609,18 +1635,33 @@ def experiment_list(pl, home):
     return {row["path"]: row for row in rows}
 
 
-def answered_experiment(folder):
-    # exp list reports disposition. The pinned package's reader supplies individual outcomes
-    # from the same validated, size-limited frontmatter; the command's prose is for the owner.
-    executable = Path(shutil.which("gnd")).resolve()
-    python = executable.with_name("python.exe" if os.name == "nt" else "python")
+def experiment_outcomes(pl, folder):
+    """v0.6.0's JSON listing omits individual outcomes. Read the pinned native schema."""
+    if pl.gnd_python is None:
+        command = trial_gnd(pl)
+        exe = "gnd.exe" if os.name == "nt" else "gnd"
+        py = "python.exe" if os.name == "nt" else "python"
+        launcher = Path(shutil.which(command[0]) or command[0]).resolve()
+        if len(command) != 1 or launcher.name != exe or not (launcher.parent.parent / "pyvenv.cfg").is_file():
+            # For a wrapper, ask the running GND which directory provided its executable.
+            # Doctor's documented exit bands include an otherwise healthy runtime with no skills placed.
+            doctor = subprocess.run([*command, "doctor", "--project"], cwd=pl.root, capture_output=True, text=True)
+            prefix = "executable directory: "
+            location = next((line[len(prefix):].rsplit(" (", 1)[0] for line in doctor.stdout.splitlines()
+                             if line.startswith(prefix)), "")
+            if doctor.returncode not in (0, 10, 11, 12) or not Path(location).is_absolute():
+                raise ToolError("EXPERIMENT_DATA", "the configured GND could not identify its executable directory", exit_code=2)
+            launcher = (Path(location) / exe).resolve()
+        python = launcher.with_name(py)
+        pl.gnd_python = str(python) if python.is_file() else sys.executable
+    # The native reader enforces the same bounds, YAML grammar and resolution schema as exp close.
     script = ("import json, sys; from gnd.exp.conclusions import read_conclusions; "
-              "print(json.dumps(any(a.outcome == 'answered' for a in read_conclusions(sys.argv[1]).resolves)))")
-    run = subprocess.run([str(python) if python.is_file() else sys.executable, "-I", "-c", script,
-                          str(folder / "CONCLUSIONS.md")], capture_output=True, text=True)
+              "print(json.dumps([[a.id, a.outcome] for a in read_conclusions(sys.argv[1]).resolves]))")
+    run = subprocess.run([pl.gnd_python, "-I", "-c", script, str(folder / "CONCLUSIONS.md")],
+                         capture_output=True, text=True)
     if run.returncode:
         raise ToolError("EXPERIMENT_DATA", f"could not read the outcomes in {folder / 'CONCLUSIONS.md'} "
-                        "with the installed GND", exit_code=2)
+                        "with the configured GND environment", exit_code=2)
     return json.loads(run.stdout)
 
 
@@ -1692,11 +1733,11 @@ def trial_status(pl, nn):
         own = [r for r in rows.values() if r.get("phase") == nn]
         folders = trial_folders(home)
         native_rows = any(r["experiment"] for r in own)
-        native = experiment_list(pl, home) if native_rows and shutil.which("gnd") else {}
+        native = experiment_list(pl, home) if native_rows and trial_gnd(pl) else {}
         refs = trial_branches(pl, nn)
         registered, dropped, trials = set(), set(), []
         for row in own:
-            meta = {} if row["experiment"] and not shutil.which("gnd") else trial_metadata(home, row, native)
+            meta = {} if row["experiment"] and not trial_gnd(pl) else trial_metadata(home, row, native)
             branch = trial_branch(row, meta, nn)
             close = row.get("close")
             disposition = meta.get("disposition") if row["experiment"] else (close or {}).get("disposition")
@@ -1710,13 +1751,22 @@ def trial_status(pl, nn):
                     dropped.add(branch)
         summary = {"trials": trials, "dropped_branches": sorted(refs & dropped),
                    "orphan_folders": sorted(folders - rows.keys())}
-        if native_rows and not shutil.which("gnd"):
+        if native_rows and not trial_gnd(pl):
             summary["warning"] = "GND is unavailable to identify native trial branches and dispositions."
         else:
             summary["unregistered_branches"] = sorted(refs - registered)
         return {"trial_status": summary}
     except (ToolError, ValueError, OSError) as exc:
         return {"trial_status": {"warning": str(exc)}}
+
+
+def literal_cell(cell):
+    """The literal value of a plain cell or a complete Markdown inline code span."""
+    match = re.fullmatch(r"(`+)(?!`)(.+?)(?<!`)\1", cell)
+    if not match:
+        return cell
+    value = match[2]
+    return value[1:-1] if value.startswith(" ") and value.endswith(" ") and value.strip() else value
 
 
 def trial_facts(pl, nn, methods=None):
@@ -1765,7 +1815,7 @@ def trial_facts(pl, nn, methods=None):
             disposition = meta.get("disposition")
             if meta.get("close_exit") == 0 and trial_directory(home, ident):
                 add("closable_trial", trial=ident)
-                if answered_experiment(folder):
+                if any(outcome == "answered" for _, outcome in experiment_outcomes(pl, folder)):
                     add("answered_trial", trial=ident)
             digest = conclusions_digest(folder) if trial_directory(home, ident) else None
         else:
@@ -1788,7 +1838,8 @@ def trial_facts(pl, nn, methods=None):
     for index, cells in enumerate(methods, 1):
         if len(cells) != len(PROVE_HEADER) + 1:
             continue
-        goal, evidence, trial = cells[0], cells[-2], cells[-1]
+        goal = cells[0]
+        evidence, trial = (literal_cell(cell) for cell in cells[-2:])
         method = f"{goal} (method row {index})"
         add("method_trial", method=method, trial=trial)
         path = pl.root / evidence
@@ -1858,7 +1909,7 @@ def cmd_trial(pl, args):
                 if branch in trial_branches(pl, nn):
                     raise ToolError("TRIAL_BRANCH", f"local branch {branch} already exists")
             folder = home / ident
-            native = bool(shutil.which("gnd"))
+            native = bool(trial_gnd(pl))
             row = {"version": 1, "id": ident, "phase": nn, "asset": args.asset, "rerun": args.rerun, "experiment": native}
             cost = "paid" if args.paid else "unpaid"
             if native:
@@ -1896,9 +1947,13 @@ def cmd_trial(pl, args):
             disposition = meta.get("disposition")
             if disposition not in ("kept", "dropped") or (args.disposition and args.disposition != disposition):
                 raise ToolError("TRIAL_DISPOSITION", "CONCLUSIONS.md must declare the matching kept or dropped disposition")
-            close = {"sha256": before}
-            if args.result:
-                close["result"] = args.result
+            result = args.result
+            if not (result or "").strip():
+                outcomes = experiment_outcomes(pl, home / ident)
+                result = ", ".join(f"{key}: {outcome}" for key, outcome in outcomes)
+                if before != conclusions_digest(home / ident):
+                    raise ToolError("TRIAL_CHANGED", "the conclusions changed during close; validate them again")
+            close = {"sha256": before, "result": result}
         else:
             if not (args.result or "").strip() or args.disposition not in ("kept", "dropped"):
                 raise ToolError("TRIAL_RESULT", "a plain folder close requires --result and --disposition", exit_code=2)
@@ -1915,7 +1970,7 @@ def method_table(text):
     return heading, markdown_tables(section)
 
 
-def check_prove(pl: Planning, nn: str) -> list:
+def check_prove(pl: Planning, nn: str, notes=None) -> list:
     pdir = pl.phase_dir(nn)
     path = (pdir or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
@@ -1950,9 +2005,11 @@ def check_prove(pl: Planning, nn: str) -> list:
         facts = trial_facts(pl, nn, methods)
         # Plain, unpaid registrations keep the original structural prove gate on a machine
         # without GND. An enabled requirement or native experiment still needs its judge.
-        if (shutil.which("gnd") or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
+        if (trial_gnd(pl) or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
                 or not facts.get("trial_home") or not facts.get("trial_log")):
             issues.extend(judge_trial_facts(pl, facts))
+        elif notes is not None:
+            notes.append("GND is unavailable. The method table was checked. The trial rules were not judged.")
     return issues
 
 
@@ -1961,7 +2018,7 @@ def cmd_check(pl: Planning, args) -> dict:
     run_all = args.all or not any([args.context, args.plan, args.skill, args.ignored, args.testlock,
                                    args.docs, args.roadmap, args.requirements, args.state, args.prove,
                                    args.plans, args.scope, getattr(args, "probe", None)])
-    issues, ran = [], []
+    issues, ran, notes = [], [], []
 
     def run(name, fn):
         ran.append(name)
@@ -1994,17 +2051,19 @@ def cmd_check(pl: Planning, args) -> dict:
     if args.context:
         run("context", lambda: check_doc_file(pl.root, Path(args.context).resolve(), "context", False))
     if args.prove:
-        run("prove", lambda: check_prove(pl, norm_phase(args.prove)))
+        run("prove", lambda: check_prove(pl, norm_phase(args.prove), notes))
     if args.plan:
         run("plan", lambda: check_doc_file(pl.root, Path(args.plan).resolve(), "plan", True))
     if getattr(args, "probe", None):
         run("probe", lambda: probe_rehearsals(pl, norm_phase(args.probe)))
     data = {"checks": ran, "issues": issues}
     if run_all and not any(
-        path.is_file() and "trial --new" in path.read_text(encoding="utf-8")
+        path.is_file() and TRIAL_POINTER in " ".join(path.read_text(encoding="utf-8").split())
         for path in (pl.root / "AGENTS.md", pl.root / "CLAUDE.md")
     ):
-        data["notes"] = ["Phase trial pointer missing from AGENTS.md or CLAUDE.md. " + TRIAL_POINTER]
+        notes.append("Phase trial pointer missing from AGENTS.md or CLAUDE.md. " + TRIAL_POINTER)
+    if notes:
+        data["notes"] = notes
     for name, wanted, fn in (("plans", args.plans, lambda: check_plans(pl, norm_phase(args.plans))),
                              ("scope", args.scope, lambda: check_scope(pl, norm_phase(args.scope), args.base))):
         if wanted:
@@ -2358,7 +2417,7 @@ def rehearsal_folder(pl: Planning, nn: str) -> Path:
 
 
 def rehearsal_snapshot(root: Path, paths: list) -> tuple:
-    """Hash checked-out bytes, presence and executable bits of the declared Git paths."""
+    """Hash tracked and nonignored untracked files, including Git's executable mode."""
     def git_bytes(*args):
         try:
             return subprocess.run(["git", "--literal-pathspecs", *args], cwd=root, capture_output=True,
@@ -2385,7 +2444,9 @@ def rehearsal_snapshot(root: Path, paths: list) -> tuple:
             digest = hashlib.sha256()
             for block in iter(lambda: stream.read(65536), b""):
                 digest.update(block)
-        files.append([name, path.stat().st_mode & 0o111, digest.hexdigest()])
+        # Git represents executable files as 100755 based on the owner's execute bit.
+        execute = 0o111 if path.stat().st_mode & 0o100 else 0
+        files.append([name, execute, digest.hexdigest()])
     digest = hashlib.sha256(rehearsal_json([sorted(paths), files]).encode()).hexdigest()
     return digest, ready, not status
 
@@ -2399,7 +2460,7 @@ def rehearsal_override(pl: Planning, folder: Path, requested: dict, paths: list,
         name = rel(pl.root, path)
         if path.is_symlink() or not path.is_file():
             continue
-        committed = git(pl.root, "show", "HEAD:" + name)
+        committed = git(pl.root, "show", "HEAD:./" + name)
         if committed is None or git(pl.root, "--literal-pathspecs", "status", "--porcelain", "--", name) != "":
             continue
         try:
@@ -2453,14 +2514,20 @@ def cmd_rehearsal(pl: Planning, args) -> dict:
     step = state.get("active_step") or NEXT_STEP.get(state.get("phase_status"), "")
     requested = {"phase": nn, "entry": entry, "request": request, "step": step}
     if args.record:
-        if not readable or not clean:
-            raise ToolError("REHEARSAL_DIRTY", "declared paths must exist and have no uncommitted changes")
+        if not readable:
+            raise ToolError("REHEARSAL_PATH", "declared Git paths must contain regular tracked or nonignored files")
+        if not clean:
+            raise ToolError("REHEARSAL_DIRTY", "declared Git paths have uncommitted changes")
         if not assets or any(not a.strip() for a in assets) or len(assets) < config["min_assets"]:
             raise ToolError("REHEARSAL_MINIMUM", f"rehearsal needs at least {config['min_assets']} distinct assets")
         if not args.trial:
             raise ToolError("NO_TRIAL", "a rehearsal needs a registered --trial")
         home, trial = trial_registration(pl, nn, args.trial)
-        if trial["asset"] not in assets or shlex.split(trial["rerun"]) != config["rehearsal"]:
+        try:
+            rerun = shlex.split(trial["rerun"])
+        except ValueError as exc:
+            raise ToolError("REHEARSAL_TRIAL", f"trial {args.trial} has invalid rerun command quoting: {exc}") from exc
+        if trial["asset"] not in assets or rerun != config["rehearsal"]:
             raise ToolError("REHEARSAL_TRIAL", "registered trial must name a rehearsed asset and the declared rerun command")
         inputs = dict(requested, assets=assets, modes=modes, trial=args.trial, trial_home=rel(pl.root, home))
         try:
@@ -2657,7 +2724,7 @@ FACT_TYPES = {
 }
 
 
-def judge_trial_facts(pl: Planning, facts: dict) -> list:
+def trial_checker(pl: Planning) -> Path:
     checker = SCRIPT_DIR.parents[1] / "components/scripts/rules_check.py"
     if not PLUGIN:
         if SCRIPT_DIR.parents[1].name == "phase" and SCRIPT_DIR.parents[2].name == "skills":
@@ -2671,6 +2738,11 @@ def judge_trial_facts(pl: Planning, facts: dict) -> list:
                     if candidate.is_relative_to(pl.root.resolve()):
                         checker = candidate
                     break
+    return checker
+
+
+def judge_trial_facts(pl: Planning, facts: dict) -> list:
+    checker = trial_checker(pl)
     if not checker.is_file():
         raise ToolError("TRIAL_JUDGE", "the installed components rule checker is missing",
                         "install the components skill and GND v0.6.0", 2)
@@ -2861,7 +2933,8 @@ def main(argv=None) -> int:
         env["tool"] = "phase_tool." + cmd
         if SETTINGS_ERROR:  # after parsing, so the format and the command are the parser's; exit 2, status too
             raise ToolError("SETTINGS", SETTINGS_ERROR, "fix or remove the settings file", exit_code=2)
-        env["data"] = COMMANDS[cmd](Planning(find_root(args.root)), args)
+        pl = Planning(find_root(args.root))
+        env["data"] = COMMANDS[cmd](pl, args)
     except ToolError as exc:
         env.update(ok=False, data=exc.data, error={"code": exc.code, "message": exc.message, "hint": exc.hint})
         code = exc.exit_code

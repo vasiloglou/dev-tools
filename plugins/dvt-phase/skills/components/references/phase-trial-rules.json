@@ -177,10 +177,10 @@
         "exists": {"atoms": [{"fact_type": "registered_branch", "bind": {"trial": "$trial", "branch": "$branch"}}]}
       },
       "examples": {
-        "fails": {"local_branch": [{"branch": "trial/04/EXP-001"}]},
+        "fails": {"local_branch": [{"branch": "trial/04/001"}]},
         "passes": {
-          "local_branch": [{"branch": "trial/04/EXP-001"}],
-          "registered_branch": [{"trial": "EXP-001", "branch": "trial/04/EXP-001"}]
+          "local_branch": [{"branch": "trial/04/001"}],
+          "registered_branch": [{"trial": "EXP-001", "branch": "trial/04/001"}]
         }
       }
     },
@@ -196,10 +196,10 @@
         ]
       },
       "examples": {
-        "fails": {"registered_branch": [{"trial": "EXP-001", "branch": "trial/04/EXP-001"}]},
+        "fails": {"registered_branch": [{"trial": "EXP-001", "branch": "trial/04/001"}]},
         "passes": {
-          "registered_branch": [{"trial": "EXP-001", "branch": "trial/04/EXP-001"}],
-          "local_branch": [{"branch": "trial/04/EXP-001"}]
+          "registered_branch": [{"trial": "EXP-001", "branch": "trial/04/001"}],
+          "local_branch": [{"branch": "trial/04/001"}]
         }
       }
     },

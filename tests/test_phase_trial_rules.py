@@ -85,6 +85,25 @@ def test_trial_check_fails_closed_without_a_judge(tmp_path):
     assert "install" in result.stderr and "v0.6.0" in result.stderr
 
 
+def test_trial_commands_share_the_configured_judge_argv(tmp_path):
+    checker = tmp_path / CHECKER.name
+    shutil.copyfile(CHECKER, checker)
+    settings = checker.with_suffix(".settings.json")
+    settings.write_text(json.dumps({"gnd_command": "configured-runner --tool 'trial judge'"}))
+    runner = tmp_path / "configured-runner"
+    runner.write_text("#!/bin/sh\nexit 97\n")
+    runner.chmod(0o755)
+    env = dict(os.environ, PATH=str(tmp_path))
+    cmd = [sys.executable, checker, "--root", tmp_path, "trial-gnd"]
+    result = subprocess.run(cmd, text=True, capture_output=True, env=env)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == {"command": ["configured-runner", "--tool", "trial judge"], "available": True}
+    runner.unlink()
+    assert not json.loads(subprocess.check_output(cmd, env=env))["available"]
+    settings.write_text(json.dumps({"gnd_command": "'unterminated"}))
+    assert subprocess.run(cmd, capture_output=True, env=env).returncode == 2
+
+
 @needs_gnd
 def test_trial_rules_reject_an_empty_or_unknown_population(tmp_path):
     for facts in ({}, {"unexpected": []}):

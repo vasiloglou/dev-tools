@@ -254,3 +254,88 @@ def test_malformed_close_is_a_located_log_input_error(project, bad_close):
     assert result["error"]["code"] == "TRIAL_LOG"
     assert "trials.jsonl:1:" in result["error"]["message"]
     assert "warning" in run("status", "--phase", "04", plain=True)["data"]["trial_status"]
+
+
+def test_plain_proof_explicitly_reports_skipped_judgment(project):
+    repo, run = project
+    register(run, plain=True)
+    method(repo, "EXP-999-unregistered", "trials/04")
+    data = run("check", "--prove", "04", plain=True)["data"]
+    assert data["issues"] == []
+    assert any("trial rules" in note and "GND" in note for note in data["notes"])
+
+
+@pytest.mark.skipif(not GND, reason="requires the pinned GND experiment CLI")
+def test_code_spans_and_native_close_result_follow_the_structured_outcome(project):
+    repo, run = project
+    trial = register(run)
+    folder = repo / "trials/04" / trial
+    conclusions(folder)
+    run("trial", "--close", trial, "--phase", "04")
+    method(repo, "`" + trial + "`", "`trials/04/" + trial + "`")
+    run("check", "--prove", "04")
+    record = json.loads((folder.parent / "trials.jsonl").read_text())
+    assert record["close"]["result"] == "Q1: answered"
+    other = register(run)
+    conclusions(folder.parent / other)
+    run("trial", "--close", other, "--phase", "04", "--result", "measured 3")
+    assert json.loads((folder.parent / "trials.jsonl").read_text().splitlines()[-1])["close"]["result"] == "measured 3"
+
+
+@pytest.mark.skipif(not GND, reason="requires the pinned GND experiment CLI")
+def test_configured_wrapper_with_no_gnd_on_path_reads_flow_yaml(project):
+    repo, _ = project
+    plugin = repo.parent / "installed"
+    (plugin / ".claude-plugin").mkdir(parents=True)
+    (plugin / ".claude-plugin/plugin.json").write_text("{}")
+    shutil.copytree(ROOT / "skills/phase/process-phase", plugin / "skills/process-phase")
+    shutil.copytree(ROOT / "skills/components", plugin / "skills/components")
+    wrapper = repo.parent / "runner.py"
+    wrapper.write_text("import os, sys\nos.execv(" + repr(GND) + ", [" + repr(GND) + ", *sys.argv[1:]])\n")
+    config = repo / ".devtools/rules_check.settings.json"
+    config.parent.mkdir()
+    import shlex
+    config.write_text(json.dumps({"gnd_command": shlex.join([sys.executable, str(wrapper)])}))
+    env = dict(os.environ, PATH=str(repo.parent / "plain-bin"))
+    def run(*args):
+        done = subprocess.run([sys.executable, plugin / "skills/process-phase/scripts/phase_tool.py",
+                               "--root", repo, "--format", "json", *args], env=env, cwd=repo, capture_output=True, text=True)
+        assert done.returncode == 0, done.stdout + done.stderr
+        return json.loads(done.stdout)["data"]
+    row = run("trial", "--new", "--phase", "04", "--question", "Q?", "--asset", "a", "--rerun", "c")
+    assert row["experiment"]
+    trial = row["id"]
+    dest = repo / "trials/04" / trial
+    (dest / "measurement.txt").write_text("3\n")
+    (dest / "CONCLUSIONS.md").write_text(
+        f"---\nid: {trial}\ndisposition: kept\nresolves: [{{'id': Q1, 'outcome': answered, 'evidence': measurement.txt}}]\n---\n"
+    )
+    run("trial", "--close", trial, "--phase", "04")
+    method(repo, trial, "trials/04/" + trial)
+    assert run("check", "--prove", "04")["issues"] == []
+
+
+@pytest.mark.skipif(not GND, reason="requires the trial rules")
+def test_plain_close_digest_covers_exact_saved_result(project):
+    repo, run = project
+    trial = register(run, plain=True)
+    run("trial", "--close", trial, "--phase", "04", "--result", "measured 4\n ", "--disposition", "kept", plain=True)
+    method(repo, trial, "trials/04/" + trial)
+    folder = repo / "trials/04"
+    (folder / trial / "measurement.txt").write_text("Independent plain-folder evidence.\n")
+    run("check", "--prove", "04")
+    log = folder / "trials.jsonl"
+    row = json.loads(log.read_bytes())
+    row["close"]["result"] = row["close"]["result"].strip()
+    log.write_text(json.dumps(row) + "\n")
+    assert "digest" in json.dumps(run("check", "--prove", "04", code=1))
+
+
+@pytest.mark.skipif(not GND, reason="requires the pinned GND experiment CLI")
+def test_blank_explicit_native_result_uses_the_answer(project):
+    repo, run = project
+    trial = register(run)
+    home = repo / "trials/04"
+    conclusions(home / trial)
+    run("trial", "--close", trial, "--phase", "04", "--result", " \n ")
+    assert json.loads((home / "trials.jsonl").read_text())["close"]["result"] == "Q1: answered"

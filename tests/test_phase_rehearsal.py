@@ -150,8 +150,14 @@ def test_explicit_probes_observe_each_refusal_and_verify_reuses_current_evidence
 
 
 @pytest.mark.skipif(not shutil.which("gnd"), reason="the mandatory spend verdict needs GND")
-def test_only_a_committed_scoped_rehearsal_override_covers_a_missing_receipt(paid):
+@pytest.mark.parametrize("nested", [False, True])
+def test_only_a_committed_scoped_rehearsal_override_covers_a_missing_receipt(paid, nested):
     root, cfg, _, _ = paid
+    if nested:
+        monorepo = root.parent / "monorepo"
+        root = Path(shutil.copytree(root, monorepo / "sub", ignore=shutil.ignore_patterns(".git")))
+        subprocess.run(["git", "init", "-qb", "main"], cwd=monorepo, check=True)
+        commit(monorepo)
     phase_dir = next((root / ".planning/phases").glob("01-*"))
     override = phase_dir / "rehearsals/overrides/sample.json"
     override.parent.mkdir(parents=True)
@@ -259,3 +265,51 @@ def test_current_digest_and_mode_must_belong_to_one_receipt_including_old_files(
     assert record(root, trial, "start")[0] == 0
     for mode in MODES:
         assert spend(root, "--check", "--mode", mode)[0] == 0
+
+
+def test_digest_tracks_git_executable_mode_and_nonignored_directory_entries(paid):
+    root, _, settings, trial = paid
+    folder = root / "replay"
+    folder.mkdir()
+    (folder / "tracked.txt").write_text("tracked\n")
+    (folder / ".gitignore").write_text("ignored.txt\n")
+    config = json.loads(settings.read_text())
+    config["paid_entry_points"]["local"]["paths"].append("replay")
+    settings.write_text(json.dumps(config))
+    launcher = root / "launcher.py"
+    launcher.chmod(0o755)
+    commit(root)
+    code, env, _ = record(root, trial, "start")
+    assert code == 0, env
+    saved = env["data"]["digest"]
+
+    def current_digest():
+        code, env, _ = spend(root, "--facts", "--mode", "start")
+        assert code == 0, env
+        return env["data"]["facts"]["launch_digest"][0]["digest"]
+
+    (folder / "ignored.txt").write_text("ignored local configuration\n")
+    assert current_digest() == saved
+    launcher.chmod(0o700)
+    assert not subprocess.check_output(["git", "status", "--porcelain", "--", "launcher.py"], cwd=root)
+    assert current_digest() == saved
+    launcher.chmod(0o600)
+    assert current_digest() != saved
+    launcher.chmod(0o755)
+    (folder / "untracked.txt").write_text("new input\n")
+    assert current_digest() != saved
+    (folder / "untracked.txt").unlink()
+    config["paid_entry_points"]["local"]["paths"].append("replay/ignored.txt")
+    settings.write_text(json.dumps(config))
+    code, env, _ = record(root, trial, "start")
+    assert code == 1 and env["error"]["code"] == "REHEARSAL_PATH" and "nonignored" in env["error"]["message"]
+
+
+def test_unbalanced_rerun_quotes_refuse_rehearsal_with_a_trial_finding(paid):
+    root, _, _, _ = paid
+    code, env, _ = call(root, "trial", "--new", "--phase", "01", "--question", "Can this trial rerun?",
+                        "--asset", "fixture", "--rerun", "python3 -c 'print")
+    assert code == 0, env
+    code, env, _ = record(root, env["data"]["id"], "start")
+    assert code == 1 and env["error"]["code"] == "REHEARSAL_TRIAL", env
+    assert not (root / "observed.json").exists()

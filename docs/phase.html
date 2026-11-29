@@ -113,8 +113,19 @@ exit 1
 $ python local/launcher.py resume
 refused: Record a rehearsal receipt for this launch or record a scoped override with an existing decision. {&quot;$entry&quot;: &quot;report&quot;, &quot;$mode&quot;: &quot;resume&quot;, &quot;$step&quot;: &quot;verify&quot;}
 exit 1
-$ phase_tool.py rehearsal --record --phase 01 --entry report --request &#x27;{&quot;asset&quot;:&quot;fixture&quot;}&#x27; --asset fixture --mode start --mode resume --trial EXP-001-trial
-receipt: .planning/phases/01-first-phase/rehearsals/receipts/6a538f9e85cd2404aa96488bc172bb2cfaaf5fde89ec736185890390233a4a61-316d13c4e97547b08d573d121b5c51f7.json
+$ python3 .claude/skills/process-phase/scripts/phase_tool.py rehearsal --record --phase 01 --entry report --request &#x27;{&quot;asset&quot;:&quot;fixture&quot;}&#x27; --asset fixture --mode start --mode resume --trial EXP-001-trial
+phase_tool.rehearsal: ok
+receipt: .planning/phases/01-first-phase/rehearsals/receipts/6a538f9e85cd2404aa96488bc172bb2cfaaf5fde89ec736185890390233a4a61-88c13a51ea8d4157ac1a3c370c56f0be.json
+phase: 01
+entry: report
+request: {&quot;asset&quot;: &quot;fixture&quot;}
+step: verify
+assets: [&quot;fixture&quot;]
+modes: [&quot;resume&quot;, &quot;start&quot;]
+trial: EXP-001-trial
+trial_home: evidence/trials
+version: 1
+digest: 7fd9271aa9f13962011ef69136c33a240aecbea81c7d0f0786aa3a4749471761
 $ python local/launcher.py start
 local dispatch: start
 exit 0

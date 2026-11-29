@@ -1050,11 +1050,19 @@ TRIAL_RULE_IDS = {
 }
 
 
+def trial_gnd_command():
+    """The configured GND argument vector used by trial experiments and their rule checker."""
+    gnd = shlex.split(SETTINGS['gnd_command'])
+    if not gnd or not gnd[0]:
+        raise Problem('gnd_command must name an executable')
+    return gnd, shutil.which(gnd[0]) is not None
+
+
 def trial_rules(pop_path: Path | None, as_json: bool) -> int:
     """Judge observed trial and rehearsal facts or verify the examples shipped with these rules."""
-    gnd = shlex.split(SETTINGS['gnd_command'])
+    gnd, available = trial_gnd_command()
     install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
-    if not gnd or not shutil.which(gnd[0]):
+    if not available:
         raise Problem(f'trial rules require GND: {install}')
     path = Path(__file__).resolve().parents[1] / 'references/phase-trial-rules.json'
     pack = json.loads(path.read_bytes())
@@ -1258,6 +1266,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--root', type=Path, default=Path.cwd(), help='the project (default: the current folder)')
     commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('trial-gnd', help='print the configured GND trial command and its availability as JSON')
     start = commands.add_parser('init')
     start.add_argument('--print', dest='show', action='store_true', help='print the starter files, write nothing')
     run_check = commands.add_parser('check')
@@ -1286,6 +1295,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == 'check' and args.phase and args.base:
         parser.error('--phase judges the plans as written: leave out --base')
     try:
+        if args.command == 'trial-gnd':
+            command, available = trial_gnd_command()
+            print(json.dumps({'command': command, 'available': available}))
+            return 0
         if getattr(args, 'trials', None):
             return trial_rules(args.trials if args.command == 'check' else None, args.format == 'json')
         if getattr(args, 'search', None):
