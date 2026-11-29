@@ -96,16 +96,15 @@ Details: `references/orient.md`.
 
 ## Step 1 — Discuss
 
-Prototype first: set goals with measurable targets (metric,
-real asset, target, how measured), take a baseline on a frozen real asset, then
-run a timeboxed prototype by hand or with a $0 script (default 2 hours) and give
-each goal a Go/Pivot/Kill verdict. Validate the oracle cases the tests will use,
-name the smallest outcome contract (the targets that held) and the deferrals.
-This `NN-EVIDENCE/prove.md` is mandatory when CONTEXT has
-`evidence_gate: required`; no real asset needs a DEC waiver. The prototype
-measures once: no before/after replay campaign and no review rounds. Record
-CONTEXT (with its Goals and targets) and the user's decisions, approve CONTEXT
-and `prove.md` together, then advance to `context_approved`.
+Agree on measurable targets and take a baseline on a frozen real asset.
+Register each suggested trial under the home in CONTEXT using
+`phase_tool.py trial --new`. Run zero-cost trials with a default two-hour
+timebox per trial and one measurement each. A paid trial needs an existing
+DEC. Give each goal a Go/Pivot/Kill verdict and cite the kept trial that
+supports its method. CONTEXT with `evidence_gate: required` needs a prove
+report. When no real asset exists, record the owner's DEC waiver. Record the
+goals and decisions in CONTEXT, approve it with `prove.md`, then advance to
+`context_approved`.
 
 Details: `references/discuss.md`.
 
