@@ -809,3 +809,10 @@ def test_other_plans_keeps_its_rows_and_their_order(project):
     assert gsd.other_plans(project) == [{"tool": "Spec Kit", "sign": ".specify/"},
                                         {"tool": "OpenSpec", "sign": "openspec/"},
                                         {"tool": "Task Master", "sign": ".taskmaster/"}]
+
+
+def test_nested_gsd_phase_dependencies_are_numeric_and_complete():
+    assert gsd.phase_numbers("Phases 12.5.10, 12.5.5.1, 12.5.5 and 12") == [
+        "12", "12.5.5", "12.5.5.1", "12.5.10"]
+    with pytest.raises(gsd.Stop, match="four numeric segments"):
+        gsd.phase_numbers("Phase 12.5.5.1.2")

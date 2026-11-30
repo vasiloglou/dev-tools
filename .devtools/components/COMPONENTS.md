@@ -389,7 +389,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Exit codes: 0 ok, 1 drift, 2 configuration, 3 refused (nothing written), 4 after_apply failed, 5 check --strict with something to report (milestone sync-reports). unit_report returns the rows and report_lines prints them; the receipt's shipped list is what makes a unit new. A refusal prints only the flag it needs. A journal lets an interrupted apply finish on the next run. after_apply runs the project's own commands, without a shell, only when a file changed. survey and compare write nothing; adopt-devtools is the skill that drives them. Its OTHER_PLANS list and search loop repeat from_gsd.py's (REVIEW.md suggestion 1).
 
 ### migrate.from_gsd
-- does: Move a project's planning folder from GSD to the dev-tools phase workflow: survey says what a move would do and what to settle; convert archives GSD's files, rewrites STATE, ROADMAP and REQUIREMENTS, adds the missing planning files without overwriting any, and records the move in CONVERSION.md (from_gsd.py)
+- does: Move a project's planning folder from GSD to the dev-tools phase workflow: survey says what a move would do and what to settle; convert archives GSD's files, rewrites STATE, ROADMAP and REQUIREMENTS, adds the missing planning files without overwriting any, and records the move in CONVERSION.md (from_gsd.py) Preserves nested phase IDs through four segments in converted roadmaps, requirements and state.
 - verbs: move from gsd, migrate gsd, convert planning folder, gsd roadmap, gsd requirements, gsd state, archive gsd files, map requirement ids, workstreams, unfinished phase, survey gsd, dry run conversion, restarted phase numbering, parked phases, key decisions to decisions md, conversion record, to-merge drafts, gsd hooks in settings
 - status: canonical
 - modules: devtools/from_gsd.py
@@ -487,7 +487,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The phase workflow
 
 ### phase.state
-- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete.
+- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete. Orders up to four numeric phase segments and locks each phase’s own acceptance files.
 - verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
 - status: canonical
 - modules: skills/phase/process-phase/scripts/phase_tool.py
@@ -527,7 +527,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_tools.py, tests/test_phase_round_checks.py
 
 ### phase.test_selection
-- does: A pytest plugin that leaves out the acceptance tests of phases not yet complete, unless --phase NN or their path is named (phase_selection.py)
+- does: A pytest plugin that leaves out the acceptance tests of phases not yet complete, unless --phase NN or their path is named (phase_selection.py) Selects an exact phase ID of up to four numeric segments using underscore-separated package names.
 - verbs: select acceptance tests, acceptance tests by phase, pytest plugin, pytest phase option, deselect tests, completed phases, conftest, run tests of one phase, run a named acceptance test, inserted phase
 - status: canonical
 - modules: skills/phase/pytest/phase_selection.py
@@ -549,7 +549,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-29, held-by-checks phase 6: the builder includes the commit-check unit in both plugins and keeps the hook executable; the release flow still runs that builder.
 
 ### subsystem.rule_check
-- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker.
+- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow.
 - verbs: rule check flow, judge rules over facts
 - status: canonical
 - components: components.rules, components.index, phase.state
@@ -559,7 +559,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-29, held-by-checks phase 6: the index exposes its existing changed comparison separately for the commit runner. The rules and phase tools still gather and judge the search view.
 
 ### subsystem.phase_status
-- does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, and checks probe evidence on the transition into Verify.
+- does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, and checks probe evidence on the transition into Verify. Resolves nested phase IDs in roadmap and state before reporting the active step.
 - verbs: track cap, plan waves, coder tracks
 - status: canonical
 - components: phase.state, phase.coder_pool

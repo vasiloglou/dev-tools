@@ -85,7 +85,7 @@ Import not-yet-existing modules **inside** test functions or fixtures, not at mo
 | Invocation | Selected |
 |---|---|
 | `pytest` (plain) | all non-acceptance tests + `tests/acceptance/pNN_*` only for NN in `completed_phases` |
-| `pytest --phase NN` (`1`, `01`, or `6.1` for an inserted phase) | only `tests/acceptance/pNN_*` (`p06_1_*` for `6.1`); every other test is deselected |
+| `pytest --phase NN` (for example `1`, `6.1`, `12.5.5`, or `11.9.5.1`) | only packages with that exact numeric ID, such as `p12_5_5_trace` for `12.5.5` |
 | `pytest --phase NN` after phase NN completes | still runs that phase's package |
 
 A file or directory inside the acceptance directory that is named on the command line always runs, whatever its phase's status; this is how one test of a phase in progress is run on its own.

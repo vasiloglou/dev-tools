@@ -26,7 +26,7 @@ These formats are parsed by `phase_tool.py`. Keep them exact.
 tests/acceptance/pNN_<slug_with_underscores>/   test_<capability>.py, pNN_helpers.py, conftest.py
 ```
 
-Acceptance directories replace `-` with `_` in the phase slug: slug `data-import` in phase 4 gives `p04_data_import`. A slug starts with a letter: `p04_2_way` would read as the tests of inserted phase 4.2, and `check` reports such a slug. Give test files names that are unique across phases (for example `test_p04_import.py`), or give each package an `__init__.py`: pytest otherwise refuses two test files with the same base name.
+Acceptance directories replace periods in the phase ID and hyphens in the slug with underscores. For example, phase `12.5.5` with slug `trace` owns `p12_5_5_trace`. For a whole-number phase, slug `data-import` in phase 4 gives `p04_data_import`. A slug starts with a letter: `p04_2_way` would read as the tests of inserted phase 4.2, and `check` reports such a slug. Give test files names that are unique across phases (for example `test_p04_import.py`), or give each package an `__init__.py`: pytest otherwise refuses two test files with the same base name.
 
 ## STATE.md
 
@@ -54,7 +54,7 @@ manifesto_version: 1.0.0
 
 ## ROADMAP.md phase block
 
-The heading is exactly `## Phase N: <Title>`, where N is an integer (`N.M` for an inserted phase). The bullets are:
+The heading is exactly `## Phase N: <Title>`, where N has one to four numeric segments separated by periods (for example, `12.5.5`). The bullets are:
 
 ```markdown
 - **Slug:** data-import
@@ -72,7 +72,7 @@ The heading is exactly `## Phase N: <Title>`, where N is an integer (`N.M` for a
 - **Risks:** RK-NN, RK-NN
 ```
 
-No other `## Phase` headings may appear anywhere in the file. Whole-number phases are numbered without gaps, starting at 0 or 1 (a project that sets `phase_gaps`, below, keeps whatever rising numbers it has); `N.M` phases are inserted between them later. Only **Depends on** decides what may start.
+No other `## Phase` headings may appear anywhere in the file. Whole-number phases are numbered without gaps, starting at 0 or 1 (a project that sets `phase_gaps`, below, keeps whatever rising numbers it has); inserted phases sort by numeric segment, with a parent before its descendants. Only **Depends on** decides what may start.
 
 ## REQUIREMENTS.md rows
 
