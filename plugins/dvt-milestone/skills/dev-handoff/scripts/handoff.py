@@ -970,7 +970,76 @@ def _main_checkout(root: Path) -> Path:
     return Path(common).parent if common else root
 
 
-def doctor(root: Path, *, home: Path | None = None) -> list[dict]:
+def _commit_check_rows(root: Path, passive: bool) -> list[dict]:
+    """Inspect the target with the already installed distribution's helper."""
+    if not SCRIPT or not any((root / p).exists() for p in (".devtools", ".devtools.toml", ".devtools-receipt.json")):
+        return []
+    try:
+        installer = Path(__file__).resolve().parents[2] / "commit-checks/scripts/install.py"
+        if not installer.is_file():
+            # The examples sync the hook apart from the hand-off skill. This script's
+            # own installation identifies that fixed companion path. A receipt cannot
+            # choose a different program to execute automatically.
+            for ancestor in SCRIPT.parents:
+                receipt = ancestor / ".devtools-receipt.json"
+                if not receipt.is_file():
+                    continue
+                files = json.loads(receipt.read_bytes())["files"]
+                if files.get(SCRIPT.relative_to(ancestor).as_posix(), {}).get("origin") != "skills/dev-handoff/scripts/handoff.py":
+                    continue
+                name = next((name for name, row in files.items()
+                             if row.get("origin") == "skills/commit-checks/scripts/install.py"), None)
+                if not name:
+                    return []
+                nominated = ancestor / name
+                if nominated.resolve() != nominated or not nominated.is_relative_to(ancestor):
+                    raise ValueError("invalid installed hook inspector path")
+                installer = ancestor / ".devtools/commit-checks/scripts/install.py"
+                if installer != nominated:
+                    # Inspect the active Git path without launching a project-selected
+                    # inspector. Keep its explicit invocation available for equipment.
+                    inspect = shlex.join(["python3", str(nominated), "--doctor", "--root", str(root)])
+                    checker = nominated.with_name("check.py")
+                    if ancestor != root or not checker.is_file():
+                        return [{"name": "commit checks", "ok": False,
+                                 "detail": "inspect the custom hook installation", "fix": inspect}]
+                    top = Path(_git(root, "rev-parse", "--show-toplevel"))
+                    active = Path(_git(root, "rev-parse", "--path-format=absolute", "--git-path", "hooks")) / "pre-commit"
+                    expected = nominated.parents[1] / "hooks/pre-commit"
+                    available = active.is_file() and os.access(active, os.X_OK)
+                    line = shlex.join(["python3", str(checker.relative_to(top)), "--root", str(root.relative_to(top)),
+                                       "--staged"]) + " || exit $?"
+                    direct = available and active.resolve() == expected
+                    manual = available and not direct and not active.is_symlink() and os.fsencode(line) in active.read_bytes().splitlines()
+                    detail = "active" if direct else "manual invocation present" if manual else "not installed in this clone"
+                    return [{"name": "commit hook", "ok": direct or manual,
+                             "detail": f"{detail}. Inspect equipment with {inspect}", "fix": "" if direct or manual else inspect}]
+                for script in (installer, installer.with_name("check.py")):
+                    recorded = files.get(script.relative_to(ancestor).as_posix(), {})
+                    if (script.resolve() != script or recorded.get("origin") != f"skills/commit-checks/scripts/{script.name}"
+                            or hashlib.sha256(script.read_bytes()).hexdigest() != recorded.get("sha256")):
+                        raise ValueError("the installed hook inspector differs from its sync receipt")
+                break
+        if not installer.is_file():
+            return []
+        if installer.resolve() != installer or installer.with_name("check.py").resolve() != installer.with_name("check.py"):
+            raise ValueError("the installed hook inspector must not follow symbolic links")
+        done = subprocess.run([sys.executable, "-I", installer, "--doctor", "--root", root,
+                               *(["--passive"] if passive else [])],
+                              cwd=installer.parent, capture_output=True, timeout=60, text=True)
+        if done.returncode:
+            raise ValueError(done.stderr.strip() or "the hook inspector could not run")
+        rows = json.loads(done.stdout)
+        if not isinstance(rows, list) or not all(isinstance(r, dict) and type(r.get("ok")) is bool and
+                all(isinstance(r.get(k), str) for k in ("name", "detail", "fix")) for r in rows):
+            raise ValueError("invalid hook readiness report")
+        return rows
+    except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
+        return [{"name": "commit checks", "ok": False, "detail": _redact(str(exc)),
+                 "fix": "check the delivered commit-checks unit and its settings"}]
+
+
+def doctor(root: Path, *, home: Path | None = None, passive: bool = False) -> list[dict]:
     """Can this machine continue the work? Rows of {name, ok, detail, fix}."""
     home = home or Path.home()
     rows: list[dict] = []
@@ -1002,7 +1071,7 @@ def doctor(root: Path, *, home: Path | None = None) -> list[dict]:
             "present: " + (", ".join(f"~/{n}" for n in present) or "none")
             + ("; missing: " + ", ".join(f"~/{n}" for n in missing) if missing else ""),
             "copy them from the old machine yourself; only the runs that read them need them")
-    return rows
+    return rows + _commit_check_rows(root, passive)
 
 
 REMOVED = "[removed: looks like a key]"
@@ -1237,7 +1306,7 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
     """
     branch = current_branch(root)
     path = note_path(root, branch)
-    rows = doctor(root, home=home)
+    rows = doctor(root, home=home, passive=True)
     report: dict = {
         "branch": branch,
         "note": None,

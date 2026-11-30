@@ -14,7 +14,7 @@ SCRIPT = (ROOT / "devtools/ci_local.sh").read_text()
 
 def workflow_gates() -> list[str]:
     """The workflow's gate commands, written as the script writes them."""
-    runs = re.findall(r"^\s+run: (.+)$", WORKFLOW, re.MULTILINE)
+    runs = re.findall(r"^\s+run: (.+)$", WORKFLOW.split("\n  gates:\n", 1)[1], re.MULTILINE)
     gates = [run for run in runs if run.startswith(("python3 ", "uv run "))]
     return [gate.replace('"${{ matrix.python }}"', '"$PY"').replace("origin/${{ github.base_ref }}", "origin/main")
             for gate in gates]
@@ -26,11 +26,22 @@ def test_the_script_runs_every_gate_of_the_workflow():
     assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require" in gates
     assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require" in gates
     assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require" in gates
-    assert len(gates) == 8, gates
+    assert len(gates) == 7, gates
     body = SCRIPT.split("GATES='", 1)[1].split("'", 1)[0]
     for gate in gates:
         # The script adds `-p no:cacheprovider` so a run leaves no .pytest_cache in the clone.
         assert gate in body or gate + " -p no:cacheprovider" in body, gate
+
+
+def test_full_matrix_runs_only_on_a_milestone_close_push():
+    triggers, jobs = WORKFLOW.split("jobs:\n", 1)
+    phase, close = jobs.split("\n  gates:\n", 1)
+    assert '    branches: [main]\n    paths:\n      - ".planning/milestones/*/[0-9][0-9][0-9]-close.md"' in triggers
+    assert "if: github.event_name == 'pull_request'" in phase
+    assert "if: github.event_name == 'push'" in close
+    assert "matrix:" not in phase and "pytest tests" not in phase
+    assert 'scripts/check.py --range "$BASE_SHA..$HEAD_SHA"' in phase
+    assert "matrix:" in close and "pytest tests" in close
 
 
 def test_the_script_installs_the_gnd_the_workflow_installs():

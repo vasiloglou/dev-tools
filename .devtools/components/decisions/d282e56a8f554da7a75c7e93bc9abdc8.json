@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Repair the dispatcher, installer and doctor identified by the independent review using the existing changed, receipt and hook inspection operations.",
+  "files": [
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/dev-handoff/scripts/handoff.py"
+  ],
+  "receipts": [
+    "c41ee052d7c543758797f871f75d8394"
+  ],
+  "version": 1,
+  "id": "d282e56a8f554da7a75c7e93bc9abdc8"
+}

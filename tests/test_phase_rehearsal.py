@@ -66,6 +66,25 @@ def record(root, trial, *modes):
                  *[arg for mode in modes for arg in ("--mode", mode)])
 
 
+def test_launcher_refuses_failed_judgment_without_dispatch(paid, tmp_path, monkeypatch):
+    import os
+
+    root, cfg, _, _ = paid
+    folder = tmp_path / "failed-judge"
+    folder.mkdir()
+    judge = folder / "gnd"
+    judge.write_text("#!/bin/sh\nexit 2\n")
+    judge.chmod(0o755)
+    monkeypatch.setenv("PATH", str(folder) + os.pathsep + os.environ["PATH"])
+    state_path = root / ".planning/STATE.md"
+    before = state_path.read_bytes()
+    for command in cfg["modes"].values():
+        result = subprocess.run(command, cwd=root, text=True, capture_output=True)
+        assert result.returncode == 2 and "TRIAL_JUDGE" in result.stdout + result.stderr
+        assert "fixture dispatch" not in result.stdout
+        assert state_path.read_bytes() == before
+
+
 @pytest.mark.skipif(not shutil.which("gnd"), reason="the mandatory spend verdict needs GND")
 def test_both_launchers_with_missing_matching_and_changed_receipt(paid):
     root, cfg, settings, trial = paid

@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Install the local Git hook, or report this checkout's hook and GND readiness."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+
+UNIT = Path(__file__).resolve().parents[1]
+DEFAULT = Path(".devtools/commit-checks")
+ORIGIN = "skills/commit-checks"
+RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py")
+
+
+def git(root, *args, optional=False):
+    result = subprocess.run(["git", "-C", root, *args], capture_output=True)
+    if optional and result.returncode == 1:
+        return None
+    if result.returncode:
+        raise ValueError(os.fsdecode(result.stderr).strip() or f"git {args[0]} exited {result.returncode}")
+    return os.fsdecode(result.stdout).removesuffix("\n")
+
+
+def unit_location(root):
+    """The unit location and how the project acquired it."""
+    if UNIT == root / ORIGIN:
+        return UNIT, "source"
+    receipt = root / ".devtools-receipt.json"
+    if receipt.is_file():
+        for name, record in json.loads(receipt.read_bytes())["files"].items():
+            if record.get("origin") == ORIGIN + "/scripts/install.py":
+                return root / Path(name).parents[1], "sync"
+    config = root / ".devtools.toml"
+    if config.is_file():
+        for unit in tomllib.loads(config.read_text(encoding="utf-8")).get("sync", []):
+            if unit.get("source") == ORIGIN:
+                return root / unit["dest"], "sync"
+    if (root / ORIGIN / "scripts/install.py").is_file():
+        return root / ORIGIN, "source"
+    return root / DEFAULT, "local" if (root / DEFAULT / "scripts/install.py").is_file() else ""
+
+
+def gnd_rows(root, passive=False):
+    checker = Path(__file__).with_name("check.py")
+    result = subprocess.run([sys.executable, "-I", checker, "--doctor-gnd", "--root", root,
+                             *(["--passive"] if passive else [])],
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise ValueError(result.stderr.strip() or result.stdout.strip() or "GND requirements could not be inspected")
+    info = json.loads(result.stdout)
+    if not info["required"]:
+        return []
+    return [{"name": "GND", "ok": info["ok"], "detail": info["detail"], "fix": info.get("fix", "")}]
+
+
+def deliver(unit, adoption):
+    if unit == UNIT:
+        return
+    sources = {Path(name): UNIT / name for name in RUNTIME}
+    plugin = UNIT.parents[1]
+    manifest = Path(".claude-plugin/plugin.json")
+    if adoption not in {"sync", "source"} and UNIT.parent.name == "skills" and (plugin / manifest).is_file():
+        # These are the plugin tools that the staged and range runners need in
+        # the judged tree. Never copy local settings or interpreter caches.
+        package = [plugin / manifest]
+        for pattern in ("skills/components/scripts/*.py", "skills/components/references/*-rules.json",
+                        "skills/process-phase/scripts/*.py", "skills/process-phase/scripts/gates.json",
+                        "skills/process-phase/references/*.md", "skills/process-phase/templates/**/*.md",
+                        "skills/process-phase/templates/**/*.txt"):
+            package.extend(plugin.glob(pattern))
+        for src in package:
+            sources[Path("plugin") / src.relative_to(plugin)] = src
+    if unit.exists():
+        for name, src in sources.items():
+            dest = unit / name
+            if dest.resolve() != dest or not dest.is_file() or dest.read_bytes() != src.read_bytes():
+                raise ValueError(f"{dest} differs from the delivered file; update the unit before installing")
+        return
+    unit.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=unit.parent) as temp:
+        staged = Path(temp) / "unit"
+        for name, src in sources.items():
+            (staged / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, staged / name)
+        staged.rename(unit)
+
+
+def install(root, *, doctor=False, passive=False, after_sync=False, prepare_manual=False):
+    top = Path(git(root, "rev-parse", "--show-toplevel")).resolve()
+    unit, adoption = unit_location(root)
+    if unit.resolve() != unit or not unit.is_relative_to(root) or unit == root:
+        raise ValueError("the commit-checks unit must be a directory inside the project without symbolic links")
+    hooks = unit / "hooks"
+    active = Path(git(root, "rev-parse", "--path-format=absolute", "--git-path", "hooks"))
+    configured = git(root, "config", "--get", "core.hooksPath", optional=True)
+    uses_unit = configured is not None and active.resolve() == hooks
+    hook = hooks / "pre-commit"
+    checker = unit / "scripts/check.py"
+    line = shlex.join(["python3", str(checker.relative_to(top)), "--root", str(root.relative_to(top)), "--staged"]) + " || exit $?"
+    existing = active / "pre-commit"
+    conflict = not uses_unit and (configured is not None or (active.is_dir() and any(
+        not h.name.endswith(".sample") and h.is_file() and os.access(h, os.X_OK) for h in active.iterdir())))
+    manual = (conflict and checker.is_file() and existing.is_file() and not existing.is_symlink() and os.access(existing, os.X_OK)
+              and os.fsencode(line) in existing.read_bytes().splitlines())
+    if doctor:
+        rows = []
+        if adoption:
+            ok = uses_unit and hook.is_file() and os.access(hook, os.X_OK) and checker.is_file()
+            command = ["python3", str(unit.relative_to(top) / "scripts/install.py")]
+            if root != top:
+                command.extend(["--root", str(root.relative_to(top))])
+            detail = "active" if ok else "not installed in this clone"
+            fix = shlex.join(command)
+            if conflict:
+                detail = "manual invocation present" if manual else f"existing Git hooks at {active}"
+                fix = f"add to {existing}: {line}"
+            rows.append({"name": "commit hook", "ok": ok or manual, "detail": detail, "fix": "" if ok or manual else fix})
+        print(json.dumps(rows + gnd_rows(root, passive)))
+        return 0
+    if prepare_manual:
+        deliver(unit, adoption)
+        print(line)
+        return 0
+    if conflict:
+        if manual:
+            print(f"The manual invocation is present in {existing}")
+        else:
+            if not checker.is_file():
+                print("Prepare the checker first: " + shlex.join(["python3", str(UNIT / "scripts/install.py"),
+                      "--root", str(root), "--prepare-manual"]))
+            print(f"Existing Git hooks at {active}. Add this line to your pre-commit hook:")
+            print(line)
+        if not manual and not after_sync:
+            return 1
+    else:
+        deliver(unit, adoption)
+        if not hook.is_file() or not os.access(hook, os.X_OK):
+            raise ValueError(f"{hook} is missing or is not executable")
+        if not uses_unit:
+            git(top, "config", "--local", "core.hooksPath", hooks.relative_to(top).as_posix())
+        print(f"Git commit checks installed at {hooks.relative_to(top)}")
+    for row in gnd_rows(root):
+        print(f"GND: {row['detail']}" + ("" if row["ok"] else f" — {row['fix']}"))
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path.cwd(), help="project root")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--after-sync", action="store_true", help="report existing hooks without failing the sync")
+    mode.add_argument("--prepare-manual", action="store_true", help="deliver the checker without changing Git configuration")
+    mode.add_argument("--doctor", action="store_true", help="inspect without installing and print JSON rows")
+    parser.add_argument("--passive", action="store_true", help="inspect without starting a custom GND command")
+    args = parser.parse_args()
+    try:
+        return install(args.root.resolve(), doctor=args.doctor, passive=args.passive, after_sync=args.after_sync,
+                       prepare_manual=args.prepare_manual)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
+        print(f"commit checks: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

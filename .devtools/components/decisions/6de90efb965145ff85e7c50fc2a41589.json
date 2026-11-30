@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend the existing doctor to report opt-in hook installation and judge readiness and preserve takeover\u2019s passive inspection.",
+  "files": [
+    "skills/dev-handoff/scripts/handoff.py"
+  ],
+  "receipts": [
+    "e4ff6a4a141540d0bd8ddd32fa62b934"
+  ],
+  "version": 1,
+  "id": "6de90efb965145ff85e7c50fc2a41589"
+}

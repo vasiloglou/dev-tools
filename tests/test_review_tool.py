@@ -66,6 +66,10 @@ def project(tmp_path):
     (root / ".devtools.toml").write_text((ROOT / "examples/milestone-project.devtools.toml").read_text())
     subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
     assert sync.main(["apply", "--project", str(root)]) == 0
+    with (root / "docs/components/COMPONENTS.md").open("a") as catalog:
+        catalog.write("\n### app.total\n- does: Compute the total\n- verbs: total\n"
+                      "- status: canonical\n- modules: src/app.py\n")
+    subprocess.run([sys.executable, "scripts/components_index.py", "write"], cwd=root, check=True)
     commit(root, "start")
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()

@@ -4,6 +4,7 @@ and where its settings come from. Each test works in a small git repository of i
 import importlib.util
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -411,6 +412,72 @@ def test_a_worktree_finds_the_environment_in_the_main_checkout(repo, tmp_path, m
     git(repo, "worktree", "add", "-q", str(tree), "-b", "second")
     rows = {row["name"]: row for row in handoff.doctor(tree, home=tmp_path)}
     assert rows["environment: .venv"]["ok"] and str(repo.resolve()) in rows["environment: .venv"]["detail"]
+
+
+def test_commit_doctor_and_passive_takeover(repo, tmp_path):
+    # A new clone has the delivered unit but no local hooksPath. Its copy of the
+    # installer must never be executed by this independently installed handoff.
+    write(repo, ".devtools/commit-checks/scripts/install.py", "raise AssertionError('project installer ran')\n")
+    write(repo, ".devtools/components_index.settings.json", '{"require_search": true}')
+    marker = repo / "gnd-inspected"
+    runner = repo / "custom-gnd"
+    runner.write_text("#!" + sys.executable + "\nfrom pathlib import Path\n"
+                      + f"Path({str(marker)!r}).touch()\nprint('gnd 0.5.1')\n")
+    runner.chmod(0o755)
+    write(repo, ".devtools/rules_check.settings.json", json.dumps({"gnd_command": shlex.quote(str(runner))}))
+    def report(command):
+        out = subprocess.check_output([sys.executable, SCRIPT, command, "--repo", repo, "--json"], cwd=tmp_path)
+        return json.loads(out)
+    passive = {r["name"]: r for r in report("takeover")["doctor"]}
+    assert not marker.exists()
+    assert not passive["commit hook"]["ok"] and "install.py" in passive["commit hook"]["fix"]
+    assert not passive["GND"]["ok"] and "doctor" in str(passive["GND"]).lower()
+    explicit = {r["name"]: r for r in report("doctor")}
+    assert marker.is_file()
+    assert not explicit["GND"]["ok"] and "0.6.0" in str(explicit["GND"])
+    runner.unlink()
+    missing = {r["name"]: r for r in report("doctor")}
+    assert not missing["GND"]["ok"] and "install" in missing["GND"]["fix"]
+    write(repo, ".devtools/components_index.settings.json", "{}")
+    assert "GND" not in {r["name"] for r in report("doctor")}
+
+
+def test_synced_takeover_cannot_select_a_different_inspector_from_its_receipt(repo):
+    name = ".claude/skills/dev-handoff/scripts/handoff.py"
+    custom = "custom/hooks/scripts/install.py"
+    copy = repo / name
+    copy.parent.mkdir(parents=True)
+    shutil.copyfile(SCRIPT, copy)
+    marker = repo / "inspector-ran"
+    write(repo, custom, "from pathlib import Path\n" + f"Path({str(marker)!r}).touch()\nprint('[]')\n")
+    write(repo, ".devtools-receipt.json", json.dumps({"files": {
+        name: {"origin": "skills/dev-handoff/scripts/handoff.py"},
+        custom: {"origin": "skills/commit-checks/scripts/install.py"},
+    }}))
+    done = run(repo, "takeover", "--json", script=copy)
+    assert done.returncode == 0, done.stderr
+    assert not marker.exists()
+    row = next(r for r in json.loads(done.stdout)["doctor"] if r["name"] == "commit checks")
+    assert not row["ok"] and custom in row["fix"] and "--doctor" in row["fix"]
+
+
+def test_synced_takeover_observes_the_active_hook_at_a_custom_destination(repo):
+    name = ".claude/skills/dev-handoff/scripts/handoff.py"
+    dest = "automation/commit checks"
+    copy = repo / name
+    copy.parent.mkdir(parents=True)
+    shutil.copyfile(SCRIPT, copy)
+    shutil.copytree(ROOT / "skills/commit-checks", repo / dest)
+    custom = dest + "/scripts/install.py"
+    write(repo, ".devtools-receipt.json", json.dumps({"files": {
+        name: {"origin": "skills/dev-handoff/scripts/handoff.py"},
+        custom: {"origin": "skills/commit-checks/scripts/install.py"},
+    }}))
+    subprocess.run([sys.executable, repo / custom], cwd=repo, check=True)
+    done = run(repo, "takeover", "--json", script=copy)
+    assert done.returncode == 0, done.stderr
+    rows = {r["name"]: r for r in json.loads(done.stdout)["doctor"]}
+    assert rows["commit hook"]["ok"], rows
 
 
 def test_the_base_branch_comes_from_the_setting_then_the_phase_state_then_origin(repo, tmp_path, monkeypatch):
@@ -1475,6 +1542,12 @@ def test_handoff_rule_gate_requires_gnd_and_known_reports(repo, tmp_path, monkey
     unavailable = handoff.takeover(clone, home=tmp_path)
     assert "unavailable" in unavailable["rules_error"]
     fake = tmp_path / "gnd"
+    fake.write_text(f"#!{sys.executable}\nimport sys\nsys.exit(2)\n")
+    fake.chmod(0o755)
+    failed = handoff.takeover(clone, home=tmp_path)
+    assert failed["rules_error"]
+    for key in ("ready", "missing_ignored", "missing_keys", "unlisted_ignored"):
+        assert original[key] == failed[key]
     fake.write_text(f"#!{sys.executable}\nprint('{{\"schema_version\": 999, \"exit_code\": 0, \"verdicts\": []}}')\n")
     fake.chmod(0o755)
     done = run(repo, "test", "--handoff", "--require", script=checker)

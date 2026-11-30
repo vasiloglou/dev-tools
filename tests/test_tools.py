@@ -59,6 +59,8 @@ def new_project(tmp_path, *init):
     (root / "src/widget").mkdir(parents=True)
     (root / "src/widget/__init__.py").write_text('"""widget."""\n')
     config = (ROOT / "examples/phase-project.devtools.toml").read_text().replace("myapp", "widget")
+    # These fixtures commit deliberately invalid inputs to individual checkers.
+    config = config.replace(', "python3 .devtools/commit-checks/scripts/install.py --after-sync"', "")
     (root / ".devtools.toml").write_text(config)
     subprocess.run(["git", "init", "-q", "-b", "main", *init, str(root)], check=True)
     assert sync.main(["apply", "--project", str(root)]) == 0
@@ -3241,7 +3243,7 @@ def old_script(name):
                           capture_output=True, text=True).stdout
 
 
-def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, monkeypatch):
+def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, monkeypatch, capsys):
     old = tmp_path / "dev-tools-0.1.9"
     subprocess.run([GIT, "clone", "-q", "--local", "--branch", OLD_TAG, str(ROOT), str(old)], check=True)
     project = tmp_path / "upgrade"
@@ -3270,6 +3272,9 @@ def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, mo
     assert "paid_entry_points" not in json.loads(original_settings)
 
     assert sync.main(["apply", "--project", str(project)]) == 0
+    assert "skills/commit-checks" in capsys.readouterr().out
+    assert not (project / ".devtools/commit-checks").exists()
+    assert subprocess.run([GIT, "config", "--local", "--get", "core.hooksPath"], cwd=project).returncode == 1
     assert (project / ".devtools.toml").read_text() == config
     assert (project / settings).read_bytes() == original_settings
     assert phase(project, "setup")[0] == 0

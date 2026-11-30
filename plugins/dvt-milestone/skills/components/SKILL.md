@@ -286,8 +286,10 @@ The index must change in the same commit as the code.
   component's `reread:` line. Use `--strict` when closing a phase and in CI.
 
   The PR body gets one line: what you searched before writing, what you reused, and the
-  summary line the check printed. A project can run the same command in its CI
-  (`examples/components-check.yml` in the dev-tools repository is a GitHub Actions job).
+  summary line the check printed. Both adopter examples deliver `.github/workflows/components-check.yml`. Its
+  commit checks run the strict change comparison for each revision against its parent.
+  An unrelated commit can proceed while older modules await assignment. With `require_search`
+  enabled, each revision must carry the search evidence its changes require.
 
 ## Build: a project with no catalog
 
@@ -336,3 +338,5 @@ check is a trial for project-specific rules. The hand-off workflow also uses the
 - Keep entries short: one line per field, a `does` of about 120 characters (the search
   prints it whole for every hit), `notes` of two sentences at most. Details belong in the code's docstrings, which the
   inventory picks up.
+
+The commit-check runner uses `changed --base PARENT --strict --index-only` for the component comparison when it judges the search requirement on a separate staged or revision-range view. For a combined working-tree check, run `changed --base BASE --strict`.

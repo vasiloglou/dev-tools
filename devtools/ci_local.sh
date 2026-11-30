@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the jobs of .github/workflows/gates.yml on this machine, as CI runs them: on a fresh
+# Reproduce the milestone-close matrix locally: on a fresh
 # clone of HEAD (committed files only), with PYTHONDONTWRITEBYTECODE unset and GND pinned.
 #
 #   devtools/ci_local.sh [job ...]
@@ -20,7 +20,6 @@ GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.
 GATES='set -e
 python3 devtools/build_plugins.py --check
 python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict
-python3 plugins/dvt-milestone/skills/components/scripts/components_index.py changed --base origin/main
 python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require
 python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require
 python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require

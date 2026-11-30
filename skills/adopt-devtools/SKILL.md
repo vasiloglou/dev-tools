@@ -122,6 +122,17 @@ GSD follows `move-from-gsd` instead.
 
 ## 3. Write `.devtools.toml`
 
+Both project examples take the component index, `skills/commit-checks` and
+`examples/components-check.yml`. Include those entries by default in the adopted
+project. Issue 54 documented new modules landing without a component. The hook judges
+the staged tree before the commit, and the PR job judges each commit against its parent.
+Both check the index and run the strict change comparison. Older modules still awaiting
+assignment can stay in place when the change is unrelated. Assign new modules as part
+of the same change, answer component reread requests and correct new calls to retired components.
+Choose the indexed source folders with the project. The phase example enables the
+phase-branch check. That check, required searches and enabled project rules need
+GND 0.6.0 or later on the machines that commit. The delivered PR job installs the pin.
+
 A project with no copies of the skills (step 1) already has its `.devtools.toml`, copied
 from an example: set its values, skip the starter below and step 4, and go on with step 5.
 
@@ -152,9 +163,9 @@ own copies had written into them, so every setting is a decision about this proj
 - **A folder that is a link.** The sync refuses a destination that passes through a link
   out of the project, and two destinations that are one file (one runtime's skills
   folder linked to another's). Deliver to one of the two; the link serves the other.
-- **`values`** fill `{{devtools:<name>}}` in shipped text. The milestone workflow needs
-  only these, and settings for its one script, process-phase's review helper
-  (`scripts/review_tool.settings.json`), all of which have defaults.
+- **`values`** fill `{{devtools:<name>}}` in shipped text. The milestone example also sets the source
+  folders for its component index and configures the process-phase review helper
+  (`scripts/review_tool.settings.json`).
 - **`replaces`** names an old copy under another name, so that `compare` reads it.
   Nothing deletes it; you do, in step 7.
 - **`declined`**, at the top, lists the shipped units the project leaves out on purpose.
@@ -332,6 +343,12 @@ runtime folders has one row per file. The record is for whoever reviews the chan
 nothing reads it afterwards.
 
 ## 7. Apply, and remove what is left over
+
+Keep `python3 .devtools/commit-checks/scripts/install.py --after-sync` in `after_apply`
+after the index writer. Run `python3 .devtools/commit-checks/scripts/install.py`
+directly in each fresh clone. With existing hooks, sync preserves the hooks and
+finishes. Add the printed command as its own line in the active pre-commit hook
+where a nonzero exit will stop the commit. Run the hand-off doctor to check the wiring.
 
 ```bash
 python3 <dev-tools>/devtools/sync.py apply --project . --adopt --dry-run

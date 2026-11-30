@@ -33,6 +33,12 @@ project belongs in the shared skill under `skills/`, not here.
 - **Workflow skills of its own.** None. `adopt-devtools` and `move-from-gsd` are part of
   the product; they do not own work in this repository.
 
+D15 of `held-by-checks` enables `require_search` here. Install the shared hook in each
+clone with `python3 skills/commit-checks/scripts/install.py`. Before adding a module,
+record the search and the decision with the project's component index. Stage that
+evidence with the change. The PR workflow judges each commit even if a local hook was
+bypassed. Phase-branch registration is a local observation at advance and complete.
+
 ## Which lane a piece of work takes
 
 The owner says which. Where the owner has not said, propose one of these and wait:
@@ -54,7 +60,7 @@ Run from the repository root, with Python 3.11 or newer.
 
 | Gate | Command |
 |---|---|
-| All tests | `uv run --no-project --with pytest python -m pytest tests -q` |
+| All tests (milestone close) | `uv run --no-project --with pytest python -m pytest tests -q` |
 | One test file (a focused gate) | `uv run --no-project --with pytest python -m pytest tests/<file>.py -q` |
 | The plugins match the skills | `python3 devtools/build_plugins.py --check` |
 | The three hand-off rules judge their examples | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require` |
@@ -64,15 +70,12 @@ Run from the repository root, with Python 3.11 or newer.
 | Whether a release is due | `python3 devtools/release_plugins.py status` |
 | The component index is current, and no baseline is kept (`allow_baseline` is false here; when a phase closes; `tests/test_own_index.py` runs it too) | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict` |
 | The index against what a change touched (before a pull request, after `git fetch origin`) | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py changed --base origin/main` |
-| The CI's jobs, run here as CI runs them (before a push; after `git fetch origin`) | `devtools/ci_local.sh` |
+| The staged change satisfies this project's component and search requirements | `python3 skills/commit-checks/scripts/check.py --staged` |
+| Every commit in the proposed branch satisfies those requirements | `python3 skills/commit-checks/scripts/check.py --range origin/main..HEAD` |
+| Reproduce the milestone-close CI matrix locally when needed | `devtools/ci_local.sh` |
 
-There is no lint command. The tests run on the machine that makes the change, and the
-`gates` workflow (`.github/workflows/gates.yml`) runs the gates above, but for the
-release status and `ci_local.sh`, on each pull request and on `main`: Linux with Python
-3.11 and 3.14, macOS with 3.14, and GND from tag v0.6.0 with its `synth` extra. The tests that need
-the `claude` CLI skip there. Run `devtools/ci_local.sh` before every push: a plain test
-run here can pass where CI fails. A record still cites the gates it ran itself; a
-workflow run is cited by its URL.
+For a phase, run the focused tests for the change and the applicable command gates. The PR runs one Linux job to check generated files, the index and the proposed commit range. A numbered milestone close record merged into main triggers the full suite on Linux 3.11, Linux 3.14 and macOS 3.14. Run this matrix once at milestone close. Use the local matrix script to reproduce a close failure when needed.
+
 
 ## Review instrument
 

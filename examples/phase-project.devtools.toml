@@ -4,9 +4,9 @@
 # In a new project, follow with:
 #   python3 .claude/skills/process-phase/scripts/phase_tool.py setup
 
-# Commands the project runs after a sync that changed a file. This one regenerates the
-# component index (its first run also writes a starter catalog).
-after_apply = ["python3 scripts/components_index.py write"]
+# After a sync changes a file, regenerate the component index and install the commit hook.
+# The first index write also creates a starter catalog.
+after_apply = ["python3 scripts/components_index.py write", "python3 .devtools/commit-checks/scripts/install.py --after-sync"]
 
 # `declined` lists what dev-tools ships and this project leaves out on purpose. `apply` and
 # `check` name a shipped unit the project does not take when a synced file names it, and a
@@ -149,10 +149,14 @@ key_files = []
 source = "skills/dev-takeover"
 dest = ".claude/skills/dev-takeover"
 
-# Optional: a GitHub Actions job that runs the index check on every pull request.
-# [[sync]]
-# source = "examples/components-check.yml"
-# dest = ".github/workflows/components-check.yml"
+# Install the commit checks in this clone and replay each pull-request commit in CI.
+[[sync]]
+source = "skills/commit-checks"
+dest = ".devtools/commit-checks"
+
+[[sync]]
+source = "examples/components-check.yml"
+dest = ".github/workflows/components-check.yml"
 
 # Optional: a GitHub Actions job that checks the project's own rules on every pull request.
 # [[sync]]

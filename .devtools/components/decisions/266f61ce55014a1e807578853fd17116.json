@@ -1,0 +1,13 @@
+{
+  "action": "new",
+  "reason": "Reuse staged and per-commit index judgments and existing phase rules. A shipped installer and dispatcher connect these checks to Git, sync, doctor, and CI.",
+  "files": [
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py"
+  ],
+  "receipts": [
+    "e4ff6a4a141540d0bd8ddd32fa62b934"
+  ],
+  "version": 1,
+  "id": "266f61ce55014a1e807578853fd17116"
+}

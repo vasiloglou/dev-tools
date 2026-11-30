@@ -174,6 +174,21 @@ def test_enabled_missing_base_or_judge_refuses_and_off_mode_never_needs_gnd(tmp_
     assert p.command("advance", "--to", "context_approved")["data"]["to"] == "context_approved"
 
 
+def test_failed_judge_preserves_both_phase_transitions(tmp_path):
+    p = Project(tmp_path)
+    judge = tmp_path / "gnd-exits-two"
+    judge.write_text("#!/bin/sh\nexit 2\n")
+    judge.chmod(0o755)
+    put(p.root, ".devtools/rules_check.settings.json", json.dumps({"gnd_command": str(judge)}))
+    p.branch("topic/reader", "src/reader.py")
+    for args in [("advance", "--to", "context_approved"), ("complete", "--phase", "01")]:
+        if args[0] == "complete":
+            p.state.write_bytes(p.state.read_bytes().replace(b"phase_status: not_started", b"phase_status: verified"))
+        before = p.state.read_bytes(), p.roadmap.read_bytes()
+        assert p.command(*args, expected=2)["error"]["code"] == "BRANCH_JUDGE"
+        assert (p.state.read_bytes(), p.roadmap.read_bytes()) == before
+
+
 def test_trial_branch_matches_the_registered_phase_and_exp_id(tmp_path):
     p = Project(tmp_path)
     context = p.root / p.phase / "01-CONTEXT.md"

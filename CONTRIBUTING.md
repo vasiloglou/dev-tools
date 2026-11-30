@@ -6,14 +6,28 @@ Nobody else can approve or merge.
 
 ## How a change gets in
 
+Install the commit hook once in your clone. Use the GND version used by CI so
+the search requirement can be judged locally.
+
+```bash
+uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
+python3 skills/commit-checks/scripts/install.py
+```
+
+For a new module, run the component index's `search --record` before creating it,
+then record the reuse decision and stage both records with the change. The hook
+checks staged bytes. To reproduce the PR check locally after fetching `origin/main`,
+run `python3 skills/commit-checks/scripts/check.py --range origin/main..HEAD`. A
+later fix leaves an earlier failing commit visible in that range.
+
 1. **Open an issue for anything larger than a fix.** Say what went wrong or what is
    missing. For a defect, include the command you ran and what it printed.
 2. **Fork the repository and branch from `main`.** You need no access to this
    repository.
-3. **Make the change and run the tests** (Python 3.11 or newer):
+3. **Make the change and run the tests** (Python 3.11 or newer), choosing the affected test file. For a change to CI routing, run:
 
    ```bash
-   uv run --no-project --with pytest python -m pytest tests -q
+   uv run --no-project --with pytest python -m pytest tests/test_ci_local.py -q
    ```
 
    One test fails while dev-tools' index of its own code (`.devtools/components/`) is out
@@ -28,12 +42,7 @@ Nobody else can approve or merge.
    run `claude --plugin-dir plugins/dvt-milestone` after `python3 devtools/build_plugins.py`.
 
 4. **Open a pull request against `main`.** Say what changed and why, and link the issue
-   if there is one. One purpose per pull request. The `gates` workflow
-   (`.github/workflows/gates.yml`) runs the tests, the plugin check and the index checks
-   on the pull request, on Linux with Python 3.11 and 3.14 and on macOS with 3.14.
-   `devtools/ci_local.sh` runs the same jobs on your machine before you push: on a fresh
-   clone of your last commit, the Linux jobs in podman or docker. A plain `pytest` run can
-   pass where CI fails, for example when your shell sets `PYTHONDONTWRITEBYTECODE`.
+   if there is one. One purpose per pull request. The phase PR runs one Linux job that checks the generated plugins, component index and commit range. Run the tests for your changes locally. When a numbered milestone close record reaches `main`, GitHub runs the full suite on Linux 3.11, Linux 3.14 and macOS 3.14. Use `devtools/ci_local.sh` to reproduce a milestone-close failure locally.
 5. **Review.** You may be asked for changes before it is merged.
 
 ## dev-tools is developed with dev-tools
