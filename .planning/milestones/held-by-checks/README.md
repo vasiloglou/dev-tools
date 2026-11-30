@@ -64,3 +64,5 @@ and a trial is a GND experiment (the owner's direction of 2026-11-29).
   after local CI.
 - **Records:** [001-plan.md](001-plan.md), the plan gate; [002-phase-1.md](002-phase-1.md),
   phase 1; [003-phase-2.md](003-phase-2.md), phase 2; [004-phase-3.md](004-phase-3.md), phase 3; [005-phase-4.md](005-phase-4.md), phase 4; [006-phase-5.md](006-phase-5.md), phase 5; [007-phase-5-ci.md](007-phase-5-ci.md), the phase 5 CI repair; [008-phase-5-integration.md](008-phase-5-integration.md), the merge of updated main; [009-phase-6.md](009-phase-6.md), phase 6.
+
+**Milestone close.** [PR 67](https://github.com/vasiloglou/dev-tools/pull/67) merged phase 6 at `8d5cad5`. [Record 010](010-close.md) gives the delegated close ruling, obligation sweep and residuals. The [independent close review](notes/reviews/close-r1/review.md) and [findings ledger](notes/reviews/close-r1/FINDINGS.md) cover the six phases. Publication of dvt 0.1.21 requires the three-platform matrix on the merged close commit.
