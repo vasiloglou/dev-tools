@@ -126,3 +126,13 @@ def test_the_checks_do_not_depend_on_the_colour_settings_of_whoever_runs_them(se
     done = selection.pytest("-q")
     assert done.returncode == 0 and re.search(r"^2 passed, 2 deselected in ", done.stdout, re.M), done.stdout
     assert selection.kept() == {"test_done", "test_unit"}
+
+
+def test_nested_phase_selection_is_exact(selection):
+    for phase in ["12.5", "12.5.5", "12.5.5.1", "12.5.10"]:
+        suffix = phase.replace(".", "_")
+        selection.write(f"tests/acceptance/p{suffix}_trace/test_{suffix}.py", f"def test_{suffix}(): pass\n")
+    for phase in ["12.5", "12.5.5", "12.5.5.1", "12.5.10"]:
+        assert selection.kept("--phase", phase) == {"test_" + phase.replace(".", "_")}
+    selection.complete("12.5.5")
+    assert selection.kept() == {"test_unit", "test_12_5_5"}

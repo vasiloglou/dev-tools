@@ -50,17 +50,17 @@ _SYNC = importlib.util.spec_from_file_location("sync", Path(__file__).resolve().
 sync = importlib.util.module_from_spec(_SYNC)
 _SYNC.loader.exec_module(sync)
 
-HEAD = re.compile(r"^(#{2,4})\s+(?:[^\w\s]+\s+)?Phase\s+(\d+(?:\.\d+)?)\s*[:—–-]\s*(.+?)\s*$")
-ITEM = re.compile(r"^\s*[-*]\s+\[([ xX])\]\s+(\*\*)?Phase\s+(\d+(?:\.\d+)?)\s*[:—–-]\s*(.+)$")
+NUMBER = r"\d+(?:\.\d+)*"  # Capture the whole ID before validating its depth in norm().
+HEAD = re.compile(r"^(#{2,4})\s+(?:[^\w\s]+\s+)?Phase\s+(" + NUMBER + r")\s*[:—–-]\s*(.+?)\s*$")
+ITEM = re.compile(r"^\s*[-*]\s+\[([ xX])\]\s+(\*\*)?Phase\s+(" + NUMBER + r")\s*[:—–-]\s*(.+)$")
 FIELD = re.compile(r"^\*\*([A-Za-z ]+?)(?:\*\*\s*:|:\*\*)\s*(.*)$")
 VERSION = re.compile(r"\bv\d+(?:\.\d+)+\b")
 REQ_BULLET = re.compile(r"^\s*[-*]\s+(?:\[([ xX])\]\s+)?\*\*([A-Za-z][A-Za-z0-9-]*-\d+[a-z]?)\*\*\s*:?\s*(.*)$")
 TRACE_ROW = re.compile(r"^\|\s*([A-Za-z][A-Za-z0-9-]*-\d+[a-z]?)\s*\|\s*([^|]*)\|")
 SIMPLE_ID = re.compile(r"^(?:REQ-)?([A-Za-z][A-Za-z0-9-]*?)-(\d+)$")
-FOLDER = re.compile(r"^(\d+(?:\.\d+)?)-(.+)$")
+FOLDER = re.compile(r"^(" + NUMBER + r")-(.+)$")
 REQ_ID = r"[A-Za-z][A-Za-z0-9-]*-\d+[a-z]?"
 GSD_ID = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-\d+[a-z]?")  # the way GSD writes an id: AUTH-01
-NUMBER = r"\d+(?:\.\d+)?"
 # Words by which a GSD roadmap says a phase is not in the queue.
 PARKED_WORDS = "paused|deferred|backlog|parked|on hold|superseded|cancell?ed|dropped|abandoned|postponed"
 PARKED_LOUD = re.compile(r"\b(%s)\b" % PARKED_WORDS.upper())
@@ -76,13 +76,14 @@ class Stop(Exception):
 
 
 def norm(value: str) -> str:
-    major, dot, minor = str(value).partition(".")
-    return "%02d.%d" % (int(major), int(minor)) if dot else "%02d" % int(major)
+    major, *rest = str(value).split(".")
+    if len(rest) > 3:
+        raise Stop("phase %s exceeds four numeric segments" % value)
+    return ".".join(["%02d" % int(major)] + [str(int(part)) for part in rest])
 
 
 def key(nn: str) -> tuple:
-    major, dot, minor = nn.partition(".")
-    return int(major), int(minor) if dot else -1
+    return tuple(map(int, nn.split(".")))
 
 
 def shown(nn: str) -> str:
@@ -319,7 +320,7 @@ def read_requirements(planning: Path) -> dict:
             last = None
         t = TRACE_ROW.match(line)
         if t and "---" not in line:
-            where.setdefault(t.group(1), []).extend(norm(n) for n in re.findall(r"Phase\s+(\d+(?:\.\d+)?)", t.group(2)))
+            where.setdefault(t.group(1), []).extend(norm(n) for n in re.findall(r"Phase\s+(" + NUMBER + ")", t.group(2)))
     archived = {}
     for path in sorted((planning / "milestones").glob("*REQUIREMENTS.md")) if (planning / "milestones").is_dir() else []:
         for line in read(path).splitlines():

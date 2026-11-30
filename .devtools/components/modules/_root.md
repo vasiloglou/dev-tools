@@ -25,52 +25,52 @@ Move a project's planning folder from GSD to the dev-tools phase workflow.
 | --- | --- | --- | --- |
 | `Stop` | class(Exception) | 74 | The project cannot be converted as it stands; the message says what to do. |
 | `norm(value) -> str` | function | 78 | (no docstring) |
-| `key(nn) -> tuple` | function | 83 | (no docstring) |
-| `shown(nn) -> str` | function | 88 | The id as a roadmap heading writes it: 7, 7.1. |
-| `read(path) -> str` | function | 94 | (no docstring) |
-| `frontmatter(text) -> dict` | function | 98 | (no docstring) |
-| `plain(text) -> str` | function | 110 | (no docstring) |
-| `slugify(text) -> str` | function | 115 | (no docstring) |
-| `cell(text) -> str` | function | 119 | Text that is safe inside one table cell: the phase tool splits a row on every '\|'. |
-| `sections(text, level) -> dict` | function | 124 | {heading: body} for the headings of one level, in order. |
-| `parked(text, section) -> str` | function | 139 | The word by which a line says its phase is put off, or ''. |
-| `phase_numbers(text) -> list` | function | 150 | Every phase number named after "Phase" or "Phases": lists ("1, 2 and 3", "7/07.1/8") |
-| `dependencies(text) -> tuple` | function | 166 | (phases a GSD "Depends on" line depends on, phases it names without depending on them). |
-| `same_phase(one, other) -> bool` | function | 182 | Two titles of one phase number name the same phase: equal, or sharing half their words. |
-| `runs(found) -> list` | function | 191 | Split phases in file order into numbering runs: a run ends where a number comes back |
-| `one_run(groups) -> dict` | function | 204 | Every run read as one: the owner said the repeated numbers are the same phases. |
-| `read_roadmap(text) -> tuple` | function | 215 | (runs of checklist entries, runs of detail sections). Each says if GSD put the phase off. |
-| `read_folders(planning) -> tuple` | function | 264 | (no docstring) |
-| `left_by_gsd(folder) -> str` | function | 290 | What GSD had done on a phase it did not finish, in words. |
-| `read_requirements(planning) -> dict` | function | 301 | Requirements GSD tracks now, those it put off, and every definition in the archives. |
-| `out_of_scope(text) -> list` | function | 333 | What GSD's REQUIREMENTS.md rules out: the rows or bullets of its "Out of Scope" section. |
-| `named_ids(text, defined) -> list` | function | 347 | The requirement ids a roadmap line names. An id is one GSD defines somewhere, or one |
-| `row_cells(line) -> list` | function | 369 | The cells of one table row. A "\|" inside backticks, or after a backslash, is text. |
-| `read_decisions(section) -> list` | function | 389 | The rows of GSD's "Key Decisions" table, with each column found by its heading. |
-| `read_project(planning, fallback) -> dict` | function | 412 | GSD's PROJECT.md. A workstream has none of its own: the project's is in the root folder. |
-| `git(project, *args) -> str` | function | 431 | (no docstring) |
-| `tool_folders(project) -> list` | function | 439 | The folders a coding tool may keep at the top of the project: the ones the skills go to, |
-| `gsd_entries(text) -> tuple` | function | 453 | (calls, permissions) in a settings file: the strings that name GSD outside its |
-| `hook_files(project) -> list` | function | 476 | Settings files that still name GSD: its hooks and status line are wired there, and the |
-| `other_plans(project) -> list` | function | 492 | Other planning tools whose files are in the project. The move does not read them. |
-| `gsd_pointer(state, text) -> str` | function | 497 | The phase GSD's STATE.md names as the current one, or ''. |
-| `installed(project) -> list` | function | 504 | GSD's own files inside the project, one entry per tool folder that has any. |
-| `default_branch(project) -> tuple` | function | 529 | (the branch the project's work starts from, how it was found); ("", "") when it cannot be told. |
-| `plan_ignored(project, planning_dir)` | function | 545 | True when git would ignore a file the move writes; None outside a git work tree. |
-| `read_workstreams(root) -> dict` | function | 557 | GSD's other plans: every folder under workstreams/ is a planning tree of its own, and |
-| `code_summary(project, planning_dir)` | function | 575 | What the project is written in, from the files git tracks; None outside a git work tree. |
-| `map_ids(names) -> dict` | function | 596 | GSD requirement id -> an id the phase tool reads (REQ-<LETTERS>-<digits>). |
-| `build(project, planning_dir, numbering, complete, keep_open) -> dict` | function | 619 | (no docstring) |
-| `roadmap_text(model) -> str` | function | 930 | (no docstring) |
-| `requirements_text(model) -> str` | function | 984 | (no docstring) |
-| `state_text(model, base, release, today) -> str` | function | 1025 | (no docstring) |
-| `decisions_text(model, owner, today) -> str` | function | 1062 | (no docstring) |
-| `manifesto_text(model, template) -> str` | function | 1084 | (no docstring) |
-| `readme_text(model, template) -> str` | function | 1096 | (no docstring) |
-| `record_text(model, written, kept, merged, today) -> str` | function | 1113 | (no docstring) |
-| `convert(model, owner, base, release, tool, dry_run, root_plan, ignored_plan) -> dict` | function | 1163 | (no docstring) |
-| `survey_lines(model) -> list` | function | 1252 | (no docstring) |
-| `main(argv) -> int` | function | 1349 | (no docstring) |
+| `key(nn) -> tuple` | function | 85 | (no docstring) |
+| `shown(nn) -> str` | function | 89 | The id as a roadmap heading writes it: 7, 7.1. |
+| `read(path) -> str` | function | 95 | (no docstring) |
+| `frontmatter(text) -> dict` | function | 99 | (no docstring) |
+| `plain(text) -> str` | function | 111 | (no docstring) |
+| `slugify(text) -> str` | function | 116 | (no docstring) |
+| `cell(text) -> str` | function | 120 | Text that is safe inside one table cell: the phase tool splits a row on every '\|'. |
+| `sections(text, level) -> dict` | function | 125 | {heading: body} for the headings of one level, in order. |
+| `parked(text, section) -> str` | function | 140 | The word by which a line says its phase is put off, or ''. |
+| `phase_numbers(text) -> list` | function | 151 | Every phase number named after "Phase" or "Phases": lists ("1, 2 and 3", "7/07.1/8") |
+| `dependencies(text) -> tuple` | function | 167 | (phases a GSD "Depends on" line depends on, phases it names without depending on them). |
+| `same_phase(one, other) -> bool` | function | 183 | Two titles of one phase number name the same phase: equal, or sharing half their words. |
+| `runs(found) -> list` | function | 192 | Split phases in file order into numbering runs: a run ends where a number comes back |
+| `one_run(groups) -> dict` | function | 205 | Every run read as one: the owner said the repeated numbers are the same phases. |
+| `read_roadmap(text) -> tuple` | function | 216 | (runs of checklist entries, runs of detail sections). Each says if GSD put the phase off. |
+| `read_folders(planning) -> tuple` | function | 265 | (no docstring) |
+| `left_by_gsd(folder) -> str` | function | 291 | What GSD had done on a phase it did not finish, in words. |
+| `read_requirements(planning) -> dict` | function | 302 | Requirements GSD tracks now, those it put off, and every definition in the archives. |
+| `out_of_scope(text) -> list` | function | 334 | What GSD's REQUIREMENTS.md rules out: the rows or bullets of its "Out of Scope" section. |
+| `named_ids(text, defined) -> list` | function | 348 | The requirement ids a roadmap line names. An id is one GSD defines somewhere, or one |
+| `row_cells(line) -> list` | function | 370 | The cells of one table row. A "\|" inside backticks, or after a backslash, is text. |
+| `read_decisions(section) -> list` | function | 390 | The rows of GSD's "Key Decisions" table, with each column found by its heading. |
+| `read_project(planning, fallback) -> dict` | function | 413 | GSD's PROJECT.md. A workstream has none of its own: the project's is in the root folder. |
+| `git(project, *args) -> str` | function | 432 | (no docstring) |
+| `tool_folders(project) -> list` | function | 440 | The folders a coding tool may keep at the top of the project: the ones the skills go to, |
+| `gsd_entries(text) -> tuple` | function | 454 | (calls, permissions) in a settings file: the strings that name GSD outside its |
+| `hook_files(project) -> list` | function | 477 | Settings files that still name GSD: its hooks and status line are wired there, and the |
+| `other_plans(project) -> list` | function | 493 | Other planning tools whose files are in the project. The move does not read them. |
+| `gsd_pointer(state, text) -> str` | function | 498 | The phase GSD's STATE.md names as the current one, or ''. |
+| `installed(project) -> list` | function | 505 | GSD's own files inside the project, one entry per tool folder that has any. |
+| `default_branch(project) -> tuple` | function | 530 | (the branch the project's work starts from, how it was found); ("", "") when it cannot be told. |
+| `plan_ignored(project, planning_dir)` | function | 546 | True when git would ignore a file the move writes; None outside a git work tree. |
+| `read_workstreams(root) -> dict` | function | 558 | GSD's other plans: every folder under workstreams/ is a planning tree of its own, and |
+| `code_summary(project, planning_dir)` | function | 576 | What the project is written in, from the files git tracks; None outside a git work tree. |
+| `map_ids(names) -> dict` | function | 597 | GSD requirement id -> an id the phase tool reads (REQ-<LETTERS>-<digits>). |
+| `build(project, planning_dir, numbering, complete, keep_open) -> dict` | function | 620 | (no docstring) |
+| `roadmap_text(model) -> str` | function | 931 | (no docstring) |
+| `requirements_text(model) -> str` | function | 985 | (no docstring) |
+| `state_text(model, base, release, today) -> str` | function | 1026 | (no docstring) |
+| `decisions_text(model, owner, today) -> str` | function | 1063 | (no docstring) |
+| `manifesto_text(model, template) -> str` | function | 1085 | (no docstring) |
+| `readme_text(model, template) -> str` | function | 1097 | (no docstring) |
+| `record_text(model, written, kept, merged, today) -> str` | function | 1114 | (no docstring) |
+| `convert(model, owner, base, release, tool, dry_run, root_plan, ignored_plan) -> dict` | function | 1164 | (no docstring) |
+| `survey_lines(model) -> list` | function | 1253 | (no docstring) |
+| `main(argv) -> int` | function | 1350 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release

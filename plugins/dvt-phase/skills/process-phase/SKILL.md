@@ -84,8 +84,9 @@ while the phase depends on one that is not complete.
 A project with no `.planning/` yet starts with `phase_tool.py setup`, which writes
 the starter planning files (`references/artifact-formats.md`).
 
-Inserted phases accept `N.M` or `NN.M`; paths use `NN.M` and acceptance packages
-use underscores, for example `tests/acceptance/p06_1_<slug>/`.
+Phase IDs have one to four numeric segments, such as `06`, `06.1`, `12.5.5` or `11.9.5.1`.
+Acceptance packages use underscores, for example `tests/acceptance/p12_5_5_<slug>/`.
+Test selection and locks belong to the exact phase ID.
 
 ## Step 0 — Orient
 

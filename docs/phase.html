@@ -75,6 +75,7 @@
     </li>
     <li>
       <h3>Specify <span class="gate">you approve</span></h3>
+      <p>Phase IDs accept up to four numeric segments. For example, <code>--phase 12.5.5</code> selects acceptance packages named <code>p12_5_5_&lt;slug&gt;</code>. Parent and child phases each have their own test lock.</p>
       <p>The agent writes acceptance tests for the targets that held, and runs them to confirm they fail for the right reason. Then the tests are <strong>locked</strong>: a fingerprint of every test file is recorded. From here on, a change to a locked test is detected, and only your recorded decision can re-lock it.</p>
       <p class="leaves"><strong>Leaves behind:</strong> the acceptance tests, the record of their failing run, and the lock file.</p>
     </li>

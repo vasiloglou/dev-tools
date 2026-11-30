@@ -3916,3 +3916,32 @@ def test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch(tmp_pa
             outcomes.append((result.returncode, result.stdout, result.stderr, state_file.read_bytes(),
                              (checkout / ".planning/ROADMAP.md").read_bytes()))
         assert outcomes[0] == outcomes[1], args
+
+
+def test_nested_phase_status_branch_and_testlocks(project):
+    phase(project, "setup")
+    ids = ["12", "12.5", "12.5.5", "12.5.5.1", "12.5.10"]
+    blocks = [PHASE_BLOCK % (nn, "Trace", "trace", "not_started") for nn in ids]
+    (project / ".planning/ROADMAP.md").write_text("# Roadmap\n" + "".join(blocks))
+    state(project, current_phase='"12.5.5"', completed_phases='"12,12.5"')
+    code, env = phase(project, "status")
+    assert code == 0 and env["ok"], env
+    assert env["data"]["current_phase"] == "12.5.5"
+    assert env["data"]["next_step"] == "discuss"
+    assert phase(project, "branch", "--set", "phase/12.5.5-trace")[0] == 0
+    for nn in ids:
+        path = project / "tests/acceptance" / ("p" + nn.replace(".", "_") + "_trace/test_trace.py")
+        path.parent.mkdir(parents=True)
+        path.write_text("def test_trace(): pass\n")
+    for nn in ids:
+        code, env = phase(project, "testlock", "--phase", nn, "--write")
+        assert code == 0, env
+        assert list(env["data"]["files"]) == ["tests/acceptance/p" + nn.replace(".", "_") + "_trace/test_trace.py"]
+    _, roadmap = phase(project, "roadmap", "list")
+    assert [p["id"] for p in roadmap["data"]["phases"]] == ids
+    child = project / "tests/acceptance/p12_5_5_trace/test_trace.py"
+    child.write_text("def test_trace(): assert False\n")
+    assert phase(project, "check", "--testlock", "12.5.5")[0] == 1
+    for nn in ["12", "12.5", "12.5.5.1", "12.5.10"]:
+        assert phase(project, "check", "--testlock", nn)[0] == 0
+    assert phase(project, "status", "--phase", "12.5.5.1.2")[1]["error"]["code"] == "BAD_PHASE"

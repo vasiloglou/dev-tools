@@ -220,7 +220,8 @@ STATE_KEYS = [
 ]
 ROADMAP_FIELDS = ["Slug", "Status", "Depends on", "Requirements", "Reuses", "Acceptance tests"]
 QUOTED_KEYS = {"current_phase", "completed_phases"}
-PHASE_HEADING = re.compile(r"^## Phase (\d+(?:\.\d+)?): (.+?)\s*$", re.M)
+PHASE_ID = r"\d+(?:\.\d+){0,3}"
+PHASE_HEADING = re.compile(r"^## Phase (\d+(?:\.\d+)*): (.+?)\s*$", re.M)
 FIELD_LINE = re.compile(r"^- \*\*(.+?):\*\*\s*(.*)$")
 SKILL_NAME = re.compile(r"^[a-z0-9-]{1,64}$")
 U_ROW = re.compile(r"^\|\s*(U\d+[a-z]?)\s*\|")
@@ -251,18 +252,17 @@ def today() -> str:
 
 
 def norm_phase(value) -> str:
-    """Normalise whole or inserted phase ids to NN or NN.M (e.g. 06.1)."""
+    """Normalise up to four numeric segments, padding the first to at least two digits."""
     text = str(value).strip().strip('"').strip("'")
-    if not re.fullmatch(r"\d+(?:\.\d+)?", text):
-        raise ToolError("BAD_PHASE", "phase id %r is not a number" % value, "use e.g. 01", 2)
-    major, dot, minor = text.partition(".")
-    return "%02d.%d" % (int(major), int(minor)) if dot else "%02d" % int(major)
+    if not re.fullmatch(PHASE_ID, text):
+        raise ToolError("BAD_PHASE", "invalid phase id %r" % value, "use one to four numeric segments, e.g. 12.5.5", 2)
+    major, *rest = text.split(".")
+    return ".".join(["%02d" % int(major)] + [str(int(part)) for part in rest])
 
 
 def phase_key(value) -> tuple:
-    """Numeric major/minor ordering, with a whole phase before its insertions."""
-    major, dot, minor = norm_phase(value).partition(".")
-    return int(major), int(minor) if dot else -1
+    """Numeric segment ordering, with each parent before its insertions."""
+    return tuple(map(int, norm_phase(value).split(".")))
 
 
 def rel(root: Path, path: Path) -> str:
@@ -351,7 +351,7 @@ def update_frontmatter(path: Path, updates: dict) -> None:
 
 
 def phase_list(raw: str) -> list:
-    return [norm_phase(x) for x in re.findall(r"\d+(?:\.\d+)?", raw or "")]
+    return [norm_phase(x) for x in re.findall(r"\d+(?:\.\d+)*", raw or "")]
 
 
 # --------------------------------------------------------------------------- planning model
@@ -417,7 +417,7 @@ class Planning:
 
 
 def parse_roadmap(text: str) -> list:
-    """Parse '## Phase N[.M]: Title' sections and their '- **Field:** value' bullets."""
+    """Parse numbered roadmap sections and their '- **Field:** value' bullets."""
     phases = []
     matches = list(PHASE_HEADING.finditer(text))
     for m in matches:
@@ -433,7 +433,10 @@ def parse_roadmap(text: str) -> list:
                 fields.setdefault(name, fm.group(2).strip())
                 field_lines.setdefault(name, base_line + offset)
         nn = norm_phase(m.group(1))
-        num = float(nn) if "." in nn else int(nn)
+        # Preserve the public numeric field for existing one- and two-segment IDs.
+        num = nn
+        if nn.count(".") < 2:
+            num = float(nn) if "." in nn else int(nn)
         phases.append({
             "id": nn, "num": num, "title": m.group(2).strip(),
             "slug": fields.get("Slug", "").strip("` "),
@@ -897,11 +900,12 @@ def hashable(path: Path) -> bool:
 
 
 def acceptance_files(root: Path, nn: str) -> dict:
-    """Hash acceptance files under pNN_* or pNN_M_*, excluding caches and other phases."""
+    """Hash acceptance files belonging to this exact phase."""
     base = root / SETTINGS["acceptance_dir"]
     files = []
-    for pdir in sorted(base.glob("p%s_*" % nn.replace(".", "_"))) if base.is_dir() else []:
-        if "." not in nn and re.match(r"^p\d{2,}_\d+_", pdir.name):
+    prefix = "p%s_" % nn.replace(".", "_")
+    for pdir in sorted(base.glob(prefix + "*")) if base.is_dir() else []:
+        if re.match(r"\d+_", pdir.name[len(prefix):]):
             continue
         if pdir.is_dir():
             files.extend(p for p in pdir.rglob("*") if hashable(p))
@@ -2251,7 +2255,7 @@ def cmd_advance(pl: Planning, args) -> dict:
             "warnings": warnings, "override": override}
 
 
-BRANCH_NAME = re.compile("^" + re.escape(SETTINGS["branch_prefix"]) + r"(\d{2,}(?:\.\d+)?)-[a-z0-9-]+$")
+BRANCH_NAME = re.compile("^" + re.escape(SETTINGS["branch_prefix"]) + r"(\d{2,}(?:\.\d+){0,3})-[a-z0-9-]+$")
 
 
 def phase_registrations(state):
