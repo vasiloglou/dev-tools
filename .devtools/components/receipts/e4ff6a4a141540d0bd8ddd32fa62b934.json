@@ -1,0 +1,67 @@
+{
+  "query": "commit hook staged range installer doctor",
+  "time": "2026-11-30T00:24:26.324277+00:00",
+  "head": "a82971248bee416c425146ae9cb269298f0ee681",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.search_views",
+        "skills.components.scripts.components_index.answered",
+        "skills.components.scripts.components_index.text_imports",
+        "skills.components.scripts.components_index.text_loads",
+        "skills.components.scripts.components_index.search_comparison"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/from_gsd.py",
+      "symbols": [
+        "devtools.from_gsd.phase_numbers",
+        "devtools.from_gsd.gsd_entries",
+        "devtools.from_gsd.hook_files"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.branch_start",
+        "skills.dev-handoff.scripts.handoff.doctor",
+        "skills.dev-handoff.scripts.handoff.read_inventory",
+        "skills.dev-handoff.scripts.handoff.takeover",
+        "skills.dev-handoff.scripts.handoff._render_doctor"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_rule_decs",
+        "skills.phase.process-phase.scripts.phase_tool.branch_facts"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "e4ff6a4a141540d0bd8ddd32fa62b934"
+}
