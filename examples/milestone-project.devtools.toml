@@ -16,7 +16,7 @@
 # `check` name a shipped unit the project does not take when a synced file names it, and a
 # unit added to dev-tools since the last sync; a path here ends both for that unit, and a
 # folder covers every unit under it. This example takes the component index and commit checks.
-after_apply = ["python3 scripts/components_index.py write", "python3 .devtools/commit-checks/scripts/install.py"]
+after_apply = ["python3 scripts/components_index.py write", "python3 .devtools/commit-checks/scripts/install.py --after-sync"]
 
 [[sync]]
 source = "skills/milestone/start-milestone"

@@ -2749,6 +2749,8 @@ def main(argv: list[str] | None = None) -> int:
     view.add_argument('--staged', action='store_true')
     view.add_argument('--range', dest='revision_range', metavar='BASE..TIP')
     view.add_argument('--base', default='main', help='branch or commit the change will merge into')
+    diff.add_argument('--index-only', action='store_true',
+                      help='check index changes against the base; the caller judges search on a separate Git view')
     diff.add_argument('--strict', dest='strict_changed', action='store_true',
                       help='also fail on a new caller of a deprecated or duplicate component, and on a '
                            "component's reread: line left unanswered (a subsystem's never fails)")
@@ -2881,8 +2883,10 @@ def main(argv: list[str] | None = None) -> int:
                 print()
             return 0
         if args.command == 'changed':
+            if args.index_only and (args.staged or args.revision_range):
+                parser.error('--index-only requires a base comparison')
             legacy = 0 if args.staged or args.revision_range else changed(args.root, args.base, args.strict_changed)
-            if not git_view and not SETTINGS['require_search']:
+            if args.index_only or (not git_view and not SETTINGS['require_search']):
                 return legacy
             comparisons = search_views(args.root, args.base, args.staged, args.revision_range)
             return max(legacy, judge_search(args.root, comparisons)) if comparisons else legacy

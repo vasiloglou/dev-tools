@@ -164,13 +164,13 @@ def test_the_index_shows_which_script_runs_which():
         line, _, component = rest.partition(" ")
         call = (ROOT / path).read_text().splitlines()[int(line) - 1]
         found.append((path, component, how, "spec_from_file_location" in call, "run(" in call or "run_path(" in call))
-    assert len({row.split(" ")[0] for row in unread}) == 14, "each run-time call site should occupy its own line"
+    assert len({row.split(" ")[0] for row in unread}) == 13, "each run-time call site should occupy its own line"
     assert sorted(found) == sorted([("skills/coders/scripts/coders_tool.py", "(coders.attribution)", "runs", False, True),
                                     ("skills/components/scripts/components_index.py", "(components.index)", "runs", False, True),
                                     ("skills/phase/process-phase/scripts/codex_gate.py", "(phase.codex_gate)", "runs", False, True),
                                     (rules_script, "(components.rules)", "loads", True, False)]
                                    + [(rules_script, "(components.rules)", "runs", False, True)] * 2
                                    + [(phase_script, "(phase.state)", "runs", False, True)] * 3
-                                   + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, False)] * 3
+                                   + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, False)] * 2
                                    + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, True),
                                       ("skills/dev-handoff/scripts/handoff.py", "(handoff.notes)", "runs", False, True)]), unread

@@ -17,4 +17,6 @@ python3 .devtools/commit-checks/scripts/check.py --range BASE..TIP
 
 The examples run the installer during the first sync. A fresh clone needs the install command again because Git keeps the hooks path in the clone's local configuration. `handoff.py doctor` reports that condition. If the project already uses hooks, the installer leaves them in place and prints the command to call from its existing pre-commit hook. Propagate the command's exit status.
 
-With an installed plugin, run its `skills/commit-checks/scripts/install.py --root PROJECT`. It copies the hook and scripts into `PROJECT/.devtools/commit-checks`. Keep those files with the project for other clones. The installer reports GND readiness when a project requirement needs it. An unavailable required check refuses the commit until its equipment is ready.
+With an installed plugin, run its `skills/commit-checks/scripts/install.py --root PROJECT`. Commit the delivered `.devtools/commit-checks` directory, including its `plugin` folder. This gives fresh clones and the pull-request job the component and phase tools used for the commit. If the project already has hooks, follow the printed `--prepare-manual` command to deliver the tools and add the printed invocation to the executable pre-commit hook. Doctor reports when that exact line is present.
+
+The installer reports GND readiness when a project requirement needs it. An unavailable required check refuses the commit until its equipment is ready.

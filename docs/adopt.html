@@ -43,7 +43,7 @@
 
 <section class="band"><div class="wrap">
   <div class="section-head"><h2>Three steps</h2></div>
-  <p>Start with a Git checkout. Both example configurations deliver an executable pre-commit hook and the pull-request workflow. Sync installs the hook in the current clone. For each later clone, run <code>python3 .devtools/commit-checks/scripts/install.py</code>. If an existing hook is active, the installer preserves it and prints the command to add. Run <code>python3 .devtools/commit-checks/scripts/install.py --doctor</code> to inspect the wiring. The phase example enables local branch checks, which require GND. The pull-request workflow installs its pinned version. For local setup, run:</p>
+  <p>Start with a Git checkout. Both example configurations deliver an executable pre-commit hook and the pull-request workflow. Sync installs the hook in the current clone. If the project already uses Git hooks, sync preserves them and finishes. Add the printed command on its own line in the active pre-commit hook, where its exit can stop the commit. In each fresh clone, run <code>python3 .devtools/commit-checks/scripts/install.py</code>. Run <code>python3 .devtools/commit-checks/scripts/install.py --doctor</code> to inspect the wiring. The phase example enables local branch checks, which require GND. The pull-request workflow installs its pinned version. For local setup, run:</p>
   <pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"</pre>
 
   <ol class="steps from1">
@@ -144,27 +144,32 @@ to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, 
   <div class="term"><div class="bar"><i></i><i></i><i></i><b>a freshly synced project · local commits and PR history</b><em>captured</em></div>
   <pre>$ git commit -qm &#x27;Count reports&#x27;
 checking staged tree
-stale or missing: docs/components/modules/_root.md
-no component: src/myapp/report.py (add it to the modules of an entry in docs/components/COMPONENTS.md)
+fail: stale or missing: docs/components/modules/_root.md (run `python3 scripts/components_index.py write`)
+fail: no component: src/myapp/report.py (new file; add it to the modules of an entry in docs/components/COMPONENTS.md)
+changed against 1f81ed169e980d13fdf2bd0808dc250cf3f39fe8 (1f81ed1): 1 file(s) differ; 2 to fix, 0 warning(s), 0 to reread
 component index exited 1
 exit 1
 
 $ git commit -qm &#x27;Assign the report module&#x27;
 checking staged tree
+changed against 1f81ed169e980d13fdf2bd0808dc250cf3f39fe8 (1f81ed1): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
 component index exited 0
 exit 0
 
-$ python3 .devtools/commit-checks/scripts/check.py --range 444713bd71453a1a8d6035d261bba52106365fea..7bb2480e9e18115098d0bfdd37d496c82c414573
-checking 7bb2480e9e18115098d0bfdd37d496c82c414573
+$ python3 .devtools/commit-checks/scripts/check.py --range 1f81ed169e980d13fdf2bd0808dc250cf3f39fe8..dded97a7aa117fe7f7c2a9993c7021e4d1b34425
+checking dded97a7aa117fe7f7c2a9993c7021e4d1b34425
+changed against 1f81ed169e980d13fdf2bd0808dc250cf3f39fe8 (1f81ed1): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
 component index exited 0
 exit 0
 
-$ python3 .devtools/commit-checks/scripts/check.py --range 444713bd71453a1a8d6035d261bba52106365fea..1224aed89edb3a86975f4fb882782e7b590d6375
-checking 1279d45520b97a0065d7fa3c2767035f1968ed09
-stale or missing: docs/components/modules/_root.md
-no component: src/myapp/report.py (add it to the modules of an entry in docs/components/COMPONENTS.md)
+$ python3 .devtools/commit-checks/scripts/check.py --range 1f81ed169e980d13fdf2bd0808dc250cf3f39fe8..c96e99bf2f048e94c2505c5c10c21aa731260565
+checking d92a4b798d34e82caf998e17a13fbbd9123a3350
+fail: stale or missing: docs/components/modules/_root.md (run `python3 scripts/components_index.py write`)
+fail: no component: src/myapp/report.py (new file; add it to the modules of an entry in docs/components/COMPONENTS.md)
+changed against 1f81ed169e980d13fdf2bd0808dc250cf3f39fe8 (1f81ed1): 1 file(s) differ; 2 to fix, 0 warning(s), 0 to reread
 component index exited 1
-checking 1224aed89edb3a86975f4fb882782e7b590d6375
+checking c96e99bf2f048e94c2505c5c10c21aa731260565
+changed against d92a4b798d34e82caf998e17a13fbbd9123a3350 (d92a4b7): 3 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
 component index exited 0
 exit 1</pre></div>
   <p class="caption">Captured from the installed hook and the range command in the delivered workflow. Command trace lines containing temporary checkout paths are omitted.</p>

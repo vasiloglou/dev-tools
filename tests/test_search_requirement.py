@@ -53,6 +53,14 @@ def record(root):
     return index(root, "search", "--record", "read").split("receipt: ")[1].strip()
 
 
+def test_separate_index_comparison_excludes_the_search_judgment(repo):
+    settings = repo / ".devtools/rules_check.settings.json"
+    settings.write_text(json.dumps({"gnd_command": "missing-separated-judge"}))
+    assert "0 to fix" in index(repo, "changed", "--index-only", "--base", "HEAD", "--strict")
+    assert "--index-only requires a base comparison" in index(repo, "changed", "--index-only", "--staged", expected=2)
+    assert "GND" in index(repo, "changed", "--base", "HEAD", "--strict", expected=2)
+
+
 def decide(root, receipt, name="src/new.py"):
     return index(root, "decision", "--file", name, "--receipt", receipt, "--action", "new",
                  "--reason", "Existing reader handles another input.").split("decision: ")[1].strip()

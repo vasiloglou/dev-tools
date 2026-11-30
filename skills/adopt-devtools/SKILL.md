@@ -126,6 +126,9 @@ Both project examples take the component index, `skills/commit-checks` and
 `examples/components-check.yml`. Include those entries by default in the adopted
 project. Issue 54 documented new modules landing without a component. The hook judges
 the staged tree before the commit, and the PR job judges each commit against its parent.
+Both check the index and run the strict change comparison. Older modules still awaiting
+assignment can stay in place when the change is unrelated. Assign new modules as part
+of the same change, answer component reread requests and correct new calls to retired components.
 Choose the indexed source folders with the project. The phase example enables the
 phase-branch check. That check, required searches and enabled project rules need
 GND 0.6.0 or later on the machines that commit. The delivered PR job installs the pin.
@@ -341,10 +344,11 @@ nothing reads it afterwards.
 
 ## 7. Apply, and remove what is left over
 
-Keep `python3 .devtools/commit-checks/scripts/install.py` in `after_apply` after the
-index writer. Run the installer directly in each fresh clone. If the project already
-uses Git hooks, preserve them and use the manual invocation the installer prints.
-The hand-off doctor's hook row reports whether this clone is wired.
+Keep `python3 .devtools/commit-checks/scripts/install.py --after-sync` in `after_apply`
+after the index writer. Run `python3 .devtools/commit-checks/scripts/install.py`
+directly in each fresh clone. With existing hooks, sync preserves the hooks and
+finishes. Add the printed command as its own line in the active pre-commit hook
+where a nonzero exit will stop the commit. Run the hand-off doctor to check the wiring.
 
 ```bash
 python3 <dev-tools>/devtools/sync.py apply --project . --adopt --dry-run

@@ -1653,3 +1653,49 @@ def test_example_hook_and_delivered_pr_command_judge_each_commit(tmp_path, workf
     assert git(root, "diff", good, fixed) == ""
     rejected = pr_check(fixed)
     assert rejected.returncode == 1 and "src/myapp/report.py" in rejected.stdout + rejected.stderr
+
+
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+def test_example_sync_preserves_existing_hooks_and_accepts_manual_wiring(tmp_path, capfd, workflow):
+    repo = tmp_path / "adopter"
+    repo.mkdir()
+    git(repo, "init", "-qb", "main")
+    hooks = repo / ".git/hooks"
+    other = hooks / "post-checkout"
+    original = b"#!/bin/sh\nexit 0\n"
+    other.write_bytes(original)
+    other.chmod(0o755)
+    config = repo / ".devtools.toml"
+    example = sync.SOURCE_ROOT / "examples" / f"{workflow}-project.devtools.toml"
+    config.write_bytes(example.read_bytes())
+
+    result = run("apply", "--project", repo)
+    output = capfd.readouterr().out
+    assert result == 0, output
+    assert other.read_bytes() == original and not (hooks / "pre-commit").exists()
+    manual, = [line for line in output.splitlines() if line.startswith("python3 ") and "--staged" in line]
+    assert " || exit $?" in manual
+    installer = [sys.executable, ".devtools/commit-checks/scripts/install.py"]
+    direct = subprocess.run(installer, cwd=repo, capture_output=True, text=True)
+    assert direct.returncode == 1 and manual in direct.stdout
+    pre = hooks / "pre-commit"
+    pre.write_text("#!/bin/sh\n" + manual + "\n")
+    pre.chmod(0o755)
+    before = pre.read_bytes()
+    # Extend the selection so a second apply really changes a file and runs after_apply.
+    with config.open("a") as stream:
+        stream.write('\n[[sync]]\nsource = "examples/components-check.yml"\ndest = "docs/workflow-example.yml"\n')
+    assert run("apply", "--project", repo) == 0
+    assert (repo / "docs/workflow-example.yml").is_file()
+    assert (pre.read_bytes(), other.read_bytes()) == (before, original)
+    inspected = subprocess.run([*installer, "--doctor"], cwd=repo, check=True, capture_output=True, text=True)
+    hook_row, = [row for row in json.loads(inspected.stdout) if row["name"] == "commit hook"]
+    assert hook_row["ok"], hook_row
+    base = commit(repo, "adopt with project-owned hooks")
+    module = "src/myapp/report.py"
+    write(repo / module, "def total():\n    return 1\n")
+    git(repo, "add", "--", module)
+    attempt = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com",
+                              "commit", "-qm", "unassigned module"], cwd=repo, capture_output=True, text=True)
+    assert attempt.returncode == 1 and module in attempt.stdout + attempt.stderr
+    assert git(repo, "rev-parse", "HEAD") == base

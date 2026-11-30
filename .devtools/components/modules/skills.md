@@ -68,17 +68,17 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `inside(root, name)` | function | 21 | (no docstring) |
-| `read_object(path)` | function | 28 | (no docstring) |
-| `git(root, *args, env, data)` | function | 37 | (no docstring) |
-| `locations(root)` | function | 44 | Find installed tools from the sync map, plugin settings or conventional destinations. |
-| `requirements(root)` | function | 103 | (no docstring) |
-| `readiness(root, required, command, env, passive)` | function | 117 | (no docstring) |
-| `run_check(root, env, label, argv)` | function | 135 | (no docstring) |
-| `command_overrides(root, paths, phase, planning)` | function | 149 | (no docstring) |
-| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 174 | (no docstring) |
-| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 250 | (no docstring) |
-| `main()` | function | 285 | (no docstring) |
+| `inside(root, name)` | function | 22 | (no docstring) |
+| `read_object(path)` | function | 29 | (no docstring) |
+| `git(root, *args, env, data)` | function | 38 | (no docstring) |
+| `locations(root)` | function | 45 | Find installed tools from the sync map, plugin settings or conventional destinations. |
+| `requirements(root)` | function | 124 | (no docstring) |
+| `readiness(root, required, command, env, passive)` | function | 138 | (no docstring) |
+| `run_check(root, env, label, argv)` | function | 161 | (no docstring) |
+| `command_overrides(root, paths, phase, planning)` | function | 175 | (no docstring) |
+| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 200 | (no docstring) |
+| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 283 | (no docstring) |
+| `main()` | function | 318 | (no docstring) |
 
 ## skills.commit-checks.scripts.install — `skills/commit-checks/scripts/install.py`
 Components: commits.install
@@ -87,10 +87,11 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `git(root, *args, optional)` | function | 21 | (no docstring) |
-| `unit_location(root)` | function | 30 | The project's delivered unit, or the default location and whether it was adopted. |
+| `unit_location(root)` | function | 30 | The unit location and how the project acquired it. |
 | `gnd_rows(root, passive)` | function | 49 | (no docstring) |
-| `install(root, *, doctor, passive)` | function | 62 | (no docstring) |
-| `main()` | function | 112 | (no docstring) |
+| `deliver(unit, adoption)` | function | 62 | (no docstring) |
+| `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 94 | (no docstring) |
+| `main()` | function | 153 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index
@@ -296,11 +297,11 @@ handoff.py: hand a branch to another coding assistant, developer or machine, and
 | `inventory_population(entries) -> dict` | function | 817 | Represent selected filesystem names in a GND v2 population without losing bytes. |
 | `write_note(root, *, base, today, sender, to, machine, snap) -> Path` | function | 861 | Create the branch's note, or refresh its snapshot, target and date; filled sections stay. |
 | `check_note(root, path, *, base, ignored) -> list[dict]` | function | 900 | What the next machine would not get: findings as dicts, most severe first. |
-| `doctor(root, *, home, passive) -> list[dict]` | function | 1027 | Can this machine continue the work? Rows of {name, ok, detail, fix}. |
-| `available(root) -> list[dict]` | function | 1082 | Hand-off notes that can be taken over, one per branch, newest first. |
-| `read_inventory(path, snapshot) -> tuple[list[dict], str, str]` | function | 1124 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
-| `takeover(root, *, home) -> dict` | function | 1285 | Everything the receiving side checks before continuing, in one report. |
-| `main(argv) -> int` | function | 1476 | (no docstring) |
+| `doctor(root, *, home, passive) -> list[dict]` | function | 1042 | Can this machine continue the work? Rows of {name, ok, detail, fix}. |
+| `available(root) -> list[dict]` | function | 1097 | Hand-off notes that can be taken over, one per branch, newest first. |
+| `read_inventory(path, snapshot) -> tuple[list[dict], str, str]` | function | 1139 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
+| `takeover(root, *, home) -> dict` | function | 1300 | Everything the receiving side checks before continuing, in one report. |
+| `main(argv) -> int` | function | 1491 | (no docstring) |
 
 ## skills.milestone.process-phase.scripts.review_tool — `skills/milestone/process-phase/scripts/review_tool.py`
 Components: review.rounds

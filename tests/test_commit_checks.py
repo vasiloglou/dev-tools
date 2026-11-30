@@ -253,3 +253,86 @@ def test_one_commit_merge_comparison_keeps_second_parent_search_ancestry(repo):
     git(repo, "merge", "--no-ff", "-qm", "merge", "side")
     out = check(repo, "--range", base + "..HEAD")
     assert out.count("checking ") == 3 and main + " " + side in out
+
+
+@pytest.mark.parametrize("label", ["default", "token", "absolute"])
+def test_portable_plugin_index_in_staged_and_fresh_clone_range(repo, tmp_path_factory, label):
+    plugin = tmp_path_factory.mktemp("external-plugin")
+    put(plugin, ".claude-plugin/plugin.json", "{}")
+    for unit in ("components", "commit-checks"):
+        shutil.copytree(ROOT / "skills" / unit, plugin / "skills" / unit, ignore=shutil.ignore_patterns("__pycache__"))
+    external = plugin / "skills/components/scripts/components_index.py"
+    config = {"package_dir": "src/app"}
+    if label == "token":
+        config["script_path"] = "${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py"
+    if label == "absolute":
+        config["script_path"] = str(external)
+    put(repo, ".devtools/components_index.settings.json", config)
+    put(repo, "src/app/old.py", "old = 1\n")
+    run(repo, sys.executable, external, "--root", repo, "write")
+    run(repo, sys.executable, plugin / "skills/commit-checks/scripts/install.py", "--root", repo)
+    runner = Path(".devtools/commit-checks/scripts/check.py")
+    base = commit(repo, "plugin equipment", bypass=True)
+    # The original cache disappears before the next real commit or PR checkout.
+    plugin.rename(plugin.with_name(plugin.name + "-moved"))
+    put(repo, "readme", "documentation")
+    git(repo, "add", "readme")
+    run(repo, sys.executable, repo / runner, "--staged")
+    tip = commit(repo, "documentation")
+    other = tmp_path_factory.mktemp("new-plugin-clone")
+    git(repo, "clone", "-q", str(repo), str(other))
+    run(other, sys.executable, other / runner, "--range", base + ".." + tip)
+    put(other, "src/app/fresh.py", "fresh = 2\n")
+    git(other, "add", "src/app/fresh.py")
+    out = run(other, sys.executable, other / runner, "--staged", code=1)
+    assert "no component: src/app/fresh.py" in out
+
+
+@pytest.mark.parametrize("change,expected", [("undocumented", "reread:"), ("caller", "new caller of app.retired")])
+def test_strict_incremental_findings_in_each_view(repo, change, expected):
+    index = seed_index(repo)
+    put(repo, "src/app/retired.py", "value = 1\n")
+    name = "src/app/reader.py"
+    put(repo, name, "value = 2\n")
+    with (repo / "catalog/COMPONENTS.md").open("a") as f:
+        f.write("\n### app.retired\n- does: Read the old data.\n- verbs: read old data\n"
+                "- status: deprecated\n- modules: src/app/retired.py\n")
+    assign(repo, index, name)
+    base = commit(repo, "base components")
+    put(repo, name, "from app.retired import value\n" if change == "caller" else "value = 3\n")
+    if change == "caller":
+        catalog = repo / "catalog/COMPONENTS.md"
+        catalog.write_text(catalog.read_text().replace("- does: Read a file.", "- does: Read an old file."))
+    run(repo, sys.executable, index, "write")
+    git(repo, "add", ".")
+    assert expected in run(repo, sys.executable, index, "changed", "--base", base, "--strict", code=1)
+    tip = commit(repo, "changed code")
+    assert expected in check(repo, "--range", base + ".." + tip, code=1)
+    git(repo, "checkout", "-q", base)
+    git(repo, "checkout", tip, "--", ".")
+    assert expected in check(repo, "--staged", code=1)
+
+
+def test_incremental_view_accepts_unrelated_legacy_debt(repo):
+    index = seed_index(repo)
+    put(repo, "src/app/legacy.py", "legacy = 1\n")
+    run(repo, sys.executable, index, "write")
+    base = commit(repo, "legacy component inventory")
+    put(repo, "README", "document the project")
+    git(repo, "add", "README")
+    run(repo, sys.executable, index, "changed", "--base", base, "--strict")
+    check(repo, "--staged")
+    tip = commit(repo, "documentation")
+    check(repo, "--range", base + ".." + tip)
+
+
+@pytest.mark.parametrize("reported,ok", [
+    ("0.6.0", True), ("0.7.0rc1", True), ("0.6.1.dev2+g1a2b3c4", True),
+    ("0.6.0rc1", False), ("0.6.0.dev1", False), ("0.6.0+local", True), ("unreadable", False),
+])
+def test_gnd_version_uses_stdout_and_orders_prereleases(repo, reported, ok):
+    put(repo, ".devtools/components_index.settings.json", {"require_search": True})
+    put(repo, "wrapper.py", "import sys\nprint('Installed 3 packages in 12ms', file=sys.stderr)\n"
+        + f"print('gnd {reported}')\n")
+    put(repo, ".devtools/rules_check.settings.json", {"gnd_command": shlex.join([sys.executable, "wrapper.py"])})
+    assert json.loads(check(repo, "--doctor-gnd"))["ok"] == ok

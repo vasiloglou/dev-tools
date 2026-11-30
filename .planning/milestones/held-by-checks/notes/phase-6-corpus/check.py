@@ -19,15 +19,25 @@ def check(source, example):
         run("git", "add", ".devtools.toml")
         run("git", "commit", "-qm", "seed fixture")
         run(sys.executable, str(source / "devtools/sync.py"), "apply", "--project", str(root))
+        run("git", "add", "-A")
+        run("git", "commit", "-qm", "install the delivered equipment")
         name = "src/myapp/unassigned.py"
         (root / name).write_text("def read():\n    return 1\n")
         run("git", "add", name)
         before = run("git", "rev-parse", "HEAD").stdout
         attempted = run("git", "commit", "-m", "attempt unassigned module", check=False)
         output = attempted.stdout + attempted.stderr
-        assert attempted.returncode != 0 and name in output and run("git", "rev-parse", "HEAD").stdout == before, (
+        assert attempted.returncode == 1 and f"no component: {name}" in output, (
             f"{example}: git commit exited {attempted.returncode}\n{output}")
-        print(f"{example}: git commit refused {name} and preserved HEAD")
+        assert run("git", "rev-parse", "HEAD").stdout == before
+        with (root / "docs/components/COMPONENTS.md").open("a") as catalog:
+            catalog.write(f"\n### sample.reader\n- does: Read input.\n- verbs: read input\n"
+                          f"- status: canonical\n- modules: {name}\n")
+        run(sys.executable, "scripts/components_index.py", "write")
+        run("git", "add", "docs/components")
+        run("git", "commit", "-qm", "assign the reader")
+        assert run("git", "rev-parse", "HEAD").stdout != before
+        print(f"{example}: hook reported no component for {name}, preserved HEAD, then accepted the assignment")
 
 
 if __name__ == "__main__":

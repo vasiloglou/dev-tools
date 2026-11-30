@@ -16,6 +16,7 @@ RULES = "skills/components/scripts/rules_check.py"
 PHASE = "skills/phase/process-phase/scripts/phase_tool.py"
 SETTINGS = ".devtools/commit-checks.settings.json"
 OVERRIDES = ".devtools/commit-overrides"
+UNIT = "skills/commit-checks"
 
 
 def inside(root, name):
@@ -47,11 +48,14 @@ def locations(root):
                PHASE: ".claude/skills/process-phase/scripts/phase_tool.py"}
     selected = set()
     initial = {}
+    unit = Path(".devtools/commit-checks")
     config = inside(root, ".devtools.toml")
     if config.is_file():
         import tomllib
         for entry in tomllib.loads(config.read_text(encoding="utf-8")).get("sync", []):
             src = Path(entry["source"])
+            if str(src) == UNIT:
+                unit = Path(entry["dest"])
             for origin in sources:
                 path = Path(origin)
                 if not path.is_relative_to(src):
@@ -67,18 +71,35 @@ def locations(root):
     receipt = read_object(inside(root, ".devtools-receipt.json")).get("files", {})
     for dest, entry in receipt.items():
         origin = entry.get("origin")
+        if origin == UNIT + "/scripts/check.py":
+            unit = Path(dest).parents[1]
         if origin in sources:
             sources[origin] = dest
             selected.add(origin)
     plugin_config = inside(root, ".devtools/components_index.settings.json")
-    if INDEX not in selected and plugin_config.is_file():
-        sources[INDEX] = read_object(plugin_config).get("script_path", sources[INDEX])
+    bundle = inside(root, unit / "plugin")
+    bundled = inside(root, unit / "plugin/.claude-plugin/plugin.json").is_file()
+    if INDEX not in selected and (plugin_config.is_file() or (bundled and (root / "docs/components/COMPONENTS.md").is_file())):
+        label = read_object(plugin_config).get("script_path")
+        # A plugin's script_path is a display label; its original cache location
+        # may not exist on this machine. Prefer a versioned project copy if named.
+        relative = label and not Path(label).is_absolute() and not label.startswith("${CLAUDE_PLUGIN_ROOT}/")
+        if relative and (inside(root, label).is_file() or not bundled):
+            sources[INDEX] = label
+        elif bundled:
+            sources[INDEX] = (bundle.relative_to(root) / INDEX).as_posix()
         index_path = inside(root, sources[INDEX])
         if len(index_path.parents) > 3 and (index_path.parents[3] / ".claude-plugin/plugin.json").is_file():
             sources[RULES] = str(Path(sources[INDEX]).with_name("rules_check.py"))
             sibling = index_path.parents[3] / "skills/process-phase/scripts/phase_tool.py"
             if PHASE not in selected and sibling.is_file():
                 sources[PHASE] = str(sibling.relative_to(root))
+    if bundled:
+        # A phase-only adopter can have a branch requirement without a catalog.
+        for key, member in ((RULES, RULES), (PHASE, "skills/process-phase/scripts/phase_tool.py")):
+            candidate = bundle / member
+            if key not in selected and not (root / sources[key]).is_file() and candidate.is_file():
+                sources[key] = str(candidate.relative_to(root))
     conventional = ".claude/skills/components/scripts/components_index.py"
     if INDEX not in selected and not (root / sources[INDEX]).is_file() and (root / conventional).is_file():
         sources[INDEX] = conventional
@@ -123,10 +144,15 @@ def readiness(root, required, command, env, passive=False):
         return result
     try:
         done = subprocess.run([*command, "--version"], cwd=root, env=env, capture_output=True, timeout=30)
-        output = os.fsdecode(done.stdout + done.stderr).strip()
-        version = re.fullmatch(r"gnd\s+(\d+)\.(\d+)\.(\d+)", output, re.I)
-        result["ok"] = bool(done.returncode == 0 and version and tuple(map(int, version.groups())) >= (0, 6, 0))
-        result["detail"] = output if result["ok"] else f"GND 0.6.0 or later required: {output or 'no version'} (exit {done.returncode})"
+        stdout = os.fsdecode(done.stdout).strip()
+        version = re.fullmatch(r"gnd\s+(\d+)\.(\d+)\.(\d+)((?:a|b|rc)\d+)?(\.post\d+)?(\.dev\d+)?"
+                               r"(?:\+[a-z0-9]+(?:[._-][a-z0-9]+)*)?", stdout, re.I)
+        if version and done.returncode == 0:
+            release = tuple(map(int, version.groups()[:3]))
+            pre, post, dev = version.groups()[3:]
+            result["ok"] = release > (0, 6, 0) or (release == (0, 6, 0) and not pre and (not dev or bool(post)))
+        diagnostic = "\n".join(filter(None, (stdout, os.fsdecode(done.stderr).strip())))
+        result["detail"] = stdout if result["ok"] else f"GND 0.6.0 or later required: {diagnostic or 'no version'} (exit {done.returncode})"
     except (OSError, subprocess.TimeoutExpired) as exc:
         result["detail"] = f"GND unavailable: {exc}"
     return result
@@ -190,8 +216,15 @@ def check_view(root, env, parent, paths, staged, sha, merge):
             print("changed files:", ", ".join(sorted(paths)))
             status = max(status, 1)
         else:
-            status = max(status, run_check(root, env, "component index",
-                         [sys.executable, "-I", index, "--root", root, "--check", "--strict"]))
+            changed = [sys.executable, "-I", index, "--root", root, "changed"]
+            index_args = ["--base", parent, "--strict"]
+            if search:
+                # Earlier installed indexes combine this judgment with working-tree
+                # search. Keep their incremental checks; newer copies can judge search once.
+                help_text = subprocess.run([*changed, "--help"], cwd=root, env=env, capture_output=True)
+                if help_text.returncode == 0 and b"--index-only" in help_text.stdout:
+                    index_args.append("--index-only")
+            status = max(status, run_check(root, env, "component index", [*changed, *index_args]))
         if search:
             view = ["--staged"] if staged else ["--range", parent + ".." + sha]
             if merge:

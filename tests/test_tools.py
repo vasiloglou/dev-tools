@@ -60,7 +60,7 @@ def new_project(tmp_path, *init):
     (root / "src/widget/__init__.py").write_text('"""widget."""\n')
     config = (ROOT / "examples/phase-project.devtools.toml").read_text().replace("myapp", "widget")
     # These fixtures commit deliberately invalid inputs to individual checkers.
-    config = config.replace(', "python3 .devtools/commit-checks/scripts/install.py"', "")
+    config = config.replace(', "python3 .devtools/commit-checks/scripts/install.py --after-sync"', "")
     (root / ".devtools.toml").write_text(config)
     subprocess.run(["git", "init", "-q", "-b", "main", *init, str(root)], check=True)
     assert sync.main(["apply", "--project", str(root)]) == 0

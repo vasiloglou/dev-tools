@@ -996,9 +996,24 @@ def _commit_check_rows(root: Path, passive: bool) -> list[dict]:
                     raise ValueError("invalid installed hook inspector path")
                 installer = ancestor / ".devtools/commit-checks/scripts/install.py"
                 if installer != nominated:
-                    return [{"name": "commit checks", "ok": False,
-                             "detail": "the hook inspector is installed at a custom destination",
-                             "fix": shlex.join(["python3", str(nominated), "--doctor", "--root", str(root)])}]
+                    # Inspect the active Git path without launching a project-selected
+                    # inspector. Keep its explicit invocation available for equipment.
+                    inspect = shlex.join(["python3", str(nominated), "--doctor", "--root", str(root)])
+                    checker = nominated.with_name("check.py")
+                    if ancestor != root or not checker.is_file():
+                        return [{"name": "commit checks", "ok": False,
+                                 "detail": "inspect the custom hook installation", "fix": inspect}]
+                    top = Path(_git(root, "rev-parse", "--show-toplevel"))
+                    active = Path(_git(root, "rev-parse", "--path-format=absolute", "--git-path", "hooks")) / "pre-commit"
+                    expected = nominated.parents[1] / "hooks/pre-commit"
+                    available = active.is_file() and os.access(active, os.X_OK)
+                    line = shlex.join(["python3", str(checker.relative_to(top)), "--root", str(root.relative_to(top)),
+                                       "--staged"]) + " || exit $?"
+                    direct = available and active.resolve() == expected
+                    manual = available and not direct and not active.is_symlink() and os.fsencode(line) in active.read_bytes().splitlines()
+                    detail = "active" if direct else "manual invocation present" if manual else "not installed in this clone"
+                    return [{"name": "commit hook", "ok": direct or manual,
+                             "detail": f"{detail}. Inspect equipment with {inspect}", "fix": "" if direct or manual else inspect}]
                 for script in (installer, installer.with_name("check.py")):
                     recorded = files.get(script.relative_to(ancestor).as_posix(), {})
                     if (script.resolve() != script or recorded.get("origin") != f"skills/commit-checks/scripts/{script.name}"

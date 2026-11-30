@@ -1,0 +1,63 @@
+{
+  "query": "commit range override hook installation incremental component changes GND readiness",
+  "time": "2026-11-30T00:43:36.183909+00:00",
+  "head": "5beb714f462ccee8eecfa3e2c1000b8f1471c41f",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "commits.check"
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.base_snapshot",
+        "skills.components.scripts.components_index.module_graph",
+        "skills.components.scripts.components_index.component_graph",
+        "skills.components.scripts.components_index.run_graph",
+        "skills.components.scripts.components_index.changed"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_rule_decs",
+        "skills.phase.process-phase.scripts.phase_tool.check_plan_reuse",
+        "skills.phase.process-phase.scripts.phase_tool.parse_plan",
+        "skills.phase.process-phase.scripts.phase_tool.index_paths",
+        "skills.phase.process-phase.scripts.phase_tool.check_plan_order"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "commits.install"
+    },
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/install.py",
+      "symbols": [
+        "skills.commit-checks.scripts.install.gnd_rows"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "c41ee052d7c543758797f871f75d8394"
+}

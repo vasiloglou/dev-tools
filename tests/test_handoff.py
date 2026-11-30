@@ -461,6 +461,25 @@ def test_synced_takeover_cannot_select_a_different_inspector_from_its_receipt(re
     assert not row["ok"] and custom in row["fix"] and "--doctor" in row["fix"]
 
 
+def test_synced_takeover_observes_the_active_hook_at_a_custom_destination(repo):
+    name = ".claude/skills/dev-handoff/scripts/handoff.py"
+    dest = "automation/commit checks"
+    copy = repo / name
+    copy.parent.mkdir(parents=True)
+    shutil.copyfile(SCRIPT, copy)
+    shutil.copytree(ROOT / "skills/commit-checks", repo / dest)
+    custom = dest + "/scripts/install.py"
+    write(repo, ".devtools-receipt.json", json.dumps({"files": {
+        name: {"origin": "skills/dev-handoff/scripts/handoff.py"},
+        custom: {"origin": "skills/commit-checks/scripts/install.py"},
+    }}))
+    subprocess.run([sys.executable, repo / custom], cwd=repo, check=True)
+    done = run(repo, "takeover", "--json", script=copy)
+    assert done.returncode == 0, done.stderr
+    rows = {r["name"]: r for r in json.loads(done.stdout)["doctor"]}
+    assert rows["commit hook"]["ok"], rows
+
+
 def test_the_base_branch_comes_from_the_setting_then_the_phase_state_then_origin(repo, tmp_path, monkeypatch):
     assert handoff.default_base(repo) == "main"  # nothing says: main
     dest = tmp_path / "clone"

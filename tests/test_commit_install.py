@@ -101,3 +101,65 @@ def test_existing_hooks_are_left_in_place_with_a_manual_command(repo, custom):
     assert "check.py" in result.stdout and "--staged" in result.stdout
     assert (repo / ".git/config").read_bytes() == config and not (repo / DEST).exists()
     assert hook.read_text() == "#!/bin/sh\nexit 0\n"
+
+
+def test_sync_coexists_with_existing_hooks_and_doctor_recognises_the_manual_line(repo):
+    unit = repo / DEST
+    shutil.copytree(UNIT, unit)
+    post = repo / ".git/hooks/post-checkout"
+    post.write_text("#!/bin/sh\nexit 0\n")
+    post.chmod(0o755)
+    before = (repo / ".git/config").read_bytes()
+    result = install(repo)
+    assert result.returncode == 1
+    line = result.stdout.splitlines()[-1]
+    assert line.endswith("|| exit $?")
+    assert install(repo, "--after-sync").returncode == 0
+    doctor = json.loads(install(repo, "--doctor").stdout)[0]
+    assert not doctor["ok"] and line in doctor["fix"]
+    manual = post.with_name("pre-commit")
+    manual.write_text("#!/bin/sh\n" + line + "\n")
+    manual.chmod(0o755)
+    doctor = json.loads(install(repo, "--doctor").stdout)[0]
+    assert doctor["ok"] and "invocation" in doctor["detail"]
+    assert install(repo, "--after-sync").returncode == install(repo).returncode == 0
+    assert manual.read_text() == "#!/bin/sh\n" + line + "\n"
+    assert (repo / ".git/config").read_bytes() == before
+    (repo / ".devtools/commit-checks.settings.json").write_text(json.dumps(
+        {"commands": {"manual dispatch": [sys.executable, "-c", "raise SystemExit(1)"]}}))
+    git(repo, "add", ".")
+    gate = subprocess.run(["git", "hook", "run", "pre-commit"], cwd=repo, capture_output=True, text=True)
+    assert gate.returncode == 1 and "manual dispatch exited 1" in gate.stderr + gate.stdout
+
+
+def test_plugin_install_delivers_the_component_and_phase_equipment(repo, tmp_path):
+    plugin = tmp_path / "cache" / "dvt-phase"
+    shutil.copytree(ROOT / "plugins/dvt-phase", plugin)
+    shutil.copyfile(UNIT / "scripts/install.py", plugin / "skills/commit-checks/scripts/install.py")
+    script = plugin / "skills/commit-checks/scripts/install.py"
+    result = install(repo, script=script)
+    assert result.returncode == 0, result.stderr
+    package = repo / DEST / "plugin"
+    for name in (".claude-plugin/plugin.json", "skills/components/scripts/components_index.py",
+                 "skills/components/references/search-rules.json", "skills/process-phase/scripts/phase_tool.py"):
+        assert (package / name).read_bytes() == (plugin / name).read_bytes()
+    assert install(repo, script=script).returncode == 0
+
+    custom = tmp_path / "existing"
+    custom.mkdir()
+    git(custom, "init", "-qb", "main")
+    git(custom, "config", "--local", "core.hooksPath", "mine")
+    result = install(custom, script=script)
+    assert result.returncode == 1 and "--prepare-manual" in result.stdout and not (custom / DEST).exists()
+    prepared = install(custom, "--prepare-manual", script=script)
+    assert prepared.returncode == 0 and prepared.stdout.strip() == result.stdout.splitlines()[-1]
+    assert (custom / DEST / "plugin/skills/components/scripts/components_index.py").is_file()
+    assert git(custom, "config", "--get", "core.hooksPath") == "mine"
+
+    owner = tmp_path / "owner"
+    owner.mkdir()
+    git(owner, "init", "-qb", "main")
+    shutil.copytree(plugin / "skills/commit-checks", owner / "skills/commit-checks")
+    assert install(owner, script=script).returncode == 0
+    assert git(owner, "config", "--get", "core.hooksPath") == "skills/commit-checks/hooks"
+    assert not (owner / "skills/commit-checks/plugin").exists()
