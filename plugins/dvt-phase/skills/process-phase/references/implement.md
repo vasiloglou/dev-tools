@@ -134,22 +134,22 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brie
 
 #### qwen
 
-In the track worktree, use the selected provider's trusted environment for the OpenAI-compatible route (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` equal to the pool model). The prove runs set `QWEN_HOME` to an isolated directory for each coder. The command reads the brief on standard input:
+In the track worktree, use the selected provider's trusted environment for the OpenAI-compatible route (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` equal to the pool model). The prove runs set `QWEN_HOME` to an isolated directory for each coder. Set `brief` to this round's stamped prompt file. The guard supplies the checked bytes on standard input.
 
 ```sh
-qwen --bare --auth-type openai -m "$model" --approval-mode auto-edit \
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brief --check "$brief" --run qwen --bare --auth-type openai -m "$model" --approval-mode auto-edit \
   --max-session-turns 8 --max-wall-time 240s --output-format stream-json \
-  -p "Complete the brief on standard input." < "$brief" > "$transcript" 2>&1
+  -p "Complete the brief on standard input." > "$transcript" 2>&1
 ```
 
 This route ran with DeepSeek, Qwen and GLM models. Qwen reports exit 55 when its wall-time budget expires. A follow-up is a fresh invocation with the original brief and the focused failure in the input file. Record the model from the stream's initialization event. The process needs provider network access. Run the scope gate and the brief's tests after it exits.
 
 #### kimi
 
-Run in the track worktree using the CLI's configured provider. Prompt mode accepts the brief as one argument read from the supervisor's file:
+Run in the track worktree using the CLI's configured provider. Set `brief` to this round's stamped prompt file. The guard passes the complete checked prompt as one argument, including trailing newlines.
 
 ```sh
-kimi --output-format stream-json -p "$(cat "$brief")" > "$transcript" 2>&1
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brief --check "$brief" --run kimi --output-format stream-json -p '{brief}' > "$transcript" 2>&1 </dev/null
 ```
 
 The measured run used the configured default model. Use this invocation for a Kimi entry selecting the CLI default. A named Kimi model needs its own successful prove run before using that route. Record the actual model when reported, or `default` when unknown. Omit interactive approval flags in prompt mode. Use a fresh prompt containing the brief and failure for a corrective round. The CLI has network access. Check scope and run the task's tests before retaining the work.
@@ -186,11 +186,11 @@ Reuse the result while relevant code/inputs are unchanged; record command,
 result and tested diff/revision. Do not run whole phases, earlier phases or the
 full suite automatically after each task, merge or handoff.
 
-Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/codex_gate.py --allow <file> … --ignore '.planning/phases/NN-<slug>/NN-EVIDENCE/*' --max-added <budget>` in the track worktree after every round of any coder (`--ignore` keeps the supervisor's own briefs and run logs out of the path check and the line count; in a pattern, `*` also matches `/`), then `git status --short` and `check --testlock NN`. Preserve unrelated work.
+Before accepting a delegated fix, read the round's diff, including untracked files. Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/codex_gate.py --base <round-start-commit> --allow <file> … --ignore '.planning/phases/NN-<slug>/NN-EVIDENCE/*' --max-added <budget>` in the track worktree. For a synced project in a subdirectory, run the gate from the project directory and give repository-relative allow and ignore patterns. The scope and line-budget checks honor those patterns (`*` also matches `/`). The component catalog, required searches and configured project rules check the working tree, including unstaged files. The gate prints their outcomes and appends the same line to the active phase's `NN-EVIDENCE/round-checks.log` when project checks apply. Then run `git status --short` and `check --testlock NN`. Preserve unrelated work.
 An unexpected edit needs inspection, not an indiscriminate reset or cleanup.
 The only full regression run belongs at the end of Verify, after focused fixes.
 
-When the project takes coders, run the scope gate with `--json` and save its exit and `added` count, including on refusal. Measure seconds from the start of the coder round. After its focused test and the decision about retaining edits, the supervisor runs this command from the phase worktree for every round, including corrective and stuck-task rounds:
+When the project takes coders, also run the scope gate with the same allowlist, budget and ignore patterns and add `--json`. This read-only measurement supplies the scope exit and `added` count for attribution, including on refusal. Use the full round command above to decide acceptance and record the project checks. Measure seconds from the start of the coder round. After its focused test and the decision about retaining edits, the supervisor runs this command from the phase worktree for every round, including corrective and stuck-task rounds:
 
 ```sh
 coders round --phase-dir "$phase_folder" --task "$task_id" --coder "$actual_tool_model" \
@@ -229,7 +229,7 @@ When a project uses coders, a commit fixing a reproduced review finding carries 
 
 ### 2.6 Commit
 
-Commit when the focused tests are green and the task is in scope: `git add <task files + new tests/unit/**>` then `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
+Commit after the focused tests and the round check in §2.3 exit 0. Cite the round check log in the SUMMARY, including any optional checks it reported as skipped. Stage the task files and new unit tests with `git add <task files + new tests/unit/**>`, then run `git commit -m "feat(NN-MM): <task>"`. Types: `feat|fix|refactor|test|perf|chore|docs`. Never `--no-verify`, never `git add -A`.
 
 When the project takes the coders skill, the supervisor obtains `line` first with `stamp --from-pool TOOL/ACCOUNT`. Add `--pool-model CONFIGURED_MODEL` when multiple models share the account. Use `--model ACTUAL_MODEL` when the round ran a different model. For supervisor edits, use `stamp --tool TOOL --model MODEL`. For each coder whose primary work was kept, add its stamped line with a separate `--trailer` argument. Add the line from `stamp --task TASK_ID` as one more trailer on the task commit. Immediately run the coder check with `--base HEAD~1`. Follow the coders skill if it refuses.
 

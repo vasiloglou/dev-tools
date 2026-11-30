@@ -181,28 +181,36 @@ def test_every_documented_coder_receives_the_checked_bytes(repo, tmp_path, monke
     standin = """#!/usr/bin/env python3
 import hashlib, sys
 from pathlib import Path
-raw = (sys.argv[sys.argv.index('-p')+1].encode() if Path(sys.argv[0]).name == 'gemini'
+name = Path(sys.argv[0]).name
+raw = (sys.argv[sys.argv.index('-p')+1].encode() if name in ('gemini', 'kimi')
        else sys.stdin.buffer.read())
+Path('coder-started').touch()
 print('coder-received:', hashlib.sha256(raw).hexdigest())
 """
-    for name in ("codex", "gemini", "claude"):
+    coders = ("codex", "gemini", "claude", "qwen", "kimi")
+    for name in coders:
         path = executable / name
         path.write_text(standin)
         path.chmod(0o755)
     monkeypatch.setenv("PATH", str(executable) + os.pathsep + os.environ["PATH"])
     doc = (ROOT / "skills/phase/process-phase/references/implement.md").read_text()
     lines = doc.replace("\\\n", " ").splitlines()
-    commands = [line.split("brief --check ", 1)[1].split("| tee", 1)[0]
+    commands = [line.split("brief --check ", 1)[1].split("| tee", 1)[0].split(' > "$transcript"', 1)[0]
                 for line in lines if "scripts/components_index.py brief --check " in line and "--run " in line]
-    assert len(commands) == 5
-    for cmd in commands:
-        argv = shlex.split(cmd.replace("<scratch>/", "").replace("<track-worktree>", str(repo)))
+    commands = [shlex.split(cmd.replace("<scratch>/", "").replace('"$brief"', '"round brief.md"')
+                            .replace('"$model"', "fixture-model")) for cmd in commands]
+    assert sorted(argv[argv.index("--run") + 1] for argv in commands) == sorted((*coders, "codex", "claude"))
+    for argv in commands:
         prompt = repo / argv[0]
-        prompt.write_text("Use the receipt.\n\nKeep the final newline.\n")
+        prompt.write_text("Use the receipt.\n\nKeep both trailing newlines.\n\n")
+        marker = repo / "coder-started"
+        marker.unlink(missing_ok=True)
+        index(repo, "brief", "--check", *argv, expected=1)
+        assert not marker.exists()
         index(repo, "brief", "--write", prompt, "--decision", decision, "--file", "src/new.py")
         digest = hashlib.sha256(prompt.read_bytes()).hexdigest()
         out = index(repo, "brief", "--check", *argv)
-        assert "brief sha256: " + digest in out and "coder-received: " + digest in out
+        assert marker.is_file() and "brief sha256: " + digest in out and "coder-received: " + digest in out
 
 
 @needs_gnd

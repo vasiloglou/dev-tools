@@ -20,8 +20,8 @@ status: complete            # complete | partial
 
 ## Rounds
 <!-- Record a task that got stuck on the same failing test, and any approval the user gave to switch it to the stuck-task model (implement.md §2.2). Ordinary corrective rounds need no escalation. -->
-| Task | Codex rounds | Reviewer verdict | Escalated? |
-|---|---|---|---|
+| Task | Codex rounds | Reviewer verdict | Escalated? | Round check log |
+|---|---|---|---|---|
 
 ## Logged review findings (non-blocking, low-risk; not sent back to codex)
 | Task | Finding | Why deferred |

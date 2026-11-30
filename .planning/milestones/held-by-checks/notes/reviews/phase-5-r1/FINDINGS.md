@@ -1,0 +1,14 @@
+# Findings ledger for phase-5-r1
+
+Claude Code read commit `a415286`. The driver reproduced the six observations and tested the repaired public commands. The independent review predates the repairs.
+
+| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
+|---|---|---|---|---|---|---|
+| F1 | The reviewed diff lacked timing evidence for 200 branches. | yes | blocking | fixed | 658a483 | The [fixture](../../phase-5-corpus/branches.py) created 202 local heads with distinct tips. Full status, including GND, took 2.038 seconds. The fixture checks the population, judgment and five-second limit. [Captured run](../../phase-5-corpus/branch-session.txt) |
+| F2 | A missing branch judge reported a trial error, and completion lacked a control. | yes | hardening | fixed | 658a483 | Advance and complete each exited 2 with the old trial error. Both now report BRANCH_JUDGE with an installation hint. The command tests compare STATE.md and ROADMAP.md byte for byte after both refusals. |
+| F3 | The orientation guide described a single writer for the primary branch. | yes | completeness | fixed | 658a483 | The guide now explains when activation, completion and inferred advancement save the old phase’s registrations and select the base for the incoming phase. |
+| F4 | Squash merges, cherry-picks and overlapping paths across phases can leave work reported. | yes | hardening | rejected | — | D20 and P5.2 define ownership by reachable commits and this phase’s registrations. A regular merge allowed advance. Squash and cherry-pick left the original commit unreachable even with identical file contents. An overlapping path on a branch registered only to another phase blocked advance until registered here. An unrelated path did not. The guide documents those cases. |
+| F5 | The phase page omitted the initial status from the captured session. | yes | completeness | fixed | 658a483 | The page now includes full status, refused advance, registration and successful advance. The four commands and their output match the saved capture. |
+| F6 | The round gate reads optional skip annotations from checker output. | yes | hardening | rejected | — | The checker emits a plain skip line even in JSON mode. Exit codes determine the round outcome. Public fixtures recorded exit 0 for an optional skip, 1 for a project-rule violation and 2 for an unavailable required search judge. The annotation explains the optional skip. |
+
+The review also identified an untested Git environment assumption. Five failing transition controls reproduced hidden or spurious work, or a scan error, with inherited pathspec options. Commit `658a483` clears those four options for the history query. With each option and the conflicting pair, status named only the relevant branch and advance refused it with exit 1.

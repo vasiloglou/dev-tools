@@ -1815,6 +1815,7 @@ def test_search_names_the_symbol_and_reads_the_whole_docstring(project):
 
 def test_scope_check_ignores_the_supervisors_own_files(project):
     phase(project, "setup")
+    (project / "docs/components/COMPONENTS.md").unlink()  # Exercise the scope-only gate.
     commit(project)
     (project / "src/widget/new.py").write_text("X = 1\n")
     evidence = project / ".planning/phases/01-first-phase/01-EVIDENCE/briefs"
@@ -3856,3 +3857,57 @@ def test_show_names_the_component_of_a_script_outside_the_package(counted):  # F
             entry("tools.start", "Start the report", "tools/start.py"))
     assert "  runs: tools/report.py (tools.report)" in tool(counted, "show", "tools.start", script=INDEX)[1]
     assert "  run by: tools/start.py (tools.start)" in tool(counted, "show", "tools.report", script=INDEX)[1]
+
+
+def test_branch_registration_is_scoped_and_does_not_switch_the_checkout(project):
+    phase(project, "setup")
+    commit(project)
+    branch = "topic/round,one"
+    git_in(project, "branch", branch)
+    path = project / ".planning/STATE.md"
+    for args in (("--register", "missing"), ("--register", branch, "--phase", "2")):
+        before = path.read_bytes()
+        assert phase(project, "branch", *args)[0] == 1
+        assert path.read_bytes() == before
+    for _ in range(2):
+        code, result = phase(project, "branch", "--register", branch, "--phase", "1")
+        assert code == 0 and result["data"]["registered_branches"] == ["main", branch]
+    assert subprocess.check_output(["git", "branch", "--show-current"], cwd=project, text=True).strip() == "main"
+    state(project, current_phase='"02"')
+    git_in(project, "branch", "topic/second")
+    code, result = phase(project, "branch", "--register", "topic/second", "--phase", "2")
+    assert code == 0 and result["data"]["registered_branches"] == ["main", "topic/second"]
+
+
+def test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch(tmp_path):
+    """The explicit adoption setting leaves the older checkout's status and transitions alone."""
+    old = tmp_path / "released/scripts"
+    old.mkdir(parents=True)
+    source = "skills/phase/process-phase/scripts/"
+    for name in ("phase_tool.py", "gates.json"):
+        (old / name).write_bytes(subprocess.check_output(["git", "show", f"{OLD_TAG}:{source}{name}"], cwd=ROOT))
+    repo = tmp_path / "legacy"
+    phase_dir = repo / ".planning/phases/05-local"
+    phase_dir.mkdir(parents=True)
+    state_text = "---\ncurrent_phase: 05\nphase_status: verified\nbase_branch: main\nphase_branch: main\n---\n"
+    (repo / ".planning/STATE.md").write_text(state_text)
+    (repo / ".planning/ROADMAP.md").write_text("## Phase 5: Local\n- **Slug:** local\n- **Status:** verified\n")
+    git_in(repo, "init", "-qb", "main")
+    commit(repo)
+    git_in(repo, "switch", "-qc", "topic/uncounted")
+    (phase_dir / "side.txt").write_text("one commit on the side branch\n")
+    commit(repo)
+    git_in(repo, "switch", "-q", "main")
+    updated = tmp_path / "updated"
+    shutil.copytree(repo, updated)
+    current = ROOT / source / "phase_tool.py"
+    for args in [("status",), ("advance", "--to", "gaps_found"), ("complete", "--phase", "05")]:
+        outcomes = []
+        for checkout, script in [(repo, old / "phase_tool.py"), (updated, current)]:
+            state_file = checkout / ".planning/STATE.md"
+            state_file.write_text(state_text)
+            result = subprocess.run([sys.executable, script, "--root", checkout, "--format", "json", *args],
+                                    cwd=checkout, capture_output=True)
+            outcomes.append((result.returncode, result.stdout, result.stderr, state_file.read_bytes(),
+                             (checkout / ".planning/ROADMAP.md").read_bytes()))
+        assert outcomes[0] == outcomes[1], args

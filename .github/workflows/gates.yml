@@ -70,5 +70,8 @@ jobs:
       - name: Judge the shipped trial and rehearsal examples
         run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require
 
+      - name: Judge the shipped phase branch examples
+        run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require
+
       - name: All tests
         run: uv run --no-project --python "${{ matrix.python }}" --with pytest python -m pytest tests -q -rs
