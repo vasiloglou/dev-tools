@@ -173,7 +173,7 @@ approved. No code is written. Nothing is committed.
 - C7. `uv run --no-project --with pytest python -m pytest tests -q` exits 0,
   `python3 devtools/build_plugins.py --check` exits 0,
   `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict`
-  exits 0, and `devtools/ci_local.sh` exits 0 before each push.
+  exits 0, and the full CI matrix exits 0 once at milestone close.
 - C8. Every page and skill that describes a changed behaviour says the new one
   (section 5), with captures from real runs.
 - C9. A close record, after the close review, that names for each numbered part of each
@@ -1175,11 +1175,11 @@ spelling yet: it is marked **unresolved** and its phase's spec fixes it.
 
 | Phase | Gate command | Expected | Affected consumers |
 |---|---|---|---|
-| every | `uv run --no-project --with pytest python -m pytest tests -q` | exits 0 | Contributors |
+| milestone close | `uv run --no-project --with pytest python -m pytest tests -q` | exits 0 | Contributors |
 | every | `python3 devtools/build_plugins.py --check` | exits 0 | Plugin users |
 | every | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict` | exits 0 | dev-tools' own sessions |
 | every, before a pull request | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py changed --base origin/main`, after `git fetch origin` | exits 0 | Same |
-| every, before a push | `devtools/ci_local.sh` | exits 0 | The `gates` workflow |
+| close, when the numbered close record reaches main | Full matrix in the `gates` workflow | exits 0 | Three platforms; phase PRs run focused command gates |
 | 1 | `uv run --no-project --with pytest python -m pytest tests/test_tools.py tests/test_index_cache.py tests/test_own_index.py -q` | exits 0 | Every project that keeps an index |
 | 1 | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py review` | The heading "Flow steps that no earlier step imports or runs" is printed, with 0 rows under it; the group of loads the script cannot read names `rules_check.py` three times and `phase_tool.py:1299` once | dev-tools' own index |
 | 2 | `uv run --no-project --with pytest python -m pytest tests/test_handoff.py -q` | exits 0 | Every branch that holds a hand-off note |

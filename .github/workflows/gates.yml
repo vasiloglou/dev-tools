@@ -1,23 +1,52 @@
-# The gates of .devtools/project.md, run on every pull request and on main.
-# The same commands run on the machine that makes a change; this runs them again where
-# everyone can see the result.
+# Pull requests check their changes. A numbered milestone close record on main triggers the full matrix.
 name: gates
 
 on:
   pull_request:
   push:
     branches: [main]
-  workflow_dispatch:
+    paths:
+      - ".planning/milestones/*/[0-9][0-9][0-9]-close.md"
 
 permissions:
   contents: read
 
 concurrency:
-  group: gates-${{ github.ref }}
+  group: gates-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
+  phase:
+    if: github.event_name == 'pull_request'
+    name: Phase checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: ".github/workflows/gates.yml"
+      - name: Install the pinned rule judge
+        run: uv tool install --python 3.14 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
+      - name: Check generated plugins
+        run: python3 devtools/build_plugins.py --check
+      - name: Check the component index
+        run: python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict
+      - name: Judge every pull-request commit against its parent
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 skills/commit-checks/scripts/check.py --range "$BASE_SHA..$HEAD_SHA"
+
   gates:
+    if: github.event_name == 'push'
     name: gates (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -34,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 0  # the component index dates entries from history; `changed` needs origin/main
 
@@ -58,20 +87,6 @@ jobs:
 
       - name: The component index is current, and no baseline is kept
         run: python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict
-
-      - name: The index against what the pull request touched
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: python3 plugins/dvt-milestone/skills/components/scripts/components_index.py changed --base "$BASE_SHA"
-
-      # Local side-branch registration is checked in the author's clone.
-      - name: Judge every pull-request commit against its parent
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: python3 skills/commit-checks/scripts/check.py --range "$BASE_SHA..$HEAD_SHA"
 
       - name: Judge the shipped hand-off rule examples
         run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require

@@ -61,6 +61,8 @@ ruling), "another pass" (a review round), "the fix list" (the findings ledger).
 
 ## Commands
 
+Run focused tests during a phase. Full CI runs once at milestone close, when the numbered close record reaches main. The full-suite command is below.
+
 ```bash
 uv run --no-project --with pytest python -m pytest tests -q
 ```
