@@ -149,12 +149,12 @@ def test_the_index_shows_which_script_runs_which():
     assert "phase.state" in reverse_edges("phase.coder_pool")
     rules = entry("components.rules")
     assert "- runs: components.index, phase.state\n" in rules and "- also_runs: components.index, phase.state\n" in rules
-    assert "- runs: components.rules\n" in entry("handoff.notes")
-    assert "- run_by: components.index, handoff.notes, phase.codex_gate, phase.state\n" in rules
+    assert "- runs: commits.install, components.rules\n" in entry("handoff.notes")
+    assert "- run_by: commits.check, components.index, handoff.notes, phase.codex_gate, phase.state\n" in rules
     assert "- runs: components.index, components.rules, phase.state\n" in entry("phase.codex_gate")
     review = index(ROOT, "review", "--all").stdout
     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
-    assert f"## Run-time loads an entry states and the code does not show ({6 + len(coder_targets)})\n" in review
+    assert f"## Run-time loads an entry states and the code does not show ({10 + len(coder_targets)})\n" in review
     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
     rules_script, phase_script = "skills/components/scripts/rules_check.py", "skills/phase/process-phase/scripts/phase_tool.py"
     found = []
@@ -164,10 +164,13 @@ def test_the_index_shows_which_script_runs_which():
         line, _, component = rest.partition(" ")
         call = (ROOT / path).read_text().splitlines()[int(line) - 1]
         found.append((path, component, how, "spec_from_file_location" in call, "run(" in call or "run_path(" in call))
-    assert len({row.split(" ")[0] for row in unread}) == 9, "nine call sites, each on a line of its own"
+    assert len({row.split(" ")[0] for row in unread}) == 14, "each run-time call site should occupy its own line"
     assert sorted(found) == sorted([("skills/coders/scripts/coders_tool.py", "(coders.attribution)", "runs", False, True),
                                     ("skills/components/scripts/components_index.py", "(components.index)", "runs", False, True),
                                     ("skills/phase/process-phase/scripts/codex_gate.py", "(phase.codex_gate)", "runs", False, True),
                                     (rules_script, "(components.rules)", "loads", True, False)]
                                    + [(rules_script, "(components.rules)", "runs", False, True)] * 2
-                                   + [(phase_script, "(phase.state)", "runs", False, True)] * 3), unread
+                                   + [(phase_script, "(phase.state)", "runs", False, True)] * 3
+                                   + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, False)] * 3
+                                   + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, True),
+                                      ("skills/dev-handoff/scripts/handoff.py", "(handoff.notes)", "runs", False, True)]), unread

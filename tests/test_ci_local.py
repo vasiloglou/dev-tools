@@ -26,7 +26,8 @@ def test_the_script_runs_every_gate_of_the_workflow():
     assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require" in gates
     assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require" in gates
     assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require" in gates
-    assert len(gates) == 8, gates
+    assert 'python3 skills/commit-checks/scripts/check.py --range "$BASE_SHA..$HEAD_SHA"' in gates
+    assert len(gates) == 9, gates
     body = SCRIPT.split("GATES='", 1)[1].split("'", 1)[0]
     for gate in gates:
         # The script adds `-p no:cacheprovider` so a run leaves no .pytest_cache in the clone.

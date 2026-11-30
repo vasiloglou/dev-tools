@@ -279,6 +279,7 @@ the main paths through the system are not described
 
 <section><div class="wrap narrow">
   <h2>A search receipt before a new module</h2>
+  <p>The <a href="adopt.html">adoption examples</a> install a pre-commit hook that checks the staged tree. Assign each new module to its component in the same commit. When the project enables <code>require_search</code>, the hook also checks for an earlier search and reuse decision. The delivered PR job evaluates each commit against its parent, so a later correction leaves the original failure visible.</p>
   <p>A project can enable <code>require_search</code> to check for a recorded search and a reuse decision. In this scratch checkout the first staged change has neither. The second cites a search taken after <code>src/read.py</code> existed. The third cites a search taken before the file was added.</p>
   <div class="term"><div class="bar"><i></i><i></i><i></i><b>Staged change with GND 0.6.0</b><em>captured</em></div>
   <pre>$ components changed --staged

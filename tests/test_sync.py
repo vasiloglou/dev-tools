@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -509,6 +510,7 @@ def test_the_gsd_history_line_says_whether_the_milestone_skills_are_synced_and_w
     project = tmp_path / "gsd-project"
     (project / ".planning").mkdir(parents=True)
     (project / ".planning/PROJECT.md").write_text("# Acme\n")
+    git(project, "init", "-qb", "main")
     (project / ".devtools.toml").write_text(
         (sync.SOURCE_ROOT / "examples/milestone-project.devtools.toml").read_text().replace('".planning"', '"docs/plan"'))
     run("survey", "--project", project)
@@ -553,10 +555,15 @@ def test_a_git_error_is_reported_not_taken_for_nothing_ignored(source, project, 
 def test_the_milestone_example_applies_as_it_is(tmp_path):
     project = tmp_path / "fresh"
     project.mkdir()
+    git(project, "init", "-qb", "main")
     (project / ".devtools.toml").write_text((sync.SOURCE_ROOT / "examples/milestone-project.devtools.toml").read_text())
     assert run("apply", "--project", project) == 0
     synced = sorted(json.loads((project / ".devtools-receipt.json").read_text())["files"])
     assert ".claude/skills/process-phase/references/milestone-record-format.md" in synced
+    assert any(unit["source"] == "skills/commit-checks" for unit in sync.shipped_units(sync.SOURCE_ROOT))
+    assert ".devtools/commit-checks/hooks/pre-commit" in synced
+    assert (project / ".devtools/commit-checks/hooks/pre-commit").stat().st_mode & 0o111
+    assert ".github/workflows/components-check.yml" in synced
     assert not any("{{devtools:" in (project / path).read_text() for path in synced)
     assert run("check", "--project", project) == 0
 
@@ -566,6 +573,7 @@ def test_review_pr_finds_process_phase_beside_it_in_the_milestone_example(tmp_pa
     # example must deliver both skills into one folder. project.md is the project's own file.
     project = tmp_path / "fresh"
     project.mkdir()
+    git(project, "init", "-qb", "main")
     (project / ".devtools.toml").write_text((sync.SOURCE_ROOT / "examples/milestone-project.devtools.toml").read_text())
     assert run("apply", "--project", project) == 0
     skill = project / ".claude/skills/review-pr"
@@ -581,6 +589,7 @@ def test_both_examples_deliver_handle_issue_and_it_passes_the_skill_check(tmp_pa
     # the phase tool's skill rules (name, description, no backticked file it lacks).
     project = tmp_path / "fresh"
     project.mkdir()
+    git(project, "init", "-qb", "main")
     (project / ".devtools.toml").write_text((sync.SOURCE_ROOT / "examples" / example).read_text())
     assert run("apply", "--project", project) == 0
     skill = project / ".claude/skills/handle-issue"
@@ -598,6 +607,7 @@ def test_both_examples_deliver_the_handoff_skills_with_the_script_they_share(tmp
     # tool's skill rules, and the settings the example writes are ones the script knows.
     project = tmp_path / "fresh"
     project.mkdir()
+    git(project, "init", "-qb", "main")
     (project / ".devtools.toml").write_text((sync.SOURCE_ROOT / "examples" / example).read_text())
     assert run("apply", "--project", project) == 0
     skills = project / ".claude/skills"
@@ -984,6 +994,7 @@ def test_each_example_applies_with_no_unit_report(tmp_path, capsys, example):
     # T18
     project = tmp_path / "fresh"
     project.mkdir()
+    git(project, "init", "-qb", "main")
     (project / ".devtools.toml").write_text((sync.SOURCE_ROOT / "examples" / example).read_text())
     code, out, _ = out_of(capsys, "apply", "--project", project)
     assert code == 0 and not any(h in out for h in HEADINGS), out
@@ -1321,6 +1332,7 @@ def test_the_examples_never_fetch_the_repository(tmp_path, capsys):
     # T13: the autouse fixture raises if one does.
     project = tmp_path / "fresh"
     project.mkdir()
+    git(project, "init", "-qb", "main")
     (project / ".devtools.toml").write_text((sync.SOURCE_ROOT / "examples/milestone-project.devtools.toml").read_text())
     assert run("apply", "--project", project) == 0
 
@@ -1587,3 +1599,57 @@ def test_a_dirty_check_that_fails_keeps_the_checkout(behind, monkeypatch):
     monkeypatch.setattr(sync.subprocess, "run", failing_status)
     resolved = sync.resolve_source(behind["clone"], as_is=False)
     assert resolved["state"] == "own-work" and "could not tell" in resolved["lines"][-1]
+
+
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+def test_example_hook_and_delivered_pr_command_judge_each_commit(tmp_path, workflow):
+    import shlex
+
+    root = tmp_path / "adopter"
+    (root / "src/myapp").mkdir(parents=True)
+    git(root, "init", "-qb", "main")
+    example = sync.SOURCE_ROOT / "examples" / f"{workflow}-project.devtools.toml"
+    (root / ".devtools.toml").write_bytes(example.read_bytes())
+    commit(root, "select example")
+    assert run("apply", "--project", root) == 0
+    base = commit(root, "adopt the checks")
+    module = root / "src/myapp/report.py"
+    contents = "def count():\n    return 1\n"
+    module.write_text(contents)
+    git(root, "add", "--", "src/myapp/report.py")
+
+    def attempt(message, *flags):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com",
+                               "commit", *flags, "-m", message], cwd=root, text=True, capture_output=True)
+
+    refused = attempt("unassigned module")
+    assert refused.returncode and "src/myapp/report.py" in refused.stdout + refused.stderr
+    assert git(root, "rev-parse", "HEAD") == base
+    catalog = root / "docs/components/COMPONENTS.md"
+    with catalog.open("a") as stream:
+        stream.write("\n### report.count\n- does: Count reports\n- verbs: count\n- status: canonical\n"
+                     "- modules: src/myapp/report.py\n")
+    subprocess.run([sys.executable, "scripts/components_index.py", "write"], cwd=root, check=True)
+    good = commit(root, "assign the module")
+
+    job = (root / ".github/workflows/components-check.yml").read_text()
+    assert "ref: ${{ github.event.pull_request.head.sha }}" in job
+    calls = [line.removeprefix("run: ") for line in map(str.strip, job.splitlines())
+             if line.startswith("run: ") and "--range" in line]
+    assert len(calls) == 1
+    def pr_check(head):
+        argv = shlex.split(calls[0].replace("$BASE_SHA", base).replace("$HEAD_SHA", head))
+        return subprocess.run(argv, cwd=root, text=True, capture_output=True)
+
+    approved = pr_check(good)
+    assert approved.returncode == 0, approved.stdout + approved.stderr
+    git(root, "switch", "-qc", "prior-bad-commit", base)
+    module.parent.mkdir(parents=True, exist_ok=True)
+    module.write_text(contents)
+    git(root, "add", "--", "src/myapp/report.py")
+    assert attempt("unassigned intermediate revision", "--no-verify").returncode == 0
+    git(root, "checkout", good, "--", "docs/components")
+    fixed = commit(root, "assign the module later")
+    assert git(root, "diff", good, fixed) == ""
+    rejected = pr_check(fixed)
+    assert rejected.returncode == 1 and "src/myapp/report.py" in rejected.stdout + rejected.stderr

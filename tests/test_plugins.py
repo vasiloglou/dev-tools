@@ -220,6 +220,10 @@ def test_coder_commands_from_each_delivered_layout(tmp_path, monkeypatch, workfl
     if layout == "plugin":
         skills = tmp_path / "cache" / "skills"
         shutil.copytree(ROOT / "plugins" / ("dvt-" + workflow), skills.parent)
+        assert (skills / "commit-checks/SKILL.md").is_file()
+        hook = skills / "commit-checks/hooks/pre-commit"
+        assert hook.read_bytes() == (ROOT / "skills/commit-checks/hooks/pre-commit").read_bytes()
+        assert hook.stat().st_mode & 0o111
         assert (skills / "coders/SKILL.md").is_file()
         assert (skills / "coders/scripts/coders_tool.py").read_bytes() == (ROOT / "skills/coders/scripts/coders_tool.py").read_bytes()
     else:

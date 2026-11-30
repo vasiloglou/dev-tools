@@ -1,0 +1,333 @@
+"""Check the Git index before a commit or replay every commit in BASE..TIP."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+
+INSTALL = 'uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"'
+INDEX = "skills/components/scripts/components_index.py"
+RULES = "skills/components/scripts/rules_check.py"
+PHASE = "skills/phase/process-phase/scripts/phase_tool.py"
+SETTINGS = ".devtools/commit-checks.settings.json"
+OVERRIDES = ".devtools/commit-overrides"
+
+
+def inside(root, name):
+    path = root / name
+    if Path(name).is_absolute() or ".." in Path(name).parts or not path.resolve().is_relative_to(root):
+        raise ValueError(f"path leaves checkout: {name!r}")
+    return path
+
+
+def read_object(path):
+    if not path.exists():
+        return {}
+    value = json.loads(path.read_bytes())
+    if not isinstance(value, dict):
+        raise ValueError(f"{path}: expected a JSON object")
+    return value
+
+
+def git(root, *args, env=None, data=None):
+    proc = subprocess.run(["git", "-C", str(root), *args], env=env, input=data, capture_output=True)
+    if proc.returncode:
+        raise ValueError(f"git {args[0]}: {os.fsdecode(proc.stderr).strip()}")
+    return proc.stdout
+
+
+def locations(root):
+    """Find installed tools from the sync map, plugin settings or conventional destinations."""
+    sources = {INDEX: "scripts/components_index.py", RULES: ".claude/skills/components/scripts/rules_check.py",
+               PHASE: ".claude/skills/process-phase/scripts/phase_tool.py"}
+    selected = set()
+    initial = {}
+    config = inside(root, ".devtools.toml")
+    if config.is_file():
+        import tomllib
+        for entry in tomllib.loads(config.read_text(encoding="utf-8")).get("sync", []):
+            src = Path(entry["source"])
+            for origin in sources:
+                path = Path(origin)
+                if not path.is_relative_to(src):
+                    continue
+                relative = path.relative_to(src)
+                if str(relative) in entry.get("exclude", []):
+                    continue
+                dest = Path(entry["dest"]) / relative
+                sources[origin] = dest.as_posix()
+                selected.add(origin)
+                key = path.with_suffix(".settings.json").name if src == path else relative.with_suffix(".settings.json").as_posix()
+                initial[origin] = entry.get("settings", {}).get(key, {})
+    receipt = read_object(inside(root, ".devtools-receipt.json")).get("files", {})
+    for dest, entry in receipt.items():
+        origin = entry.get("origin")
+        if origin in sources:
+            sources[origin] = dest
+            selected.add(origin)
+    plugin_config = inside(root, ".devtools/components_index.settings.json")
+    if INDEX not in selected and plugin_config.is_file():
+        sources[INDEX] = read_object(plugin_config).get("script_path", sources[INDEX])
+        index_path = inside(root, sources[INDEX])
+        if len(index_path.parents) > 3 and (index_path.parents[3] / ".claude-plugin/plugin.json").is_file():
+            sources[RULES] = str(Path(sources[INDEX]).with_name("rules_check.py"))
+            sibling = index_path.parents[3] / "skills/process-phase/scripts/phase_tool.py"
+            if PHASE not in selected and sibling.is_file():
+                sources[PHASE] = str(sibling.relative_to(root))
+    conventional = ".claude/skills/components/scripts/components_index.py"
+    if INDEX not in selected and not (root / sources[INDEX]).is_file() and (root / conventional).is_file():
+        sources[INDEX] = conventional
+    scripts = {key: inside(root, value) for key, value in sources.items()}
+    def settings(key):
+        project = inside(root, ".devtools/" + scripts[key].with_suffix(".settings.json").name)
+        adjacent = inside(root, str(scripts[key].with_suffix(".settings.json").relative_to(root)))
+        script = scripts[key]
+        plugin = len(script.parents) > 3 and (script.parents[3] / ".claude-plugin/plugin.json").is_file()
+        if script.is_file() or key in selected:
+            candidate = project if plugin else adjacent
+            if candidate.is_file():
+                return read_object(candidate)
+        else:
+            for candidate in (adjacent, project):
+                if candidate.is_file():
+                    return read_object(candidate)
+        return initial.get(key, {})
+    return scripts, selected, {key: settings(key) for key in scripts}
+
+
+def requirements(root):
+    scripts, selected, settings = locations(root)
+    config = read_object(inside(root, SETTINGS))
+    flags = (("require_search", settings[INDEX]), ("phase_branch_check", settings[PHASE]), ("project_rules", config))
+    for key, source in flags:
+        if type(source.get(key, False)) is not bool:
+            raise ValueError(f"{key} must be true or false")
+    required = any(source.get(key) for key, source in flags) or bool(settings[PHASE].get("paid_entry_points"))
+    command = shlex.split(settings[RULES].get("gnd_command", "gnd"))
+    if not command:
+        raise ValueError("gnd_command needs an executable")
+    return scripts, selected, settings, config, required, command
+
+
+def readiness(root, required, command, env, passive=False):
+    if not required:
+        return {"required": False}
+    result = {"required": True, "ok": False, "fix": INSTALL}
+    if passive and command != ["gnd"]:
+        result["detail"] = "custom GND command configured; run the installer with --doctor to check its version"
+        return result
+    try:
+        done = subprocess.run([*command, "--version"], cwd=root, env=env, capture_output=True, timeout=30)
+        output = os.fsdecode(done.stdout + done.stderr).strip()
+        version = re.fullmatch(r"gnd\s+(\d+)\.(\d+)\.(\d+)", output, re.I)
+        result["ok"] = bool(done.returncode == 0 and version and tuple(map(int, version.groups())) >= (0, 6, 0))
+        result["detail"] = output if result["ok"] else f"GND 0.6.0 or later required: {output or 'no version'} (exit {done.returncode})"
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        result["detail"] = f"GND unavailable: {exc}"
+    return result
+
+
+def run_check(root, env, label, argv):
+    print(f"{label}: {shlex.join([str(arg) for arg in argv])}", flush=True)
+    try:
+        done = subprocess.run(argv, cwd=root, env=env, capture_output=True)
+    except OSError as exc:
+        print(f"{label} could not run: {exc}")
+        return 2
+    output = os.fsdecode(done.stdout + done.stderr).strip()
+    if output:
+        print(output)
+    print(f"{label} exited {done.returncode}")
+    return done.returncode if done.returncode in (0, 1) else 2
+
+
+def command_overrides(root, paths, phase, planning):
+    records = {}
+    targets = {p for p in paths if Path(p).parent != Path(OVERRIDES)}
+    register = inside(root, str(planning / "DECISIONS.md"))
+    for name in sorted(set(paths) - targets):
+        path = inside(root, name)
+        if not path.is_file() or path.suffix != ".json":
+            continue
+        if path.is_symlink():
+            raise ValueError(f"{name}: the override must be a regular file in this commit")
+        row = read_object(path)
+        command, files, reason = row.get("command"), row.get("files"), row.get("reason")
+        if (not isinstance(command, str) or not command.strip() or not isinstance(files, list)
+                or not all(isinstance(f, str) for f in files) or not files or set(files) != targets
+                or not isinstance(reason, str) or not reason.strip() or row.get("version", 1) != 1):
+            raise ValueError(f"{name}: override needs command, all affected files and a reason")
+        decision = row.get("decision", "")
+        if phase or register.exists() or (root / planning / "STATE.md").is_file():
+            known = re.findall(r"^\|\s*(DEC-\d{3})\s*\|", register.read_text() if register.is_file() else "", re.M)
+            if decision not in known:
+                raise ValueError(f"{name}: override needs an existing decision id in {planning}/DECISIONS.md")
+        records[command] = f"override {name}: {command}: {reason} {decision}".rstrip()
+    return records
+
+
+def check_view(root, env, parent, paths, staged, sha, merge):
+    scripts, selected, settings, config, required, gnd = requirements(root)
+    ready = readiness(root, required, gnd, env)
+    status = 0
+    if required and not ready["ok"]:
+        print(f"required GND check could not run: {ready['detail']}\n{ready['fix']}")
+        status = 2
+    index, rules, phase = (scripts[k] for k in (INDEX, RULES, PHASE))
+    docs_dir = settings[INDEX].get("docs_dir", "docs/components")
+    catalog = inside(root, str(Path(docs_dir) / "COMPONENTS.md"))
+    planning = Path(settings[PHASE].get("planning_dir", ".planning"))
+    state = inside(root, str(planning / "STATE.md"))
+    search = settings[INDEX].get("require_search", False)
+    if index.is_file():
+        if not catalog.is_file():
+            print("component catalog missing from the judged tree; stage the catalog and its generated pages")
+            print("changed files:", ", ".join(sorted(paths)))
+            status = max(status, 1)
+        else:
+            status = max(status, run_check(root, env, "component index",
+                         [sys.executable, "-I", index, "--root", root, "--check", "--strict"]))
+        if search:
+            view = ["--staged"] if staged else ["--range", parent + ".." + sha]
+            if merge:
+                # A revision range ending at a merge also includes the side history.
+                # Its immutable checkout and first parent define this single comparison.
+                view = ["--base", parent]
+            status = max(status, run_check(root, env, "component search",
+                         [sys.executable, "-I", index, "--root", root, "changed", *view]))
+    elif INDEX in selected or search or catalog.is_file():
+        print(f"required component index could not run: {index.relative_to(root)} missing from the judged tree")
+        print("changed files:", ", ".join(sorted(paths)))
+        status = 2
+    else:
+        print("skip: component index not installed")
+    if required and not rules.is_file():
+        print(f"required rule checker could not run: {rules.relative_to(root)} missing")
+        status = 2
+    elif config.get("project_rules"):
+        status = max(status, run_check(root, env, "project rules",
+                     [sys.executable, "-I", rules, "--root", root, "check", "--require", "--base", parent]))
+    elif not rules.is_file():
+        print("skip: project rule checker not installed")
+    branch = settings[PHASE].get("phase_branch_check", False)
+    if branch and not phase.is_file():
+        print(f"required phase tool could not run: {phase.relative_to(root)} missing")
+        status = 2
+    elif staged and branch and state.is_file():
+        # status observes the real clone's local heads imported into this private index view.
+        proc = subprocess.run([sys.executable, "-I", phase, "--root", root, "--format", "json", "status"],
+                              cwd=root, env=env, capture_output=True)
+        envelope = json.loads(proc.stdout) if proc.stdout else {}
+        report = envelope.get("data", {})
+        if proc.returncode or "branch_check_error" in report or "branch_issues" not in report:
+            print("branch check could not run:", report.get("branch_check_error", envelope.get("error", os.fsdecode(proc.stderr))))
+            status = 2
+        elif report["branch_issues"]:
+            print("branch findings:", json.dumps(report["branch_issues"]))
+            status = max(status, 1)
+    elif not phase.is_file():
+        print("skip: phase branch checker not installed")
+    commands = config.get("commands", {})
+    if not isinstance(commands, dict):
+        raise ValueError(f"{SETTINGS}: commands must map names to argument lists")
+    overrides = command_overrides(root, paths, phase.is_file() or PHASE in selected, planning)
+    for name, argv in commands.items():
+        if not name.strip() or not isinstance(argv, list) or not argv or not all(isinstance(arg, str) for arg in argv):
+            raise ValueError(f"{SETTINGS}: command {name!r} needs a nonempty argument list")
+        result = run_check(root, env, name, argv)
+        if result == 1 and name in overrides:
+            print(overrides[name])
+        else:
+            status = max(status, result)
+    return status
+
+
+def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
+    root = temp / "checkout"
+    root.mkdir()
+    object_format = git(repo, "rev-parse", "--show-object-format").decode().strip()
+    git(root, "init", "-q", "--template=", "--object-format=" + object_format, env=env)
+    objects = git(repo, "rev-parse", "--path-format=absolute", "--git-path", "objects").rstrip(b"\n")
+    (root / ".git/objects/info/alternates").write_bytes(objects + b"\n")
+    if not parent:
+        empty = git(root, "mktree", env=env, data=b"").decode().strip()
+        parent = git(root, "commit-tree", empty, "-m", "empty comparison base", env=env).decode().strip()
+    if staged:
+        index = Path(os.fsdecode(git(repo, "rev-parse", "--path-format=absolute", "--git-path", "index").rstrip(b"\n")))
+        private = temp / "source-index"
+        if index.exists():
+            shutil.copyfile(index, private)
+        tree = git(repo, "write-tree", env=dict(os.environ, GIT_INDEX_FILE=str(private))).decode().strip()
+        refs = git(repo, "for-each-ref", "--format=update %(refname) %(objectname)", "refs/heads")
+        git(root, "update-ref", "--no-deref", "HEAD", parent, env=env)
+        if refs:
+            git(root, "update-ref", "--stdin", env=env, data=refs)
+            symbolic = subprocess.run(["git", "-C", repo, "symbolic-ref", "-q", "HEAD"], capture_output=True)
+            if not symbolic.returncode:
+                git(root, "symbolic-ref", "HEAD", symbolic.stdout.decode().strip(), env=env)
+    else:
+        tree = sha
+        git(root, "update-ref", "--no-deref", "HEAD", sha, env=env)
+    git(root, "read-tree", "--reset", "-u", tree, env=env)
+    project = inside(root, prefix)
+    if not project.is_dir():
+        print(f"skip: project {prefix} absent from this revision")
+        return 0
+    names = git(project, "diff", "--relative", "--cached", "--no-renames", "--name-only", "-z", parent, "--", ".", env=env)
+    return check_view(project, env, parent, [os.fsdecode(n) for n in names.split(b"\0") if n], staged, sha, merge)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--staged", action="store_true")
+    group.add_argument("--range", dest="revisions", metavar="BASE..TIP")
+    group.add_argument("--doctor-gnd", action="store_true")
+    parser.add_argument("--passive", action="store_true")
+    args = parser.parse_args()
+    try:
+        repo = Path(os.fsdecode(git(args.root, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve()
+        prefix = args.root.resolve().relative_to(repo)
+        env = os.environ.copy()
+        for key in git(repo, "rev-parse", "--local-env-vars").decode().splitlines():
+            env.pop(key, None)
+        env.update(GIT_AUTHOR_NAME="commit checks", GIT_AUTHOR_EMAIL="checks@invalid",
+                   GIT_COMMITTER_NAME="commit checks", GIT_COMMITTER_EMAIL="checks@invalid", PYTHONDONTWRITEBYTECODE="1")
+        if args.doctor_gnd:
+            *_, required, command = requirements(repo / prefix)
+            print(json.dumps(readiness(repo / prefix, required, command, env, args.passive)))
+            return 0
+        if args.staged:
+            head = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "--quiet", "HEAD"],
+                                  capture_output=True)
+            if head.returncode not in (0, 1):
+                raise ValueError("could not resolve HEAD")
+            comparisons = [("", head.stdout.decode().strip(), False)]
+        else:
+            refs = args.revisions.split("..")
+            if len(refs) != 2 or "..." in args.revisions or not all(refs):
+                raise ValueError("expected --range BASE..TIP")
+            start, stop = [git(repo, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
+                           for ref in refs]
+            history = git(repo, "rev-list", "--reverse", "--topo-order", "--parents", start + ".." + stop)
+            comparisons = [(row[0], row[1] if len(row) > 1 else "", len(row) > 2) for row in
+                           (line.split() for line in history.decode().splitlines())]
+        status = 0
+        for sha, parent, merge in comparisons:
+            print("checking", sha or "staged tree", flush=True)
+            with tempfile.TemporaryDirectory(prefix="commit-checks-") as directory:
+                status = max(status, snapshot(repo, prefix, Path(directory).resolve(), env, args.staged, sha, parent, merge))
+        return status
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        print(f"commit checks could not run: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

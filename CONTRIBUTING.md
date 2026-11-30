@@ -6,6 +6,20 @@ Nobody else can approve or merge.
 
 ## How a change gets in
 
+Install the commit hook once in your clone. Use the GND version used by CI so
+the search requirement can be judged locally.
+
+```bash
+uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
+python3 skills/commit-checks/scripts/install.py
+```
+
+For a new module, run the component index's `search --record` before creating it,
+then record the reuse decision and stage both records with the change. The hook
+checks staged bytes. To reproduce the PR check locally after fetching `origin/main`,
+run `python3 skills/commit-checks/scripts/check.py --range origin/main..HEAD`. A
+later fix leaves an earlier failing commit visible in that range.
+
 1. **Open an issue for anything larger than a fix.** Say what went wrong or what is
    missing. For a defect, include the command you ran and what it printed.
 2. **Fork the repository and branch from `main`.** You need no access to this

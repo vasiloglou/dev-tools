@@ -64,6 +64,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - codex review: review.rounds
 - coding assistants: phase.coder_pool
 - coding round gate: phase.codex_gate
+- command override: commits.check
 - compare before replacing: sync.copies
 - compare trials: coders.attribution
 - complete phase: phase.state
@@ -88,7 +89,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - devtools token: plugins.build
 - devtools-receipt: sync.copies
 - devtools.toml: sync.copies
-- doctor: handoff.notes
+- doctor: commits.install, handoff.notes
 - does the project already have: components.index
 - draft entries: components.index
 - dry run conversion: migrate.from_gsd
@@ -103,6 +104,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - escape a name in output: components.index
 - evidence check: phase.state
 - exclude files: sync.copies
+- existing hooks: commits.install
 - external libraries: components.index
 - facts for rules: components.index
 - fail on a reread line: components.index
@@ -119,6 +121,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - folder moved to another component: components.index
 - forbidden imports: components.rules
 - force overwrite: sync.copies
+- fresh clone: commits.install
 - gate problems: phase.state
 - gemini coder: phase.coder_pool
 - generate index: components.index
@@ -128,6 +131,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - git numstat: phase.codex_gate
 - github release: plugins.release
 - gnd check: components.rules
+- gnd readiness: commits.check
 - golden diff: phase.state
 - gsd hooks in settings: migrate.from_gsd
 - gsd requirements: migrate.from_gsd
@@ -138,6 +142,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - hand off: handoff.notes
 - hand-off level: handoff.notes
 - handoff note: handoff.notes
+- hook readiness: commits.install
+- hooks path: commits.install
 - how many coders: phase.coder_pool
 - ignore supervisor files: phase.codex_gate
 - ignored file moved to another component: components.index
@@ -150,6 +156,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - inferred co-author: coders.attribution
 - init phase folder: phase.state
 - inserted phase: phase.test_selection
+- install commit hook: commits.install
 - install skills: sync.copies
 - installed from plugin note: plugins.build
 - interrupted apply: sync.copies
@@ -180,6 +187,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - migrate gsd: migrate.from_gsd
 - migration check: phase.state
 - minor version: plugins.release
+- missing judge: commits.check
 - module moved to another component: components.index
 - module removed from a component: components.index
 - module_runs fact: components.index
@@ -197,6 +205,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - one script runs another: components.index
 - outside allowlist: phase.codex_gate
 - parallel tracks: phase.coder_pool
+- parent commit: commits.check
 - parked phases: migrate.from_gsd
 - parse cache: components.index
 - patch version: plugins.release
@@ -221,9 +230,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - pr review: review.rounds
 - private module rule: components.rules
 - project behind dev-tools: sync.copies
+- project commands: commits.check
 - project folder not utf-8: components.index
 - project folder with a line break: components.index
 - pull ignored files: handoff.notes
+- pull request range: commits.check
 - push release tag: plugins.release
 - pytest phase option: phase.test_selection
 - pytest plugin: phase.test_selection
@@ -281,6 +292,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - snapshot of the checkout: handoff.notes
 - source encoding: components.index
 - spec_from_file_location: components.index
+- staged commit gate: commits.check
 - stale local main: components.index
 - stamp coder: coders.attribution
 - standing check for code fitted to its examples: review.rounds
@@ -339,7 +351,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_coders.py, tests/test_plugins.py
 
 ### plugins.build
-- does: Build the dvt-phase and dvt-milestone plugins including their shared coder attribution skill in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
+- does: Build the dvt-phase and dvt-milestone plugins including their shared coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
 - verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvt-phase, dvt-milestone, installed from plugin note, plugin agents, file modes, remove stale plugin files
 - status: canonical
 - modules: devtools/build_plugins.py
@@ -391,6 +403,29 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ## The component index
 
+### commits.check
+- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py)
+- verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
+- status: canonical
+- modules: skills/commit-checks/scripts/check.py
+- uses: (none)
+- used_by: (none)
+- runs: components.index, components.rules, phase.state
+- run_by: commits.install
+- also_runs: components.index, components.rules, phase.state
+- tests: tests/test_commit_checks.py
+
+### commits.install
+- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py)
+- verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness
+- status: canonical
+- modules: skills/commit-checks/scripts/install.py
+- uses: (none)
+- used_by: (none)
+- runs: commits.check
+- run_by: handoff.notes
+- tests: tests/test_commit_install.py
+
 ### components.index
 - does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.
 - verbs: component index, component catalog, search components, find existing code, does the project already have, generate index, check index stale, strict check, validate catalog, starter catalog, list components by area, unassigned modules, coverage, unassigned baseline, refuse a baseline, allow baseline, count extra dirs, draft entries, changed since base, base behind its upstream, stale local main, new caller of deprecated component, entries to reread, mark an entry reread, unanswered reread line, fail on a reread line, strict changed, module removed from a component, module moved to another component, deleted reread line, new public names not in verbs, removed names still described, edited line that is no field, where an entry ends, field under a later heading, path spelling, folder moved to another component, ignored file moved to another component, file name git quotes, file name with a line break, file name not UTF-8, link without its target, project folder with a line break, project folder not UTF-8, escape a name in output, source encoding, sha256 repository, review the index, duplicate names, import loops, show component, import graph, facts for rules, external libraries, parse cache, run-time loads, one script runs another, runs and run_by lines, also_runs, stated load, loads the script cannot read, subprocess call to a sibling script, runpy run_path, spec_from_file_location, component_runs fact, module_runs fact
@@ -399,7 +434,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.rules
-- run_by: coders.attribution, components.rules, phase.codex_gate
+- run_by: coders.attribution, commits.check, components.rules, phase.codex_gate
 - part_of: subsystem.rule_check
 - also_runs: components.rules
 - tests: tests/test_tools.py, tests/test_index_cache.py
@@ -414,7 +449,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.index, phase.state
-- run_by: components.index, handoff.notes, phase.codex_gate, phase.state
+- run_by: commits.check, components.index, handoff.notes, phase.codex_gate, phase.state
 - part_of: subsystem.rule_check
 - also_runs: components.index, phase.state
 - tests: tests/test_tools.py, tests/test_phase_branch_rules.py
@@ -424,13 +459,14 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## Moving work between assistants and machines
 
 ### handoff.notes
-- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py) The writer binds a byte-preserving inventory to the note. The receiver checks it and reports optional verified prose and GND findings.
+- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py) The writer binds a byte-preserving inventory to the note. The receiver checks it and reports optional verified prose and GND findings.. Doctor reports installation of the commit checks in projects that take them
 - verbs: hand off, handoff note, take over, takeover ready, continue on another machine, switch assistant, carry ignored files, pull ignored files, what would be lost, list handoffs, doctor, snapshot of the checkout, key files, ignored inventory, hand-off level, show note, secret in note, slash commands in note, paused phase, rsync over ssh, tracked files never replaced
 - status: canonical
 - modules: skills/dev-handoff/scripts/handoff.py
 - uses: (none)
 - used_by: (none)
-- runs: components.rules
+- runs: commits.install, components.rules
+- also_runs: commits.install
 - tests: tests/test_handoff.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index), and its phase-1-r3 and r4 repairs (e2b2762, 22d6258). takeover checks and reports the branch already checked out; it does not switch or fetch. It is not ready while an ignored path the note was written with, other than a key file, does not exist here, or while the new inventory cannot be verified. It uses path existence for readiness and can report folder counts through GND, redacting one that looks like a key only in the report. A missing key file is reported in missing_keys and does not block. write keeps every line it generates to one line: a value that holds a line break (the remote's path, the base, --from, the project's setup command) is JSON-escaped, so it cannot print a snapshot marker or the ignored-files heading on a line of its own (the review of vasiloglou/dev-tools#37, F1). carry and pull are dry runs until --yes and never replace a file the receiving checkout tracks; a pull from another host sends this script over ssh on stdin.
 
@@ -458,7 +494,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: components.rules, phase.coder_pool
-- run_by: components.rules, phase.codex_gate
+- run_by: commits.check, components.rules, phase.codex_gate
 - part_of: subsystem.phase_status, subsystem.rule_check
 - also_runs: components.rules
 - tests: tests/test_tools.py, tests/test_phase_branches.py
@@ -510,7 +546,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-11-29, held-by-checks phase 1 (issue 39): the load is now read from the code (plugins.release runs plugins.build); the flow is as described
+- reread: 2026-11-29, held-by-checks phase 6: the builder includes the commit-check unit in both plugins and keeps the hook executable; the release flow still runs that builder.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker.

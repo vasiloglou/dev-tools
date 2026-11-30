@@ -1,0 +1,255 @@
+"""Real commit hooks and immutable pull-request comparisons."""
+import json
+import os
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+CHECK = ROOT / "skills/commit-checks/scripts/check.py"
+INSTALL = CHECK.with_name("install.py")
+SETTINGS = ".devtools/commit-checks.settings.json"
+
+
+def run(root, *args, code=0, env=None):
+    done = subprocess.run(args, cwd=root, env=env, capture_output=True, text=True)
+    assert done.returncode == code, (args, done.stdout, done.stderr)
+    return (done.stdout + done.stderr).strip()
+
+
+def git(root, *args, **kwargs):
+    return run(root, "git", *args, **kwargs)
+
+
+def put(root, name, value):
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(value if isinstance(value, str) else json.dumps(value))
+    return path
+
+
+@pytest.fixture
+def repo(tmp_path):
+    git(tmp_path, "init", "-qb", "main")
+    git(tmp_path, "config", "user.name", "Commit Fixture")
+    git(tmp_path, "config", "user.email", "commit@example.invalid")
+    return tmp_path
+
+
+def commit(root, label, bypass=False):
+    git(root, "add", ".")
+    git(root, "commit", *(["--no-verify"] if bypass else []), "-qm", label)
+    return git(root, "rev-parse", "HEAD")
+
+
+def check(root, *view, **kwargs):
+    return run(root, sys.executable, CHECK, "--root", root, *view, **kwargs)
+
+
+def seed_index(repo, search=False):
+    path = repo / "scripts/components_index.py"
+    path.parent.mkdir(parents=True)
+    shutil.copyfile(ROOT / "skills/components/scripts/components_index.py", path)
+    put(repo, "scripts/components_index.settings.json",
+        {"package_dir": "src/app", "docs_dir": "catalog", "script_path": "scripts/components_index.py",
+         "require_search": search})
+    (repo / "src/app").mkdir(parents=True)
+    run(repo, sys.executable, path, "write")
+    return path
+
+
+def assign(repo, index, name):
+    with (repo / "catalog/COMPONENTS.md").open("a") as f:
+        f.write(f"\n### app.reader\n- does: Read a file.\n- verbs: read file\n- status: canonical\n- modules: {name}\n")
+    run(repo, sys.executable, index, "write")
+
+
+def test_real_hook_and_each_range_commit_checks_staged_modules(repo):
+    index = seed_index(repo)
+    run(repo, sys.executable, INSTALL, "--root", repo)
+    base = commit(repo, "equipment")
+    name = "src/app/reader.py"
+    put(repo, name, '"""Read a file."""\n')
+    git(repo, "add", name)
+    assign(repo, index, name)  # still unstaged
+    before = (repo / ".git/index").read_bytes()
+    out = check(repo, "--staged", code=1)
+    assert "no component: " + name in out and before == (repo / ".git/index").read_bytes()
+    out = git(repo, "commit", "-qm", "unassigned", code=1)
+    assert "no component: " + name in out and git(repo, "rev-parse", "HEAD") == base
+    git(repo, "commit", "--no-verify", "-qm", "unassigned")
+    bad = git(repo, "rev-parse", "HEAD")
+    good = commit(repo, "assign the reader")
+    out = check(repo, "--range", base + ".." + good, code=1)
+    assert bad in out and good in out and "no component: " + name in out
+    check(repo, "--range", bad + ".." + good)
+
+
+def test_scoped_override_with_valid_decision_is_printed_by_hook_and_replay(repo):
+    put(repo, SETTINGS, {"commands": {"read input": [sys.executable, "verify.py"]}})
+    put(repo, "verify.py", "from pathlib import Path\np=Path('input.txt')\n"
+        "print('input needs a value' if p.exists() else 'ready')\nraise SystemExit(int(p.exists()))\n")
+    put(repo, ".planning/DECISIONS.md", "| DEC-007 | owner accepted |\n")
+    run(repo, sys.executable, INSTALL, "--root", repo)
+    base = commit(repo, "equipment")
+    put(repo, "input.txt", "")
+    record = {"command": "read input", "files": ["input.txt"], "reason": "approved fixture", "decision": "DEC-008"}
+    path = put(repo, ".devtools/commit-overrides/input.json", record)
+    git(repo, "add", ".")
+    out = check(repo, "--staged", code=2)
+    assert "existing decision" in out
+    path.write_text(json.dumps(dict(record, decision="DEC-007")))
+    git(repo, "add", ".")
+    for out in (git(repo, "commit", "-qm", "reviewed input"), check(repo, "--range", base + "..HEAD")):
+        assert "read input exited 1" in out and "input needs a value" in out
+        assert "override .devtools/commit-overrides/input.json" in out and "DEC-007" in out
+    put(repo, "later.txt", "different change\n")
+    git(repo, "add", "later.txt")
+    assert "read input exited 1" in check(repo, "--staged", code=1)
+
+
+def test_nested_project_honors_alternate_index_and_real_range_commit(repo):
+    project = repo / "nested"
+    put(project, "value", "old")
+    argv = [sys.executable, "inspect_tree.py"]
+    put(project, SETTINGS, {"commands": {"read value": argv}})
+    put(project, "inspect_tree.py", "from pathlib import Path\nimport subprocess\n"
+        "print('actual revision', subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip())\n"
+        "print('value',Path('value').read_text())\n")
+    base = commit(repo, "seed")
+    put(project, "value", "new")
+    alternate = repo / ".git/fixture-index"
+    shutil.copyfile(repo / ".git/index", alternate)
+    env = dict(os.environ, GIT_INDEX_FILE=str(alternate))
+    git(project, "add", "value", env=env)
+    put(project, "value", "unstaged")
+    before = ((repo / ".git/index").read_bytes(), alternate.read_bytes())
+    out = check(project, "--staged", env=env)
+    assert "value new" in out and "value unstaged" not in out
+    assert before == ((repo / ".git/index").read_bytes(), alternate.read_bytes())
+    git(repo, "commit", "-qm", "selected change", env=env)
+    tip = git(repo, "rev-parse", "HEAD")
+    out = check(project, "--range", base + ".." + tip)
+    assert "actual revision " + tip in out and "value new" in out
+
+
+@pytest.mark.parametrize("mode", ["missing", "old", "failed-judge"])
+def test_required_gnd_unavailable_refuses_unrelated_changes_and_range(repo, mode):
+    seed_index(repo, search=True)
+    dest = repo / ".claude/skills/components"
+    shutil.copytree(ROOT / "skills/components", dest, ignore=shutil.ignore_patterns("__pycache__"))
+    command = "nonexistent-fixture-gnd"
+    if mode != "missing":
+        put(repo, "judge.py", "import sys\n"
+            f"if sys.argv[1:] == ['--version']:\n print('gnd {'0.5.2' if mode == 'old' else '0.6.0'}')\n sys.exit(0)\n"
+            "sys.exit(2)\n")
+        command = shlex.join([sys.executable, "judge.py"])
+    put(repo, ".claude/skills/components/scripts/rules_check.settings.json", {"gnd_command": command})
+    run(repo, sys.executable, INSTALL, "--root", repo)
+    base = commit(repo, "equipment", bypass=True)
+    put(repo, "notice", "unrelated change")
+    git(repo, "add", "notice")
+    before = (repo / ".git/index").read_bytes()
+    out = check(repo, "--staged", code=2)
+    assert "v0.6.0" in out and (repo / ".git/index").read_bytes() == before
+    git(repo, "commit", "-qm", "must be refused", code=1)
+    assert git(repo, "rev-parse", "HEAD") == base
+    git(repo, "commit", "--no-verify", "-qm", "test replay")
+    assert "v0.6.0" in check(repo, "--range", base + "..HEAD", code=2)
+    assert json.loads(check(repo, "--doctor-gnd"))["ok"] == (mode == "failed-judge")
+
+
+def test_equipment_absent_and_no_requirements_allows_commit(repo):
+    put(repo, "readme.txt", "new")
+    git(repo, "add", ".")
+    out = check(repo, "--staged")
+    assert "skip: component index not installed" in out and "skip: project rule checker not installed" in out
+    assert json.loads(check(repo, "--doctor-gnd")) == {"required": False}
+    put(repo, "scripts/components_index.settings.json", {"require_search": True})
+    git(repo, "add", ".")
+    out = check(repo, "--staged", code=2)
+    assert "required component index could not run" in out and "required rule checker could not run" in out
+
+
+@pytest.mark.skipif(not shutil.which("gnd"), reason="requires the pinned GND judge")
+def test_local_phase_branch_changes_do_not_change_pr_result(repo, tmp_path_factory):
+    phase = ".claude/skills/process-phase"
+    shutil.copytree(ROOT / "skills/phase/process-phase", repo / phase, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(ROOT / "skills/components", repo / ".claude/skills/components",
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    (repo / ".claude/skills/components/scripts/components_index.py").unlink()
+    put(repo, phase + "/scripts/phase_tool.settings.json", {"phase_branch_check": True})
+    put(repo, ".planning/STATE.md", "---\ncurrent_phase: 01\nphase_status: not_started\nbase_branch: main\n---\n")
+    put(repo, ".planning/ROADMAP.md", "## Phase 1: Reader\n- **Slug:** reader\n")
+    put(repo, ".planning/phases/01-reader/01-CONTEXT.md", "Fixture phase\n")
+    base = commit(repo, "equipment")
+    put(repo, "notice", "record")
+    tip = commit(repo, "notice")
+    other = tmp_path_factory.mktemp("second-clone")
+    git(repo, "clone", "-q", str(repo), str(other))
+    git(repo, "switch", "-qc", "unpublished")
+    put(repo, ".planning/phases/01-reader/local.md", "local work")
+    commit(repo, "local phase work")
+    git(repo, "switch", "-q", "main")
+    def branch_report(clone):
+        tool = clone / phase / "scripts/phase_tool.py"
+        return json.loads(run(clone, sys.executable, tool, "--format", "json", "status"))["data"]["phase_branches"]
+    assert branch_report(repo) == [{"branch": "unpublished", "registered": False}]
+    assert branch_report(other) == []
+    assert "unpublished" in check(repo, "--staged", code=1)
+    check(other, "--staged")
+    for clone in (repo, other):
+        check(clone, "--range", base + ".." + tip)
+
+
+@pytest.mark.skipif(not shutil.which("gnd"), reason="requires the pinned GND judge")
+def test_ancestral_search_and_new_assignment_satisfy_both_checks(repo):
+    index = seed_index(repo, search=True)
+    shutil.copytree(ROOT / "skills/components", repo / ".claude/skills/components",
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    run(repo, sys.executable, INSTALL, "--root", repo)
+    base = commit(repo, "take the search requirement")
+    result = run(repo, sys.executable, index, "search", "--record", "read file")
+    receipt = result.split("receipt: ")[-1].strip()
+    commit(repo, "record the search before the module exists")
+    name = "src/app/reader.py"
+    put(repo, name, "def read():\n    return 1\n")
+    assign(repo, index, name)
+    git(repo, "add", ".")
+    out = check(repo, "--staged", code=1)
+    assert "module_search" in out and "component index exited 0" in out
+    run(repo, sys.executable, index, "decision", "--action", "new", "--reason", "A new reader is needed",
+        "--file", name, "--receipt", receipt)
+    tip = commit(repo, "assign the reader with search evidence")
+    out = check(repo, "--range", base + ".." + tip)
+    assert out.count("component search exited 0") == 2
+
+
+def test_judged_settings_symlink_cannot_read_the_working_tree(repo):
+    outside = put(repo.parent, "other-settings.json", {"commands": {}})
+    settings = repo / SETTINGS
+    settings.parent.mkdir()
+    settings.symlink_to(outside)
+    git(repo, "add", ".")
+    assert "path leaves checkout" in check(repo, "--staged", code=2)
+
+
+def test_one_commit_merge_comparison_keeps_second_parent_search_ancestry(repo):
+    # A project command that reads Git observes the actual merge, including both parents.
+    put(repo, SETTINGS, {"commands": {"inspect": [sys.executable, "parents.py"]}})
+    put(repo, "parents.py", "import subprocess\nprint(subprocess.check_output("
+        "['git','show','-s','--format=%P','HEAD'],text=True).strip())\n")
+    base = commit(repo, "equipment")
+    git(repo, "switch", "-qc", "side")
+    put(repo, "side.txt", "side")
+    side = commit(repo, "side")
+    git(repo, "switch", "-q", "main")
+    put(repo, "main.txt", "main")
+    main = commit(repo, "main")
+    git(repo, "merge", "--no-ff", "-qm", "merge", "side")
+    out = check(repo, "--range", base + "..HEAD")
+    assert out.count("checking ") == 3 and main + " " + side in out

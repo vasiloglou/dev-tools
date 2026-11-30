@@ -33,6 +33,12 @@ project belongs in the shared skill under `skills/`, not here.
 - **Workflow skills of its own.** None. `adopt-devtools` and `move-from-gsd` are part of
   the product; they do not own work in this repository.
 
+D15 of `held-by-checks` enables `require_search` here. Install the shared hook in each
+clone with `python3 skills/commit-checks/scripts/install.py`. Before adding a module,
+record the search and the decision with the project's component index. Stage that
+evidence with the change. The PR workflow judges each commit even if a local hook was
+bypassed. Phase-branch registration is a local observation at advance and complete.
+
 ## Which lane a piece of work takes
 
 The owner says which. Where the owner has not said, propose one of these and wait:
@@ -64,6 +70,8 @@ Run from the repository root, with Python 3.11 or newer.
 | Whether a release is due | `python3 devtools/release_plugins.py status` |
 | The component index is current, and no baseline is kept (`allow_baseline` is false here; when a phase closes; `tests/test_own_index.py` runs it too) | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict` |
 | The index against what a change touched (before a pull request, after `git fetch origin`) | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py changed --base origin/main` |
+| The staged change satisfies this project's component and search requirements | `python3 skills/commit-checks/scripts/check.py --staged` |
+| Every commit in the proposed branch satisfies those requirements | `python3 skills/commit-checks/scripts/check.py --range origin/main..HEAD` |
 | The CI's jobs, run here as CI runs them (before a push; after `git fetch origin`) | `devtools/ci_local.sh` |
 
 There is no lint command. The tests run on the machine that makes the change, and the

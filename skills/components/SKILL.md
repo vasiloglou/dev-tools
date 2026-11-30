@@ -284,8 +284,9 @@ The index must change in the same commit as the code.
   component's `reread:` line. Use `--strict` when closing a phase and in CI.
 
   The PR body gets one line: what you searched before writing, what you reused, and the
-  summary line the check printed. A project can run the same command in its CI
-  (`examples/components-check.yml` in the dev-tools repository is a GitHub Actions job).
+  summary line the check printed. Both adopter examples deliver `.github/workflows/components-check.yml`. Its
+  commit checks replay each revision in the PR against its parent. With `require_search`
+  enabled, each revision must carry the search evidence its changes require.
 
 ## Build: a project with no catalog
 
