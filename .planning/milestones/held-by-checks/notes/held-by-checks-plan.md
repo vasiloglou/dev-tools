@@ -1328,3 +1328,12 @@ Each row is one thing a source asks for. The close record answers each O row (C9
 | OC.2 | A pre-0.1.4 note with a newline in a path can read as ready (`component-index` close, residual) | 2: P2.4, through D11 |
 | OC.3 | No test names an uncommitted file with a line break (`component-index` close, Q11) | 2: P2.6 |
 | OC.4 | `handoff.notes` is older than its code (`issue-sweep` close, J7, in part) | 2: the entry is reread |
+
+### Close amendments and provenance, 2026-11-29
+
+The original plan wording above remains the record of the plan gate. The close ruling adopts these amendments.
+
+- For Q6 and D25, [record 005](../005-phase-4.md) documents the adoption of native GND experiment metadata after upstream issue 357 closed. The trial reader and closure checks use that evidence. The earlier alternative of maintaining the missing fields separately is retired.
+- For C5 and D21, [record 006](../006-phase-5.md) establishes which commits belong to a local branch, including a merge resolution that changes a phase path. A base-only merge supplies no such observation. [Records 007](../007-phase-5-ci.md) and [008](../008-phase-5-integration.md) document the Git-index and integration repairs.
+- For C7, D26 and OS.2, [record 009](../009-phase-6.md) records GND 0.6.0 and the owner’s change to CI cadence. The full matrix runs once on the merged close commit. A phase pull request checks its commit range on Linux. The dvt version prepared for the release is 0.1.21, which includes changes since the last published tag, 0.1.9.
+- The opening status and the phase outlines describe the plan gate. All six phase specs subsequently received owner gates and merged. Codex reviewed phase 1, and the owner authorized Claude Code for phases 2–6. The phase records and the close review identify the bytes each reviewer saw.
