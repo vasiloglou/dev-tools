@@ -9,13 +9,13 @@ Build the Claude Code plugins in plugins/ from the skills in this repository.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `version() -> str` | function | 44 | (no docstring) |
-| `note(plugin) -> str` | function | 127 | What a skill installed from the plugin reads first: where the project's own files are. |
-| `rewrite(text, plugin, origin, hits) -> str` | function | 139 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
-| `shipped(folder)` | function | 153 | (no docstring) |
-| `build_plugin(name, spec, hits) -> dict[str, bytes]` | function | 160 | (no docstring) |
-| `build() -> dict[Path, bytes]` | function | 190 | (no docstring) |
-| `stale(wanted) -> list[str]` | function | 211 | (no docstring) |
-| `main(argv) -> int` | function | 218 | (no docstring) |
+| `note(plugin) -> str` | function | 140 | What a skill installed from the plugin reads first: where the project's own files are. |
+| `rewrite(text, plugin, origin, hits) -> str` | function | 152 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
+| `shipped(folder)` | function | 166 | (no docstring) |
+| `build_plugin(name, spec, hits) -> dict[str, bytes]` | function | 173 | (no docstring) |
+| `build() -> dict[Path, bytes]` | function | 203 | (no docstring) |
+| `stale(wanted) -> list[str]` | function | 224 | (no docstring) |
+| `main(argv) -> int` | function | 231 | (no docstring) |
 
 ## devtools.from_gsd — `devtools/from_gsd.py`
 Components: migrate.from_gsd

@@ -183,11 +183,11 @@ claude plugin marketplace add vasiloglou/dev-tools
 claude plugin install dvt-phase@dvt
 ```
 
-`dvt-phase` holds the phase workflow, its helper agents and the component index;
-`dvt-milestone` holds the milestone workflow, `review-pr` and the component index. Both
-hold `coders`, `handle-issue`, `dev-handoff` and `dev-takeover`. Their
+`dvt-phase` holds the phase workflow and its helper agents. `dvt-milestone` holds the
+milestone workflow. Each includes the component index, `review-pr`, `coders`,
+`handle-issue`, `dev-handoff` and `dev-takeover`. Their
 skills and agents are named after the plugin: `/dvt-phase:process-phase`,
-`dvt-phase:phase-implementer`, `/dvt-milestone:review-pr`. `--scope project` records the
+`dvt-phase:phase-implementer`, `/dvt-phase:review-pr`, `/dvt-milestone:review-pr`. `--scope project` records the
 plugin in the project's `.claude/settings.json`, so every teammate gets it.
 
 A plugin is one copy that every project shares, so what a synced copy keeps beside the skill
