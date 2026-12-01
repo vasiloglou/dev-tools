@@ -237,6 +237,8 @@ def test_under_codex_the_reviewer_is_claude_in_plan_mode_and_auto_needs_a_harnes
     [call] = calls(project)
     assert call["tool"] == "claude" and call["stdin"] == ""
     assert call["argv"][:6] == ["-p", "--model", "opus", "--permission-mode", "plan", "--add-dir"]
+    folder = (project / "reviews/plan-r1").resolve()
+    assert call["argv"][6:] == [str(folder), "--", f"Read {folder}/BRIEF.md and follow it."]
     assert (project / "reviews/plan-r1/review.md").read_text() == "No defects found.\nVERDICT: APPROVE\n"
 
 
