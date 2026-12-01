@@ -104,6 +104,20 @@ def test_phase_tool_in_a_plugin_reads_the_projects_settings(installed):
     assert json.loads(status.stdout)["ok"], status.stdout
 
 
+def test_phase_plugin_resolves_pr_review_without_the_milestone_plugin(installed):
+    plugin, project = installed("dvt-phase")
+    skill = plugin / "skills/review-pr/SKILL.md"
+    assert skill.is_file()
+    paths = re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/(skills/[\w./-]+\.(?:md|py))", skill.read_text())
+    helper, = [plugin / path for path in paths if path.endswith(".py")]
+    assert any(path.endswith(".md") for path in paths)
+    for path in paths:
+        assert (plugin / path).is_file(), path
+    done = run(project, helper, "brief", "--help")
+    assert done.returncode == 0, done.stderr
+    assert "--pr" in done.stdout
+
+
 def test_a_synced_copy_still_reads_the_settings_beside_it(tmp_path):
     copy = tmp_path / "project/.claude/skills/process-phase"
     shutil.copytree(ROOT / "skills/phase/process-phase", copy)

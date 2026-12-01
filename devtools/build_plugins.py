@@ -55,18 +55,31 @@ PROJECT_RULES = ".devtools/project.md"
 PLUGINS = {
     "dvt-phase": {
         "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ "
-                       "contract (process-phase, phase-tests), its helper agents, the component index, GitHub issue handling (handle-issue), "
+                       "contract (process-phase, phase-tests), its helper agents, independent PR reviews "
+                       "(review-pr), the component index, GitHub issue handling (handle-issue), "
                        "and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
         "keywords": ["workflow", "planning", "tdd", "phases", "components"],
         "skills": {"process-phase": "skills/phase/process-phase",
                    "phase-tests": "skills/phase/phase-tests",
+                   "review-pr": "skills/milestone/review-pr",
                    "components": "skills/components",
                    "commit-checks": "skills/commit-checks",
                    "coders": "skills/coders",
                    "handle-issue": "skills/handle-issue",
                    "dev-handoff": "skills/dev-handoff",
                    "dev-takeover": "skills/dev-takeover"},
-        "files": {"skills/process-phase/pytest/phase_selection.py": "skills/phase/pytest/phase_selection.py"},
+        "files": {
+            "skills/process-phase/pytest/phase_selection.py": "skills/phase/pytest/phase_selection.py",
+            **{f"skills/process-phase/{path}": f"skills/milestone/process-phase/{path}" for path in (
+                "scripts/review_tool.py",
+                "references/review-tool.md",
+                "references/review-and-record.md",
+                "references/review-convergence.md",
+                "references/standing-rules.md",
+                "references/agent-delegation.md",
+                "references/milestone-record-format.md",
+            )},
+        },
         "agents": "agents",
         # A plugin's agents are named after the plugin.
         "rewrites": [(r"`\.claude/agents/(phase-[\w-]+)\.md`", r"the `dvt-phase:\1` agent"),
