@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "claims": [
+    "The fresh-clone test verifies both legacy and current extraction evidence."
+  ],
+  "created": "2026-12-02T21:04:19.628487+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-73-r4/diff.patch",
+      "sha256": "d47c20284849ff7c59463111ede4098d3d0387c29f7bd3d26ca67777bde2cadd"
+    }
+  ],
+  "head": "cf13c92035e30e8dc51b86b36ac2d803924320a6",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "41d79db066f2d448714e3d15ef986d184015e98a",
+    "head": "cf13c92035e30e8dc51b86b36ac2d803924320a6",
+    "number": 73,
+    "title": "Migrate dev-tools to GND 0.7.1",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/73"
+  },
+  "question": "Review the repair delta 4c62b4e..cf13c92. Under which observed verification failures does takeover give upgrade advice, and are there any actionable defects in that repair?",
+  "subject": "pr",
+  "version": 1
+}

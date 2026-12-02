@@ -82,7 +82,7 @@ def test_trial_check_fails_closed_without_a_judge(tmp_path):
     result = check(tmp_path, {"launch": [{"entry": "batch", "mode": "resume", "step": "verify"}]},
                    env=dict(os.environ, PATH=str(tmp_path)))
     assert result.returncode == 2
-    assert "install" in result.stderr and "v0.6.0" in result.stderr
+    assert "install" in result.stderr and "391db8de" in result.stderr
 
 
 def test_trial_commands_share_the_configured_judge_argv(tmp_path):

@@ -1,0 +1,31 @@
+{
+  "base": null,
+  "claims": [
+    "Pin GND 0.7.1 to source commit 391db8dea8f0fd488d1e07fce7fae34d3579bb52 across CI, local CI, contributor setup and the workflows delivered to downstream projects.",
+    "Both dev-tools plugins are rebuilt at 0.1.25.",
+    "Level 3 hand-offs now use the document-to-population workflow in gnd-populate.",
+    "The fresh-clone test verifies both legacy and current extraction evidence."
+  ],
+  "created": "2026-12-02T20:46:32.592564+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-73-r1/diff.patch",
+      "sha256": "2b69480907dca4bb8da9ec4bfe7da92965b9964bf9bc681eeb6277aeadbcb888"
+    }
+  ],
+  "head": "9077c721b1178c29af5293d6e2f7ce0d9cc165c7",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "41d79db066f2d448714e3d15ef986d184015e98a",
+    "head": "9077c721b1178c29af5293d6e2f7ce0d9cc165c7",
+    "number": 73,
+    "title": "Migrate dev-tools to GND 0.7.1",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/73"
+  },
+  "question": "Does the GND migration deliver the behavior described in this PR, and what breaks for users of the delivered workflows?",
+  "subject": "pr",
+  "version": 1
+}

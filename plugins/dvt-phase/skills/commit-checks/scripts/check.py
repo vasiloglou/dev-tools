@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-INSTALL = 'uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"'
+INSTALL = 'uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"'
 INDEX = "skills/components/scripts/components_index.py"
 RULES = "skills/components/scripts/rules_check.py"
 PHASE = "skills/phase/process-phase/scripts/phase_tool.py"

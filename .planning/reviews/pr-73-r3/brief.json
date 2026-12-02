@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "claims": [
+    "The fresh-clone test verifies both legacy and current extraction evidence."
+  ],
+  "created": "2026-12-02T20:58:32.383602+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-73-r3/diff.patch",
+      "sha256": "9783f0108f66c6be7d21db14c12c5d1a50f0654aab56879a8744f639bedf80ca"
+    }
+  ],
+  "head": "4c62b4e4cb21ae0bcee4b0e7b25507a49301dfb5",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "41d79db066f2d448714e3d15ef986d184015e98a",
+    "head": "4c62b4e4cb21ae0bcee4b0e7b25507a49301dfb5",
+    "number": 73,
+    "title": "Migrate dev-tools to GND 0.7.1",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/73"
+  },
+  "question": "Do the receiver compatibility changes since 77e1457 resolve the previous findings, and do those repairs introduce any actionable regression?",
+  "subject": "pr",
+  "version": 1
+}

@@ -1474,8 +1474,10 @@ def test_filesystem_names_survive_git_and_the_writer(repo, tmp_path):
 
 
 @pytest.mark.skipif(not shutil.which("gnd"), reason="needs GND extraction and verification")
-def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch):
+@pytest.mark.parametrize("schema_version, skill_version", [(1, "v0.5.2"), (2, "0.7.1")])
+def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch, schema_version, skill_version):
     import hashlib
+    from packaging.version import Version
 
     def digest(path):
         return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -1490,10 +1492,12 @@ def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch):
     pop.write_text(json.dumps({"format_version": 2, "population": artifacts["header_template"],
                                "facts": {"waived": [{"path": "out 1/"}]}}))
     side = pop.with_suffix(".extraction.json")
-    binding = {"schema_version": 1, "population": pop.name, "population_sha256": digest(pop),
+    binding = {"schema_version": schema_version, "population": pop.name, "population_sha256": digest(pop),
                "document": note.name, "document_sha256": digest(note), "model": model.name,
                "model_sha256": digest(model), "projection_sha256": digest(bundle / "handoff.orm.projection.schema.json"),
-               "skill": "gnd-extract", "skill_version": "v0.5.2", "executing_model": "test-fixture"}
+               "skill": "gnd-extract", "skill_version": skill_version, "executing_model": "test-fixture"}
+    if schema_version == 2:
+        binding["feedback"] = {"unplaced": [], "stretched": []}
     side.write_text(json.dumps(binding))
     commit(first)
     clone = tmp_path / "new"
@@ -1502,6 +1506,17 @@ def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch):
     local_side = clone / side.relative_to(first)
     assert digest(note) == digest(local)
     original = handoff.takeover(clone, home=tmp_path)
+    if schema_version == 2:
+        local_side.write_text(json.dumps(dict(binding, schema_version=2.0)))
+        damaged = handoff.takeover(clone, home=tmp_path)
+        assert damaged["prose_error"] and "0.6.7 or later" not in damaged["prose_error"]
+        assert damaged["waived_ignored"] == []
+        local_side.write_text(json.dumps(binding))
+        version = subprocess.check_output(["gnd", "--version"], text=True).strip().split()[-1]
+        if Version(version) < Version("0.6.7"):
+            assert "GND 0.6.7 or later" in original["prose_error"]
+            assert original["waived_ignored"] == [] and not original["ready"]
+            return
     assert original["waived_ignored"] == ["out 1/"] and not original["rules_error"]
     assert set(original["missing_ignored"]) == {"out 1/", "out%201/"} and not original["ready"]
     installed = ROOT / "plugins/dvt-phase/skills/dev-handoff/scripts/handoff.py"
@@ -1514,6 +1529,7 @@ def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch):
         local_side.write_text(json.dumps(dict(binding, **override)))
         current = handoff.takeover(clone, home=tmp_path)
         assert current["prose_error"] and current["waived_ignored"] == []
+        assert "0.6.7 or later" not in current["prose_error"]
     local_side.write_text(json.dumps(binding))
     monkeypatch.setitem(handoff.SETTINGS, "rules_script", "")
     absent = handoff.takeover(clone, home=tmp_path)

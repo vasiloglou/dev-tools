@@ -45,4 +45,4 @@ def test_explicit_branch_check_requires_a_judge_even_for_an_empty_scan(tmp_path)
     result = check(tmp_path, {"branch_scan": [{"phase": "05"}], "phase_work_branch": [],
                               "phase_registered_branch": [], "phase_trial_branch": []},
                    env=dict(os.environ, PATH=str(tmp_path)))
-    assert result.returncode == 2 and "install" in result.stderr and "v0.6.0" in result.stderr
+    assert result.returncode == 2 and "install" in result.stderr and "391db8de" in result.stderr

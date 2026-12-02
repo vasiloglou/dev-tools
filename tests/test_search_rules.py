@@ -45,4 +45,4 @@ def test_unusable_judge_report_names_the_required_installation(tmp_path):
     judge.chmod(0o755)
     result = check(tmp_path, {"module": [{"path": "src/a.py"}]}, env=dict(os.environ, PATH=str(tmp_path)))
     assert result.returncode == 2 and "no verdict" in result.stderr
-    assert "install" in result.stderr and "v0.6.0" in result.stderr
+    assert "install" in result.stderr and "391db8de" in result.stderr

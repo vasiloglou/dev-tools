@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "claims": [
+    "The fresh-clone test verifies both legacy and current extraction evidence."
+  ],
+  "created": "2026-12-02T21:08:09.777818+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-73-r5/diff.patch",
+      "sha256": "e1f1cdedda51f55a38bf9ad01493baa8a372c912d30a1924150d0ce8a3ece037"
+    }
+  ],
+  "head": "5dc2e88a1311925c5627d3ac1d3f407465790afb",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "41d79db066f2d448714e3d15ef986d184015e98a",
+    "head": "5dc2e88a1311925c5627d3ac1d3f407465790afb",
+    "number": 73,
+    "title": "Migrate dev-tools to GND 0.7.1",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/73"
+  },
+  "question": "Check the final repair cf13c92..5dc2e88 against round 4 F1. Does the documented integer schema contract hold for valid and malformed numeric versions, and did this repair introduce a concrete defect?",
+  "subject": "pr",
+  "version": 1
+}
