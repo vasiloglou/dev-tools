@@ -1657,7 +1657,7 @@ def experiment_list(pl, home):
 
 
 def experiment_outcomes(pl, folder):
-    """v0.6.0's JSON listing omits individual outcomes. Read the pinned native schema."""
+    """Read individual experiment outcomes from GND's native schema."""
     if pl.gnd_python is None:
         command = trial_gnd(pl)
         exe = "gnd.exe" if os.name == "nt" else "gnd"

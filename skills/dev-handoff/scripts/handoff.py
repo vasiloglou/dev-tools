@@ -1237,7 +1237,10 @@ def _prose_facts(path: Path, note_bytes: bytes, gnd: str | None) -> tuple[dict, 
                          ["verify", model.name, str(folder / pop.name), "--artifacts", str(bundle), "--format", "json"]):
                 result = subprocess.run([gnd, *args], cwd=model.parent, capture_output=True, timeout=45)
                 if result.returncode:
-                    raise ValueError(f"GND {args[0]} exited {result.returncode}; the prose facts do not bind")
+                    message = f"GND {args[0]} exited {result.returncode}; the prose facts do not bind"
+                    if args[0] == "verify" and binding.get("schema_version") == 2:
+                        message += ". Verify v2 extraction evidence with GND 0.6.7 or later"
+                    raise ValueError(message)
         doc = json.loads(raw_pop)["facts"]
         prose = {}
         for relation, roles in (("waived", ("path",)), ("running_job", ("host", "folder"))):

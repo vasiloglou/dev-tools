@@ -300,8 +300,8 @@ handoff.py: hand a branch to another coding assistant, developer or machine, and
 | `doctor(root, *, home, passive) -> list[dict]` | function | 1042 | Can this machine continue the work? Rows of {name, ok, detail, fix}. |
 | `available(root) -> list[dict]` | function | 1097 | Hand-off notes that can be taken over, one per branch, newest first. |
 | `read_inventory(path, snapshot) -> tuple[list[dict], str, str]` | function | 1139 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
-| `takeover(root, *, home) -> dict` | function | 1300 | Everything the receiving side checks before continuing, in one report. |
-| `main(argv) -> int` | function | 1491 | (no docstring) |
+| `takeover(root, *, home) -> dict` | function | 1303 | Everything the receiving side checks before continuing, in one report. |
+| `main(argv) -> int` | function | 1494 | (no docstring) |
 
 ## skills.milestone.process-phase.scripts.review_tool — `skills/milestone/process-phase/scripts/review_tool.py`
 Components: review.rounds
@@ -494,7 +494,7 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
 | `trial_gnd(pl)` | function | 1619 | Use the same configured command for experiments, status and rule judgments. |
 | `experiment_call(pl, *args)` | function | 1643 | (no docstring) |
 | `experiment_list(pl, home)` | function | 1654 | (no docstring) |
-| `experiment_outcomes(pl, folder)` | function | 1659 | v0.6.0's JSON listing omits individual outcomes. Read the pinned native schema. |
+| `experiment_outcomes(pl, folder)` | function | 1659 | Read individual experiment outcomes from GND's native schema. |
 | `trial_directory(home, ident)` | function | 1689 | (no docstring) |
 | `trial_folders(home)` | function | 1694 | Match GND's recursive experiment inventory, without descending directory links. |
 | `conclusions_digest(folder)` | function | 1704 | (no docstring) |
