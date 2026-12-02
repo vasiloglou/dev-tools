@@ -176,7 +176,7 @@ population, runs `gnd check` with `--rule-ids --allow-vacuous`, and with `--base
 `--baseline` so that GND marks each violation new or standing. GND's own account of
 those flags: <https://github.com/vasiloglou/gnd-public/blob/main/docs/how-to/adopt-rules-with-a-baseline.md>.
 
-In GND 0.6.0 the positive `antecedent` atoms bind the variables. A
+In a guarded rule the positive `antecedent` atoms bind the variables. A
 `negate` list beside the antecedent excludes a binding when one of its
 atoms matches. A `where` list keeps bindings that satisfy its comparisons.
 Both filters use variables already bound by positive atoms. Declare the

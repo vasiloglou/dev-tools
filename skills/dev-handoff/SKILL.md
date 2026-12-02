@@ -92,7 +92,8 @@ Do the whole procedure; do not stop at the note.
 3. **Check the note, then commit it.** Include the inventory companion and the
    directory's LF attributes. For a level 3 note, use the document-to-population
    workflow in GND's `gnd-populate` skill on the finished “Outside git” prose.
-   Verify the two extraction companions.
+   On GND 0.6.x, use the `gnd-extract` skill for this step. Verify the two
+   extraction companions.
    The hand-off reference gives the filenames, model directory and commands.
 
    ```bash

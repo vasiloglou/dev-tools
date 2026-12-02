@@ -234,6 +234,7 @@ For the optional prose extraction, finish the note first. From the installed
 dev-handoff `references` folder run `gnd extract handoff.orm.json --out DIR`
 with an empty scratch directory as DIR. Use the document-to-population workflow
 in GND's `gnd-populate` skill with this bundle and the finished note.
+On GND 0.6.x, use its `gnd-extract` skill with the same inputs.
 Read “Outside git” for waived paths
 and running jobs with a host and folder. Leave the computed inventory to the
 writer. In the note's folder save the branch-stemmed `.population.json` and
