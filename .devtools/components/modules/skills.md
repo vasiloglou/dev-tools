@@ -300,8 +300,8 @@ handoff.py: hand a branch to another coding assistant, developer or machine, and
 | `doctor(root, *, home, passive) -> list[dict]` | function | 1042 | Can this machine continue the work? Rows of {name, ok, detail, fix}. |
 | `available(root) -> list[dict]` | function | 1097 | Hand-off notes that can be taken over, one per branch, newest first. |
 | `read_inventory(path, snapshot) -> tuple[list[dict], str, str]` | function | 1139 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
-| `takeover(root, *, home) -> dict` | function | 1311 | Everything the receiving side checks before continuing, in one report. |
-| `main(argv) -> int` | function | 1502 | (no docstring) |
+| `takeover(root, *, home) -> dict` | function | 1312 | Everything the receiving side checks before continuing, in one report. |
+| `main(argv) -> int` | function | 1503 | (no docstring) |
 
 ## skills.milestone.process-phase.scripts.review_tool — `skills/milestone/process-phase/scripts/review_tool.py`
 Components: review.rounds

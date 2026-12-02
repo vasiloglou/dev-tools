@@ -1507,6 +1507,11 @@ def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch, schema_ver
     assert digest(note) == digest(local)
     original = handoff.takeover(clone, home=tmp_path)
     if schema_version == 2:
+        local_side.write_text(json.dumps(dict(binding, schema_version=2.0)))
+        damaged = handoff.takeover(clone, home=tmp_path)
+        assert damaged["prose_error"] and "0.6.7 or later" not in damaged["prose_error"]
+        assert damaged["waived_ignored"] == []
+        local_side.write_text(json.dumps(binding))
         version = subprocess.check_output(["gnd", "--version"], text=True).strip().split()[-1]
         if Version(version) < Version("0.6.7"):
             assert "GND 0.6.7 or later" in original["prose_error"]

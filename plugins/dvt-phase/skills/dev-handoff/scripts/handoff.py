@@ -1238,7 +1238,8 @@ def _prose_facts(path: Path, note_bytes: bytes, gnd: str | None) -> tuple[dict, 
                 result = subprocess.run([gnd, *args], cwd=model.parent, capture_output=True, timeout=45)
                 if result.returncode:
                     message = f"GND {args[0]} exited {result.returncode}; the prose facts do not bind"
-                    if args[0] == "verify" and binding.get("schema_version") == 2:
+                    version = binding.get("schema_version")
+                    if args[0] == "verify" and type(version) is int and version == 2:
                         try:
                             report = json.loads(result.stdout)
                         except ValueError:
