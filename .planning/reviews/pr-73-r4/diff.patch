@@ -1,0 +1,938 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 50c7941..4704cbe 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -414,6 +414,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - run_by: commits.install
+ - also_runs: components.index, components.rules, phase.state
+ - tests: tests/test_commit_checks.py
++- reread: 2026-12-02. The GND readiness diagnostic now prints the install command pinned to 391db8de.
+ 
+ ### commits.install
+ - does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions and report manual integration during sync
+@@ -454,7 +455,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: components.index, phase.state
+ - tests: tests/test_tools.py, tests/test_phase_branch_rules.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Without GND, check, test and suggest print skip: and exit 0 (1 with --require); a check that could not run exits 2. It runs components_index.py facts and phase_tool.py facts as subprocesses and loads phase_tool.py with importlib (subsystem.rule_check), and keeps its own copy of phase_tool's PLAN_KEYS. In a dvt-milestone install its default phase_script is missing (that plugin ships no phase_tool.py), so check --phase cannot run there. check --base relays the index script's note: line when facts were read at the upstream of a base that is behind it.
+-- reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (test skips a rule about plans without the phase tool; a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
++- reread: 2026-12-02. Search and phase rule diagnostics identify the tested GND source revision 391db8de.
+ 
+ ## Moving work between assistants and machines
+ 
+@@ -469,6 +470,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: commits.install
+ - tests: tests/test_handoff.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index), and its phase-1-r3 and r4 repairs (e2b2762, 22d6258). takeover checks and reports the branch already checked out; it does not switch or fetch. It is not ready while an ignored path the note was written with, other than a key file, does not exist here, or while the new inventory cannot be verified. It uses path existence for readiness and can report folder counts through GND, redacting one that looks like a key only in the report. A missing key file is reported in missing_keys and does not block. write keeps every line it generates to one line: a value that holds a line break (the remote's path, the base, --from, the project's setup command) is JSON-escaped, so it cannot print a snapshot marker or the ignored-files heading on a line of its own (the review of vasiloglou/dev-tools#37, F1). carry and pull are dry runs until --yes and never replace a file the receiving checkout tracks; a pull from another host sends this script over ssh on stdin.
++- reread: 2026-12-02. The receiver names the minimum version when GND rejects the v2 sidecar’s schema version.
+ 
+ ## The milestone workflow
+ 
+@@ -499,7 +501,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: components.rules
+ - tests: tests/test_tools.py, tests/test_phase_branches.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
+-- reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is one envelope with exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value checked for its type; the settings envelope after the parser); does and verbs still true
++- reread: 2026-12-02. The outcomes reader documents its native schema. When phase fact judgment is unavailable, the recovery message names GND 0.7.1.
+ 
+ ### phase.coder_pool
+ - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
+@@ -556,7 +558,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: components.rules -> phase.state -> components.index
+ - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
+-- reread: 2026-11-29, held-by-checks phase 6: the index exposes its existing changed comparison separately for the commit runner. The rules and phase tools still gather and judge the search view.
++- reread: 2026-12-02. The outcomes reader documents its native schema. The four shipped rule gates exercised the existing population flow with GND 0.7.1.
+ 
+ ### subsystem.phase_status
+ - does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, and checks probe evidence on the transition into Verify. Resolves nested phase IDs in roadmap and state before reporting the active step.
+@@ -566,4 +568,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: phase.state -> phase.coder_pool
+ - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
+-- reread: 2026-11-29, agent-quality phase 6: phase_tool.py still consumes coders.effective_tracks; the optional top-level trials policy has a separate phase-wide run cap. The component index detects the phase.state call to phase.coder_pool through the name bound in track_cap.
++- reread: 2026-12-02. The outcomes reader documents its native schema. The phase tool change concerns recovery guidance for rule judgment. Phase status still reads track capacity from the coder pool.
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 55b18a2..cb65182 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -300,8 +300,8 @@ handoff.py: hand a branch to another coding assistant, developer or machine, and
+ | `doctor(root, *, home, passive) -> list[dict]` | function | 1042 | Can this machine continue the work? Rows of {name, ok, detail, fix}. |
+ | `available(root) -> list[dict]` | function | 1097 | Hand-off notes that can be taken over, one per branch, newest first. |
+ | `read_inventory(path, snapshot) -> tuple[list[dict], str, str]` | function | 1139 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
+-| `takeover(root, *, home) -> dict` | function | 1300 | Everything the receiving side checks before continuing, in one report. |
+-| `main(argv) -> int` | function | 1491 | (no docstring) |
++| `takeover(root, *, home) -> dict` | function | 1311 | Everything the receiving side checks before continuing, in one report. |
++| `main(argv) -> int` | function | 1502 | (no docstring) |
+ 
+ ## skills.milestone.process-phase.scripts.review_tool — `skills/milestone/process-phase/scripts/review_tool.py`
+ Components: review.rounds
+@@ -494,7 +494,7 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
+ | `trial_gnd(pl)` | function | 1619 | Use the same configured command for experiments, status and rule judgments. |
+ | `experiment_call(pl, *args)` | function | 1643 | (no docstring) |
+ | `experiment_list(pl, home)` | function | 1654 | (no docstring) |
+-| `experiment_outcomes(pl, folder)` | function | 1659 | v0.6.0's JSON listing omits individual outcomes. Read the pinned native schema. |
++| `experiment_outcomes(pl, folder)` | function | 1659 | Read individual experiment outcomes from GND's native schema. |
+ | `trial_directory(home, ident)` | function | 1689 | (no docstring) |
+ | `trial_folders(home)` | function | 1694 | Match GND's recursive experiment inventory, without descending directory links. |
+ | `conclusions_digest(folder)` | function | 1704 | (no docstring) |
+diff --git a/.github/workflows/gates.yml b/.github/workflows/gates.yml
+index 5f62bf6..4d1e023 100644
+--- a/.github/workflows/gates.yml
++++ b/.github/workflows/gates.yml
+@@ -34,7 +34,7 @@ jobs:
+           enable-cache: true
+           cache-dependency-glob: ".github/workflows/gates.yml"
+       - name: Install the pinned rule judge
+-        run: uv tool install --python 3.14 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
++        run: uv tool install --python 3.14 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+       - name: Check generated plugins
+         run: python3 devtools/build_plugins.py --check
+       - name: Check the component index
+@@ -74,7 +74,7 @@ jobs:
+       - uses: astral-sh/setup-uv@v6
+ 
+       - name: Install GND, with the synth extra the generated-case tests need
+-        run: uv tool install --python "${{ matrix.python }}" "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
++        run: uv tool install --python "${{ matrix.python }}" "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+ 
+       - name: Git identity for the tests that commit
+         run: |
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 6c36b2b..62b51e3 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -10,7 +10,7 @@ Install the commit hook once in your clone. Use the GND version used by CI so
+ the search requirement can be judged locally.
+ 
+ ```bash
+-uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
++uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+ python3 skills/commit-checks/scripts/install.py
+ ```
+ 
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 5a48b6b..0e7400f 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.24
++0.1.25
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index b2498cf..ab1b40f 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -16,7 +16,7 @@
+ # Keep the gate commands below in step with gates.yml; tests/test_ci_local.py checks it.
+ set -uo pipefail
+ 
+-GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0'
++GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52'
+ GATES='set -e
+ python3 devtools/build_plugins.py --check
+ python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 8609eab..a4a3163 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -44,7 +44,7 @@ <h2>Why a copy, and not a package</h2>
+ <section class="band"><div class="wrap">
+   <div class="section-head"><h2>Three steps</h2></div>
+   <p>Start with a Git checkout. Both example configurations deliver an executable pre-commit hook and the pull-request workflow. Sync installs the hook in the current clone. If the project already uses Git hooks, sync preserves them and finishes. Add the printed command on its own line in the active pre-commit hook, where its exit can stop the commit. In each fresh clone, run <code>python3 .devtools/commit-checks/scripts/install.py</code>. Run <code>python3 .devtools/commit-checks/scripts/install.py --doctor</code> to inspect the wiring. The phase example enables local branch checks, which require GND. The pull-request workflow installs its pinned version. For local setup, run:</p>
+-  <pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"</pre>
++  <pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"</pre>
+ 
+   <ol class="steps from1">
+     <li>
+diff --git a/docs/handoff.html b/docs/handoff.html
+index d9d0ea5..2e64cc1 100644
+--- a/docs/handoff.html
++++ b/docs/handoff.html
+@@ -65,7 +65,7 @@ <h3>One note per branch, and a check that says what would be lost</h3>
+       <span class="num">The note</span>
+       <h3>The tool writes the snapshot. The agent writes what only the session knows.</h3>
+       <p>The snapshot is regenerated on every write: the branch and its commit, what is uncommitted, what git ignores, and what the receiver has to read because its assistant does not load it by itself.</p>
+-      <p>Commit the note and its inventory together. The receiving checkout reads every recorded path from that inventory. Editing the displayed list leaves readiness unchanged. Verified prose can explain which missing paths are unnecessary and which jobs are still running.</p>
++      <p>Commit the note and its inventory together. The receiving checkout reads every recorded path from that inventory. Editing the displayed list leaves readiness unchanged. For a level 3 hand-off, use the document-to-population workflow in GND’s <code>gnd-populate</code> skill on the finished “Outside git” section. On GND 0.6.x, use <code>gnd-extract</code> for this step. A receiver needs GND 0.6.7 or later to verify v2 extraction evidence. Verified prose can explain which missing paths are unnecessary and which jobs are still running.</p>
+       <p>Below it are eight sections for the one who is leaving: the goal, what works and how it was checked, the next step, open questions, decisions already made, your standing instructions, what runs or lives outside git, and the commands to continue. A section already filled is kept when the snapshot is refreshed.</p>
+     </div>
+     <div>
+diff --git a/docs/rules.html b/docs/rules.html
+index 997424b..3099225 100644
+--- a/docs/rules.html
++++ b/docs/rules.html
+@@ -278,14 +278,14 @@ <h2>What it costs</h2>
+       <p>The skills are plain files with nothing to install, and that is one of the ideas they are built on. GND is the one exception, and projects that enable the search requirement install it wherever they run the checks.</p>
+       <ul>
+         <li><strong>Nothing depends on it.</strong> Without GND the check prints <code>skip:</code> and passes. Both workflows, the index and the export of facts work the same.</li>
+-        <li><strong>One install.</strong> The search requirement runs on GND 0.6.0 with the synth extra. Install the tagged source in the environment where the checks run.</li>
+-        <li><strong>A known version.</strong> The check needs release 0.2.0 or newer and was last tried with 0.3.1. It uses what 0.3.1 adds when it is there. It stops on a report in a version it does not know.</li>
++        <li><strong>One install.</strong> The search requirement runs on GND 0.7.1 with the synth extra. Install the pinned source in the environment where the checks run.</li>
++        <li><strong>A known version.</strong> The check needs release 0.2.0 or newer and was tested with 0.7.1. It uses what 0.3.1 adds when it is there. It stops on a report in a version it does not know.</li>
+         <li><strong>In automated checks, say it is required.</strong> With <code>--require</code> a missing GND is a failure, so a job cannot pass by not running. An example job for GitHub ships in <code>examples/rules-check.yml</code>.</li>
+       </ul>
+-<pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
++<pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+ python3 .claude/skills/components/scripts/rules_check.py init
+ python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
+-      <p class="caption">Install 0.3.1 from its git tag, write the two starter files, check a branch against its base. The <code>[synth]</code> extra is needed only for the cases <code>test</code> asks GND to build.</p>
++      <p class="caption">Install GND 0.7.1 from the pinned commit, write the two starter files, check a branch against its base. The <code>[synth]</code> extra is needed only for the cases <code>test</code> asks GND to build.</p>
+     </div>
+     <div class="prose">
+       <h2>What a pass does not show</h2>
+diff --git a/examples/components-check.yml b/examples/components-check.yml
+index 3fa7def..de7fa50 100644
+--- a/examples/components-check.yml
++++ b/examples/components-check.yml
+@@ -20,8 +20,8 @@ jobs:
+       - uses: actions/setup-python@v6
+         with:
+           python-version: "3.12"
+-      - name: Install GND v0.6.0 for required rule judgments
+-        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@4fa91552f34fb5ba1305bd9c3642bc27b76fe86a"
++      - name: Install GND 0.7.1 for required rule judgments
++        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+       # Install any dependencies your project's own commands need before the range check.
+       - name: Check each pull-request commit
+         env:
+diff --git a/examples/phase-project.devtools.toml b/examples/phase-project.devtools.toml
+index 0f5d627..d2e38ac 100644
+--- a/examples/phase-project.devtools.toml
++++ b/examples/phase-project.devtools.toml
+@@ -94,7 +94,7 @@ exclude = ["scripts/components_index.py"]
+ # skill). The check needs GND; without it the check prints `skip:` and passes.
+ # [sync.settings."scripts/rules_check.settings.json"]
+ # index_script = "scripts/components_index.py"
+-# gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0' gnd"
++# gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' gnd"
+ # Where the phase tool is, for rules about the plans of a phase (`check --phase NN`).
+ # phase_script = ".claude/skills/process-phase/scripts/phase_tool.py"
+ 
+diff --git a/examples/rules-check.yml b/examples/rules-check.yml
+index d6ef944..55c55be 100644
+--- a/examples/rules-check.yml
++++ b/examples/rules-check.yml
+@@ -20,7 +20,7 @@ jobs:
+       # The pinned release supports guarded diagnostics.
+       # The synth extra builds cases from each rule.
+       - name: Install GND
+-        run: pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
++        run: pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+       - name: Test each rule on its own examples
+         run: python .claude/skills/components/scripts/rules_check.py test --require
+       - name: Check the rules
+diff --git a/plugins/dvt-milestone/.claude-plugin/plugin.json b/plugins/dvt-milestone/.claude-plugin/plugin.json
+index fceb66a..06a7abe 100644
+--- a/plugins/dvt-milestone/.claude-plugin/plugin.json
++++ b/plugins/dvt-milestone/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-milestone",
+-  "version": "0.1.24",
++  "version": "0.1.25",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/check.py b/plugins/dvt-milestone/skills/commit-checks/scripts/check.py
+index c83eece..05ac4a9 100644
+--- a/plugins/dvt-milestone/skills/commit-checks/scripts/check.py
++++ b/plugins/dvt-milestone/skills/commit-checks/scripts/check.py
+@@ -10,7 +10,7 @@
+ import sys
+ import tempfile
+ 
+-INSTALL = 'uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"'
++INSTALL = 'uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"'
+ INDEX = "skills/components/scripts/components_index.py"
+ RULES = "skills/components/scripts/rules_check.py"
+ PHASE = "skills/phase/process-phase/scripts/phase_tool.py"
+diff --git a/plugins/dvt-milestone/skills/components/references/rules.md b/plugins/dvt-milestone/skills/components/references/rules.md
+index ab9b45d..283dc1f 100644
+--- a/plugins/dvt-milestone/skills/components/references/rules.md
++++ b/plugins/dvt-milestone/skills/components/references/rules.md
+@@ -32,17 +32,17 @@ moved the catalog finds them there.
+    `--allow-vacuous`):
+ 
+    ```bash
+-   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
++   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+    ```
+ 
+-   The search requirement is tested with the tagged GND 0.6.0. Release 0.3.1
++   The search requirement is tested with GND 0.7.1. Release 0.3.1
+    introduced the checks of a rule itself and the suggestion command. The `synth`
+    extra is needed only for the cases GND builds from a rule. The script asks each
+    command's `--help` whether a check is there and works as before when it is not, so
+    0.3.0 from PyPI (`get-nick-done==0.3.0`) can still run the original architecture rules.
+    The opt-in search rules use the pin above. A project that would
+    rather not install it sets
+-   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0' gnd"`. The script
++   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' gnd"`. The script
+    stops (exit 2) when GND has no `--rule-ids` (release 0.1.0), and on a report of a
+    version it does not know.
+ 2. Write the starter files (neither is overwritten if it exists):
+@@ -176,7 +176,7 @@ population, runs `gnd check` with `--rule-ids --allow-vacuous`, and with `--base
+ `--baseline` so that GND marks each violation new or standing. GND's own account of
+ those flags: <https://github.com/vasiloglou/gnd-public/blob/main/docs/how-to/adopt-rules-with-a-baseline.md>.
+ 
+-In GND 0.6.0 the positive `antecedent` atoms bind the variables. A
++In a guarded rule the positive `antecedent` atoms bind the variables. A
+ `negate` list beside the antecedent excludes a binding when one of its
+ atoms matches. A `where` list keeps bindings that satisfy its comparisons.
+ Both filters use variables already bound by positive atoms. Declare the
+@@ -417,7 +417,7 @@ facts with the three shipped rules in `handoff-rules.json` beside this file.
+ A violation reports the rule and remedy. `rules_check.py test --handoff --require`
+ exits 0 when each required rule produces both expected example verdicts.
+ The hand-off command uses the installed GND executable. The tested pin is
+-`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0`.
++`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52`.
+ 
+ ## Search requirements
+ 
+diff --git a/plugins/dvt-milestone/skills/components/scripts/rules_check.py b/plugins/dvt-milestone/skills/components/scripts/rules_check.py
+index f7c444f..d52af50 100755
+--- a/plugins/dvt-milestone/skills/components/scripts/rules_check.py
++++ b/plugins/dvt-milestone/skills/components/scripts/rules_check.py
+@@ -72,7 +72,7 @@
+ DEFAULT_SETTINGS = {
+     'index_script': 'scripts/components_index.py',
+     # The command that runs GND, for example "uvx --from get-nick-done==0.3.0 gnd"; 0.3.1, a git tag, also needs
+-    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0' gnd".
++    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' gnd".
+     'gnd_command': 'gnd',
+     # The phase tool, for `check --phase`: it writes what the plans of a phase say, as facts.
+     'phase_script': '.claude/skills/process-phase/scripts/phase_tool.py',
+@@ -101,7 +101,7 @@
+ BANDS = {0, 1, 2, 4}  # exit codes of a check that ran: accepted, violated, vacuous rules, undecided
+ USES = ('component_uses', 'component_uses_in_cycle')
+ MODEL_ID = 'urn:devtools:component-rules@1'
+-GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.6.0
++GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.7.1
+ 
+ STARTER_RULES = {'rules': [
+     {'id': 'no_forbidden_area_use', 'level': 'must',
+@@ -956,7 +956,7 @@ def test(root: Path, require: bool, as_json: bool) -> int:
+ def search_requirement(root: Path, packet: dict | None, as_json: bool) -> int:
+     """Judge each pair of populations in its view, or exercise the shipped examples."""
+     gnd = shlex.split(SETTINGS['gnd_command'])
+-    install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
++    install = 'install get-nick-done[synth] from commit 391db8de of github.com/vasiloglou/gnd-public'
+     if not gnd or not shutil.which(gnd[0]):
+         raise Problem(f'require_search needs GND: {install}')
+     built_in = Path(__file__).resolve().parents[1] / 'references/search-rules.json'
+@@ -1061,7 +1061,7 @@ def trial_gnd_command():
+ def phase_rules(kind: str, pop_path: Path | None, as_json: bool) -> int:
+     """Judge the supplied phase observations or exercise the installed rules' examples."""
+     gnd, available = trial_gnd_command()
+-    install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
++    install = 'install get-nick-done[synth] from commit 391db8de of github.com/vasiloglou/gnd-public'
+     if not available:
+         raise Problem(f'{kind} rules require GND: {install}')
+     path = Path(__file__).resolve().parents[1] / 'references' / f'phase-{kind}-rules.json'
+diff --git a/plugins/dvt-milestone/skills/dev-handoff/SKILL.md b/plugins/dvt-milestone/skills/dev-handoff/SKILL.md
+index 2b124cb..6e96c5d 100644
+--- a/plugins/dvt-milestone/skills/dev-handoff/SKILL.md
++++ b/plugins/dvt-milestone/skills/dev-handoff/SKILL.md
+@@ -92,8 +92,11 @@ Do the whole procedure; do not stop at the note.
+    Write `none` where nothing applies. Name the file that holds a key; never its
+    value.
+ 3. **Check the note, then commit it.** Include the inventory companion and the
+-   directory's LF attributes. For a level 3 note, use GND's `gnd-extract` skill
+-   on the finished “Outside git” prose and verify the two extraction companions.
++   directory's LF attributes. For a level 3 note, use the document-to-population
++   workflow in GND's `gnd-populate` skill on the finished “Outside git” prose.
++   On GND 0.6.x, use the `gnd-extract` skill for this step. Verify the two
++   extraction companions. For v2 extraction evidence, the receiver needs GND
++   0.6.7 or later. Use the pinned GND 0.7.1 on both machines when possible.
+    The hand-off reference gives the filenames, model directory and commands.
+ 
+    ```bash
+diff --git a/plugins/dvt-milestone/skills/dev-handoff/references/handoff.md b/plugins/dvt-milestone/skills/dev-handoff/references/handoff.md
+index 15e369d..33a7dc3 100644
+--- a/plugins/dvt-milestone/skills/dev-handoff/references/handoff.md
++++ b/plugins/dvt-milestone/skills/dev-handoff/references/handoff.md
+@@ -232,8 +232,12 @@ in prose. The readable path list and its continuation support older receivers.
+ 
+ For the optional prose extraction, finish the note first. From the installed
+ dev-handoff `references` folder run `gnd extract handoff.orm.json --out DIR`
+-with an empty scratch directory as DIR. Use the tagged GND `gnd-extract` skill
+-with this bundle and the finished note. Read “Outside git” for waived paths
++with an empty scratch directory as DIR. Use the document-to-population workflow
++in GND's `gnd-populate` skill with this bundle and the finished note.
++On GND 0.6.x, use its `gnd-extract` skill with the same inputs.
++GND 0.6.0 through 0.6.6 reads only v1 sidecars. Before sending v2 evidence
++from the pinned writer, arrange GND 0.6.7 or later on the receiving machine.
++Read “Outside git” for waived paths
+ and running jobs with a host and folder. Leave the computed inventory to the
+ writer. In the note's folder save the branch-stemmed `.population.json` and
+ `.population.extraction.json`. The sidecar names the note and population by
+diff --git a/plugins/dvt-milestone/skills/dev-handoff/scripts/handoff.py b/plugins/dvt-milestone/skills/dev-handoff/scripts/handoff.py
+index eddf829..a49023c 100755
+--- a/plugins/dvt-milestone/skills/dev-handoff/scripts/handoff.py
++++ b/plugins/dvt-milestone/skills/dev-handoff/scripts/handoff.py
+@@ -1237,7 +1237,18 @@ def _prose_facts(path: Path, note_bytes: bytes, gnd: str | None) -> tuple[dict,
+                          ["verify", model.name, str(folder / pop.name), "--artifacts", str(bundle), "--format", "json"]):
+                 result = subprocess.run([gnd, *args], cwd=model.parent, capture_output=True, timeout=45)
+                 if result.returncode:
+-                    raise ValueError(f"GND {args[0]} exited {result.returncode}; the prose facts do not bind")
++                    message = f"GND {args[0]} exited {result.returncode}; the prose facts do not bind"
++                    if args[0] == "verify" and binding.get("schema_version") == 2:
++                        try:
++                            report = json.loads(result.stdout)
++                        except ValueError:
++                            report = {}
++                        issues = report.get("issues") if isinstance(report, dict) else None
++                        if isinstance(issues, list) and any(
++                                isinstance(issue, dict) and issue.get("rule_id") == "extraction:sidecar-invalid"
++                                and issue.get("path") == "schema_version" for issue in issues):
++                            message += ". Verify v2 extraction evidence with GND 0.6.7 or later"
++                    raise ValueError(message)
+         doc = json.loads(raw_pop)["facts"]
+         prose = {}
+         for relation, roles in (("waived", ("path",)), ("running_job", ("host", "folder"))):
+diff --git a/plugins/dvt-milestone/skills/dev-takeover/SKILL.md b/plugins/dvt-milestone/skills/dev-takeover/SKILL.md
+index b96d8d8..256c24c 100644
+--- a/plugins/dvt-milestone/skills/dev-takeover/SKILL.md
++++ b/plugins/dvt-milestone/skills/dev-takeover/SKILL.md
+@@ -61,6 +61,7 @@ Both can be said in plain words ("take over the cache work from the build machin
+    If the inventory is missing or its digest differs, recover the matching
+    note and inventory from the leaving checkout. With GND, the receiver
+    verifies the extracted prose against the current note and the shipped model.
++   For a v2 extraction sidecar, use GND 0.6.7 or later on the receiving machine.
+    A waived path still appears among missing paths. When GND or the checker is
+    unavailable, the report explains which optional checks ran.
+    - The note's commit is missing or not in this branch: fetch, or ask which
+diff --git a/plugins/dvt-phase/.claude-plugin/plugin.json b/plugins/dvt-phase/.claude-plugin/plugin.json
+index 47fccc4..3bf7fa7 100644
+--- a/plugins/dvt-phase/.claude-plugin/plugin.json
++++ b/plugins/dvt-phase/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-phase",
+-  "version": "0.1.24",
++  "version": "0.1.25",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/check.py b/plugins/dvt-phase/skills/commit-checks/scripts/check.py
+index c83eece..05ac4a9 100644
+--- a/plugins/dvt-phase/skills/commit-checks/scripts/check.py
++++ b/plugins/dvt-phase/skills/commit-checks/scripts/check.py
+@@ -10,7 +10,7 @@
+ import sys
+ import tempfile
+ 
+-INSTALL = 'uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"'
++INSTALL = 'uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"'
+ INDEX = "skills/components/scripts/components_index.py"
+ RULES = "skills/components/scripts/rules_check.py"
+ PHASE = "skills/phase/process-phase/scripts/phase_tool.py"
+diff --git a/plugins/dvt-phase/skills/components/references/rules.md b/plugins/dvt-phase/skills/components/references/rules.md
+index ab9b45d..283dc1f 100644
+--- a/plugins/dvt-phase/skills/components/references/rules.md
++++ b/plugins/dvt-phase/skills/components/references/rules.md
+@@ -32,17 +32,17 @@ moved the catalog finds them there.
+    `--allow-vacuous`):
+ 
+    ```bash
+-   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
++   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+    ```
+ 
+-   The search requirement is tested with the tagged GND 0.6.0. Release 0.3.1
++   The search requirement is tested with GND 0.7.1. Release 0.3.1
+    introduced the checks of a rule itself and the suggestion command. The `synth`
+    extra is needed only for the cases GND builds from a rule. The script asks each
+    command's `--help` whether a check is there and works as before when it is not, so
+    0.3.0 from PyPI (`get-nick-done==0.3.0`) can still run the original architecture rules.
+    The opt-in search rules use the pin above. A project that would
+    rather not install it sets
+-   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0' gnd"`. The script
++   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' gnd"`. The script
+    stops (exit 2) when GND has no `--rule-ids` (release 0.1.0), and on a report of a
+    version it does not know.
+ 2. Write the starter files (neither is overwritten if it exists):
+@@ -176,7 +176,7 @@ population, runs `gnd check` with `--rule-ids --allow-vacuous`, and with `--base
+ `--baseline` so that GND marks each violation new or standing. GND's own account of
+ those flags: <https://github.com/vasiloglou/gnd-public/blob/main/docs/how-to/adopt-rules-with-a-baseline.md>.
+ 
+-In GND 0.6.0 the positive `antecedent` atoms bind the variables. A
++In a guarded rule the positive `antecedent` atoms bind the variables. A
+ `negate` list beside the antecedent excludes a binding when one of its
+ atoms matches. A `where` list keeps bindings that satisfy its comparisons.
+ Both filters use variables already bound by positive atoms. Declare the
+@@ -417,7 +417,7 @@ facts with the three shipped rules in `handoff-rules.json` beside this file.
+ A violation reports the rule and remedy. `rules_check.py test --handoff --require`
+ exits 0 when each required rule produces both expected example verdicts.
+ The hand-off command uses the installed GND executable. The tested pin is
+-`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0`.
++`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52`.
+ 
+ ## Search requirements
+ 
+diff --git a/plugins/dvt-phase/skills/components/scripts/rules_check.py b/plugins/dvt-phase/skills/components/scripts/rules_check.py
+index f7c444f..d52af50 100755
+--- a/plugins/dvt-phase/skills/components/scripts/rules_check.py
++++ b/plugins/dvt-phase/skills/components/scripts/rules_check.py
+@@ -72,7 +72,7 @@
+ DEFAULT_SETTINGS = {
+     'index_script': 'scripts/components_index.py',
+     # The command that runs GND, for example "uvx --from get-nick-done==0.3.0 gnd"; 0.3.1, a git tag, also needs
+-    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0' gnd".
++    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' gnd".
+     'gnd_command': 'gnd',
+     # The phase tool, for `check --phase`: it writes what the plans of a phase say, as facts.
+     'phase_script': '.claude/skills/process-phase/scripts/phase_tool.py',
+@@ -101,7 +101,7 @@
+ BANDS = {0, 1, 2, 4}  # exit codes of a check that ran: accepted, violated, vacuous rules, undecided
+ USES = ('component_uses', 'component_uses_in_cycle')
+ MODEL_ID = 'urn:devtools:component-rules@1'
+-GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.6.0
++GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.7.1
+ 
+ STARTER_RULES = {'rules': [
+     {'id': 'no_forbidden_area_use', 'level': 'must',
+@@ -956,7 +956,7 @@ def test(root: Path, require: bool, as_json: bool) -> int:
+ def search_requirement(root: Path, packet: dict | None, as_json: bool) -> int:
+     """Judge each pair of populations in its view, or exercise the shipped examples."""
+     gnd = shlex.split(SETTINGS['gnd_command'])
+-    install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
++    install = 'install get-nick-done[synth] from commit 391db8de of github.com/vasiloglou/gnd-public'
+     if not gnd or not shutil.which(gnd[0]):
+         raise Problem(f'require_search needs GND: {install}')
+     built_in = Path(__file__).resolve().parents[1] / 'references/search-rules.json'
+@@ -1061,7 +1061,7 @@ def trial_gnd_command():
+ def phase_rules(kind: str, pop_path: Path | None, as_json: bool) -> int:
+     """Judge the supplied phase observations or exercise the installed rules' examples."""
+     gnd, available = trial_gnd_command()
+-    install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
++    install = 'install get-nick-done[synth] from commit 391db8de of github.com/vasiloglou/gnd-public'
+     if not available:
+         raise Problem(f'{kind} rules require GND: {install}')
+     path = Path(__file__).resolve().parents[1] / 'references' / f'phase-{kind}-rules.json'
+diff --git a/plugins/dvt-phase/skills/dev-handoff/SKILL.md b/plugins/dvt-phase/skills/dev-handoff/SKILL.md
+index 9a52dbd..9f2759e 100644
+--- a/plugins/dvt-phase/skills/dev-handoff/SKILL.md
++++ b/plugins/dvt-phase/skills/dev-handoff/SKILL.md
+@@ -92,8 +92,11 @@ Do the whole procedure; do not stop at the note.
+    Write `none` where nothing applies. Name the file that holds a key; never its
+    value.
+ 3. **Check the note, then commit it.** Include the inventory companion and the
+-   directory's LF attributes. For a level 3 note, use GND's `gnd-extract` skill
+-   on the finished “Outside git” prose and verify the two extraction companions.
++   directory's LF attributes. For a level 3 note, use the document-to-population
++   workflow in GND's `gnd-populate` skill on the finished “Outside git” prose.
++   On GND 0.6.x, use the `gnd-extract` skill for this step. Verify the two
++   extraction companions. For v2 extraction evidence, the receiver needs GND
++   0.6.7 or later. Use the pinned GND 0.7.1 on both machines when possible.
+    The hand-off reference gives the filenames, model directory and commands.
+ 
+    ```bash
+diff --git a/plugins/dvt-phase/skills/dev-handoff/references/handoff.md b/plugins/dvt-phase/skills/dev-handoff/references/handoff.md
+index 15e369d..33a7dc3 100644
+--- a/plugins/dvt-phase/skills/dev-handoff/references/handoff.md
++++ b/plugins/dvt-phase/skills/dev-handoff/references/handoff.md
+@@ -232,8 +232,12 @@ in prose. The readable path list and its continuation support older receivers.
+ 
+ For the optional prose extraction, finish the note first. From the installed
+ dev-handoff `references` folder run `gnd extract handoff.orm.json --out DIR`
+-with an empty scratch directory as DIR. Use the tagged GND `gnd-extract` skill
+-with this bundle and the finished note. Read “Outside git” for waived paths
++with an empty scratch directory as DIR. Use the document-to-population workflow
++in GND's `gnd-populate` skill with this bundle and the finished note.
++On GND 0.6.x, use its `gnd-extract` skill with the same inputs.
++GND 0.6.0 through 0.6.6 reads only v1 sidecars. Before sending v2 evidence
++from the pinned writer, arrange GND 0.6.7 or later on the receiving machine.
++Read “Outside git” for waived paths
+ and running jobs with a host and folder. Leave the computed inventory to the
+ writer. In the note's folder save the branch-stemmed `.population.json` and
+ `.population.extraction.json`. The sidecar names the note and population by
+diff --git a/plugins/dvt-phase/skills/dev-handoff/scripts/handoff.py b/plugins/dvt-phase/skills/dev-handoff/scripts/handoff.py
+index eddf829..a49023c 100755
+--- a/plugins/dvt-phase/skills/dev-handoff/scripts/handoff.py
++++ b/plugins/dvt-phase/skills/dev-handoff/scripts/handoff.py
+@@ -1237,7 +1237,18 @@ def _prose_facts(path: Path, note_bytes: bytes, gnd: str | None) -> tuple[dict,
+                          ["verify", model.name, str(folder / pop.name), "--artifacts", str(bundle), "--format", "json"]):
+                 result = subprocess.run([gnd, *args], cwd=model.parent, capture_output=True, timeout=45)
+                 if result.returncode:
+-                    raise ValueError(f"GND {args[0]} exited {result.returncode}; the prose facts do not bind")
++                    message = f"GND {args[0]} exited {result.returncode}; the prose facts do not bind"
++                    if args[0] == "verify" and binding.get("schema_version") == 2:
++                        try:
++                            report = json.loads(result.stdout)
++                        except ValueError:
++                            report = {}
++                        issues = report.get("issues") if isinstance(report, dict) else None
++                        if isinstance(issues, list) and any(
++                                isinstance(issue, dict) and issue.get("rule_id") == "extraction:sidecar-invalid"
++                                and issue.get("path") == "schema_version" for issue in issues):
++                            message += ". Verify v2 extraction evidence with GND 0.6.7 or later"
++                    raise ValueError(message)
+         doc = json.loads(raw_pop)["facts"]
+         prose = {}
+         for relation, roles in (("waived", ("path",)), ("running_job", ("host", "folder"))):
+diff --git a/plugins/dvt-phase/skills/dev-takeover/SKILL.md b/plugins/dvt-phase/skills/dev-takeover/SKILL.md
+index d914071..23ee984 100644
+--- a/plugins/dvt-phase/skills/dev-takeover/SKILL.md
++++ b/plugins/dvt-phase/skills/dev-takeover/SKILL.md
+@@ -61,6 +61,7 @@ Both can be said in plain words ("take over the cache work from the build machin
+    If the inventory is missing or its digest differs, recover the matching
+    note and inventory from the leaving checkout. With GND, the receiver
+    verifies the extracted prose against the current note and the shipped model.
++   For a v2 extraction sidecar, use GND 0.6.7 or later on the receiving machine.
+    A waived path still appears among missing paths. When GND or the checker is
+    unavailable, the report explains which optional checks ran.
+    - The note's commit is missing or not in this branch: fetch, or ask which
+diff --git a/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py b/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py
+index bf12397..6b34af4 100644
+--- a/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py
+@@ -1657,7 +1657,7 @@ def experiment_list(pl, home):
+ 
+ 
+ def experiment_outcomes(pl, folder):
+-    """v0.6.0's JSON listing omits individual outcomes. Read the pinned native schema."""
++    """Read individual experiment outcomes from GND's native schema."""
+     if pl.gnd_python is None:
+         command = trial_gnd(pl)
+         exe = "gnd.exe" if os.name == "nt" else "gnd"
+@@ -2914,7 +2914,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+     checker = trial_checker(pl)
+     if not checker.is_file():
+         raise ToolError(code, "the installed components rule checker is missing",
+-                        "install the components skill and GND v0.6.0", 2)
++                        "install the components skill and GND 0.7.1", 2)
+     with tempfile.TemporaryDirectory() as directory:
+         packet = Path(directory) / "trial-facts.json"
+         packet.write_text(json.dumps({"facts": facts}), encoding="utf-8")
+@@ -2923,7 +2923,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+                                 capture_output=True, text=True)
+     if result.returncode not in (0, 1):
+         raise ToolError(code, result.stderr.strip() or f"{scope} judgment unavailable",
+-                        "install the components skill and its configured GND v0.6.0 judge", 2)
++                        "install the components skill and its configured GND 0.7.1 judge", 2)
+     try:
+         findings = json.loads(result.stdout)["results"]
+         if not isinstance(findings, list) or bool(findings) != bool(result.returncode):
+diff --git a/skills/commit-checks/scripts/check.py b/skills/commit-checks/scripts/check.py
+index c83eece..05ac4a9 100644
+--- a/skills/commit-checks/scripts/check.py
++++ b/skills/commit-checks/scripts/check.py
+@@ -10,7 +10,7 @@
+ import sys
+ import tempfile
+ 
+-INSTALL = 'uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"'
++INSTALL = 'uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"'
+ INDEX = "skills/components/scripts/components_index.py"
+ RULES = "skills/components/scripts/rules_check.py"
+ PHASE = "skills/phase/process-phase/scripts/phase_tool.py"
+diff --git a/skills/components/references/rules.md b/skills/components/references/rules.md
+index 82b7c1e..cfa3f9a 100644
+--- a/skills/components/references/rules.md
++++ b/skills/components/references/rules.md
+@@ -32,17 +32,17 @@ moved the catalog finds them there.
+    `--allow-vacuous`):
+ 
+    ```bash
+-   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
++   uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+    ```
+ 
+-   The search requirement is tested with the tagged GND 0.6.0. Release 0.3.1
++   The search requirement is tested with GND 0.7.1. Release 0.3.1
+    introduced the checks of a rule itself and the suggestion command. The `synth`
+    extra is needed only for the cases GND builds from a rule. The script asks each
+    command's `--help` whether a check is there and works as before when it is not, so
+    0.3.0 from PyPI (`get-nick-done==0.3.0`) can still run the original architecture rules.
+    The opt-in search rules use the pin above. A project that would
+    rather not install it sets
+-   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0' gnd"`. The script
++   `gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' gnd"`. The script
+    stops (exit 2) when GND has no `--rule-ids` (release 0.1.0), and on a report of a
+    version it does not know.
+ 2. Write the starter files (neither is overwritten if it exists):
+@@ -176,7 +176,7 @@ population, runs `gnd check` with `--rule-ids --allow-vacuous`, and with `--base
+ `--baseline` so that GND marks each violation new or standing. GND's own account of
+ those flags: <https://github.com/vasiloglou/gnd-public/blob/main/docs/how-to/adopt-rules-with-a-baseline.md>.
+ 
+-In GND 0.6.0 the positive `antecedent` atoms bind the variables. A
++In a guarded rule the positive `antecedent` atoms bind the variables. A
+ `negate` list beside the antecedent excludes a binding when one of its
+ atoms matches. A `where` list keeps bindings that satisfy its comparisons.
+ Both filters use variables already bound by positive atoms. Declare the
+@@ -417,7 +417,7 @@ facts with the three shipped rules in `handoff-rules.json` beside this file.
+ A violation reports the rule and remedy. `rules_check.py test --handoff --require`
+ exits 0 when each required rule produces both expected example verdicts.
+ The hand-off command uses the installed GND executable. The tested pin is
+-`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0`.
++`get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52`.
+ 
+ ## Search requirements
+ 
+diff --git a/skills/components/scripts/rules_check.py b/skills/components/scripts/rules_check.py
+index f7c444f..d52af50 100755
+--- a/skills/components/scripts/rules_check.py
++++ b/skills/components/scripts/rules_check.py
+@@ -72,7 +72,7 @@
+ DEFAULT_SETTINGS = {
+     'index_script': 'scripts/components_index.py',
+     # The command that runs GND, for example "uvx --from get-nick-done==0.3.0 gnd"; 0.3.1, a git tag, also needs
+-    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0' gnd".
++    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' gnd".
+     'gnd_command': 'gnd',
+     # The phase tool, for `check --phase`: it writes what the plans of a phase say, as facts.
+     'phase_script': '.claude/skills/process-phase/scripts/phase_tool.py',
+@@ -101,7 +101,7 @@
+ BANDS = {0, 1, 2, 4}  # exit codes of a check that ran: accepted, violated, vacuous rules, undecided
+ USES = ('component_uses', 'component_uses_in_cycle')
+ MODEL_ID = 'urn:devtools:component-rules@1'
+-GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.6.0
++GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.7.1
+ 
+ STARTER_RULES = {'rules': [
+     {'id': 'no_forbidden_area_use', 'level': 'must',
+@@ -956,7 +956,7 @@ def test(root: Path, require: bool, as_json: bool) -> int:
+ def search_requirement(root: Path, packet: dict | None, as_json: bool) -> int:
+     """Judge each pair of populations in its view, or exercise the shipped examples."""
+     gnd = shlex.split(SETTINGS['gnd_command'])
+-    install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
++    install = 'install get-nick-done[synth] from commit 391db8de of github.com/vasiloglou/gnd-public'
+     if not gnd or not shutil.which(gnd[0]):
+         raise Problem(f'require_search needs GND: {install}')
+     built_in = Path(__file__).resolve().parents[1] / 'references/search-rules.json'
+@@ -1061,7 +1061,7 @@ def trial_gnd_command():
+ def phase_rules(kind: str, pop_path: Path | None, as_json: bool) -> int:
+     """Judge the supplied phase observations or exercise the installed rules' examples."""
+     gnd, available = trial_gnd_command()
+-    install = 'install get-nick-done[synth] from the v0.6.0 tag of github.com/vasiloglou/gnd-public'
++    install = 'install get-nick-done[synth] from commit 391db8de of github.com/vasiloglou/gnd-public'
+     if not available:
+         raise Problem(f'{kind} rules require GND: {install}')
+     path = Path(__file__).resolve().parents[1] / 'references' / f'phase-{kind}-rules.json'
+diff --git a/skills/dev-handoff/SKILL.md b/skills/dev-handoff/SKILL.md
+index d60620a..3e5c460 100644
+--- a/skills/dev-handoff/SKILL.md
++++ b/skills/dev-handoff/SKILL.md
+@@ -90,8 +90,11 @@ Do the whole procedure; do not stop at the note.
+    Write `none` where nothing applies. Name the file that holds a key; never its
+    value.
+ 3. **Check the note, then commit it.** Include the inventory companion and the
+-   directory's LF attributes. For a level 3 note, use GND's `gnd-extract` skill
+-   on the finished “Outside git” prose and verify the two extraction companions.
++   directory's LF attributes. For a level 3 note, use the document-to-population
++   workflow in GND's `gnd-populate` skill on the finished “Outside git” prose.
++   On GND 0.6.x, use the `gnd-extract` skill for this step. Verify the two
++   extraction companions. For v2 extraction evidence, the receiver needs GND
++   0.6.7 or later. Use the pinned GND 0.7.1 on both machines when possible.
+    The hand-off reference gives the filenames, model directory and commands.
+ 
+    ```bash
+diff --git a/skills/dev-handoff/references/handoff.md b/skills/dev-handoff/references/handoff.md
+index 42905cb..28a2544 100644
+--- a/skills/dev-handoff/references/handoff.md
++++ b/skills/dev-handoff/references/handoff.md
+@@ -232,8 +232,12 @@ in prose. The readable path list and its continuation support older receivers.
+ 
+ For the optional prose extraction, finish the note first. From the installed
+ dev-handoff `references` folder run `gnd extract handoff.orm.json --out DIR`
+-with an empty scratch directory as DIR. Use the tagged GND `gnd-extract` skill
+-with this bundle and the finished note. Read “Outside git” for waived paths
++with an empty scratch directory as DIR. Use the document-to-population workflow
++in GND's `gnd-populate` skill with this bundle and the finished note.
++On GND 0.6.x, use its `gnd-extract` skill with the same inputs.
++GND 0.6.0 through 0.6.6 reads only v1 sidecars. Before sending v2 evidence
++from the pinned writer, arrange GND 0.6.7 or later on the receiving machine.
++Read “Outside git” for waived paths
+ and running jobs with a host and folder. Leave the computed inventory to the
+ writer. In the note's folder save the branch-stemmed `.population.json` and
+ `.population.extraction.json`. The sidecar names the note and population by
+diff --git a/skills/dev-handoff/scripts/handoff.py b/skills/dev-handoff/scripts/handoff.py
+index eddf829..a49023c 100755
+--- a/skills/dev-handoff/scripts/handoff.py
++++ b/skills/dev-handoff/scripts/handoff.py
+@@ -1237,7 +1237,18 @@ def _prose_facts(path: Path, note_bytes: bytes, gnd: str | None) -> tuple[dict,
+                          ["verify", model.name, str(folder / pop.name), "--artifacts", str(bundle), "--format", "json"]):
+                 result = subprocess.run([gnd, *args], cwd=model.parent, capture_output=True, timeout=45)
+                 if result.returncode:
+-                    raise ValueError(f"GND {args[0]} exited {result.returncode}; the prose facts do not bind")
++                    message = f"GND {args[0]} exited {result.returncode}; the prose facts do not bind"
++                    if args[0] == "verify" and binding.get("schema_version") == 2:
++                        try:
++                            report = json.loads(result.stdout)
++                        except ValueError:
++                            report = {}
++                        issues = report.get("issues") if isinstance(report, dict) else None
++                        if isinstance(issues, list) and any(
++                                isinstance(issue, dict) and issue.get("rule_id") == "extraction:sidecar-invalid"
++                                and issue.get("path") == "schema_version" for issue in issues):
++                            message += ". Verify v2 extraction evidence with GND 0.6.7 or later"
++                    raise ValueError(message)
+         doc = json.loads(raw_pop)["facts"]
+         prose = {}
+         for relation, roles in (("waived", ("path",)), ("running_job", ("host", "folder"))):
+diff --git a/skills/dev-takeover/SKILL.md b/skills/dev-takeover/SKILL.md
+index 4c97cc6..bd6be00 100644
+--- a/skills/dev-takeover/SKILL.md
++++ b/skills/dev-takeover/SKILL.md
+@@ -59,6 +59,7 @@ Both can be said in plain words ("take over the cache work from the build machin
+    If the inventory is missing or its digest differs, recover the matching
+    note and inventory from the leaving checkout. With GND, the receiver
+    verifies the extracted prose against the current note and the shipped model.
++   For a v2 extraction sidecar, use GND 0.6.7 or later on the receiving machine.
+    A waived path still appears among missing paths. When GND or the checker is
+    unavailable, the report explains which optional checks ran.
+    - The note's commit is missing or not in this branch: fetch, or ask which
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index bf12397..6b34af4 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -1657,7 +1657,7 @@ def experiment_list(pl, home):
+ 
+ 
+ def experiment_outcomes(pl, folder):
+-    """v0.6.0's JSON listing omits individual outcomes. Read the pinned native schema."""
++    """Read individual experiment outcomes from GND's native schema."""
+     if pl.gnd_python is None:
+         command = trial_gnd(pl)
+         exe = "gnd.exe" if os.name == "nt" else "gnd"
+@@ -2914,7 +2914,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+     checker = trial_checker(pl)
+     if not checker.is_file():
+         raise ToolError(code, "the installed components rule checker is missing",
+-                        "install the components skill and GND v0.6.0", 2)
++                        "install the components skill and GND 0.7.1", 2)
+     with tempfile.TemporaryDirectory() as directory:
+         packet = Path(directory) / "trial-facts.json"
+         packet.write_text(json.dumps({"facts": facts}), encoding="utf-8")
+@@ -2923,7 +2923,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+                                 capture_output=True, text=True)
+     if result.returncode not in (0, 1):
+         raise ToolError(code, result.stderr.strip() or f"{scope} judgment unavailable",
+-                        "install the components skill and its configured GND v0.6.0 judge", 2)
++                        "install the components skill and its configured GND 0.7.1 judge", 2)
+     try:
+         findings = json.loads(result.stdout)["results"]
+         if not isinstance(findings, list) or bool(findings) != bool(result.returncode):
+diff --git a/tests/test_ci_local.py b/tests/test_ci_local.py
+index 44eab26..0fdcb4d 100644
+--- a/tests/test_ci_local.py
++++ b/tests/test_ci_local.py
+@@ -45,10 +45,12 @@ def test_full_matrix_runs_only_on_a_milestone_close_push():
+ 
+ 
+ def test_the_script_installs_the_gnd_the_workflow_installs():
+-    pinned = re.search(r'"(get-nick-done\[synth\] @ git\+https://github\.com/vasiloglou/gnd-public@v[0-9.]+)"', WORKFLOW).group(1)
++    pins = re.findall(r'"(get-nick-done\[synth\] @ git\+https://github\.com/vasiloglou/gnd-public@[0-9a-f]{40})"', WORKFLOW)
++    assert len(pins) == 2 and pins[0] == pins[1]
++    pinned = pins[0]
+     assert f"GND_PIN='{pinned}'" in SCRIPT
+-    example = (ROOT / "examples/rules-check.yml").read_text()
+-    assert f'pip install "{pinned}"' in example
++    for filename in ("rules-check.yml", "components-check.yml"):
++        assert f'pip install "{pinned}"' in (ROOT / "examples" / filename).read_text()
+ 
+ 
+ def test_the_script_has_a_job_for_each_job_of_the_matrix():
+diff --git a/tests/test_commit_checks.py b/tests/test_commit_checks.py
+index 58b8474..72bf122 100644
+--- a/tests/test_commit_checks.py
++++ b/tests/test_commit_checks.py
+@@ -155,11 +155,11 @@ def test_required_gnd_unavailable_refuses_unrelated_changes_and_range(repo, mode
+     git(repo, "add", "notice")
+     before = (repo / ".git/index").read_bytes()
+     out = check(repo, "--staged", code=2)
+-    assert "v0.6.0" in out and (repo / ".git/index").read_bytes() == before
++    assert "391db8de" in out and (repo / ".git/index").read_bytes() == before
+     git(repo, "commit", "-qm", "must be refused", code=1)
+     assert git(repo, "rev-parse", "HEAD") == base
+     git(repo, "commit", "--no-verify", "-qm", "test replay")
+-    assert "v0.6.0" in check(repo, "--range", base + "..HEAD", code=2)
++    assert "391db8de" in check(repo, "--range", base + "..HEAD", code=2)
+     assert json.loads(check(repo, "--doctor-gnd"))["ok"] == (mode == "failed-judge")
+ 
+ 
+diff --git a/tests/test_handoff.py b/tests/test_handoff.py
+index 6bf9cc4..da193f0 100644
+--- a/tests/test_handoff.py
++++ b/tests/test_handoff.py
+@@ -1474,8 +1474,10 @@ def test_filesystem_names_survive_git_and_the_writer(repo, tmp_path):
+ 
+ 
+ @pytest.mark.skipif(not shutil.which("gnd"), reason="needs GND extraction and verification")
+-def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch):
++@pytest.mark.parametrize("schema_version, skill_version", [(1, "v0.5.2"), (2, "0.7.1")])
++def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch, schema_version, skill_version):
+     import hashlib
++    from packaging.version import Version
+ 
+     def digest(path):
+         return hashlib.sha256(path.read_bytes()).hexdigest()
+@@ -1490,10 +1492,12 @@ def digest(path):
+     pop.write_text(json.dumps({"format_version": 2, "population": artifacts["header_template"],
+                                "facts": {"waived": [{"path": "out 1/"}]}}))
+     side = pop.with_suffix(".extraction.json")
+-    binding = {"schema_version": 1, "population": pop.name, "population_sha256": digest(pop),
++    binding = {"schema_version": schema_version, "population": pop.name, "population_sha256": digest(pop),
+                "document": note.name, "document_sha256": digest(note), "model": model.name,
+                "model_sha256": digest(model), "projection_sha256": digest(bundle / "handoff.orm.projection.schema.json"),
+-               "skill": "gnd-extract", "skill_version": "v0.5.2", "executing_model": "test-fixture"}
++               "skill": "gnd-extract", "skill_version": skill_version, "executing_model": "test-fixture"}
++    if schema_version == 2:
++        binding["feedback"] = {"unplaced": [], "stretched": []}
+     side.write_text(json.dumps(binding))
+     commit(first)
+     clone = tmp_path / "new"
+@@ -1502,6 +1506,12 @@ def digest(path):
+     local_side = clone / side.relative_to(first)
+     assert digest(note) == digest(local)
+     original = handoff.takeover(clone, home=tmp_path)
++    if schema_version == 2:
++        version = subprocess.check_output(["gnd", "--version"], text=True).strip().split()[-1]
++        if Version(version) < Version("0.6.7"):
++            assert "GND 0.6.7 or later" in original["prose_error"]
++            assert original["waived_ignored"] == [] and not original["ready"]
++            return
+     assert original["waived_ignored"] == ["out 1/"] and not original["rules_error"]
+     assert set(original["missing_ignored"]) == {"out 1/", "out%201/"} and not original["ready"]
+     installed = ROOT / "plugins/dvt-phase/skills/dev-handoff/scripts/handoff.py"
+@@ -1514,6 +1524,7 @@ def digest(path):
+         local_side.write_text(json.dumps(dict(binding, **override)))
+         current = handoff.takeover(clone, home=tmp_path)
+         assert current["prose_error"] and current["waived_ignored"] == []
++        assert "0.6.7 or later" not in current["prose_error"]
+     local_side.write_text(json.dumps(binding))
+     monkeypatch.setitem(handoff.SETTINGS, "rules_script", "")
+     absent = handoff.takeover(clone, home=tmp_path)
+diff --git a/tests/test_phase_branch_rules.py b/tests/test_phase_branch_rules.py
+index 22ce638..8af4094 100644
+--- a/tests/test_phase_branch_rules.py
++++ b/tests/test_phase_branch_rules.py
+@@ -45,4 +45,4 @@ def test_explicit_branch_check_requires_a_judge_even_for_an_empty_scan(tmp_path)
+     result = check(tmp_path, {"branch_scan": [{"phase": "05"}], "phase_work_branch": [],
+                               "phase_registered_branch": [], "phase_trial_branch": []},
+                    env=dict(os.environ, PATH=str(tmp_path)))
+-    assert result.returncode == 2 and "install" in result.stderr and "v0.6.0" in result.stderr
++    assert result.returncode == 2 and "install" in result.stderr and "391db8de" in result.stderr
+diff --git a/tests/test_phase_trial_rules.py b/tests/test_phase_trial_rules.py
+index 5221e4c..83776a4 100644
+--- a/tests/test_phase_trial_rules.py
++++ b/tests/test_phase_trial_rules.py
+@@ -82,7 +82,7 @@ def test_trial_check_fails_closed_without_a_judge(tmp_path):
+     result = check(tmp_path, {"launch": [{"entry": "batch", "mode": "resume", "step": "verify"}]},
+                    env=dict(os.environ, PATH=str(tmp_path)))
+     assert result.returncode == 2
+-    assert "install" in result.stderr and "v0.6.0" in result.stderr
++    assert "install" in result.stderr and "391db8de" in result.stderr
+ 
+ 
+ def test_trial_commands_share_the_configured_judge_argv(tmp_path):
+diff --git a/tests/test_search_rules.py b/tests/test_search_rules.py
+index 6c77cb5..dd7a09e 100644
+--- a/tests/test_search_rules.py
++++ b/tests/test_search_rules.py
+@@ -45,4 +45,4 @@ def test_unusable_judge_report_names_the_required_installation(tmp_path):
+     judge.chmod(0o755)
+     result = check(tmp_path, {"module": [{"path": "src/a.py"}]}, env=dict(os.environ, PATH=str(tmp_path)))
+     assert result.returncode == 2 and "no verdict" in result.stderr
+-    assert "install" in result.stderr and "v0.6.0" in result.stderr
++    assert "install" in result.stderr and "391db8de" in result.stderr
