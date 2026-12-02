@@ -34,7 +34,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: ".github/workflows/gates.yml"
       - name: Install the pinned rule judge
-        run: uv tool install --python 3.14 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
+        run: uv tool install --python 3.14 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
       - name: Check generated plugins
         run: python3 devtools/build_plugins.py --check
       - name: Check the component index
@@ -74,7 +74,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
 
       - name: Install GND, with the synth extra the generated-case tests need
-        run: uv tool install --python "${{ matrix.python }}" "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@v0.6.0"
+        run: uv tool install --python "${{ matrix.python }}" "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
 
       - name: Git identity for the tests that commit
         run: |

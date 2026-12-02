@@ -45,10 +45,12 @@ def test_full_matrix_runs_only_on_a_milestone_close_push():
 
 
 def test_the_script_installs_the_gnd_the_workflow_installs():
-    pinned = re.search(r'"(get-nick-done\[synth\] @ git\+https://github\.com/vasiloglou/gnd-public@v[0-9.]+)"', WORKFLOW).group(1)
+    pins = re.findall(r'"(get-nick-done\[synth\] @ git\+https://github\.com/vasiloglou/gnd-public@[0-9a-f]{40})"', WORKFLOW)
+    assert len(pins) == 2 and pins[0] == pins[1]
+    pinned = pins[0]
     assert f"GND_PIN='{pinned}'" in SCRIPT
-    example = (ROOT / "examples/rules-check.yml").read_text()
-    assert f'pip install "{pinned}"' in example
+    for filename in ("rules-check.yml", "components-check.yml"):
+        assert f'pip install "{pinned}"' in (ROOT / "examples" / filename).read_text()
 
 
 def test_the_script_has_a_job_for_each_job_of_the_matrix():

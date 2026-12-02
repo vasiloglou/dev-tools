@@ -2914,7 +2914,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
     checker = trial_checker(pl)
     if not checker.is_file():
         raise ToolError(code, "the installed components rule checker is missing",
-                        "install the components skill and GND v0.6.0", 2)
+                        "install the components skill and GND 0.7.1", 2)
     with tempfile.TemporaryDirectory() as directory:
         packet = Path(directory) / "trial-facts.json"
         packet.write_text(json.dumps({"facts": facts}), encoding="utf-8")
@@ -2923,7 +2923,7 @@ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
                                 capture_output=True, text=True)
     if result.returncode not in (0, 1):
         raise ToolError(code, result.stderr.strip() or f"{scope} judgment unavailable",
-                        "install the components skill and its configured GND v0.6.0 judge", 2)
+                        "install the components skill and its configured GND 0.7.1 judge", 2)
     try:
         findings = json.loads(result.stdout)["results"]
         if not isinstance(findings, list) or bool(findings) != bool(result.returncode):

@@ -92,8 +92,9 @@ Do the whole procedure; do not stop at the note.
    Write `none` where nothing applies. Name the file that holds a key; never its
    value.
 3. **Check the note, then commit it.** Include the inventory companion and the
-   directory's LF attributes. For a level 3 note, use GND's `gnd-extract` skill
-   on the finished “Outside git” prose and verify the two extraction companions.
+   directory's LF attributes. For a level 3 note, use the document-to-population
+   workflow in GND's `gnd-populate` skill on the finished “Outside git” prose.
+   Verify the two extraction companions.
    The hand-off reference gives the filenames, model directory and commands.
 
    ```bash

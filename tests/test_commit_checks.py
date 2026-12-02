@@ -155,11 +155,11 @@ def test_required_gnd_unavailable_refuses_unrelated_changes_and_range(repo, mode
     git(repo, "add", "notice")
     before = (repo / ".git/index").read_bytes()
     out = check(repo, "--staged", code=2)
-    assert "v0.6.0" in out and (repo / ".git/index").read_bytes() == before
+    assert "391db8de" in out and (repo / ".git/index").read_bytes() == before
     git(repo, "commit", "-qm", "must be refused", code=1)
     assert git(repo, "rev-parse", "HEAD") == base
     git(repo, "commit", "--no-verify", "-qm", "test replay")
-    assert "v0.6.0" in check(repo, "--range", base + "..HEAD", code=2)
+    assert "391db8de" in check(repo, "--range", base + "..HEAD", code=2)
     assert json.loads(check(repo, "--doctor-gnd"))["ok"] == (mode == "failed-judge")
 
 

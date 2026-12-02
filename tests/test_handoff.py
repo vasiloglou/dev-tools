@@ -1474,7 +1474,8 @@ def test_filesystem_names_survive_git_and_the_writer(repo, tmp_path):
 
 
 @pytest.mark.skipif(not shutil.which("gnd"), reason="needs GND extraction and verification")
-def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch):
+@pytest.mark.parametrize("schema_version, skill_version", [(1, "v0.5.2"), (2, "0.7.1")])
+def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch, schema_version, skill_version):
     import hashlib
 
     def digest(path):
@@ -1490,10 +1491,12 @@ def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch):
     pop.write_text(json.dumps({"format_version": 2, "population": artifacts["header_template"],
                                "facts": {"waived": [{"path": "out 1/"}]}}))
     side = pop.with_suffix(".extraction.json")
-    binding = {"schema_version": 1, "population": pop.name, "population_sha256": digest(pop),
+    binding = {"schema_version": schema_version, "population": pop.name, "population_sha256": digest(pop),
                "document": note.name, "document_sha256": digest(note), "model": model.name,
                "model_sha256": digest(model), "projection_sha256": digest(bundle / "handoff.orm.projection.schema.json"),
-               "skill": "gnd-extract", "skill_version": "v0.5.2", "executing_model": "test-fixture"}
+               "skill": "gnd-extract", "skill_version": skill_version, "executing_model": "test-fixture"}
+    if schema_version == 2:
+        binding["feedback"] = {"unplaced": [], "stretched": []}
     side.write_text(json.dumps(binding))
     commit(first)
     clone = tmp_path / "new"
