@@ -470,7 +470,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: commits.install
 - tests: tests/test_handoff.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index), and its phase-1-r3 and r4 repairs (e2b2762, 22d6258). takeover checks and reports the branch already checked out; it does not switch or fetch. It is not ready while an ignored path the note was written with, other than a key file, does not exist here, or while the new inventory cannot be verified. It uses path existence for readiness and can report folder counts through GND, redacting one that looks like a key only in the report. A missing key file is reported in missing_keys and does not block. write keeps every line it generates to one line: a value that holds a line break (the remote's path, the base, --from, the project's setup command) is JSON-escaped, so it cannot print a snapshot marker or the ignored-files heading on a line of its own (the review of vasiloglou/dev-tools#37, F1). carry and pull are dry runs until --yes and never replace a file the receiving checkout tracks; a pull from another host sends this script over ssh on stdin.
-- reread: 2026-12-02. Failed verification of v2 prose evidence identifies the minimum receiver version.
+- reread: 2026-12-02. The receiver names the minimum version when GND rejects the v2 sidecar’s schema version.
 
 ## The milestone workflow
 

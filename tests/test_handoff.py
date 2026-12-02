@@ -1524,6 +1524,7 @@ def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch, schema_ver
         local_side.write_text(json.dumps(dict(binding, **override)))
         current = handoff.takeover(clone, home=tmp_path)
         assert current["prose_error"] and current["waived_ignored"] == []
+        assert "0.6.7 or later" not in current["prose_error"]
     local_side.write_text(json.dumps(binding))
     monkeypatch.setitem(handoff.SETTINGS, "rules_script", "")
     absent = handoff.takeover(clone, home=tmp_path)
