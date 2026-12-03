@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "tool": "phase_tool.check",
+  "version": "1.0.0",
+  "data": {
+    "checks": [
+      "dedup"
+    ],
+    "issues": [],
+    "audit": {
+      "scope": "01-01",
+      "base": "dc4c7e35a9842f3a702d2f72091626a4a5bfe7ca",
+      "candidate": "e553d7ceaa55e31a46558f54e400826739474633",
+      "rows": 1,
+      "audit": "b0df3b2a9ce0e39d29366235890965481a8661ebde242e21248c7c97756a6893"
+    }
+  }
+}

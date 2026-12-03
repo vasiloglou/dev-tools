@@ -1074,7 +1074,7 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
     rev = dedup_revision(pl.root, approved or "HEAD", bool(approved))
     record = dict(version=1, phase=nn, base_commit=rev)
     if approved:
-        dedup_require(status == "gaps_found", "legacy approval requires gaps_found")
+        dedup_require(status in ("gaps_found","plan_approved"), "legacy registration requires prior approval")
         paths = (git(pl.root, "ls-tree", "-rz", "--name-only", rev, "--", ":(literal)" + rel(pl.root, marker.parent)) or "").split("\0")
         record["legacy"] = {p: git(pl.root, "rev-parse", rev + ":" + p).strip() for p in paths
                             if p and (pl.root / Path(p).parent).is_dir() and (pl.root / Path(p).parent).samefile(marker.parent) and
@@ -1133,10 +1133,12 @@ def dedup_declarations(plan):
 
 
 def dedup_dependency(plans, consumer, producer):
+    after, _, unknown = plan_order(consumer.rsplit("-",1)[0], plans)
+    dedup_require(not unknown, "missing or cyclic plan dependency")
     def visit(node, stack):
         dedup_require(node in plans and node not in stack, "missing or cyclic plan dependency")
         ancestors = set()
-        for dep in plans[node]["depends_on"]:
+        for dep in after[node]:
             ancestors.update(visit(dep, stack | {node}))
             dedup_require(plans[dep]["wave"] and plans[node]["wave"] and plans[dep]["wave"] < plans[node]["wave"],
                           "producer must be in an earlier wave")
@@ -1248,7 +1250,7 @@ def dedup_plan(pl, nn, path, text, index_settings, searches, decision):
     return result
 
 
-def plan_index_settings(root):
+def plan_index_settings_path(root):
     """Find the installed component index settings for plugin or synced delivery."""
     config = root / (".devtools/components_index.settings.json" if PLUGIN else "scripts/components_index.settings.json")
     if not PLUGIN and not config.is_file():
@@ -1261,6 +1263,11 @@ def plan_index_settings(root):
                 if adjacent.resolve().is_relative_to(root.resolve()) and adjacent.is_file():
                     config = adjacent
                     break
+    return config
+
+
+def plan_index_settings(root):
+    config = plan_index_settings_path(root)
     return json.loads(config.read_bytes()) if config.is_file() else {}
 
 
@@ -2354,24 +2361,34 @@ def audit_commit(root, rev):
     return rev
 
 
-def audit_packet(pl, scope, base, tip, driver):
+def audit_packet(pl, scope, base, tip, driver, frozen=False):
     nn, plans, home = audit_scope(pl, scope)
     base, tip = audit_commit(pl.root, base), audit_commit(pl.root, tip)
     dedup_require(git(pl.root, "merge-base", "--is-ancestor", base, tip) is not None, "candidate must descend from base")
-    cfg = plan_index_settings(pl.root)
+    config_path = plan_index_settings_path(pl.root)
+    config = dedup_source(pl.root,tip,rel(pl.root,config_path))
+    cfg = json.loads(config[1]) if config else {}
     roots = [cfg.get("package_dir", "src"), *cfg.get("extra_source_dirs", [])]
     catalog = pl.root / SETTINGS["components_catalog"]
-    dedup_require(catalog.is_file(), "component index missing; generate it before the audit")
-    pages = [catalog, *(catalog.parent / "modules").glob("*.md")]
-    graph = catalog.parent / "graph.md"
-    if graph.is_file():
-        pages.append(graph)
-    dedup_require(all(p.resolve() == p and p.is_file() for p in pages), "invalid component index page")
-    index = {rel(pl.root,p):p.read_text(encoding="utf-8") for p in sorted(pages)}
-    for page, content in index.items():
+    directory = catalog.parent
+    names = git(pl.root,"ls-tree","-rz","--name-only",tip,"--",":(literal)" + rel(pl.root,directory/"modules"))
+    dedup_require(names is not None, "could not inventory component index")
+    paths = {rel(pl.root,catalog),*(p for p in names.split("\0") if p.endswith(".md"))}
+    graph = rel(pl.root,directory/"graph.md")
+    if dedup_source(pl.root,tip,graph):
+        paths.add(graph)
+    index = {}
+    for page in sorted(paths):
         snapshot = dedup_source(pl.root, tip, page)
-        dedup_require(snapshot and snapshot[1].decode().splitlines() == content.splitlines(),
-                      f"stale component index: commit the reviewed index page {page} with the candidate")
+        dedup_require(snapshot, f"component index page missing in candidate: {page}")
+        index[page] = snapshot[1].decode()
+    if not frozen and git(pl.root,"merge-base","--is-ancestor",tip,"HEAD") is not None:
+        working = {rel(pl.root,p) for p in (directory/"modules").glob("*.md")} | {rel(pl.root,catalog)}
+        if (directory/"graph.md").is_file():
+            working.add(graph)
+        dedup_require(working == paths and all((pl.root/p).read_bytes().decode().splitlines() == text.splitlines()
+                      for p,text in index.items()), "stale component index in checkout")
+        dedup_require(plan_index_settings(pl.root) == cfg, "component index settings changed")
     output = git(pl.root, "diff", "--no-renames", "--name-only", "-z", base, tip, "--")
     dedup_require(output is not None, "could not enumerate changed paths")
     def product(p):
@@ -2496,7 +2513,15 @@ def audit_verdict(pl, packet, unit, row, key, plans, unresolved):
                 unresolved.append(owner + ": " + key)
 
 
-def audit_check(pl, scope, base=None, candidate=None):
+def audit_answer(raw):
+    values = re.findall(r"^```json[ \t]*\r?\n(.*?)\r?\n```[ \t]*$", raw, re.M|re.S)
+    dedup_require(len(values) == 1, "expected one JSON reviewer response")
+    answer = json.loads(values[0])
+    dedup_require(isinstance(answer,dict), "review response must be a JSON object")
+    return answer
+
+
+def audit_check(pl, scope, base=None, candidate=None, frozen=False):
     nn, plans, home = audit_scope(pl, scope)
     folder = audit_round(home)
     path = folder / "packet.json"
@@ -2508,7 +2533,7 @@ def audit_check(pl, scope, base=None, candidate=None):
     if not candidate and tracking.get("ref"):
         tracked_candidate = (git(pl.root, "rev-parse", "--verify", tracking["ref"]) or "").strip()
         dedup_require(tracked_candidate, "candidate branch is unavailable; supply the reviewed commit")
-    packet = audit_packet(pl, scope, base or saved["base"], candidate or saved["candidate"], saved["driver"])
+    packet = audit_packet(pl, scope, base or saved["base"], candidate or saved["candidate"], saved["driver"],frozen)
     if tracked_candidate and tracked_candidate != packet["candidate"]:
         latest = audit_packet(pl, scope, packet["base"], tracked_candidate, saved["driver"])
         dedup_require(git(pl.root, "merge-base", "--is-ancestor", packet["candidate"], tracked_candidate) is not None
@@ -2531,10 +2556,7 @@ def audit_check(pl, scope, base=None, candidate=None):
                   run.get("state") == "done" and run.get("exit") == 0 and
                   run.get("brief_sha256") == dedup_digest((review/"BRIEF.md").read_bytes()) and
                   run.get("review_sha256") == dedup_digest(raw), "missing or changed independent review")
-    values = re.findall(r"^```json[ \t]*\r?\n(.*?)\r?\n```[ \t]*$", raw.decode(), re.M|re.S)
-    dedup_require(len(values) == 1, "expected one JSON reviewer response")
-    answer = json.loads(values[0])
-    dedup_require(isinstance(answer,dict), "review response must be a JSON object")
+    answer = audit_answer(raw.decode())
     dedup_require(answer.get("packet_sha256") == ident, "review is for a different packet")
     rows = answer.get("rows")
     dedup_require(isinstance(rows,list) and len(rows) == len(packet["inventory"]) and {r["id"] for r in rows} ==
@@ -2557,6 +2579,328 @@ def audit_check(pl, scope, base=None, candidate=None):
     dedup_require(not unresolved, f"unresolved duplicate or parallel path: {', '.join(unresolved)}")
     return dict(scope=scope, base=packet["base"], candidate=packet["candidate"], rows=len(rows),
                 audit=dedup_digest((ident + run["review_sha256"]).encode()))
+
+
+def wave_layout(pl, nn):
+    marker, evidence = dedup_locations(pl, nn)
+    contract = dedup_read(pl.root, marker)
+    dedup_require(contract, f"initialize prior approvals with dedup-init {nn} --approved-rev COMMIT")
+    def committed(path):
+        indexed = git(pl.root, "rev-parse", "--verify", "HEAD:" + rel(pl.root,path))
+        dedup_require(indexed and indexed.strip() == (git(pl.root, "hash-object", "--", str(path)) or "").strip(),
+                      f"commit approved input before dispatch: {rel(pl.root,path)}")
+    committed(marker)
+    plans, waves, legacy = {}, {}, set()
+    inventory = phase_plans(pl, nn)
+    pointer = json.loads(pl.state().get("dedup_plan_sets","{}")).get(nn)
+    if pointer:
+        dedup_require(re.fullmatch("[0-9a-f]{64}",pointer), "invalid plan-set identity")
+        manifest = evidence/"plan-sets"/(pointer+".json")
+        committed(manifest)
+        catalog = dedup_read(pl.root,manifest)
+        current = {Path(name).name:dedup_digest((pl.root/name).read_bytes()) for name in inventory}
+        dedup_require(catalog and current == catalog["files"] and
+                      dedup_digest(json.dumps(current,sort_keys=True).encode()) == pointer,
+                      "approved plan inventory changed; re-enter gap planning")
+    else:
+        known = {p.name for p in (evidence/"accepted").glob("*") if p.is_dir()}
+        known.update(Path(p).name.removesuffix("-PLAN.md") for p in contract.get("legacy",{}))
+        dedup_require(known <= {v["id"] for v in inventory.values()}, "approved plan missing from inventory")
+    for filename, parsed in inventory.items():
+        path = pl.root / filename
+        name = parsed["id"]
+        committed(path)
+        if dedup_legacy(pl.root, contract, path):
+            legacy.add(name)
+            continue
+        identity = dedup_digest(path.read_bytes())
+        receipt = evidence / "accepted" / name / (identity + ".json")
+        accepted = dedup_read(pl.root, receipt)
+        dedup_require(accepted and accepted["plan_sha256"] == identity, f"{name} lacks a matching plan approval")
+        committed(receipt)
+        w = parsed["wave"]
+        dedup_require(w, f"missing wave in {name}")
+        plans[name] = dict(sha=identity, rows=accepted["rows"], wave=w)
+        waves.setdefault(w, []).append(name)
+    dedup_require(plans or legacy, "empty approved plan inventory")
+    return plans, waves, legacy, evidence / "waves"
+
+
+def wave_home(home, plans, waves, w):
+    # Later gap plans cannot change the key for an already accepted earlier wave.
+    identity = {p: plans[p]["sha"] for i in sorted(waves) if i <= w for p in waves[i]}
+    return home / str(w) / dedup_digest(json.dumps(identity,sort_keys=True).encode())
+
+
+def wave_attempt(home, restart=False):
+    attempts = [int(p.name) for p in (home/"retries").glob("*") if p.name.isdigit() and (p/"admitted.json").is_file()]
+    latest = max(attempts, default=0)
+    if restart:
+        return home/"retries"/str(latest+1)
+    return home/"retries"/str(latest) if latest else home
+
+
+def wave_record(pl, folder, name):
+    result = dedup_read(pl.root, folder / (name + ".json"))
+    dedup_require(result, f"missing wave {name} evidence")
+    return result
+
+
+def wave_audits(pl, nn, w, names, base, tip, tracks, frozen=False):
+    audit_commit(pl.root,tip)
+    pdir = pl.phase_dir(nn)
+    changed = git(pl.root,"diff","--name-only","-z",base,tip,"--",rel(pl.root,pl.dir))
+    dedup_require(changed is not None, "cannot inspect candidate planning changes")
+    for filename in filter(None,changed.split("\0")):
+        path = pl.root / filename
+        dedup_require(path.is_relative_to(pdir/(nn+"-EVIDENCE")) and
+                      not path.is_relative_to(pdir/(nn+"-EVIDENCE/dedup")) or
+                      path.parent == pdir and re.fullmatch(re.escape(nn)+r"-\d+-SUMMARY\.md",path.name),
+                      f"candidate modifies supervisor-owned planning input: {filename}")
+    expected = set(names)
+    if len(names) == 1:
+        dedup_require(not tracks or tracks == {names[0]:tip}, "solo wave requires exactly its candidate")
+        tracks = {names[0]:tip}
+    else:
+        dedup_require(set(tracks) == expected, "supply each plan's candidate with --track PLAN=COMMIT")
+    audits = {}
+    for name in names:
+        track = audit_commit(pl.root,tracks[name])
+        ancestors = git(pl.root, "merge-base", "--is-ancestor", track,tip)
+        if ancestors is None:
+            cherry = git(pl.root,"cherry",tip,track,base)
+            dedup_require(cherry is not None and cherry.strip() and all(s.startswith("- ") for s in cherry.splitlines()),
+                          f"{name} candidate changes missing from integration")
+        if len(names) > 1:
+            packet = dedup_read(pl.root, audit_round(audit_scope(pl,name)[2])/"packet.json")
+            own = [f for plan in phase_plans(pl,nn).values() if plan["id"] == name for task in plan["tasks"] for f in task["files"]]
+            dedup_require(packet and all(inside(f["path"],own + list(SETTINGS["shared_files"])) for f in packet["files"]),
+                          f"track {name} contains another plan's product changes")
+        audits[name] = audit_check(pl,name,base,track,frozen)["audit"]
+    if len(names) > 1:
+        scope = nn + "-wave-" + str(w)
+        audits[scope] = audit_check(pl,scope,base,tip,frozen)["audit"]
+    return tracks, audits
+
+
+def wave_registration_only(before, after):
+    if before is None or after is None:
+        return False
+    a, first = split_frontmatter(before)
+    b, second = split_frontmatter(after)
+    return a is not None and b is not None and first == second and (
+        [line for line in a if not line.startswith("registered_branches:")] ==
+        [line for line in b if not line.startswith("registered_branches:")])
+
+
+def wave_unchanged(pl, nn, old, current, permitted=()):
+    if old == current:
+        return True
+    if git(pl.root,"merge-base","--is-ancestor",old,current) is None:
+        return False
+    changed = git(pl.root,"diff","--name-only","-z",old,current,"--")
+    folder = pl.phase_dir(nn)
+    return changed is not None and all((pl.root / f).is_relative_to(folder / (nn+"-EVIDENCE")) or
+        (pl.root / f).parent == folder and re.fullmatch(re.escape(nn)+r"-\d+-SUMMARY\.md",Path(f).name)
+        or f == rel(pl.root,pl.dir/"STATE.md") and wave_registration_only(
+            git(pl.root,"show",old+":"+f),git(pl.root,"show",current+":"+f))
+        or (not (pl.root/f).is_relative_to(pl.dir) and inside(f,permitted))
+        for f in changed.split("\0") if f)
+
+
+def wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later):
+    # A legacy wave can continue its approved scope after an adopted predecessor.
+    # Record admission before dispatch so unrelated branch movement cannot qualify.
+    legacy = [p for p in phase_plans(pl,nn).values() if p["id"] not in plans]
+    permitted = []
+    for w in sorted({p["wave"] for p in legacy if p["wave"] and p["wave"] > earlier and
+                     (later is None or p["wave"] < later)}):
+        record = dedup_read(pl.root,wave_home(home,plans,waves,w)/"legacy.json")
+        if record is None:
+            continue
+        members = [p for p in legacy if p["wave"] == w]
+        if record["plans"] != sorted(p["id"] for p in members) or not wave_unchanged(pl,nn,old,record["base"],permitted):
+            return False
+        old = record["base"]
+        files, folders = index_paths()
+        permitted = ([f for p in members for t in p["tasks"] for f in t["files"]] +
+                     list(files) + list(folders) + [SETTINGS["capabilities_target"]] + list(SETTINGS["shared_files"]))
+    return wave_unchanged(pl,nn,old,head,permitted)
+
+
+def wave_previous(pl, nn, plans, waves, home, until, head):
+    ids = []
+    last, previous_wave = None, 0
+    for w in sorted(i for i in waves if until is None or i < until):
+        folder = wave_attempt(wave_home(home, plans, waves, w))
+        admission = wave_record(pl,folder,"admitted")
+        accepted = wave_record(pl,folder,"accepted")
+        dedup_require(admission["prerequisites"] == ids and
+                      (last is None or wave_boundary(pl,nn,plans,waves,home,last,admission["base"],previous_wave,w)), "broken wave admission sequence")
+        dedup_require(accepted["base"] == admission["base"] and accepted["ref"] == admission["ref"],
+                      "accepted wave is not the admitted wave")
+        _, audits = wave_audits(pl,nn,w,waves[w],accepted["base"],accepted["candidate"],accepted["tracks"],True)
+        dedup_require(accepted["audits"] == audits, "accepted audit evidence changed")
+        last, previous_wave = accepted["candidate"], w
+        ids.append(dedup_digest(json.dumps(accepted,sort_keys=True).encode()))
+    if last is not None:
+        dedup_require(wave_boundary(pl,nn,plans,waves,home,last,head,previous_wave,until), "phase branch moved after reviewed integration")
+    return ids
+
+
+def wave_context(pl, nn):
+    state = pl.state()
+    dedup_require(norm_phase(state["current_phase"]) == nn and state["phase_status"] == "plan_approved",
+                  "waves run only in the active approved phase")
+    branch = state.get("phase_branch") or state.get("base_branch")
+    dedup_require(isinstance(branch,str) and branch, "missing registered phase branch")
+    ref = "refs/heads/" + branch
+    head = (git(pl.root,"rev-parse","--verify",ref) or "").strip()
+    dedup_require(head, "registered phase branch is unavailable")
+    return ref, head
+
+
+def wave_producers(pl, names, plans, head):
+    locations = []
+    for name in names:
+        for row in plans[name]["rows"]:
+            source = row["candidate"]
+            if not isinstance(source,dict):
+                continue
+            path = dedup_path(source["target"])
+            blob = dedup_source(pl.root,head,path)
+            dedup_require(blob, f"missing integrated producer for {name}: {path}")
+            line = 1
+            if source.get("symbol"):
+                symbol = source["symbol"]
+                if path.endswith(".py"):
+                    lines = audit_definitions(blob[1]).get(symbol, [])
+                else:
+                    owner = source["plan"]
+                    w = plans.get(owner,{}).get("wave")
+                    nn = owner.split("-")[0]
+                    peers = [p for p in plans.values() if p["wave"] == w]
+                    scope = nn + "-wave-" + str(w) if len(peers) > 1 else owner
+                    folder = audit_round(audit_scope(pl,scope)[2])
+                    packet = dedup_read(pl.root,folder/"packet.json")
+                    raw = (folder/"review/review.md").read_text()
+                    answer = audit_answer(raw)
+                    keys = {r["id"] for r in packet["inventory"] if r["path"] == path and r["symbol"] == "<file>"}
+                    lines = [d["line"] for r in answer["rows"] if r["id"] in keys for d in r["definitions"]
+                             if d["symbol"] == symbol]
+                    audited = dedup_source(pl.root,packet["candidate"],path)
+                    dedup_require(audited and audited[0] == blob[0], "non-Python producer changed since review")
+                dedup_require(len(lines) == 1, f"missing or ambiguous integrated producer definition: {path} {symbol}")
+                line = lines[0]
+            locations.append(dict(consumer=name,producer=source,blob=blob[0],line=line))
+    return locations
+
+
+def wave_apply(pl, ref, old, new, integration, pending, result_row):
+    """Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent."""
+    current = (git(pl.root,"symbolic-ref","-q","HEAD") or "").strip()
+    dedup_require(current == ref, "run wave-accept from the registered phase checkout")
+    status_file = rel(pl.root,pl.dir/"STATE.md")
+    dirty = git(pl.root,"diff","--name-only","-z","HEAD","--")
+    dedup_require(dirty is not None and set(filter(None,dirty.split("\0"))) <= {status_file},
+                  "commit tracked edits before wave acceptance")
+    if dirty:
+        saved = git(pl.root,"show",old+":"+status_file) or ""
+        current_state = (pl.dir/"STATE.md").read_text()
+        dedup_require(wave_registration_only(saved,current_state) and
+                      git(pl.root,"diff","--quiet",old,new,"--",status_file) is not None,
+                      "only phase branch registration edits can remain in STATE during acceptance")
+    dedup_require(git(pl.root,"merge-base","--is-ancestor",old,new) is not None, "candidate is not a fast-forward")
+    # Switch checks for untracked-file collisions before updating tracked files.
+    dedup_require(git(pl.root,"switch","--detach",new) is not None, "cannot check out the reviewed tree safely")
+    try:
+        dedup_publish(pl.root,pending,result_row)
+        transaction = f"verify refs/heads/{integration} {new}\nupdate {ref} {new} {old}\n"
+        result = subprocess.run(["git","update-ref","--stdin","-m","accept reviewed wave"], cwd=pl.root,
+                                input=transaction, text=True, capture_output=True)
+        dedup_require(result.returncode == 0,
+                      "phase branch moved during acceptance; reviewed candidate was not installed")
+    finally:
+        dedup_require(git(pl.root,"switch","--",ref.removeprefix("refs/heads/")) is not None,
+                      "could not reattach phase checkout; inspect Git status before retry")
+
+
+def cmd_wave(pl, args):
+    try:
+        with dedup_lock(pl):
+            nn, w = norm_phase(args.phase), args.wave
+            ref, head = wave_context(pl, nn)
+            plans, waves, legacy, home = wave_layout(pl,nn)
+            legacy_here = any(p["id"] in legacy and p["wave"] == w for p in phase_plans(pl,nn).values())
+            if w not in waves and legacy_here and args.cmd == "wave-start":
+                wave_previous(pl,nn,plans,waves,home,w,head)
+                names = sorted(p["id"] for p in phase_plans(pl,nn).values() if p["wave"] == w and p["id"] in legacy)
+                if any(i < w for i in waves):
+                    dedup_publish(pl.root,wave_home(home,plans,waves,w)/"legacy.json",
+                                  dict(version=1, phase=nn,wave=w,plans=names,base=head,ref=ref))
+                return dict(phase=nn,wave=w,legacy=True,plans=names)
+            dedup_require(w in waves, "unknown or unapproved wave")
+            original = wave_home(home,plans,waves,w)
+            folder = wave_attempt(original)
+            names = sorted(waves[w])
+            if args.cmd == "wave-start":
+                dedup_require((git(pl.root,"symbolic-ref","-q","HEAD") or "").strip() == ref,
+                              "start from the registered phase branch")
+                ids = wave_previous(pl,nn,plans,waves,home,w,head)
+                locations = wave_producers(pl,names,plans,head)
+                if args.restart:
+                    dedup_require((folder/"admitted.json").is_file() and not (folder/"accepted.json").exists(),
+                                  "restart requires an admitted, unaccepted wave")
+                    folder = wave_attempt(original,True)
+                previous = dedup_read(pl.root,folder/"admitted.json")
+                dedup_require(previous is None or previous["base"] == head, "wave already admitted at another base")
+                integration = f"dedup/{nn}/wave-{w}-{original.name[:12]}-{head[:12]}"
+                if folder != original:
+                    integration += "-r" + folder.name
+                existing = git(pl.root,"rev-parse","--verify","refs/heads/"+integration)
+                if existing is None:
+                    dedup_require(git(pl.root,"branch","--",integration,head) is not None, "cannot create integration branch")
+                elif not (folder/"admitted.json").is_file():
+                    dedup_require(existing.strip() == head,"integration branch already exists at a different commit")
+                row = dict(version=1, phase=nn, wave=w, base=head, ref=ref, plans=names, integration_branch=integration, sources=locations,
+                           digests={n:plans[n]["sha"] for n in names}, prerequisites=ids)
+                dedup_publish(pl.root,folder/"admitted.json",row)
+                return row
+            row = wave_record(pl,folder,"admitted")
+            dedup_require(row["ref"] == ref and row["plans"] == names, "admission no longer matches the phase")
+            tip, base = args.candidate, row["base"]
+            integration = row["integration_branch"]
+            dedup_require((git(pl.root,"rev-parse","--verify","refs/heads/"+integration) or "").strip() == tip,
+                          "candidate differs from the admitted integration branch")
+            tracks = {}
+            for item in args.track:
+                name, sep, sha = item.partition("=")
+                dedup_require(sep and name not in tracks,"use one --track PLAN=COMMIT for each parallel plan")
+                tracks[name] = sha
+            tracks, audits = wave_audits(pl,nn,w,names,base,tip,tracks)
+            result = dict(version=1, phase=nn,wave=w,ref=ref,base=base,candidate=tip,tracks=tracks,audits=audits)
+            pending_path = folder/"integrations"/(tip+".json")
+            pending = dedup_read(pl.root,pending_path)
+            done = dedup_read(pl.root,folder/"accepted.json")
+            if done:
+                dedup_require(done == result and head == tip, "accepted wave changed")
+                return result
+            if head != base:
+                dedup_require(pending == result and head == tip, "phase branch moved before acceptance")
+                current = (git(pl.root,"symbolic-ref","-q","HEAD") or "").strip()
+                if not current and (git(pl.root,"rev-parse","HEAD") or "").strip() == tip:
+                    dedup_require(git(pl.root,"switch","--",ref.removeprefix("refs/heads/")) is not None,
+                                  "reattach the registered phase checkout before retry")
+                else:
+                    dedup_require(current == ref,"retry from the registered phase checkout")
+            else:
+                ids = wave_previous(pl,nn,plans,waves,home,w,head)
+                dedup_require(ids == row["prerequisites"], "prerequisite audits changed")
+                wave_apply(pl,ref,base,tip,integration,pending_path,result)
+            dedup_publish(pl.root,folder/"accepted.json",result)
+            return result
+    except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
+        raise ToolError("WAVE_BLOCKED",f"dedup: {exc}",exit_code=1) from exc
 
 
 def cmd_check(pl: Planning, args) -> dict:
@@ -2739,6 +3083,18 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None) -> list:
             and parse_frontmatter(context.read_text(encoding="utf-8")).get("evidence_gate") == "required"
             and (pdir / (nn + "-EVIDENCE/prove.md")).is_file()):
         problems.extend("prove: " + i["message"] for i in check_prove(pl, nn))
+    if target == "implemented" and not pdir and pl.state().get("dedup_plan_sets"):
+        if nn in json.loads(pl.state()["dedup_plan_sets"]):
+            problems.append("dedup: missing adopted phase folder")
+    if target == "implemented" and pdir:
+        try:
+            marker, _ = dedup_locations(pl, nn)
+            if dedup_read(pl.root, marker):
+                ref, head = wave_context(pl, nn)
+                plans, waves, legacy, home = wave_layout(pl, nn)
+                wave_previous(pl, nn, plans, waves, home, None, head)
+        except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
+            problems.append("dedup: " + str(exc))
     if target == "implemented" and SETTINGS["paid_entry_points"]:
         problems.extend(row["message"] for row in check_rehearsal_probes(pl, nn))
     if target == "implemented" and pdir:
@@ -2802,6 +3158,7 @@ def advance_locked(pl: Planning, args) -> dict:
                         "produce the artifacts in the right step; missing artifacts (only) may be waived with "
                         "--override DEC-NNN after a human-approved DEC",
                         1, {"phase": nn, "from": current, "to": target, "problems": problems, "hard": hard})
+    approved_state = {}
     try:
         if target == "tests_approved":
             dedup_init(pl, nn)
@@ -2814,9 +3171,15 @@ def advance_locked(pl: Planning, args) -> dict:
                                   f"plan changed since validation: {path.name}")
                     dedup_publish(pl.root, evidence / "accepted" / result["plan"] /
                                   (result["plan_sha256"] + ".json"), result)
+                files = {Path(name).name:dedup_digest((pl.root/name).read_bytes()) for name in phase_plans(pl,nn)}
+                set_id = dedup_digest(json.dumps(files,sort_keys=True).encode())
+                dedup_publish(pl.root,evidence/"plan-sets"/(set_id+".json"),dict(version=1,phase=nn,files=files))
+                pointers = json.loads(state.get("dedup_plan_sets","{}"))
+                pointers[nn] = set_id
+                approved_state["dedup_plan_sets"] = json.dumps(pointers,sort_keys=True)
     except (ValueError, OSError, KeyError) as exc:
         raise ToolError("GATE_BLOCKED", f"dedup: {exc}", exit_code=1) from exc
-    update_frontmatter(pl.dir / "STATE.md", {
+    update_frontmatter(pl.dir / "STATE.md", {**approved_state,
         "current_phase": nn, "phase_status": target, "active_step": NEXT_STEP[target], "last_activity": today()})
     warnings = ["missing artifact: " + m for m in missing_artifacts(pl, nn, target)]
     if override:
@@ -3564,7 +3927,7 @@ def cmd_facts(pl: Planning, args) -> dict:
 
 
 COMMANDS = {
-    "dedup-audit": cmd_dedup_audit, "dedup-init": cmd_dedup_init, "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
+    "wave-start": cmd_wave, "wave-accept": cmd_wave, "dedup-audit": cmd_dedup_audit, "dedup-init": cmd_dedup_init, "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
     "req-coverage": cmd_req_coverage, "testlock": cmd_testlock, "advance": cmd_advance,
     "complete": cmd_complete, "branch": cmd_branch, "migration-check": cmd_migration_check,
     "trial": cmd_trial, "rehearsal": cmd_rehearsal,
@@ -3629,6 +3992,15 @@ def build_parser() -> Parser:
     p.add_argument("--fixture", action="append", default=[])
     p.add_argument("--relock", action="store_true")
     p.add_argument("--dec")
+    for name in ("wave-start","wave-accept"):
+        p = sub.add_parser(name, parents=[common])
+        p.add_argument("phase")
+        p.add_argument("wave",type=int)
+        if name == "wave-start":
+            p.add_argument("--restart",action="store_true")
+        if name == "wave-accept":
+            p.add_argument("--candidate", required=True)
+            p.add_argument("--track", action="append", default=[])
     p = sub.add_parser("dedup-audit", parents=[common])
     p.add_argument("scope")
     p.add_argument("--base", required=True)

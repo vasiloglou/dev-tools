@@ -21,3 +21,5 @@ invoke this retired delegate or start independent evidence reviews.
 
 ## If you are reading this because you were spawned as `dvt-phase:phase-implementer`
 That should not happen under the current `process-phase` skill. Stop, and tell whoever spawned you to read `references/implement.md` instead — the loop it describes is what Step 4 actually runs now.
+
+For an adopted plan, verify the brief names the admitted wave, its isolated branch and the checked candidate definitions. Keep each addition linked to the task. Report possible duplicates and parallel paths for the independent audit. Leave integration to the supervisor.

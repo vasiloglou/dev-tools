@@ -549,7 +549,8 @@ parallel:
   <h3>Try a secondary coder on the same task</h3>
   <p>A developer can enable trials in the local coder configuration. The supervisor announces sampled tasks, gives each trial the primary brief and base commit, and checks its scope and tests in a disposable working tree. A cap limits runs across tracks. The supervisor imports the result between tasks. <a href="coders.html">See the measured trial.</a></p>
   <p>After a plan, the independent duplication audit checks the actual changed definitions. A duplicate or parallel path needs a reviewed repair or a reason in the plan summary.</p>
-<h2 id="parallel">Plans that run side by side</h2>
+<p>Wave admission records the phase branch before dispatch. Work stays on an isolated integration branch, even for a solo plan. The supervisor can fast-forward the phase branch once each plan audit and any combined wave audit cover the exact candidate. A later wave waits until then.</p>
+  <h2 id="parallel">Plans that run side by side</h2>
   <p>Independent plans share a wave and run at the same time, each in its own working copy. That only works when they touch different files. Before you approve the plans, one check reads them together. It lists two plans of one wave that name the same file, a plan that depends on one in a later wave, and a plan whose list of tests differs from what its tasks claim.</p>
 <div class="term"><div class="bar"><i></i><i></i><i></i><b>a scratch project · two plans in one wave</b><em>captured</em></div>
 <pre><span class="p">$</span> <span class="cmd">cd .planning/phases/01-export &amp;&amp; grep -E &quot;^(wave|depends_on):|files&quot; 01-01-PLAN.md 01-02-PLAN.md</span>

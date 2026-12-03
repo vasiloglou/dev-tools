@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend existing phase branch and independent audit checks to gate wave admission and fast-forward.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "9b34127a7f8e429f999d2b8469d17244"
+  ],
+  "version": 1,
+  "id": "d89105eeaca344799943b1141b29799a"
+}

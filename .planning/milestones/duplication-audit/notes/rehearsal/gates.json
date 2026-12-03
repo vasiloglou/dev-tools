@@ -1,0 +1,140 @@
+{
+  "phase_branch_before": "dc4c7e35a9842f3a702d2f72091626a4a5bfe7ca",
+  "phase_branch_after": "e553d7ceaa55e31a46558f54e400826739474633",
+  "gates": [
+    {
+      "command": [
+        "check",
+        "--dedup",
+        "01-01"
+      ],
+      "exit": 1,
+      "response": {
+        "ok": false,
+        "tool": "phase_tool.check",
+        "version": "1.0.0",
+        "data": {
+          "checks": [
+            "dedup"
+          ],
+          "issues": [
+            {
+              "file": "01-01",
+              "line": 0,
+              "rule": "dedup",
+              "message": "unresolved duplicate or parallel path: 01-01: 0f17cbc043d6c90ad18d"
+            }
+          ]
+        },
+        "error": {
+          "code": "CHECK_FAILED",
+          "message": "1 issue(s) found",
+          "hint": "fix the listed issues"
+        }
+      }
+    },
+    {
+      "command": [
+        "wave-accept",
+        "01",
+        "1",
+        "--candidate",
+        "e553d7ceaa55e31a46558f54e400826739474633"
+      ],
+      "exit": 1,
+      "response": {
+        "ok": false,
+        "tool": "phase_tool.wave-accept",
+        "version": "1.0.0",
+        "data": {},
+        "error": {
+          "code": "WAVE_BLOCKED",
+          "message": "dedup: unresolved duplicate or parallel path: 01-01: 0f17cbc043d6c90ad18d",
+          "hint": ""
+        }
+      }
+    },
+    {
+      "command": [
+        "check",
+        "--dedup",
+        "01-01"
+      ],
+      "exit": 0,
+      "response": {
+        "ok": true,
+        "tool": "phase_tool.check",
+        "version": "1.0.0",
+        "data": {
+          "checks": [
+            "dedup"
+          ],
+          "issues": [],
+          "audit": {
+            "scope": "01-01",
+            "base": "dc4c7e35a9842f3a702d2f72091626a4a5bfe7ca",
+            "candidate": "e553d7ceaa55e31a46558f54e400826739474633",
+            "rows": 1,
+            "audit": "b0df3b2a9ce0e39d29366235890965481a8661ebde242e21248c7c97756a6893"
+          }
+        }
+      }
+    },
+    {
+      "command": [
+        "wave-accept",
+        "01",
+        "1",
+        "--candidate",
+        "e553d7ceaa55e31a46558f54e400826739474633"
+      ],
+      "exit": 0,
+      "response": {
+        "ok": true,
+        "tool": "phase_tool.wave-accept",
+        "version": "1.0.0",
+        "data": {
+          "version": 1,
+          "phase": "01",
+          "wave": 1,
+          "ref": "refs/heads/main",
+          "base": "dc4c7e35a9842f3a702d2f72091626a4a5bfe7ca",
+          "candidate": "e553d7ceaa55e31a46558f54e400826739474633",
+          "tracks": {
+            "01-01": "e553d7ceaa55e31a46558f54e400826739474633"
+          },
+          "audits": {
+            "01-01": "b0df3b2a9ce0e39d29366235890965481a8661ebde242e21248c7c97756a6893"
+          }
+        }
+      }
+    },
+    {
+      "command": [
+        "advance",
+        "--to",
+        "implemented",
+        "--override",
+        "DEC-001"
+      ],
+      "exit": 0,
+      "response": {
+        "ok": true,
+        "tool": "phase_tool.advance",
+        "version": "1.0.0",
+        "data": {
+          "phase": "01",
+          "from": "plan_approved",
+          "to": "implemented",
+          "active_step": "verify",
+          "warnings": [
+            "missing artifact: 01-TESTLOCK.json",
+            "missing artifact: 01-EVIDENCE/red.txt",
+            "gate overridden by DEC-001: missing artifact: 01-TESTLOCK.json; missing artifact: 01-EVIDENCE/red.txt"
+          ],
+          "override": "DEC-001"
+        }
+      }
+    }
+  ]
+}

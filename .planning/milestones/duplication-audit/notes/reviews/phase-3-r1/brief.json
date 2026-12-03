@@ -1,0 +1,116 @@
+{
+  "base": "HEAD",
+  "claims": [],
+  "created": "2026-12-03T16:56:38.006697+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "b9e27980b53a6d994cee4cefdee3dac7329f556b7a6cbde70b118da0a5813bd9"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "7887ef33cad9e632b9d722613103348ef9c1c5810d6bcfc0520d9f06ddd19d5d"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "bf0a31fffa960e3bca4a210fe5dfe646bc085aa7968591b0a4755fd115de3cf6"
+    },
+    {
+      "path": "agents/phase-implementer.md",
+      "sha256": "94bb7d9c4bfd102acf229306333424697e5271a06f5bff72e6e10f705c6c71dd"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "5f30f682ec06500cbc89e949d22b27383646e8e7004b8714841c793a41ce8aec"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "5fb00b4dcecdc64ae62e67216b8db940a5c96edb32c05ded6e1581ffde2d0ad9"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "e9f5beb35d63a24599859160adf7aab17d3dc6f4a5fd06a50444faeaf7a67659"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "5ff4d17e5ca1258d44ebe75c61eed59fd907ad86549e99d629d2311883d1368c"
+    },
+    {
+      "path": "plugins/dvt-phase/agents/phase-implementer.md",
+      "sha256": "f5844f5ae74b6c14927635054cdd7fb4a0da8688b83f97ce6a819fe1fe492156"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/SKILL.md",
+      "sha256": "7c6a529395891d54e95686200e0a31e96516e5d43060ec22553966fceb0e1481"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/implement.md",
+      "sha256": "c7a00483d4794ee51f6ffc72e9dbdc00655f0cb133d686ea07a1c088546fd9fb"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "bacd69694a09877c3de664d16b3850d642db0c59bfe05ebbaeaa45fdb814ace7"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "8ff808ee988418118577b8cdaa3cd524eb21b6ae4c473da396afb8648b6adc56"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "fbf984fc57ab08c719798afc11a7fbe2336f44a485a53e6a63d3689aa7edf0d7"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "bacd69694a09877c3de664d16b3850d642db0c59bfe05ebbaeaa45fdb814ace7"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "9d00f4fdc63e346687c286592a4df7d886b1d9845e2dd6b3249fb86a477b0963"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/phase-3-spec.md",
+      "sha256": "56eeb5c23c7528935854b395a00454f4e085f82be6558f8569eaf2142b53de9b"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/BRIEF.md",
+      "sha256": "3520bd16a1a165434df28bbb3d2ce0937eee6835857c2e082d6470ec5b76cb43"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/brief.json",
+      "sha256": "0f9e1f59e441189dcc426414018a2d7d164deb09042c926736b211828e58afef"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/gates.json",
+      "sha256": "dc2c4a03d2330727ee4d03bbd64907ba9ea40657f2ce99ae2ec33752adde6b43"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/packet.json",
+      "sha256": "af7b4136a86ef993164855548217c3e9684cc262c78399a60e630e058ce5fa68"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/review.md",
+      "sha256": "981f4231cfee666a17b37ee3acef2cd27799f92e6deaa4ef3c2d12de91605956"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/run.json",
+      "sha256": "c55ab981be4ae58c3097eeddf0dd7714641b352a99afd5146efdaa638f50a166"
+    }
+  ],
+  "head": "0fa598c4a070fc9e967da7029f0fec9e45cdec19",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/duplication-audit/notes/phase-3-spec.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/gates.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/packet.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/run.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Review the phase 3 wave admission, integration CAS, upgrade behavior and final transition against its spec. Check the synthetic rehearsal. Run only the three named pytest cases matching parallel_wave_needs, midimplementation_legacy or solo_wave_refuses, if useful. No background jobs or broad suites. Return a concise independent verdict including refactoring findings.",
+  "subject": "phase",
+  "version": 1
+}

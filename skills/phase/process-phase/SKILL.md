@@ -210,3 +210,5 @@ Details: `references/close.md`.
 These are bookkeeping checks, not triggers for another validation cycle.
 
 At Plan, follow the capability evidence format in `references/plan.md`. The tests_approved transition pins the source revision for checking proposed additions.
+
+Implementation starts with `wave-start NN W`. Use the admitted integration branch for solo or parallel work. Check each plan and combined wave as described in `references/implement.md`, then use `wave-accept` before starting another wave.
