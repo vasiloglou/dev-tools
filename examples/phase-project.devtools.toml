@@ -170,3 +170,8 @@ dest = ".claude/skills/coders"
 
 [sync.settings."scripts/coders_tool.settings.json"]
 index_script = "scripts/components_index.py"
+
+# Independent duplication-audit runner for the synced phase skill.
+[[sync]]
+source = "skills/milestone/process-phase/scripts/review_tool.py"
+dest = ".claude/skills/process-phase/scripts/review_tool.py"

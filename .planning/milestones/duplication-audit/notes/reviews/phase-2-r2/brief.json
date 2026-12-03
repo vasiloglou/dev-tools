@@ -1,0 +1,100 @@
+{
+  "base": "HEAD",
+  "claims": [],
+  "created": "2026-12-03T16:33:28.239915+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/phase-2-r2/diff.patch",
+      "sha256": "4bcbf15915f4d4419169dc2c865f6327fcecd8fcf5808d3f5dfb77f3df8bcfaf"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "06587965e5c4bf14ef8b0af491a074b69017f7a131abc379c648b1e887666732"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "deb3d0f87b0e1963832e17e6de4f0a73570bd325bb8938b8b3a37728e1733dd2"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "246a6387221ae9ed8e7b362df6959a816c0a2a1e8f98481beec0cecfe3976486"
+    },
+    {
+      "path": "docs/components.html",
+      "sha256": "71191f786605afaf204bf9ea7b536d7b991ff8bca3c950f2c1d7fd898df6102a"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "c09524694680d853e095bd8bd141ea9a3b7a959c4fce3f1f6088b8ddb1035133"
+    },
+    {
+      "path": "examples/phase-project.devtools.toml",
+      "sha256": "d8af63c02f8cee2fb056e32b80c45da0ec10f13ebbf6a2d83a34d9c7b216762f"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "bcaa8626bba7898922dc8529c4f5e1bc9c14f7fb04ba0ba9ab06ca69b067793a"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/process-phase/scripts/review_tool.py",
+      "sha256": "e5a6756599f529d079ff9806c5d646c8d21d0d9ce9f8eea5224ef1967ddfbc9f"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "28154bb0af8f420f7d3d26b50c19320a627c193036d35222ab762a7be71ac335"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/implement.md",
+      "sha256": "1dca33eb2c57ed07900e3386f80f5f3c897634997db857abdf667466ab9e5278"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "18880e880150acfa8a8d96728660d5a7b8d1ccb789a1994a8829ea0cd6a247e8"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/scripts/review_tool.py",
+      "sha256": "e5a6756599f529d079ff9806c5d646c8d21d0d9ce9f8eea5224ef1967ddfbc9f"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "e5a6756599f529d079ff9806c5d646c8d21d0d9ce9f8eea5224ef1967ddfbc9f"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "9d8f0ad54dad3ed7d11c46f55fdf13fc6cf329fb05d77285c8ca32656919e9b7"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "18880e880150acfa8a8d96728660d5a7b8d1ccb789a1994a8829ea0cd6a247e8"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "52936221aefcec2811c0370d2478d7aa44cf3bb81ed6a9b773902484d9771ac4"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/phase-2-spec.md",
+      "sha256": "06f3c11a2a8baf2f72efb96d39093a0e5ac6746fc160032322b68b4d6bbfadad"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "36312568e17ac54a5035c97c4e9d0c333bd24f3dbde123ad9257ebec2a5bd976"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/phase-2-r1/review.md",
+      "sha256": "001996811b7f84b0ee34c763e022e12119d4890dde3c5f7f2b9b8a941164efee"
+    }
+  ],
+  "head": "ddd211a8faf27d37d2127eb1e473fd3c4cc2ab9c",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/duplication-audit/notes/phase-2-spec.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/reviews/phase-2-r1/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/reviews/phase-2-r1/review.md (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Verify phase 2 round 1 repairs against its findings ledger. The owner requires every non-Python product change to have reviewer coverage; a Python deletion is the no-model removal case. Focus on new blocking regressions. Read the named fixtures; no broad test runs. Include refactoring disposition and a concise verdict.",
+  "subject": "phase",
+  "version": 1
+}

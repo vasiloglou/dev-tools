@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Render a constrained machine-readable duplication review through the existing independent runner.",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "d914587edc694d168ea8a4f0e2e84ea4"
+  ],
+  "version": 1,
+  "id": "8a4b2cf3b5ad4f70b7d2f614116dd02f"
+}

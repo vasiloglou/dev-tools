@@ -1,0 +1,67 @@
+{
+  "query": "definition audit product diff reviewer inventory",
+  "time": "2026-12-03T16:26:09.752295+00:00",
+  "head": "ddd211a8faf27d37d2127eb1e473fd3c4cc2ab9c",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.symbols",
+        "skills.components.scripts.components_index.module_inventory",
+        "skills.components.scripts.components_index.external_inventory",
+        "skills.components.scripts.components_index.bind_names",
+        "skills.components.scripts.components_index.lead_names"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_capabilities",
+        "skills.phase.process-phase.scripts.phase_tool.changed_paths",
+        "skills.phase.process-phase.scripts.phase_tool.check_rule_decs",
+        "skills.phase.process-phase.scripts.phase_tool.trial_folders",
+        "skills.phase.process-phase.scripts.phase_tool.cmd_golden_diff"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "component",
+      "id": "review.rounds"
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.review_tool.unquote",
+        "skills.milestone.process-phase.scripts.review_tool.header_paths",
+        "skills.milestone.process-phase.scripts.review_tool.split_diff",
+        "skills.milestone.process-phase.scripts.review_tool.without_secrets",
+        "skills.milestone.process-phase.scripts.review_tool.pick_reviewer"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "66fe0d8c171548fd96a08f9510a05ab0"
+}

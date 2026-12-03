@@ -4190,3 +4190,109 @@ def test_out_of_order_phase_pins_its_own_base(project):
     marker, = project.glob(".planning/phases/03-*/03-DEDUP-CONTRACT.json")
     assert json.loads(marker.read_bytes())["phase"] == "03"
     assert not list(project.glob(".planning/phases/01-*/*DEDUP-CONTRACT.json"))
+
+
+def test_audit_requires_rows_and_summary_for_parallel_path(project):
+    plan = planned(project)
+    (project/"src/widget/submit.py").write_text("def submit():\n    pass\n")
+    commit(project)
+    def head():
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    base = head()
+    (project/"src/widget/scan.py").write_text("def schedule():\n    pass\n")
+    (project/"web").mkdir()
+    (project/"web/route.ts").write_text("export const schedule = () => true;\n")
+    commit(project)
+    code, env = phase(project, "dedup-audit", "01-01", "--base", base, "--candidate", head(), "--driver", "codex")
+    assert code == 0, env
+    data = env["data"]
+    brief = (project / data["folder"] / "review/BRIEF.md").read_text()
+    assert "Do not read planning records" in brief and "VERDICT:" not in brief
+    assert subprocess.run([*data["run"], "--dry-run"], cwd=project, capture_output=True).returncode == 0
+    assert {r["symbol"] for r in data["inventory"]} == {"<file>", "<module>", "schedule"}
+    assert phase(project, "check", "--dedup", "01-01")[0] == 1
+    import hashlib
+    review = project / data["folder"] / "review"
+    def submit(rows, author="claude", packet=None):
+        answer = {"packet_sha256": packet or data["packet_sha256"], "rows": rows}
+        raw = ("```json\n" + json.dumps(answer) + "\n```\n").encode()
+        (review/"review.md").write_bytes(raw)
+        (review/"run.json").write_text(json.dumps(dict(state="done", exit=0, reviewer=author,
+            brief_sha256=hashlib.sha256((review/"BRIEF.md").read_bytes()).hexdigest(),
+            review_sha256=hashlib.sha256(raw).hexdigest())))
+    def result():
+        return phase(project, "check", "--dedup", "01-01")[0]
+    rows = [dict(id=r["id"], verdict="ok", counterpart=None, search="submit queue", reason="reviewed scope") for r in data["inventory"]]
+    file_row = next(rows[i] for i,r in enumerate(data["inventory"]) if r["symbol"] == "<file>")
+    function = next(rows[i] for i,r in enumerate(data["inventory"]) if r["symbol"] == "schedule")
+    submit(rows)
+    assert result() == 1
+    file_row["definitions"] = [dict(symbol="schedule", line=1, verdict="parallel path",
+                               counterpart=dict(path="src/widget/submit.py",line=1),reason="same queue submission")]
+    function.update(verdict="duplicate",counterpart=dict(path="src/widget/submit.py",line=1))
+    submit(rows)
+    assert result() == 1
+    summary = plan.with_name("01-01-SUMMARY.md")
+    prefix = "dedup-retain: " + data["packet_sha256"] + "/"
+    summary.write_text(prefix + function["id"] + " Compatibility entry until migration completes\n")
+    assert result() == 1
+    summary.write_text(summary.read_text() + prefix + file_row["id"] + ".1 Existing TypeScript consumers\n")
+    assert result() == 0
+    submit(rows[:-1])
+    assert result() == 1
+    submit(rows, author="codex")
+    assert result() == 1
+    submit(rows, packet="old")
+    assert result() == 1
+    submit(rows)
+    (review/"review.md").write_text((review/"review.md").read_text() + "edited")
+    assert result() == 1
+    submit(rows)
+    (project/"docs/components/COMPONENTS.md").write_text("changed index\n")
+    assert result() == 1
+
+
+def test_zero_added_definitions_needs_no_model(project):
+    planned(project)
+    module = project/"src/widget/jobs.py"
+    module.write_text("def submit():\n    return 1\n")
+    commit(project)
+    def rev():
+        return subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+    base = rev()
+    module.write_text("def submit():\n    return 2\n")
+    commit(project)
+    code, env = phase(project,"dedup-audit","01-01","--base",base,"--candidate",rev(),"--driver","codex")
+    assert code == 0 and env["data"]["run"] == [] and env["data"]["inventory"] == []
+    assert phase(project,"check","--dedup","01-01","--base",base,"--candidate",rev())[0] == 0
+    assert phase(project,"check","--dedup","01-01","--candidate",base)[0] == 1
+    commit(project)  # publishing evidence must not invalidate its own audit
+    assert phase(project,"check","--dedup","01-01")[0] == 0
+    module.write_text(module.read_text() + "\ndef dispatch(): pass\n")
+    commit(project)
+    assert phase(project,"check","--dedup","01-01")[0] == 1
+
+
+def test_repaired_audit_preserves_old_round_and_counts_new_same_name(project):
+    planned(project)
+    mod = project/"src/widget/jobs.py"
+    mod.write_text("class First:\n    def submit(self): pass\n")
+    commit(project)
+    def head():
+        return subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+    base = head()
+    mod.write_text(mod.read_text() + "class Second:\n    def submit(self): pass\n")
+    commit(project)
+    def prepare(n):
+        return phase(project,"dedup-audit","01-01","--base",base,"--candidate",head(),"--driver","codex","--round",str(n))
+    code, env = prepare(1)
+    assert code == 0, env
+    assert {r["symbol"] for r in env["data"]["inventory"]} == {"Second","Second.submit"}
+    first = project/env["data"]["folder"]/"packet.json"
+    original = first.read_bytes()
+    mod.unlink()
+    commit(project)
+    code, env = prepare(2)
+    assert code == 0 and not env["data"]["run"] and not env["data"]["inventory"], env
+    assert phase(project,"check","--dedup","01-01")[0] == 0
+    assert first.read_bytes() == original
