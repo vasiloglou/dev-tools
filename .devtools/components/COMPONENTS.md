@@ -489,7 +489,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The phase workflow
 
 ### phase.state
-- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete. Orders up to four numeric phase segments and locks each phase’s own acceptance files.
+- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete. Pins the planning base and verifies proposed capabilities against definitions, negative searches or earlier producer declarations. Orders up to four numeric phase segments and locks each phase’s own acceptance files.
 - verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
 - status: canonical
 - modules: skills/phase/process-phase/scripts/phase_tool.py
@@ -558,7 +558,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: components.rules -> phase.state -> components.index
 - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
-- reread: 2026-12-02. The outcomes reader documents its native schema. The four shipped rule gates exercised the existing population flow with GND 0.7.1.
+- reread: 2026-12-03. Plan approval now checks the phase base and the declared capability evidence.
 
 ### subsystem.phase_status
 - does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, and checks probe evidence on the transition into Verify. Resolves nested phase IDs in roadmap and state before reporting the active step.
@@ -568,4 +568,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: phase.state -> phase.coder_pool
 - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
-- reread: 2026-12-02. The outcomes reader documents its native schema. The phase tool change concerns recovery guidance for rule judgment. Phase status still reads track capacity from the coder pool.
+- reread: 2026-12-03. Plan approval now checks the phase base and the declared capability evidence.

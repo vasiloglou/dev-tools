@@ -209,3 +209,5 @@ Details: `references/close.md`.
 - `check --scope NN` (advisory, no step requires it): lists a changed file that is in no plan task's `files` and no summary's Deviations table, and a new component no plan declared.
 
 These are bookkeeping checks, not triggers for another validation cycle.
+
+At Plan, follow the capability evidence format in `references/plan.md`. The tests_approved transition pins the source revision for checking proposed additions.

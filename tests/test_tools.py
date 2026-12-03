@@ -3945,3 +3945,248 @@ def test_nested_phase_status_branch_and_testlocks(project):
     for nn in ["12", "12.5", "12.5.5.1", "12.5.10"]:
         assert phase(project, "check", "--testlock", nn)[0] == 0
     assert phase(project, "status", "--phase", "12.5.5.1.2")[1]["error"]["code"] == "BAD_PHASE"
+
+
+def test_adopted_plan_checks_module_and_pinned_candidate(project):
+    plan = planned(project)
+    source = project / "src/widget/jobs.py"
+    source.write_text('"""Stable candidates."""\n\ndef submit():\n    return 1\n')
+    commit(project)
+    state(project, phase_status="tests_approved")
+    assert phase(project, "dedup-init", "01")[0] == 0
+    assert phase(project, "check", "--plan", str(plan))[0] == 1
+    row = dict(task="01-01-T1", target="src/widget/scan.py", candidate="src/widget/jobs.py",
+               line=3, verdict="reuses")
+    def check(** changes):
+        plan.write_text(PLAN.replace("external:", "capability: " + json.dumps(dict(row, **changes)) + "\nexternal:"))
+        return phase(project, "check", "--plan", str(plan))[0]
+    source.write_text("raise AssertionError\n")
+    assert check() == check(verdict="moves") == 0
+    assert check(line=99) == check(candidate="src/widget/missing.py") == 1
+    assert check(line=1) == check(candidate="../jobs.py") == check(task="other") == 1
+    assert check(candidate=None, verdict="new because different inputs", search="submit") == 1  # line still present
+    del row["line"]
+    assert check(candidate=None, verdict="new because different inputs") == 1
+    assert check(candidate=None, verdict="new because different inputs", search="submit") == 0
+    assert check(candidate=None, verdict="moves", search="submit") == 1
+
+
+def test_gap_plan_uses_immutable_plan_specific_base(project):
+    plan = planned(project)
+    commit(project)
+    def head():
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    old = head()
+    state(project, phase_status="gaps_found")
+    assert phase(project, "dedup-init", "01", "--approved-rev", old)[0] == 0
+    assert phase(project, "check", "--plan", str(plan))[0] == 0
+    (project / "src/widget/jobs.py").write_text("def retry():\n    return True\n")
+    commit(project)
+    new = head()
+    row = dict(task="01-01-T1", target="src/widget/scan.py", candidate="src/widget/jobs.py", line=1, verdict="reuses")
+    plan.write_text(PLAN.replace("external:", "capability: " + json.dumps(row) + "\nexternal:"))
+    assert phase(project, "check", "--plan", str(plan))[0] == 1
+    def register(rev):
+        return phase(project, "dedup-init", "01", "--gap-plan", "01-01", "--base", rev)[0]
+    assert register(new) == register(new) == 0
+    assert register(old) == 1
+    assert phase(project, "check", "--plan", str(plan))[0] == 0
+    plan.write_text(plan.read_text() + "\n")
+    assert phase(project, "check", "--plan", str(plan))[0] == 1
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(2) as pool:
+        exits = list(pool.map(register, [old, new]))
+    assert sorted(exits) == [0, 1]
+    assert register([old, new][exits.index(0)]) == 0
+
+
+
+def test_direct_plan_gate_publishes_receipt_and_refuses_missing_contract(project):
+    plan = planned(project)
+    commit(project)
+    state(project, phase_status="tests_approved")
+    args = ("advance", "--to", "plan_approved", "--override", "DEC-001")
+    assert phase(project, *args)[0] == 1
+    assert phase(project, "dedup-init", "01")[0] == 0
+    assert phase(project, *args)[0] == 1
+    plan.write_text(PLAN.replace("external:", 'capability: {"task":"01-01-T1","target":"src/widget/scan.py",'
+                                 '"candidate":null,"verdict":"new because no scanner exists","search":"scan"}\nexternal:'))
+    settings = project / ".claude/skills/process-phase/scripts/phase_tool.settings.json"
+    settings.write_text(json.dumps(dict(json.loads(settings.read_text()), gated_from="plan_approved")))
+    folder = plan.parent
+    for name in ("01-CONTEXT.md", "01-EVIDENCE/red.txt"):
+        path = folder / name
+        path.parent.mkdir(exist_ok=True)
+        path.touch()
+    code, env = phase(project, "testlock", "--phase", "01", "--write")
+    if code:
+        tests = project / "tests/acceptance/p01_scan"
+        tests.mkdir(parents=True, exist_ok=True)
+        (tests / "test_scan.py").write_text("def test_lists_files(): pass\n")
+        assert phase(project, "testlock", "--phase", "01", "--write")[0] == 0
+    code, env = phase(project, "advance", "--to", "plan_approved")
+    assert code == 0, env
+    receipt, = (folder / "01-EVIDENCE/dedup/accepted/01-01").glob("*.json")
+    assert json.loads(receipt.read_bytes())["rows"][0]["search"] == "scan"
+    accepted_bytes = receipt.read_bytes()
+    state(project, phase_status="tests_approved")
+    assert phase(project, "advance", "--to", "plan_approved")[0] == 0  # resume after publication
+    assert receipt.read_bytes() == accepted_bytes
+    commit(project)
+    # Export the accepted evidence into fresh Git history, as after archiving a phase.
+    archive = project.parent / "archived"
+    shutil.copytree(project, archive, ignore=shutil.ignore_patterns(".git"))
+    subprocess.run(["git", "init", "-qb", "main"], cwd=archive, check=True)
+    state(archive, phase_status="complete", completed_phases='"01"')
+    commit(archive)
+    archived_plan = archive / plan.relative_to(project)
+    assert phase(archive, "check", "--plan", str(archived_plan))[0] == 0
+    archived_plan.write_text(archived_plan.read_text() + "\n")
+    assert phase(archive, "check", "--plan", str(archived_plan))[0] == 1
+    receipt.unlink()
+    assert phase(project, "check", "--plan", str(plan))[0] == 1
+
+
+def test_deferred_producer_requires_declared_output_in_earlier_dependency(project):
+    first = planned(project)
+    first.write_text(PLAN.replace("- **type:**", '- **adds:** [{"target":"src/widget/scan.py","symbol":"scan"}]\n- **type:**'))
+    second = first.with_name("01-02-PLAN.md")
+    commit(project)
+    state(project, phase_status="tests_approved")
+    assert phase(project, "dedup-init", "01")[0] == 0
+    row = dict(task="01-02-T1", target="src/widget/scan.py", candidate=dict(plan="01-01", task="01-01-T1",
+               target="src/widget/scan.py", symbol="scan"), verdict="reuses")
+    def check(wave=2, deps="[01-01]", **changes):
+        second.write_text(PLAN.replace("01-01", "01-02").replace("wave: 1", f"wave: {wave}")
+                          .replace("depends_on: []", "depends_on: " + deps)
+                          .replace("external:", "capability: " + json.dumps(dict(row, **changes)) + "\nexternal:"))
+        return phase(project, "check", "--plan", str(second))[0]
+    assert check() == 0
+    assert check(1) == check(deps="[]") == check(candidate=dict(row["candidate"], symbol="missing")) == 1
+    first.write_text(first.read_text().replace("depends_on: []", "depends_on: [01-02]"))
+    assert check() == 1
+
+
+def test_normal_adoption_pins_head_and_refuses_conflicting_contract(project):
+    plan = planned(project)
+    settings = project / ".claude/skills/process-phase/scripts/phase_tool.settings.json"
+    settings.write_text(json.dumps(dict(json.loads(settings.read_text()), gated_from="plan_approved")))
+    context = plan.parent / "01-CONTEXT.md"
+    context.write_text(context.read_text().replace("evidence_gate: required", "evidence_gate: optional"))
+    state(project, phase_status="context_approved")
+    assert phase(project, "advance", "--to", "tests_approved")[0] == 1
+    commit(project)
+    rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    assert phase(project, "advance", "--to", "tests_approved")[0] == 0
+    marker = plan.parent / "01-DEDUP-CONTRACT.json"
+    assert json.loads(marker.read_bytes())["base_commit"] == rev
+    assert phase(project, "dedup-init", "01")[0] == 0
+    marker.write_text("{}\n")
+    assert phase(project, "dedup-init", "01")[0] == 1
+    assert marker.read_text() == "{}\n"
+
+
+def test_function_rows_and_generated_plugin_share_synced_contract(project):
+    plan = planned(project)
+    (project / "src/widget/scan.py").write_text("def walk():\n    pass\n")
+    commit(project)
+    state(project, phase_status="tests_approved")
+    assert phase(project, "dedup-init", "01")[0] == 0
+    (project / ".devtools").mkdir(exist_ok=True)
+    shutil.copy(project / "scripts/components_index.settings.json", project / ".devtools/components_index.settings.json")
+    plugin = str(ROOT / "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py")
+    def codes():
+        return (phase(project, "check", "--plan", str(plan))[0],
+                tool(project, "check", "--plan", str(plan), script=plugin)[0])
+    plan.write_text(PLAN.replace("- **type:**", '- **adds:** [{"target":"src/widget/scan.py","symbol":"schedule"}]\n- **type:**'))
+    assert codes() == (1, 1)
+    plan.write_text(plan.read_text().replace("external:", 'capability: {"task":"01-01-T1","target":"src/widget/scan.py",'
+                    '"symbol":"schedule","candidate":"src/widget/scan.py","line":1,"verdict":"new because walk only traverses"}\nexternal:'))
+    assert codes() == (0, 0)
+    plan.write_text(plan.read_text().replace("new because walk only traverses", "new because "))
+    assert codes() == (1, 1)
+
+
+@pytest.mark.parametrize("adopt", [False, True])
+def test_empty_gap_inventory_respects_legacy_dec_only(project, adopt):
+    plan = planned(project)
+    commit(project)
+    if adopt:
+        state(project, phase_status="tests_approved")
+        assert phase(project, "dedup-init", "01")[0] == 0
+    state(project, phase_status="gaps_found")
+    plan.unlink()
+    (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Owner accepted fixture waiver |\n")
+    args = ("advance", "--to", "plan_approved")
+    assert phase(project, *args)[0] == 1
+    code, env = phase(project, *args, "--override", "DEC-001")
+    assert code == int(adopt), env
+    if adopt:
+        assert any(p.startswith("dedup:") for p in env["data"]["hard"])
+
+
+def test_committed_removal_cannot_readopt_phase_as_legacy(project):
+    plan = planned(project)
+    commit(project)
+    state(project, phase_status="tests_approved")
+    assert phase(project, "dedup-init", "01")[0] == 0
+    commit(project)
+    marker = plan.parent / "01-DEDUP-CONTRACT.json"
+    marker.unlink()
+    commit(project)
+    state(project, phase_status="gaps_found")
+    rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    assert phase(project, "dedup-init", "01", "--approved-rev", rev)[0] == 1
+    assert not marker.exists()
+    state(project, current_phase='"02"', completed_phases='"01"')
+    assert phase(project, "check", "--plan", str(plan))[0] == 1
+
+
+@pytest.mark.parametrize("slug", ["01-scän", "01-sca\u0308n"])
+def test_legacy_unicode_phase_retains_transition_and_explicit_check_behavior(project, slug):
+    path = planned(project)
+    dst = path.parent.with_name(slug)
+    path.parent.rename(dst)
+    plan = dst / path.name
+    plan.write_text(PLAN.replace("external: none checked\n", ""))
+    commit(project)
+    rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    state(project, phase_status="gaps_found")
+    for bad in ("00" * 20, "HEAD"):
+        assert phase(project, "dedup-init", "01", "--approved-rev", bad)[0] == 1
+    assert phase(project, "dedup-init", "01", "--approved-rev", rev)[0] == 0
+    assert phase(project, "check", "--plan", str(plan))[0] == 1
+    (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
+    assert phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")[0] == 0
+
+
+def test_pinned_excerpt_and_required_search_receipt(project):
+    plan = planned(project)
+    (project / "src/widget/job.py").write_bytes(b"# coding: latin-1\n# caf\xe9\x0c\ndef submit():\n    pass\n")
+    commit(project)
+    state(project, phase_status="tests_approved")
+    assert phase(project, "dedup-init", "01")[0] == 0
+    row = dict(task="01-01-T1", target="src/widget/scan.py", candidate="src/widget/job.py", line=3, verdict="reuses")
+    plan.write_text(PLAN.replace("external:", "capability: " + json.dumps(row) + "\nexternal:"))
+    (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
+    assert phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")[0] == 0
+    receipt, = (plan.parent / "01-EVIDENCE/dedup/accepted/01-01").glob("*.json")
+    assert json.loads(receipt.read_bytes())["rows"][0]["excerpt"] == "def submit():"
+    cfg = project / "scripts/components_index.settings.json"
+    cfg.write_text(json.dumps(dict(json.loads(cfg.read_text()), require_search=True)))
+    plan.write_text(plan.read_text().replace('"scan walk list files" (scripts/components_index.py search)', "missing"))
+    code, env = phase(project, "check", "--plan", str(plan))
+    assert code == 1 and any("missing search receipt" in m for m in messages(env))
+
+
+def test_out_of_order_phase_pins_its_own_base(project):
+    planned(project)
+    phase(project, "init", "--phase", "3")
+    state(project, current_phase='"03"', completed_phases='"01"', phase_status="context_approved")
+    (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
+    commit(project)
+    code, env = phase(project, "advance", "--to", "tests_approved", "--override", "DEC-001")
+    assert code == 0, env
+    marker, = project.glob(".planning/phases/03-*/03-DEDUP-CONTRACT.json")
+    assert json.loads(marker.read_bytes())["phase"] == "03"
+    assert not list(project.glob(".planning/phases/01-*/*DEDUP-CONTRACT.json"))

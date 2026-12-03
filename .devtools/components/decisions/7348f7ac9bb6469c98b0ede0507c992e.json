@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend existing Plan checks and state transitions with pinned definition evidence.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "ac70916ca78c4917bedcc9f23a85c073"
+  ],
+  "version": 1,
+  "id": "7348f7ac9bb6469c98b0ede0507c992e"
+}

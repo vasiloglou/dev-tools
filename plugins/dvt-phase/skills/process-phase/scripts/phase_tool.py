@@ -27,10 +27,13 @@ Exit codes: 0 ok, 1 domain failure, 2 usage error or a settings file it cannot u
 
 from __future__ import annotations
 
+import ast
 import argparse
 import datetime
 import fnmatch
 import hashlib
+import io
+import tokenize
 import json
 import shutil
 import re
@@ -986,7 +989,281 @@ def check_doc_file(root: Path, path: Path, rule: str, needs_tests: bool) -> list
     return issues
 
 
-def check_plan_reuse(root: Path, text: str, filename: str) -> list:
+def dedup_require(test, message):
+    if not test:
+        raise ValueError(message)
+
+
+def dedup_revision(root, value="HEAD", explicit=False):
+    if explicit:
+        dedup_require(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", value or ""), "supply a full commit ID")
+    rev = (git(root, "rev-parse", "--verify", value + "^{commit}") or "").strip()
+    dedup_require(rev and (not explicit or rev == value and git(root, "merge-base", "--is-ancestor", rev, "HEAD") is not None),
+                  "missing or unreachable commit; make the initial commit before planning")
+    return rev
+
+
+def dedup_path(value):
+    dedup_require(isinstance(value, str) and value and not any(c in value for c in "\\\0\n:")
+                  and not any(p in ("", ".", "..") for p in value.split("/")), f"invalid repository path: {value!r}")
+    return value
+
+
+def dedup_digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def dedup_publish(root, path, data):
+    """Link a complete temporary file into place. Existing identities can only be retried."""
+    content = (json.dumps(data, sort_keys=True, indent=2) + "\n").encode()
+    dedup_require(path.resolve() == path and path.is_relative_to(root), f"unsafe receipt location {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
+        temp = Path(out.name)
+        out.write(content)
+    try:
+        try:
+            os.link(temp, path)
+        except FileExistsError:
+            dedup_require(path.read_bytes() == content, f"conflicting immutable evidence: {path.name}")
+    finally:
+        temp.unlink()
+
+
+def dedup_read(root, path):
+    dedup_require(path.resolve() == path and path.is_relative_to(root), f"unsafe evidence path {path}")
+    relative = rel(root, path)
+    indexed = git(root, "ls-files", "--stage", "--", ":(literal)" + relative)
+    committed = git(root, "rev-parse", "--verify", "HEAD:" + relative)
+    if indexed or committed:
+        oid = (git(root, "hash-object", "--", relative) or "").strip()
+        expected = [value for value in (indexed.split()[1] if indexed else None,
+                                        committed.strip() if committed else None) if value]
+        dedup_require(path.is_file() and all(oid == value for value in expected),
+                      f"missing or changed tracked evidence: {path.name}")
+    if not path.exists():
+        previous = git(root, "log", "-1", "--format=%H", "HEAD", "--", ":(literal)" + relative)
+        dedup_require(not (previous or "").strip(), f"removed immutable evidence: {path.name}")
+        return None
+    data = json.loads(path.read_bytes())
+    dedup_require(isinstance(data, dict) and data.get("version") == 1, f"invalid evidence: {path.name}")
+    return data
+
+
+def dedup_locations(pl, nn):
+    folder = pl.phase_dir(nn)
+    dedup_require(folder, f"missing phase directory for {nn}")
+    return folder / (nn + "-DEDUP-CONTRACT.json"), folder / (nn + "-EVIDENCE/dedup")
+
+
+def dedup_init(pl, nn, approved=None, plan=None, base=None):
+    marker, evidence = dedup_locations(pl, nn)
+    status = pl.state()["phase_status"]
+    dedup_require(norm_phase(pl.state()["current_phase"]) == nn, "wrong active phase")
+    if plan or base:
+        dedup_require(status == "gaps_found" and plan and base and not approved and
+                      re.fullmatch(re.escape(nn) + r"-\d+", plan), "gap registration needs a matching plan and base")
+        dedup_require(dedup_read(pl.root, marker), "initialize the phase contract first")
+        path = marker.parent / (plan + "-PLAN.md")
+        identity = dedup_digest(path.read_bytes())
+        record = dict(version=1, phase=nn, plan=plan, plan_sha256=identity,
+                      base_commit=dedup_revision(pl.root, base, True))
+        dedup_publish(pl.root, evidence / "bases" / plan / (identity + ".json"), record)
+        return record
+    rev = dedup_revision(pl.root, approved or "HEAD", bool(approved))
+    record = dict(version=1, phase=nn, base_commit=rev)
+    if approved:
+        dedup_require(status == "gaps_found", "legacy approval requires gaps_found")
+        paths = (git(pl.root, "ls-tree", "-rz", "--name-only", rev, "--", ":(literal)" + rel(pl.root, marker.parent)) or "").split("\0")
+        record["legacy"] = {p: git(pl.root, "rev-parse", rev + ":" + p).strip() for p in paths
+                            if p and (pl.root / Path(p).parent).is_dir() and (pl.root / Path(p).parent).samefile(marker.parent) and
+                            re.fullmatch(re.escape(nn) + r"-\d+-PLAN.md", Path(p).name)}
+        dedup_require(record["legacy"], "revision has no previously approved plan set for this phase")
+    else:
+        dedup_require(status in ("context_approved", "tests_approved"), "initialize at tests_approved")
+    dedup_read(pl.root, marker)
+    dedup_publish(pl.root, marker, record)
+    return record
+
+
+def dedup_lock(pl):
+    place = git(pl.root, "rev-parse", "--git-path", "devtools-dedup.lock")
+    if not place:
+        raise ToolError("GATE_BLOCKED", "dedup: initialize the Git repository first", exit_code=1)
+    return registration_lock(pl.root / place.strip(), "GATE_BLOCKED")
+
+
+def cmd_dedup_init(pl, args):
+    try:
+        with dedup_lock(pl):
+            dedup_require(pl.state()["phase_status"] != "context_approved", "advance to tests_approved first")
+            return dedup_init(pl, norm_phase(args.phase), args.approved_rev, args.gap_plan, args.base)
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        raise ToolError("GATE_BLOCKED", f"dedup: {exc}", exit_code=1) from exc
+
+
+def dedup_legacy(root, contract, path):
+    if not contract.get("legacy"):
+        return False
+    indexed = (git(root, "ls-files", "-z", "--", ":(literal)" + rel(root, path)) or "").rstrip("\0")
+    return contract["legacy"].get(indexed or rel(root, path)) == (git(root, "hash-object", "--", str(path)) or "").strip()
+
+
+def dedup_unit(row):
+    dedup_require(isinstance(row, dict), "addition must be an object")
+    symbol = row.get("symbol", "")
+    dedup_require(isinstance(symbol, str) and ("symbol" not in row or symbol.strip()), "invalid symbol")
+    return dedup_path(row.get("target")), symbol
+
+
+def dedup_declarations(plan):
+    declared = set()
+    for task in plan["tasks"]:
+        raw = task["adds"].strip()
+        if raw.startswith("`") and raw.endswith("`"):
+            raw = raw[1:-1]
+        try:
+            adds = json.loads(raw)
+        except ValueError as exc:
+            raise ValueError(f"task {task['id']} adds: expected a JSON array ({exc})") from exc
+        dedup_require(isinstance(adds, list), "task adds must be a JSON array")
+        declared.update((task["id"], *dedup_unit(a)) for a in adds)
+    return declared
+
+
+def dedup_dependency(plans, consumer, producer):
+    def visit(node, stack):
+        dedup_require(node in plans and node not in stack, "missing or cyclic plan dependency")
+        ancestors = set()
+        for dep in plans[node]["depends_on"]:
+            ancestors.update(visit(dep, stack | {node}))
+            dedup_require(plans[dep]["wave"] and plans[node]["wave"] and plans[dep]["wave"] < plans[node]["wave"],
+                          "producer must be in an earlier wave")
+            ancestors.add(dep)
+        return ancestors
+    dedup_require(producer in visit(consumer, set()), "producer is not a transitive prerequisite")
+
+
+def dedup_source(root, rev, path):
+    entry = git(root, "ls-tree", rev, "--", ":(literal)" + path)
+    if not entry:
+        return None
+    mode, kind, oid = entry.split("\t")[0].split()
+    dedup_require(mode in ("100644", "100755") and kind == "blob", f"expected ordinary source: {path}")
+    data = subprocess.run(["git", "cat-file", "blob", oid], cwd=root, capture_output=True, check=True).stdout
+    return oid, data
+
+
+def dedup_plan(pl, nn, path, text, index_settings, searches, decision):
+    marker, evidence = dedup_locations(pl, nn)
+    contract = dedup_read(pl.root, marker)
+    state = pl.state()
+    status = (state["phase_status"] if norm_phase(state["current_phase"]) == nn else
+              "complete" if nn in phase_list(state.get("completed_phases", "")) else "inactive")
+    if contract is None:
+        dedup_require(status not in ("tests_approved", "gaps_found"), f"run dedup-init {nn} before approving new work")
+        return None
+    dedup_require(contract.get("phase") == nn, "contract identifies another phase")
+    name = path.name.removesuffix("-PLAN.md")
+    identity = dedup_digest(path.read_bytes())
+    key = Path(name) / (identity + ".json")
+    accepted = dedup_read(pl.root, evidence / "accepted" / key)
+    if dedup_legacy(pl.root, contract, path):
+        return None
+    base = contract["base_commit"]
+    if status == "gaps_found" and not accepted:
+        supplement = dedup_read(pl.root, evidence / "bases" / key)
+        dedup_require(supplement and supplement.get("plan_sha256") == identity and supplement.get("plan") == name,
+                      f"register changed plan with dedup-init {nn} --gap-plan {name} --base COMMIT")
+        base = supplement["base_commit"]
+    if accepted:
+        base = accepted["base_commit"]
+    retained = status == "complete"
+    if retained:
+        dedup_require(accepted and accepted.get("phase") == nn and accepted.get("plan") == name
+                      and accepted.get("plan_sha256") == identity, "missing historical plan receipt")
+        payload = {k:v for k,v in accepted.items() if k != "evidence_sha256"}
+        dedup_require(accepted.get("evidence_sha256") == dedup_digest(json.dumps(payload, sort_keys=True).encode()),
+                      "damaged historical plan receipt")
+        return accepted
+    dedup_revision(pl.root, base)
+    dedup_require(path.read_bytes().decode().replace("\r\n", "\n") == text, "plan changed during validation")
+    plan = parse_plan(text)
+    required = dedup_declarations(plan)
+    roots = [index_settings.get("package_dir") or "src", *index_settings.get("extra_source_dirs", [])]
+    for task in plan["tasks"]:
+        for f in task["files"]:
+            if f.endswith(".py") and not any(c in f for c in "*?[") and any(Path(f).is_relative_to(r) for r in roots):
+                if not dedup_source(pl.root, base, dedup_path(f)):
+                    required.add((task["id"], f, ""))
+    covered, checked = set(), []
+    section = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
+    for raw in re.findall(r"^[ \t]*(?:- )?capability:[ \t]*(.*)$", section[1] if section else "", re.M):
+        try:
+            row = json.loads(raw)
+        except ValueError as exc:
+            raise ValueError(f"invalid capability row {len(checked) + 1}: {exc}") from exc
+        target, symbol = dedup_unit(row)
+        unit = (row.get("task"), target, symbol)
+        dedup_require(unit in required, f"capability has no matching task addition: {unit}")
+        verdict = row.get("verdict")
+        new = isinstance(verdict, str) and verdict.startswith("new because ") and verdict[12:].strip()
+        dedup_require(verdict in ("moves", "reuses") or new, "invalid capability verdict")
+        dedup_require("candidate" in row, f"capability for {unit} needs candidate")
+        candidate = row["candidate"]
+        details = dict(row)
+        if candidate is None:
+            dedup_require(new and isinstance(row.get("search"), str) and row["search"].strip() and "line" not in row,
+                          "negative candidate requires search, new because reason, and no line")
+        elif isinstance(candidate, dict):
+            plans = {p["id"]:p for p in phase_plans(pl, nn).values()}
+            dedup_require("plan" in candidate and "task" in candidate, "deferred capability needs plan and task")
+            producer = candidate["plan"]
+            dedup_dependency(plans, name, producer)
+            dedup_require((candidate["task"], *dedup_unit(candidate)) in dedup_declarations(plans[producer])
+                          and not new and "line" not in row, "invalid deferred capability")
+        else:
+            source = dedup_source(pl.root, base, dedup_path(candidate))
+            dedup_require(source, f"missing candidate {candidate} at {base}")
+            blob, data = source
+            encoding = tokenize.detect_encoding(io.BytesIO(data).readline)[0] if candidate.endswith(".py") else "utf-8"
+            lines = data.decode(encoding).replace("\r\n", "\n").replace("\r", "\n").split("\n")
+            if lines and not lines[-1]:
+                lines.pop()
+            n = row.get("line")
+            dedup_require(type(n) is int and 0 < n <= len(lines), "candidate line out of range")
+            if candidate.endswith(".py"):
+                nodes = ast.walk(ast.parse(data))
+                dedup_require(any(isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                                  and x.lineno == n for x in nodes), "candidate line must identify a definition")
+            details.update(blob=blob, excerpt=lines[n-1], excerpt_sha256=dedup_digest(lines[n-1].encode()))
+        covered.add(unit)
+        checked.append(details)
+    dedup_require(covered == required, f"missing capability evidence for {sorted(required-covered)}")
+    result = dict(version=1, phase=nn, plan=name, plan_sha256=identity, base_commit=base,
+                  rows=checked, searches=searches, decision=decision)
+    result["evidence_sha256"] = dedup_digest(json.dumps(result, sort_keys=True).encode())
+    dedup_require(not accepted or accepted == result, "conflicting accepted plan evidence")
+    return result
+
+
+def plan_index_settings(root):
+    """Find the installed component index settings for plugin or synced delivery."""
+    config = root / (".devtools/components_index.settings.json" if PLUGIN else "scripts/components_index.settings.json")
+    if not PLUGIN and not config.is_file():
+        config = root / ".claude/skills/components/scripts/components_index.settings.json"
+    if not PLUGIN and (root / RECEIPT).is_file():
+        delivered = json.loads((root / RECEIPT).read_bytes()).get("files", {})
+        for dest, entry in delivered.items():
+            if isinstance(entry, dict) and entry.get("origin") == "skills/components/scripts/components_index.py":
+                adjacent = (root / dest).with_suffix(".settings.json")
+                if adjacent.resolve().is_relative_to(root.resolve()) and adjacent.is_file():
+                    config = adjacent
+                    break
+    return json.loads(config.read_bytes()) if config.is_file() else {}
+
+
+def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> list:
     """Require component search evidence only for an explicitly checked plan."""
     reuse = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
     body = reuse[1] if reuse else ""
@@ -1004,19 +1281,9 @@ def check_plan_reuse(root: Path, text: str, filename: str) -> list:
     if not named and not fields.get("new_component"):
         messages.append("missing reuse: or new_component: line")
     messages.extend(f"unknown component id in reuse: {name}" for name in sorted(named - ids))
-    config = root / (".devtools/components_index.settings.json" if PLUGIN else "scripts/components_index.settings.json")
+    searches = {}
     try:
-        if not PLUGIN and not config.is_file():
-            config = root / ".claude/skills/components/scripts/components_index.settings.json"
-        if not PLUGIN and (root / RECEIPT).is_file():
-            delivered = json.loads((root / RECEIPT).read_bytes()).get("files", {})
-            for dest, entry in delivered.items():
-                if isinstance(entry, dict) and entry.get("origin") == "skills/components/scripts/components_index.py":
-                    adjacent = (root / dest).with_suffix(".settings.json")
-                    if adjacent.resolve().is_relative_to(root.resolve()) and adjacent.is_file():
-                        config = adjacent
-                        break
-        index_settings = json.loads(config.read_bytes()) if config.is_file() else {}
+        index_settings = plan_index_settings(root)
         if index_settings.get("require_search") is True:
             folder = root / index_settings.get("docs_dir", "docs/components") / "receipts"
             for line in fields.get("searched", []):
@@ -1031,11 +1298,20 @@ def check_plan_reuse(root: Path, text: str, filename: str) -> list:
                     if path.is_symlink() or not path.is_file():
                         messages.append(f"missing search receipt: {rid}")
                         continue
-                    receipt = json.loads(path.read_bytes())
+                    raw = path.read_bytes()
+                    searches[rid] = {"sha256": dedup_digest(raw), "excerpt": raw.decode()}
+                    receipt = json.loads(raw)
                     if not isinstance(receipt, dict) or receipt.get("id") != rid or receipt.get("version") != 1:
                         messages.append(f"invalid search receipt: {rid}")
-    except (ValueError, OSError, AttributeError) as exc:
-        messages.append(f"could not read the component search configuration or receipt: {exc}")
+        path = root / filename
+        match = re.fullmatch(r"(\d{2,}(?:\.\d+)*)-\d+-PLAN\.md", path.name)
+        pl = Planning(root)
+        if match and pl.phase_dir(match[1]) == path.parent:
+            result = dedup_plan(pl, match[1], path, text, index_settings, searches, fields)
+            if accepted is not None and result and not messages:
+                accepted.append(result)
+    except (ValueError, OSError, TypeError, SyntaxError, KeyError, AttributeError) as exc:
+        messages.append(str(exc))
     return [issue(filename, 0, "plan", "plan ## Reuse: " + message) for message in messages]
 
 
@@ -1099,6 +1375,7 @@ def parse_plan(text: str) -> dict:
                       "files": listed(fields.get("files", "")) + listed(fields.get("unit_tests", "")),
                       "turns_green": [name for name in listed(fields.get("turns_green", ""), TEST_ID.pattern)
                                       if "::" in name],
+                      "adds": fields.get("adds", "[]"),
                       "read_first": listed(fields.get("read_first", "")),
                       "type": fields.get("type", "").strip(),
                       "verify": fields.get("verify", "").strip()})
@@ -2179,11 +2456,28 @@ def evidence_problems(pl: Planning, nn: str) -> list:
     return []
 
 
-def gate_problems(pl: Planning, nn: str, target: str) -> list:
+def gate_problems(pl: Planning, nn: str, target: str, accepted=None) -> list:
     """Blocking prerequisites of a transition (empty list = the gate is satisfied)."""
     problems = []
     pdir = pl.phase_dir(nn)
     context = pdir / (nn + "-CONTEXT.md") if pdir else None
+    if target == "plan_approved":
+        try:
+            marker, evidence = dedup_locations(pl, nn)
+            contract = dedup_read(pl.root, marker)
+            if contract or pl.state()["phase_status"] == "tests_approved" or (pl.state()["phase_status"] == "gaps_found" and phase_plans(pl, nn)):
+                dedup_require(contract, f"run dedup-init {nn} before plan approval")
+                paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
+                dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
+                for path in paths:
+                    dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),
+                                  f"invalid plan ID in {path.name}")
+                    if dedup_legacy(pl.root, contract, path):
+                        continue
+                    problems.extend("dedup: " + i["message"] for i in
+                                    check_plan_reuse(pl.root, path.read_text(), rel(pl.root, path), accepted))
+        except (OSError, ValueError, KeyError) as exc:
+            problems.append("dedup: " + str(exc))
     if (STATUSES.index(target) >= STATUSES.index("tests_approved")
             and context and context.is_file()
             and parse_frontmatter(context.read_text(encoding="utf-8")).get("evidence_gate") == "required"
@@ -2216,6 +2510,13 @@ def gate_problems(pl: Planning, nn: str, target: str) -> list:
 
 
 def cmd_advance(pl: Planning, args) -> dict:
+    if args.to in ("tests_approved", "plan_approved", "implemented"):
+        with dedup_lock(pl):
+            return advance_locked(pl, args)
+    return advance_locked(pl, args)
+
+
+def advance_locked(pl: Planning, args) -> dict:
     pl.require()
     state = pl.state()
     nn = norm_phase(state.get("current_phase", "00"))
@@ -2233,7 +2534,8 @@ def cmd_advance(pl: Planning, args) -> dict:
                         "finish those phases first, or 'activate --phase NN --dec DEC-NNN' a phase that can start",
                         1, {"phase": nn, "from": current, "to": target, "waiting_on": waiting})
     require_phase_branches(pl, nn, state)
-    problems = gate_problems(pl, nn, target)
+    accepted = []
+    problems = gate_problems(pl, nn, target, accepted)
     # Only missing artifacts can be waived by a DEC; a dirty test lock or unsupported evidence never can.
     hard = [p for p in problems if not p.startswith("missing artifact: ")]
     override = None
@@ -2244,6 +2546,20 @@ def cmd_advance(pl: Planning, args) -> dict:
                         "produce the artifacts in the right step; missing artifacts (only) may be waived with "
                         "--override DEC-NNN after a human-approved DEC",
                         1, {"phase": nn, "from": current, "to": target, "problems": problems, "hard": hard})
+    try:
+        if target == "tests_approved":
+            dedup_init(pl, nn)
+        if target == "plan_approved":
+            marker, evidence = dedup_locations(pl, nn)
+            if dedup_read(pl.root, marker):
+                for result in accepted:
+                    path = marker.parent / (result["plan"] + "-PLAN.md")
+                    dedup_require(dedup_digest(path.read_bytes()) == result["plan_sha256"],
+                                  f"plan changed since validation: {path.name}")
+                    dedup_publish(pl.root, evidence / "accepted" / result["plan"] /
+                                  (result["plan_sha256"] + ".json"), result)
+    except (ValueError, OSError, KeyError) as exc:
+        raise ToolError("GATE_BLOCKED", f"dedup: {exc}", exit_code=1) from exc
     update_frontmatter(pl.dir / "STATE.md", {
         "current_phase": nn, "phase_status": target, "active_step": NEXT_STEP[target], "last_activity": today()})
     warnings = ["missing artifact: " + m for m in missing_artifacts(pl, nn, target)]
@@ -2992,7 +3308,7 @@ def cmd_facts(pl: Planning, args) -> dict:
 
 
 COMMANDS = {
-    "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
+    "dedup-init": cmd_dedup_init, "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
     "req-coverage": cmd_req_coverage, "testlock": cmd_testlock, "advance": cmd_advance,
     "complete": cmd_complete, "branch": cmd_branch, "migration-check": cmd_migration_check,
     "trial": cmd_trial, "rehearsal": cmd_rehearsal,
@@ -3057,6 +3373,11 @@ def build_parser() -> Parser:
     p.add_argument("--fixture", action="append", default=[])
     p.add_argument("--relock", action="store_true")
     p.add_argument("--dec")
+    p = sub.add_parser("dedup-init", parents=[common])
+    p.add_argument("phase")
+    p.add_argument("--approved-rev")
+    p.add_argument("--gap-plan")
+    p.add_argument("--base")
     p = sub.add_parser("advance", parents=[common])
     p.add_argument("--to", required=True, choices=STATUSES)
     p.add_argument("--override")
