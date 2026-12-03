@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Use the audit product classifier for wave boundaries, retaining independent coverage of fixture paths.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "bf12a14bf21c4312b5c350f7f5efad36"
+  ],
+  "version": 1,
+  "id": "cd656a157a0e42338389b1de980c4d12"
+}

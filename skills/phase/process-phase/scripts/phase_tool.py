@@ -283,6 +283,9 @@ def issue(file: str, line: int, rule: str, message: str) -> dict:
 def git(root: Path, *args: str, env=None):
     """Run git in root; return stdout or None when git is unavailable or fails."""
     try:
+        if "-z" in args or "-rz" in args:
+            proc = subprocess.run(["git", *args], cwd=str(root), capture_output=True, timeout=30, env=env)
+            return os.fsdecode(proc.stdout) if proc.returncode == 0 else None
         proc = subprocess.run(["git", *args], cwd=str(root), capture_output=True, text=True, timeout=30, env=env)
     except (OSError, UnicodeError, subprocess.SubprocessError):
         return None
@@ -1005,7 +1008,7 @@ def dedup_revision(root, value="HEAD", explicit=False):
 
 
 def dedup_path(value):
-    dedup_require(isinstance(value, str) and value and not any(c in value for c in "\\\0\n")
+    dedup_require(isinstance(value, str) and value and "\0" not in value
                   and not any(p in ("", ".", "..") for p in value.split("/")), f"invalid repository path: {value!r}")
     return value
 
@@ -2381,6 +2384,20 @@ def audit_source_roots(pl, revision):
     return cfg, [cfg.get("package_dir","src"), *cfg.get("extra_source_dirs",[])]
 
 
+def audit_product(pl, roots, name):
+    """Classify a committed path consistently for audit packets and wave boundaries."""
+    path = Path(name)
+    catalog = Path(SETTINGS["components_catalog"])
+    if (path.is_relative_to(pl.dir.relative_to(pl.root)) or path == catalog or
+        catalog.parent.parts and path.is_relative_to(catalog.parent)):
+        return False
+    if any(path.is_relative_to(r) for r in roots):
+        return True
+    if path.is_relative_to(SETTINGS["acceptance_dir"]):
+        return False
+    return path.parts[0] not in ("tests", ".git", ".devtools", ".codex", ".claude", ".github")
+
+
 def audit_packet(pl, scope, base, tip, driver, frozen=False):
     nn, plans, home = audit_scope(pl, scope)
     base, tip = audit_commit(pl.root, base), audit_commit(pl.root, tip)
@@ -2408,19 +2425,7 @@ def audit_packet(pl, scope, base, tip, driver, frozen=False):
         dedup_require(plan_index_settings(pl.root) == cfg, "component index settings changed")
     output = git(pl.root, "diff", "--no-renames", "--name-only", "-z", base, tip, "--")
     dedup_require(output is not None, "could not enumerate changed paths")
-    def product(p):
-        path = Path(p)
-        if path.is_relative_to(pl.dir.relative_to(pl.root)) or path == catalog.relative_to(pl.root):
-            return False
-        index_dir = catalog.parent.relative_to(pl.root)
-        if index_dir.parts and path.is_relative_to(index_dir):
-            return False
-        if any(path.is_relative_to(r) for r in roots):
-            return True
-        # Unknown files go to the reviewer. A language outside the Python package root
-        # cannot be silently treated as zero additions.
-        return path.parts[0] not in ("tests", ".git", ".devtools", ".codex", ".claude", ".github")
-    changed = [p for p in output.split("\0") if p and product(p)]
+    changed = [p for p in output.split("\0") if p and audit_product(pl,roots,p)]
     helper = SCRIPT_DIR / "review_tool.py"
     dedup_require(helper.is_file(), "sync the complete phase skill or reinstall the phase plugin to deliver its independent review helper")
     secret_path = runpy.run_path(str(helper))["looks_secret"]
@@ -2445,16 +2450,24 @@ def audit_packet(pl, scope, base, tip, driver, frozen=False):
         before = dedup_source(pl.root,base,path,left) if left and left[0] in ("100644","100755") else None
         after = dedup_source(pl.root,tip,path,right) if right and right[0] in ("100644","100755") else None
         units = []
+        needs_file = linked or not path.endswith(".py")
         if path.endswith(".py") and after:
+            try:
+                new_defs = audit_definitions(after[1])
+            except (SyntaxError, ValueError):
+                new_defs, needs_file = {}, True
+            try:
+                old = audit_definitions(before[1]) if before else {}
+            except (SyntaxError, ValueError):
+                old, needs_file = {}, True
             same_lines = {}
             if before:
                 matcher = difflib.SequenceMatcher(None, before[1].splitlines(), after[1].splitlines(), autojunk=False)
-                for left, right, size in matcher.get_matching_blocks():
-                    same_lines.update((left+n+1,right+n+1) for n in range(size))
-            old = audit_definitions(before[1]) if before else {}
+                for previous_start, new_start, size in matcher.get_matching_blocks():
+                    same_lines.update((previous_start+n+1,new_start+n+1) for n in range(size))
             if not before:
                 units.append(("<module>", 1))
-            for symbol, lines in audit_definitions(after[1]).items():
+            for symbol, lines in new_defs.items():
                 previous = old.get(symbol, [])
                 existing = {same_lines[n] for n in previous if n in same_lines and same_lines[n] in lines}
                 other = [line for line in lines if line not in existing]
@@ -2462,7 +2475,7 @@ def audit_packet(pl, scope, base, tip, driver, frozen=False):
                     # If an old same-name definition was edited too, any unmatched
                     # occurrence can be new. Have the reviewer inspect every one.
                     units.extend((symbol,line) for line in other)
-        if linked or not path.endswith(".py"):
+        if needs_file:
             units.append(("<file>", 1))
         for symbol, line in units:
             ident = dedup_digest(json.dumps([scope,path,symbol,line]).encode())[:20]
@@ -2765,7 +2778,7 @@ def wave_supervisor_paths(pl, nn, old, current, changed):
             declared_fixture = key == "fixtures" and (
                 f in left or Path(f).is_relative_to("tests") or Path(f).is_relative_to(directory)
                 or any(Path(f).is_relative_to(root) for root in prior.get("fixture_sources",[])))
-            if (pl.root/f).is_relative_to(pl.dir) or any(Path(f).is_relative_to(r) for r in roots):
+            if (pl.root/f).is_relative_to(pl.dir) or audit_product(pl,roots,f):
                 continue
             if not (is_test or declared_fixture):
                 continue

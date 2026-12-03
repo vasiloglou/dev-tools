@@ -4548,6 +4548,18 @@ def test_phase_directory_alone_ships_the_review_helper(tmp_path):
         ROOT/"skills/milestone/process-phase/scripts/review_tool.py").read_bytes()
 
 
+def record_clean_fixture_review(project,data):
+    import hashlib
+    review = project / data["folder"] / "review"
+    rows = [dict(id=r["id"], verdict="ok", search="existing capability", counterpart=None,
+                 reason="no competing implementation", definitions=[]) for r in data["inventory"]]
+    raw = ("```json\n"+json.dumps(dict(packet_sha256=data["packet_sha256"],rows=rows))+"\n```\n").encode()
+    (review/"review.md").write_bytes(raw)
+    (review/"run.json").write_text(json.dumps(dict(state="done",exit=0,reviewer="claude",
+        brief_sha256=hashlib.sha256((review/"BRIEF.md").read_bytes()).hexdigest(),
+        review_sha256=hashlib.sha256(raw).hexdigest())))
+
+
 def test_colon_path_in_audit_inventory(project):
     planned(project)
     commit(project)
@@ -4567,16 +4579,7 @@ def test_colon_path_in_audit_inventory(project):
     assert {(i["path"],i["symbol"]) for i in env["data"]["inventory"]} == {
         ("docs/a:b.md","<file>"),("x:/y.py","<module>"),("x:/y.py","normal"),
         ("linked.py","<file>"),("vendor","<file>")}
-    import hashlib
-    data = env["data"]
-    review = project / data["folder"] / "review"
-    rows = [dict(id=r["id"], verdict="ok", search="existing capability", counterpart=None,
-                 reason="no competing implementation", definitions=[]) for r in data["inventory"]]
-    raw = ("```json\n"+json.dumps(dict(packet_sha256=data["packet_sha256"],rows=rows))+"\n```\n").encode()
-    (review/"review.md").write_bytes(raw)
-    (review/"run.json").write_text(json.dumps(dict(state="done",exit=0,reviewer="claude",
-        brief_sha256=hashlib.sha256((review/"BRIEF.md").read_bytes()).hexdigest(),
-        review_sha256=hashlib.sha256(raw).hexdigest())))
+    record_clean_fixture_review(project,env["data"])
     assert phase(project,"check","--dedup","01-01","--base",base,"--candidate",head())[0] == 0
 
 
@@ -4585,20 +4588,20 @@ def test_supervisor_relock_allows_wave_restart_and_next_wave(project):
     test = project/"tests/acceptance/p01_scan/test_scan.py"
     test.parent.mkdir(parents=True,exist_ok=True)
     test.write_text("def test_scan(): assert True\n")
-    for directory in ("tests/fixtures","oracles"):
+    for directory in ("tests/fixtures","tests/oracles"):
         (project/directory).mkdir()
         (project/directory/"old.json").write_text("[]")
-    assert phase(project,"testlock","--phase","01","--write","--fixture","tests/fixtures","--fixture","oracles")[0] == 0
+    assert phase(project,"testlock","--phase","01","--write","--fixture","tests/fixtures","--fixture","tests/oracles")[0] == 0
     commit(project)
     assert phase(project,"wave-start","01","1")[0] == 0
     def relock(n):
         register = project/".planning/DECISIONS.md"
         register.write_text(register.read_text()+f"| DEC-{n:03} | Approved oracle correction |\n")
         test.write_text(test.read_text()+f"# corrected oracle {n}\n")
-        for directory in ("tests/fixtures","oracles"):
+        for directory in ("tests/fixtures","tests/oracles"):
             (project/directory/f"orders_v{n}.json").write_text("[]")
         assert phase(project,"testlock","--phase","01","--write","--relock","--dec",f"DEC-{n:03}",
-                     "--fixture","tests/fixtures","--fixture","oracles")[0] == 0
+                     "--fixture","tests/fixtures","--fixture","tests/oracles")[0] == 0
         commit(project)
     relock(2)
     code,env=phase(project,"wave-start","01","1","--restart")
@@ -4623,3 +4626,61 @@ def test_supervisor_relock_allows_wave_restart_and_next_wave(project):
     test.write_text("# missing re-lock\n")
     commit(project)
     assert phase(project,"wave-start","01","2","--restart")[0] == 1
+
+
+@pytest.mark.parametrize("direct", [True,False])
+def test_product_fixture_requires_review_before_supervisor_relock(project,direct):
+    first, module = admitted_project(project)
+    test = project/"tests/acceptance/p01_scan/test_scan.py"
+    test.parent.mkdir(parents=True,exist_ok=True)
+    test.write_text("def test_scan(): pass\n")
+    oracle = project/"oracles"
+    oracle.mkdir()
+    (oracle/"first.json").write_text("[]")
+    lock = ("testlock","--phase","01","--write","--fixture","oracles")
+    assert phase(project,*lock)[0] == 0
+    commit(project)
+    code,env=phase(project,"wave-start","01","1")
+    assert code == 0
+    base=env["data"]["base"]
+    def g(*args):
+        return subprocess.check_output(["git","-c","user.name=t","-c","user.email=t@e",*args],cwd=project,text=True).strip()
+    integration = env["data"]["integration_branch"]
+    if not direct:
+        g("switch","-q",integration)
+    (oracle/"helper.py").write_text("def run(): return 3\n")
+    if direct:
+        assert phase(project,*lock,"--relock","--dec","DEC-001")[0] == 0
+        commit(project)
+        assert phase(project,"wave-start","01","1","--restart")[0] == 1
+    else:
+        g("add","oracles/helper.py")
+        g("commit","-qm","new fixture in product scope")
+    tip = g("rev-parse","HEAD")
+    if not direct:
+        g("switch","-q","main")
+    code,env=phase(project,"dedup-audit","01-01","--base",base,"--candidate",tip,"--driver","codex")
+    assert code == 0 and any(r["symbol"]=="run" for r in env["data"]["inventory"]),env
+    if not direct:
+        assert phase(project,"wave-accept","01","1","--candidate",tip)[0] == 1
+        record_clean_fixture_review(project,env["data"])
+        assert phase(project,"wave-accept","01","1","--candidate",tip)[0] == 0
+        assert phase(project,*lock,"--relock","--dec","DEC-001")[0] == 0
+        commit(project)
+        assert phase(project,"wave-start","01","2")[0] == 0
+
+
+def test_unparseable_python_and_unusual_git_names_need_review(project):
+    planned(project)
+    commit(project)
+    def head():
+        return subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+    base = head()
+    names = ["docs/back\\slash.md","docs/embedded\nnewline.md","docs/embedded\rreturn.md","src/widget/template.py"]
+    for path in names:
+        (project/path).write_text("def {{name}}(): pass\n")
+    commit(project)
+    code, env = phase(project,"dedup-audit","01-01","--base",base,"--candidate",head(),"--driver","codex")
+    assert code == 0, env
+    assert {i["path"] for i in env["data"]["inventory"] if i["symbol"]=="<file>"} == set(names)
+    assert env["data"]["run"]
