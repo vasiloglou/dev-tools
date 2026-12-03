@@ -15,7 +15,7 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Phase approvals did not cover the final product bytes | yes | blocking | fixed | 1905e27 | Record final source deltas and request an independent opinion on those exact files in close round 2. Until then the later changes have no external review opinion. |
+| F1 | Final phase changes lacked an independent review | yes | blocking | fixed | 78792e6 | Close round 2 reviewed the delta and identified a real restart defect. See close-r2 F1 for the repair and the subsequent review. |
 | F2 | Deferred findings absent from sweep | yes | completeness | fixed | 1905e27 | Added explicit dispositions for phase-1-r2 F4, phase-2-r1 F9 and phase-3-r1 F8. |
 | F3 | Review count not explicit | yes | completeness | fixed | 1905e27 | Count the plan, phase, live downstream and close rounds separately. |
 | F4 | Delegated spec hashes and superseded protocol not recorded together | yes | completeness | fixed | 1905e27 | Added an explicit, retrospective binding of the committed spec bytes to the owner's later instruction. |

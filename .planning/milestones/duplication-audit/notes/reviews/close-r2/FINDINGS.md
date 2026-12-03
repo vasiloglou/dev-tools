@@ -15,3 +15,9 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
+| F1 | Restart abandons installed or unreviewed product changes | yes | blocking | fixed | 78792e6 | Both pre-fix cases reproduced. The repaired gate rejects both before allocating a retry. |
+| F2 | Future renderer updates may invalidate frozen briefs | yes | hardening | deferred | — | The question sweep assigns the plugin maintainer a compatibility check before the first change to the released renderer. |
+| F3 | First close ledger identified its preparation commit as the review | yes | completeness | fixed | 78792e6 | Both independent rounds are retained in this commit. The first ledger now cites the commit carrying the actual independent opinion. |
+| F4 | Shared paths duplicated in scope checking | yes | hardening | fixed | 78792e6 | Both checks call wave_shared_paths. |
+| F5 | Legacy restart silently ignored and repeat behavior undocumented | yes | hardening | fixed | 78792e6 | Legacy restart refuses. Instructions document that each explicit restart creates a separate attempt. |
+| F6 | Recovery and state-movement tests missing | yes | completeness | fixed | 78792e6 | The focused gate covers an accepted wave, interrupted acceptance, unrelated STATE.md changes, direct product edits and an empty commit. |
