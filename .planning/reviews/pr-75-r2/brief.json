@@ -1,0 +1,49 @@
+{
+  "base": null,
+  "claims": [
+    "The audit inventories new Python modules and function or class definitions and each changed non-Python product file.",
+    "Restart handling also preserves the reviewed candidate after interrupted acceptance."
+  ],
+  "created": "2026-12-03T17:54:47.051742+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-75-r2/diff.patch",
+      "sha256": "286b7e2a18b9c882d324514e9b457515775f2974c875da4e51a4b8f461a8030b"
+    },
+    {
+      "path": ".planning/reviews/pr-75-r1/FINDINGS.md",
+      "sha256": "7fa092dbc1c4a1199f05dc2b32565ba60b8df3febe55590b3dc8e7b90f63b2f8"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/008-pr-75.md",
+      "sha256": "9e637a6cb0958d5e1341f1e428f6d478d8244fd89e17566b6c8c02e81c882420"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "6bacddf263f49f5bbd46fdcd7a87bbe0cadcd02b2a090ec46c668e406ee14efd"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "79e31ac5079667dec6a7550926c196222f295c6f467d7c1c6389aaeaa5fe220f"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "de813857669ab363c3ee926ea0721ce66642d550afd3451a43fc35402afebb2f"
+    }
+  ],
+  "head": "f7cc0b43b5a356805ac9ecba2e69fcb5de70edc0",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "1e6c39f7a27691241c53636f2f190a8a16a2ccbc",
+    "head": "f7cc0b43b5a356805ac9ecba2e69fcb5de70edc0",
+    "number": 75,
+    "title": "Require a duplication audit before integrating phase work",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/75"
+  },
+  "question": "Assess the repaired PR head, focusing on the supervisor re-lock lifecycle, normal existing sync manifests, colon paths and the documented coverage and reviewer prerequisites. Do any material defects remain? Identify a concrete legal input for each functional finding. Evaluate previous dispositions against the approved scope. Do not rerun the full suite.",
+  "subject": "pr",
+  "version": 1
+}

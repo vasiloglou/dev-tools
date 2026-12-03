@@ -1,0 +1,49 @@
+{
+  "base": null,
+  "claims": [
+    "The audit inventories new Python modules and function or class definitions and each changed non-Python product file.",
+    "Restart handling also preserves the reviewed candidate after interrupted acceptance."
+  ],
+  "created": "2026-12-03T18:02:19.984044+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-75-r3/diff.patch",
+      "sha256": "850abe4b7ff30342dce1a9019b8b7ff092ee989b74bd11207ce425599f4fd342"
+    },
+    {
+      "path": ".planning/reviews/pr-75-r2/FINDINGS.md",
+      "sha256": "0c13993698c31fc458a0e63d422aea0f23c54b545373acb53fb010dfa61f380b"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/009-pr-75.md",
+      "sha256": "3cec03e0717fbee394e524a6eb7cfa9186decc5170b4ae0df430ec8a00c91a74"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "96fede3e13393f9fbaea36e2d1a68e3810c12c6a22349d2ecb640b7575a0150f"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "ba296d0f7eba0a2bf3c9f0edc48a21516b961af65a79317919144bf9b130b074"
+    },
+    {
+      "path": "tests/test_own_index.py",
+      "sha256": "bb1951bc493c3b785b59649c706890fcf0142f547155fbf78726e192eddd3f02"
+    }
+  ],
+  "head": "7f0477c84dc207a7afb14027d9c6367ea03e2b83",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "1e6c39f7a27691241c53636f2f190a8a16a2ccbc",
+    "head": "7f0477c84dc207a7afb14027d9c6367ea03e2b83",
+    "number": 75,
+    "title": "Require a duplication audit before integrating phase work",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/75"
+  },
+  "question": "Evaluate the second-round repair against pr-75-r2/F1 through F4 and the supplied regression cases. Does the repaired path inventory, fixture re-lock and interrupted acceptance preserve the approved boundaries? Identify material blockers, if any, in the changed implementation. The driver runs the affected suites; do not start a duplicate suite.",
+  "subject": "pr",
+  "version": 1
+}

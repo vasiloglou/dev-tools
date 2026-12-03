@@ -1,0 +1,39 @@
+{
+  "base": null,
+  "claims": [
+    "Phase plans now identify the capabilities they intend to add or reuse at a pinned Git revision.",
+    "An independent reviewer checks what each candidate actually adds.",
+    "The phase branch advances only after findings are resolved for each plan and, for parallel work, for the combined candidate.",
+    "Restart handling also preserves the reviewed candidate after interrupted acceptance."
+  ],
+  "created": "2026-12-03T17:47:02.941228+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-75-r1/diff.patch",
+      "sha256": "937ea31c04070d2aed5757f7b60b52e676471d9b309a803fc4f81e0b5cd06921"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/duplication-audit-plan.md",
+      "sha256": "2890c7534801416ce11edb96a0b948e1cec09dc3cab054568583e520312766cc"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/plan-gate-amendment.md",
+      "sha256": "787748351af34649c2c383da1415d7ca8a048552fe5ef50491b457a90bbb2ab8"
+    }
+  ],
+  "head": "64d4145fe8a43d9b447aa3f488d3540f4a0b9cce",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "1e6c39f7a27691241c53636f2f190a8a16a2ccbc",
+    "head": "64d4145fe8a43d9b447aa3f488d3540f4a0b9cce",
+    "number": 75,
+    "title": "Require a duplication audit before integrating phase work",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/75"
+  },
+  "question": "Does the proposed duplication audit meet issue #74, and what existing workflows or valid inputs does it break? Distinguish reproduced product defects from record-keeping observations.",
+  "subject": "pr",
+  "version": 1
+}
