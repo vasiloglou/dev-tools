@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-03T15:28:45.840407+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/duplication-audit/notes/duplication-audit-plan.md",
+      "sha256": "2890c7534801416ce11edb96a0b948e1cec09dc3cab054568583e520312766cc"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/phase-1-spec.md",
+      "sha256": "58858f3a8838017311121915ac5940b59adfd34857a953775368f813e6a1f15c"
+    }
+  ],
+  "head": "1e6c39f7a27691241c53636f2f190a8a16a2ccbc",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do the two documents consistently implement the four owner rulings and resolve the prior feasibility findings? Identify any concrete blocker to approving the milestone plan, distinguishing it from phase-spec details.",
+  "subject": "plan",
+  "version": 1
+}
