@@ -15,6 +15,6 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Legacy scope omits shared generated index and capabilities paths | yes | hardening | fixed | Phase 3 record | Include the same shared paths as Plan. The mixed legacy fixture regenerates a module index page. |
-| F2 | Committing registration-only STATE between waves falsely blocks progress | yes | hardening | fixed | Phase 3 record | Compare the state frontmatter and body while ignoring only the registration field. Parallel test commits its registrations before final advance. |
-| F3 | Registration stripping duplicates frontmatter handling | yes | completeness | fixed | Phase 3 record | Reuse split_frontmatter, preserving the body and all unrelated lines. Other structural refactoring remains a maintenance residual. |
+| F1 | Legacy scope omits shared generated index and capabilities paths | yes | hardening | fixed | 8dd8273 | Include the same shared paths as Plan. The mixed legacy fixture regenerates a module index page. |
+| F2 | Committing registration-only STATE between waves falsely blocks progress | yes | hardening | fixed | 8dd8273 | Compare the state frontmatter and body while ignoring only the registration field. Parallel test commits its registrations before final advance. |
+| F3 | Registration stripping duplicates frontmatter handling | yes | completeness | fixed | 8dd8273 | Reuse split_frontmatter, preserving the body and all unrelated lines. Other structural refactoring remains a maintenance residual. |

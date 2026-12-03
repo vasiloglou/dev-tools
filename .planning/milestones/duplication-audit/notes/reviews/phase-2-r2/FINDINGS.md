@@ -15,7 +15,7 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Fence grammar was underspecified | yes | hardening | fixed | Phase 2 record | Prompt explicitly requires a lowercase json opening fence. |
-| F2 | Same-name definition with simultaneous edits can misidentify the added line | yes | hardening | fixed | Phase 2 record | When old and new occurrences cannot be matched uniquely, include every unmatched occurrence for inspection. |
-| F3 | Star or indented Markdown bullets are not recognized | yes | completeness | fixed | Phase 2 record | Accept both common bullet styles and leading indentation. |
-| F4 | Packet itself is in the planning directory | yes | completeness | fixed | Phase 2 record | Restricted brief explicitly permits the named packet while excluding other planning records. |
+| F1 | Fence grammar was underspecified | yes | hardening | fixed | 0fa598c | Prompt explicitly requires a lowercase json opening fence. |
+| F2 | Same-name definition with simultaneous edits can misidentify the added line | yes | hardening | fixed | 0fa598c | When old and new occurrences cannot be matched uniquely, include every unmatched occurrence for inspection. |
+| F3 | Star or indented Markdown bullets are not recognized | yes | completeness | fixed | 0fa598c | Accept both common bullet styles and leading indentation. |
+| F4 | Packet itself is in the planning directory | yes | completeness | fixed | 0fa598c | Restricted brief explicitly permits the named packet while excluding other planning records. |
