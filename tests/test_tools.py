@@ -4347,7 +4347,11 @@ def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(proj
     # Recreate a crash after Git committed the CAS and before the receipt linked.
     accepted, = first.parent.glob("01-EVIDENCE/dedup/waves/1/*/accepted.json")
     original = accepted.read_bytes()
+    restart = ("wave-start","01","1","--restart")
+    assert phase(project,*restart)[0] == 1
     accepted.unlink()
+    assert phase(project,*restart)[0] == 1
+    assert not list(accepted.parent.glob("retries/*/admitted.json"))
     g("switch","-q","--detach",candidate)
     assert phase(project,*accept)[0] == 0 and accepted.read_bytes() == original
     assert g("symbolic-ref","--short","HEAD")=="main"
@@ -4419,6 +4423,7 @@ def test_midimplementation_legacy_admission_and_edited_plan(project):
     commit(project)
     code,env=phase(project,"wave-start","01","2")
     assert code == 0 and env["data"]["legacy"],env
+    assert phase(project,"wave-start","01","2","--restart")[0] == 1
     assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 0
     state(project,phase_status="plan_approved")
     second.write_text(second.read_text()+"\nNew gap obligation.\n")
@@ -4449,6 +4454,14 @@ def test_wave_refuses_moved_phase_or_integration_ref(project):
     code,env=phase(project,"wave-start","01","1","--restart")
     assert code==0 and env["data"]["base"]==new and env["data"]["integration_branch"]!=branch,env
     assert g("rev-parse",branch)==tip
+    state(project,phase_status="implemented")
+    g("add",".planning/STATE.md");g("commit","-qm","status changed")
+    assert phase(project,"wave-start","01","1","--restart")[0] == 1
+    g("revert","--no-edit","HEAD")
+    module.write_text(module.read_text()+"# direct product change\n")
+    g("add",str(module));g("commit","-qm","unreviewed change")
+    assert phase(project,"wave-start","01","1","--restart")[0] == 1
+    assert len(list(first.parent.glob("01-EVIDENCE/dedup/waves/1/*/retries/*/admitted.json"))) == 1
 
 
 def test_deferred_consumer_requires_an_integrated_definition(project):

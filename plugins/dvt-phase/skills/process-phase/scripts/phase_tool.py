@@ -1492,6 +1492,12 @@ def plan_order(nn: str, plans: dict) -> tuple:
 SHOWN_FILES = 5  # the files named in one line about two plans; the line counts the rest
 
 
+def wave_shared_paths():
+    """Index outputs, the capabilities file and configured paths shared by plans."""
+    files, folders = index_paths()
+    return sorted(files) + list(folders) + [SETTINGS["capabilities_target"]] + list(SETTINGS["shared_files"])
+
+
 def check_plan_order(pl: Planning, nn: str, plans: dict) -> tuple:
     """How the plans of a phase are ordered and what they share; returns (issues, warnings).
 
@@ -1519,8 +1525,7 @@ def check_plan_order(pl: Planning, nn: str, plans: dict) -> tuple:
             if plan["wave"] and by_id[dep][1]["wave"] and by_id[dep][1]["wave"] > plan["wave"]:
                 issues.append(issue(name, 0, "plans", "depends_on names %s, which is in a later wave (%d) than this plan (%d)"
                                     % (dep, by_id[dep][1]["wave"], plan["wave"])))
-    files, folders = index_paths()
-    shared = sorted(files) + list(folders) + [PLANNING + "/", SETTINGS["capabilities_target"]] + list(SETTINGS["shared_files"])
+    shared = wave_shared_paths() + [PLANNING + "/"]
     waves = {}
     for plan_id in sorted(after):
         waves.setdefault(by_id[plan_id][1]["wave"], []).append(plan_id)
@@ -2722,9 +2727,7 @@ def wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later):
         if record["plans"] != sorted(p["id"] for p in members) or not wave_unchanged(pl,nn,old,record["base"],permitted):
             return False
         old = record["base"]
-        files, folders = index_paths()
-        permitted = ([f for p in members for t in p["tasks"] for f in t["files"]] +
-                     list(files) + list(folders) + [SETTINGS["capabilities_target"]] + list(SETTINGS["shared_files"]))
+        permitted = [f for p in members for t in p["tasks"] for f in t["files"]] + wave_shared_paths()
     return wave_unchanged(pl,nn,old,head,permitted)
 
 
@@ -2833,6 +2836,7 @@ def cmd_wave(pl, args):
             plans, waves, legacy, home = wave_layout(pl,nn)
             legacy_here = any(p["id"] in legacy and p["wave"] == w for p in phase_plans(pl,nn).values())
             if w not in waves and legacy_here and args.cmd == "wave-start":
+                dedup_require(not args.restart, "legacy waves have no audited admission to restart")
                 wave_previous(pl,nn,plans,waves,home,w,head)
                 names = sorted(p["id"] for p in phase_plans(pl,nn).values() if p["wave"] == w and p["id"] in legacy)
                 if any(i < w for i in waves):
@@ -2851,6 +2855,11 @@ def cmd_wave(pl, args):
                 if args.restart:
                     dedup_require((folder/"admitted.json").is_file() and not (folder/"accepted.json").exists(),
                                   "restart requires an admitted, unaccepted wave")
+                    prior = wave_record(pl,folder,"admitted")
+                    dedup_require(dedup_read(pl.root,folder/"integrations"/(head+".json")) is None,
+                                  "integration is already installed; retry wave-accept with the original candidate")
+                    dedup_require(wave_unchanged(pl,nn,prior["base"],head),
+                                  "cannot restart across unreviewed phase changes")
                     folder = wave_attempt(original,True)
                 previous = dedup_read(pl.root,folder/"admitted.json")
                 dedup_require(previous is None or previous["base"] == head, "wave already admitted at another base")

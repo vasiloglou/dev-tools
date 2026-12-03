@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the existing wave boundary and integration receipt checks before opening a retry.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "f1b6cc31011a40fd8a65269a2d140187"
+  ],
+  "version": 1,
+  "id": "2a4c7d0cd0d7435690826093ee1df589"
+}

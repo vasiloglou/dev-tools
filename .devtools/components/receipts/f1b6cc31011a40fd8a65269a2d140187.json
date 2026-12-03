@@ -1,0 +1,53 @@
+{
+  "query": "wave restart admission phase",
+  "time": "2026-12-03T17:19:08.323849+00:00",
+  "head": "1905e2787da52defdd8d06b2d691432eef80226b",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_plan_order",
+        "skills.phase.process-phase.scripts.phase_tool.wave_attempt",
+        "skills.phase.process-phase.scripts.phase_tool.norm_phase",
+        "skills.phase.process-phase.scripts.phase_tool.phase_key",
+        "skills.phase.process-phase.scripts.phase_tool.phase_list"
+      ]
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.phase_status"
+    },
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.rule_check"
+    },
+    {
+      "kind": "component",
+      "id": "commits.check"
+    }
+  ],
+  "version": 1,
+  "id": "f1b6cc31011a40fd8a65269a2d140187"
+}
