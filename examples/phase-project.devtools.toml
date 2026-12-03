@@ -8,10 +8,6 @@
 # The first index write also creates a starter catalog.
 after_apply = ["python3 scripts/components_index.py write", "python3 .devtools/commit-checks/scripts/install.py --after-sync"]
 
-# This project takes the review runner from the milestone workflow. The other
-# milestone skills are intentionally excluded because the phase workflow is installed.
-declined = ["skills/milestone/process-milestone", "skills/milestone/start-milestone", "skills/milestone/review-pr"]
-
 [[sync]]
 source = "skills/phase/process-phase"
 dest = ".claude/skills/process-phase"
@@ -167,8 +163,3 @@ dest = ".claude/skills/coders"
 
 [sync.settings."scripts/coders_tool.settings.json"]
 index_script = "scripts/components_index.py"
-
-# Independent duplication-audit runner for the synced phase skill.
-[[sync]]
-source = "skills/milestone/process-phase/scripts/review_tool.py"
-dest = ".claude/skills/process-phase/scripts/review_tool.py"

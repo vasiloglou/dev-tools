@@ -1,0 +1,53 @@
+{
+  "query": "wave restart testlock acceptance source",
+  "time": "2026-12-03T17:51:36.620963+00:00",
+  "head": "64d4145fe8a43d9b447aa3f488d3540f4a0b9cce",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.wave_attempt",
+        "skills.phase.process-phase.scripts.phase_tool.finished_elsewhere",
+        "skills.phase.process-phase.scripts.phase_tool.acceptance_files",
+        "skills.phase.process-phase.scripts.phase_tool.check_testlock",
+        "skills.phase.process-phase.scripts.phase_tool.check_all_testlocks"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.phase_status"
+    },
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "component",
+      "id": "phase.test_selection"
+    }
+  ],
+  "version": 1,
+  "id": "945be41d0e624f35b5ab5d113c05138f"
+}

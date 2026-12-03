@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Deliver the existing independent review helper with directory-based phase sync.",
+  "files": [
+    "skills/phase/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "ad85eef255624279ae2351fed2afa4a6"
+  ],
+  "version": 1,
+  "id": "a174542c8ae9406cb42cf203e9aaac47"
+}

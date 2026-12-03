@@ -1005,8 +1005,8 @@ def dedup_revision(root, value="HEAD", explicit=False):
 
 
 def dedup_path(value):
-    dedup_require(isinstance(value, str) and value and not any(c in value for c in "\\\0\n:")
-                  and not any(p in ("", ".", "..") for p in value.split("/")), f"invalid repository path: {value!r}")
+    dedup_require(isinstance(value, str) and value and not any(c in value for c in "\\\0\n")
+                  and not re.match(r"^[A-Za-z]:/",value) and not any(p in ("", ".", "..") for p in value.split("/")), f"invalid repository path: {value!r}")
     return value
 
 
@@ -2698,6 +2698,60 @@ def wave_registration_only(before, after):
         [line for line in b if not line.startswith("registered_branches:")])
 
 
+def wave_supervisor_paths(pl, nn, old, current, changed):
+    """Recognize DEC additions and committed acceptance-test corrections on the phase branch."""
+    decisions = rel(pl.root,pl.dir/"DECISIONS.md")
+    lock = rel(pl.root,pl.phase_dir(nn)/(nn+"-TESTLOCK.json"))
+    allowed = set()
+    if not {decisions,lock}.intersection(changed):
+        return allowed
+    def blob(rev, path):
+        source = dedup_source(pl.root,rev,path)
+        return source[1] if source else b""
+    register = blob(current,decisions).decode()
+    if decisions in changed:
+        before = blob(old,decisions).decode().splitlines()
+        after = register.splitlines()
+        # Keep every existing line in order. Only insert new, uniquely identified DEC rows.
+        known = set(DEC_ROW.findall("\n".join(before)))
+        i = 0
+        for line in after:
+            if i < len(before) and line == before[i]:
+                i += 1
+                continue
+            row = DEC_ROW.match(line)
+            if not row or row[1] in known:
+                return set()
+            known.add(row[1])
+        if i != len(before):
+            return set()
+        allowed.add(decisions)
+    if lock not in changed:
+        return allowed
+    prior = json.loads(blob(old,lock) or b"{}")
+    newer = json.loads(blob(current,lock) or b"{}")
+    history, updated = prior.get("relocks",[]), newer.get("relocks",[])
+    if (prior.get("phase") != nn or newer.get("phase") != nn or newer.get("created") != prior.get("created")
+        or updated[:len(history)] != history or len(updated) <= len(history)
+        or not all(row["dec"] in DEC_ROW.findall(register) for row in updated[len(history):])):
+        return allowed
+    allowed.add(lock)
+    for key in ("files","fixtures"):
+        left, right = prior.get(key,{}), newer.get(key,{})
+        for f in changed.intersection(left.keys() | right.keys()):
+            # A lock cannot turn arbitrary product paths into supervisor-owned files.
+            directory = Path(SETTINGS["acceptance_dir"])
+            parts = Path(f).parts[len(directory.parts):]
+            is_test = (Path(f).is_relative_to(directory) and len(parts) > 1 and
+                       re.match(r"^p"+nn.replace(".","_")+r"_(?![0-9]+_)",parts[0]))
+            if not (is_test or key == "fixtures" and f in left and Path(f).is_relative_to("tests")):
+                continue
+            source = dedup_source(pl.root,current,f)
+            if (source is None and f not in right or source and dedup_digest(source[1]) == right.get(f)):
+                allowed.add(f)
+    return allowed
+
+
 def wave_unchanged(pl, nn, old, current, permitted=()):
     if old == current:
         return True
@@ -2705,12 +2759,16 @@ def wave_unchanged(pl, nn, old, current, permitted=()):
         return False
     changed = git(pl.root,"diff","--name-only","-z",old,current,"--")
     folder = pl.phase_dir(nn)
-    return changed is not None and all((pl.root / f).is_relative_to(folder / (nn+"-EVIDENCE")) or
+    if changed is None:
+        return False
+    paths = set(filter(None,changed.split("\0")))
+    supervisor = wave_supervisor_paths(pl,nn,old,current,paths)
+    return all(f in supervisor or (pl.root / f).is_relative_to(folder / (nn+"-EVIDENCE")) or
         (pl.root / f).parent == folder and re.fullmatch(re.escape(nn)+r"-\d+-SUMMARY\.md",Path(f).name)
         or f == rel(pl.root,pl.dir/"STATE.md") and wave_registration_only(
             git(pl.root,"show",old+":"+f),git(pl.root,"show",current+":"+f))
         or (not (pl.root/f).is_relative_to(pl.dir) and inside(f,permitted))
-        for f in changed.split("\0") if f)
+        for f in paths)
 
 
 def wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later):

@@ -4538,3 +4538,56 @@ def test_plugin_audit_and_synced_audit_use_matching_config(project):
     assert code==0,out
     assert phase(project,"check","--dedup","01-01")[0]==0
     assert tool(project,"check","--dedup","01-01",script=plugin)[0]==0
+
+
+def test_phase_directory_alone_ships_the_review_helper(tmp_path):
+    template = tomllib.loads((ROOT/"examples/phase-project.devtools.toml").read_text())
+    config = {"sync":[next(e for e in template["sync"] if e["source"]=="skills/phase/process-phase")]}
+    files = sync.desired_files(ROOT,config,tmp_path)
+    assert files[".claude/skills/process-phase/scripts/review_tool.py"]["data"] == (
+        ROOT/"skills/milestone/process-phase/scripts/review_tool.py").read_bytes()
+
+
+def test_colon_path_in_audit_inventory(project):
+    planned(project)
+    commit(project)
+    def head():
+        return subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+    base = head()
+    (project/"docs/a:b.md").write_text("ordinary repository path\n")
+    commit(project)
+    code, env = phase(project,"dedup-audit","01-01","--base",base,"--candidate",head(),"--driver","codex")
+    assert code == 0 and env["data"]["inventory"][0]["path"] == "docs/a:b.md", env
+
+
+def test_supervisor_relock_allows_wave_restart_and_next_wave(project):
+    first, module = admitted_project(project)
+    test = project/"tests/acceptance/p01_scan/test_scan.py"
+    test.parent.mkdir(parents=True,exist_ok=True)
+    test.write_text("def test_scan(): assert True\n")
+    assert phase(project,"testlock","--phase","01","--write")[0] == 0
+    commit(project)
+    assert phase(project,"wave-start","01","1")[0] == 0
+    def relock(n):
+        register = project/".planning/DECISIONS.md"
+        register.write_text(register.read_text()+f"| DEC-{n:03} | Approved oracle correction |\n")
+        test.write_text(test.read_text()+f"# corrected oracle {n}\n")
+        assert phase(project,"testlock","--phase","01","--write","--relock","--dec",f"DEC-{n:03}")[0] == 0
+        commit(project)
+    relock(2)
+    code,env=phase(project,"wave-start","01","1","--restart")
+    assert code == 0, env
+    base=env["data"]["base"]
+    def g(*args):
+        return subprocess.check_output(["git","-c","user.name=t","-c","user.email=t@e",*args],cwd=project,text=True).strip()
+    g("switch","-q",env["data"]["integration_branch"])
+    module.write_text("def run():\n    return 2\n")
+    g("add",str(module));g("commit","-qm","candidate");tip=g("rev-parse","HEAD");g("switch","-q","main")
+    assert phase(project,"dedup-audit","01-01","--base",base,"--candidate",tip,"--driver","codex")[0] == 0
+    assert phase(project,"wave-accept","01","1","--candidate",tip)[0] == 0
+    relock(3)
+    code,env=phase(project,"wave-start","01","2")
+    assert code == 0, env
+    test.write_text("# missing re-lock\n")
+    commit(project)
+    assert phase(project,"wave-start","01","2","--restart")[0] == 1
