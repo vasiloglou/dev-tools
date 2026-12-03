@@ -1,0 +1,9 @@
+HEAD e8f536d62eb7125570db2df0ed31ac77c18aca1d
+command devtools/ci_local.sh macos-3.14
+raw log SHA-256 f011dc490d80439029eb480d62cbeb3efd55b9346e457c03776f6dae72c5392d
+
+SKIPPED [1] tests/test_tools.py:2812: the file system refuses a name that is not UTF-8: [Errno 92] Illegal byte sequence: b'/private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/pytest-of-nikolaosvasiloglou/pytest-16320/test_changed_runs_when_the_bas0/outer/bad\xff'
+SKIPPED [1] tests/test_tools.py:2862: the file system refuses a name that is not UTF-8: [Errno 92] Illegal byte sequence: b'/private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/pytest-of-nikolaosvasiloglou/pytest-16320/test_changed_runs_in_a_project0/proj\xff'
+SKIPPED [1] tests/test_tools.py:2883: the file system refuses a name that is not UTF-8: [Errno 92] Illegal byte sequence: b'/private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/pytest-of-nikolaosvasiloglou/pytest-16320/test_changed_prints_a_file_who0/widget/src/widget/caf\xe9.py'
+931 passed, 3 skipped in 985.90s (0:16:25)
+exit 0
