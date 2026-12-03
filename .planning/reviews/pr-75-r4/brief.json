@@ -1,0 +1,48 @@
+{
+  "base": null,
+  "claims": [
+    "Non-empty inventories require an independent Claude Code reviewer for a Codex driver or a Codex reviewer for a Claude Code driver."
+  ],
+  "created": "2026-12-03T18:08:04.617259+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-75-r4/diff.patch",
+      "sha256": "3f8804ca45b0b3b79233e7493caa2e85afb1930de2200ba15e02cfa0a63f40db"
+    },
+    {
+      "path": ".planning/reviews/pr-75-r3/FINDINGS.md",
+      "sha256": "1dc483b4e7e35c7aa4c4b0b496bf20d6ff707344e2c38a9310910b51b356baed"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/010-pr-75.md",
+      "sha256": "8c020dfbc10f62bffca16410bb71d5a371ee5c826743b8a7cc44d988f090e06c"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "f2e3fd1784e9c192cfe99010cca397725d2a59787b42edbdc9347b6cdbce887a"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "0deee358d797109a84a019df2c71fe1076ec40c622e60fb697ec235b23d6abc7"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "5d182107d2f9d83fe4dae0cc4e432f2788e9ab4fcd05337b10030247847c250f"
+    }
+  ],
+  "head": "05c647d39d53d61eaf9a84efbed3bc6d0a767d75",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "1e6c39f7a27691241c53636f2f190a8a16a2ccbc",
+    "head": "05c647d39d53d61eaf9a84efbed3bc6d0a767d75",
+    "number": 75,
+    "title": "Require a duplication audit before integrating phase work",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/75"
+  },
+  "question": "Independently verify the third-round repair against F1, F2 and F3. Are any of those findings still unresolved at this head? Review the actual shared predicate, the two routes for the external fixture, the Git path handling, the parser fallback and their tests. Review the bounded delta from 7f0477c. Distinguish correctness blockers from ideas beyond these findings; the driver is already running the tests.",
+  "subject": "pr",
+  "version": 1
+}

@@ -1,0 +1,1626 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index c3c3ffc..e86d365 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -489,7 +489,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The phase workflow
+ 
+ ### phase.state
+-- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete. Orders up to four numeric phase segments and locks each phase’s own acceptance files.
++- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete. Pins the planning base and verifies proposed capabilities against definitions, negative searches or earlier producer declarations. Orders up to four numeric phase segments and locks each phase’s own acceptance files.
+ - verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/phase_tool.py
+@@ -558,7 +558,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: components.rules -> phase.state -> components.index
+ - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
+-- reread: 2026-12-02. The outcomes reader documents its native schema. The four shipped rule gates exercised the existing population flow with GND 0.7.1.
++- reread: 2026-12-03. Plan approval now checks the phase base and the declared capability evidence.
+ 
+ ### subsystem.phase_status
+ - does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, and checks probe evidence on the transition into Verify. Resolves nested phase IDs in roadmap and state before reporting the active step.
+@@ -568,4 +568,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: phase.state -> phase.coder_pool
+ - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
+-- reread: 2026-12-02. The outcomes reader documents its native schema. The phase tool change concerns recovery guidance for rule judgment. Phase status still reads track capacity from the coder pool.
++- reread: 2026-12-03. Plan approval now checks the phase base and the declared capability evidence.
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 3952603..27a34a7 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -407,148 +407,165 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `plugin_root(script)` | function | 54 | The plugin install that holds this script, or None. A plugin keeps it in |
+-| `checkout_root() -> Path` | function | 63 | The git checkout that holds the working directory, or the working directory. |
+-| `validate_paid_entries(entries)` | function | 109 | (no docstring) |
+-| `load_settings(path) -> dict` | function | 137 | The settings; ValueError with the reason for a file this script cannot use. |
+-| `ToolError` | class(Exception) | 231 | A domain (exit 1) or usage (exit 2) failure reported in the envelope. |
+-| `Parser` | class(argparse.ArgumentParser) | 240 | ArgumentParser that raises instead of printing and exiting. |
+-| `Parser.error(self, message)` | method | 243 | (no docstring) |
+-| `today() -> str` | function | 250 | (no docstring) |
+-| `norm_phase(value) -> str` | function | 254 | Normalise up to four numeric segments, padding the first to at least two digits. |
+-| `phase_key(value) -> tuple` | function | 263 | Numeric segment ordering, with each parent before its insertions. |
+-| `rel(root, path) -> str` | function | 268 | (no docstring) |
+-| `issue(file, line, rule, message) -> dict` | function | 275 | (no docstring) |
+-| `git(root, *args, env)` | function | 279 | Run git in root; return stdout or None when git is unavailable or fails. |
+-| `find_root(explicit) -> Path` | function | 288 | (no docstring) |
+-| `split_frontmatter(text)` | function | 301 | Return (frontmatter lines, body) or (None, text) when there is no frontmatter. |
+-| `parse_frontmatter(text) -> dict` | function | 313 | (no docstring) |
+-| `format_value(key, value) -> str` | function | 324 | (no docstring) |
+-| `update_frontmatter(path, updates) -> None` | function | 330 | Rewrite flat keys in place, appending missing keys at the end of the block. |
+-| `phase_list(raw) -> list` | function | 353 | (no docstring) |
+-| `Planning` | class | 360 | Lazy accessors over the .planning/ directory of a repo root. |
+-| `Planning.require(self) -> None` | method | 369 | (no docstring) |
+-| `Planning.state(self) -> dict` | method | 374 | (no docstring) |
+-| `Planning.roadmap_text(self) -> str` | method | 390 | (no docstring) |
+-| `Planning.phases(self) -> list` | method | 394 | (no docstring) |
+-| `Planning.phase(self, nn)` | method | 397 | (no docstring) |
+-| `Planning.phase_dir(self, nn)` | method | 403 | (no docstring) |
+-| `Planning.ensure_phase_dir(self, nn) -> Path` | method | 408 | (no docstring) |
+-| `parse_roadmap(text) -> list` | function | 419 | Parse numbered roadmap sections and their '- **Field:** value' bullets. |
+-| `public_phase(phase) -> dict` | function | 451 | (no docstring) |
+-| `parse_requirements(text)` | function | 455 | Return (u_ids {id: line}, reqs [{id, u, phases, status, line, raw}]). |
+-| `load_gates() -> dict` | function | 477 | (no docstring) |
+-| `gates_for(nn) -> list` | function | 484 | (no docstring) |
+-| `missing_artifacts(pl, nn, status) -> list` | function | 494 | (no docstring) |
+-| `finished_elsewhere(phase, status) -> bool` | function | 520 | A complete phase whose roadmap block says it has no acceptance tests ("none: finished |
+-| `open_phases(pl, completed) -> list` | function | 527 | Roadmap phases that are not complete, lowest first; those that can start come before blocked ones. |
+-| `next_phase(pl, state) -> str` | function | 534 | Lowest incomplete roadmap phase whose dependencies are complete (else the lowest incomplete one). |
+-| `cmd_status(pl, args) -> dict` | function | 540 | (no docstring) |
+-| `cmd_setup(pl, args) -> dict` | function | 606 | Create the planning files a new project needs; never overwrites an existing file. |
+-| `cmd_init(pl, args) -> dict` | function | 651 | (no docstring) |
+-| `cmd_roadmap(pl, args) -> dict` | function | 691 | (no docstring) |
+-| `check_top_level(pl) -> list` | function | 709 | (no docstring) |
+-| `check_state(pl) -> list` | function | 714 | (no docstring) |
+-| `check_roadmap(pl) -> list` | function | 728 | (no docstring) |
+-| `coverage(pl) -> dict` | function | 779 | (no docstring) |
+-| `check_requirements(pl) -> list` | function | 793 | (no docstring) |
+-| `check_docs(pl) -> list` | function | 814 | (no docstring) |
+-| `check_ignored(pl) -> list` | function | 829 | (no docstring) |
+-| `check_skill(root, skill_dir) -> list` | function | 846 | (no docstring) |
+-| `check_skills(pl) -> list` | function | 874 | (no docstring) |
+-| `hashable(path) -> bool` | function | 897 | (no docstring) |
+-| `acceptance_files(root, nn) -> dict` | function | 902 | Hash acceptance files belonging to this exact phase. |
+-| `fixture_files(root, declared) -> dict` | function | 915 | sha256 of declared fixture files; a directory entry expands to every file under it. |
+-| `current_fixture_hashes(root, locked) -> dict` | function | 930 | (no docstring) |
+-| `check_testlock(pl, nn) -> list` | function | 934 | (no docstring) |
+-| `check_all_testlocks(pl) -> list` | function | 965 | (no docstring) |
+-| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 973 | (no docstring) |
+-| `check_plan_reuse(root, text, filename) -> list` | function | 989 | Require component search evidence only for an explicitly checked plan. |
+-| `scalar(text) -> str` | function | 1045 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
+-| `frontmatter_list(text, key) -> list` | function | 1054 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
+-| `listed(value, pattern) -> list` | function | 1074 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
+-| `parse_plan(text) -> dict` | function | 1086 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
+-| `phase_plans(pl, nn) -> dict` | function | 1118 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
+-| `overlap(a, b) -> bool` | function | 1128 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
+-| `index_paths() -> tuple` | function | 1148 | The component index as (files, folders): the catalog and what is generated beside it. |
+-| `inside(entry, entries) -> bool` | function | 1155 | Whether everything an entry names is named by one of `entries` too. |
+-| `track_cap(root)` | function | 1161 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
+-| `plan_order(nn, plans) -> tuple` | function | 1176 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
+-| `check_plan_order(pl, nn, plans) -> tuple` | function | 1210 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
+-| `traceability(text) -> tuple` | function | 1264 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
+-| `test_path(folder, name) -> str` | function | 1277 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
+-| `check_plans(pl, nn) -> tuple` | function | 1283 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
+-| `check_scope(pl, nn, base) -> tuple` | function | 1343 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
+-| `check_capabilities(pl) -> list` | function | 1396 | Compare generated capability bytes without loading the product or writing files. |
+-| `heading_words(title) -> set` | function | 1427 | (no docstring) |
+-| `template_sections(path)` | function | 1431 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
+-| `citation_words(rest)` | function | 1442 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
+-| `check_template_citations(pl) -> list` | function | 1451 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
+-| `merge_base(pl)` | function | 1481 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
+-| `changed_paths(name_status)` | function | 1494 | Paths in ``git diff --name-status -z`` output; a rename or copy yields both its old and new path. |
+-| `check_rule_decs(pl) -> list` | function | 1509 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
+-| `markdown_tables(text) -> list` | function | 1541 | Return pipe tables as lists of (line number, cells), excluding separators. |
+-| `trial_home(pl, nn)` | function | 1565 | (no docstring) |
+-| `read_trials(home)` | function | 1578 | (no docstring) |
+-| `trial_registration(pl, nn, trial_id)` | function | 1611 | (no docstring) |
+-| `trial_gnd(pl)` | function | 1619 | Use the same configured command for experiments, status and rule judgments. |
+-| `experiment_call(pl, *args)` | function | 1643 | (no docstring) |
+-| `experiment_list(pl, home)` | function | 1654 | (no docstring) |
+-| `experiment_outcomes(pl, folder)` | function | 1659 | Read individual experiment outcomes from GND's native schema. |
+-| `trial_directory(home, ident)` | function | 1689 | (no docstring) |
+-| `trial_folders(home)` | function | 1694 | Match GND's recursive experiment inventory, without descending directory links. |
+-| `conclusions_digest(folder)` | function | 1704 | (no docstring) |
+-| `is_trial_branch(name, nn)` | function | 1718 | (no docstring) |
+-| `trial_branches(pl, nn)` | function | 1722 | (no docstring) |
+-| `trial_branch(row, native, nn)` | function | 1729 | (no docstring) |
+-| `trial_metadata(home, row, native)` | function | 1734 | (no docstring) |
+-| `trial_status(pl, nn)` | function | 1748 | (no docstring) |
+-| `literal_cell(cell)` | function | 1784 | The literal value of a plain cell or a complete Markdown inline code span. |
+-| `trial_facts(pl, nn, methods)` | function | 1793 | (no docstring) |
+-| `registration_lock(lock, error)` | function | 1873 | Keep the lock stable across replacements of a registration file. |
+-| `save_trials(home, rows)` | function | 1889 | (no docstring) |
+-| `cmd_trial(pl, args)` | function | 1900 | (no docstring) |
+-| `method_table(text)` | function | 1986 | (no docstring) |
+-| `check_prove(pl, nn, notes) -> list` | function | 1992 | (no docstring) |
+-| `cmd_check(pl, args) -> dict` | function | 2035 | (no docstring) |
+-| `cmd_req_coverage(pl, args) -> dict` | function | 2098 | (no docstring) |
+-| `require_dec(pl, dec) -> str` | function | 2110 | A DEC id that exists as a row in DECISIONS.md (used by re-locks and gate overrides). |
+-| `cmd_testlock(pl, args) -> dict` | function | 2123 | (no docstring) |
+-| `set_roadmap_status(pl, nn, status) -> bool` | function | 2162 | (no docstring) |
+-| `evidence_problems(pl, nn) -> list` | function | 2174 | (no docstring) |
+-| `gate_problems(pl, nn, target) -> list` | function | 2182 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+-| `cmd_advance(pl, args) -> dict` | function | 2218 | (no docstring) |
+-| `phase_registrations(state)` | function | 2261 | Explicit local branches by phase, including the single name in older state files. |
+-| `switched_phase_branches(state, nn)` | function | 2281 | Save the departing phase's primary registration before an enabled project advances. |
+-| `branch_facts(pl, nn, state, trials)` | function | 2290 | Observe local commits relative to the base and the phase's other registered heads. |
+-| `check_phase_branches(pl, nn, state, trials)` | function | 2366 | (no docstring) |
+-| `require_phase_branches(pl, nn, state)` | function | 2372 | (no docstring) |
+-| `cmd_branch(pl, args) -> dict` | function | 2380 | Show the primary branch, set it, or register an existing local branch for the phase. |
+-| `phase_branch_command(pl, args)` | function | 2392 | (no docstring) |
+-| `validate_requirements(pl, completed) -> int` | function | 2427 | (no docstring) |
+-| `cmd_activate(pl, args) -> dict` | function | 2443 | (no docstring) |
+-| `cmd_complete(pl, args) -> dict` | function | 2461 | (no docstring) |
+-| `module_name(token)` | function | 2507 | (no docstring) |
+-| `cmd_migration_check(pl, args) -> dict` | function | 2517 | (no docstring) |
+-| `golden_base(pl, state, explicit)` | function | 2546 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+-| `rehearsal_json(value) -> str` | function | 2560 | (no docstring) |
+-| `rehearsal_store(path, value) -> None` | function | 2564 | Publish a completed receipt or probe result without exposing a partial write. |
+-| `rehearsal_folder(pl, nn) -> Path` | function | 2577 | (no docstring) |
+-| `rehearsal_snapshot(root, paths) -> tuple` | function | 2587 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 2622 | Only committed, unmodified records for this exact launch are potential overrides. |
+-| `cmd_rehearsal(pl, args) -> dict` | function | 2647 | (no docstring) |
+-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 2726 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 2771 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+-| `probe_rehearsals(pl, nn) -> list` | function | 2822 | (no docstring) |
+-| `check_rehearsal_probes(pl, nn) -> list` | function | 2826 | (no docstring) |
+-| `cmd_golden_diff(pl, args) -> dict` | function | 2830 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+-| `cmd_evidence_check(pl, args) -> dict` | function | 2850 | (no docstring) |
+-| `trial_checker(pl) -> Path` | function | 2895 | (no docstring) |
+-| `judge_phase_facts(pl, facts, family) -> list` | function | 2912 | (no docstring) |
+-| `cmd_facts(pl, args) -> dict` | function | 2937 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+-| `build_parser() -> Parser` | function | 3003 | (no docstring) |
+-| `render_md(env) -> str` | function | 3080 | (no docstring) |
+-| `main(argv) -> int` | function | 3100 | (no docstring) |
++| `plugin_root(script)` | function | 55 | The plugin install that holds this script, or None. A plugin keeps it in |
++| `checkout_root() -> Path` | function | 64 | The git checkout that holds the working directory, or the working directory. |
++| `validate_paid_entries(entries)` | function | 110 | (no docstring) |
++| `load_settings(path) -> dict` | function | 138 | The settings; ValueError with the reason for a file this script cannot use. |
++| `ToolError` | class(Exception) | 232 | A domain (exit 1) or usage (exit 2) failure reported in the envelope. |
++| `Parser` | class(argparse.ArgumentParser) | 241 | ArgumentParser that raises instead of printing and exiting. |
++| `Parser.error(self, message)` | method | 244 | (no docstring) |
++| `today() -> str` | function | 251 | (no docstring) |
++| `norm_phase(value) -> str` | function | 255 | Normalise up to four numeric segments, padding the first to at least two digits. |
++| `phase_key(value) -> tuple` | function | 264 | Numeric segment ordering, with each parent before its insertions. |
++| `rel(root, path) -> str` | function | 269 | (no docstring) |
++| `issue(file, line, rule, message) -> dict` | function | 276 | (no docstring) |
++| `git(root, *args, env)` | function | 280 | Run git in root; return stdout or None when git is unavailable or fails. |
++| `find_root(explicit) -> Path` | function | 289 | (no docstring) |
++| `split_frontmatter(text)` | function | 302 | Return (frontmatter lines, body) or (None, text) when there is no frontmatter. |
++| `parse_frontmatter(text) -> dict` | function | 314 | (no docstring) |
++| `format_value(key, value) -> str` | function | 325 | (no docstring) |
++| `update_frontmatter(path, updates) -> None` | function | 331 | Rewrite flat keys in place, appending missing keys at the end of the block. |
++| `phase_list(raw) -> list` | function | 354 | (no docstring) |
++| `Planning` | class | 361 | Lazy accessors over the .planning/ directory of a repo root. |
++| `Planning.require(self) -> None` | method | 370 | (no docstring) |
++| `Planning.state(self) -> dict` | method | 375 | (no docstring) |
++| `Planning.roadmap_text(self) -> str` | method | 391 | (no docstring) |
++| `Planning.phases(self) -> list` | method | 395 | (no docstring) |
++| `Planning.phase(self, nn)` | method | 398 | (no docstring) |
++| `Planning.phase_dir(self, nn)` | method | 404 | (no docstring) |
++| `Planning.ensure_phase_dir(self, nn) -> Path` | method | 409 | (no docstring) |
++| `parse_roadmap(text) -> list` | function | 420 | Parse numbered roadmap sections and their '- **Field:** value' bullets. |
++| `public_phase(phase) -> dict` | function | 452 | (no docstring) |
++| `parse_requirements(text)` | function | 456 | Return (u_ids {id: line}, reqs [{id, u, phases, status, line, raw}]). |
++| `load_gates() -> dict` | function | 478 | (no docstring) |
++| `gates_for(nn) -> list` | function | 485 | (no docstring) |
++| `missing_artifacts(pl, nn, status) -> list` | function | 495 | (no docstring) |
++| `finished_elsewhere(phase, status) -> bool` | function | 521 | A complete phase whose roadmap block says it has no acceptance tests ("none: finished |
++| `open_phases(pl, completed) -> list` | function | 528 | Roadmap phases that are not complete, lowest first; those that can start come before blocked ones. |
++| `next_phase(pl, state) -> str` | function | 535 | Lowest incomplete roadmap phase whose dependencies are complete (else the lowest incomplete one). |
++| `cmd_status(pl, args) -> dict` | function | 541 | (no docstring) |
++| `cmd_setup(pl, args) -> dict` | function | 607 | Create the planning files a new project needs; never overwrites an existing file. |
++| `cmd_init(pl, args) -> dict` | function | 652 | (no docstring) |
++| `cmd_roadmap(pl, args) -> dict` | function | 692 | (no docstring) |
++| `check_top_level(pl) -> list` | function | 710 | (no docstring) |
++| `check_state(pl) -> list` | function | 715 | (no docstring) |
++| `check_roadmap(pl) -> list` | function | 729 | (no docstring) |
++| `coverage(pl) -> dict` | function | 780 | (no docstring) |
++| `check_requirements(pl) -> list` | function | 794 | (no docstring) |
++| `check_docs(pl) -> list` | function | 815 | (no docstring) |
++| `check_ignored(pl) -> list` | function | 830 | (no docstring) |
++| `check_skill(root, skill_dir) -> list` | function | 847 | (no docstring) |
++| `check_skills(pl) -> list` | function | 875 | (no docstring) |
++| `hashable(path) -> bool` | function | 898 | (no docstring) |
++| `acceptance_files(root, nn) -> dict` | function | 903 | Hash acceptance files belonging to this exact phase. |
++| `fixture_files(root, declared) -> dict` | function | 916 | sha256 of declared fixture files; a directory entry expands to every file under it. |
++| `current_fixture_hashes(root, locked) -> dict` | function | 931 | (no docstring) |
++| `check_testlock(pl, nn) -> list` | function | 935 | (no docstring) |
++| `check_all_testlocks(pl) -> list` | function | 966 | (no docstring) |
++| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 974 | (no docstring) |
++| `dedup_require(test, message)` | function | 990 | (no docstring) |
++| `dedup_revision(root, value, explicit)` | function | 995 | (no docstring) |
++| `dedup_path(value)` | function | 1004 | (no docstring) |
++| `dedup_digest(data)` | function | 1010 | (no docstring) |
++| `dedup_publish(root, path, data)` | function | 1014 | Link a complete temporary file into place. Existing identities can only be retried. |
++| `dedup_read(root, path)` | function | 1031 | (no docstring) |
++| `dedup_locations(pl, nn)` | function | 1051 | (no docstring) |
++| `dedup_init(pl, nn, approved, plan, base)` | function | 1057 | (no docstring) |
++| `dedup_lock(pl)` | function | 1087 | (no docstring) |
++| `cmd_dedup_init(pl, args)` | function | 1094 | (no docstring) |
++| `dedup_unit(row)` | function | 1103 | (no docstring) |
++| `dedup_declarations(plan)` | function | 1110 | (no docstring) |
++| `dedup_dependency(plans, consumer, producer)` | function | 1125 | (no docstring) |
++| `dedup_source(root, rev, path)` | function | 1138 | (no docstring) |
++| `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 1148 | (no docstring) |
++| `plan_index_settings(root)` | function | 1236 | Find the installed component index settings for plugin or synced delivery. |
++| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 1252 | Require component search evidence only for an explicitly checked plan. |
++| `scalar(text) -> str` | function | 1307 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
++| `frontmatter_list(text, key) -> list` | function | 1316 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
++| `listed(value, pattern) -> list` | function | 1336 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
++| `parse_plan(text) -> dict` | function | 1348 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
++| `phase_plans(pl, nn) -> dict` | function | 1381 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
++| `overlap(a, b) -> bool` | function | 1391 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
++| `index_paths() -> tuple` | function | 1411 | The component index as (files, folders): the catalog and what is generated beside it. |
++| `inside(entry, entries) -> bool` | function | 1418 | Whether everything an entry names is named by one of `entries` too. |
++| `track_cap(root)` | function | 1424 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
++| `plan_order(nn, plans) -> tuple` | function | 1439 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
++| `check_plan_order(pl, nn, plans) -> tuple` | function | 1473 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
++| `traceability(text) -> tuple` | function | 1527 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
++| `test_path(folder, name) -> str` | function | 1540 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
++| `check_plans(pl, nn) -> tuple` | function | 1546 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
++| `check_scope(pl, nn, base) -> tuple` | function | 1606 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
++| `check_capabilities(pl) -> list` | function | 1659 | Compare generated capability bytes without loading the product or writing files. |
++| `heading_words(title) -> set` | function | 1690 | (no docstring) |
++| `template_sections(path)` | function | 1694 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
++| `citation_words(rest)` | function | 1705 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
++| `check_template_citations(pl) -> list` | function | 1714 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
++| `merge_base(pl)` | function | 1744 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
++| `changed_paths(name_status)` | function | 1757 | Paths in ``git diff --name-status -z`` output; a rename or copy yields both its old and new path. |
++| `check_rule_decs(pl) -> list` | function | 1772 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
++| `markdown_tables(text) -> list` | function | 1804 | Return pipe tables as lists of (line number, cells), excluding separators. |
++| `trial_home(pl, nn)` | function | 1828 | (no docstring) |
++| `read_trials(home)` | function | 1841 | (no docstring) |
++| `trial_registration(pl, nn, trial_id)` | function | 1874 | (no docstring) |
++| `trial_gnd(pl)` | function | 1882 | Use the same configured command for experiments, status and rule judgments. |
++| `experiment_call(pl, *args)` | function | 1906 | (no docstring) |
++| `experiment_list(pl, home)` | function | 1917 | (no docstring) |
++| `experiment_outcomes(pl, folder)` | function | 1922 | Read individual experiment outcomes from GND's native schema. |
++| `trial_directory(home, ident)` | function | 1952 | (no docstring) |
++| `trial_folders(home)` | function | 1957 | Match GND's recursive experiment inventory, without descending directory links. |
++| `conclusions_digest(folder)` | function | 1967 | (no docstring) |
++| `is_trial_branch(name, nn)` | function | 1981 | (no docstring) |
++| `trial_branches(pl, nn)` | function | 1985 | (no docstring) |
++| `trial_branch(row, native, nn)` | function | 1992 | (no docstring) |
++| `trial_metadata(home, row, native)` | function | 1997 | (no docstring) |
++| `trial_status(pl, nn)` | function | 2011 | (no docstring) |
++| `literal_cell(cell)` | function | 2047 | The literal value of a plain cell or a complete Markdown inline code span. |
++| `trial_facts(pl, nn, methods)` | function | 2056 | (no docstring) |
++| `registration_lock(lock, error)` | function | 2136 | Keep the lock stable across replacements of a registration file. |
++| `save_trials(home, rows)` | function | 2152 | (no docstring) |
++| `cmd_trial(pl, args)` | function | 2163 | (no docstring) |
++| `method_table(text)` | function | 2249 | (no docstring) |
++| `check_prove(pl, nn, notes) -> list` | function | 2255 | (no docstring) |
++| `cmd_check(pl, args) -> dict` | function | 2298 | (no docstring) |
++| `cmd_req_coverage(pl, args) -> dict` | function | 2361 | (no docstring) |
++| `require_dec(pl, dec) -> str` | function | 2373 | A DEC id that exists as a row in DECISIONS.md (used by re-locks and gate overrides). |
++| `cmd_testlock(pl, args) -> dict` | function | 2386 | (no docstring) |
++| `set_roadmap_status(pl, nn, status) -> bool` | function | 2425 | (no docstring) |
++| `evidence_problems(pl, nn) -> list` | function | 2437 | (no docstring) |
++| `gate_problems(pl, nn, target, accepted) -> list` | function | 2445 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
++| `cmd_advance(pl, args) -> dict` | function | 2499 | (no docstring) |
++| `advance_locked(pl, args) -> dict` | function | 2506 | (no docstring) |
++| `phase_registrations(state)` | function | 2564 | Explicit local branches by phase, including the single name in older state files. |
++| `switched_phase_branches(state, nn)` | function | 2584 | Save the departing phase's primary registration before an enabled project advances. |
++| `branch_facts(pl, nn, state, trials)` | function | 2593 | Observe local commits relative to the base and the phase's other registered heads. |
++| `check_phase_branches(pl, nn, state, trials)` | function | 2669 | (no docstring) |
++| `require_phase_branches(pl, nn, state)` | function | 2675 | (no docstring) |
++| `cmd_branch(pl, args) -> dict` | function | 2683 | Show the primary branch, set it, or register an existing local branch for the phase. |
++| `phase_branch_command(pl, args)` | function | 2695 | (no docstring) |
++| `validate_requirements(pl, completed) -> int` | function | 2730 | (no docstring) |
++| `cmd_activate(pl, args) -> dict` | function | 2746 | (no docstring) |
++| `cmd_complete(pl, args) -> dict` | function | 2764 | (no docstring) |
++| `module_name(token)` | function | 2810 | (no docstring) |
++| `cmd_migration_check(pl, args) -> dict` | function | 2820 | (no docstring) |
++| `golden_base(pl, state, explicit)` | function | 2849 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
++| `rehearsal_json(value) -> str` | function | 2863 | (no docstring) |
++| `rehearsal_store(path, value) -> None` | function | 2867 | Publish a completed receipt or probe result without exposing a partial write. |
++| `rehearsal_folder(pl, nn) -> Path` | function | 2880 | (no docstring) |
++| `rehearsal_snapshot(root, paths) -> tuple` | function | 2890 | Hash tracked and nonignored untracked files, including Git's executable mode. |
++| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 2925 | Only committed, unmodified records for this exact launch are potential overrides. |
++| `cmd_rehearsal(pl, args) -> dict` | function | 2950 | (no docstring) |
++| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 3029 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
++| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 3074 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
++| `probe_rehearsals(pl, nn) -> list` | function | 3125 | (no docstring) |
++| `check_rehearsal_probes(pl, nn) -> list` | function | 3129 | (no docstring) |
++| `cmd_golden_diff(pl, args) -> dict` | function | 3133 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
++| `cmd_evidence_check(pl, args) -> dict` | function | 3153 | (no docstring) |
++| `trial_checker(pl) -> Path` | function | 3198 | (no docstring) |
++| `judge_phase_facts(pl, facts, family) -> list` | function | 3215 | (no docstring) |
++| `cmd_facts(pl, args) -> dict` | function | 3240 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
++| `build_parser() -> Parser` | function | 3306 | (no docstring) |
++| `render_md(env) -> str` | function | 3388 | (no docstring) |
++| `main(argv) -> int` | function | 3408 | (no docstring) |
+ 
+ ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
+ Components: phase.test_selection
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 0e7400f..7db2672 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.25
++0.1.26
+diff --git a/docs/phase.html b/docs/phase.html
+index 0bdb235..0f1f054 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -241,6 +241,7 @@ relock: None</pre></div>
+     </div>
+     <div>
+       <h3 style="margin-top:0">Plan: what already exists</h3>
++      <p>Each planned module or substantive function names its task and the existing definition it reuses, moves or rules out. If the search finds no candidate, record the query and the reason for adding the capability. The plan check reads source at the revision saved when tests were approved.</p>
+ <pre class="code"><span class="dim"># 03-01-PLAN.md (excerpt, search phrases shortened)</span>
+ 
+ <span class="k">## Reuse</span>
+diff --git a/plugins/dvt-milestone/.claude-plugin/plugin.json b/plugins/dvt-milestone/.claude-plugin/plugin.json
+index 06a7abe..6c4c5c3 100644
+--- a/plugins/dvt-milestone/.claude-plugin/plugin.json
++++ b/plugins/dvt-milestone/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-milestone",
+-  "version": "0.1.25",
++  "version": "0.1.26",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-phase/.claude-plugin/plugin.json b/plugins/dvt-phase/.claude-plugin/plugin.json
+index 3bf7fa7..d21ce9e 100644
+--- a/plugins/dvt-phase/.claude-plugin/plugin.json
++++ b/plugins/dvt-phase/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-phase",
+-  "version": "0.1.25",
++  "version": "0.1.26",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-phase/skills/process-phase/SKILL.md b/plugins/dvt-phase/skills/process-phase/SKILL.md
+index c91175f..fc5cdfc 100644
+--- a/plugins/dvt-phase/skills/process-phase/SKILL.md
++++ b/plugins/dvt-phase/skills/process-phase/SKILL.md
+@@ -209,3 +209,5 @@ Details: `references/close.md`.
+ - `check --scope NN` (advisory, no step requires it): lists a changed file that is in no plan task's `files` and no summary's Deviations table, and a new component no plan declared.
+ 
+ These are bookkeeping checks, not triggers for another validation cycle.
++
++At Plan, follow the capability evidence format in `references/plan.md`. The tests_approved transition pins the source revision for checking proposed additions.
+diff --git a/plugins/dvt-phase/skills/process-phase/references/plan.md b/plugins/dvt-phase/skills/process-phase/references/plan.md
+index 97059a9..78b33ff 100644
+--- a/plugins/dvt-phase/skills/process-phase/references/plan.md
++++ b/plugins/dvt-phase/skills/process-phase/references/plan.md
+@@ -111,3 +111,27 @@ git commit -m "docs(NN): plan phase (M plans)"
+ A relock needed by a plan is its own `test(NN): re-lock …` commit, never bundled into `feat`.
+ 
+ When the component index requires searches, put receipt ids in the plan's `searched:` line, separated by spaces or commas. The plan check looks up each id under the index's receipts directory.
++
++## Checking proposed additions
++
++Declare each new module and substantive function under its task. For example,
++`- **adds:** [{"target":"src/jobs.py","symbol":"submit"}]`.
++A new Python module under a configured source root also needs a module row
++without a symbol. Under `## Reuse`, include one JSON object per capability.
++
++```text
++capability: {"task":"01-01-T1","target":"src/jobs.py","symbol":"submit","candidate":"src/queue.py","line":21,"verdict":"reuses"}
++capability: {"task":"01-01-T1","target":"src/jobs.py","candidate":null,"search":"queue submit module","verdict":"new because jobs own the scheduling policy"}
++```
++
++Use `moves`, `reuses`, or `new because <reason>`. Inspect the definition in the
++Git revision saved at tests_approved. A future producer can be named by plan,
++task, target and optional symbol in a candidate object if it belongs to a
++transitive prerequisite in an earlier wave. Omit line for future producers.
++
++For a project upgraded at tests_approved run `phase_tool.py dedup-init NN`.
++For a legacy phase at gaps_found use `dedup-init NN --approved-rev COMMIT`
++with the full reachable commit containing the approved plans. For each new
++or changed gap plan run `dedup-init NN --gap-plan NN-MM --base COMMIT`.
++Commit the phase contract, plan and acceptance receipts with the planning
++state. Run `check --plan PATH` before requesting approval.
+diff --git a/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py b/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py
+index 6b34af4..60d0a8c 100644
+--- a/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py
+@@ -27,6 +27,7 @@ Exit codes: 0 ok, 1 domain failure, 2 usage error or a settings file it cannot u
+ 
+ from __future__ import annotations
+ 
++import ast
+ import argparse
+ import datetime
+ import fnmatch
+@@ -986,7 +987,269 @@ def check_doc_file(root: Path, path: Path, rule: str, needs_tests: bool) -> list
+     return issues
+ 
+ 
+-def check_plan_reuse(root: Path, text: str, filename: str) -> list:
++def dedup_require(test, message):
++    if not test:
++        raise ValueError(message)
++
++
++def dedup_revision(root, value="HEAD", explicit=False):
++    if explicit:
++        dedup_require(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", value or ""), "supply a full commit ID")
++    rev = (git(root, "rev-parse", "--verify", value + "^{commit}") or "").strip()
++    dedup_require(rev and (not explicit or rev == value and git(root, "merge-base", "--is-ancestor", rev, "HEAD") is not None),
++                  "missing or unreachable commit; make the initial commit before planning")
++    return rev
++
++
++def dedup_path(value):
++    dedup_require(isinstance(value, str) and value and not any(c in value for c in "\\\0\n:")
++                  and not any(p in ("", ".", "..") for p in value.split("/")), f"invalid repository path: {value!r}")
++    return value
++
++
++def dedup_digest(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def dedup_publish(root, path, data):
++    """Link a complete temporary file into place. Existing identities can only be retried."""
++    content = (json.dumps(data, sort_keys=True, indent=2) + "\n").encode()
++    dedup_require(path.resolve() == path and path.is_relative_to(root), f"unsafe receipt location {path}")
++    path.parent.mkdir(parents=True, exist_ok=True)
++    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
++        temp = Path(out.name)
++        out.write(content)
++    try:
++        try:
++            os.link(temp, path)
++        except FileExistsError:
++            dedup_require(path.read_bytes() == content, f"conflicting immutable evidence: {path.name}")
++    finally:
++        temp.unlink()
++
++
++def dedup_read(root, path):
++    dedup_require(path.resolve() == path and path.is_relative_to(root), f"unsafe evidence path {path}")
++    relative = rel(root, path)
++    indexed = git(root, "ls-files", "--stage", "--", ":(literal)" + relative)
++    committed = git(root, "rev-parse", "--verify", "HEAD:" + relative)
++    if indexed or committed:
++        oid = (git(root, "hash-object", "--", relative) or "").strip()
++        expected = [value for value in (indexed.split()[1] if indexed else None,
++                                        committed.strip() if committed else None) if value]
++        dedup_require(path.is_file() and all(oid == value for value in expected),
++                      f"missing or changed tracked evidence: {path.name}")
++    if not path.exists():
++        previous = git(root, "log", "-1", "--format=%H", "HEAD", "--", ":(literal)" + relative)
++        dedup_require(not (previous or "").strip(), f"removed immutable evidence: {path.name}")
++        return None
++    data = json.loads(path.read_bytes())
++    dedup_require(isinstance(data, dict) and data.get("version") == 1, f"invalid evidence: {path.name}")
++    return data
++
++
++def dedup_locations(pl, nn):
++    folder = pl.phase_dir(nn)
++    dedup_require(folder, f"missing phase directory for {nn}")
++    return folder / (nn + "-DEDUP-CONTRACT.json"), folder / (nn + "-EVIDENCE/dedup")
++
++
++def dedup_init(pl, nn, approved=None, plan=None, base=None):
++    marker, evidence = dedup_locations(pl, nn)
++    status = pl.state()["phase_status"]
++    dedup_require(norm_phase(pl.state()["current_phase"]) == nn, "wrong active phase")
++    if plan or base:
++        dedup_require(status == "gaps_found" and plan and base and not approved and
++                      re.fullmatch(re.escape(nn) + r"-\d+", plan), "gap registration needs a matching plan and base")
++        dedup_require(dedup_read(pl.root, marker), "initialize the phase contract first")
++        path = marker.parent / (plan + "-PLAN.md")
++        identity = dedup_digest(path.read_bytes())
++        record = dict(version=1, phase=nn, plan=plan, plan_sha256=identity,
++                      base_commit=dedup_revision(pl.root, base, True))
++        dedup_publish(pl.root, evidence / "bases" / plan / (identity + ".json"), record)
++        return record
++    rev = dedup_revision(pl.root, approved or "HEAD", bool(approved))
++    record = dict(version=1, phase=nn, base_commit=rev)
++    if approved:
++        dedup_require(status == "gaps_found", "legacy approval requires gaps_found")
++        paths = (git(pl.root, "ls-tree", "-rz", "--name-only", rev, "--", ":(literal)" + rel(pl.root, marker.parent)) or "").split("\0")
++        record["legacy"] = {p: git(pl.root, "rev-parse", rev + ":" + p).strip() for p in paths
++                            if Path(p).parent == Path(rel(pl.root, marker.parent)) and
++                            re.fullmatch(re.escape(nn) + r"-\d+-PLAN.md", Path(p).name)}
++        dedup_require(record["legacy"], "revision has no previously approved plan set for this phase")
++    else:
++        dedup_require(status in ("context_approved", "tests_approved"), "initialize at tests_approved")
++    dedup_read(pl.root, marker)
++    dedup_publish(pl.root, marker, record)
++    return record
++
++
++def dedup_lock(pl):
++    place = git(pl.root, "rev-parse", "--git-path", "devtools-dedup.lock")
++    if not place:
++        raise ToolError("GATE_BLOCKED", "dedup: initialize the Git repository first", exit_code=1)
++    return registration_lock(pl.root / place.strip(), "GATE_BLOCKED")
++
++
++def cmd_dedup_init(pl, args):
++    try:
++        with dedup_lock(pl):
++            dedup_require(pl.state()["phase_status"] != "context_approved", "advance to tests_approved first")
++            return dedup_init(pl, norm_phase(args.phase), args.approved_rev, args.gap_plan, args.base)
++    except (ValueError, KeyError, TypeError, OSError) as exc:
++        raise ToolError("GATE_BLOCKED", f"dedup: {exc}", exit_code=1) from exc
++
++
++def dedup_unit(row):
++    dedup_require(isinstance(row, dict), "addition must be an object")
++    symbol = row.get("symbol", "")
++    dedup_require(isinstance(symbol, str) and ("symbol" not in row or symbol.strip()), "invalid symbol")
++    return dedup_path(row.get("target")), symbol
++
++
++def dedup_declarations(plan):
++    declared = set()
++    for task in plan["tasks"]:
++        raw = task["adds"].strip()
++        if raw.startswith("`") and raw.endswith("`"):
++            raw = raw[1:-1]
++        try:
++            adds = json.loads(raw)
++        except ValueError as exc:
++            raise ValueError(f"task {task['id']} adds: expected a JSON array ({exc})") from exc
++        dedup_require(isinstance(adds, list), "task adds must be a JSON array")
++        declared.update((task["id"], *dedup_unit(a)) for a in adds)
++    return declared
++
++
++def dedup_dependency(plans, consumer, producer):
++    def visit(node, stack):
++        dedup_require(node in plans and node not in stack, "missing or cyclic plan dependency")
++        ancestors = set()
++        for dep in plans[node]["depends_on"]:
++            ancestors.update(visit(dep, stack | {node}))
++            dedup_require(plans[dep]["wave"] and plans[node]["wave"] and plans[dep]["wave"] < plans[node]["wave"],
++                          "producer must be in an earlier wave")
++            ancestors.add(dep)
++        return ancestors
++    dedup_require(producer in visit(consumer, set()), "producer is not a transitive prerequisite")
++
++
++def dedup_source(root, rev, path):
++    entry = git(root, "ls-tree", rev, "--", ":(literal)" + path)
++    if not entry:
++        return None
++    mode, kind, oid = entry.split("\t")[0].split()
++    dedup_require(mode in ("100644", "100755") and kind == "blob", f"expected ordinary source: {path}")
++    data = subprocess.run(["git", "cat-file", "blob", oid], cwd=root, capture_output=True, check=True).stdout
++    return oid, data
++
++
++def dedup_plan(pl, nn, path, text, index_settings, searches, decision):
++    marker, evidence = dedup_locations(pl, nn)
++    contract = dedup_read(pl.root, marker)
++    state = pl.state()
++    status = (state["phase_status"] if norm_phase(state["current_phase"]) == nn else
++              "complete" if nn in phase_list(state.get("completed_phases", "")) else "inactive")
++    if contract is None:
++        dedup_require(status not in ("tests_approved", "gaps_found"), f"run dedup-init {nn} before approving new work")
++        return None
++    dedup_require(contract.get("phase") == nn, "contract identifies another phase")
++    name = path.name.removesuffix("-PLAN.md")
++    identity = dedup_digest(path.read_bytes())
++    key = Path(name) / (identity + ".json")
++    accepted = dedup_read(pl.root, evidence / "accepted" / key)
++    if contract.get("legacy", {}).get(rel(pl.root, path)) == (git(pl.root, "hash-object", "--", str(path)) or "").strip():
++        return None
++    base = contract["base_commit"]
++    if status == "gaps_found" and not accepted:
++        supplement = dedup_read(pl.root, evidence / "bases" / key)
++        dedup_require(supplement and supplement.get("plan_sha256") == identity and supplement.get("plan") == name,
++                      f"register changed plan with dedup-init {nn} --gap-plan {name} --base COMMIT")
++        base = supplement["base_commit"]
++    if accepted:
++        base = accepted["base_commit"]
++    retained = status == "complete"
++    if retained:
++        dedup_require(accepted and accepted.get("phase") == nn and accepted.get("plan") == name
++                      and accepted.get("plan_sha256") == identity, "missing historical plan receipt")
++        payload = {k:v for k,v in accepted.items() if k != "evidence_sha256"}
++        dedup_require(accepted.get("evidence_sha256") == dedup_digest(json.dumps(payload, sort_keys=True).encode()),
++                      "damaged historical plan receipt")
++        return accepted
++    dedup_revision(pl.root, base)
++    dedup_require(path.read_bytes().decode().replace("\r\n", "\n") == text, "plan changed during validation")
++    plan = parse_plan(text)
++    required = dedup_declarations(plan)
++    roots = [index_settings.get("package_dir") or "src", *index_settings.get("extra_source_dirs", [])]
++    for task in plan["tasks"]:
++        for f in task["files"]:
++            if f.endswith(".py") and not any(c in f for c in "*?[") and any(Path(f).is_relative_to(r) for r in roots):
++                if not dedup_source(pl.root, base, dedup_path(f)):
++                    required.add((task["id"], f, ""))
++    covered, checked = set(), []
++    section = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
++    for raw in re.findall(r"^[ \t]*(?:- )?capability:[ \t]*(.*)$", section[1] if section else "", re.M):
++        row = json.loads(raw)
++        target, symbol = dedup_unit(row)
++        unit = (row.get("task"), target, symbol)
++        dedup_require(unit in required, f"capability has no matching task addition: {unit}")
++        verdict = row.get("verdict")
++        new = isinstance(verdict, str) and verdict.startswith("new because ") and verdict[12:].strip()
++        dedup_require(verdict in ("moves", "reuses") or new, "invalid capability verdict")
++        dedup_require("candidate" in row, f"capability for {unit} needs candidate")
++        candidate = row["candidate"]
++        details = dict(row)
++        if candidate is None:
++            dedup_require(new and isinstance(row.get("search"), str) and row["search"].strip() and "line" not in row,
++                          "negative candidate requires search, new because reason, and no line")
++        elif isinstance(candidate, dict):
++            plans = {p["id"]:p for p in phase_plans(pl, nn).values()}
++            producer = candidate["plan"]
++            dedup_dependency(plans, name, producer)
++            dedup_require((candidate["task"], *dedup_unit(candidate)) in dedup_declarations(plans[producer])
++                          and not new and "line" not in row, "invalid deferred capability")
++        else:
++            source = dedup_source(pl.root, base, dedup_path(candidate))
++            dedup_require(source, f"missing candidate {candidate} at {base}")
++            blob, data = source
++            lines = data.decode().replace("\r\n", "\n").replace("\r", "\n").split("\n")
++            if lines and not lines[-1]:
++                lines.pop()
++            n = row.get("line")
++            dedup_require(type(n) is int and 0 < n <= len(lines), "candidate line out of range")
++            if candidate.endswith(".py"):
++                nodes = ast.walk(ast.parse(data))
++                dedup_require(any(isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
++                                  and x.lineno == n for x in nodes), "candidate line must identify a definition")
++            details.update(blob=blob, excerpt=lines[n-1], excerpt_sha256=dedup_digest(lines[n-1].encode()))
++        covered.add(unit)
++        checked.append(details)
++    dedup_require(covered == required, f"missing capability evidence for {sorted(required-covered)}")
++    result = dict(version=1, phase=nn, plan=name, plan_sha256=identity, base_commit=base,
++                  rows=checked, searches=searches, decision=decision)
++    result["evidence_sha256"] = dedup_digest(json.dumps(result, sort_keys=True).encode())
++    dedup_require(not accepted or accepted == result, "conflicting accepted plan evidence")
++    return result
++
++
++def plan_index_settings(root):
++    """Find the installed component index settings for plugin or synced delivery."""
++    config = root / (".devtools/components_index.settings.json" if PLUGIN else "scripts/components_index.settings.json")
++    if not PLUGIN and not config.is_file():
++        config = root / ".claude/skills/components/scripts/components_index.settings.json"
++    if not PLUGIN and (root / RECEIPT).is_file():
++        delivered = json.loads((root / RECEIPT).read_bytes()).get("files", {})
++        for dest, entry in delivered.items():
++            if isinstance(entry, dict) and entry.get("origin") == "skills/components/scripts/components_index.py":
++                adjacent = (root / dest).with_suffix(".settings.json")
++                if adjacent.resolve().is_relative_to(root.resolve()) and adjacent.is_file():
++                    config = adjacent
++                    break
++    return json.loads(config.read_bytes()) if config.is_file() else {}
++
++
++def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> list:
+     """Require component search evidence only for an explicitly checked plan."""
+     reuse = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
+     body = reuse[1] if reuse else ""
+@@ -1004,19 +1267,9 @@ def check_plan_reuse(root: Path, text: str, filename: str) -> list:
+     if not named and not fields.get("new_component"):
+         messages.append("missing reuse: or new_component: line")
+     messages.extend(f"unknown component id in reuse: {name}" for name in sorted(named - ids))
+-    config = root / (".devtools/components_index.settings.json" if PLUGIN else "scripts/components_index.settings.json")
++    searches = {}
+     try:
+-        if not PLUGIN and not config.is_file():
+-            config = root / ".claude/skills/components/scripts/components_index.settings.json"
+-        if not PLUGIN and (root / RECEIPT).is_file():
+-            delivered = json.loads((root / RECEIPT).read_bytes()).get("files", {})
+-            for dest, entry in delivered.items():
+-                if isinstance(entry, dict) and entry.get("origin") == "skills/components/scripts/components_index.py":
+-                    adjacent = (root / dest).with_suffix(".settings.json")
+-                    if adjacent.resolve().is_relative_to(root.resolve()) and adjacent.is_file():
+-                        config = adjacent
+-                        break
+-        index_settings = json.loads(config.read_bytes()) if config.is_file() else {}
++        index_settings = plan_index_settings(root)
+         if index_settings.get("require_search") is True:
+             folder = root / index_settings.get("docs_dir", "docs/components") / "receipts"
+             for line in fields.get("searched", []):
+@@ -1031,11 +1284,20 @@ def check_plan_reuse(root: Path, text: str, filename: str) -> list:
+                     if path.is_symlink() or not path.is_file():
+                         messages.append(f"missing search receipt: {rid}")
+                         continue
+-                    receipt = json.loads(path.read_bytes())
++                    raw = path.read_bytes()
++                    searches[rid] = {"sha256": dedup_digest(raw), "excerpt": raw.decode()}
++                    receipt = json.loads(raw)
+                     if not isinstance(receipt, dict) or receipt.get("id") != rid or receipt.get("version") != 1:
+                         messages.append(f"invalid search receipt: {rid}")
+-    except (ValueError, OSError, AttributeError) as exc:
+-        messages.append(f"could not read the component search configuration or receipt: {exc}")
++        path = root / filename
++        match = re.fullmatch(r"(\d{2,}(?:\.\d+)*)-\d+-PLAN\.md", path.name)
++        pl = Planning(root)
++        if match and pl.phase_dir(match[1]) == path.parent:
++            result = dedup_plan(pl, match[1], path, text, index_settings, searches, fields)
++            if accepted is not None and result and not messages:
++                accepted.append(result)
++    except (ValueError, OSError, TypeError, SyntaxError, KeyError, AttributeError) as exc:
++        messages.append(str(exc))
+     return [issue(filename, 0, "plan", "plan ## Reuse: " + message) for message in messages]
+ 
+ 
+@@ -1099,6 +1361,7 @@ def parse_plan(text: str) -> dict:
+                       "files": listed(fields.get("files", "")) + listed(fields.get("unit_tests", "")),
+                       "turns_green": [name for name in listed(fields.get("turns_green", ""), TEST_ID.pattern)
+                                       if "::" in name],
++                      "adds": fields.get("adds", "[]"),
+                       "read_first": listed(fields.get("read_first", "")),
+                       "type": fields.get("type", "").strip(),
+                       "verify": fields.get("verify", "").strip()})
+@@ -2179,11 +2442,29 @@ def evidence_problems(pl: Planning, nn: str) -> list:
+     return []
+ 
+ 
+-def gate_problems(pl: Planning, nn: str, target: str) -> list:
++def gate_problems(pl: Planning, nn: str, target: str, accepted=None) -> list:
+     """Blocking prerequisites of a transition (empty list = the gate is satisfied)."""
+     problems = []
+     pdir = pl.phase_dir(nn)
+     context = pdir / (nn + "-CONTEXT.md") if pdir else None
++    if target == "plan_approved":
++        try:
++            marker, evidence = dedup_locations(pl, nn)
++            contract = dedup_read(pl.root, marker)
++            if contract or pl.state()["phase_status"] == "tests_approved" or (pl.state()["phase_status"] == "gaps_found" and phase_plans(pl, nn)):
++                dedup_require(contract, f"run dedup-init {nn} before plan approval")
++                paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
++                dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
++                for path in paths:
++                    dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),
++                                  f"invalid plan ID in {path.name}")
++                    if contract.get("legacy", {}).get(rel(pl.root, path)) == (
++                            git(pl.root, "hash-object", "--", str(path)) or "").strip():
++                        continue
++                    problems.extend("dedup: " + i["message"] for i in
++                                    check_plan_reuse(pl.root, path.read_text(), rel(pl.root, path), accepted))
++        except (OSError, ValueError, KeyError) as exc:
++            problems.append("dedup: " + str(exc))
+     if (STATUSES.index(target) >= STATUSES.index("tests_approved")
+             and context and context.is_file()
+             and parse_frontmatter(context.read_text(encoding="utf-8")).get("evidence_gate") == "required"
+@@ -2216,6 +2497,13 @@ def gate_problems(pl: Planning, nn: str, target: str) -> list:
+ 
+ 
+ def cmd_advance(pl: Planning, args) -> dict:
++    if args.to in ("tests_approved", "plan_approved", "implemented"):
++        with dedup_lock(pl):
++            return advance_locked(pl, args)
++    return advance_locked(pl, args)
++
++
++def advance_locked(pl: Planning, args) -> dict:
+     pl.require()
+     state = pl.state()
+     nn = norm_phase(state.get("current_phase", "00"))
+@@ -2233,7 +2521,8 @@ def cmd_advance(pl: Planning, args) -> dict:
+                         "finish those phases first, or 'activate --phase NN --dec DEC-NNN' a phase that can start",
+                         1, {"phase": nn, "from": current, "to": target, "waiting_on": waiting})
+     require_phase_branches(pl, nn, state)
+-    problems = gate_problems(pl, nn, target)
++    accepted = []
++    problems = gate_problems(pl, nn, target, accepted)
+     # Only missing artifacts can be waived by a DEC; a dirty test lock or unsupported evidence never can.
+     hard = [p for p in problems if not p.startswith("missing artifact: ")]
+     override = None
+@@ -2244,6 +2533,20 @@ def cmd_advance(pl: Planning, args) -> dict:
+                         "produce the artifacts in the right step; missing artifacts (only) may be waived with "
+                         "--override DEC-NNN after a human-approved DEC",
+                         1, {"phase": nn, "from": current, "to": target, "problems": problems, "hard": hard})
++    try:
++        if target == "tests_approved":
++            dedup_init(pl, nn)
++        if target == "plan_approved":
++            marker, evidence = dedup_locations(pl, nn)
++            if dedup_read(pl.root, marker):
++                for result in accepted:
++                    path = marker.parent / (result["plan"] + "-PLAN.md")
++                    dedup_require(dedup_digest(path.read_bytes()) == result["plan_sha256"],
++                                  f"plan changed since validation: {path.name}")
++                    dedup_publish(pl.root, evidence / "accepted" / result["plan"] /
++                                  (result["plan_sha256"] + ".json"), result)
++    except (ValueError, OSError, KeyError) as exc:
++        raise ToolError("GATE_BLOCKED", f"dedup: {exc}", exit_code=1) from exc
+     update_frontmatter(pl.dir / "STATE.md", {
+         "current_phase": nn, "phase_status": target, "active_step": NEXT_STEP[target], "last_activity": today()})
+     warnings = ["missing artifact: " + m for m in missing_artifacts(pl, nn, target)]
+@@ -2992,7 +3295,7 @@ def cmd_facts(pl: Planning, args) -> dict:
+ 
+ 
+ COMMANDS = {
+-    "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
++    "dedup-init": cmd_dedup_init, "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
+     "req-coverage": cmd_req_coverage, "testlock": cmd_testlock, "advance": cmd_advance,
+     "complete": cmd_complete, "branch": cmd_branch, "migration-check": cmd_migration_check,
+     "trial": cmd_trial, "rehearsal": cmd_rehearsal,
+@@ -3057,6 +3360,11 @@ def build_parser() -> Parser:
+     p.add_argument("--fixture", action="append", default=[])
+     p.add_argument("--relock", action="store_true")
+     p.add_argument("--dec")
++    p = sub.add_parser("dedup-init", parents=[common])
++    p.add_argument("phase")
++    p.add_argument("--approved-rev")
++    p.add_argument("--gap-plan")
++    p.add_argument("--base")
+     p = sub.add_parser("advance", parents=[common])
+     p.add_argument("--to", required=True, choices=STATUSES)
+     p.add_argument("--override")
+diff --git a/plugins/dvt-phase/skills/process-phase/templates/PLAN.md b/plugins/dvt-phase/skills/process-phase/templates/PLAN.md
+index 451c975..a3c8da5 100644
+--- a/plugins/dvt-phase/skills/process-phase/templates/PLAN.md
++++ b/plugins/dvt-phase/skills/process-phase/templates/PLAN.md
+@@ -33,6 +33,7 @@ searched: <queries (${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_i
+ external: <dependency names checked, with version>
+ reuse: <component or subsystem ids, e.g. area.capability (adapt: ...)>
+ new_component: <area.capability because <reason no existing component fits>; delete this line when nothing new is built>
++<!-- Add one capability: JSON row for each task addition. See references/plan.md for candidate and negative-search examples. -->
+ Proven method: <prove.md section this plan automates, with its measured cost, time and agent turns as the budget; a heavier existing step is not reuse>.
+ 
+ ## Constitution check
+@@ -50,6 +51,7 @@ Proven method: <prove.md section this plan automates, with its measured cost, ti
+ - **unit_tests:** `tests/unit/<pkg>/test_<topic>.py` (written first, must fail)
+ - **read_first:** `src/<package>/...`
+ - **files:** `src/<package>/<pkg>/<module>.py`
++- **adds:** []
+ - **action:** <concrete change>
+ - **verify:** `.venv/bin/python -m pytest tests/unit/<pkg>/test_<topic>.py -q` plus directly affected acceptance ids
+ - **acceptance:**
+diff --git a/skills/phase/process-phase/SKILL.md b/skills/phase/process-phase/SKILL.md
+index bc1c74b..ce3a944 100644
+--- a/skills/phase/process-phase/SKILL.md
++++ b/skills/phase/process-phase/SKILL.md
+@@ -208,3 +208,5 @@ Details: `references/close.md`.
+ - `check --scope NN` (advisory, no step requires it): lists a changed file that is in no plan task's `files` and no summary's Deviations table, and a new component no plan declared.
+ 
+ These are bookkeeping checks, not triggers for another validation cycle.
++
++At Plan, follow the capability evidence format in `references/plan.md`. The tests_approved transition pins the source revision for checking proposed additions.
+diff --git a/skills/phase/process-phase/references/plan.md b/skills/phase/process-phase/references/plan.md
+index 6be3681..88ac92c 100644
+--- a/skills/phase/process-phase/references/plan.md
++++ b/skills/phase/process-phase/references/plan.md
+@@ -111,3 +111,27 @@ git commit -m "docs(NN): plan phase (M plans)"
+ A relock needed by a plan is its own `test(NN): re-lock …` commit, never bundled into `feat`.
+ 
+ When the component index requires searches, put receipt ids in the plan's `searched:` line, separated by spaces or commas. The plan check looks up each id under the index's receipts directory.
++
++## Checking proposed additions
++
++Declare each new module and substantive function under its task. For example,
++`- **adds:** [{"target":"src/jobs.py","symbol":"submit"}]`.
++A new Python module under a configured source root also needs a module row
++without a symbol. Under `## Reuse`, include one JSON object per capability.
++
++```text
++capability: {"task":"01-01-T1","target":"src/jobs.py","symbol":"submit","candidate":"src/queue.py","line":21,"verdict":"reuses"}
++capability: {"task":"01-01-T1","target":"src/jobs.py","candidate":null,"search":"queue submit module","verdict":"new because jobs own the scheduling policy"}
++```
++
++Use `moves`, `reuses`, or `new because <reason>`. Inspect the definition in the
++Git revision saved at tests_approved. A future producer can be named by plan,
++task, target and optional symbol in a candidate object if it belongs to a
++transitive prerequisite in an earlier wave. Omit line for future producers.
++
++For a project upgraded at tests_approved run `phase_tool.py dedup-init NN`.
++For a legacy phase at gaps_found use `dedup-init NN --approved-rev COMMIT`
++with the full reachable commit containing the approved plans. For each new
++or changed gap plan run `dedup-init NN --gap-plan NN-MM --base COMMIT`.
++Commit the phase contract, plan and acceptance receipts with the planning
++state. Run `check --plan PATH` before requesting approval.
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index 6b34af4..60d0a8c 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -27,6 +27,7 @@ Exit codes: 0 ok, 1 domain failure, 2 usage error or a settings file it cannot u
+ 
+ from __future__ import annotations
+ 
++import ast
+ import argparse
+ import datetime
+ import fnmatch
+@@ -986,7 +987,269 @@ def check_doc_file(root: Path, path: Path, rule: str, needs_tests: bool) -> list
+     return issues
+ 
+ 
+-def check_plan_reuse(root: Path, text: str, filename: str) -> list:
++def dedup_require(test, message):
++    if not test:
++        raise ValueError(message)
++
++
++def dedup_revision(root, value="HEAD", explicit=False):
++    if explicit:
++        dedup_require(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", value or ""), "supply a full commit ID")
++    rev = (git(root, "rev-parse", "--verify", value + "^{commit}") or "").strip()
++    dedup_require(rev and (not explicit or rev == value and git(root, "merge-base", "--is-ancestor", rev, "HEAD") is not None),
++                  "missing or unreachable commit; make the initial commit before planning")
++    return rev
++
++
++def dedup_path(value):
++    dedup_require(isinstance(value, str) and value and not any(c in value for c in "\\\0\n:")
++                  and not any(p in ("", ".", "..") for p in value.split("/")), f"invalid repository path: {value!r}")
++    return value
++
++
++def dedup_digest(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def dedup_publish(root, path, data):
++    """Link a complete temporary file into place. Existing identities can only be retried."""
++    content = (json.dumps(data, sort_keys=True, indent=2) + "\n").encode()
++    dedup_require(path.resolve() == path and path.is_relative_to(root), f"unsafe receipt location {path}")
++    path.parent.mkdir(parents=True, exist_ok=True)
++    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
++        temp = Path(out.name)
++        out.write(content)
++    try:
++        try:
++            os.link(temp, path)
++        except FileExistsError:
++            dedup_require(path.read_bytes() == content, f"conflicting immutable evidence: {path.name}")
++    finally:
++        temp.unlink()
++
++
++def dedup_read(root, path):
++    dedup_require(path.resolve() == path and path.is_relative_to(root), f"unsafe evidence path {path}")
++    relative = rel(root, path)
++    indexed = git(root, "ls-files", "--stage", "--", ":(literal)" + relative)
++    committed = git(root, "rev-parse", "--verify", "HEAD:" + relative)
++    if indexed or committed:
++        oid = (git(root, "hash-object", "--", relative) or "").strip()
++        expected = [value for value in (indexed.split()[1] if indexed else None,
++                                        committed.strip() if committed else None) if value]
++        dedup_require(path.is_file() and all(oid == value for value in expected),
++                      f"missing or changed tracked evidence: {path.name}")
++    if not path.exists():
++        previous = git(root, "log", "-1", "--format=%H", "HEAD", "--", ":(literal)" + relative)
++        dedup_require(not (previous or "").strip(), f"removed immutable evidence: {path.name}")
++        return None
++    data = json.loads(path.read_bytes())
++    dedup_require(isinstance(data, dict) and data.get("version") == 1, f"invalid evidence: {path.name}")
++    return data
++
++
++def dedup_locations(pl, nn):
++    folder = pl.phase_dir(nn)
++    dedup_require(folder, f"missing phase directory for {nn}")
++    return folder / (nn + "-DEDUP-CONTRACT.json"), folder / (nn + "-EVIDENCE/dedup")
++
++
++def dedup_init(pl, nn, approved=None, plan=None, base=None):
++    marker, evidence = dedup_locations(pl, nn)
++    status = pl.state()["phase_status"]
++    dedup_require(norm_phase(pl.state()["current_phase"]) == nn, "wrong active phase")
++    if plan or base:
++        dedup_require(status == "gaps_found" and plan and base and not approved and
++                      re.fullmatch(re.escape(nn) + r"-\d+", plan), "gap registration needs a matching plan and base")
++        dedup_require(dedup_read(pl.root, marker), "initialize the phase contract first")
++        path = marker.parent / (plan + "-PLAN.md")
++        identity = dedup_digest(path.read_bytes())
++        record = dict(version=1, phase=nn, plan=plan, plan_sha256=identity,
++                      base_commit=dedup_revision(pl.root, base, True))
++        dedup_publish(pl.root, evidence / "bases" / plan / (identity + ".json"), record)
++        return record
++    rev = dedup_revision(pl.root, approved or "HEAD", bool(approved))
++    record = dict(version=1, phase=nn, base_commit=rev)
++    if approved:
++        dedup_require(status == "gaps_found", "legacy approval requires gaps_found")
++        paths = (git(pl.root, "ls-tree", "-rz", "--name-only", rev, "--", ":(literal)" + rel(pl.root, marker.parent)) or "").split("\0")
++        record["legacy"] = {p: git(pl.root, "rev-parse", rev + ":" + p).strip() for p in paths
++                            if Path(p).parent == Path(rel(pl.root, marker.parent)) and
++                            re.fullmatch(re.escape(nn) + r"-\d+-PLAN.md", Path(p).name)}
++        dedup_require(record["legacy"], "revision has no previously approved plan set for this phase")
++    else:
++        dedup_require(status in ("context_approved", "tests_approved"), "initialize at tests_approved")
++    dedup_read(pl.root, marker)
++    dedup_publish(pl.root, marker, record)
++    return record
++
++
++def dedup_lock(pl):
++    place = git(pl.root, "rev-parse", "--git-path", "devtools-dedup.lock")
++    if not place:
++        raise ToolError("GATE_BLOCKED", "dedup: initialize the Git repository first", exit_code=1)
++    return registration_lock(pl.root / place.strip(), "GATE_BLOCKED")
++
++
++def cmd_dedup_init(pl, args):
++    try:
++        with dedup_lock(pl):
++            dedup_require(pl.state()["phase_status"] != "context_approved", "advance to tests_approved first")
++            return dedup_init(pl, norm_phase(args.phase), args.approved_rev, args.gap_plan, args.base)
++    except (ValueError, KeyError, TypeError, OSError) as exc:
++        raise ToolError("GATE_BLOCKED", f"dedup: {exc}", exit_code=1) from exc
++
++
++def dedup_unit(row):
++    dedup_require(isinstance(row, dict), "addition must be an object")
++    symbol = row.get("symbol", "")
++    dedup_require(isinstance(symbol, str) and ("symbol" not in row or symbol.strip()), "invalid symbol")
++    return dedup_path(row.get("target")), symbol
++
++
++def dedup_declarations(plan):
++    declared = set()
++    for task in plan["tasks"]:
++        raw = task["adds"].strip()
++        if raw.startswith("`") and raw.endswith("`"):
++            raw = raw[1:-1]
++        try:
++            adds = json.loads(raw)
++        except ValueError as exc:
++            raise ValueError(f"task {task['id']} adds: expected a JSON array ({exc})") from exc
++        dedup_require(isinstance(adds, list), "task adds must be a JSON array")
++        declared.update((task["id"], *dedup_unit(a)) for a in adds)
++    return declared
++
++
++def dedup_dependency(plans, consumer, producer):
++    def visit(node, stack):
++        dedup_require(node in plans and node not in stack, "missing or cyclic plan dependency")
++        ancestors = set()
++        for dep in plans[node]["depends_on"]:
++            ancestors.update(visit(dep, stack | {node}))
++            dedup_require(plans[dep]["wave"] and plans[node]["wave"] and plans[dep]["wave"] < plans[node]["wave"],
++                          "producer must be in an earlier wave")
++            ancestors.add(dep)
++        return ancestors
++    dedup_require(producer in visit(consumer, set()), "producer is not a transitive prerequisite")
++
++
++def dedup_source(root, rev, path):
++    entry = git(root, "ls-tree", rev, "--", ":(literal)" + path)
++    if not entry:
++        return None
++    mode, kind, oid = entry.split("\t")[0].split()
++    dedup_require(mode in ("100644", "100755") and kind == "blob", f"expected ordinary source: {path}")
++    data = subprocess.run(["git", "cat-file", "blob", oid], cwd=root, capture_output=True, check=True).stdout
++    return oid, data
++
++
++def dedup_plan(pl, nn, path, text, index_settings, searches, decision):
++    marker, evidence = dedup_locations(pl, nn)
++    contract = dedup_read(pl.root, marker)
++    state = pl.state()
++    status = (state["phase_status"] if norm_phase(state["current_phase"]) == nn else
++              "complete" if nn in phase_list(state.get("completed_phases", "")) else "inactive")
++    if contract is None:
++        dedup_require(status not in ("tests_approved", "gaps_found"), f"run dedup-init {nn} before approving new work")
++        return None
++    dedup_require(contract.get("phase") == nn, "contract identifies another phase")
++    name = path.name.removesuffix("-PLAN.md")
++    identity = dedup_digest(path.read_bytes())
++    key = Path(name) / (identity + ".json")
++    accepted = dedup_read(pl.root, evidence / "accepted" / key)
++    if contract.get("legacy", {}).get(rel(pl.root, path)) == (git(pl.root, "hash-object", "--", str(path)) or "").strip():
++        return None
++    base = contract["base_commit"]
++    if status == "gaps_found" and not accepted:
++        supplement = dedup_read(pl.root, evidence / "bases" / key)
++        dedup_require(supplement and supplement.get("plan_sha256") == identity and supplement.get("plan") == name,
++                      f"register changed plan with dedup-init {nn} --gap-plan {name} --base COMMIT")
++        base = supplement["base_commit"]
++    if accepted:
++        base = accepted["base_commit"]
++    retained = status == "complete"
++    if retained:
++        dedup_require(accepted and accepted.get("phase") == nn and accepted.get("plan") == name
++                      and accepted.get("plan_sha256") == identity, "missing historical plan receipt")
++        payload = {k:v for k,v in accepted.items() if k != "evidence_sha256"}
++        dedup_require(accepted.get("evidence_sha256") == dedup_digest(json.dumps(payload, sort_keys=True).encode()),
++                      "damaged historical plan receipt")
++        return accepted
++    dedup_revision(pl.root, base)
++    dedup_require(path.read_bytes().decode().replace("\r\n", "\n") == text, "plan changed during validation")
++    plan = parse_plan(text)
++    required = dedup_declarations(plan)
++    roots = [index_settings.get("package_dir") or "src", *index_settings.get("extra_source_dirs", [])]
++    for task in plan["tasks"]:
++        for f in task["files"]:
++            if f.endswith(".py") and not any(c in f for c in "*?[") and any(Path(f).is_relative_to(r) for r in roots):
++                if not dedup_source(pl.root, base, dedup_path(f)):
++                    required.add((task["id"], f, ""))
++    covered, checked = set(), []
++    section = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
++    for raw in re.findall(r"^[ \t]*(?:- )?capability:[ \t]*(.*)$", section[1] if section else "", re.M):
++        row = json.loads(raw)
++        target, symbol = dedup_unit(row)
++        unit = (row.get("task"), target, symbol)
++        dedup_require(unit in required, f"capability has no matching task addition: {unit}")
++        verdict = row.get("verdict")
++        new = isinstance(verdict, str) and verdict.startswith("new because ") and verdict[12:].strip()
++        dedup_require(verdict in ("moves", "reuses") or new, "invalid capability verdict")
++        dedup_require("candidate" in row, f"capability for {unit} needs candidate")
++        candidate = row["candidate"]
++        details = dict(row)
++        if candidate is None:
++            dedup_require(new and isinstance(row.get("search"), str) and row["search"].strip() and "line" not in row,
++                          "negative candidate requires search, new because reason, and no line")
++        elif isinstance(candidate, dict):
++            plans = {p["id"]:p for p in phase_plans(pl, nn).values()}
++            producer = candidate["plan"]
++            dedup_dependency(plans, name, producer)
++            dedup_require((candidate["task"], *dedup_unit(candidate)) in dedup_declarations(plans[producer])
++                          and not new and "line" not in row, "invalid deferred capability")
++        else:
++            source = dedup_source(pl.root, base, dedup_path(candidate))
++            dedup_require(source, f"missing candidate {candidate} at {base}")
++            blob, data = source
++            lines = data.decode().replace("\r\n", "\n").replace("\r", "\n").split("\n")
++            if lines and not lines[-1]:
++                lines.pop()
++            n = row.get("line")
++            dedup_require(type(n) is int and 0 < n <= len(lines), "candidate line out of range")
++            if candidate.endswith(".py"):
++                nodes = ast.walk(ast.parse(data))
++                dedup_require(any(isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
++                                  and x.lineno == n for x in nodes), "candidate line must identify a definition")
++            details.update(blob=blob, excerpt=lines[n-1], excerpt_sha256=dedup_digest(lines[n-1].encode()))
++        covered.add(unit)
++        checked.append(details)
++    dedup_require(covered == required, f"missing capability evidence for {sorted(required-covered)}")
++    result = dict(version=1, phase=nn, plan=name, plan_sha256=identity, base_commit=base,
++                  rows=checked, searches=searches, decision=decision)
++    result["evidence_sha256"] = dedup_digest(json.dumps(result, sort_keys=True).encode())
++    dedup_require(not accepted or accepted == result, "conflicting accepted plan evidence")
++    return result
++
++
++def plan_index_settings(root):
++    """Find the installed component index settings for plugin or synced delivery."""
++    config = root / (".devtools/components_index.settings.json" if PLUGIN else "scripts/components_index.settings.json")
++    if not PLUGIN and not config.is_file():
++        config = root / ".claude/skills/components/scripts/components_index.settings.json"
++    if not PLUGIN and (root / RECEIPT).is_file():
++        delivered = json.loads((root / RECEIPT).read_bytes()).get("files", {})
++        for dest, entry in delivered.items():
++            if isinstance(entry, dict) and entry.get("origin") == "skills/components/scripts/components_index.py":
++                adjacent = (root / dest).with_suffix(".settings.json")
++                if adjacent.resolve().is_relative_to(root.resolve()) and adjacent.is_file():
++                    config = adjacent
++                    break
++    return json.loads(config.read_bytes()) if config.is_file() else {}
++
++
++def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> list:
+     """Require component search evidence only for an explicitly checked plan."""
+     reuse = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
+     body = reuse[1] if reuse else ""
+@@ -1004,19 +1267,9 @@ def check_plan_reuse(root: Path, text: str, filename: str) -> list:
+     if not named and not fields.get("new_component"):
+         messages.append("missing reuse: or new_component: line")
+     messages.extend(f"unknown component id in reuse: {name}" for name in sorted(named - ids))
+-    config = root / (".devtools/components_index.settings.json" if PLUGIN else "scripts/components_index.settings.json")
++    searches = {}
+     try:
+-        if not PLUGIN and not config.is_file():
+-            config = root / ".claude/skills/components/scripts/components_index.settings.json"
+-        if not PLUGIN and (root / RECEIPT).is_file():
+-            delivered = json.loads((root / RECEIPT).read_bytes()).get("files", {})
+-            for dest, entry in delivered.items():
+-                if isinstance(entry, dict) and entry.get("origin") == "skills/components/scripts/components_index.py":
+-                    adjacent = (root / dest).with_suffix(".settings.json")
+-                    if adjacent.resolve().is_relative_to(root.resolve()) and adjacent.is_file():
+-                        config = adjacent
+-                        break
+-        index_settings = json.loads(config.read_bytes()) if config.is_file() else {}
++        index_settings = plan_index_settings(root)
+         if index_settings.get("require_search") is True:
+             folder = root / index_settings.get("docs_dir", "docs/components") / "receipts"
+             for line in fields.get("searched", []):
+@@ -1031,11 +1284,20 @@ def check_plan_reuse(root: Path, text: str, filename: str) -> list:
+                     if path.is_symlink() or not path.is_file():
+                         messages.append(f"missing search receipt: {rid}")
+                         continue
+-                    receipt = json.loads(path.read_bytes())
++                    raw = path.read_bytes()
++                    searches[rid] = {"sha256": dedup_digest(raw), "excerpt": raw.decode()}
++                    receipt = json.loads(raw)
+                     if not isinstance(receipt, dict) or receipt.get("id") != rid or receipt.get("version") != 1:
+                         messages.append(f"invalid search receipt: {rid}")
+-    except (ValueError, OSError, AttributeError) as exc:
+-        messages.append(f"could not read the component search configuration or receipt: {exc}")
++        path = root / filename
++        match = re.fullmatch(r"(\d{2,}(?:\.\d+)*)-\d+-PLAN\.md", path.name)
++        pl = Planning(root)
++        if match and pl.phase_dir(match[1]) == path.parent:
++            result = dedup_plan(pl, match[1], path, text, index_settings, searches, fields)
++            if accepted is not None and result and not messages:
++                accepted.append(result)
++    except (ValueError, OSError, TypeError, SyntaxError, KeyError, AttributeError) as exc:
++        messages.append(str(exc))
+     return [issue(filename, 0, "plan", "plan ## Reuse: " + message) for message in messages]
+ 
+ 
+@@ -1099,6 +1361,7 @@ def parse_plan(text: str) -> dict:
+                       "files": listed(fields.get("files", "")) + listed(fields.get("unit_tests", "")),
+                       "turns_green": [name for name in listed(fields.get("turns_green", ""), TEST_ID.pattern)
+                                       if "::" in name],
++                      "adds": fields.get("adds", "[]"),
+                       "read_first": listed(fields.get("read_first", "")),
+                       "type": fields.get("type", "").strip(),
+                       "verify": fields.get("verify", "").strip()})
+@@ -2179,11 +2442,29 @@ def evidence_problems(pl: Planning, nn: str) -> list:
+     return []
+ 
+ 
+-def gate_problems(pl: Planning, nn: str, target: str) -> list:
++def gate_problems(pl: Planning, nn: str, target: str, accepted=None) -> list:
+     """Blocking prerequisites of a transition (empty list = the gate is satisfied)."""
+     problems = []
+     pdir = pl.phase_dir(nn)
+     context = pdir / (nn + "-CONTEXT.md") if pdir else None
++    if target == "plan_approved":
++        try:
++            marker, evidence = dedup_locations(pl, nn)
++            contract = dedup_read(pl.root, marker)
++            if contract or pl.state()["phase_status"] == "tests_approved" or (pl.state()["phase_status"] == "gaps_found" and phase_plans(pl, nn)):
++                dedup_require(contract, f"run dedup-init {nn} before plan approval")
++                paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
++                dedup_require(paths or "legacy" in contract, "no plans in adopted phase")
++                for path in paths:
++                    dedup_require(re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", path.name),
++                                  f"invalid plan ID in {path.name}")
++                    if contract.get("legacy", {}).get(rel(pl.root, path)) == (
++                            git(pl.root, "hash-object", "--", str(path)) or "").strip():
++                        continue
++                    problems.extend("dedup: " + i["message"] for i in
++                                    check_plan_reuse(pl.root, path.read_text(), rel(pl.root, path), accepted))
++        except (OSError, ValueError, KeyError) as exc:
++            problems.append("dedup: " + str(exc))
+     if (STATUSES.index(target) >= STATUSES.index("tests_approved")
+             and context and context.is_file()
+             and parse_frontmatter(context.read_text(encoding="utf-8")).get("evidence_gate") == "required"
+@@ -2216,6 +2497,13 @@ def gate_problems(pl: Planning, nn: str, target: str) -> list:
+ 
+ 
+ def cmd_advance(pl: Planning, args) -> dict:
++    if args.to in ("tests_approved", "plan_approved", "implemented"):
++        with dedup_lock(pl):
++            return advance_locked(pl, args)
++    return advance_locked(pl, args)
++
++
++def advance_locked(pl: Planning, args) -> dict:
+     pl.require()
+     state = pl.state()
+     nn = norm_phase(state.get("current_phase", "00"))
+@@ -2233,7 +2521,8 @@ def cmd_advance(pl: Planning, args) -> dict:
+                         "finish those phases first, or 'activate --phase NN --dec DEC-NNN' a phase that can start",
+                         1, {"phase": nn, "from": current, "to": target, "waiting_on": waiting})
+     require_phase_branches(pl, nn, state)
+-    problems = gate_problems(pl, nn, target)
++    accepted = []
++    problems = gate_problems(pl, nn, target, accepted)
+     # Only missing artifacts can be waived by a DEC; a dirty test lock or unsupported evidence never can.
+     hard = [p for p in problems if not p.startswith("missing artifact: ")]
+     override = None
+@@ -2244,6 +2533,20 @@ def cmd_advance(pl: Planning, args) -> dict:
+                         "produce the artifacts in the right step; missing artifacts (only) may be waived with "
+                         "--override DEC-NNN after a human-approved DEC",
+                         1, {"phase": nn, "from": current, "to": target, "problems": problems, "hard": hard})
++    try:
++        if target == "tests_approved":
++            dedup_init(pl, nn)
++        if target == "plan_approved":
++            marker, evidence = dedup_locations(pl, nn)
++            if dedup_read(pl.root, marker):
++                for result in accepted:
++                    path = marker.parent / (result["plan"] + "-PLAN.md")
++                    dedup_require(dedup_digest(path.read_bytes()) == result["plan_sha256"],
++                                  f"plan changed since validation: {path.name}")
++                    dedup_publish(pl.root, evidence / "accepted" / result["plan"] /
++                                  (result["plan_sha256"] + ".json"), result)
++    except (ValueError, OSError, KeyError) as exc:
++        raise ToolError("GATE_BLOCKED", f"dedup: {exc}", exit_code=1) from exc
+     update_frontmatter(pl.dir / "STATE.md", {
+         "current_phase": nn, "phase_status": target, "active_step": NEXT_STEP[target], "last_activity": today()})
+     warnings = ["missing artifact: " + m for m in missing_artifacts(pl, nn, target)]
+@@ -2992,7 +3295,7 @@ def cmd_facts(pl: Planning, args) -> dict:
+ 
+ 
+ COMMANDS = {
+-    "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
++    "dedup-init": cmd_dedup_init, "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
+     "req-coverage": cmd_req_coverage, "testlock": cmd_testlock, "advance": cmd_advance,
+     "complete": cmd_complete, "branch": cmd_branch, "migration-check": cmd_migration_check,
+     "trial": cmd_trial, "rehearsal": cmd_rehearsal,
+@@ -3057,6 +3360,11 @@ def build_parser() -> Parser:
+     p.add_argument("--fixture", action="append", default=[])
+     p.add_argument("--relock", action="store_true")
+     p.add_argument("--dec")
++    p = sub.add_parser("dedup-init", parents=[common])
++    p.add_argument("phase")
++    p.add_argument("--approved-rev")
++    p.add_argument("--gap-plan")
++    p.add_argument("--base")
+     p = sub.add_parser("advance", parents=[common])
+     p.add_argument("--to", required=True, choices=STATUSES)
+     p.add_argument("--override")
+diff --git a/skills/phase/process-phase/templates/PLAN.md b/skills/phase/process-phase/templates/PLAN.md
+index a97187a..bf1c086 100644
+--- a/skills/phase/process-phase/templates/PLAN.md
++++ b/skills/phase/process-phase/templates/PLAN.md
+@@ -33,6 +33,7 @@ searched: <queries (scripts/components_index.py search ...), git grep on earlier
+ external: <dependency names checked, with version>
+ reuse: <component or subsystem ids, e.g. area.capability (adapt: ...)>
+ new_component: <area.capability because <reason no existing component fits>; delete this line when nothing new is built>
++<!-- Add one capability: JSON row for each task addition. See references/plan.md for candidate and negative-search examples. -->
+ Proven method: <prove.md section this plan automates, with its measured cost, time and agent turns as the budget; a heavier existing step is not reuse>.
+ 
+ ## Constitution check
+@@ -50,6 +51,7 @@ Proven method: <prove.md section this plan automates, with its measured cost, ti
+ - **unit_tests:** `tests/unit/<pkg>/test_<topic>.py` (written first, must fail)
+ - **read_first:** `src/<package>/...`
+ - **files:** `src/<package>/<pkg>/<module>.py`
++- **adds:** []
+ - **action:** <concrete change>
+ - **verify:** `.venv/bin/python -m pytest tests/unit/<pkg>/test_<topic>.py -q` plus directly affected acceptance ids
+ - **acceptance:**
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index 754efa9..2ce3930 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -3945,3 +3945,246 @@ def test_nested_phase_status_branch_and_testlocks(project):
+     for nn in ["12", "12.5", "12.5.5.1", "12.5.10"]:
+         assert phase(project, "check", "--testlock", nn)[0] == 0
+     assert phase(project, "status", "--phase", "12.5.5.1.2")[1]["error"]["code"] == "BAD_PHASE"
++
++
++def test_adopted_plan_checks_module_and_pinned_candidate(project):
++    plan = planned(project)
++    source = project / "src/widget/jobs.py"
++    source.write_text('"""Stable candidates."""\n\ndef submit():\n    return 1\n')
++    commit(project)
++    state(project, phase_status="tests_approved")
++    assert phase(project, "dedup-init", "01")[0] == 0
++    assert phase(project, "check", "--plan", str(plan))[0] == 1
++    row = dict(task="01-01-T1", target="src/widget/scan.py", candidate="src/widget/jobs.py",
++               line=3, verdict="reuses")
++    def check(** changes):
++        plan.write_text(PLAN.replace("external:", "capability: " + json.dumps(dict(row, **changes)) + "\nexternal:"))
++        return phase(project, "check", "--plan", str(plan))[0]
++    source.write_text("raise AssertionError\n")
++    assert check() == check(verdict="moves") == 0
++    assert check(line=99) == check(candidate="src/widget/missing.py") == 1
++    assert check(line=1) == check(candidate="../jobs.py") == check(task="other") == 1
++    assert check(candidate=None, verdict="new because different inputs", search="submit") == 1  # line still present
++    del row["line"]
++    assert check(candidate=None, verdict="new because different inputs", search="submit") == 0
++    assert check(candidate=None, verdict="moves", search="submit") == 1
++
++
++def test_gap_plan_uses_immutable_plan_specific_base(project):
++    plan = planned(project)
++    commit(project)
++    def head():
++        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
++    old = head()
++    state(project, phase_status="gaps_found")
++    assert phase(project, "dedup-init", "01", "--approved-rev", old)[0] == 0
++    assert phase(project, "check", "--plan", str(plan))[0] == 0
++    (project / "src/widget/jobs.py").write_text("def retry():\n    return True\n")
++    commit(project)
++    new = head()
++    row = dict(task="01-01-T1", target="src/widget/scan.py", candidate="src/widget/jobs.py", line=1, verdict="reuses")
++    plan.write_text(PLAN.replace("external:", "capability: " + json.dumps(row) + "\nexternal:"))
++    assert phase(project, "check", "--plan", str(plan))[0] == 1
++    def register(rev):
++        return phase(project, "dedup-init", "01", "--gap-plan", "01-01", "--base", rev)[0]
++    assert register(new) == register(new) == 0
++    assert register(old) == 1
++    assert phase(project, "check", "--plan", str(plan))[0] == 0
++    plan.write_text(plan.read_text() + "\n")
++    assert phase(project, "check", "--plan", str(plan))[0] == 1
++    from concurrent.futures import ThreadPoolExecutor
++    with ThreadPoolExecutor(2) as pool:
++        exits = list(pool.map(register, [old, new]))
++    assert sorted(exits) == [0, 1]
++    assert register([old, new][exits.index(0)]) == 0
++
++
++
++def test_direct_plan_gate_publishes_receipt_and_refuses_missing_contract(project):
++    plan = planned(project)
++    commit(project)
++    state(project, phase_status="tests_approved")
++    args = ("advance", "--to", "plan_approved", "--override", "DEC-001")
++    assert phase(project, *args)[0] == 1
++    assert phase(project, "dedup-init", "01")[0] == 0
++    assert phase(project, *args)[0] == 1
++    plan.write_text(PLAN.replace("external:", 'capability: {"task":"01-01-T1","target":"src/widget/scan.py",'
++                                 '"candidate":null,"verdict":"new because no scanner exists","search":"scan"}\nexternal:'))
++    settings = project / ".claude/skills/process-phase/scripts/phase_tool.settings.json"
++    settings.write_text(json.dumps(dict(json.loads(settings.read_text()), gated_from="plan_approved")))
++    folder = plan.parent
++    for name in ("01-CONTEXT.md", "01-EVIDENCE/red.txt"):
++        path = folder / name
++        path.parent.mkdir(exist_ok=True)
++        path.touch()
++    code, env = phase(project, "testlock", "--phase", "01", "--write")
++    if code:
++        tests = project / "tests/acceptance/p01_scan"
++        tests.mkdir(parents=True, exist_ok=True)
++        (tests / "test_scan.py").write_text("def test_lists_files(): pass\n")
++        assert phase(project, "testlock", "--phase", "01", "--write")[0] == 0
++    code, env = phase(project, "advance", "--to", "plan_approved")
++    assert code == 0, env
++    receipt, = (folder / "01-EVIDENCE/dedup/accepted/01-01").glob("*.json")
++    assert json.loads(receipt.read_bytes())["rows"][0]["search"] == "scan"
++    accepted_bytes = receipt.read_bytes()
++    state(project, phase_status="tests_approved")
++    assert phase(project, "advance", "--to", "plan_approved")[0] == 0  # resume after publication
++    assert receipt.read_bytes() == accepted_bytes
++    commit(project)
++    # Export the accepted evidence into fresh Git history, as after archiving a phase.
++    archive = project.parent / "archived"
++    shutil.copytree(project, archive, ignore=shutil.ignore_patterns(".git"))
++    subprocess.run(["git", "init", "-qb", "main"], cwd=archive, check=True)
++    state(archive, phase_status="complete", completed_phases='"01"')
++    commit(archive)
++    archived_plan = archive / plan.relative_to(project)
++    assert phase(archive, "check", "--plan", str(archived_plan))[0] == 0
++    archived_plan.write_text(archived_plan.read_text() + "\n")
++    assert phase(archive, "check", "--plan", str(archived_plan))[0] == 1
++    receipt.unlink()
++    assert phase(project, "check", "--plan", str(plan))[0] == 1
++
++
++def test_deferred_producer_requires_declared_output_in_earlier_dependency(project):
++    first = planned(project)
++    first.write_text(PLAN.replace("- **type:**", '- **adds:** [{"target":"src/widget/scan.py","symbol":"scan"}]\n- **type:**'))
++    second = first.with_name("01-02-PLAN.md")
++    commit(project)
++    state(project, phase_status="tests_approved")
++    assert phase(project, "dedup-init", "01")[0] == 0
++    row = dict(task="01-02-T1", target="src/widget/scan.py", candidate=dict(plan="01-01", task="01-01-T1",
++               target="src/widget/scan.py", symbol="scan"), verdict="reuses")
++    def check(wave=2, deps="[01-01]", **changes):
++        second.write_text(PLAN.replace("01-01", "01-02").replace("wave: 1", f"wave: {wave}")
++                          .replace("depends_on: []", "depends_on: " + deps)
++                          .replace("external:", "capability: " + json.dumps(dict(row, **changes)) + "\nexternal:"))
++        return phase(project, "check", "--plan", str(second))[0]
++    assert check() == 0
++    assert check(1) == check(deps="[]") == check(candidate=dict(row["candidate"], symbol="missing")) == 1
++    first.write_text(first.read_text().replace("depends_on: []", "depends_on: [01-02]"))
++    assert check() == 1
++
++
++def test_normal_adoption_pins_head_and_refuses_conflicting_contract(project):
++    plan = planned(project)
++    settings = project / ".claude/skills/process-phase/scripts/phase_tool.settings.json"
++    settings.write_text(json.dumps(dict(json.loads(settings.read_text()), gated_from="plan_approved")))
++    context = plan.parent / "01-CONTEXT.md"
++    context.write_text(context.read_text().replace("evidence_gate: required", "evidence_gate: optional"))
++    state(project, phase_status="context_approved")
++    assert phase(project, "advance", "--to", "tests_approved")[0] == 1
++    commit(project)
++    rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
++    assert phase(project, "advance", "--to", "tests_approved")[0] == 0
++    marker = plan.parent / "01-DEDUP-CONTRACT.json"
++    assert json.loads(marker.read_bytes())["base_commit"] == rev
++    assert phase(project, "dedup-init", "01")[0] == 0
++    marker.write_text("{}\n")
++    assert phase(project, "dedup-init", "01")[0] == 1
++    assert marker.read_text() == "{}\n"
++
++
++def test_function_rows_and_generated_plugin_share_synced_contract(project):
++    plan = planned(project)
++    (project / "src/widget/scan.py").write_text("def walk():\n    pass\n")
++    commit(project)
++    state(project, phase_status="tests_approved")
++    assert phase(project, "dedup-init", "01")[0] == 0
++    (project / ".devtools").mkdir(exist_ok=True)
++    shutil.copy(project / "scripts/components_index.settings.json", project / ".devtools/components_index.settings.json")
++    plugin = str(ROOT / "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py")
++    def codes():
++        return (phase(project, "check", "--plan", str(plan))[0],
++                tool(project, "check", "--plan", str(plan), script=plugin)[0])
++    plan.write_text(PLAN.replace("- **type:**", '- **adds:** [{"target":"src/widget/scan.py","symbol":"schedule"}]\n- **type:**'))
++    assert codes() == (1, 1)
++    plan.write_text(plan.read_text().replace("external:", 'capability: {"task":"01-01-T1","target":"src/widget/scan.py",'
++                    '"symbol":"schedule","candidate":"src/widget/scan.py","line":1,"verdict":"new because walk only traverses"}\nexternal:'))
++    assert codes() == (0, 0)
++    plan.write_text(plan.read_text().replace("new because walk only traverses", "new because "))
++    assert codes() == (1, 1)
++
++
++@pytest.mark.parametrize("adopt", [False, True])
++def test_empty_gap_inventory_respects_legacy_dec_only(project, adopt):
++    plan = planned(project)
++    commit(project)
++    if adopt:
++        state(project, phase_status="tests_approved")
++        assert phase(project, "dedup-init", "01")[0] == 0
++    state(project, phase_status="gaps_found")
++    plan.unlink()
++    (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Owner accepted fixture waiver |\n")
++    args = ("advance", "--to", "plan_approved")
++    assert phase(project, *args)[0] == 1
++    code, env = phase(project, *args, "--override", "DEC-001")
++    assert code == int(adopt), env
++    if adopt:
++        assert any(p.startswith("dedup:") for p in env["data"]["hard"])
++
++
++def test_committed_removal_cannot_readopt_phase_as_legacy(project):
++    plan = planned(project)
++    commit(project)
++    state(project, phase_status="tests_approved")
++    assert phase(project, "dedup-init", "01")[0] == 0
++    commit(project)
++    marker = plan.parent / "01-DEDUP-CONTRACT.json"
++    marker.unlink()
++    commit(project)
++    state(project, phase_status="gaps_found")
++    rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
++    assert phase(project, "dedup-init", "01", "--approved-rev", rev)[0] == 1
++    assert not marker.exists()
++    state(project, current_phase='"02"', completed_phases='"01"')
++    assert phase(project, "check", "--plan", str(plan))[0] == 1
++
++
++def test_legacy_unicode_phase_retains_transition_and_explicit_check_behavior(project):
++    path = planned(project)
++    dst = path.parent.with_name("01-scän")
++    path.parent.rename(dst)
++    plan = dst / path.name
++    plan.write_text(PLAN.replace("external: none checked\n", ""))
++    commit(project)
++    rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
++    state(project, phase_status="gaps_found")
++    for bad in ("00" * 20, "HEAD"):
++        assert phase(project, "dedup-init", "01", "--approved-rev", bad)[0] == 1
++    assert phase(project, "dedup-init", "01", "--approved-rev", rev)[0] == 0
++    assert phase(project, "check", "--plan", str(plan))[0] == 1
++    (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
++    assert phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")[0] == 0
++
++
++def test_pinned_excerpt_and_required_search_receipt(project):
++    plan = planned(project)
++    (project / "src/widget/job.py").write_bytes(b"x=1\x0c\ndef submit():\n    pass\n")
++    commit(project)
++    state(project, phase_status="tests_approved")
++    assert phase(project, "dedup-init", "01")[0] == 0
++    row = dict(task="01-01-T1", target="src/widget/scan.py", candidate="src/widget/job.py", line=2, verdict="reuses")
++    plan.write_text(PLAN.replace("external:", "capability: " + json.dumps(row) + "\nexternal:"))
++    (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
++    assert phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")[0] == 0
++    receipt, = (plan.parent / "01-EVIDENCE/dedup/accepted/01-01").glob("*.json")
++    assert json.loads(receipt.read_bytes())["rows"][0]["excerpt"] == "def submit():"
++    cfg = project / "scripts/components_index.settings.json"
++    cfg.write_text(json.dumps(dict(json.loads(cfg.read_text()), require_search=True)))
++    plan.write_text(plan.read_text().replace('"scan walk list files" (scripts/components_index.py search)', "missing"))
++    code, env = phase(project, "check", "--plan", str(plan))
++    assert code == 1 and any("missing search receipt" in m for m in messages(env))
++
++
++def test_out_of_order_phase_pins_its_own_base(project):
++    planned(project)
++    phase(project, "init", "--phase", "3")
++    state(project, current_phase='"03"', completed_phases='"01"', phase_status="context_approved")
++    (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
++    commit(project)
++    code, env = phase(project, "advance", "--to", "tests_approved", "--override", "DEC-001")
++    assert code == 0, env
++    marker, = project.glob(".planning/phases/03-*/03-DEDUP-CONTRACT.json")
++    assert json.loads(marker.read_bytes())["phase"] == "03"
++    assert not list(project.glob(".planning/phases/01-*/*DEDUP-CONTRACT.json"))

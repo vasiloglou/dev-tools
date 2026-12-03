@@ -1,0 +1,3 @@
+# These four verbatim PR snapshots repeat the product diff. Keep the blobs available
+# for verification without nesting 76,203 patch lines in the ordinary PR diff.
+pr-75-r[1-4]/diff.patch -diff

@@ -1,0 +1,8 @@
+HEAD e8f536d62eb7125570db2df0ed31ac77c18aca1d
+command devtools/ci_local.sh linux-3.11
+raw log SHA-256 1430c754dd83bf681d67c049e51f4427a7baea7af1d9a4af6574db3ab46d0b61
+
+SKIPPED [3] tests/test_plugins.py:172: needs the claude CLI
+SKIPPED [1] tests/test_sync.py:928: root reads a file of mode 000
+930 passed, 4 skipped in 576.59s (0:09:36)
+exit 0

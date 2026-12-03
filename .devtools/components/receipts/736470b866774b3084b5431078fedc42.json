@@ -1,0 +1,38 @@
+{
+  "query": "wave",
+  "time": "2026-12-03T15:17:11.114597+00:00",
+  "head": "1e6c39f7a27691241c53636f2f190a8a16a2ccbc",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "subsystem",
+      "id": "subsystem.phase_status"
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.parse_plan",
+        "skills.phase.process-phase.scripts.phase_tool.check_plan_order"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "736470b866774b3084b5431078fedc42"
+}

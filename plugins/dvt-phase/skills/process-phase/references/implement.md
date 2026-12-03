@@ -18,7 +18,8 @@ review is optional, not part of every write round. The validation policy in
 - **3× stop rule.** If a paid run of a step exceeds its proven `prove.md` cost or time by more than 3×, stop fixing forward. Compare the implemented method with the proven one, replace or simplify it, and tell the user in one line. After any failed paid run, and before the second fix to the same step, write one retro line: "is this still the proven method?" The budget is the method-record row on the same asset; a step also stops with a retro line when it used under a third of that budget while items it was given stayed unprocessed (the driver records `coverage = items reviewed / items given`), and when any previously passing item is lost.
 
 - Plans run in `wave` order; tasks within a plan run strictly in sequence.
-- **Parallel tracks first.** Before starting a wave, look for work that can run now: whole plans, or single tasks of later plans whose inputs already exist. Never run more tracks at once than `effective_tracks` (§1.1). Run each track in its own git worktree (`git worktree add ../<repo>-<track> -b <track-branch>`; run tests there with `PYTHONPATH=<worktree>/src .venv/bin/pytest …` from the worktree), with its own coder session and scope check. Bring the commits back to the phase branch by cherry-pick, regenerate shared generated files after the merge, and test only the affected integration seams on the merged branch.
+- **Admit work before dispatch.** Run `phase_tool.py wave-start NN W` from the registered phase checkout before any adopted plan, direct supervisor task or coder starts. Commit approved plans, their contract and acceptance receipts first. The command creates and names the integration branch. Check out that branch for a solo plan. For parallel plans start tracks from the admitted base, then cherry-pick their commits onto the integration branch. Where branch registration is enabled, register each local integration and track branch with `branch --register NAME --phase NN` before dispatch. Registration-only edits to STATE can remain pending during acceptance. Keep concurrent work within the admitted wave and its track limit. A later-wave task waits even if its inputs appear ready. Never commit provisional work to the phase branch.
+- From the phase checkout, prepare and check each plan audit against the admitted base and its candidate. For parallel plans also audit `NN-wave-W` at the integrated candidate. Run `phase_tool.py wave-accept NN W --candidate FULL_SHA`; for a parallel wave pass a separate `--track NN-MM=FULL_SHA` for each plan. The phase ref moves only after the checks succeed, to that exact commit. Commit the evidence and SUMMARY. Retry interrupted acceptance with the same inputs. If the candidate is already installed, finish acceptance with the original candidate. A subsequent supervisor-only commit is preserved during recovery. To rebuild an unaccepted wave after an empty commit, evidence, branch registration, or a supervisor decision and test re-lock, run once `wave-start NN W --restart` and audit the new candidate against its recorded base. A direct product change must be reconciled before restarting. Each explicit restart retains the previous admission. Keep the candidate branch and reviewed commits available through Verify.
 - **Parallel plans.** Two or more remaining plans may run concurrently when they are independent: no shared files, and no task in one names a file, module or tool another produces. Each has its own coder session and scope/testlock check restricted to its own files; commits stay one per task.
 - Before the first task resolve the coder pool (§1.1). The supervisor never writes task code itself.
 
@@ -56,6 +57,8 @@ accounts = [                     # local file only; without it, one account name
 ## 2. Per-task loop (red → fix → focused green → commit)
 
 ### 2.1 Prompt
+
+Every coder brief names the admitted wave, its base and isolated track, the relevant capability rows, candidate definitions, and the search evidence. Reuse the existing behavior or explain the difference. List each actual new definition for independent audit. Report a competing path to the supervisor before integration.
 
 A coder has no Skill tool and no session context: inline or point to everything. Keep every coder or agent brief under `NN-EVIDENCE/briefs/<task>-<round>.md`, secrets excluded; a brief for a promoted step quotes its method-record row and lists each proven input or tool it drops, with a reason. One task is one red test: the brief names the test, a file allowlist and a line budget, and `${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/codex_gate.py` rejects a round of any coder that touches other files or exceeds the budget (rejected, not repaired). Forbidden in a task unless listed: new flags, config keys or environment variables; fallbacks and broad `try/except`; new helper modules; edits to other tests; refactors. The supervisor never codes a promoted step without a parity test.
 
@@ -212,7 +215,7 @@ that result. Do not silently run another whole suite or claim stale coverage.
 
 ### 2.5 Optional review
 
-No per-task/per-plan review or independent evidence audit is mandatory. If the
+For adopted plans the duplication audit below is mandatory. Additional general code review is optional. If the
 user requests review, or there is a concrete correctness concern that inspection
 can resolve, use `dvt-phase:phase-code-reviewer` once on the relevant diff. Reuse valid
 test results; reproduce only the uncertain behavior with a focused test.
@@ -236,6 +239,8 @@ When the project takes the coders skill, the supervisor obtains `line` first wit
 ## 3. Locked acceptance tests
 
 `check --testlock NN` covers every file in `tests/acceptance/pNN_<slug>/` (helpers too) and every declared fixture. If a locked test looks wrong, stop and show the evidence. The only way forward: a DEC (test id, problem, replacement) → the user approves → you (not codex) edit the test → `phase_tool.py testlock --phase NN --write --relock --dec DEC-NNN` → its own commit `test(NN): re-lock acceptance tests (DEC-NNN)`, never bundled into a `feat` commit.
+
+In an adopted phase, commit the approved decision and re-lock on the registered phase branch. Restart an outstanding admission at that commit and audit the candidate against the new base. After acceptance, the next wave may start directly. Keep fixture directories declared with --fixture when authoring the lock. Re-locks recognize their new members. If a fixture also counts as product (for example a file under an external oracles directory), record the approved DEC first, put the fixture change on the integration branch, audit and accept it, then write and commit the updated lock on the phase branch before the next wave. A fixture declaration alone cannot authorize product movement.
 
 For a project using coders, the supervisor stamps the re-lock commit with its own tool and model, adds the resulting trailer, then checks `--base HEAD~1`.
 
@@ -261,3 +266,11 @@ For a project using coders, the supervisor stamps the re-lock commit with its ow
 - To pause, fill `.continue-here.md` (include the coder session id and its pool) and commit `wip(NN): pause at NN-MM-T<k>`.
 - When the phase continues with another assistant, on another machine or in a later session, also write the branch's hand-off note with the `dev-handoff` skill, where the project has it: a coder session id does not resolve elsewhere, so the note carries the running jobs, the spend so far and the user's instructions for this phase.
 - To leave: required acceptance/focused results are current and green, `check --testlock NN` clean, then `advance --to implemented`. Verify reuses these results and performs the one final full regression run; no fresh verifier is mandatory.
+
+### Independent duplication audit for adopted plans
+
+Prepare a fresh round with `phase_tool.py dedup-audit NN-MM --base BASE_SHA --candidate CANDIDATE_SHA --driver codex` (use claude when Claude Code implements). Run the returned argv in the project root. Use full Git commit IDs. The reviewer receives the product diff, inventory and component index. Never forward an implementation conversation. Inspect candidate definitions at the named commit. Use `--round 2` to preserve the original review after a repair. The checker trusts the local review runner and the recorded implementer identity. Commit the full audit directory with its plan.
+
+Run `phase_tool.py check --dedup NN-MM --base BASE_SHA --candidate CANDIDATE_SHA`. A true empty Python inventory records a deterministic result without a model. Other changed product languages require per-file review and explicit definitions, including a reason for a no-additions verdict. Any outstanding duplicate or parallel path requires a repaired candidate and fresh review or a one-line disposition in the plan SUMMARY. Use `dedup-retain: PACKET_SHA256/FINDING_ID reason`; for an individual non-Python definition append its one-based position to the finding ID, for example `FINDING_ID.1`.
+
+When upgrading during implementation, identify the reachable commit with the owner-approved plans and run `dedup-init NN --approved-rev FULL_SHA` at plan_approved. Commit the contract. Identical legacy plans can continue without recreating old wave evidence. An edited or additional plan requires gap planning, a plan-specific base, reapproval and a new admission. An adopted wave can use an earlier producer only after the checker resolves the actual definition in its integrated source.

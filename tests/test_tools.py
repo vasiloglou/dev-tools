@@ -3945,3 +3945,756 @@ def test_nested_phase_status_branch_and_testlocks(project):
     for nn in ["12", "12.5", "12.5.5.1", "12.5.10"]:
         assert phase(project, "check", "--testlock", nn)[0] == 0
     assert phase(project, "status", "--phase", "12.5.5.1.2")[1]["error"]["code"] == "BAD_PHASE"
+
+
+def test_adopted_plan_checks_module_and_pinned_candidate(project):
+    plan = planned(project)
+    source = project / "src/widget/jobs.py"
+    source.write_text('"""Stable candidates."""\n\ndef submit():\n    return 1\n')
+    commit(project)
+    state(project, phase_status="tests_approved")
+    assert phase(project, "dedup-init", "01")[0] == 0
+    assert phase(project, "check", "--plan", str(plan))[0] == 1
+    row = dict(task="01-01-T1", target="src/widget/scan.py", candidate="src/widget/jobs.py",
+               line=3, verdict="reuses")
+    def check(** changes):
+        plan.write_text(PLAN.replace("external:", "capability: " + json.dumps(dict(row, **changes)) + "\nexternal:"))
+        return phase(project, "check", "--plan", str(plan))[0]
+    source.write_text("raise AssertionError\n")
+    assert check() == check(verdict="moves") == 0
+    assert check(line=99) == check(candidate="src/widget/missing.py") == 1
+    assert check(line=1) == check(candidate="../jobs.py") == check(task="other") == 1
+    assert check(candidate=None, verdict="new because different inputs", search="submit") == 1  # line still present
+    del row["line"]
+    assert check(candidate=None, verdict="new because different inputs") == 1
+    assert check(candidate=None, verdict="new because different inputs", search="submit") == 0
+    assert check(candidate=None, verdict="moves", search="submit") == 1
+
+
+def test_gap_plan_uses_immutable_plan_specific_base(project):
+    plan = planned(project)
+    commit(project)
+    def head():
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    old = head()
+    state(project, phase_status="gaps_found")
+    assert phase(project, "dedup-init", "01", "--approved-rev", old)[0] == 0
+    assert phase(project, "check", "--plan", str(plan))[0] == 0
+    (project / "src/widget/jobs.py").write_text("def retry():\n    return True\n")
+    commit(project)
+    new = head()
+    row = dict(task="01-01-T1", target="src/widget/scan.py", candidate="src/widget/jobs.py", line=1, verdict="reuses")
+    plan.write_text(PLAN.replace("external:", "capability: " + json.dumps(row) + "\nexternal:"))
+    assert phase(project, "check", "--plan", str(plan))[0] == 1
+    def register(rev):
+        return phase(project, "dedup-init", "01", "--gap-plan", "01-01", "--base", rev)[0]
+    assert register(new) == register(new) == 0
+    assert register(old) == 1
+    assert phase(project, "check", "--plan", str(plan))[0] == 0
+    plan.write_text(plan.read_text() + "\n")
+    assert phase(project, "check", "--plan", str(plan))[0] == 1
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(2) as pool:
+        exits = list(pool.map(register, [old, new]))
+    assert sorted(exits) == [0, 1]
+    assert register([old, new][exits.index(0)]) == 0
+
+
+
+def test_direct_plan_gate_publishes_receipt_and_refuses_missing_contract(project):
+    plan = planned(project)
+    commit(project)
+    state(project, phase_status="tests_approved")
+    args = ("advance", "--to", "plan_approved", "--override", "DEC-001")
+    assert phase(project, *args)[0] == 1
+    assert phase(project, "dedup-init", "01")[0] == 0
+    assert phase(project, *args)[0] == 1
+    plan.write_text(PLAN.replace("external:", 'capability: {"task":"01-01-T1","target":"src/widget/scan.py",'
+                                 '"candidate":null,"verdict":"new because no scanner exists","search":"scan"}\nexternal:'))
+    settings = project / ".claude/skills/process-phase/scripts/phase_tool.settings.json"
+    settings.write_text(json.dumps(dict(json.loads(settings.read_text()), gated_from="plan_approved")))
+    folder = plan.parent
+    for name in ("01-CONTEXT.md", "01-EVIDENCE/red.txt"):
+        path = folder / name
+        path.parent.mkdir(exist_ok=True)
+        path.touch()
+    code, env = phase(project, "testlock", "--phase", "01", "--write")
+    if code:
+        tests = project / "tests/acceptance/p01_scan"
+        tests.mkdir(parents=True, exist_ok=True)
+        (tests / "test_scan.py").write_text("def test_lists_files(): pass\n")
+        assert phase(project, "testlock", "--phase", "01", "--write")[0] == 0
+    code, env = phase(project, "advance", "--to", "plan_approved")
+    assert code == 0, env
+    receipt, = (folder / "01-EVIDENCE/dedup/accepted/01-01").glob("*.json")
+    assert json.loads(receipt.read_bytes())["rows"][0]["search"] == "scan"
+    accepted_bytes = receipt.read_bytes()
+    state(project, phase_status="tests_approved")
+    assert phase(project, "advance", "--to", "plan_approved")[0] == 0  # resume after publication
+    assert receipt.read_bytes() == accepted_bytes
+    commit(project)
+    # Export the accepted evidence into fresh Git history, as after archiving a phase.
+    archive = project.parent / "archived"
+    shutil.copytree(project, archive, ignore=shutil.ignore_patterns(".git"))
+    subprocess.run(["git", "init", "-qb", "main"], cwd=archive, check=True)
+    state(archive, phase_status="complete", completed_phases='"01"')
+    commit(archive)
+    archived_plan = archive / plan.relative_to(project)
+    assert phase(archive, "check", "--plan", str(archived_plan))[0] == 0
+    archived_plan.write_text(archived_plan.read_text() + "\n")
+    assert phase(archive, "check", "--plan", str(archived_plan))[0] == 1
+    receipt.unlink()
+    assert phase(project, "check", "--plan", str(plan))[0] == 1
+
+
+def test_deferred_producer_requires_declared_output_in_earlier_dependency(project):
+    first = planned(project)
+    first.write_text(PLAN.replace("- **type:**", '- **adds:** [{"target":"src/widget/scan.py","symbol":"scan"}]\n- **type:**'))
+    second = first.with_name("01-02-PLAN.md")
+    commit(project)
+    state(project, phase_status="tests_approved")
+    assert phase(project, "dedup-init", "01")[0] == 0
+    row = dict(task="01-02-T1", target="src/widget/scan.py", candidate=dict(plan="01-01", task="01-01-T1",
+               target="src/widget/scan.py", symbol="scan"), verdict="reuses")
+    def check(wave=2, deps="[01-01]", **changes):
+        second.write_text(PLAN.replace("01-01", "01-02").replace("wave: 1", f"wave: {wave}")
+                          .replace("depends_on: []", "depends_on: " + deps)
+                          .replace("external:", "capability: " + json.dumps(dict(row, **changes)) + "\nexternal:"))
+        return phase(project, "check", "--plan", str(second))[0]
+    assert check() == 0
+    assert check(1) == check(deps="[]") == check(candidate=dict(row["candidate"], symbol="missing")) == 1
+    first.write_text(first.read_text().replace("depends_on: []", "depends_on: [01-02]"))
+    assert check() == 1
+
+
+def test_normal_adoption_pins_head_and_refuses_conflicting_contract(project):
+    plan = planned(project)
+    settings = project / ".claude/skills/process-phase/scripts/phase_tool.settings.json"
+    settings.write_text(json.dumps(dict(json.loads(settings.read_text()), gated_from="plan_approved")))
+    context = plan.parent / "01-CONTEXT.md"
+    context.write_text(context.read_text().replace("evidence_gate: required", "evidence_gate: optional"))
+    state(project, phase_status="context_approved")
+    assert phase(project, "advance", "--to", "tests_approved")[0] == 1
+    commit(project)
+    rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    assert phase(project, "advance", "--to", "tests_approved")[0] == 0
+    marker = plan.parent / "01-DEDUP-CONTRACT.json"
+    assert json.loads(marker.read_bytes())["base_commit"] == rev
+    assert phase(project, "dedup-init", "01")[0] == 0
+    marker.write_text("{}\n")
+    assert phase(project, "dedup-init", "01")[0] == 1
+    assert marker.read_text() == "{}\n"
+
+
+def test_function_rows_and_generated_plugin_share_synced_contract(project):
+    plan = planned(project)
+    (project / "src/widget/scan.py").write_text("def walk():\n    pass\n")
+    commit(project)
+    state(project, phase_status="tests_approved")
+    assert phase(project, "dedup-init", "01")[0] == 0
+    (project / ".devtools").mkdir(exist_ok=True)
+    shutil.copy(project / "scripts/components_index.settings.json", project / ".devtools/components_index.settings.json")
+    plugin = str(ROOT / "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py")
+    def codes():
+        return (phase(project, "check", "--plan", str(plan))[0],
+                tool(project, "check", "--plan", str(plan), script=plugin)[0])
+    plan.write_text(PLAN.replace("- **type:**", '- **adds:** [{"target":"src/widget/scan.py","symbol":"schedule"}]\n- **type:**'))
+    assert codes() == (1, 1)
+    plan.write_text(plan.read_text().replace("external:", 'capability: {"task":"01-01-T1","target":"src/widget/scan.py",'
+                    '"symbol":"schedule","candidate":"src/widget/scan.py","line":1,"verdict":"new because walk only traverses"}\nexternal:'))
+    assert codes() == (0, 0)
+    plan.write_text(plan.read_text().replace("new because walk only traverses", "new because "))
+    assert codes() == (1, 1)
+
+
+@pytest.mark.parametrize("adopt", [False, True])
+def test_empty_gap_inventory_respects_legacy_dec_only(project, adopt):
+    plan = planned(project)
+    commit(project)
+    if adopt:
+        state(project, phase_status="tests_approved")
+        assert phase(project, "dedup-init", "01")[0] == 0
+    state(project, phase_status="gaps_found")
+    plan.unlink()
+    (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Owner accepted fixture waiver |\n")
+    args = ("advance", "--to", "plan_approved")
+    assert phase(project, *args)[0] == 1
+    code, env = phase(project, *args, "--override", "DEC-001")
+    assert code == int(adopt), env
+    if adopt:
+        assert any(p.startswith("dedup:") for p in env["data"]["hard"])
+
+
+def test_committed_removal_cannot_readopt_phase_as_legacy(project):
+    plan = planned(project)
+    commit(project)
+    state(project, phase_status="tests_approved")
+    assert phase(project, "dedup-init", "01")[0] == 0
+    commit(project)
+    marker = plan.parent / "01-DEDUP-CONTRACT.json"
+    marker.unlink()
+    commit(project)
+    state(project, phase_status="gaps_found")
+    rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    assert phase(project, "dedup-init", "01", "--approved-rev", rev)[0] == 1
+    assert not marker.exists()
+    state(project, current_phase='"02"', completed_phases='"01"')
+    assert phase(project, "check", "--plan", str(plan))[0] == 1
+
+
+@pytest.mark.parametrize("slug", ["01-scän", "01-sca\u0308n"])
+def test_legacy_unicode_phase_retains_transition_and_explicit_check_behavior(project, slug):
+    path = planned(project)
+    dst = path.parent.with_name(slug)
+    path.parent.rename(dst)
+    plan = dst / path.name
+    plan.write_text(PLAN.replace("external: none checked\n", ""))
+    commit(project)
+    rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    state(project, phase_status="gaps_found")
+    for bad in ("00" * 20, "HEAD"):
+        assert phase(project, "dedup-init", "01", "--approved-rev", bad)[0] == 1
+    assert phase(project, "dedup-init", "01", "--approved-rev", rev)[0] == 0
+    assert phase(project, "check", "--plan", str(plan))[0] == 1
+    (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
+    assert phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")[0] == 0
+
+
+def test_pinned_excerpt_and_required_search_receipt(project):
+    plan = planned(project)
+    (project / "src/widget/job.py").write_bytes(b"# coding: latin-1\n# caf\xe9\x0c\ndef submit():\n    pass\n")
+    commit(project)
+    state(project, phase_status="tests_approved")
+    assert phase(project, "dedup-init", "01")[0] == 0
+    row = dict(task="01-01-T1", target="src/widget/scan.py", candidate="src/widget/job.py", line=3, verdict="reuses")
+    plan.write_text(PLAN.replace("external:", "capability: " + json.dumps(row) + "\nexternal:"))
+    (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
+    assert phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")[0] == 0
+    receipt, = (plan.parent / "01-EVIDENCE/dedup/accepted/01-01").glob("*.json")
+    assert json.loads(receipt.read_bytes())["rows"][0]["excerpt"] == "def submit():"
+    cfg = project / "scripts/components_index.settings.json"
+    cfg.write_text(json.dumps(dict(json.loads(cfg.read_text()), require_search=True)))
+    plan.write_text(plan.read_text().replace('"scan walk list files" (scripts/components_index.py search)', "missing"))
+    code, env = phase(project, "check", "--plan", str(plan))
+    assert code == 1 and any("missing search receipt" in m for m in messages(env))
+
+
+def test_out_of_order_phase_pins_its_own_base(project):
+    planned(project)
+    phase(project, "init", "--phase", "3")
+    state(project, current_phase='"03"', completed_phases='"01"', phase_status="context_approved")
+    (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
+    commit(project)
+    code, env = phase(project, "advance", "--to", "tests_approved", "--override", "DEC-001")
+    assert code == 0, env
+    marker, = project.glob(".planning/phases/03-*/03-DEDUP-CONTRACT.json")
+    assert json.loads(marker.read_bytes())["phase"] == "03"
+    assert not list(project.glob(".planning/phases/01-*/*DEDUP-CONTRACT.json"))
+
+
+def test_audit_requires_rows_and_summary_for_parallel_path(project):
+    plan = planned(project)
+    (project/"src/widget/submit.py").write_text("def submit():\n    pass\n")
+    commit(project)
+    def head():
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    base = head()
+    (project/"src/widget/scan.py").write_text("def schedule():\n    pass\n")
+    (project/"web").mkdir()
+    (project/"web/route.ts").write_text("export const schedule = () => true;\n")
+    commit(project)
+    code, env = phase(project, "dedup-audit", "01-01", "--base", base, "--candidate", head(), "--driver", "codex")
+    assert code == 0, env
+    data = env["data"]
+    brief = (project / data["folder"] / "review/BRIEF.md").read_text()
+    assert "Do not read planning records" in brief and "VERDICT:" not in brief
+    assert subprocess.run([*data["run"], "--dry-run"], cwd=project, capture_output=True).returncode == 0
+    assert {r["symbol"] for r in data["inventory"]} == {"<file>", "<module>", "schedule"}
+    assert phase(project, "check", "--dedup", "01-01")[0] == 1
+    import hashlib
+    review = project / data["folder"] / "review"
+    def submit(rows, author="claude", packet=None):
+        answer = {"packet_sha256": packet or data["packet_sha256"], "rows": rows}
+        raw = ("```json\n" + json.dumps(answer) + "\n```\n").encode()
+        (review/"review.md").write_bytes(raw)
+        (review/"run.json").write_text(json.dumps(dict(state="done", exit=0, reviewer=author,
+            brief_sha256=hashlib.sha256((review/"BRIEF.md").read_bytes()).hexdigest(),
+            review_sha256=hashlib.sha256(raw).hexdigest())))
+    def result():
+        return phase(project, "check", "--dedup", "01-01")[0]
+    rows = [dict(id=r["id"], verdict="ok", counterpart=None, search="submit queue", reason="reviewed scope") for r in data["inventory"]]
+    file_row = next(rows[i] for i,r in enumerate(data["inventory"]) if r["symbol"] == "<file>")
+    function = next(rows[i] for i,r in enumerate(data["inventory"]) if r["symbol"] == "schedule")
+    submit(rows)
+    assert result() == 1
+    file_row["definitions"] = [dict(symbol="schedule", line=1, verdict="parallel path",
+                               counterpart=dict(path="src/widget/submit.py",line=1),reason="same queue submission")]
+    function.update(verdict="duplicate",counterpart=dict(path="src/widget/submit.py",line=1))
+    submit(rows)
+    assert result() == 1
+    summary = plan.with_name("01-01-SUMMARY.md")
+    prefix = "dedup-retain: " + data["packet_sha256"] + "/"
+    summary.write_text(prefix + function["id"] + " Compatibility entry until migration completes\n")
+    assert result() == 1
+    summary.write_text(summary.read_text() + prefix + file_row["id"] + ".1 Existing TypeScript consumers\n")
+    assert result() == 0
+    submit(rows[:-1])
+    assert result() == 1
+    submit(rows, author="codex")
+    assert result() == 1
+    submit(rows, packet="old")
+    assert result() == 1
+    submit(rows)
+    (review/"review.md").write_text((review/"review.md").read_text() + "edited")
+    assert result() == 1
+    submit(rows)
+    (project/"docs/components/COMPONENTS.md").write_text("changed index\n")
+    assert result() == 1
+
+
+def test_zero_added_definitions_needs_no_model(project):
+    planned(project)
+    module = project/"src/widget/jobs.py"
+    module.write_text("def submit():\n    return 1\n")
+    commit(project)
+    def rev():
+        return subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+    base = rev()
+    module.write_text("def submit():\n    return 2\n")
+    commit(project)
+    code, env = phase(project,"dedup-audit","01-01","--base",base,"--candidate",rev(),"--driver","codex")
+    assert code == 0 and env["data"]["run"] == [] and env["data"]["inventory"] == []
+    assert phase(project,"check","--dedup","01-01","--base",base,"--candidate",rev())[0] == 0
+    assert phase(project,"check","--dedup","01-01","--candidate",base)[0] == 1
+    commit(project)  # publishing evidence must not invalidate its own audit
+    assert phase(project,"check","--dedup","01-01")[0] == 0
+    module.write_text(module.read_text() + "\ndef dispatch(): pass\n")
+    commit(project)
+    assert phase(project,"check","--dedup","01-01")[0] == 1
+
+
+def test_repaired_audit_preserves_old_round_and_counts_new_same_name(project):
+    planned(project)
+    mod = project/"src/widget/jobs.py"
+    mod.write_text("class First:\n    def submit(self): pass\n")
+    commit(project)
+    def head():
+        return subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+    base = head()
+    mod.write_text(mod.read_text() + "class Second:\n    def submit(self): pass\n")
+    commit(project)
+    def prepare(n):
+        return phase(project,"dedup-audit","01-01","--base",base,"--candidate",head(),"--driver","codex","--round",str(n))
+    code, env = prepare(1)
+    assert code == 0, env
+    assert {r["symbol"] for r in env["data"]["inventory"]} == {"Second","Second.submit"}
+    first = project/env["data"]["folder"]/"packet.json"
+    original = first.read_bytes()
+    mod.unlink()
+    commit(project)
+    code, env = prepare(2)
+    assert code == 0 and not env["data"]["run"] and not env["data"]["inventory"], env
+    assert phase(project,"check","--dedup","01-01")[0] == 0
+    assert first.read_bytes() == original
+
+
+def admitted_project(project, parallel=False):
+    first = planned(project)
+    module = project/"src/widget/jobs.py"
+    module.write_text("def run():\n    return 1\n")
+    template = PLAN.replace("src/widget/scan.py","src/widget/jobs.py")
+    first.write_text(template)
+    second = first.with_name("01-02-PLAN.md")
+    second.write_text(template.replace("01-01","01-02").replace("wave: 1", "wave: 1" if parallel else "wave: 2"))
+    if parallel:
+        (project/"src/widget/other.py").write_text("def first(): pass\n")
+        second.write_text(second.read_text().replace("src/widget/jobs.py","src/widget/other.py"))
+    commit(project)
+    state(project,phase_status="tests_approved")
+    (project/".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
+    assert phase(project,"dedup-init","01")[0] == 0
+    code, env = phase(project,"advance","--to","plan_approved","--override","DEC-001")
+    assert code == 0, env
+    commit(project)
+    return first, module
+
+
+def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(project):
+    first, module = admitted_project(project)
+    def g(*args):
+        return subprocess.check_output(["git",*args],cwd=project,text=True).strip()
+    base = g("rev-parse","HEAD")
+    assert phase(project,"wave-start","01","2")[0] == 1
+    code, env = phase(project,"wave-start","01","1")
+    assert code == 0, env
+    assert phase(project,"wave-start","01","1")[0] == 0
+    g("switch","-q",env["data"]["integration_branch"])
+    module.write_text("def run():\n    return 2\n")
+    g("add",str(module))
+    g("-c","user.name=t","-c","user.email=t@e","commit","-qm","candidate")
+    candidate = g("rev-parse","HEAD")
+    g("switch","-q","main")
+    accept = ("wave-accept","01","1","--candidate",candidate)
+    assert phase(project,*accept)[0] == 1
+    assert phase(project,"wave-start","01","2")[0] == 1
+    assert g("rev-parse","main") == base
+    assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 1
+    assert phase(project,"dedup-audit","01-01","--base",base,"--candidate",candidate,"--driver","codex")[0] == 0
+    code, env = phase(project,*accept)
+    assert code == 0, env
+    assert g("rev-parse","main") == candidate and module.read_text().endswith("return 2\n")
+    assert phase(project,*accept)[0] == 0
+    # Recreate a crash after Git committed the CAS and before the receipt linked.
+    accepted, = first.parent.glob("01-EVIDENCE/dedup/waves/1/*/accepted.json")
+    original = accepted.read_bytes()
+    restart = ("wave-start","01","1","--restart")
+    assert phase(project,*restart)[0] == 1
+    accepted.unlink()
+    code, env = phase(project,*restart)
+    assert code == 1 and "retry wave-accept with the original candidate" in env["error"]["message"], env
+    assert not list(accepted.parent.glob("retries/*/admitted.json"))
+    g("switch","-q","--detach",candidate)
+    assert phase(project,*accept)[0] == 0 and accepted.read_bytes() == original
+    assert g("symbolic-ref","--short","HEAD")=="main"
+    assert phase(project,"wave-start","01","2")[0] == 0
+    assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 1
+
+
+def test_parallel_wave_needs_individual_and_combined_evidence(project):
+    first, module = admitted_project(project, parallel=True)
+    def g(*a):
+        return subprocess.check_output(["git","-c","user.name=t","-c","user.email=t@e",*a],cwd=project,text=True).strip()
+    base = g("rev-parse","HEAD")
+    code, env = phase(project,"wave-start","01","1")
+    assert code == 0, env
+    branch = env["data"]["integration_branch"]
+    g("switch","-qc","track1",base)
+    module.write_text(module.read_text()+"\ndef submit(queue, item):\n    queue.append(item)\n")
+    g("add",str(module)); g("commit","-qm","track1"); a = g("rev-parse","HEAD")
+    g("switch","-qc","track2",base)
+    other=project/"src/widget/other.py"
+    other.write_text(other.read_text()+"\ndef dispatch(queue, item):\n    queue.append(item)\n")
+    g("add",str(other)); g("commit","-qm","track2"); b = g("rev-parse","HEAD")
+    g("switch","-q",branch); g("cherry-pick",a,b); tip=g("rev-parse","HEAD"); g("switch","-q","main")
+    def audit(scope,target, conflict=False):
+        import hashlib
+        code, env = phase(project,"dedup-audit",scope,"--base",base,"--candidate",target,"--driver","codex")
+        assert code == 0,env
+        data=env["data"];rows=[]; dup=None
+        for unit in data["inventory"]:
+            row=dict(id=unit["id"],verdict="ok",counterpart=None,search="queue",reason="no other submit loop on this track")
+            if conflict and unit["symbol"]=="dispatch":
+                row.update(verdict="parallel path",counterpart={"path":"src/widget/jobs.py","line":4},reason="another queue submission")
+                dup=row["id"]
+            rows.append(row)
+        review=project/data["folder"]/"review"
+        raw=("```json\n"+json.dumps(dict(packet_sha256=data["packet_sha256"],rows=rows))+"\n```\n").encode()
+        (review/"review.md").write_bytes(raw)
+        (review/"run.json").write_text(json.dumps(dict(state="done",exit=0,reviewer="claude",
+            review_sha256=hashlib.sha256(raw).hexdigest(),brief_sha256=hashlib.sha256((review/"BRIEF.md").read_bytes()).hexdigest())))
+        return data["packet_sha256"]+"/"+str(dup)
+    audit("01-01",a); audit("01-02",b)
+    for track in ("track1","track2",branch):
+        assert phase(project,"branch","--register",track,"--phase","01")[0] == 0
+    args=("wave-accept","01","1","--candidate",tip,"--track","01-01="+a,"--track","01-02="+b)
+    assert phase(project,*args)[0] == 1 and g("rev-parse","main") == base
+    finding=audit("01-wave-1",tip,True)
+    assert phase(project,*args)[0] == 1 and g("rev-parse","main") == base
+    assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 1
+    first.with_name("01-02-SUMMARY.md").write_text("dedup-retain: "+finding+" Retain this synthetic compatibility route.\n")
+    code,env=phase(project,*args)
+    assert code == 0,env
+    assert g("rev-parse","main") == tip
+    g("add",".planning/STATE.md");g("commit","-qm","retain track registrations")
+    assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 0
+
+
+def test_midimplementation_legacy_admission_and_edited_plan(project):
+    path = planned(project)
+    second = path.with_name("01-02-PLAN.md")
+    second.write_text(PLAN.replace("01-01","01-02").replace("wave: 1","wave: 2"))
+    state(project,phase_status="plan_approved")
+    (project/".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
+    commit(project)
+    rev = subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+    (project/"src/widget/scan.py").write_text("def scan(): pass\n")  # prior wave was integrated
+    commit(project)
+    code,env=phase(project,"dedup-init","01","--approved-rev",rev)
+    assert code == 0,env
+    commit(project)
+    code,env=phase(project,"wave-start","01","2")
+    assert code == 0 and env["data"]["legacy"],env
+    assert phase(project,"wave-start","01","2","--restart")[0] == 1
+    assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 0
+    state(project,phase_status="plan_approved")
+    second.write_text(second.read_text()+"\nNew gap obligation.\n")
+    commit(project)
+    assert phase(project,"wave-start","01","2")[0] == 1
+    assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 1
+
+
+def test_wave_refuses_moved_phase_or_integration_ref(project):
+    first, module = admitted_project(project)
+    def g(*a):
+        return subprocess.check_output(["git","-c","user.name=t","-c","user.email=t@e",*a],cwd=project,text=True).strip()
+    base = g("rev-parse","HEAD")
+    code, env = phase(project,"wave-start","01","1")
+    assert code == 0, env
+    branch = env["data"]["integration_branch"]
+    g("switch","-q",branch)
+    module.write_text(module.read_text().replace("1","2"))
+    g("add",str(module));g("commit","-qm","candidate");tip=g("rev-parse","HEAD")
+    g("switch","-q","main")
+    assert phase(project,"dedup-audit","01-01","--base",base,"--candidate",tip,"--driver","codex")[0] == 0
+    args=("wave-accept","01","1","--candidate",tip)
+    g("branch","-f",branch,base)
+    assert phase(project,*args)[0] == 1 and g("rev-parse","main") == base
+    g("branch","-f",branch,tip)
+    g("commit","--allow-empty","-qm","independent phase movement"); new=g("rev-parse","HEAD")
+    assert phase(project,*args)[0] == 1 and g("rev-parse","main") == new
+    code,env=phase(project,"wave-start","01","1","--restart")
+    assert code==0 and env["data"]["base"]==new and env["data"]["integration_branch"]!=branch,env
+    assert g("rev-parse",branch)==tip
+    state(project,completed_phases='"07"')
+    g("add",".planning/STATE.md");g("commit","-qm","unrelated state changed")
+    code, env = phase(project,"wave-start","01","1","--restart")
+    assert code == 1 and "cannot restart across unreviewed phase changes" in env["error"]["message"], env
+    g("revert","--no-edit","HEAD")
+    module.write_text(module.read_text()+"# direct product change\n")
+    g("add",str(module));g("commit","-qm","unreviewed change")
+    code, env = phase(project,"wave-start","01","1","--restart")
+    assert code == 1 and "cannot restart across unreviewed phase changes" in env["error"]["message"], env
+    assert len(list(first.parent.glob("01-EVIDENCE/dedup/waves/1/*/retries/*/admitted.json"))) == 1
+
+
+def test_deferred_consumer_requires_an_integrated_definition(project):
+    first = planned(project)
+    module = project/"src/widget/jobs.py"
+    module.write_text("def existing(): pass\n")
+    first.write_text(PLAN.replace("src/widget/scan.py","src/widget/jobs.py")
+        .replace("- **type:**",'- **adds:** [{"target":"src/widget/jobs.py","symbol":"submit"}]\n- **type:**')
+        .replace("external:",'capability: {"task":"01-01-T1","target":"src/widget/jobs.py","symbol":"submit",'
+                 '"candidate":null,"search":"queue","verdict":"new because queue submission is new"}\nexternal:'))
+    second = first.with_name("01-02-PLAN.md")
+    second.write_text(PLAN.replace("01-01","01-02").replace("wave: 1","wave: 2").replace("depends_on: []","depends_on: [01-01]")
+        .replace("external:",'capability: {"task":"01-02-T1","target":"src/widget/scan.py","candidate":'
+                 '{"plan":"01-01","task":"01-01-T1","target":"src/widget/jobs.py","symbol":"submit"},"verdict":"reuses"}\nexternal:'))
+    commit(project);state(project,phase_status="tests_approved")
+    (project/".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
+    assert phase(project,"dedup-init","01")[0] == 0
+    assert phase(project,"advance","--to","plan_approved","--override","DEC-001")[0] == 0
+    commit(project)
+    base=subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+    assert phase(project,"wave-start","01","1")[0] == 0
+    assert phase(project,"dedup-audit","01-01","--base",base,"--candidate",base,"--driver","codex")[0] == 0
+    assert phase(project,"wave-accept","01","1","--candidate",base)[0] == 0
+    code,env=phase(project,"wave-start","01","2")
+    assert code==1 and "producer definition" in env["error"]["message"]
+    assert not list((first.parent/"01-EVIDENCE/dedup/waves/2").glob("*/admitted.json"))
+
+
+def test_gap_wave_then_legacy_wave_advances_in_original_scope(project):
+    first = planned(project)
+    for w in (2,3):
+        name = f"01-0{w}"
+        first.with_name(name+"-PLAN.md").write_text(PLAN.replace("01-01",name).replace("wave: 1",f"wave: {w}")
+                    .replace("src/widget/scan.py",f"src/widget/work{w}.py"))
+    def g(*a):
+        return subprocess.check_output(["git","-c","user.name=t","-c","user.email=t@e",*a],cwd=project,text=True).strip()
+    state(project,phase_status="plan_approved")
+    (project/".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
+    commit(project); prior=g("rev-parse","HEAD")
+    assert phase(project,"dedup-init","01","--approved-rev",prior)[0] == 0
+    commit(project);state(project,phase_status="gaps_found")
+    second=first.with_name("01-02-PLAN.md")
+    second.write_text(second.read_text().replace("external:",'capability: {"task":"01-02-T1","target":"src/widget/work2.py","candidate":null,"search":"work","verdict":"new because no worker exists"}\nexternal:'))
+    assert phase(project,"dedup-init","01","--gap-plan","01-02","--base",g("rev-parse","HEAD"))[0] == 0
+    code,env=phase(project,"advance","--to","plan_approved","--override","DEC-001")
+    assert code==0,env
+    commit(project);base=g("rev-parse","HEAD")
+    code,env=phase(project,"wave-start","01","2")
+    assert code==0,env
+    assert phase(project,"dedup-audit","01-02","--base",base,"--candidate",base,"--driver","codex")[0] == 0
+    assert phase(project,"wave-accept","01","2","--candidate",base)[0] == 0
+    assert phase(project,"wave-start","01","3")[0] == 0
+    (project/"src/widget/work3.py").write_text("def old_work(): pass\n")
+    generated=project/"docs/components/modules/widget.md";generated.parent.mkdir(parents=True,exist_ok=True)
+    generated.write_text("Updated legacy module index.\n")
+    g("add","src/widget/work3.py",str(generated));g("commit","-qm","previously approved legacy wave")
+    code,env=phase(project,"advance","--to","implemented","--override","DEC-001")
+    assert code==0,env
+
+
+def test_plugin_audit_and_synced_audit_use_matching_config(project):
+    planned(project)
+    cfg = project/".devtools/components_index.settings.json"
+    cfg.parent.mkdir(exist_ok=True)
+    shutil.copy(project/"scripts/components_index.settings.json",cfg)
+    commit(project)
+    rev=subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+    args=("dedup-audit","01-01","--base",rev,"--candidate",rev,"--driver","codex")
+    plugin=str(ROOT/"plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py")
+    code,out=tool(project,"--format","json",*args,script=plugin)
+    assert code==0,out
+    assert phase(project,"check","--dedup","01-01")[0]==0
+    assert tool(project,"check","--dedup","01-01",script=plugin)[0]==0
+
+
+def test_phase_directory_alone_ships_the_review_helper(tmp_path):
+    template = tomllib.loads((ROOT/"examples/phase-project.devtools.toml").read_text())
+    config = {"sync":[next(e for e in template["sync"] if e["source"]=="skills/phase/process-phase")]}
+    files = sync.desired_files(ROOT,config,tmp_path)
+    assert files[".claude/skills/process-phase/scripts/review_tool.py"]["data"] == (
+        ROOT/"skills/milestone/process-phase/scripts/review_tool.py").read_bytes()
+
+
+def record_clean_fixture_review(project,data):
+    import hashlib
+    review = project / data["folder"] / "review"
+    rows = [dict(id=r["id"], verdict="ok", search="existing capability", counterpart=None,
+                 reason="no competing implementation", definitions=[]) for r in data["inventory"]]
+    raw = ("```json\n"+json.dumps(dict(packet_sha256=data["packet_sha256"],rows=rows))+"\n```\n").encode()
+    (review/"review.md").write_bytes(raw)
+    (review/"run.json").write_text(json.dumps(dict(state="done",exit=0,reviewer="claude",
+        brief_sha256=hashlib.sha256((review/"BRIEF.md").read_bytes()).hexdigest(),
+        review_sha256=hashlib.sha256(raw).hexdigest())))
+
+
+def test_colon_path_in_audit_inventory(project):
+    planned(project)
+    commit(project)
+    def head():
+        return subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+    base = head()
+    (project/"docs/a:b.md").write_text("ordinary repository path\n")
+    (project/"x:").mkdir()
+    (project/"x:/y.py").write_text("def normal(): pass\n")
+    (project/"linked.py").symlink_to("missing.py")
+    subprocess.run(["git","update-index","--add","--cacheinfo","160000,"+base+",vendor"],cwd=project,check=True)
+    subprocess.run(["git","-c","user.name=t","-c","user.email=t@e","commit","-qm","gitlink"],cwd=project,check=True)
+    subprocess.run(["git","add","docs/a:b.md","x:/y.py","linked.py"],cwd=project,check=True)
+    subprocess.run(["git","-c","user.name=t","-c","user.email=t@e","commit","-qm","link and colon paths"],cwd=project,check=True)
+    code, env = phase(project,"dedup-audit","01-01","--base",base,"--candidate",head(),"--driver","codex")
+    assert code == 0, env
+    assert {(i["path"],i["symbol"]) for i in env["data"]["inventory"]} == {
+        ("docs/a:b.md","<file>"),("x:/y.py","<module>"),("x:/y.py","normal"),
+        ("linked.py","<file>"),("vendor","<file>")}
+    record_clean_fixture_review(project,env["data"])
+    assert phase(project,"check","--dedup","01-01","--base",base,"--candidate",head())[0] == 0
+
+
+def test_supervisor_relock_allows_wave_restart_and_next_wave(project):
+    first, module = admitted_project(project)
+    test = project/"tests/acceptance/p01_scan/test_scan.py"
+    test.parent.mkdir(parents=True,exist_ok=True)
+    test.write_text("def test_scan(): assert True\n")
+    for directory in ("tests/fixtures","tests/oracles"):
+        (project/directory).mkdir()
+        (project/directory/"old.json").write_text("[]")
+    assert phase(project,"testlock","--phase","01","--write","--fixture","tests/fixtures","--fixture","tests/oracles")[0] == 0
+    commit(project)
+    assert phase(project,"wave-start","01","1")[0] == 0
+    def relock(n):
+        register = project/".planning/DECISIONS.md"
+        register.write_text(register.read_text()+f"| DEC-{n:03} | Approved oracle correction |\n")
+        test.write_text(test.read_text()+f"# corrected oracle {n}\n")
+        for directory in ("tests/fixtures","tests/oracles"):
+            (project/directory/f"orders_v{n}.json").write_text("[]")
+        assert phase(project,"testlock","--phase","01","--write","--relock","--dec",f"DEC-{n:03}",
+                     "--fixture","tests/fixtures","--fixture","tests/oracles")[0] == 0
+        commit(project)
+    relock(2)
+    code,env=phase(project,"wave-start","01","1","--restart")
+    assert code == 0, env
+    base=env["data"]["base"]
+    def g(*args):
+        return subprocess.check_output(["git","-c","user.name=t","-c","user.email=t@e",*args],cwd=project,text=True).strip()
+    g("switch","-q",env["data"]["integration_branch"])
+    module.write_text("def run():\n    return 2\n")
+    g("add",str(module));g("commit","-qm","candidate");tip=g("rev-parse","HEAD");g("switch","-q","main")
+    assert phase(project,"dedup-audit","01-01","--base",base,"--candidate",tip,"--driver","codex")[0] == 0
+    assert phase(project,"wave-accept","01","1","--candidate",tip)[0] == 0
+    accepted, = first.parent.glob("01-EVIDENCE/dedup/waves/1/*/retries/*/accepted.json")
+    original = accepted.read_bytes()
+    accepted.unlink()
+    relock(3)
+    head_before_retry = g("rev-parse","HEAD")
+    assert phase(project,"wave-accept","01","1","--candidate",tip)[0] == 0
+    assert accepted.read_bytes() == original and g("rev-parse","HEAD") == head_before_retry
+    code,env=phase(project,"wave-start","01","2")
+    assert code == 0, env
+    test.write_text("# missing re-lock\n")
+    commit(project)
+    assert phase(project,"wave-start","01","2","--restart")[0] == 1
+
+
+@pytest.mark.parametrize("direct", [True,False])
+def test_product_fixture_requires_review_before_supervisor_relock(project,direct):
+    first, module = admitted_project(project)
+    test = project/"tests/acceptance/p01_scan/test_scan.py"
+    test.parent.mkdir(parents=True,exist_ok=True)
+    test.write_text("def test_scan(): pass\n")
+    oracle = project/"oracles"
+    oracle.mkdir()
+    (oracle/"first.json").write_text("[]")
+    lock = ("testlock","--phase","01","--write","--fixture","oracles")
+    assert phase(project,*lock)[0] == 0
+    commit(project)
+    code,env=phase(project,"wave-start","01","1")
+    assert code == 0
+    base=env["data"]["base"]
+    def g(*args):
+        return subprocess.check_output(["git","-c","user.name=t","-c","user.email=t@e",*args],cwd=project,text=True).strip()
+    integration = env["data"]["integration_branch"]
+    if not direct:
+        g("switch","-q",integration)
+    (oracle/"helper.py").write_text("def run(): return 3\n")
+    if direct:
+        assert phase(project,*lock,"--relock","--dec","DEC-001")[0] == 0
+        commit(project)
+        assert phase(project,"wave-start","01","1","--restart")[0] == 1
+    else:
+        g("add","oracles/helper.py")
+        g("commit","-qm","new fixture in product scope")
+    tip = g("rev-parse","HEAD")
+    if not direct:
+        g("switch","-q","main")
+    code,env=phase(project,"dedup-audit","01-01","--base",base,"--candidate",tip,"--driver","codex")
+    assert code == 0 and any(r["symbol"]=="run" for r in env["data"]["inventory"]),env
+    if not direct:
+        assert phase(project,"wave-accept","01","1","--candidate",tip)[0] == 1
+        record_clean_fixture_review(project,env["data"])
+        assert phase(project,"wave-accept","01","1","--candidate",tip)[0] == 0
+        assert phase(project,*lock,"--relock","--dec","DEC-001")[0] == 0
+        commit(project)
+        assert phase(project,"wave-start","01","2")[0] == 0
+
+
+def test_unparseable_python_and_unusual_git_names_need_review(project):
+    planned(project)
+    commit(project)
+    def head():
+        return subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+    base = head()
+    names = ["docs/back\\slash.md","docs/embedded\nnewline.md","docs/embedded\rreturn.md","src/widget/template.py"]
+    for path in names:
+        (project/path).write_text("def {{name}}(): pass\n")
+    commit(project)
+    code, env = phase(project,"dedup-audit","01-01","--base",base,"--candidate",head(),"--driver","codex")
+    assert code == 0, env
+    assert {i["path"] for i in env["data"]["inventory"] if i["symbol"]=="<file>"} == set(names)
+    assert env["data"]["run"]
+
+
+def test_audit_inventories_deep_python_expression(project):
+    planned(project)
+    commit(project)
+    def head():
+        return subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+    base = head()
+    (project/"src/widget/deep.py").write_text("def outer():\n    def inner():\n        return " +
+                                             " + ".join(["'a'"]*1200) + "\n    return inner()\n")
+    commit(project)
+    code, env = phase(project,"dedup-audit","01-01","--base",base,"--candidate",head(),"--driver","codex")
+    assert code == 0, env
+    assert {i["symbol"] for i in env["data"]["inventory"]} == {"<module>","outer","outer.inner"}

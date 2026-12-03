@@ -1,0 +1,78 @@
+{
+  "base": "HEAD",
+  "claims": [],
+  "created": "2026-12-03T16:28:13.517955+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "f085fa328babfd8f235a19ffccf1543972356b76b7ed3447fbfb61493692bc3f"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "91cb58b24e57640e41051ba9a37671e77900efe143802b732ebe4b175a29169d"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "e222788bfc090a846e67fe4df57c9ddd692d1a6520e23c57f57f86490a282f83"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "246a6387221ae9ed8e7b362df6959a816c0a2a1e8f98481beec0cecfe3976486"
+    },
+    {
+      "path": "docs/components.html",
+      "sha256": "71191f786605afaf204bf9ea7b536d7b991ff8bca3c950f2c1d7fd898df6102a"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "c09524694680d853e095bd8bd141ea9a3b7a959c4fce3f1f6088b8ddb1035133"
+    },
+    {
+      "path": "examples/phase-project.devtools.toml",
+      "sha256": "d8af63c02f8cee2fb056e32b80c45da0ec10f13ebbf6a2d83a34d9c7b216762f"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "bcaa8626bba7898922dc8529c4f5e1bc9c14f7fb04ba0ba9ab06ca69b067793a"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "28154bb0af8f420f7d3d26b50c19320a627c193036d35222ab762a7be71ac335"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/implement.md",
+      "sha256": "1dca33eb2c57ed07900e3386f80f5f3c897634997db857abdf667466ab9e5278"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "ecb621133765560c44a68f8b85ac7ca5d09c16713ea44042849ee0b62998fbed"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "9d8f0ad54dad3ed7d11c46f55fdf13fc6cf329fb05d77285c8ca32656919e9b7"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "ecb621133765560c44a68f8b85ac7ca5d09c16713ea44042849ee0b62998fbed"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "78ce640a108d549ac2d827ee653a4d7fe04c39ae973bf7e300a0d512189dc739"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/phase-2-spec.md",
+      "sha256": "06f3c11a2a8baf2f72efb96d39093a0e5ac6746fc160032322b68b4d6bbfadad"
+    }
+  ],
+  "head": "ddd211a8faf27d37d2127eb1e473fd3c4cc2ab9c",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/duplication-audit/notes/phase-2-spec.md (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Independently review the phase 2 diff against the approved spec. Cover inventory, tamper/stale checks, dispositions and freshness of the independent review. Include refactoring findings. Run only named new tests (test_audit_requires_rows_and_summary_for_parallel_path and test_zero_added_definitions_needs_no_model) or targeted probes. No broad suite is needed.",
+  "subject": "phase",
+  "version": 1
+}

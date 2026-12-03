@@ -475,13 +475,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The milestone workflow
 
 ### review.rounds
-- does: Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only or Claude Code in plan mode with the brief as its prompt, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py)
+- does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only or Claude Code in plan mode with the brief as its prompt, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py)
 - verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples
 - status: canonical
-- modules: skills/milestone/process-phase/scripts/review_tool.py
+- modules: skills/milestone/process-phase/scripts/review_tool.py, skills/phase/process-phase/scripts/review_tool.py
 - uses: (none)
 - used_by: (none)
-- run_by: coders.attribution
+- run_by: coders.attribution, phase.state
 - tests: tests/test_review_tool.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is a Stop, exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value of the settings checked for its type); does and verbs still true
@@ -489,19 +489,19 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The phase workflow
 
 ### phase.state
-- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete. Orders up to four numeric phase segments and locks each phase’s own acceptance files.
+- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete. Admits isolated waves and conditionally fast-forwards the registered branch after individual and combined checks. Inventories product changes for independent duplication reviews and checks their dispositions. Pins the planning base and verifies proposed capabilities against definitions, negative searches or earlier producer declarations. Orders up to four numeric phase segments and locks each phase’s own acceptance files.
 - verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
 - status: canonical
 - modules: skills/phase/process-phase/scripts/phase_tool.py
 - uses: (none)
 - used_by: (none)
-- runs: components.rules, phase.coder_pool
+- runs: components.rules, phase.coder_pool, review.rounds
 - run_by: commits.check, components.rules, phase.codex_gate
 - part_of: subsystem.phase_status, subsystem.rule_check
 - also_runs: components.rules
 - tests: tests/test_tools.py, tests/test_phase_branches.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
-- reread: 2026-12-02. The outcomes reader documents its native schema. When phase fact judgment is unavailable, the recovery message names GND 0.7.1.
+- reread: 2026-12-03. Restart checks the previous admission and recognizes a supervisor decision and test re-lock, including declared fixture directories. The audit and re-lock share one product classification. Audit packets represent links without following them and retain file review when Python parsing is unavailable. Qualified names are inventoried without recursion over the AST. Prior review: 2026-12-02. The outcomes reader documents its native schema. When phase fact judgment is unavailable, the recovery message names GND 0.7.1.
 
 ### phase.coder_pool
 - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
@@ -558,7 +558,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: components.rules -> phase.state -> components.index
 - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
-- reread: 2026-12-02. The outcomes reader documents its native schema. The four shipped rule gates exercised the existing population flow with GND 0.7.1.
+- reread: 2026-12-03. The phase tool binds wave admission and conditional integration to its branch and prior review evidence.
 
 ### subsystem.phase_status
 - does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, and checks probe evidence on the transition into Verify. Resolves nested phase IDs in roadmap and state before reporting the active step.
@@ -568,4 +568,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: phase.state -> phase.coder_pool
 - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
-- reread: 2026-12-02. The outcomes reader documents its native schema. The phase tool change concerns recovery guidance for rule judgment. Phase status still reads track capacity from the coder pool.
+- reread: 2026-12-03. The phase tool binds wave admission and conditional integration to its branch and prior review evidence.

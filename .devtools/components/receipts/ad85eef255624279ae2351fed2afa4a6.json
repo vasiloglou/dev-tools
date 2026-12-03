@@ -1,0 +1,52 @@
+{
+  "query": "review helper independent sync duplicate",
+  "time": "2026-12-03T17:51:36.854291+00:00",
+  "head": "64d4145fe8a43d9b447aa3f488d3540f4a0b9cce",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.read_components",
+        "skills.components.scripts.components_index.lead_names",
+        "skills.components.scripts.components_index.record_search",
+        "skills.components.scripts.components_index.review"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "component",
+      "id": "plugins.build"
+    },
+    {
+      "kind": "component",
+      "id": "review.rounds"
+    }
+  ],
+  "version": 1,
+  "id": "ad85eef255624279ae2351fed2afa4a6"
+}

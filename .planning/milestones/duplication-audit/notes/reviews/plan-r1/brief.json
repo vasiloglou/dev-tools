@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-03T15:19:12.621805+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/duplication-audit/notes/duplication-audit-plan.md",
+      "sha256": "5575d023e50141dbf26a6579f229540f3cabc7071fd181fb1cd2212bc494f12e"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/phase-1-spec.md",
+      "sha256": "0dd8ebacdf4e259d0c8a8697740e80aaa9405b3cfbb2b1ef93f608f5cdf3392d"
+    }
+  ],
+  "head": "1e6c39f7a27691241c53636f2f190a8a16a2ccbc",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the proposed phases enforce issue 74 through the delivered phase workflow, including parallel waves and upgrades, and are their acceptance cases executable?",
+  "subject": "plan",
+  "version": 1
+}

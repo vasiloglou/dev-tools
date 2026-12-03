@@ -1,0 +1,130 @@
+diff --git a/examples/phase-project.devtools.toml b/examples/phase-project.devtools.toml
+index 7ace17c..203e8c1 100644
+--- a/examples/phase-project.devtools.toml
++++ b/examples/phase-project.devtools.toml
+@@ -8,12 +8,9 @@
+ # The first index write also creates a starter catalog.
+ after_apply = ["python3 scripts/components_index.py write", "python3 .devtools/commit-checks/scripts/install.py --after-sync"]
+ 
+-# `declined` lists what dev-tools ships and this project leaves out on purpose. `apply` and
+-# `check` name a shipped unit the project does not take when a synced file names it, and a
+-# unit added to dev-tools since the last sync; a path here ends both for that unit, and a
+-# folder covers every unit under it. A workflow folder the project takes nothing from (here,
+-# skills/milestone) is never named, so this example needs no line.
+-# declined = ["skills/<the unit>"]
++# This project takes the review runner from the milestone workflow. The other
++# milestone skills are intentionally excluded because the phase workflow is installed.
++declined = ["skills/milestone/process-milestone", "skills/milestone/start-milestone", "skills/milestone/review-pr"]
+ 
+ [[sync]]
+ source = "skills/phase/process-phase"
+diff --git a/skills/phase/process-phase/references/implement.md b/skills/phase/process-phase/references/implement.md
+index 56eb4ec..6e650fe 100644
+--- a/skills/phase/process-phase/references/implement.md
++++ b/skills/phase/process-phase/references/implement.md
+@@ -19,7 +19,7 @@ review is optional, not part of every write round. The validation policy in
+ 
+ - Plans run in `wave` order; tasks within a plan run strictly in sequence.
+ - **Admit work before dispatch.** Run `phase_tool.py wave-start NN W` from the registered phase checkout before any adopted plan, direct supervisor task or coder starts. Commit approved plans, their contract and acceptance receipts first. The command creates and names the integration branch. Check out that branch for a solo plan. For parallel plans start tracks from the admitted base, then cherry-pick their commits onto the integration branch. Where branch registration is enabled, register each local integration and track branch with `branch --register NAME --phase NN` before dispatch. Registration-only edits to STATE can remain pending during acceptance. Keep concurrent work within the admitted wave and its track limit. A later-wave task waits even if its inputs appear ready. Never commit provisional work to the phase branch.
+-- From the phase checkout, prepare and check each plan audit against the admitted base and its candidate. For parallel plans also audit `NN-wave-W` at the integrated candidate. Run `phase_tool.py wave-accept NN W --candidate FULL_SHA`; for a parallel wave pass a separate `--track NN-MM=FULL_SHA` for each plan. The phase ref moves only after the checks succeed, to that exact commit. Commit the evidence and SUMMARY. Retry interrupted acceptance with the same inputs. To rebuild an unaccepted wave after its phase head moves, run `wave-start NN W --restart` and audit the new candidate against its recorded base. Earlier admissions are retained. Keep the candidate branch and reviewed commits available through Verify.
++- From the phase checkout, prepare and check each plan audit against the admitted base and its candidate. For parallel plans also audit `NN-wave-W` at the integrated candidate. Run `phase_tool.py wave-accept NN W --candidate FULL_SHA`; for a parallel wave pass a separate `--track NN-MM=FULL_SHA` for each plan. The phase ref moves only after the checks succeed, to that exact commit. Commit the evidence and SUMMARY. Retry interrupted acceptance with the same inputs. If the candidate is already installed, finish acceptance with the original candidate. To rebuild an unaccepted wave after an empty, evidence-only or registration-only move, run once `wave-start NN W --restart` and audit the new candidate against its recorded base. A direct product change must be reconciled before restarting. Each explicit restart retains the previous admission. Keep the candidate branch and reviewed commits available through Verify.
+ - **Parallel plans.** Two or more remaining plans may run concurrently when they are independent: no shared files, and no task in one names a file, module or tool another produces. Each has its own coder session and scope/testlock check restricted to its own files; commits stay one per task.
+ - Before the first task resolve the coder pool (§1.1). The supervisor never writes task code itself.
+ 
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index ccb933b..a495025 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -1492,6 +1492,12 @@ def plan_order(nn: str, plans: dict) -> tuple:
+ SHOWN_FILES = 5  # the files named in one line about two plans; the line counts the rest
+ 
+ 
++def wave_shared_paths():
++    """Index outputs, the capabilities file and configured paths shared by plans."""
++    files, folders = index_paths()
++    return sorted(files) + list(folders) + [SETTINGS["capabilities_target"]] + list(SETTINGS["shared_files"])
++
++
+ def check_plan_order(pl: Planning, nn: str, plans: dict) -> tuple:
+     """How the plans of a phase are ordered and what they share; returns (issues, warnings).
+ 
+@@ -1519,8 +1525,7 @@ def check_plan_order(pl: Planning, nn: str, plans: dict) -> tuple:
+             if plan["wave"] and by_id[dep][1]["wave"] and by_id[dep][1]["wave"] > plan["wave"]:
+                 issues.append(issue(name, 0, "plans", "depends_on names %s, which is in a later wave (%d) than this plan (%d)"
+                                     % (dep, by_id[dep][1]["wave"], plan["wave"])))
+-    files, folders = index_paths()
+-    shared = sorted(files) + list(folders) + [PLANNING + "/", SETTINGS["capabilities_target"]] + list(SETTINGS["shared_files"])
++    shared = wave_shared_paths() + [PLANNING + "/"]
+     waves = {}
+     for plan_id in sorted(after):
+         waves.setdefault(by_id[plan_id][1]["wave"], []).append(plan_id)
+@@ -2722,9 +2727,7 @@ def wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later):
+         if record["plans"] != sorted(p["id"] for p in members) or not wave_unchanged(pl,nn,old,record["base"],permitted):
+             return False
+         old = record["base"]
+-        files, folders = index_paths()
+-        permitted = ([f for p in members for t in p["tasks"] for f in t["files"]] +
+-                     list(files) + list(folders) + [SETTINGS["capabilities_target"]] + list(SETTINGS["shared_files"]))
++        permitted = [f for p in members for t in p["tasks"] for f in t["files"]] + wave_shared_paths()
+     return wave_unchanged(pl,nn,old,head,permitted)
+ 
+ 
+@@ -2833,6 +2836,7 @@ def cmd_wave(pl, args):
+             plans, waves, legacy, home = wave_layout(pl,nn)
+             legacy_here = any(p["id"] in legacy and p["wave"] == w for p in phase_plans(pl,nn).values())
+             if w not in waves and legacy_here and args.cmd == "wave-start":
++                dedup_require(not args.restart, "legacy waves have no audited admission to restart")
+                 wave_previous(pl,nn,plans,waves,home,w,head)
+                 names = sorted(p["id"] for p in phase_plans(pl,nn).values() if p["wave"] == w and p["id"] in legacy)
+                 if any(i < w for i in waves):
+@@ -2851,6 +2855,11 @@ def cmd_wave(pl, args):
+                 if args.restart:
+                     dedup_require((folder/"admitted.json").is_file() and not (folder/"accepted.json").exists(),
+                                   "restart requires an admitted, unaccepted wave")
++                    prior = wave_record(pl,folder,"admitted")
++                    dedup_require(dedup_read(pl.root,folder/"integrations"/(head+".json")) is None,
++                                  "integration is already installed; retry wave-accept with the original candidate")
++                    dedup_require(wave_unchanged(pl,nn,prior["base"],head),
++                                  "cannot restart across unreviewed phase changes")
+                     folder = wave_attempt(original,True)
+                 previous = dedup_read(pl.root,folder/"admitted.json")
+                 dedup_require(previous is None or previous["base"] == head, "wave already admitted at another base")
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index cd90767..d64d16d 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -4347,7 +4347,11 @@ def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(proj
+     # Recreate a crash after Git committed the CAS and before the receipt linked.
+     accepted, = first.parent.glob("01-EVIDENCE/dedup/waves/1/*/accepted.json")
+     original = accepted.read_bytes()
++    restart = ("wave-start","01","1","--restart")
++    assert phase(project,*restart)[0] == 1
+     accepted.unlink()
++    assert phase(project,*restart)[0] == 1
++    assert not list(accepted.parent.glob("retries/*/admitted.json"))
+     g("switch","-q","--detach",candidate)
+     assert phase(project,*accept)[0] == 0 and accepted.read_bytes() == original
+     assert g("symbolic-ref","--short","HEAD")=="main"
+@@ -4419,6 +4423,7 @@ def test_midimplementation_legacy_admission_and_edited_plan(project):
+     commit(project)
+     code,env=phase(project,"wave-start","01","2")
+     assert code == 0 and env["data"]["legacy"],env
++    assert phase(project,"wave-start","01","2","--restart")[0] == 1
+     assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 0
+     state(project,phase_status="plan_approved")
+     second.write_text(second.read_text()+"\nNew gap obligation.\n")
+@@ -4449,6 +4454,14 @@ def test_wave_refuses_moved_phase_or_integration_ref(project):
+     code,env=phase(project,"wave-start","01","1","--restart")
+     assert code==0 and env["data"]["base"]==new and env["data"]["integration_branch"]!=branch,env
+     assert g("rev-parse",branch)==tip
++    state(project,phase_status="implemented")
++    g("add",".planning/STATE.md");g("commit","-qm","status changed")
++    assert phase(project,"wave-start","01","1","--restart")[0] == 1
++    g("revert","--no-edit","HEAD")
++    module.write_text(module.read_text()+"# direct product change\n")
++    g("add",str(module));g("commit","-qm","unreviewed change")
++    assert phase(project,"wave-start","01","1","--restart")[0] == 1
++    assert len(list(first.parent.glob("01-EVIDENCE/dedup/waves/1/*/retries/*/admitted.json"))) == 1
+ 
+ 
+ def test_deferred_consumer_requires_an_integrated_definition(project):

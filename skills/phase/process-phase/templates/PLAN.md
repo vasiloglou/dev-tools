@@ -33,6 +33,7 @@ searched: <queries (scripts/components_index.py search ...), git grep on earlier
 external: <dependency names checked, with version>
 reuse: <component or subsystem ids, e.g. area.capability (adapt: ...)>
 new_component: <area.capability because <reason no existing component fits>; delete this line when nothing new is built>
+<!-- Add one capability: JSON row for each task addition. See references/plan.md for candidate and negative-search examples. -->
 Proven method: <prove.md section this plan automates, with its measured cost, time and agent turns as the budget; a heavier existing step is not reuse>.
 
 ## Constitution check
@@ -50,6 +51,7 @@ Proven method: <prove.md section this plan automates, with its measured cost, ti
 - **unit_tests:** `tests/unit/<pkg>/test_<topic>.py` (written first, must fail)
 - **read_first:** `src/<package>/...`
 - **files:** `src/<package>/<pkg>/<module>.py`
+- **adds:** []
 - **action:** <concrete change>
 - **verify:** `.venv/bin/python -m pytest tests/unit/<pkg>/test_<topic>.py -q` plus directly affected acceptance ids
 - **acceptance:**

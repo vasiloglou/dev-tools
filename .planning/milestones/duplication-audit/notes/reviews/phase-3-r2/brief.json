@@ -1,0 +1,136 @@
+{
+  "base": "HEAD",
+  "claims": [],
+  "created": "2026-12-03T17:01:30.120788+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/phase-3-r2/diff.patch",
+      "sha256": "0f98d5bfb5ec14b59e63b5273bedab905e587d30ca72f666e300522f6bbe37cb"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "7887ef33cad9e632b9d722613103348ef9c1c5810d6bcfc0520d9f06ddd19d5d"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "596fb5e52fddaa421eaad7d6fa0a83595f17d240c8e77ef2bfbd3154c68648f4"
+    },
+    {
+      "path": "agents/phase-implementer.md",
+      "sha256": "94bb7d9c4bfd102acf229306333424697e5271a06f5bff72e6e10f705c6c71dd"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "5f30f682ec06500cbc89e949d22b27383646e8e7004b8714841c793a41ce8aec"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "5fb00b4dcecdc64ae62e67216b8db940a5c96edb32c05ded6e1581ffde2d0ad9"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "e9f5beb35d63a24599859160adf7aab17d3dc6f4a5fd06a50444faeaf7a67659"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "5ff4d17e5ca1258d44ebe75c61eed59fd907ad86549e99d629d2311883d1368c"
+    },
+    {
+      "path": "plugins/dvt-phase/agents/phase-implementer.md",
+      "sha256": "f5844f5ae74b6c14927635054cdd7fb4a0da8688b83f97ce6a819fe1fe492156"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/SKILL.md",
+      "sha256": "7c6a529395891d54e95686200e0a31e96516e5d43060ec22553966fceb0e1481"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/implement.md",
+      "sha256": "9e97be8fc2a565018b20d7169255d670fbec01da1077d9c7be8ab68461179fc0"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "10cc840c4a5df37b4986077c06db2de81ede05aa54fcdcf976a3dafdb36c519d"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "8ff808ee988418118577b8cdaa3cd524eb21b6ae4c473da396afb8648b6adc56"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "ebf0b5f3ab43f8b66866f36fbdb5dbaba32c309da9d9653c71f479da5fdb9cfd"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "10cc840c4a5df37b4986077c06db2de81ede05aa54fcdcf976a3dafdb36c519d"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "3b77cc39f6a1ec3f5ed518fe92ce00edf03ea2615b47f458b024ce137ff58d0a"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/phase-3-spec.md",
+      "sha256": "56eeb5c23c7528935854b395a00454f4e085f82be6558f8569eaf2142b53de9b"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/01-01-SUMMARY.md",
+      "sha256": "263f0473bc0fd4aaf7a8cca505ca69e5a4bdaff902cec0da2980f2d86600884c"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/BRIEF.md",
+      "sha256": "3520bd16a1a165434df28bbb3d2ce0937eee6835857c2e082d6470ec5b76cb43"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/README.md",
+      "sha256": "16b4ba9917fd468b0d5431578a33a2f472eaa759624e6abf1d9b86f031891ea8"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/brief.json",
+      "sha256": "0f9e1f59e441189dcc426414018a2d7d164deb09042c926736b211828e58afef"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/gates.json",
+      "sha256": "dc2c4a03d2330727ee4d03bbd64907ba9ea40657f2ce99ae2ec33752adde6b43"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/packet.json",
+      "sha256": "af7b4136a86ef993164855548217c3e9684cc262c78399a60e630e058ce5fa68"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/review.md",
+      "sha256": "981f4231cfee666a17b37ee3acef2cd27799f92e6deaa4ef3c2d12de91605956"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/rehearsal/run.json",
+      "sha256": "c55ab981be4ae58c3097eeddf0dd7714641b352a99afd5146efdaa638f50a166"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/phase-3-r1/FINDINGS.md",
+      "sha256": "60c0287112ec30669658c610faa2ff176bdf6a0142cffd6940e6746f78f5c3af"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/phase-3-r1/review.md",
+      "sha256": "f7d1c5bd5221c0f13f008c9a6effd92b35d9a8b97c360f72efebcaec29225b7e"
+    }
+  ],
+  "head": "0fa598c4a070fc9e967da7029f0fec9e45cdec19",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/duplication-audit/notes/phase-3-spec.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/01-01-SUMMARY.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/README.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/gates.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/packet.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/rehearsal/run.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/reviews/phase-3-r1/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/duplication-audit/notes/reviews/phase-3-r1/review.md (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Verify the phase 3 repairs F1\u2013F8, especially the parallel branch ownership rule and an adopted gap followed by legacy work. The owner explicitly supplies the historical approval revision. Focus on actionable regressions. Use foreground targeted checks only (parallel_wave_needs and gap_wave_then_legacy), no background jobs. Return a concise verdict and refactoring assessment.",
+  "subject": "phase",
+  "version": 1
+}

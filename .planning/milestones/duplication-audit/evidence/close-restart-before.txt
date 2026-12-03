@@ -1,0 +1,101 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate ____
+
+project = PosixPath('/private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/pytest-of-nikolaosvasiloglou/pytest-16315/test_solo_wave_refuses_early_d0/widget')
+
+    def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(project):
+        first, module = admitted_project(project)
+        def g(*args):
+            return subprocess.check_output(["git",*args],cwd=project,text=True).strip()
+        base = g("rev-parse","HEAD")
+        assert phase(project,"wave-start","01","2")[0] == 1
+        code, env = phase(project,"wave-start","01","1")
+        assert code == 0, env
+        assert phase(project,"wave-start","01","1")[0] == 0
+        g("switch","-q",env["data"]["integration_branch"])
+        module.write_text("def run():\n    return 2\n")
+        g("add",str(module))
+        g("-c","user.name=t","-c","user.email=t@e","commit","-qm","candidate")
+        candidate = g("rev-parse","HEAD")
+        g("switch","-q","main")
+        accept = ("wave-accept","01","1","--candidate",candidate)
+        assert phase(project,*accept)[0] == 1
+        assert phase(project,"wave-start","01","2")[0] == 1
+        assert g("rev-parse","main") == base
+        assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 1
+        assert phase(project,"dedup-audit","01-01","--base",base,"--candidate",candidate,"--driver","codex")[0] == 0
+        code, env = phase(project,*accept)
+        assert code == 0, env
+        assert g("rev-parse","main") == candidate and module.read_text().endswith("return 2\n")
+        assert phase(project,*accept)[0] == 0
+        # Recreate a crash after Git committed the CAS and before the receipt linked.
+        accepted, = first.parent.glob("01-EVIDENCE/dedup/waves/1/*/accepted.json")
+        original = accepted.read_bytes()
+        restart = ("wave-start","01","1","--restart")
+        assert phase(project,*restart)[0] == 1
+        accepted.unlink()
+>       assert phase(project,*restart)[0] == 1
+E       assert 0 == 1
+
+tests/test_tools.py:4353: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 82}
+not taken, and named by a file this project has:
+  skills/milestone/process-milestone
+      named by .claude/skills/dev-handoff/references/handoff.md
+  skills/milestone/review-pr
+      named by .claude/skills/handle-issue/SKILL.md
+  skills/milestone/start-milestone
+      named by .claude/skills/handle-issue/SKILL.md
+to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, add its path to `declined` there
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+_______________ test_wave_refuses_moved_phase_or_integration_ref _______________
+
+project = PosixPath('/private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/pytest-of-nikolaosvasiloglou/pytest-16315/test_wave_refuses_moved_phase_0/widget')
+
+    def test_wave_refuses_moved_phase_or_integration_ref(project):
+        first, module = admitted_project(project)
+        def g(*a):
+            return subprocess.check_output(["git","-c","user.name=t","-c","user.email=t@e",*a],cwd=project,text=True).strip()
+        base = g("rev-parse","HEAD")
+        code, env = phase(project,"wave-start","01","1")
+        assert code == 0, env
+        branch = env["data"]["integration_branch"]
+        g("switch","-q",branch)
+        module.write_text(module.read_text().replace("1","2"))
+        g("add",str(module));g("commit","-qm","candidate");tip=g("rev-parse","HEAD")
+        g("switch","-q","main")
+        assert phase(project,"dedup-audit","01-01","--base",base,"--candidate",tip,"--driver","codex")[0] == 0
+        args=("wave-accept","01","1","--candidate",tip)
+        g("branch","-f",branch,base)
+        assert phase(project,*args)[0] == 1 and g("rev-parse","main") == base
+        g("branch","-f",branch,tip)
+        g("commit","--allow-empty","-qm","independent phase movement"); new=g("rev-parse","HEAD")
+        assert phase(project,*args)[0] == 1 and g("rev-parse","main") == new
+        code,env=phase(project,"wave-start","01","1","--restart")
+        assert code==0 and env["data"]["base"]==new and env["data"]["integration_branch"]!=branch,env
+        assert g("rev-parse",branch)==tip
+        module.write_text(module.read_text()+"# direct product change\n")
+        g("add",str(module));g("commit","-qm","unreviewed change")
+>       assert phase(project,"wave-start","01","1","--restart")[0] == 1
+E       assert 0 == 1
+
+tests/test_tools.py:4458: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 82}
+not taken, and named by a file this project has:
+  skills/milestone/process-milestone
+      named by .claude/skills/dev-handoff/references/handoff.md
+  skills/milestone/review-pr
+      named by .claude/skills/handle-issue/SKILL.md
+  skills/milestone/start-milestone
+      named by .claude/skills/handle-issue/SKILL.md
+to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, add its path to `declined` there
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+=========================== short test summary info ============================
+FAILED tests/test_tools.py::test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate
+FAILED tests/test_tools.py::test_wave_refuses_moved_phase_or_integration_ref
+2 failed, 261 deselected in 10.71s

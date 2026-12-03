@@ -1,0 +1,32 @@
+checking c2b0a86ae65f8cb6d8177574d7278fa8ece4d6da
+component index: /private/tmp/dev-tools-gnd071.xxScc9/test-env/bin/python3 -I /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-wz4td1au/checkout/plugins/dvt-milestone/skills/components/scripts/components_index.py --root /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-wz4td1au/checkout changed --base 1e6c39f7a27691241c53636f2f190a8a16a2ccbc --strict --index-only
+changed against 1e6c39f7a27691241c53636f2f190a8a16a2ccbc (1e6c39f): 26 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: /private/tmp/dev-tools-gnd071.xxScc9/test-env/bin/python3 -I /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-wz4td1au/checkout/plugins/dvt-milestone/skills/components/scripts/components_index.py --root /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-wz4td1au/checkout changed --range 1e6c39f7a27691241c53636f2f190a8a16a2ccbc..c2b0a86ae65f8cb6d8177574d7278fa8ece4d6da
+search rules: no new findings
+component search exited 0
+skip: phase branch checker not installed
+checking ddd211a8faf27d37d2127eb1e473fd3c4cc2ab9c
+component index: /private/tmp/dev-tools-gnd071.xxScc9/test-env/bin/python3 -I /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-yxy2p2z3/checkout/plugins/dvt-milestone/skills/components/scripts/components_index.py --root /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-yxy2p2z3/checkout changed --base c2b0a86ae65f8cb6d8177574d7278fa8ece4d6da --strict --index-only
+changed against c2b0a86ae65f8cb6d8177574d7278fa8ece4d6da (c2b0a86): 29 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: /private/tmp/dev-tools-gnd071.xxScc9/test-env/bin/python3 -I /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-yxy2p2z3/checkout/plugins/dvt-milestone/skills/components/scripts/components_index.py --root /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-yxy2p2z3/checkout changed --range c2b0a86ae65f8cb6d8177574d7278fa8ece4d6da..ddd211a8faf27d37d2127eb1e473fd3c4cc2ab9c
+search rules: no new findings
+component search exited 0
+skip: phase branch checker not installed
+checking 0fa598c4a070fc9e967da7029f0fec9e45cdec19
+component index: /private/tmp/dev-tools-gnd071.xxScc9/test-env/bin/python3 -I /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-5mfiifzc/checkout/plugins/dvt-milestone/skills/components/scripts/components_index.py --root /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-5mfiifzc/checkout changed --base ddd211a8faf27d37d2127eb1e473fd3c4cc2ab9c --strict --index-only
+changed against ddd211a8faf27d37d2127eb1e473fd3c4cc2ab9c (ddd211a): 33 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: /private/tmp/dev-tools-gnd071.xxScc9/test-env/bin/python3 -I /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-5mfiifzc/checkout/plugins/dvt-milestone/skills/components/scripts/components_index.py --root /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-5mfiifzc/checkout changed --range ddd211a8faf27d37d2127eb1e473fd3c4cc2ab9c..0fa598c4a070fc9e967da7029f0fec9e45cdec19
+search rules: no new findings
+component search exited 0
+skip: phase branch checker not installed
+checking 8dd82730354c217c62425505c7a480e3e6a55aea
+component index: /private/tmp/dev-tools-gnd071.xxScc9/test-env/bin/python3 -I /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-lusig_l9/checkout/plugins/dvt-milestone/skills/components/scripts/components_index.py --root /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-lusig_l9/checkout changed --base 0fa598c4a070fc9e967da7029f0fec9e45cdec19 --strict --index-only
+changed against 0fa598c4a070fc9e967da7029f0fec9e45cdec19 (0fa598c): 40 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: /private/tmp/dev-tools-gnd071.xxScc9/test-env/bin/python3 -I /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-lusig_l9/checkout/plugins/dvt-milestone/skills/components/scripts/components_index.py --root /private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/commit-checks-lusig_l9/checkout changed --range 0fa598c4a070fc9e967da7029f0fec9e45cdec19..8dd82730354c217c62425505c7a480e3e6a55aea
+search rules: no new findings
+component search exited 0
+skip: phase branch checker not installed

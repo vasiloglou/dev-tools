@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-03T15:23:49.249728+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/duplication-audit/notes/duplication-audit-plan.md",
+      "sha256": "6a73d7f83381799a0bd31d46143bd4f56b08ede1375d94ef61057e9d7acab27c"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/phase-1-spec.md",
+      "sha256": "db8069ff43e11576a9cd1be85fa39c13c367d4c7af021bc5dccb5c2605b8b326"
+    }
+  ],
+  "head": "1e6c39f7a27691241c53636f2f190a8a16a2ccbc",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Which round-one feasibility issues remain in these amended planning documents, and which decisions require the owner before execution?",
+  "subject": "plan",
+  "version": 1
+}

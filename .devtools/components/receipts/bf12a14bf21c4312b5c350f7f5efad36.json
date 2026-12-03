@@ -1,0 +1,68 @@
+{
+  "query": "audit product paths inventory fixture",
+  "time": "2026-12-03T18:06:13.384967+00:00",
+  "head": "7f0477c84dc207a7afb14027d9c6367ea03e2b83",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_scope",
+        "skills.phase.process-phase.scripts.phase_tool.checkout_root",
+        "skills.phase.process-phase.scripts.phase_tool.load_settings",
+        "skills.phase.process-phase.scripts.phase_tool.rel",
+        "skills.phase.process-phase.scripts.phase_tool.find_root"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.read_settings_file",
+        "skills.components.scripts.components_index.load_settings",
+        "skills.components.scripts.components_index.validated_settings",
+        "skills.components.scripts.components_index.checkout_root",
+        "skills.components.scripts.components_index.catalog"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.ignored_inventory",
+        "skills.dev-handoff.scripts.handoff._remote_inventory",
+        "skills.dev-handoff.scripts.handoff.read_inventory",
+        "skills.dev-handoff.scripts.handoff.checkout_root",
+        "skills.dev-handoff.scripts.handoff.load_settings"
+      ]
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.phase_status"
+    }
+  ],
+  "version": 1,
+  "id": "bf12a14bf21c4312b5c350f7f5efad36"
+}

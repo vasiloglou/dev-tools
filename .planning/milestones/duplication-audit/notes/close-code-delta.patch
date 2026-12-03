@@ -1,0 +1,198 @@
+--- reviewed/skills/phase/process-phase/scripts/phase_tool.py
++++ final/skills/phase/process-phase/scripts/phase_tool.py
+@@ -2632,6 +2632,14 @@
+     return home / str(w) / dedup_digest(json.dumps(identity,sort_keys=True).encode())
+ 
+ 
++def wave_attempt(home, restart=False):
++    attempts = [int(p.name) for p in (home/"retries").glob("*") if p.name.isdigit() and (p/"admitted.json").is_file()]
++    latest = max(attempts, default=0)
++    if restart:
++        return home/"retries"/str(latest+1)
++    return home/"retries"/str(latest) if latest else home
++
++
+ def wave_record(pl, folder, name):
+     result = dedup_read(pl.root, folder / (name + ".json"))
+     dedup_require(result, f"missing wave {name} evidence")
+@@ -2675,6 +2683,16 @@
+     return tracks, audits
+ 
+ 
++def wave_registration_only(before, after):
++    if before is None or after is None:
++        return False
++    a, first = split_frontmatter(before)
++    b, second = split_frontmatter(after)
++    return a is not None and b is not None and first == second and (
++        [line for line in a if not line.startswith("registered_branches:")] ==
++        [line for line in b if not line.startswith("registered_branches:")])
++
++
+ def wave_unchanged(pl, nn, old, current, permitted=()):
+     if old == current:
+         return True
+@@ -2684,6 +2702,8 @@
+     folder = pl.phase_dir(nn)
+     return changed is not None and all((pl.root / f).is_relative_to(folder / (nn+"-EVIDENCE")) or
+         (pl.root / f).parent == folder and re.fullmatch(re.escape(nn)+r"-\d+-SUMMARY\.md",Path(f).name)
++        or f == rel(pl.root,pl.dir/"STATE.md") and wave_registration_only(
++            git(pl.root,"show",old+":"+f),git(pl.root,"show",current+":"+f))
+         or (not (pl.root/f).is_relative_to(pl.dir) and inside(f,permitted))
+         for f in changed.split("\0") if f)
+ 
+@@ -2702,7 +2722,9 @@
+         if record["plans"] != sorted(p["id"] for p in members) or not wave_unchanged(pl,nn,old,record["base"],permitted):
+             return False
+         old = record["base"]
+-        permitted = [f for p in members for t in p["tasks"] for f in t["files"]]
++        files, folders = index_paths()
++        permitted = ([f for p in members for t in p["tasks"] for f in t["files"]] +
++                     list(files) + list(folders) + [SETTINGS["capabilities_target"]] + list(SETTINGS["shared_files"]))
+     return wave_unchanged(pl,nn,old,head,permitted)
+ 
+ 
+@@ -2710,7 +2732,7 @@
+     ids = []
+     last, previous_wave = None, 0
+     for w in sorted(i for i in waves if until is None or i < until):
+-        folder = wave_home(home, plans, waves, w)
++        folder = wave_attempt(wave_home(home, plans, waves, w))
+         admission = wave_record(pl,folder,"admitted")
+         accepted = wave_record(pl,folder,"accepted")
+         dedup_require(admission["prerequisites"] == ids and
+@@ -2785,8 +2807,7 @@
+     if dirty:
+         saved = git(pl.root,"show",old+":"+status_file) or ""
+         current_state = (pl.dir/"STATE.md").read_text()
+-        strip_registration = lambda s: re.sub(r"^registered_branches:.*\n","",s,flags=re.M)
+-        dedup_require(strip_registration(saved) == strip_registration(current_state) and
++        dedup_require(wave_registration_only(saved,current_state) and
+                       git(pl.root,"diff","--quiet",old,new,"--",status_file) is not None,
+                       "only phase branch registration edits can remain in STATE during acceptance")
+     dedup_require(git(pl.root,"merge-base","--is-ancestor",old,new) is not None, "candidate is not a fast-forward")
+@@ -2819,16 +2840,23 @@
+                                   dict(version=1, phase=nn,wave=w,plans=names,base=head,ref=ref))
+                 return dict(phase=nn,wave=w,legacy=True,plans=names)
+             dedup_require(w in waves, "unknown or unapproved wave")
+-            folder = wave_home(home,plans,waves,w)
++            original = wave_home(home,plans,waves,w)
++            folder = wave_attempt(original)
+             names = sorted(waves[w])
+             if args.cmd == "wave-start":
+                 dedup_require((git(pl.root,"symbolic-ref","-q","HEAD") or "").strip() == ref,
+                               "start from the registered phase branch")
+                 ids = wave_previous(pl,nn,plans,waves,home,w,head)
+                 locations = wave_producers(pl,names,plans,head)
++                if args.restart:
++                    dedup_require((folder/"admitted.json").is_file() and not (folder/"accepted.json").exists(),
++                                  "restart requires an admitted, unaccepted wave")
++                    folder = wave_attempt(original,True)
+                 previous = dedup_read(pl.root,folder/"admitted.json")
+                 dedup_require(previous is None or previous["base"] == head, "wave already admitted at another base")
+-                integration = f"dedup/{nn}/wave-{w}-{folder.name[:12]}-{head[:12]}"
++                integration = f"dedup/{nn}/wave-{w}-{original.name[:12]}-{head[:12]}"
++                if folder != original:
++                    integration += "-r" + folder.name
+                 existing = git(pl.root,"rev-parse","--verify","refs/heads/"+integration)
+                 if existing is None:
+                     dedup_require(git(pl.root,"branch","--",integration,head) is not None, "cannot create integration branch")
+@@ -2859,6 +2887,12 @@
+                 return result
+             if head != base:
+                 dedup_require(pending == result and head == tip, "phase branch moved before acceptance")
++                current = (git(pl.root,"symbolic-ref","-q","HEAD") or "").strip()
++                if not current and (git(pl.root,"rev-parse","HEAD") or "").strip() == tip:
++                    dedup_require(git(pl.root,"switch","--",ref.removeprefix("refs/heads/")) is not None,
++                                  "reattach the registered phase checkout before retry")
++                else:
++                    dedup_require(current == ref,"retry from the registered phase checkout")
+             else:
+                 ids = wave_previous(pl,nn,plans,waves,home,w,head)
+                 dedup_require(ids == row["prerequisites"], "prerequisite audits changed")
+@@ -3962,6 +3996,8 @@
+         p = sub.add_parser(name, parents=[common])
+         p.add_argument("phase")
+         p.add_argument("wave",type=int)
++        if name == "wave-start":
++            p.add_argument("--restart",action="store_true")
+         if name == "wave-accept":
+             p.add_argument("--candidate", required=True)
+             p.add_argument("--track", action="append", default=[])
+--- reviewed/skills/phase/process-phase/references/implement.md
++++ final/skills/phase/process-phase/references/implement.md
+@@ -19,7 +19,7 @@
+ 
+ - Plans run in `wave` order; tasks within a plan run strictly in sequence.
+ - **Admit work before dispatch.** Run `phase_tool.py wave-start NN W` from the registered phase checkout before any adopted plan, direct supervisor task or coder starts. Commit approved plans, their contract and acceptance receipts first. The command creates and names the integration branch. Check out that branch for a solo plan. For parallel plans start tracks from the admitted base, then cherry-pick their commits onto the integration branch. Where branch registration is enabled, register each local integration and track branch with `branch --register NAME --phase NN` before dispatch. Registration-only edits to STATE can remain pending during acceptance. Keep concurrent work within the admitted wave and its track limit. A later-wave task waits even if its inputs appear ready. Never commit provisional work to the phase branch.
+-- From the phase checkout, prepare and check each plan audit against the admitted base and its candidate. For parallel plans also audit `NN-wave-W` at the integrated candidate. Run `phase_tool.py wave-accept NN W --candidate FULL_SHA`; for a parallel wave pass a separate `--track NN-MM=FULL_SHA` for each plan. The phase ref moves only after the checks succeed, to that exact commit. Commit the evidence and SUMMARY. Retry interrupted acceptance with the same inputs. Keep the candidate branch and reviewed commits available through Verify.
++- From the phase checkout, prepare and check each plan audit against the admitted base and its candidate. For parallel plans also audit `NN-wave-W` at the integrated candidate. Run `phase_tool.py wave-accept NN W --candidate FULL_SHA`; for a parallel wave pass a separate `--track NN-MM=FULL_SHA` for each plan. The phase ref moves only after the checks succeed, to that exact commit. Commit the evidence and SUMMARY. Retry interrupted acceptance with the same inputs. To rebuild an unaccepted wave after its phase head moves, run `wave-start NN W --restart` and audit the new candidate against its recorded base. Earlier admissions are retained. Keep the candidate branch and reviewed commits available through Verify.
+ - **Parallel plans.** Two or more remaining plans may run concurrently when they are independent: no shared files, and no task in one names a file, module or tool another produces. Each has its own coder session and scope/testlock check restricted to its own files; commits stay one per task.
+ - Before the first task resolve the coder pool (§1.1). The supervisor never writes task code itself.
+ 
+--- reviewed/skills/milestone/process-phase/scripts/review_tool.py
++++ final/skills/milestone/process-phase/scripts/review_tool.py
+@@ -409,7 +409,7 @@
+         return ("# Independent duplication audit\n\n" + brief["question"] +
+                 "\n\nRead the packet at `" + packet["path"] + "`. Verify its SHA-256 is `" + packet["sha256"] +
+                 "` before relying on it. Inspect only this packet and source definitions needed to identify "
+-                "counterparts, using git show at the named candidate commit. Do not read planning records, "
++                "counterparts, using git show at the named candidate commit. Do not read planning records other than the named packet, "
+                 "implementation conversations, credential files or environment variables. Do not change files "
+                 "or run project code. Return the single fenced JSON object requested above.\n")
+     lines = ["# Review brief: {}".format(SUBJECTS[brief["subject"]]), "",
+--- reviewed/tests/test_tools.py
++++ final/tests/test_tools.py
+@@ -4348,7 +4348,9 @@
+     accepted, = first.parent.glob("01-EVIDENCE/dedup/waves/1/*/accepted.json")
+     original = accepted.read_bytes()
+     accepted.unlink()
++    g("switch","-q","--detach",candidate)
+     assert phase(project,*accept)[0] == 0 and accepted.read_bytes() == original
++    assert g("symbolic-ref","--short","HEAD")=="main"
+     assert phase(project,"wave-start","01","2")[0] == 0
+     assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 1
+ 
+@@ -4398,6 +4400,7 @@
+     code,env=phase(project,*args)
+     assert code == 0,env
+     assert g("rev-parse","main") == tip
++    g("add",".planning/STATE.md");g("commit","-qm","retain track registrations")
+     assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 0
+ 
+ 
+@@ -4443,6 +4446,9 @@
+     g("branch","-f",branch,tip)
+     g("commit","--allow-empty","-qm","independent phase movement"); new=g("rev-parse","HEAD")
+     assert phase(project,*args)[0] == 1 and g("rev-parse","main") == new
++    code,env=phase(project,"wave-start","01","1","--restart")
++    assert code==0 and env["data"]["base"]==new and env["data"]["integration_branch"]!=branch,env
++    assert g("rev-parse",branch)==tip
+ 
+ 
+ def test_deferred_consumer_requires_an_integrated_definition(project):
+@@ -4496,6 +4502,23 @@
+     assert phase(project,"wave-accept","01","2","--candidate",base)[0] == 0
+     assert phase(project,"wave-start","01","3")[0] == 0
+     (project/"src/widget/work3.py").write_text("def old_work(): pass\n")
+-    g("add","src/widget/work3.py");g("commit","-qm","previously approved legacy wave")
++    generated=project/"docs/components/modules/widget.md";generated.parent.mkdir(parents=True,exist_ok=True)
++    generated.write_text("Updated legacy module index.\n")
++    g("add","src/widget/work3.py",str(generated));g("commit","-qm","previously approved legacy wave")
+     code,env=phase(project,"advance","--to","implemented","--override","DEC-001")
+     assert code==0,env
++
++
++def test_plugin_audit_and_synced_audit_use_matching_config(project):
++    planned(project)
++    cfg = project/".devtools/components_index.settings.json"
++    cfg.parent.mkdir(exist_ok=True)
++    shutil.copy(project/"scripts/components_index.settings.json",cfg)
++    commit(project)
++    rev=subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
++    args=("dedup-audit","01-01","--base",rev,"--candidate",rev,"--driver","codex")
++    plugin=str(ROOT/"plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py")
++    code,out=tool(project,"--format","json",*args,script=plugin)
++    assert code==0,out
++    assert phase(project,"check","--dedup","01-01")[0]==0
++    assert tool(project,"check","--dedup","01-01",script=plugin)[0]==0

@@ -8,13 +8,6 @@
 # The first index write also creates a starter catalog.
 after_apply = ["python3 scripts/components_index.py write", "python3 .devtools/commit-checks/scripts/install.py --after-sync"]
 
-# `declined` lists what dev-tools ships and this project leaves out on purpose. `apply` and
-# `check` name a shipped unit the project does not take when a synced file names it, and a
-# unit added to dev-tools since the last sync; a path here ends both for that unit, and a
-# folder covers every unit under it. A workflow folder the project takes nothing from (here,
-# skills/milestone) is never named, so this example needs no line.
-# declined = ["skills/<the unit>"]
-
 [[sync]]
 source = "skills/phase/process-phase"
 dest = ".claude/skills/process-phase"

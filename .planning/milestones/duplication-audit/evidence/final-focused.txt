@@ -1,0 +1,5 @@
+HEAD e8f536d62eb7125570db2df0ed31ac77c18aca1d
+python -m pytest -q tests/test_tools.py -k 'wave_refuses_moved or solo_wave_refuses'
+..                                                                       [100%]
+2 passed, 261 deselected in 17.67s
+exit 0

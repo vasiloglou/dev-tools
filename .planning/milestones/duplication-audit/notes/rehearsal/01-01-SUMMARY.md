@@ -1,0 +1,1 @@
+dedup-retain: 06cfcab00d19194bc7ed5dae4654df334d2b62ae0cb84c25607d5627485ab8f6/0f17cbc043d6c90ad18d Preserve the duplicate in this synthetic fixture to exercise an explicit retained finding.

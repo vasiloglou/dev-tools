@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse wave_unchanged, committed blob lookup and testlock records for supervisor decisions and re-locks.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "945be41d0e624f35b5ab5d113c05138f"
+  ],
+  "version": 1,
+  "id": "2de99e8f734242bea05d96f390ab7e62"
+}

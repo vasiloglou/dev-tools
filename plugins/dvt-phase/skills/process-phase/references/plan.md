@@ -111,3 +111,27 @@ git commit -m "docs(NN): plan phase (M plans)"
 A relock needed by a plan is its own `test(NN): re-lock …` commit, never bundled into `feat`.
 
 When the component index requires searches, put receipt ids in the plan's `searched:` line, separated by spaces or commas. The plan check looks up each id under the index's receipts directory.
+
+## Checking proposed additions
+
+Declare each new module and substantive function under its task. For example,
+`- **adds:** [{"target":"src/jobs.py","symbol":"submit"}]`.
+A new Python module under a configured source root also needs a module row
+without a symbol. Under `## Reuse`, include one JSON object per capability.
+
+```text
+capability: {"task":"01-01-T1","target":"src/jobs.py","symbol":"submit","candidate":"src/queue.py","line":21,"verdict":"reuses"}
+capability: {"task":"01-01-T1","target":"src/jobs.py","candidate":null,"search":"queue submit module","verdict":"new because jobs own the scheduling policy"}
+```
+
+Use `moves`, `reuses`, or `new because <reason>`. Inspect the definition in the
+Git revision saved at tests_approved. A future producer can be named by plan,
+task, target and optional symbol in a candidate object if it belongs to a
+transitive prerequisite in an earlier wave. Omit line for future producers.
+
+For a project upgraded at tests_approved run `phase_tool.py dedup-init NN`.
+For a legacy phase at gaps_found use `dedup-init NN --approved-rev COMMIT`
+with the full reachable commit containing the approved plans. For each new
+or changed gap plan run `dedup-init NN --gap-plan NN-MM --base COMMIT`.
+Commit the phase contract, plan and acceptance receipts with the planning
+state. Run `check --plan PATH` before requesting approval.

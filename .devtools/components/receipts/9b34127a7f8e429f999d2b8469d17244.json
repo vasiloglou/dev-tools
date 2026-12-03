@@ -1,0 +1,60 @@
+{
+  "query": "phase branch wave admission compare fast forward candidate plans",
+  "time": "2026-12-03T16:51:31.078888+00:00",
+  "head": "ddd211a8faf27d37d2127eb1e473fd3c4cc2ab9c",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_plan_order",
+        "skills.phase.process-phase.scripts.phase_tool.check_scope",
+        "skills.phase.process-phase.scripts.phase_tool.cmd_facts",
+        "skills.phase.process-phase.scripts.phase_tool.parse_plan",
+        "skills.phase.process-phase.scripts.phase_tool.phase_plans"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.default_base",
+        "skills.dev-handoff.scripts.handoff.takeover",
+        "skills.dev-handoff.scripts.handoff.note_path",
+        "skills.dev-handoff.scripts.handoff.current_branch",
+        "skills.dev-handoff.scripts.handoff._state"
+      ]
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.phase_status"
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.rule_check"
+    },
+    {
+      "kind": "component",
+      "id": "components.rules"
+    }
+  ],
+  "version": 1,
+  "id": "9b34127a7f8e429f999d2b8469d17244"
+}

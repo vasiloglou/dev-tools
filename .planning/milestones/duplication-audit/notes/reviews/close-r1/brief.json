@@ -1,0 +1,48 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-03T17:09:49.799177+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/duplication-audit/notes/close-review.md",
+      "sha256": "93bbe7c17387c7217e5671bb6b479d1a9755521698a6b1b153574860e6a3c9ea"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/question-sweep.md",
+      "sha256": "f2b4ae70aa333ac9ba82c66d4b88ed4cea033539d4cb0521d489fc0560eff49a"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/005-verification.md",
+      "sha256": "f04f4d7a590eedc281b2941d3fef2006bad46508263968261ff23d86c83d81cc"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/004-phase-3.md",
+      "sha256": "9e1956b95df03550901da4960f7cbde8eef6a9c01e6d3ffb38c3fbae52e4ca7e"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/003-phase-2.md",
+      "sha256": "dfe93524691eab5f30b2e8d40b40f5ad00c2785201872058309d66290a494655"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/002-phase-1.md",
+      "sha256": "fdd8caa5956ee9eabf7def225cf385afbdf39d07b5ba98268fa1290bbd07fb2d"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/duplication-audit-plan.md",
+      "sha256": "2890c7534801416ce11edb96a0b948e1cec09dc3cab054568583e520312766cc"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/plan-gate-amendment.md",
+      "sha256": "787748351af34649c2c383da1415d7ca8a048552fe5ef50491b457a90bbb2ab8"
+    }
+  ],
+  "head": "94591ff31b9aa65fd432750cf9341dabdb8c2cf4",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently assess the milestone close against the approved plan, amendment, phase records, synthetic rehearsal and question sweep. Product HEAD is 8dd8273 and 94591ff changes only the compatibility assertion and evidence. The actual final matrix is explicitly pending and will be recorded separately before the delegated ruling. Decide whether anything besides that gate blocks the local close. Inspect the records; do not launch a duplicate full suite, background workers, or external services. Return concise findings and verdict.",
+  "subject": "close",
+  "version": 1
+}

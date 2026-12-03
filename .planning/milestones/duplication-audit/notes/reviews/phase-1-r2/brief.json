@@ -1,0 +1,90 @@
+{
+  "base": "HEAD",
+  "claims": [],
+  "created": "2026-12-03T16:19:57.823779+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "1d0c395533f5b3b4abacf74a820ef65a0c0098df5fd75f16737718f4502a9008"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "316e73215a957c39b1de8763b3dc12fc88ca2610874e3abd5fd36f0206615c9d"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "c46c601ce42a59c8b4b3b7a2c667bb75fe49104b9c9d60e27fd0f371a8c5aaff"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "2f9d5846cd782c38fbe467cf86ec1401dd1b648c42ea4376b1e82c7fb62f4edf"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "51afc0ea30af5b26941b54531cefc1dae935c77c6b6014d9958a1273bb1b681c"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "123b9062c1723b1ce5fb11fe46238498b37368524251f3c64a25930f52908f32"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "4e22738487b605e423fd6d00c75461883f2ebaea748af9a23bb4e681be99dbc3"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/SKILL.md",
+      "sha256": "8914f14c53af59949d95a7fdc8eda7f2647523568bf6702194bc73902eda1377"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/plan.md",
+      "sha256": "9a0aeb1ddc79e0bc6fd91aadf37da350406bba7e7ab9f4e356ce614a3a984f95"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "eb98a67c85f86ae7855ef7947e45078d1509e349068b09b45bdce0b85346a974"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/templates/PLAN.md",
+      "sha256": "dd840bb77041c55ce968db9eaa3ce49ea8538947eedc201f6d907d58ec0be6b0"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "68762b0d43f477316520d1f92623be2537f9d5668f8ce4e2cc2a1ce2001804da"
+    },
+    {
+      "path": "skills/phase/process-phase/references/plan.md",
+      "sha256": "45a0b7aee8edbbb021b9c95d348d95084424abd32f9a8412c16582560cedcd3d"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "eb98a67c85f86ae7855ef7947e45078d1509e349068b09b45bdce0b85346a974"
+    },
+    {
+      "path": "skills/phase/process-phase/templates/PLAN.md",
+      "sha256": "b85e0f222468f8ba6980fa8117317ec952999688da38ad0718bb91abce4b23e5"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "eaf04abc3e35ddf5ca57a1a235f8011bcee7475c93a2c174ab410bdbcc98aaa2"
+    },
+    {
+      "path": ".devtools/components/decisions/7348f7ac9bb6469c98b0ede0507c992e.json",
+      "sha256": "dab119550635f09ee18de0d5f0aad16a104bcc0a26f9b2a5430c32f106b31e28"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/phase-1-spec.md",
+      "sha256": "043242e277c9ad44aa86f2ca63b937b860d99f6fa6bc39901482c272cf73560e"
+    }
+  ],
+  "head": "c2b0a86ae65f8cb6d8177574d7278fa8ece4d6da",
+  "left_out": [],
+  "notes": [
+    "new: .devtools/components/decisions/7348f7ac9bb6469c98b0ede0507c992e.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Verify the actual fixes for round 1 F1\u2013F7: committed removal, preserved legacy gate, A\u2013N coverage, physical source lines, Unicode Git paths, field diagnostics and single validation. Focus on these deltas. Read targeted tests or run individual named cases only, since the impact suite already ran. No need to run full suites. Return a concise independent verdict.",
+  "subject": "phase",
+  "version": 1
+}

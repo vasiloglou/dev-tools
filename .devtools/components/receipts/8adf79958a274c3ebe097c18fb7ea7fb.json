@@ -1,0 +1,68 @@
+{
+  "query": "Git tree audit source symlink fixture restart",
+  "time": "2026-12-03T17:59:10.851588+00:00",
+  "head": "f7cc0b43b5a356805ac9ecba2e69fcb5de70edc0",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_rule_decs",
+        "skills.phase.process-phase.scripts.phase_tool.checkout_root",
+        "skills.phase.process-phase.scripts.phase_tool.git",
+        "skills.phase.process-phase.scripts.phase_tool.fixture_files",
+        "skills.phase.process-phase.scripts.phase_tool.current_fixture_hashes"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/sync.py",
+      "symbols": [
+        "devtools.sync.resolve_source",
+        "devtools.sync.read_commit",
+        "devtools.sync.walk_project",
+        "devtools.sync.desired_files",
+        "devtools.sync.source_identity"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.symbols",
+        "skills.components.scripts.components_index.run_loads",
+        "skills.components.scripts.components_index.tree_search_settings",
+        "skills.components.scripts.components_index.checkout_root",
+        "skills.components.scripts.components_index.module_paths"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "phase.codex_gate"
+    }
+  ],
+  "version": 1,
+  "id": "8adf79958a274c3ebe097c18fb7ea7fb"
+}
