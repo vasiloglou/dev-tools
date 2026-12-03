@@ -1,0 +1,80 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-03T17:21:16.243161+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/duplication-audit/notes/close-repair.patch",
+      "sha256": "401d86bb4cb3476c4fda3e0bcea4d56489212da37d50b3d1bb1b0b634a366c43"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/close-r2/review.md",
+      "sha256": "fc65e30815b0c33a5ecaf3feeb28f5f32651d43c2c2bc631c6a27232b9f7b623"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/close-r2/FINDINGS.md",
+      "sha256": "8e9fc2c30065e0fe552b6eae10033e61fd93fe39ea7f7d1533bb6efb03e788ae"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/close-r1/FINDINGS.md",
+      "sha256": "be340a8cbbed51ac632692915b62dfa89fb39ca07b18d7468af8f6a748915a74"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/close-review.md",
+      "sha256": "eb8c0b0176da1a9b7744b2ffc1c127fdb3f973fdec4596e73d154497287b149d"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/question-sweep.md",
+      "sha256": "324281faa43e58cbbe48cbcc4bc85743cea3cbbf37fa55992c8ca930aa017da0"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/006-verification.md",
+      "sha256": "01a9913609dbd4174a3039f75626178793984934dd2732b43ca845ed850aef8f"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/evidence/close-repair-tests.txt",
+      "sha256": "fd0f13c827ad04d74820cdb9facc9cde8c8564e041a6088ca278afe005863c4c"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "6c198ee0111eb371b8cce4eda30ae447ab7794565762f63f5e62540b8aae534e"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "6c198ee0111eb371b8cce4eda30ae447ab7794565762f63f5e62540b8aae534e"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "b4d9a710487745ced4ea70aa77cb51881bc23de855f5fbd927ed5b8ed037471e"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/references/implement.md",
+      "sha256": "37377f2e448b011ae9c042ea99c8a70fd5a6ba0945421529d65a497cce2ab05c"
+    },
+    {
+      "path": "examples/phase-project.devtools.toml",
+      "sha256": "2644c2a094dab34f27b4c5bd6a63343260b606bc3fe1a8498d2796f7e3b4afce"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "584077463f02f3bb634e5183dd43ab09b0e518f099f399696c8d11fd80ab36fc"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "d210689ac2baeab9de032c0fa8953015399cf09e07bf9e49342402f9a22c05f1"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "43d080b5652ce9b1a23bb430b137ecfe301bc93ee30c62c7ae226a52b82413bb"
+    }
+  ],
+  "head": "1b40284f315b2a09cbb3eac03efc03062ee7b7b8",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently decide whether the close-r2 repair addresses interrupted installation, phase movement, recovery, tests, and phase sync configuration. Compare the final source and delivery copies. Check ledger dispositions. The final matrix is being run externally and will be recorded before the delegated ruling. Avoid launching background jobs or a duplicate suite. Report substantiated remaining blockers and verdict.",
+  "subject": "close",
+  "version": 1
+}

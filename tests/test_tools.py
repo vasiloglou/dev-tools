@@ -4350,7 +4350,8 @@ def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(proj
     restart = ("wave-start","01","1","--restart")
     assert phase(project,*restart)[0] == 1
     accepted.unlink()
-    assert phase(project,*restart)[0] == 1
+    code, env = phase(project,*restart)
+    assert code == 1 and "retry wave-accept with the original candidate" in env["error"]["message"], env
     assert not list(accepted.parent.glob("retries/*/admitted.json"))
     g("switch","-q","--detach",candidate)
     assert phase(project,*accept)[0] == 0 and accepted.read_bytes() == original
@@ -4454,13 +4455,15 @@ def test_wave_refuses_moved_phase_or_integration_ref(project):
     code,env=phase(project,"wave-start","01","1","--restart")
     assert code==0 and env["data"]["base"]==new and env["data"]["integration_branch"]!=branch,env
     assert g("rev-parse",branch)==tip
-    state(project,phase_status="implemented")
-    g("add",".planning/STATE.md");g("commit","-qm","status changed")
-    assert phase(project,"wave-start","01","1","--restart")[0] == 1
+    state(project,completed_phases='"07"')
+    g("add",".planning/STATE.md");g("commit","-qm","unrelated state changed")
+    code, env = phase(project,"wave-start","01","1","--restart")
+    assert code == 1 and "cannot restart across unreviewed phase changes" in env["error"]["message"], env
     g("revert","--no-edit","HEAD")
     module.write_text(module.read_text()+"# direct product change\n")
     g("add",str(module));g("commit","-qm","unreviewed change")
-    assert phase(project,"wave-start","01","1","--restart")[0] == 1
+    code, env = phase(project,"wave-start","01","1","--restart")
+    assert code == 1 and "cannot restart across unreviewed phase changes" in env["error"]["message"], env
     assert len(list(first.parent.glob("01-EVIDENCE/dedup/waves/1/*/retries/*/admitted.json"))) == 1
 
 
