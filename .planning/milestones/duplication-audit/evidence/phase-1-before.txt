@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_adopted_plan_checks_module_and_pinned_candidate _____________
+
+project = PosixPath('/private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/pytest-of-nikolaosvasiloglou/pytest-16251/test_adopted_plan_checks_modul0/widget')
+
+    def test_adopted_plan_checks_module_and_pinned_candidate(project):
+        plan = planned(project)
+        source = project / "src/widget/jobs.py"
+        source.write_text('"""Stable candidates."""\n\ndef submit():\n    return 1\n')
+        commit(project)
+        state(project, phase_status="tests_approved")
+>       assert phase(project, "dedup-init", "01")[0] == 0
+E       assert 2 == 0
+
+tests/test_tools.py:3956: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 81}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+=========================== short test summary info ============================
+FAILED tests/test_tools.py::test_adopted_plan_checks_module_and_pinned_candidate
+1 failed, 240 deselected in 1.94s

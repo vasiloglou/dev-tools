@@ -242,8 +242,10 @@ def test_a_phase_gsd_did_not_finish_is_carried_no_further_than_its_discussion(pr
     (folder / "03-EVIDENCE/red.txt").write_text("1 failed\n")
     assert phase(project, "advance", "--to", "tests_approved")[0] == 0
     code, env = phase(project, "advance", "--to", "plan_approved")
-    assert code == 1 and env["data"]["problems"] == ["missing artifact: 03-MM-PLAN.md"], \
-        "GSD's plans do not pass for the plan this step writes"
+    assert code == 1 and set(env["data"]["problems"]) == {
+        "dedup: no plans in adopted phase", "missing artifact: 03-MM-PLAN.md"
+    }, "archived GSD plans cannot satisfy the adopted phase's plan gate"
+    assert env["data"]["hard"] == ["dedup: no plans in adopted phase"]
 
 
 def test_gsds_own_files_are_kept_in_the_archive(project):

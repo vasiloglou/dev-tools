@@ -1,0 +1,56 @@
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+__ test_a_phase_gsd_did_not_finish_is_carried_no_further_than_its_discussion ___
+
+project = PosixPath('/private/var/folders/nb/7y9vtgkn05gblnsxg87f6s9h0000gn/T/pytest-of-nikolaosvasiloglou/pytest-16312/test_a_phase_gsd_did_not_finis0/widget')
+
+    def test_a_phase_gsd_did_not_finish_is_carried_no_further_than_its_discussion(project):
+        road = project / ".planning/ROADMAP.md"
+        road.write_text(road.read_text().replace("**Depends on:** Phase 2, Phase 2.1", "**Depends on:** Phase 2"))
+        install(project)
+        code, out = run("survey", "--project", str(project))
+        assert "Current phase after the move: 3 (Report), context_approved" in out
+        assert "GSD's 3 plan, summary and verification file(s) for it move to phases/03-report/gsd/" in out
+        assert run("convert", "--project", str(project))[0] == 0
+        folder = project / ".planning/phases/03-report"
+        assert sorted(p.name for p in folder.iterdir()) == ["03-CONTEXT.md", "gsd"], "the context stays, the rest is input"
+        assert sorted(p.name for p in (folder / "gsd").iterdir()) == ["03-01-PLAN.md", "03-01-SUMMARY.md", "03-02-PLAN.md"]
+        block = road.read_text().split("## Phase 3: Report")[1].split("## Phase")[0]
+        assert "- **Status:** context_approved" in block and "`tests/acceptance/p03_report/`" in block
+        assert "- **Under GSD:** a CONTEXT file, 2 plan(s), 1 summary(ies). Its plans, summaries and verification are in " \
+               "`phases/03-report/gsd/`" in block
+        git(project, "add", "-A")
+        assert phase(project, "check", "--all")[0] == 0
+        code, env = phase(project, "status")
+        assert env["data"]["phase_status"] == "context_approved" and env["data"]["next_step"] == "specify"
+        code, env = phase(project, "advance", "--to", "tests_approved")
+        assert code == 1 and "missing artifact: 03-TESTLOCK.json" in env["data"]["problems"], \
+            "the tests are written and locked here, as for any phase"
+        (folder / "03-TESTLOCK.json").write_text('{"phase": "03", "files": {}}')
+        (folder / "03-EVIDENCE").mkdir()
+        (folder / "03-EVIDENCE/red.txt").write_text("1 failed\n")
+        assert phase(project, "advance", "--to", "tests_approved")[0] == 0
+        code, env = phase(project, "advance", "--to", "plan_approved")
+>       assert code == 1 and env["data"]["problems"] == ["missing artifact: 03-MM-PLAN.md"], \
+            "GSD's plans do not pass for the plan this step writes"
+E       AssertionError: GSD's plans do not pass for the plan this step writes
+E       assert (1 == 1 and ['dedup: no p...3-MM-PLAN.md'] == ['missing art...3-MM-PLAN.md']
+E         
+E         At index 0 diff: 'dedup: no plans in adopted phase' != 'missing artifact: 03-MM-PLAN.md'
+E         Left contains one more item: 'missing artifact: 03-MM-PLAN.md'
+E         Use -v to get more diff)
+
+tests/test_from_gsd.py:245: AssertionError
+----------------------------- Captured stdout call -----------------------------
+applied: {"create": 82}
+not taken, and named by a file this project has:
+  skills/milestone/process-milestone
+      named by .claude/skills/dev-handoff/references/handoff.md
+  skills/milestone/review-pr
+      named by .claude/skills/handle-issue/SKILL.md
+  skills/milestone/start-milestone
+      named by .claude/skills/handle-issue/SKILL.md
+to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, add its path to `declined` there
+=========================== short test summary info ============================
+FAILED tests/test_from_gsd.py::test_a_phase_gsd_did_not_finish_is_carried_no_further_than_its_discussion
+1 failed, 2 passed, 50 deselected in 3.22s
