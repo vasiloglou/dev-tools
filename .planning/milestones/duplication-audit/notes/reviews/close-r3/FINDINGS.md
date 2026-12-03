@@ -15,3 +15,6 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
+| F1 | Original state assertion stopped at phase context | yes | completeness | fixed | d160b38 | The test now changes completed_phases with plan_approved intact and checks the movement refusal. |
+| F2 | Interrupted installation assertion did not distinguish guards | yes | completeness | fixed | d160b38 | The test checks the original-candidate recovery message. The focused two-test gate exited 0. |
+| F3 | Extra commits after interrupted installation need operator recovery | yes | hardening | deferred | — | The close question sweep gives recovery guidance. Extending automatic recovery is deferred to the plugin maintainer's next wave recovery change. |

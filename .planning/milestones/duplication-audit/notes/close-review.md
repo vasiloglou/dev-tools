@@ -16,7 +16,7 @@ The phase records are immutable and were committed with narrative rather than ma
 
 ## Review count and final changes
 
-Three milestone-plan reviews and six implementation reviews ran, two per phase. The solo synthetic plan and wave shared one live duplication review. Parallel-wave cases used deterministic review fixtures, with two plan packets and one combined packet per two-plan wave. One independent close review had completed when this amendment was written. The follow-up close review is a separate round. Close round 2 requested a repair. With close round 3 there are thirteen independent calls, including the rehearsal.
+Three milestone-plan reviews and six implementation reviews ran, two per phase. The solo synthetic plan and wave shared one live duplication review. Parallel-wave cases used deterministic review fixtures, with two plan packets and one combined packet per two-plan wave. One independent close review had completed when this amendment was written. The follow-up close review is a separate round. Close round 2 requested a repair. Close round 3 approved the product repair. A fourth close round checks the two strengthened tests and remaining metadata. Including the rehearsal this makes fourteen independent calls.
 
 The prior phase reviews do not cover automatically changed source bytes. The follow-up close brief includes the exact final code, generated copies and changed tests, plus the small source deltas from their last review. Assess those changes independently. The close record will state what this follow-up actually covered.
 
