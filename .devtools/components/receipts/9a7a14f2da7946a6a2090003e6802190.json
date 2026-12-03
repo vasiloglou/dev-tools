@@ -1,0 +1,75 @@
+{
+  "query": "audit_definitions ast nested qualified names",
+  "time": "2026-12-03T18:10:36.634464+00:00",
+  "head": "05c647d39d53d61eaf9a84efbed3bc6d0a767d75",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.audit_definitions",
+        "skills.phase.process-phase.scripts.phase_tool.audit_product",
+        "skills.phase.process-phase.scripts.phase_tool.wave_audits",
+        "skills.phase.process-phase.scripts.phase_tool.parse_plan",
+        "skills.phase.process-phase.scripts.phase_tool.phase_plans"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.symbols",
+        "skills.components.scripts.components_index.parse_source",
+        "skills.components.scripts.components_index.bind_names",
+        "skills.components.scripts.components_index.lead_names",
+        "skills.components.scripts.components_index.module_paths"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/from_gsd.py",
+      "symbols": [
+        "devtools.from_gsd.dependencies",
+        "devtools.from_gsd.same_phase",
+        "devtools.from_gsd.read_requirements",
+        "devtools.from_gsd.named_ids",
+        "devtools.from_gsd.tool_folders"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "devtools/sync.py",
+      "symbols": [
+        "devtools.sync.unit_names",
+        "devtools.sync.names_in",
+        "devtools.sync.walk",
+        "devtools.sync.walk_project",
+        "devtools.sync.related"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "9a7a14f2da7946a6a2090003e6802190"
+}

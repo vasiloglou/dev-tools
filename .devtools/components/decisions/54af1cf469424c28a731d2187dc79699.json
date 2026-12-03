@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Keep one qualified-name inventory and walk the AST iteratively.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "9a7a14f2da7946a6a2090003e6802190"
+  ],
+  "version": 1,
+  "id": "54af1cf469424c28a731d2187dc79699"
+}

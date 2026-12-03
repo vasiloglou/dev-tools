@@ -2359,14 +2359,14 @@ def audit_scope(pl, scope):
 def audit_definitions(data):
     """All definitions, including private, nested and conditional functions, with qualified names."""
     result = {}
-    def walk(node, prefix):
-        for child in ast.iter_child_nodes(node):
-            inner = prefix
-            if isinstance(child, (ast.ClassDef, ast.AsyncFunctionDef, ast.FunctionDef)):
-                inner = prefix + child.name + "."
-                result.setdefault(inner[:-1], []).append(child.lineno)
-            walk(child, inner)
-    walk(ast.parse(data), "")
+    pending = [(ast.parse(data), "")]
+    while pending:
+        node, prefix = pending.pop()
+        if isinstance(node, (ast.ClassDef, ast.AsyncFunctionDef, ast.FunctionDef)):
+            name = prefix + node.name
+            result.setdefault(name, []).append(node.lineno)
+            prefix = name + "."
+        pending.extend((child,prefix) for child in reversed(list(ast.iter_child_nodes(node))))
     return result
 
 
@@ -2454,11 +2454,11 @@ def audit_packet(pl, scope, base, tip, driver, frozen=False):
         if path.endswith(".py") and after:
             try:
                 new_defs = audit_definitions(after[1])
-            except (SyntaxError, ValueError):
+            except (SyntaxError, ValueError, RecursionError):
                 new_defs, needs_file = {}, True
             try:
                 old = audit_definitions(before[1]) if before else {}
-            except (SyntaxError, ValueError):
+            except (SyntaxError, ValueError, RecursionError):
                 old, needs_file = {}, True
             same_lines = {}
             if before:

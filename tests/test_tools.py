@@ -4684,3 +4684,17 @@ def test_unparseable_python_and_unusual_git_names_need_review(project):
     assert code == 0, env
     assert {i["path"] for i in env["data"]["inventory"] if i["symbol"]=="<file>"} == set(names)
     assert env["data"]["run"]
+
+
+def test_audit_inventories_deep_python_expression(project):
+    planned(project)
+    commit(project)
+    def head():
+        return subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
+    base = head()
+    (project/"src/widget/deep.py").write_text("def outer():\n    def inner():\n        return " +
+                                             " + ".join(["'a'"]*1200) + "\n    return inner()\n")
+    commit(project)
+    code, env = phase(project,"dedup-audit","01-01","--base",base,"--candidate",head(),"--driver","codex")
+    assert code == 0, env
+    assert {i["symbol"] for i in env["data"]["inventory"]} == {"<module>","outer","outer.inner"}
