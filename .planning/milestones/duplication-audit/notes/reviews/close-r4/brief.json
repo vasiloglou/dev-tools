@@ -1,0 +1,68 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-03T17:24:56.018032+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "0c5cd404ae41ef977f3d8dfedcb340bd76d2cc949ce68956c4155eb38d9079fc"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/close-test-delta.patch",
+      "sha256": "e878972139eeae3fc2fedb945148936766852d0abb398f322d327245a4d3010e"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/close-review.md",
+      "sha256": "dc12e9508a48a7e1d2b7b36f5c1448105a80dcf99a7df0321337a950f924d658"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/question-sweep.md",
+      "sha256": "2b16cc40bfc63f6b9b60d8808bce0cb66f36f6f24cad382f8455f5754a52e771"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/close-r3/review.md",
+      "sha256": "f7adc744dc36e114d592c093dbe4e3e6aca8d7ce79d86d4d9c0b4d385cbf7825"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/close-r3/FINDINGS.md",
+      "sha256": "667d1bed9726ccb7df43da2301a37674671aeb5f6fe104d4f96a22e377f20192"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/close-r2/FINDINGS.md",
+      "sha256": "41dec72683199383e1913c9ecd83e7360d387057a74cb5136a9e4bba8399e862"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/evidence/restart-messages.txt",
+      "sha256": "36ddfa7a2c734bcc02a689f2af69320d38e4c9d983a5321bb5380d1489ebc3d2"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "634279078215c691d48bb9fc7532b8eb1c77f12e96a155995932e44aba94563a"
+    },
+    {
+      "path": ".planning/milestones/duplication-audit/notes/reviews/phase-3-r1/FINDINGS.md",
+      "sha256": "3fe0d30940254569468abd817ba129a86f6d07e0fda36c88ab59b9f2c071f6cb"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "04fa6fd3d0e24d0cf4a85675f94b78ab88c4b469dd242527632da6d864eaf932"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "03ddac913c8239867880822b6753e19960abb6c0f8ac7463df1855a48aaf9481"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "807e20a3e977f8a6d35bfd4ab2fb010c9f508ad07c6c98a3b4096c77633b5b17"
+    }
+  ],
+  "head": "e8f536d62eb7125570db2df0ed31ac77c18aca1d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Narrow follow-up to the approved close-r3 product review. Check only whether the final two regression tests verify their intended refusal reasons, the three release metadata files agree, and the cited ledger resolutions are supported. No product code changed since the approval. The driver is running the full platform matrix separately. Do not launch another suite or background work. Return any material remaining findings and a verdict.",
+  "subject": "close",
+  "version": 1
+}
