@@ -145,7 +145,8 @@ def test_the_index_shows_which_script_runs_which():
     for runner, run in (("plugins.release", "plugins.build"), ("migrate.from_gsd", "sync.copies")):
         assert f"- runs: {run}\n" in entry(runner), f"{runner} runs {run}: read from the code"
         assert runner in reverse_edges(run)
-    assert "- runs: components.rules, phase.coder_pool\n" in entry("phase.state")
+    assert "- runs: components.rules, phase.coder_pool, review.rounds\n" in entry("phase.state")
+    assert "phase.state" in reverse_edges("review.rounds")
     assert "phase.state" in reverse_edges("phase.coder_pool")
     rules = entry("components.rules")
     assert "- runs: components.index, phase.state\n" in rules and "- also_runs: components.index, phase.state\n" in rules

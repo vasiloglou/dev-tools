@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse immutable Git entry lookup, test lock manifests and the existing phase movement checker for the follow-up findings.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "8adf79958a274c3ebe097c18fb7ea7fb"
+  ],
+  "version": 1,
+  "id": "3e526258f929420b91a2c9f04cd54f84"
+}

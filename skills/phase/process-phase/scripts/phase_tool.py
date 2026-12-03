@@ -1006,7 +1006,7 @@ def dedup_revision(root, value="HEAD", explicit=False):
 
 def dedup_path(value):
     dedup_require(isinstance(value, str) and value and not any(c in value for c in "\\\0\n")
-                  and not re.match(r"^[A-Za-z]:/",value) and not any(p in ("", ".", "..") for p in value.split("/")), f"invalid repository path: {value!r}")
+                  and not any(p in ("", ".", "..") for p in value.split("/")), f"invalid repository path: {value!r}")
     return value
 
 
@@ -1147,11 +1147,20 @@ def dedup_dependency(plans, consumer, producer):
     dedup_require(producer in visit(consumer, set()), "producer is not a transitive prerequisite")
 
 
-def dedup_source(root, rev, path):
+def dedup_entry(root, rev, path):
+    """Read a Git entry without resolving link targets or opening a submodule."""
     entry = git(root, "ls-tree", rev, "--", ":(literal)" + path)
     if not entry:
         return None
     mode, kind, oid = entry.split("\t")[0].split()
+    return mode, kind, oid
+
+
+def dedup_source(root, rev, path, entry=None):
+    entry = entry or dedup_entry(root,rev,path)
+    if not entry:
+        return None
+    mode, kind, oid = entry
     dedup_require(mode in ("100644", "100755") and kind == "blob", f"expected ordinary source: {path}")
     data = subprocess.run(["git", "cat-file", "blob", oid], cwd=root, capture_output=True, check=True).stdout
     return oid, data
@@ -2366,14 +2375,17 @@ def audit_commit(root, rev):
     return rev
 
 
+def audit_source_roots(pl, revision):
+    config = dedup_source(pl.root,revision,rel(pl.root,plan_index_settings_path(pl.root)))
+    cfg = json.loads(config[1]) if config else {}
+    return cfg, [cfg.get("package_dir","src"), *cfg.get("extra_source_dirs",[])]
+
+
 def audit_packet(pl, scope, base, tip, driver, frozen=False):
     nn, plans, home = audit_scope(pl, scope)
     base, tip = audit_commit(pl.root, base), audit_commit(pl.root, tip)
     dedup_require(git(pl.root, "merge-base", "--is-ancestor", base, tip) is not None, "candidate must descend from base")
-    config_path = plan_index_settings_path(pl.root)
-    config = dedup_source(pl.root,tip,rel(pl.root,config_path))
-    cfg = json.loads(config[1]) if config else {}
-    roots = [cfg.get("package_dir", "src"), *cfg.get("extra_source_dirs", [])]
+    cfg, roots = audit_source_roots(pl,tip)
     catalog = pl.root / SETTINGS["components_catalog"]
     directory = catalog.parent
     names = git(pl.root,"ls-tree","-rz","--name-only",tip,"--",":(literal)" + rel(pl.root,directory/"modules"))
@@ -2410,7 +2422,7 @@ def audit_packet(pl, scope, base, tip, driver, frozen=False):
         return path.parts[0] not in ("tests", ".git", ".devtools", ".codex", ".claude", ".github")
     changed = [p for p in output.split("\0") if p and product(p)]
     helper = SCRIPT_DIR / "review_tool.py"
-    dedup_require(helper.is_file(), "install the independent review helper beside phase_tool.py; see the phase sync example")
+    dedup_require(helper.is_file(), "sync the complete phase skill or reinstall the phase plugin to deliver its independent review helper")
     secret_path = runpy.run_path(str(helper))["looks_secret"]
     required = set()
     touched = {}
@@ -2425,8 +2437,13 @@ def audit_packet(pl, scope, base, tip, driver, frozen=False):
         dedup_path(path)
         dedup_require(not secret_path(path) and not any(p in (".ssh", ".aws") for p in Path(path).parts),
                       "sensitive path in product changes; do not submit a review packet")
-        before, after = dedup_source(pl.root, base, path), dedup_source(pl.root, tip, path)
-        files.append(dict(path=path, before=before[0] if before else None, after=after[0] if after else None))
+        left, right = dedup_entry(pl.root,base,path), dedup_entry(pl.root,tip,path)
+        files.append(dict(path=path, before=left[2] if left else None, after=right[2] if right else None))
+        linked = any(e and e[0] in ("120000","160000") for e in (left,right))
+        if linked:
+            files[-1]["modes"] = [e[0] if e else None for e in (left,right)]
+        before = dedup_source(pl.root,base,path,left) if left and left[0] in ("100644","100755") else None
+        after = dedup_source(pl.root,tip,path,right) if right and right[0] in ("100644","100755") else None
         units = []
         if path.endswith(".py") and after:
             same_lines = {}
@@ -2445,14 +2462,14 @@ def audit_packet(pl, scope, base, tip, driver, frozen=False):
                     # If an old same-name definition was edited too, any unmatched
                     # occurrence can be new. Have the reviewer inspect every one.
                     units.extend((symbol,line) for line in other)
-        elif not path.endswith(".py"):
+        if linked or not path.endswith(".py"):
             units.append(("<file>", 1))
         for symbol, line in units:
             ident = dedup_digest(json.dumps([scope,path,symbol,line]).encode())[:20]
             rows.append(dict(id=ident, path=path, symbol=symbol, line=line,
                              plans=[k for k, patterns in touched.items() if any(overlap(p,path) for p in patterns)],
                              declared=(path, "" if symbol == "<module>" else symbol) in required))
-    diff = (git(pl.root, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", base, tip, "--",
+    diff = (git(pl.root, "diff", "--no-ext-diff", "--no-textconv", "--submodule=short", "--no-renames", base, tip, "--",
                 *[":(literal)" + f for f in changed]) if changed else "")
     dedup_require(diff is not None, "could not obtain product diff")
     packet = dict(version=1, scope=scope, plans=sorted(plans), base=base, candidate=tip, driver=driver,
@@ -2575,7 +2592,7 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False):
         if unit["symbol"] == "<file>":
             definitions = row.get("definitions")
             dedup_require(isinstance(definitions, list), "non-Python file needs explicit definitions")
-            src = dedup_source(pl.root, packet["candidate"], unit["path"])
+            src = dedup_source(pl.root, packet["candidate"], unit["path"]) if definitions else None
             for pos, entry in enumerate(definitions):
                 n = entry["line"]
                 dedup_require(isinstance(entry["symbol"], str) and entry["symbol"].strip() and type(n) is int and
@@ -2736,6 +2753,7 @@ def wave_supervisor_paths(pl, nn, old, current, changed):
         or not all(row["dec"] in DEC_ROW.findall(register) for row in updated[len(history):])):
         return allowed
     allowed.add(lock)
+    _, roots = audit_source_roots(pl,old)
     for key in ("files","fixtures"):
         left, right = prior.get(key,{}), newer.get(key,{})
         for f in changed.intersection(left.keys() | right.keys()):
@@ -2744,7 +2762,12 @@ def wave_supervisor_paths(pl, nn, old, current, changed):
             parts = Path(f).parts[len(directory.parts):]
             is_test = (Path(f).is_relative_to(directory) and len(parts) > 1 and
                        re.match(r"^p"+nn.replace(".","_")+r"_(?![0-9]+_)",parts[0]))
-            if not (is_test or key == "fixtures" and f in left and Path(f).is_relative_to("tests")):
+            declared_fixture = key == "fixtures" and (
+                f in left or Path(f).is_relative_to("tests") or Path(f).is_relative_to(directory)
+                or any(Path(f).is_relative_to(root) for root in prior.get("fixture_sources",[])))
+            if (pl.root/f).is_relative_to(pl.dir) or any(Path(f).is_relative_to(r) for r in roots):
+                continue
+            if not (is_test or declared_fixture):
                 continue
             source = dedup_source(pl.root,current,f)
             if (source is None and f not in right or source and dedup_digest(source[1]) == right.get(f)):
@@ -2914,7 +2937,10 @@ def cmd_wave(pl, args):
                     dedup_require((folder/"admitted.json").is_file() and not (folder/"accepted.json").exists(),
                                   "restart requires an admitted, unaccepted wave")
                     prior = wave_record(pl,folder,"admitted")
-                    dedup_require(dedup_read(pl.root,folder/"integrations"/(head+".json")) is None,
+                    installed = any(dedup_read(pl.root,path) and
+                        git(pl.root,"merge-base","--is-ancestor",path.stem,head) is not None
+                        for path in (folder/"integrations").glob("*.json"))
+                    dedup_require(not installed,
                                   "integration is already installed; retry wave-accept with the original candidate")
                     dedup_require(wave_unchanged(pl,nn,prior["base"],head),
                                   "cannot restart across unreviewed phase changes")
@@ -2950,12 +2976,12 @@ def cmd_wave(pl, args):
             pending = dedup_read(pl.root,pending_path)
             done = dedup_read(pl.root,folder/"accepted.json")
             if done:
-                dedup_require(done == result and head == tip, "accepted wave changed")
+                dedup_require(done == result and wave_unchanged(pl,nn,tip,head), "accepted wave changed")
                 return result
             if head != base:
-                dedup_require(pending == result and head == tip, "phase branch moved before acceptance")
+                dedup_require(pending == result and wave_unchanged(pl,nn,tip,head), "phase branch moved before acceptance")
                 current = (git(pl.root,"symbolic-ref","-q","HEAD") or "").strip()
-                if not current and (git(pl.root,"rev-parse","HEAD") or "").strip() == tip:
+                if not current and (git(pl.root,"rev-parse","HEAD") or "").strip() == head:
                     dedup_require(git(pl.root,"switch","--",ref.removeprefix("refs/heads/")) is not None,
                                   "reattach the registered phase checkout before retry")
                 else:
@@ -3091,9 +3117,11 @@ def cmd_testlock(pl: Planning, args) -> dict:
     elif args.relock:
         raise ToolError("NO_LOCK", "nothing to re-lock for phase %s" % nn, "drop --relock for the first lock", 2)
     dec = require_dec(pl, args.dec) if args.relock else None
-    declared = list(args.fixture or []) or sorted(previous.get("fixtures", {}))
+    declared = list(args.fixture or []) or previous.get("fixture_sources") or sorted(previous.get("fixtures", {}))
     fixtures = fixture_files(pl.root, declared)
     payload = {"phase": nn, "created": previous.get("created", today()), "files": files}
+    if declared:
+        payload["fixture_sources"] = [rel(pl.root, pl.root / f) for f in declared]
     if fixtures:
         payload["fixtures"] = fixtures
     if args.relock:

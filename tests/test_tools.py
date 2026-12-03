@@ -4555,9 +4555,29 @@ def test_colon_path_in_audit_inventory(project):
         return subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
     base = head()
     (project/"docs/a:b.md").write_text("ordinary repository path\n")
-    commit(project)
+    (project/"x:").mkdir()
+    (project/"x:/y.py").write_text("def normal(): pass\n")
+    (project/"linked.py").symlink_to("missing.py")
+    subprocess.run(["git","update-index","--add","--cacheinfo","160000,"+base+",vendor"],cwd=project,check=True)
+    subprocess.run(["git","-c","user.name=t","-c","user.email=t@e","commit","-qm","gitlink"],cwd=project,check=True)
+    subprocess.run(["git","add","docs/a:b.md","x:/y.py","linked.py"],cwd=project,check=True)
+    subprocess.run(["git","-c","user.name=t","-c","user.email=t@e","commit","-qm","link and colon paths"],cwd=project,check=True)
     code, env = phase(project,"dedup-audit","01-01","--base",base,"--candidate",head(),"--driver","codex")
-    assert code == 0 and env["data"]["inventory"][0]["path"] == "docs/a:b.md", env
+    assert code == 0, env
+    assert {(i["path"],i["symbol"]) for i in env["data"]["inventory"]} == {
+        ("docs/a:b.md","<file>"),("x:/y.py","<module>"),("x:/y.py","normal"),
+        ("linked.py","<file>"),("vendor","<file>")}
+    import hashlib
+    data = env["data"]
+    review = project / data["folder"] / "review"
+    rows = [dict(id=r["id"], verdict="ok", search="existing capability", counterpart=None,
+                 reason="no competing implementation", definitions=[]) for r in data["inventory"]]
+    raw = ("```json\n"+json.dumps(dict(packet_sha256=data["packet_sha256"],rows=rows))+"\n```\n").encode()
+    (review/"review.md").write_bytes(raw)
+    (review/"run.json").write_text(json.dumps(dict(state="done",exit=0,reviewer="claude",
+        brief_sha256=hashlib.sha256((review/"BRIEF.md").read_bytes()).hexdigest(),
+        review_sha256=hashlib.sha256(raw).hexdigest())))
+    assert phase(project,"check","--dedup","01-01","--base",base,"--candidate",head())[0] == 0
 
 
 def test_supervisor_relock_allows_wave_restart_and_next_wave(project):
@@ -4565,14 +4585,20 @@ def test_supervisor_relock_allows_wave_restart_and_next_wave(project):
     test = project/"tests/acceptance/p01_scan/test_scan.py"
     test.parent.mkdir(parents=True,exist_ok=True)
     test.write_text("def test_scan(): assert True\n")
-    assert phase(project,"testlock","--phase","01","--write")[0] == 0
+    for directory in ("tests/fixtures","oracles"):
+        (project/directory).mkdir()
+        (project/directory/"old.json").write_text("[]")
+    assert phase(project,"testlock","--phase","01","--write","--fixture","tests/fixtures","--fixture","oracles")[0] == 0
     commit(project)
     assert phase(project,"wave-start","01","1")[0] == 0
     def relock(n):
         register = project/".planning/DECISIONS.md"
         register.write_text(register.read_text()+f"| DEC-{n:03} | Approved oracle correction |\n")
         test.write_text(test.read_text()+f"# corrected oracle {n}\n")
-        assert phase(project,"testlock","--phase","01","--write","--relock","--dec",f"DEC-{n:03}")[0] == 0
+        for directory in ("tests/fixtures","oracles"):
+            (project/directory/f"orders_v{n}.json").write_text("[]")
+        assert phase(project,"testlock","--phase","01","--write","--relock","--dec",f"DEC-{n:03}",
+                     "--fixture","tests/fixtures","--fixture","oracles")[0] == 0
         commit(project)
     relock(2)
     code,env=phase(project,"wave-start","01","1","--restart")
@@ -4585,7 +4611,13 @@ def test_supervisor_relock_allows_wave_restart_and_next_wave(project):
     g("add",str(module));g("commit","-qm","candidate");tip=g("rev-parse","HEAD");g("switch","-q","main")
     assert phase(project,"dedup-audit","01-01","--base",base,"--candidate",tip,"--driver","codex")[0] == 0
     assert phase(project,"wave-accept","01","1","--candidate",tip)[0] == 0
+    accepted, = first.parent.glob("01-EVIDENCE/dedup/waves/1/*/retries/*/accepted.json")
+    original = accepted.read_bytes()
+    accepted.unlink()
     relock(3)
+    head_before_retry = g("rev-parse","HEAD")
+    assert phase(project,"wave-accept","01","1","--candidate",tip)[0] == 0
+    assert accepted.read_bytes() == original and g("rev-parse","HEAD") == head_before_retry
     code,env=phase(project,"wave-start","01","2")
     assert code == 0, env
     test.write_text("# missing re-lock\n")
