@@ -1,0 +1,17 @@
+{
+  "action": "new",
+  "reason": "No component lists worktrees, reads process working directories, or measures a folder by blocks with a cap. The ignored-file kinds are reused by running handoff.py ignored, as a hint; the settings helpers are copied, since a synced script imports nothing.",
+  "files": [
+    "skills/disk-cleanup/scripts/disk_cleanup.py"
+  ],
+  "receipts": [
+    "82fd215b7022445cbc1b8b4bced43aab",
+    "50f89137d1674d9bab8e7bd4344f6c27",
+    "e6e29cbab12b4f53bc4b31e1be3204aa",
+    "77b08bd901114acc889d28bce36df59f",
+    "75ca2c73a1c84885bc89acbb9461efcf",
+    "25dfc5761d064283a54b3ff199e06222"
+  ],
+  "version": 1,
+  "id": "7a5cca3a1dad46b4bd9efb479b77d099"
+}

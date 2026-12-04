@@ -28,7 +28,7 @@ SCRIPT = ROOT / "skills/disk-cleanup/scripts/disk_cleanup.py"
 # Far in the future, so that a file a test makes without setting its time is old (2096).
 NOW = 4_000_000_000.0
 DAY = 86400.0
-OLD = NOW - 30 * DAY
+OLD = NOW - 60 * DAY
 RECENT = NOW - 3600.0
 GIT = shutil.which("git")
 GITIGNORE = ".claude/worktrees/\n.venv/\nnode_modules/\nbuild/\nout/\n"
@@ -362,7 +362,8 @@ def test_t56_a_nested_worktree_does_not_hide_a_file_beside_it(box):
     row = one(box.scan(), "worktree", holder)
     assert row["tier"] == "review"
     (entry,) = row["facts"]["ignored"]
-    assert entry["path"] == ".claude/worktrees/" and entry["bytes"] < 512 * 1024
+    # git prints the folder it collapses: .claude/ here, which holds only ignored paths
+    assert entry["path"] in {".claude/", ".claude/worktrees/"} and entry["bytes"] < 512 * 1024
 
 
 # ------------------------------------------------------------------ scratch (6.5)
@@ -604,7 +605,7 @@ def test_t26_an_absent_or_failing_tool_gives_no_row(box):
 
 def test_t27_npm_is_found_without_running_it_and_unlinked(box):
     marker = box.root / "npm-ran"
-    box.stub("npm", f"touch {marker}")
+    box.stub("npm", f"/usr/bin/touch {marker}")
     cache = box.entry(box.home / ".npm" / "_cacache")
     row = one(box.scan(), "cache", cache)
     assert row["action"] == {"by": "unlink"} and [m["path"] for m in row["members"]] == [str(cache)]
@@ -637,7 +638,7 @@ def test_t29_without_the_handoff_script_there_is_no_build_row(box, monkeypatch):
 
 
 def test_t46_a_tool_that_does_not_answer_in_time_gives_no_row(box):
-    box.stub("uv", f"sleep 5; echo {box.root}")
+    box.stub("uv", f"/bin/sleep 5; echo {box.root}")
     started = time.monotonic()
     assert box.dc.cache_rows(box.machine, box.settings(), [], frozenset(), ask_seconds=1) == []
     assert time.monotonic() - started < 4
@@ -664,10 +665,11 @@ def test_t54_homebrews_cache_is_unlinked_not_cleaned_by_brew(box):
 
 def test_t50_the_real_tools_lookups_write_nothing(box, tmp_path):
     asked = 0
-    for name, (how, ask), _, _ in box.dc.PACKAGE_TOOLS:
+    for name, found_by, _, _ in box.dc.PACKAGE_TOOLS:
         tool = shutil.which(name)
-        if how != "ask" or not tool:
+        if found_by[0] != "ask" or not tool:
             continue
+        ask = found_by[1]
         home = tmp_path / f"home-{name}"
         home.mkdir()
         env = {k: v for k, v in os.environ.items()
@@ -779,9 +781,9 @@ def test_t34_the_command_reads_only_the_machine_it_is_given(box, tmp_path):
     host = tmp_path / "host-tools"
     host.mkdir()
     for name in ("uv", "brew", "npm"):
-        box.stub(name, f"touch {markers / ('host-' + name)}", folder=host)
+        box.stub(name, f"/usr/bin/touch {markers / ('host-' + name)}", folder=host)
     cache = box.home / ".cache" / "uv"
-    box.stub("uv", f"touch {markers / 'uv'}; echo {cache}")
+    box.stub("uv", f"/usr/bin/touch {markers / 'uv'}; echo {cache}")
     env = {"HOME": str(box.home), "TMPDIR": str(box.temp), "PATH": str(box.bin),
            "DISK_CLEANUP_TEMP": str(box.temp), "LANG": "C"}
     out = tmp_path / "report.json"

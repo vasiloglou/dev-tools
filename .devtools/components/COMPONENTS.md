@@ -32,6 +32,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - as-is: sync.copies
 - base behind its upstream: components.index
 - branch registration: phase.state
+- build output: cleanup.scan
 - build plugins: plugins.build
 - bump and rebuild plugins: subsystem.release
 - bump version: plugins.release
@@ -89,6 +90,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - devtools token: plugins.build
 - devtools-receipt: sync.copies
 - devtools.toml: sync.copies
+- disk cleanup: cleanup.scan
 - doctor: commits.install, handoff.notes
 - does the project already have: components.index
 - draft entries: components.index
@@ -119,8 +121,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - find existing code: components.index
 - findings ledger: review.rounds
 - folder moved to another component: components.index
+- folder size in blocks: cleanup.scan
 - forbidden imports: components.rules
 - force overwrite: sync.copies
+- free disk space: cleanup.scan
 - fresh clone: commits.install
 - gate problems: phase.state
 - gemini coder: phase.coder_pool
@@ -129,6 +133,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - git archive: sync.copies
 - git ignores delivered files: sync.copies
 - git numstat: phase.codex_gate
+- git worktree list: cleanup.scan
 - github release: plugins.release
 - gnd check: components.rules
 - gnd readiness: commits.check
@@ -175,6 +180,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - link without its target: components.index
 - list components by area: components.index
 - list handoffs: handoff.notes
+- liveness: cleanup.scan
 - loads the script cannot read: components.index
 - major version: plugins.release
 - map requirement ids: migrate.from_gsd
@@ -204,6 +210,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - not current: sync.copies
 - one script runs another: components.index
 - outside allowlist: phase.codex_gate
+- package cache: cleanup.scan
 - parallel tracks: phase.coder_pool
 - parent commit: commits.check
 - parked phases: migrate.from_gsd
@@ -229,6 +236,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - post review to pull request: review.rounds
 - pr review: review.rounds
 - private module rule: components.rules
+- process working directory: cleanup.scan
 - project behind dev-tools: sync.copies
 - project commands: commits.check
 - project folder not utf-8: components.index
@@ -277,11 +285,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run-time loads: components.index
 - runpy run_path: components.index
 - runs and run_by lines: components.index
+- safe to remove: cleanup.scan
 - sanitize review: review.rounds
+- scan report json: cleanup.scan
+- scratch folders: cleanup.scan
 - search components: components.index
 - secret in note: handoff.notes
 - select acceptance tests: phase.test_selection
 - select pool model: coders.attribution
+- session history: cleanup.scan
 - sessions per account: phase.coder_pool
 - settings files: sync.copies
 - sha256 repository: components.index
@@ -294,6 +306,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - spec_from_file_location: components.index
 - staged commit gate: commits.check
 - stale local main: components.index
+- stale worktrees: cleanup.scan
 - stamp coder: coders.attribution
 - standing check for code fitted to its examples: review.rounds
 - starter catalog: components.index
@@ -312,9 +325,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tag release: plugins.release
 - take over: handoff.notes
 - takeover ready: handoff.notes
+- temp folder: cleanup.scan
 - template citations: phase.state
 - test lock: phase.state
 - test rules on examples: components.rules
+- tier: cleanup.scan
 - to-merge drafts: migrate.from_gsd
 - toml without tomllib: phase.coder_pool
 - track cap: subsystem.phase_status
@@ -330,6 +345,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - upstream commit: sync.copies
 - validate catalog: components.index
 - version cadence: coders.attribution
+- what removing it would lose: cleanup.scan
 - what would be lost: handoff.notes
 - where an entry ends: components.index
 - which areas may import which: components.rules
@@ -467,10 +483,24 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: commits.install, components.rules
+- run_by: cleanup.scan
 - also_runs: commits.install
 - tests: tests/test_handoff.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index), and its phase-1-r3 and r4 repairs (e2b2762, 22d6258). takeover checks and reports the branch already checked out; it does not switch or fetch. It is not ready while an ignored path the note was written with, other than a key file, does not exist here, or while the new inventory cannot be verified. It uses path existence for readiness and can report folder counts through GND, redacting one that looks like a key only in the report. A missing key file is reported in missing_keys and does not block. write keeps every line it generates to one line: a value that holds a line break (the remote's path, the base, --from, the project's setup command) is JSON-escaped, so it cannot print a snapshot marker or the ignored-files heading on a line of its own (the review of vasiloglou/dev-tools#37, F1). carry and pull are dry runs until --yes and never replace a file the receiving checkout tracks; a pull from another host sends this script over ssh on stdin.
 - reread: 2026-12-02. The receiver names the minimum version when GND rejects the integer v2 schema version.
+
+## Cleaning up after agents
+
+### cleanup.scan
+- does: Say what coding agents have left on the disk, in tiers safe, review and keep, with the evidence for each row: linked git worktrees of the repositories it finds, entries of the shared temp folder and of agents' own scratch folders, agents' session history per place, package tool caches and the build output git ignores in a checkout; the JSON report holds the identity of every path a row would remove (disk_cleanup.py scan). It changes nothing and removes nothing.
+- verbs: free disk space, disk cleanup, stale worktrees, scratch folders, temp folder, session history, package cache, build output, safe to remove, liveness, process working directory, folder size in blocks, what removing it would lose, scan report json, tier, git worktree list
+- status: canonical
+- modules: skills/disk-cleanup/scripts/disk_cleanup.py
+- uses: (none)
+- used_by: (none)
+- runs: handoff.notes
+- tests: tests/test_disk_cleanup.py, tests/test_sync.py
+- notes: Written in milestone disk-cleanup, phase 1. It runs handoff.py ignored --all --json as a subprocess for each checkout: the kind of an ignored path is a hint and the list of rebuild paths, never evidence that a row is safe. Every git command it starts, and every one the hand-off script starts under it, runs with no optional lock and the file-system monitor off. The machine (home, temp folder, user id, clock, process list, PATH, environment) is a parameter, so tests build their own. Removal is phase 2.
 
 ## The milestone workflow
 

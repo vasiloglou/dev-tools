@@ -730,3 +730,47 @@ review round over the spec bytes.
 The other reading: the test file, written and committed red first, is what the owner
 approves, before any code. It costs an authoring session and a second stop, and the
 owner reads about 820 lines of test code in place of section 8.
+
+## Implementation findings, recorded as they were found
+
+Step 3, 2026-12-04, at the branch's commits after `88f3516` (the red tests).
+
+- **I1. The hand-off helper's git started the file-system monitor.** T33 was red on the first
+  implementation: with `core.fsmonitor=true` in a repository, a new entry appeared in a
+  worktree's folder under `.git/worktrees/`. The scan's own git commands turned the monitor
+  off (6.1); the git commands `handoff.py ignored` runs did not. 6.1's claim that every git
+  command goes through one function was true of the script and not of what it starts. Repair:
+  every command the scan starts gets the setting in its environment, as one more
+  `GIT_CONFIG_KEY_n` (git 2.31 or later reads it; an older git is a boundary). T33 exits 0
+  after it, and was red before it: it is its own negative control. A refuted premise for the
+  record: "`handoff.py ignored` writes no file" (6.1's table) holds only where no repository
+  turns the monitor on.
+- **I2. Stubs that could not run what they named.** The tests' `PATH` is one folder, so a stub's
+  `touch` or `sleep` was not found. T27's check that npm is never run could not fail (its stub
+  could not write its marker), T34's marker was never written, and T46's stub printed at once.
+  The stubs now name `/usr/bin/touch` and `/bin/sleep`; T34 and T46 then exited 0, and T27's
+  marker check can fail.
+- **I3. Fixture times at the boundary.** "Old" in the fixture was exactly the 30-day history
+  cut, which is not older than the cut: T21 to T23 counted no old session. The fixture's old
+  time is now 60 days before its clock, which is in 2096 so that a file a test makes without
+  setting its time is old.
+- **I4. What git prints for an ignored folder.** T56 expected `.claude/worktrees/`; git printed
+  `.claude/`, the folder it collapses because it holds only ignored paths. The rule held (the
+  row is `review`, the size leaves out the nested worktree); the test now accepts either name.
+- **I5. The tool table's rows have three shapes.** npm's lookup is `("place", variable,
+  folder)`, three fields; the script and T50 unpacked two. Both now read the first field as the
+  way.
+- **I6. Surface changes from 6.1 to 6.8**, each smaller than a decision: `registered(repos,
+  machine)` and `scratch_rows(..., repos)` take what they need to run git and to find
+  `<repo>/.claude/worktrees`; `measure(..., max_files=None)` reads `MAX_FILES` when called, so
+  a test can lower it; `main(argv, *, machine=None)` lets a test run the command on its own
+  machine; `row_ids(rows, machine, digits)` needs the machine to write `~` and `<temp>`;
+  `HANDOFF` is a module constant a test can point elsewhere. Imports: `signal` is added (a
+  lookup that outlives its limit is stopped with its whole process group) and `errno` is not
+  used.
+- **I7. Q1, read from Claude Code's documentation** (the settings reference and the page on
+  the `.claude` folder, code.claude.com, 2026-12-04): Claude Code deletes session transcripts
+  older than its `cleanupPeriodDays` setting, 30 days by default; no value turns it off. The
+  `claude` history row's evidence names the setting.
+- **I8. Size.** `disk_cleanup.py` is about 1,090 lines against an estimate of 620;
+  `tests/test_disk_cleanup.py` about 960 against 820.
