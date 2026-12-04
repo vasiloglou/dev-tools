@@ -88,6 +88,27 @@ key_files = []
 source = "skills/dev-takeover"
 dest = ".claude/skills/dev-takeover"
 
+# disk-cleanup scans what coding agents leave on the disk (worktrees, scratch folders in the
+# temp directory, session history, package caches and build output) and reports each in a
+# tier. This version removes nothing.
+[[sync]]
+source = "skills/disk-cleanup"
+dest = ".claude/skills/disk-cleanup"
+
+# The scan script (scripts/disk_cleanup.py). Every key is optional; these are the defaults.
+[sync.settings."scripts/disk_cleanup.settings.json"]
+# Folders whose direct children are repositories to scan, besides the project and the
+# repositories that own a checkout in an agent's worktree folder.
+repo_dirs = []
+# More folders whose direct children are scratch entries, besides the temp folder.
+scratch_dirs = []
+# A worktree or scratch entry changed more recently than this is never safe.
+min_age_days = 7
+# A session older than this counts as old.
+history_age_days = 30
+# Entries smaller than this (MB) are gathered into one row per folder.
+min_mb = 1
+
 # A second agent runtime (Codex reads .codex/skills or .agents/skills) gets a second entry
 # per skill with the same values. If that folder is a link to .claude/skills, add none:
 # the sync refuses two destinations that are one file.

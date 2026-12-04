@@ -57,7 +57,8 @@ PLUGINS = {
         "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ "
                        "contract (process-phase, phase-tests), its helper agents, independent PR reviews "
                        "(review-pr), the component index, GitHub issue handling (handle-issue), "
-                       "and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+                       "hand-offs between assistants and machines (dev-handoff, dev-takeover), "
+                       "and a scan of what coding agents leave on the disk (disk-cleanup).",
         "keywords": ["workflow", "planning", "tdd", "phases", "components"],
         "skills": {"process-phase": "skills/phase/process-phase",
                    "phase-tests": "skills/phase/phase-tests",
@@ -67,7 +68,8 @@ PLUGINS = {
                    "coders": "skills/coders",
                    "handle-issue": "skills/handle-issue",
                    "dev-handoff": "skills/dev-handoff",
-                   "dev-takeover": "skills/dev-takeover"},
+                   "dev-takeover": "skills/dev-takeover",
+                   "disk-cleanup": "skills/disk-cleanup"},
         "files": {
             "skills/process-phase/pytest/phase_selection.py": "skills/phase/pytest/phase_selection.py",
             **{f"skills/process-phase/{path}": f"skills/milestone/process-phase/{path}" for path in (
@@ -89,7 +91,8 @@ PLUGINS = {
         "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase "
                        "(start-milestone, process-milestone, process-phase), independent PR reviews "
                        "(review-pr), the component index, GitHub issue handling (handle-issue), "
-                       "and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+                       "hand-offs between assistants and machines (dev-handoff, dev-takeover), "
+                       "and a scan of what coding agents leave on the disk (disk-cleanup).",
         "keywords": ["workflow", "planning", "milestones", "review", "components"],
         "skills": {"start-milestone": "skills/milestone/start-milestone",
                    "process-milestone": "skills/milestone/process-milestone",
@@ -100,7 +103,8 @@ PLUGINS = {
                    "coders": "skills/coders",
                    "handle-issue": "skills/handle-issue",
                    "dev-handoff": "skills/dev-handoff",
-                   "dev-takeover": "skills/dev-takeover"},
+                   "dev-takeover": "skills/dev-takeover",
+                   "disk-cleanup": "skills/disk-cleanup"},
         "files": {},
         "agents": None,
         "rewrites": [],
@@ -124,7 +128,7 @@ REWRITES = [
     (r"`(\w+)\.settings\.json`(\s+)beside the script", r"`.devtools/\1.settings.json`\2in the project"),
     (r"(?:\.claude/skills/[\w-]+/)?(?<![\w.}-])scripts/(\w+)\.settings\.json", r".devtools/\1.settings.json"),
     (r"skills/phase/pytest/phase_selection\.py", "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/pytest/phase_selection.py"),
-    (r"\.claude/skills/(process-phase|phase-tests|components|coders|start-milestone|process-milestone|review-pr|handle-issue|dev-handoff|dev-takeover)\b",
+    (r"\.claude/skills/(process-phase|phase-tests|components|coders|start-milestone|process-milestone|review-pr|handle-issue|dev-handoff|dev-takeover|disk-cleanup)\b",
      r"${CLAUDE_PLUGIN_ROOT}/skills/\1"),
     (r"(?<![\w/.}-])scripts/components_index\.py",
      "${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py"),

@@ -1,7 +1,7 @@
 {
   "name": "dvt-phase",
-  "version": "0.1.33",
-  "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+  "version": "0.1.34",
+  "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan of what coding agents leave on the disk (disk-cleanup).",
   "author": {
     "name": "vasiloglou",
     "url": "https://github.com/vasiloglou"

@@ -774,3 +774,11 @@ Step 3, 2026-12-04, at the branch's commits after `88f3516` (the red tests).
   `claude` history row's evidence names the setting.
 - **I8. Size.** `disk_cleanup.py` is about 1,090 lines against an estimate of 620;
   `tests/test_disk_cleanup.py` about 960 against 820.
+- **I9. The component index after delivery.** `changed --base 2832b2e --strict` exited 1 after
+  the build script gained the skill: `modules/_root.md` was stale (regenerated with `write`),
+  and `plugins.build` and `subsystem.release` asked to be reread. Both entries now carry a
+  `reread:` line dated 2026-12-04: what the build does is unchanged, it lists one more skill.
+- **I10. Delivery.** `SKILL.md` is 121 lines against about 110. The examples' settings table is
+  written, not commented out: T41 reads the settings file the sync writes, and a commented
+  table writes none. Each key carries a comment, as the hand-off script's table does. The
+  plugins were raised from 0.1.33, the released version, to 0.1.34.

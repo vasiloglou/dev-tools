@@ -185,7 +185,7 @@ claude plugin install dvt-phase@dvt
 
 `dvt-phase` holds the phase workflow and its helper agents. `dvt-milestone` holds the
 milestone workflow. Each includes the component index, `review-pr`, `coders`,
-`handle-issue`, `dev-handoff` and `dev-takeover`. Their
+`handle-issue`, `dev-handoff`, `dev-takeover` and `disk-cleanup`. Their
 skills and agents are named after the plugin: `/dvt-phase:process-phase`,
 `dvt-phase:phase-implementer`, `/dvt-phase:review-pr`, `/dvt-milestone:review-pr`. `--scope project` records the
 plugin in the project's `.claude/settings.json`, so every teammate gets it.
@@ -285,6 +285,7 @@ The site has the same account with the lanes side by side:
 | `skills/components/` | The component index: the skill (consult, update, build, review) and `scripts/components_index.py`, which generates, checks and searches it, drafts entries for unclaimed files, checks a change before a PR, lists leads for a review, and writes the index as facts. `scripts/rules_check.py` also judges the shipped hand-off rules with GND and checks a project's own rules about its components (layers, and rules it writes) with GND, and reports only what a change added. |
 | `skills/handle-issue/` | How an agent handles a GitHub issue in either workflow: reproduces and classes it, checks the component index, and routes it to a test-first fix in its own pull request, an amendment to the plan, or a reply. It drafts every comment, label, close and new issue and posts only with the owner's approval. |
 | `skills/dev-handoff/`, `skills/dev-takeover/` | Moving unfinished work on a branch to another assistant, account, developer or machine, in either workflow. `dev-handoff/scripts/handoff.py` writes and checks the branch's note, lists and copies the files git ignores between checkouts, lists the hand-offs a machine can take over, and reports whether a checkout and its machine are ready to continue. It commits, pushes and deletes nothing. |
+| `skills/disk-cleanup/` | What coding agents leave on the disk, in either workflow: `scripts/disk_cleanup.py scan` reports git worktrees, scratch folders in the temp directory, session history, package caches and build output, each in a tier (safe, review, keep) with its evidence. It reads and changes nothing; this version removes nothing. |
 | `skills/adopt-devtools/` | How an agent moves an existing project from its own process skills to these, without losing the project's rules. Read from this checkout; never copied into a project. |
 | `skills/move-from-gsd/` | How an agent moves a project planned with GSD to the phase workflow, keeping its phases, requirements, decisions and history. Read from this checkout; never copied into a project. |
 | `devtools/sync.py` | The sync command: `apply`, `check`, and for an existing project `survey` and `compare`. |
