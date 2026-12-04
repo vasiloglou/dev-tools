@@ -1,0 +1,65 @@
+{
+  "base": null,
+  "claims": [
+    "Each of the four tier tables in plan section 2 gives every worktree, scratch entry, history place and cache exactly one outcome, and no row makes a thing safe whose removal would lose work that exists nowhere else.",
+    "Every command and probe that section 6 of the phase 1 spec names (git worktree list --porcelain -z and its fields, the git rev-list and git status commands, lsof -a -d cwd -Fn, /proc/<pid>/cwd, handoff.py ignored --all --json --repo) returns what the spec says it returns on macOS and on Linux, and writes nothing.",
+    "skills/dev-handoff/scripts/handoff.py is at SCRIPT.parents[2]/dev-handoff/scripts/handoff.py in a synced project and in both built plugins, and what it prints is enough to decide rows W9 and X3.",
+    "Every branch that section 6 of the phase 1 spec declares has a test in section 8 that fails when the branch is wrong, and every criterion P1.1 to P1.9 maps to a test.",
+    "A test written as section 8 of the phase 1 spec describes cannot read or delete a file outside its own temporary folder.",
+    "Adding the skill as section 6.9 of the phase 1 spec describes leaves tests/test_plugins.py and tests/test_sync.py able to exit 0 with only the edits the spec names.",
+    "Phase 2 as outlined can judge a row again from the facts the phase 1 report records, for every fact that can change between the scan and the removal.",
+    "Every completion predicate C1 to C8 has a gate or ruling that can fail it, and every gate command in plan section 9 can run as written from the repository root."
+  ],
+  "created": "2026-12-04T21:25:57.668791+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/disk-cleanup-plan.md",
+      "sha256": "88d62f7017665d7cb889bab299b4db5565c05970f1c2a925c48afc5391ea3fe2"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/phase-1-spec.md",
+      "sha256": "0d1ccb4d0a241534b511c71c9eef21ef38423099b59496d97fc88d82a9d6bd84"
+    },
+    {
+      "path": ".devtools/project.md",
+      "sha256": "8313b0c5c24e5546c2669a4125b1b1b1a02a347dca3e548966a04cf13ab8183a"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "18b32f61aca263af318b962f00f26ebfe34ee64d72b2ed6f9f60de9aa053a8a7"
+    },
+    {
+      "path": "skills/dev-handoff/scripts/handoff.py",
+      "sha256": "93d9f3b9effd6654384ebcdf0856b3c888f9b11ee806254b38e1ce4c4282e1d5"
+    },
+    {
+      "path": "devtools/build_plugins.py",
+      "sha256": "62c72315fe2a32bbbd30bcaca9dbe17b49821982b749c2b356f8458f49028190"
+    },
+    {
+      "path": "examples/milestone-project.devtools.toml",
+      "sha256": "8bae507124e6cc3670cac06bfbe72c4112f8f44d28e59de747f978c1bb867f0c"
+    },
+    {
+      "path": "examples/phase-project.devtools.toml",
+      "sha256": "5eb2d04625b9f0d9dc3cb5c05c5e00e4bc5f19bf239bddd486809efcc4f32737"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "6f2804e5884a909f5b3ba9f74a8997f5840db440af7fd618a5fb9d1356f8b19b"
+    },
+    {
+      "path": "tests/test_sync.py",
+      "sha256": "3421bbc523b1cef4e6e0fbd8d70c23d8c875ea864690000995c633705c492d4f"
+    }
+  ],
+  "head": "13c91fffece49cd89635af554f83400bc91e069b",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can each phase of this milestone be implemented and tested as written, and what would the scan or the removal get wrong on a real machine?",
+  "subject": "plan",
+  "version": 1
+}

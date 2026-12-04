@@ -1,0 +1,59 @@
+{
+  "query": "process working directory live session",
+  "time": "2026-12-04T21:08:13.067546+00:00",
+  "head": "13c91fffece49cd89635af554f83400bc91e069b",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.checkout_root",
+        "skills.dev-handoff.scripts.handoff.ignored_inventory",
+        "skills.dev-handoff.scripts.handoff.detect_sender",
+        "skills.dev-handoff.scripts.handoff._skill_names"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.review_tool.checkout_root"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/coder_pool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.coder_pool.checkout_root",
+        "skills.phase.process-phase.scripts.coder_pool.find_root"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.review_tool.checkout_root"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "77b08bd901114acc889d28bce36df59f"
+}

@@ -1,0 +1,57 @@
+{
+  "query": "files git ignores by kind rebuild",
+  "time": "2026-12-04T21:08:12.795588+00:00",
+  "head": "13c91fffece49cd89635af554f83400bc91e069b",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.ignored_inventory",
+        "skills.dev-handoff.scripts.handoff.snapshot",
+        "skills.dev-handoff.scripts.handoff._entry",
+        "skills.dev-handoff.scripts.handoff._recheck",
+        "skills.dev-handoff.scripts.handoff._copy_local"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.module_paths",
+        "skills.components.scripts.components_index.tree_search_settings",
+        "skills.components.scripts.components_index.search_records",
+        "skills.components.scripts.components_index.search_file_paths",
+        "skills.components.scripts.components_index.git_paths"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "phase.codex_gate"
+    },
+    {
+      "kind": "component",
+      "id": "sync.copies"
+    }
+  ],
+  "version": 1,
+  "id": "82fd215b7022445cbc1b8b4bced43aab"
+}

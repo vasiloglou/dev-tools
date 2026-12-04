@@ -1,0 +1,57 @@
+{
+  "query": "remove delete folder dry run",
+  "time": "2026-12-04T21:08:13.341213+00:00",
+  "head": "13c91fffece49cd89635af554f83400bc91e069b",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.carry",
+        "skills.dev-handoff.scripts.handoff._narrow",
+        "skills.dev-handoff.scripts.handoff.pull",
+        "skills.dev-handoff.scripts.handoff.settings_error",
+        "skills.dev-handoff.scripts.handoff.snapshot"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "migrate.from_gsd"
+    },
+    {
+      "kind": "component",
+      "id": "sync.copies"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/from_gsd.py",
+      "symbols": [
+        "devtools.from_gsd.convert",
+        "devtools.from_gsd.runs",
+        "devtools.from_gsd.one_run",
+        "devtools.from_gsd.read_roadmap",
+        "devtools.from_gsd.read_folders"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "25dfc5761d064283a54b3ff199e06222"
+}

@@ -1,0 +1,67 @@
+{
+  "query": "settings file beside the script",
+  "time": "2026-12-04T21:08:12.933383+00:00",
+  "head": "13c91fffece49cd89635af554f83400bc91e069b",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "devtools/build_plugins.py",
+      "symbols": [
+        "devtools.build_plugins.note"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "devtools/sync.py",
+      "symbols": [
+        "devtools.sync.entry_paths",
+        "devtools.sync.unit_names",
+        "devtools.sync.fill_tokens",
+        "devtools.sync.desired_files",
+        "devtools.sync.plan"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.settings_error",
+        "skills.components.scripts.components_index.run_loads",
+        "skills.components.scripts.components_index.read_settings_file",
+        "skills.components.scripts.components_index.plugin_root",
+        "skills.components.scripts.components_index.cache_stamp"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/rules_check.py",
+      "symbols": [
+        "skills.components.scripts.rules_check.settings_error",
+        "skills.components.scripts.rules_check.places",
+        "skills.components.scripts.rules_check.read_settings_file",
+        "skills.components.scripts.rules_check.plugin_root",
+        "skills.components.scripts.rules_check.load_settings"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "50f89137d1674d9bab8e7bd4344f6c27"
+}
