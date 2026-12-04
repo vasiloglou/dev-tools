@@ -2,16 +2,21 @@
 
 ## 1. Status
 
-Draft, not implementable: awaiting this spec's owner gate. The plan gate was ruled by
-the owner on 2026-12-04 (`001-plan.md`), which does not approve this spec. Written
-2026-12-04 with `start-milestone` and repaired the same day after plan review rounds 1
-and 2; `process-phase` has not run.
+Owner-decided (2026-12-04) (o). To "Do you approve the phase 1 spec as proposed: P1-D1
+to P1-D6 as written, prose as what you approve, and no review round over the spec?" the
+owner answered "approved". That rules P1-D1 to P1-D6 as proposed, this prose as the
+approval instrument (section 11), and no review round over the spec bytes; it is the
+go-ahead for step 3. Earlier wording: "Awaiting owner review (`process-phase` step 2),
+2026-12-04 ... No implementation file is written before that ruling." The plan gate
+was ruled by the owner on 2026-12-04 (`001-plan.md`). Written
+2026-12-04 with `start-milestone`, repaired the same day after plan review rounds 1 and
+2, and completed by `process-phase` steps 0 and 1 the same day at `2832b2e` (h).
 
 ## 2. Provenance
 
 - Derives from `notes/disk-cleanup-plan.md` as repaired on 2026-12-04: section 0 (S0.1
   to S0.8), section 2 (the commands and the four tier tables), section 4 (phase 1, P1.1
-  to P1.9), section 5, section 9 and D3 to D11.
+  to P1.9), section 5, section 9 and D3 to D14.
 - **Review round 1 (r1)**, `notes/reviews/plan-r1`, read this spec at SHA-256
   `0d1ccb4d0a241534b511c71c9eef21ef38423099b59496d97fc88d82a9d6bd84`. The current bytes
   are not that artifact: every one of its 13 findings touched this spec, and each
@@ -23,18 +28,27 @@ and 2; `process-phase` has not run.
   plan's D6. **These bytes are again unreviewed**, and no third round is run: more than
   half of round 2's findings attacked text round 1's repairs had written (the plan's
   status line has the count), so the next instrument is the code and its tests.
-- No prior phase record exists.
+- **The harvest and the implementability sweep (h)**, by `process-phase` on 2026-12-04
+  at `2832b2e` (the plan-gate record's commit, with `main` merged; the merge changed no
+  file). They added O18 to O23, the observation of `lsof` in 6.2, W9's rule for an
+  ignored folder that holds a nested worktree, `measure`'s `skip`, T12's second scan,
+  T56 and T57, the measured pin sites of 6.9 and 6.10, the risk coverage and the
+  verification selection of section 8, and the argument of section 11. These additions
+  carry no review opinion.
+- No prior phase record exists. The plan-gate record `001-plan.md` carries Q1 to Q4;
+  this phase owns Q1 (O15).
 - The component searches were run on 2026-12-04 at `13c91ff` with the built
   `components_index.py search --record`; their receipts are named in section 6.
 - Tags: `(o)` an owner ruling, `(r1 Fn)` and `(r2 Fn)` a repair after finding n of
-  that round.
+  that round, `(h)` an addition at `process-phase`'s harvest and implementability
+  sweep.
 
 ## 3. Obligations (the step 0 harvest)
 
 | # | Obligation | Source | Discharged in this spec |
 |---|---|---|---|
-| O1 | Every row of the worktree table gets its tier; the main checkout is no row | Plan P1.1, section 2 | 6.4; tests T1 to T11 |
-| O2 | Every row of the scratch table; small entries are one row with members | Plan P1.2 | 6.5; T12 to T20 |
+| O1 | Every row of the worktree table gets its tier; the main checkout is no row | Plan P1.1, section 2 | 6.4; tests T1 to T11, T56, T57 (h) |
+| O2 | Every row of the scratch table; small entries are one row with members | Plan P1.2 | 6.5; T12 to T20, T57 (h) |
 | O3 | A history row per agent and place counts sessions and older sessions, and nothing else | Plan P1.3, D10 | 6.6; T21 to T24 |
 | O4 | Cache rows X1 to X3, with stub tools | Plan P1.4, D11 | 6.7; T25 to T29, T46, T50, T53, T54 |
 | O5 | The real liveness probe sees a process; with no probe, or an incomplete one, nothing that needs it is `safe` | Plan P1.5, S0.4 | 6.2; T30 to T32, T47, T48 |
@@ -50,6 +64,12 @@ and 2; `process-phase` has not run.
 | O14 | By hand: the real scan on the owner's machine, its totals and time in the record | Plan section 9 | Section 8, "By hand" |
 | O15 | Whether Claude Code removes old sessions itself (Q1) is read from its documentation | Plan Q1 | 6.6; recorded under "Implementation findings" |
 | O16 | An action reaches what its row shows and no more | Plan S0.2, K12 | 6.4 (W1), 6.7, 6.8 (`action`); T2, T25, T36 |
+| O18 | The commit checks over the branch: `check.py --range origin/main..HEAD` exits 0 | Plan section 9 | Section 8, "Verification selection", G6 (h) |
+| O19 | The skill's description says what it covers, so an agent can tell it from a personal skill of the same name | Plan K9, Q4 | 6.9 (h) |
+| O20 | The phase 1 text says plainly what it does not do yet | Plan K10 | 6.9; P1-D3 (h) |
+| O21 | Each pin site of the plan's section 5 table, with its count measured at the harvest | Plan section 5 | 6.9, 6.10 (h) |
+| O22 | Each risk K1 to K14 named, with its control or the phase that owns it | Plan section 6 | Section 8, "Risk coverage" (h) |
+| O23 | A commit that changes a counted file names its coder | `.devtools/coders_tool.settings.json`; `process-phase` step 6 | Section 8, "Verification selection", G9 (h) |
 
 ## 4. The standing rules, bound to this phase
 
@@ -208,6 +228,10 @@ def is_live(path: Path, cwds: "frozenset[str]") -> bool
   parts, so `/tmp/ab` is not under `/tmp/a`.
 - `machine.here` counts as a working directory even when `cwds` is `None`: the script
   itself is running there.
+- Observed 2026-12-04 on the plan's machine (h): `lsof -a -d cwd -Fn`, run as the user,
+  exited 0 and gave a working directory for each of the user's 560 processes, one of
+  them a process started in a scratch folder for the check; other users' processes were
+  not listed. T30 keeps this true where the tests run.
 
 ### 6.3 The kinds of ignored files, from `handoff.py`
 
@@ -264,7 +288,7 @@ def registered(repos) -> "frozenset[Path]"                        # every worktr
   | W6 | commits no ref reaches, at `HEAD` or in the worktree's own `HEAD` reflog | The count of commits reachable from `HEAD` and from each commit `git reflog show --format=%H HEAD` lists, `--not --branches --tags --remotes`, is above 0. The reflog goes with the worktree, and a commit left behind by a reset is reachable from nothing else (observed 2026-12-04: `HEAD` alone counted 0, the reflog 1) (r2 F6) |
   | W7 | commits no remote-tracking ref holds, or no remote | `git rev-list --count <HEAD> --not --remotes` is above 0, or `git remote` prints nothing |
   | W8 | recent git activity | the newest modification time of the worktree's own `HEAD`, `index` and `logs/HEAD` under `git rev-parse --git-dir` is within `min_age_days`. The scan's own commands do not touch them (6.1) |
-  | W9 | any ignored file | `status` has a `!!` entry that is not another registered worktree and does not hold one. "Another" is any registered path but the worktree being read: its own ignored files all count (r2 F1) |
+  | W9 | any ignored file | `status` has a `!!` entry that is not another registered worktree and does not hold one. "Another" is any registered path but the worktree being read: its own ignored files all count (r2 F1). An entry that holds another registered worktree still counts when anything under it lies outside every registered worktree: git prints an ignored folder as one entry, and a nested worktree must not hide a file beside it. Its size is measured with the nested worktrees skipped (h) |
   | W10 | otherwise | Tier `safe`; `action.argv` is `git -C <main> worktree remove <path>` |
 
 - **`blocked`** (r1 F9). For every worktree whose folder exists, W5 and W6 are tested
@@ -278,6 +302,12 @@ def registered(repos) -> "frozenset[Path]"                        # every worktr
   `blocked` holds `"its registration could not be read"` (S0.4). The row's evidence
   says that removal discards the registration's index, which the scan cannot inspect
   without the folder.
+  - Observed 2026-12-04 with git 2.53 (h): from the main checkout,
+    `worktrees/<name>/HEAD` names the registration's `HEAD` for `rev-parse`, `rev-list`
+    and `reflog show` after the folder is gone. A detached worktree's two commits, lost
+    to a reset, counted 2. `<name>` is the folder under the common git folder's
+    `worktrees/` whose `gitdir` file names the worktree's path; it is not always the
+    path's last part.
 - A git command that fails for a worktree that exists makes its row `review`, with the
   failure as evidence (S0.4).
 - Evidence lines are built from the facts, one per test that was run: `"clean"`,
@@ -292,7 +322,7 @@ def registered(repos) -> "frozenset[Path]"                        # every worktr
 ### 6.5 Scratch
 
 ```python
-def measure(path: Path, *, max_files=MAX_FILES) -> dict
+def measure(path: Path, *, max_files=MAX_FILES, skip: "frozenset[Path]" = frozenset()) -> dict
     # {"bytes": int, "files": int, "newest": float, "special": bool, "partial": bool,
     #  "repository": bool, "digest": str}
 def scratch_rows(machine, settings, taken: "frozenset[Path]") -> "list[dict]"
@@ -305,7 +335,8 @@ def scratch_rows(machine, settings, taken: "frozenset[Path]") -> "list[dict]"
   file that vanishes during the walk is skipped. `repository` is true when the path, or
   anything under it, has an entry named `.git` (r2 F2). `digest` is the SHA-256 over
   every entry walked, in sorted order: its path below the root, its kind, file number,
-  size and modification time. Replacing any file under the path changes it (r2 F9).
+  size and modification time. Replacing any file under the path changes it (r2 F9). A
+  folder in `skip` is not walked (W9) (h).
 - Entries: the direct children of `machine.temp`; of each `scratch` place of
   `AGENT_PLACES` (the place itself is then not an entry); of each folder in
   `scratch_dirs`; and the folders under a `worktrees` place that hold no checkout.
@@ -457,6 +488,12 @@ def cache_rows(machine, settings, checkouts, taken, *, ask_seconds=30) -> "list[
   a description that says what it covers and when to use it), then: scan; read the
   rows; show the owner one table per tier; ask per group; what removal does for each
   kind; what the skill does not remove yet (P1-D3).
+  - The description names what it covers, on any machine: what coding agents leave
+    (worktrees, scratch folders, session history, package caches and build output). An
+    agent that also has a personal skill of the same name can tell the two apart by it
+    (O19, K9, Q4) (h).
+  - The text says, before the first command, that the script removes nothing yet, and
+    states the boundaries of plan K4 and K14 (O20, K10) (h).
 - `skills/disk-cleanup/agents/openai.yaml`: `display_name`, `short_description`,
   `default_prompt: "Use $disk-cleanup to see what can be removed from this disk."`.
 - `devtools/build_plugins.py`: `"disk-cleanup": "skills/disk-cleanup"` in both entries
@@ -467,6 +504,11 @@ def cache_rows(machine, settings, checkouts, taken, *, ask_seconds=30) -> "list[
   ".claude/skills/disk-cleanup"`) with a commented
   `[sync.settings."scripts/disk_cleanup.settings.json"]` table of the five defaults.
 - `plugins/`: rebuilt.
+- Pin sites, measured at `2832b2e` by counting `handle-issue`, a skill shipped the same
+  way (O21) (h): `build_plugins.py` 5 (two descriptions, two `PLUGINS` entries, the
+  rewrite); each example 1 `[[sync]]` entry; `tests/test_sync.py`, the case at line 588
+  that T41 sits beside; `.claude-plugin/marketplace.json` is generated by the build.
+  `tests/test_plugins.py` names no skill: it reads `PLUGINS`.
 
 ### 6.10 The lists of what ships
 
@@ -474,6 +516,10 @@ def cache_rows(machine, settings, checkouts, taken, *, ask_seconds=30) -> "list[
   skills.
 - `docs/contribute.html`: one row in its table of folders.
 - `docs/adopt.html`: the two comment lines that list what each plugin holds.
+- Measured at `2832b2e` (h): `README.md` names `handle-issue` twice (the sentence and
+  the row), `docs/contribute.html` once (the row), `docs/adopt.html` three times. Two of
+  the three are the comment lines above; the third is a capture of `sync`'s output,
+  which this phase leaves as it is (Captures on the site are real output).
 
 ### 6.11 The component index
 
@@ -487,17 +533,18 @@ def cache_rows(machine, settings, checkouts, taken, *, ask_seconds=30) -> "list[
 
 ## 7. Decisions
 
-Every row is open. D3 to D14 of the plan were ruled at the plan gate, 2026-12-04; these
-are this spec's own.
+Every row is ruled as proposed by the owner, 2026-12-04 (o) (earlier: "Every row is
+open."). D3 to D14 of the plan were ruled at the plan gate, 2026-12-04; these are this
+spec's own.
 
 | # | Question | Readings and their cost | Proposed | Ruling |
 |---|---|---|---|---|
-| P1-D1 | W7 as written is two tests in one row: commits no remote-tracking ref holds, and no remote at all | **One row, `review`:** a repository with no remote can never have a `safe` worktree. **Split, with a local-only repository judged on the other rows:** its worktrees can be `safe`; the commits stay on the local branch, which removal keeps | One row, `review` | open |
-| P1-D2 | A worktree on a branch whose commits are on no remote: removal keeps the branch and its commits | **`review` (the owner's wording: "pushed"):** nothing unpushed is ever `safe`. **`safe`, since nothing is lost:** more is `safe`, and a later `git branch -D` is where the loss would be | `review` | open |
-| P1-D3 | What the phase 1 skill says about removing | **Names `git worktree remove <path>` for a `safe` worktree row and the tool's command for a uv or pip row, and says every other row waits for `remove`:** useful after phase 1; a worktree removed by hand skips the second look. **Reports only, for every kind:** nothing is removed on the skill's word until phase 2 | Names the command for those two | open |
-| P1-D4 | Entries under `min_mb` | **Gathered into one row with members (1,734 small files in one folder were observed):** a readable report; one approval covers many paths, each listed with its identity. **One row each:** thousands of rows | Gathered | open |
-| P1-D5 | Homebrew's cache (proposal changed by r1 F8; the first was `brew cleanup -s`) | **Unlink the folder `brew --cache` reports:** the action reaches exactly what the row shows; it is the one cache the script unlinks itself. **`brew cleanup -s`:** Homebrew's own command, which also removes old versions of installed formulae that no row shows. **Leave Homebrew out:** nothing of it is reported | Unlink the folder | open |
-| P1-D6 | npm's cache (new, from r1 F4; removal changed by r2 F3) | **Found at its documented place (`npm_config_cache`, else `~/.npm`) without running npm, and removed by unlinking the folder the row shows:** the scan writes nothing and the removal reaches that folder only; a cache moved by an `.npmrc` file is not found. **`npm config get cache` and `npm cache clean --force`:** finds and cleans the cache npm is configured for; writes a log file on every scan, and can clean another folder than the one shown. **Leave npm out** | The documented place, unlinked | open |
+| P1-D1 | W7 as written is two tests in one row: commits no remote-tracking ref holds, and no remote at all | **One row, `review`:** a repository with no remote can never have a `safe` worktree. **Split, with a local-only repository judged on the other rows:** its worktrees can be `safe`; the commits stay on the local branch, which removal keeps | One row, `review` | Ruled as proposed, 2026-12-04 (o) |
+| P1-D2 | A worktree on a branch whose commits are on no remote: removal keeps the branch and its commits | **`review` (the owner's wording: "pushed"):** nothing unpushed is ever `safe`. **`safe`, since nothing is lost:** more is `safe`, and a later `git branch -D` is where the loss would be. Either way (h): a branch squash-merged and then deleted on the remote is in this case, since after a pruning fetch its commits are on no remote-tracking ref; under `review` such a finished worktree is never `safe` | `review` | Ruled as proposed, 2026-12-04 (o) |
+| P1-D3 | What the phase 1 skill says about removing | **Names `git worktree remove <path>` for a `safe` worktree row and the tool's command for a uv or pip row, and says every other row waits for `remove`:** useful after phase 1; a worktree removed by hand skips the second look. **Reports only, for every kind:** nothing is removed on the skill's word until phase 2 | Names the command for those two | Ruled as proposed, 2026-12-04 (o) |
+| P1-D4 | Entries under `min_mb` | **Gathered into one row with members (1,734 small files in one folder were observed):** a readable report; one approval covers many paths, each listed with its identity. **One row each:** thousands of rows | Gathered | Ruled as proposed, 2026-12-04 (o) |
+| P1-D5 | Homebrew's cache (proposal changed by r1 F8; the first was `brew cleanup -s`) | **Unlink the folder `brew --cache` reports:** the action reaches exactly what the row shows; it is the one cache the script unlinks itself. **`brew cleanup -s`:** Homebrew's own command, which also removes old versions of installed formulae that no row shows. **Leave Homebrew out:** nothing of it is reported | Unlink the folder | Ruled as proposed, 2026-12-04 (o) |
+| P1-D6 | npm's cache (new, from r1 F4; removal changed by r2 F3) | **Found at its documented place (`npm_config_cache`, else `~/.npm`) without running npm, and removed by unlinking the folder the row shows:** the scan writes nothing and the removal reaches that folder only; a cache moved by an `.npmrc` file is not found. **`npm config get cache` and `npm cache clean --force`:** finds and cleans the cache npm is configured for; writes a log file on every scan, and can clean another folder than the one shown. **Leave npm out** | The documented place, unlinked | Ruled as proposed, 2026-12-04 (o) |
 
 ## 8. Tests
 
@@ -520,7 +567,7 @@ unless it says otherwise. "Exit" is the command's when the case runs the command
 | T9 | W9: an ignored file the hand-off script calls `carry`; a worktree whose only ignored path is a `.venv/` it calls `rebuild`; and a worktree whose only ignored path is another registered worktree nested in it | `review`; `review`; `safe`. The first two name the path, its size, its digest and its kind (r1 F1, r2 F1) |
 | T10 | W9 without `handoff.py`: an ignored file present; and none (W10) | `review`, the path listed without a kind; `safe` |
 | T11 | W8: clean and pushed, with the worktree's `index` modified now; and W10, the same aged past the cut and scanned twice | `review`; `safe` both times (the first scan did not make it recent) (r1 F4) |
-| T12 | S1: directly in the temp folder a link, a pipe, a socket, and an entry owned by another user id (the machine's `uid` set to another number) | No rows (r2 F12) |
+| T12 | S1: directly in the temp folder a link, a pipe and a socket; then, in a second scan with the machine's `uid` set to another number, an old ordinary folder (h: in one scan the changed `uid` would decide every entry) | No rows, each (r2 F12) |
 | T13 | S2: an entry in `cwds` | `keep` |
 | T14 | S3: an old entry that holds a pipe | `keep` |
 | T15 | S4: `cwds=None`, an old entry in Claude's scratch folder | `review`, evidence says liveness is unknown |
@@ -541,7 +588,7 @@ unless it says otherwise. "Exit" is the command's when the case runs the command
 | T30 | `live_cwds` with the real `PATH` and `/proc`, and a child process started in a folder of `tmp_path` | Holds that folder. Reads the test machine's process table, and no file |
 | T31 | `live_cwds` with a `PATH` that has no `lsof` and a `proc` that does not exist; with a stub `lsof` that exits 1; and with one that exits 0 and prints no `n` field | `(None, "unknown")` each (r2 F12) |
 | T32 | A fixture where every worktree and scratch entry would be `safe`, scanned with `cwds=None` | No `safe` row of kind `worktree` or `scratch` |
-| T33 | Before and after `scan`: every path in the fixture with its kind, size and modification time from `lstat`, the bytes of each regular file, each repository's refs. A pipe and a socket are in the fixture and are never opened; one repository's config sets `core.fsmonitor=true` | Equal, the inside of every `.git` folder included (r1 F4, F12, r2 F7) |
+| T33 | Before and after `scan`: every path in the fixture with its kind, size and modification time from `lstat`, the bytes of each regular file, each repository's refs. A pipe and a socket are in the fixture and are never opened (the socket is bound by a short relative name: a full `tmp_path` can be longer than a socket's path may be) (h); one repository's config sets `core.fsmonitor=true` | Equal, the inside of every `.git` folder included (r1 F4, F12, r2 F7) |
 | T34 | The command run as a process whose working directory is a fixture checkout, with `HOME`, `TMPDIR`, `PATH` and `DISK_CLEANUP_TEMP` of the fixture. The `PATH` is one folder of the fixture: links to `git` and the Python that runs the test, and the stubs. Each stub of a package tool writes a marker when run, and a second folder of "host" stubs named `uv`, `brew` and `npm`, not on that `PATH`, would write another | Exit 0; every row's path is under `tmp_path`; no host marker exists (r1 F11, r2 F11) |
 | T35 | `--json` | Exit 0; the file parses, `version` is 1, each row has the fields of 6.8, ids are unique, order is tier then size |
 | T36 | `render` over a fixed report, with a path that holds a line break | One line per row; the break is escaped |
@@ -559,12 +606,13 @@ unless it says otherwise. "Exit" is the command's when the case runs the command
 | T48 | A fixture `proc` with one of the user's processes whose `cwd` cannot be read (its folder has mode 0; skipped when the test runs as root), and one whose `cwd` entry is gone | `(None, "unknown")` for the first alone; for the second alone, a set without it and source `"proc"` (r1 F6) |
 | T49 | `row_ids` with `digits=1` over forty rows of distinct paths; and two rows with one path | Forty distinct ids; an error for the two (r1 F10) |
 | T50 | For each of `uv`, `pip` and `brew` that the test machine has (skipped where it has none): its `ask` command with `HOME` an empty folder of `tmp_path` and its cache variables unset | Exits 0, prints a path, and the folder is still empty (r1 F4). Runs the real tool's lookup, and nothing else |
-
 | T51 | A linked worktree of a repository outside every discovery root, old, with a modified file, directly in Claude's scratch folder; and an old scratch entry that holds a clone two levels down | `review` with `blocked` naming a git checkout, never `safe`, no `git` action that removes it; `review` with an empty `blocked` (r2 F2) |
 | T52 | Claude's scratch place a link to a folder of old files outside the temp folder; and a history place whose one project folder is a link to a folder with an old session file | No scratch row from the linked place; a history row with 0 sessions (r2 F10) |
 | T53 | X1: the stub `uv`'s folder with a process in `cwds` sitting in it; with `cwds=None`; holding a clone | `keep`; `review`; `review` (r2 F2, F4) |
 | T54 | X1 through `cache_rows`: a stub `brew` that prints a folder that exists | `action.by` is `unlink`, one member, that folder; no `argv` (r1 F8, r2 F12) |
 | T55 | The same fixture built under two different roots, with the same clock and free space | The two reports have the same ids, and `render` gives the same lines (r2 F15) |
+| T56 | W9: a worktree, old, clean and pushed, whose ignored `.claude/` folder holds a nested registered worktree and, beside it, one file | `review`; its `ignored` facts name `.claude/`, with a size that leaves out the nested worktree (h) |
+| T57 | Settings: `scratch_dirs` naming a fixture folder with one old entry, and `repo_dirs` naming a folder whose child is a repository with one old, clean, pushed worktree outside every agent place | A `review` row for the entry (S9); a `safe` row for the worktree (h: neither setting had a case) |
 
 `DISK_CLEANUP_TEMP` is the one way the command's machine differs from `real_machine`:
 it names the temp folder, is documented in the script as for tests, and is read only by
@@ -586,7 +634,8 @@ T53), X2's three causes and the time limit (T26, T46), X3 and its exclusions (T2
 T29), the helper's three bad answers (T45), each result of `live_cwds` (T30, T31, T47,
 T48; the real `/proc` runs on Linux at the close, the real `lsof` on macOS), id
 lengthening and stability (T49, T55), and every exit 2 of 6.1 and 6.8 (T37 to T39,
-T44).
+T44). Added at the harvest (h): W9's nested worktree (T56), and the two folder settings
+(T57).
 
 **By hand, on the owner's machine** (O14), with `$SCRATCH` a folder of the session:
 
@@ -597,6 +646,45 @@ du -sk /private/tmp
 
 Expected: exit 0. The record holds the totals per tier and kind, the time, and the sum
 of the scratch rows for the temp folder against `du`'s figure. No path is pasted.
+
+### Risk coverage (h)
+
+Each risk of the plan's section 6, and where this phase meets it (O22).
+
+| Risk | In this phase |
+|---|---|
+| K1 `safe` on unique work | Only W10, S8 and X1 give `safe`. The rows before them have cases: W5 to W9 (T6 to T11, T56), S6 and S7 (T17, T51), X1's `review` and `keep` (T25, T53), and unknown liveness (T15, T32). The diff review's brief asks for inputs the fixtures lack |
+| K2 a test deletes the developer's files | Phase 1 deletes nothing. S0.7: T34, T41, T42 |
+| K3 a path changes between scan and removal | Phase 2 (S0.3). Phase 1 records what phase 2 compares: identities and digests (T2, T20) |
+| K4 a process uses an entry without sitting in it | S3 (T14), S7 (T17), an unreadable process of the user's (T48). The rest is a boundary the skill's text states (6.9) |
+| K5 liveness cannot be read | S0.4: T15, T31, T32, T48 |
+| K6 a long walk | `MAX_FILES` and S5 (T16); the by-hand run records the time |
+| K7 the places change | `AGENT_PLACES` with its `seen` column; an absent place gives no row (T24); `scratch_dirs` and `repo_dirs` (T57) |
+| K8 a capture shows the owner's disk | Phase 2 (D13). Phase 1 adds no capture |
+| K9 two skills answer one request | The description (6.9, O19) |
+| K10 a release with `scan` and no `remove` | The skill's text (6.9, O20). No release is made in this phase: a tag is the owner's |
+| K11 `handoff.py` missing | T10, T29, T45 |
+| K12 an action reaches more than its row | 6.8 `action`; T2 (no `prune`), T25, T27, T54 |
+| K13 a checkout unlinked past git | S6 (T51), X1 holding a clone (T53), links not followed (T52) |
+| K14 the scan makes a tool write | T33 (`core.fsmonitor=true`), T27 (the npm marker), T50. A tool configured to log: a boundary in the skill's text |
+
+### Verification selection (h)
+
+The base of the phase is `2832b2e`. Every gate runs from the repository root.
+
+| G | Obligation | Disposition | Command, and expected exit | Input boundary | Justification | Invalidation |
+|---|---|---|---|---|---|---|
+| G1 | P1.1 to P1.8; O1 to O8, O10, O15 to O17; plan section 9, row 1 | run | `uv run --no-project --with pytest python -m pytest tests/test_disk_cleanup.py -q`, exits 0 | `skills/disk-cleanup/`, `tests/test_disk_cleanup.py`, `skills/dev-handoff/scripts/handoff.py` (run as a helper), the machine's `git` and Python | The direct tests: every branch counted above | A change to those files, or to what `handoff.py ignored --json` prints |
+| G2 | P1.9, C5, O9; row 2 | run | `uv run --no-project --with pytest python -m pytest tests/test_plugins.py tests/test_sync.py -q`, exits 0 | `devtools/build_plugins.py`, `plugins/`, `.claude-plugin/`, both examples, `devtools/sync.py` | The plan's row: the two files that hold the plugins and the examples to their lists | A change to the build, an example or the sync |
+| G3 | The impact closure of the examples, the build script and the index | run | `uv run --no-project --with pytest python -m pytest tests/test_from_gsd.py tests/test_tools.py tests/test_review_tool.py tests/test_release_plugins.py tests/test_own_index.py -q`, exits 0 | As G2, and `.devtools/components/` | These five read an example config, run the build script in a copy, or check the project's index (found with `grep` at `2832b2e`). A new `[[sync]]` entry, a changed build and a new module reach them and no other test | A new reader of those files |
+| G4 | Row 3 | run | `python3 devtools/build_plugins.py --check`, exits 0 | `skills/`, `agents/`, `devtools/build_plugins.py`, `plugins/` | The plan's row | A change to a skill or the build |
+| G5 | Row 4; O12 | run | `python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict`, and the same script's `changed --base 2832b2e --strict`, each exits 0 | `.devtools/components/`, the modules it maps | The plan's row, and `process-phase` step 6 | A module added, moved or changed |
+| G6 | Row 5; O18 | run | `python3 skills/commit-checks/scripts/check.py --range origin/main..HEAD`, exits 0, after the phase's last commit | The branch's commits; `.devtools/components/receipts/` | The plan's row; the pull request runs the same | A new commit |
+| G7 | O13 | run, by the commit hook | `check.py --staged`, exits 0 at each commit | The staged tree | Installed in this clone; it ran at the planning commits | None: it runs at every commit |
+| G8 | O14; row 6 | run, by hand | The two commands of "By hand", exit 0 | The owner's machine | The plan's row | A change to `disk_cleanup.py` after the run |
+| G9 | O23 | run | `python3 plugins/dvt-milestone/skills/coders/scripts/coders_tool.py check --base 2832b2e`, exits 0, on the phase's last commit | The commits since the base | `process-phase` step 6 | A new commit |
+| G10 | The whole suite, and the real `/proc` branch of T30 | cadence: milestone close | `uv run --no-project --with pytest python -m pytest tests -q`, on the close's CI (Linux 3.11, Linux 3.14, macOS 3.14) | All | `.devtools/project.md`: the full suite runs once, at the close. It is not part of this phase's acceptance | None |
+| G11 | The `rules_check.py test` example gates of `.devtools/project.md` | cadence: milestone close | The four commands, as `.devtools/project.md` gives them | `skills/components/` rules and their examples | This phase changes none of their inputs | A change to a rule or its examples |
 
 ## 9. Out of scope for this phase
 
@@ -620,5 +708,25 @@ plugin and index files apart. Before round 1 the estimates were 480 and 560.
 
 ## 11. Approval instrument
 
-This prose. There is no fixture corpus to approve first: the fixtures are built by the
-tests of section 8.
+This prose, proposed (h). For a phase whose deliverables include a serialized format
+(the version 1 report), an exit-code contract (exit 2) and validation predicates (the
+tier tables), the default is a corpus first (`review-convergence.md`). The owner chooses
+at the gate, and choosing prose needs its reason:
+
+- The fixtures are machines, not bytes: repositories with a bare remote, worktrees, a
+  pipe, a socket, a second user id, a process table and a clock. They cannot be
+  committed as files, and each test builds its own (S0.7). The corpus would be the test
+  file itself.
+- Section 8 narrates each case with its expected tier, field or exit, which is what an
+  owner reading a corpus would read.
+- What a corpus forces, every value written, is taken by T35, T49 and T55 (fields, ids,
+  lines) and by landing the tests first: the first commit of step 3 is
+  `tests/test_disk_cleanup.py` with every case red, and each later commit names the
+  cases it turns green.
+
+Ruled by the owner, 2026-12-04 (o): this prose, with the tests landing red first, and no
+review round over the spec bytes.
+
+The other reading: the test file, written and committed red first, is what the owner
+approves, before any code. It costs an authoring session and a second stop, and the
+owner reads about 820 lines of test code in place of section 8.

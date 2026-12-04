@@ -601,6 +601,43 @@ def test_both_examples_deliver_handle_issue_and_it_passes_the_skill_check(tmp_pa
 
 
 @pytest.mark.parametrize("example", ["phase-project.devtools.toml", "milestone-project.devtools.toml"])
+def test_both_examples_deliver_disk_cleanup_and_its_scan_runs_in_the_project(tmp_path, example):
+    # disk-cleanup (milestone disk-cleanup, phase 1, T41) serves either workflow. The copy meets the
+    # skill rules, the settings the example writes are ones the script knows, and the synced script
+    # scans the project with a PATH of the test's own and a home and temp folder of its own.
+    import shutil
+    import subprocess
+    import sys
+    project = tmp_path / "fresh"
+    project.mkdir()
+    git(project, "init", "-qb", "main")
+    (project / ".devtools.toml").write_text((sync.SOURCE_ROOT / "examples" / example).read_text())
+    assert run("apply", "--project", project) == 0
+    skill = project / ".claude/skills/disk-cleanup"
+    spec = importlib.util.spec_from_file_location("phase_tool", sync.SOURCE_ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
+    phase_tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(phase_tool)
+    assert phase_tool.check_skill(project, skill) == []
+    script = skill / "scripts/disk_cleanup.py"
+    loaded = importlib.util.spec_from_file_location("disk_cleanup_synced", script)
+    module = importlib.util.module_from_spec(loaded)
+    sys.modules["disk_cleanup_synced"] = module
+    loaded.loader.exec_module(module)
+    written = json.loads(script.with_suffix(".settings.json").read_text())
+    assert set(written) <= set(module.DEFAULT_SETTINGS)
+    folders = {name: tmp_path / name for name in ("home", "tmp", "bin")}
+    for folder in folders.values():
+        folder.mkdir()
+    (folders["bin"] / "git").symlink_to(shutil.which("git"))
+    (folders["bin"] / "python3").symlink_to(sys.executable)
+    env = {"HOME": str(folders["home"]), "TMPDIR": str(folders["tmp"]), "PATH": str(folders["bin"]),
+           "DISK_CLEANUP_TEMP": str(folders["tmp"]), "LANG": "C"}
+    done = subprocess.run([sys.executable, str(script), "scan", "--kinds", "worktree"], cwd=project, env=env,
+                          capture_output=True, text=True, timeout=120)
+    assert done.returncode == 0, done.stderr
+
+
+@pytest.mark.parametrize("example", ["phase-project.devtools.toml", "milestone-project.devtools.toml"])
 def test_both_examples_deliver_the_handoff_skills_with_the_script_they_share(tmp_path, example):
     # dev-handoff and dev-takeover work in either workflow. dev-takeover runs dev-handoff's script
     # and cites its reference, so the example delivers both into one folder; both meet the phase
