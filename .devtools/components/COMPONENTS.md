@@ -30,6 +30,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - apply sync: sync.copies
 - archive gsd files: migrate.from_gsd
 - as-is: sync.copies
+- bare repository shape: cleanup.scan
 - base behind its upstream: components.index
 - branch registration: phase.state
 - build output: cleanup.scan
@@ -200,6 +201,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - move from gsd: migrate.from_gsd
 - named by a delivered file: sync.copies
 - near misses: components.rules
+- nested worktree: cleanup.scan
 - new caller of deprecated component: components.index
 - new public names not in verbs: components.index
 - new units since last sync: sync.copies
@@ -304,6 +306,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - snapshot of the checkout: handoff.notes
 - source encoding: components.index
 - spec_from_file_location: components.index
+- split index: cleanup.scan
 - staged commit gate: commits.check
 - stale local main: components.index
 - stale worktrees: cleanup.scan
@@ -494,14 +497,14 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### cleanup.scan
 - does: Say what coding agents have left on the disk, in tiers safe, review and keep, with the evidence for each row: linked git worktrees of the repositories it finds, entries of the shared temp folder and of agents' own scratch folders, agents' session history per place, package tool caches and the build output git ignores in a checkout; the JSON report holds the identity of every path a row would remove (disk_cleanup.py scan). It changes nothing and removes nothing.
-- verbs: free disk space, disk cleanup, stale worktrees, scratch folders, temp folder, session history, package cache, build output, safe to remove, liveness, process working directory, folder size in blocks, what removing it would lose, scan report json, tier, git worktree list
+- verbs: free disk space, disk cleanup, stale worktrees, scratch folders, temp folder, session history, package cache, build output, safe to remove, liveness, process working directory, folder size in blocks, what removing it would lose, scan report json, tier, git worktree list, bare repository shape, split index, nested worktree
 - status: canonical
 - modules: skills/disk-cleanup/scripts/disk_cleanup.py
 - uses: (none)
 - used_by: (none)
 - runs: handoff.notes
 - tests: tests/test_disk_cleanup.py, tests/test_sync.py
-- notes: Written in milestone disk-cleanup, phase 1. It runs handoff.py ignored --all --json as a subprocess for each checkout: the kind of an ignored path is a hint and the list of rebuild paths, never evidence that a row is safe. Every git command it starts, and every one the hand-off script starts under it, runs with no optional lock and the file-system monitor off. The machine (home, temp folder, user id, clock, process list, PATH, environment) is a parameter, so tests build their own. Removal is phase 2.
+- notes: Written in milestone disk-cleanup, phase 1. It runs handoff.py ignored --all --json as a subprocess for each checkout: the kind of an ignored path is a hint and the list of rebuild paths, never evidence that a row is safe. Every git command it starts, and every one the hand-off script starts under it, runs with no optional lock and the file-system monitor off. The machine (home, temp folder, user id, clock, process list, PATH, environment) is a parameter, so tests build their own. Removal is phase 2. A repository whose index is split is not read (git sets the shared index's time when it reads it); a bare repository is found by its HEAD, objects and refs (review round phase-1-r1).
 
 ## The milestone workflow
 

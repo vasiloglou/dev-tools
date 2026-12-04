@@ -782,3 +782,17 @@ Step 3, 2026-12-04, at the branch's commits after `88f3516` (the red tests).
   written, not commented out: T41 reads the settings file the sync writes, and a commented
   table writes none. Each key carries a comment, as the hand-off script's table does. The
   plugins were raised from 0.1.33, the released version, to 0.1.34.
+- **I11. Review round phase-1-r1** (Codex, read-only): 14 findings, all reproduced, classed 3
+  blocking (F1, F4, F14), 11 hardening, none completeness, and all fixed in this phase with one
+  regression test each, red against `c2aa3cc`. The ledger is
+  `notes/reviews/phase-1-r1/FINDINGS.md`.
+- **I12. A refuted premise of W9 and T9, and the owner's ruling (o).** The spec said a worktree
+  whose only ignored path is another registered worktree nested in it is `safe` (T9, third
+  case). `git worktree remove` on it exited 0 and deleted the nested worktree with its modified
+  and untracked files (F1). Ruled by the owner, 2026-12-04, "review + blocked": such a worktree
+  is `review`, and its `blocked` says it holds another worktree. T9's third case now expects
+  `review`; the W9 row above is left as approved and this item amends it.
+- **I13. Surface added by the round:** `bare_shape`, `is_repository` and `split_index`; a
+  scratch entry's blocker is set before its tier (a bare repository's reads "a bare git
+  repository: remove it with git"); `main_checkout` returns a bare repository; `--repos`
+  refuses a folder reached through a link (exit 2) and is no longer resolved.

@@ -260,8 +260,21 @@ def live_cwds(*, uid: int, path: str, proc: Path = Path("/proc")) -> "tuple[froz
                                   capture_output=True, timeout=120)
         except (OSError, subprocess.SubprocessError):
             return None, "unknown"
-        found = [os.fsdecode(line[1:]) for line in done.stdout.split(b"\n") if line.startswith(b"n")]
-        if done.returncode != 0 or not found:
+        # Each file record is an f line, then its n line. lsof writes a control character in a name
+        # escaped (a newline as \n), so a name with a backslash cannot be read back exactly; a record
+        # without a name hides a folder. Either leaves a hole in the set (phase-1-r1 F3).
+        found, named = [], True
+        for line in done.stdout.split(b"\n"):
+            if line.startswith(b"f"):
+                if not named:
+                    return None, "unknown"
+                named = False
+            elif line.startswith(b"n"):
+                if b"\\" in line:
+                    return None, "unknown"
+                found.append(os.fsdecode(line[1:]))
+                named = True
+        if done.returncode != 0 or not found or not named:
             return None, "unknown"
         return frozenset(found), "lsof"
     if proc.is_dir():
@@ -337,6 +350,21 @@ def has_git(path: Path) -> bool:
         return False
 
 
+def bare_shape(names) -> bool:
+    """A folder's entries are those of a bare repository: HEAD, objects and refs (phase-1-r1 F4)."""
+    return {"HEAD", "objects", "refs"} <= set(names)
+
+
+def is_repository(path: Path) -> bool:
+    """A checkout (an entry named .git) or a bare repository."""
+    if has_git(path):
+        return True
+    try:
+        return stat.S_ISDIR(os.lstat(path).st_mode) and bare_shape(os.listdir(path))
+    except OSError:
+        return False
+
+
 def agent_of(path: Path, machine: Machine, repos: "list[Path]") -> str:
     for place in AGENT_PLACES:
         for root in ([place_path(place, machine, repo) for repo in repos] if "<repo>" in place["where"]
@@ -397,7 +425,7 @@ def measure(path: Path, *, max_files: "int | None" = None, skip: "frozenset[Path
         except OSError:
             found["partial"] = True
             continue
-        if ".git" in names:
+        if ".git" in names or bare_shape(names):
             found["repository"] = True
         for name in reversed(names):
             stack.append((current / name, f"{rel}/{name}" if rel else name))
@@ -454,8 +482,10 @@ def listing(machine: Machine, folder: Path) -> "list[dict] | None":
 
 
 def main_checkout(machine: Machine, folder: Path) -> "Path | None":
+    """The repository's first listed worktree: its main checkout, or the bare repository itself,
+    whose linked worktrees are read the same way (phase-1-r1 F12)."""
     found = listing(machine, folder)
-    if not found or "worktree" not in found[0] or "bare" in found[0]:
+    if not found or "worktree" not in found[0]:
         return None
     return Path(found[0]["worktree"])
 
@@ -529,7 +559,8 @@ def registration_name(machine: Machine, main: Path, path: Path) -> "str | None":
             named = (folder / "gitdir").read_text(encoding="utf-8", errors="surrogateescape").strip()
         except OSError:
             continue
-        if Path(named).parent == path:
+        # git 2.48 can write the path relative to this folder (phase-1-r1 F12)
+        if Path(os.path.normpath(folder / named)).parent == path:
             return folder.name
     return None
 
@@ -549,9 +580,20 @@ def parse_status(out: bytes) -> "tuple[list[str], list[str]]":
             ignored.append(rel)
         else:
             changed.append(rel)
-        if code[:1] in b"RC":  # a rename or a copy: the next field is the source path
+        if code[:1] in b"RC" or code[1:2] in b"RC":  # a rename or a copy, in either column: the next
+            # field is the source path (phase-1-r1 F13)
             index += 1
     return changed, ignored
+
+
+def split_index(machine: Machine, checkout: Path) -> bool:
+    """The repository keeps a shared index (``sharedindex.*`` in its git folder or its common one),
+    or git could not say where those are. Git sets the shared index's time whenever it reads it."""
+    out = git_out(machine, checkout, "rev-parse", "--absolute-git-dir", "--git-common-dir")
+    if out is None:
+        return True
+    folders = {checkout / Path(os.fsdecode(line)) for line in out.splitlines() if line}
+    return any(child.name.startswith("sharedindex.") for folder in folders for child in children(folder))
 
 
 def holds_registered(path: Path, taken: "frozenset[Path]") -> "frozenset[Path]":
@@ -569,7 +611,7 @@ def ignored_entries(machine: Machine, worktree: Path, rels: "list[str]", taken: 
         if path in nested:
             continue
         measured = measure(path, skip=nested)
-        if nested and measured["files"] == 0:
+        if nested and measured["files"] == 0 and not measured["partial"]:  # a cut walk proves nothing (F6)
             continue
         entries.append({"path": rel, "bytes": measured["bytes"], "digest": measured["digest"]})
     if entries:
@@ -615,6 +657,10 @@ def worktree_row(machine: Machine, settings: dict, main: Path, record: dict, tak
     facts["newest"] = measured["newest"]
     failures = []
 
+    if split_index(machine, path):  # reading a split index touches the shared one (phase-1-r1 F9)
+        evidence.insert(0, "its index is split; git would touch the shared index to read it, so it was not read")
+        blocked.append("an index the scan did not read")
+        return row
     status = git_out(machine, path, "status", "--porcelain=v1", "-z", "--untracked-files=normal", "--ignored")
     flags = git_out(machine, path, "ls-files", "-v", "-z")
     heads = reflog(machine, path, "HEAD")
@@ -634,6 +680,8 @@ def worktree_row(machine: Machine, settings: dict, main: Path, record: dict, tak
         failures.append(git_error(machine, path, "reflog", "show", "HEAD"))
 
     # blocked: tested for every worktree whose folder exists, whatever row gives the tier
+    if nested:  # git worktree remove deletes a worktree nested in it, work and all (phase-1-r1 F1)
+        blocked.append("holds another worktree, which git worktree remove would delete with it")
     if changed:
         blocked.append("modified or untracked files")
     if hidden:
@@ -688,6 +736,8 @@ def worktree_row(machine: Machine, settings: dict, main: Path, record: dict, tak
     if machine.now - newest < settings["min_age_days"] * DAY:          # W8
         return tier("review", f"last git activity {ago(machine.now - newest)}")
     evidence.append(f"last git activity {ago(machine.now - newest)}")
+    if nested:                                                         # W9, ruled 2026-12-04 (o)
+        return tier("review", "holds another worktree: " + ", ".join(sorted(str(n) for n in nested)))
     if entries:                                                        # W9
         return tier("review", "ignored: " + ", ".join(
             "{} {}{}".format(e["path"], size(e["bytes"]), f" ({e['kind']})" if e["kind"] else "") for e in entries))
@@ -761,6 +811,11 @@ def scratch_entry(machine: Machine, settings: dict, path: Path, agent: str, is_o
            "evidence": [], "blocked": [], "facts": {}, "members": [member(path, measured)],
            "action": {"by": "unlink"}}
     age = machine.now - measured["newest"]
+    # blocked: set for every entry, whatever row gives the tier, so that a row with a refusal is
+    # never gathered with others (phase-1-r1 F5)
+    if stat.S_ISDIR(mode) and is_repository(path):
+        row["blocked"].append("a git checkout: remove it with git" if has_git(path)
+                              else "a bare git repository: remove it with git")
 
     def tier(name: str, *why: str) -> dict:
         row["tier"] = name
@@ -776,8 +831,6 @@ def scratch_entry(machine: Machine, settings: dict, path: Path, agent: str, is_o
     if measured["partial"]:                                                      # S5
         return tier("review", "the walk was cut short or a folder could not be read")
     if measured["repository"]:                                                   # S6
-        if stat.S_ISDIR(mode) and has_git(path):
-            row["blocked"].append("a git checkout: remove it with git")
         return tier("review", "holds a git repository")
     if age < settings["min_age_days"] * DAY:                                     # S7
         return tier("review", f"changed {ago(age)}")
@@ -795,8 +848,8 @@ def scratch_rows(machine: Machine, settings: dict, taken: "frozenset[Path]", rep
             if path in own or path in taken or path in seen:
                 continue
             seen.add(path)
-            if no_checkout and (has_git(path) or any(has_git(child) for child in children(path)
-                                                     if real_dir(child))):
+            if no_checkout and (has_git(path) or real_dir(path) and any(
+                    has_git(child) for child in children(path) if real_dir(child))):
                 continue
             row = scratch_entry(machine, settings, path, agent, is_own)
             if row is None:
@@ -861,6 +914,8 @@ def sessions(place: dict, machine: Machine) -> "list[dict]":
                                          "digest": measured["digest"]}
                     session["bytes"] += measured["bytes"]
                     session["newest"] = max(session["newest"], measured["newest"])
+                    if measured["partial"]:  # its age is not known (phase-1-r1 F7)
+                        session["partial"] = True
                 found.append(session)
     return found
 
@@ -873,7 +928,7 @@ def history_rows(machine: Machine, settings: dict) -> "list[dict]":
         if not real_dir(root):
             continue
         every = sessions(place, machine)
-        older = [s for s in every if machine.now - s["newest"] > cut * DAY]
+        older = [s for s in every if not s.get("partial") and machine.now - s["newest"] > cut * DAY]
         evidence = [f"{len(every)} sessions, {len(older)} of them last written more than {cut} days ago "
                     f"({size(sum(s['bytes'] for s in older))})"]
         if place["agent"] in HISTORY_NOTES:
@@ -899,10 +954,13 @@ def cache_rows(machine: Machine, settings: dict, checkouts: "list[Path]", taken:
         how, where = found_by[0], found_by[1:]
         if how == "ask":
             out = ask(machine, [exe, *where[0][1:]], ask_seconds)
-            lines = os.fsdecode(out).strip().splitlines() if out else []
-            if not lines:
+            # The path is the whole answer but its one line end: a space is part of the name, and an
+            # answer of two lines names no one folder (phase-1-r1 F2).
+            answer = os.fsdecode(out or b"")
+            answer = answer[:-1] if answer.endswith("\n") else answer
+            if not answer or "\n" in answer:
                 continue                                                                # X2
-            folder = Path(lines[0].strip())
+            folder = Path(answer)
         else:
             variable, default = where
             folder = Path(machine.env.get(variable) or machine.home / default)
@@ -934,7 +992,9 @@ def cache_rows(machine: Machine, settings: dict, checkouts: "list[Path]", taken:
             row["evidence"].append("holds a git repository")
         found.append(row)
     for checkout in checkouts:                                                          # X3
-        kinds = ignored_kinds(checkout, machine)
+        if checkout in seen:  # a package cache is this checkout: one row for one path (phase-1-r1 F11)
+            continue
+        kinds = ignored_kinds(checkout, machine) if not split_index(machine, checkout) else None
         if not kinds:
             continue
         members = []
@@ -942,7 +1002,10 @@ def cache_rows(machine: Machine, settings: dict, checkouts: "list[Path]", taken:
             path = checkout / rel.rstrip("/")
             if kind != "rebuild" or path.name == ".git" or holds_registered(path, taken):
                 continue
-            members.append(member(path, measure(path)))
+            measured = measure(path)
+            if measured["repository"]:  # git, not an unlink, removes a repository (phase-1-r1 F10)
+                continue
+            members.append(member(path, measured))
         if not members:
             continue
         is_live = live(checkout, machine)
@@ -1074,11 +1137,11 @@ def main(argv=None, *, machine: "Machine | None" = None) -> int:
     if not kinds or set(kinds) - set(KINDS):
         parser.error("--kinds takes " + ", ".join(KINDS))
     for folder in args.repos:
-        if not Path(folder).is_dir():
-            parser.error(f"--repos {folder}: not a folder")
+        if not real_dir(Path(os.path.abspath(folder))):
+            parser.error(f"--repos {folder}: not a folder, or reached through a link")
     settings = load_settings(SETTINGS_FILE)
     report = scan(machine or real_machine(), settings, kinds=kinds,
-                  repos=[Path(folder).resolve() for folder in args.repos])
+                  repos=[Path(os.path.abspath(folder)) for folder in args.repos])
     if args.json:
         try:
             Path(args.json).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

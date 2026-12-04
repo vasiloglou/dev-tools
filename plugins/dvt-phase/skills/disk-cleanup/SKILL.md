@@ -57,7 +57,7 @@ All of it can be said in plain words ("just the worktrees", "also look in
 
    | Kind | What it is | `safe` only when |
    |---|---|---|
-   | `worktree` | a git worktree of a scanned repository, the main checkout never | clean, every commit on a remote-tracking ref, not in use, no git activity for `min_age_days`, no ignored file |
+   | `worktree` | a git worktree of a scanned repository, the main checkout never | clean, every commit on a remote-tracking ref, not in use, no git activity for `min_age_days`, no ignored file, no other worktree inside it |
    | `scratch` | a direct child of the temp folder, of an agent's own scratch folder or of a `scratch_dirs` folder, or a folder in a worktree folder that is no checkout | in an agent's own scratch folder, old, not in use, no git repository, no socket or pipe |
    | `history` | one row per agent and place: its old sessions | never: always `review` |
    | `cache` | the cache of `uv`, `pip`, `npm` or Homebrew, or build output git ignores in a checkout | a package cache not in use; build output is always `review` |
@@ -81,7 +81,7 @@ All of it can be said in plain words ("just the worktrees", "also look in
 
    | Row | What the user can run now |
    |---|---|
-   | `worktree`, `safe` | `git -C <repository> worktree remove <path>`: git refuses if the worktree changed since the scan; the branch and its commits stay |
+   | `worktree`, `safe` | `git -C <repository> worktree remove <path>`: git refuses only for a modified or untracked file, and deletes its ignored files without asking, so scan again just before; the branch and its commits stay |
    | `cache` of `uv` | `uv cache clean` |
    | `cache` of `pip` | `pip cache purge` |
    | anything else | nothing yet: it waits for the `remove` command of a later release |

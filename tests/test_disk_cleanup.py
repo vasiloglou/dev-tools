@@ -326,7 +326,9 @@ def test_t9_any_ignored_file_makes_review_and_the_kind_is_a_hint(box):
         (entry,) = row["facts"]["ignored"]
         assert entry["path"] == ignored and entry["kind"] == kind
         assert entry["bytes"] > 0 and re.fullmatch(r"[0-9a-f]{64}", entry["digest"])
-    assert one(report, "worktree", holder)["tier"] == "safe"
+    # Third case: "safe" at the spec's gate; "review" since phase-1-r1 F1 showed that removing the
+    # holder deletes the nested worktree, ruled by the owner 2026-12-04.
+    assert one(report, "worktree", holder)["tier"] == "review"
 
 
 def test_t10_without_the_handoff_script_an_ignored_file_is_listed_without_a_kind(box, monkeypatch):
@@ -960,3 +962,151 @@ def test_t40_both_plugins_deliver_the_skill(plugin):
     assert ".claude/skills/" not in text
     assert (skill / "scripts" / "disk_cleanup.py").is_file()
     assert phase_tool.check_skill(ROOT / "plugins" / plugin, skill) == []
+
+
+# ------------------------------------------------------------------ review round phase-1-r1
+# One case per finding of notes/reviews/phase-1-r1, each red against the code the round read.
+
+def test_r1_f1_a_worktree_that_holds_another_is_never_safe(box):
+    main = box.repo()
+    holder = box.worktree(main, name="holder")
+    nested = box.worktree(main, holder / "build" / "nested", name="nested")
+    (nested / "README").write_text("unsaved\n")
+    box.age_git(holder)
+    row = one(box.scan(), "worktree", holder)
+    assert row["tier"] == "review"
+    assert any("holds another worktree" in b for b in row["blocked"])
+
+
+def test_r1_f2_a_cache_path_is_taken_whole_or_not_at_all(box):
+    spaced = box.entry(box.home / "Caches" / "brew ")
+    box.entry(box.home / "Caches" / "brew")
+    box.stub("brew", f"printf '%s\\n' '{spaced}'")
+    assert [r["path"] for r in rows(box.scan(kinds=("cache",)), "cache")] == [str(spaced)]
+    box.stub("brew", f"printf '%s\\nmore\\n' '{box.home / 'Caches' / 'brew'}'")
+    assert rows(box.scan(kinds=("cache",)), "cache") == []
+
+
+def test_r1_f3_an_lsof_answer_that_cannot_be_read_exactly_is_unknown(box):
+    for body in ("printf 'p1\\nfcwd\\nn/a\\\\nb\\n'", "printf 'p1\\nfcwd\\nn/a\\np2\\nfcwd\\n'"):
+        box.stub("lsof", body)
+        assert box.dc.live_cwds(uid=os.getuid(), path=str(box.bin)) == (None, "unknown"), body
+
+
+def test_r1_f4_a_bare_repository_in_scratch_is_review_and_blocked(box):
+    bare = box.scratch / "work.git"
+    box.git(box.root, "init", "-q", "--bare", str(bare))
+    box.age(bare)
+    row = one(box.scan(kinds=("scratch",)), "scratch", bare)
+    assert row["tier"] == "review" and row["blocked"]
+
+
+def test_r1_f5_a_checkout_keeps_its_refusal_when_liveness_is_unknown(box):
+    checkout = box.repo("loose", remote=False, parent=box.temp)
+    box.age(checkout)
+    box.entry(box.temp / "a", size=10)
+    box.entry(box.temp / "b", size=10)
+    box.set(cwds=None)
+    row = one(box.scan(box.settings(min_mb=100), kinds=("scratch",), repos=()), "scratch", checkout)
+    assert row["tier"] == "review" and row["blocked"]
+
+
+@pytest.mark.skipif(AS_ROOT, reason="root reads a folder of mode 0")
+def test_r1_f6_an_ignored_folder_with_a_nested_worktree_and_an_unreadable_folder_counts(box):
+    main = box.repo()
+    holder = box.worktree(main, name="holder")
+    box.worktree(main, holder / "build" / "nested", name="nested")
+    locked = holder / "build" / "locked"
+    locked.mkdir()
+    locked.chmod(0)
+    try:
+        box.age_git(holder)
+        row = one(box.scan(), "worktree", holder)
+    finally:
+        locked.chmod(0o755)
+    assert "build/" in [e["path"] for e in row["facts"]["ignored"]]
+
+
+def test_r1_f7_a_session_whose_walk_was_cut_short_is_not_counted_old(box, monkeypatch):
+    session = box.file(box.home / ".claude/projects/p" / f"{uuid.UUID(int=7)}.jsonl")
+    beside = session.with_suffix("")
+    box.file(beside / "a-old", when=OLD)
+    box.file(beside / "z-new", when=RECENT)
+    os.utime(beside, (OLD, OLD))
+    monkeypatch.setattr(box.dc, "MAX_FILES", 1)
+    row = one(box.scan(kinds=("history",)), "history", box.home / ".claude/projects")
+    assert row["facts"]["older_sessions"] == 0
+
+
+def test_r1_f8_a_linked_repos_folder_exits_2_and_a_linked_worktree_place_is_not_read(box, monkeypatch):
+    real = box.root / "real-src"
+    real.mkdir()
+    link = box.root / "linked-src"
+    link.symlink_to(real)
+    assert code_of(lambda: box.dc.main(["scan", "--kinds", "worktree", "--repos", str(link)],
+                                       machine=box.machine)) == 2
+    main = box.repo()
+    target = box.root / "target"
+    (target / "inside").mkdir(parents=True)
+    (main / ".claude" / "worktrees").mkdir(parents=True)
+    (main / ".claude" / "worktrees" / "link").symlink_to(target)
+    read = []
+    real_children = box.dc.children
+    monkeypatch.setattr(box.dc, "children", lambda folder: read.append(folder) or real_children(folder))
+    box.scan(kinds=("scratch",))
+    assert main / ".claude" / "worktrees" / "link" not in read
+
+
+def test_r1_f9_a_split_index_is_not_read_and_its_worktree_is_review(box):
+    main = box.repo()
+    wt = box.worktree(main, name="split")
+    box.git(wt, "update-index", "--split-index")
+    shared = sorted((main / ".git").rglob("sharedindex.*"))
+    assert shared
+    for path in shared:
+        os.utime(path, (OLD, OLD))
+    box.age_git(wt)
+    report = box.scan()
+    assert [os.stat(p).st_mtime for p in shared] == [OLD] * len(shared)
+    assert one(report, "worktree", wt)["tier"] == "review"
+
+
+def test_r1_f10_build_output_that_holds_a_checkout_is_not_a_member(box):
+    main = box.repo()
+    inner = main / ".venv" / "inner"
+    inner.mkdir(parents=True)
+    box.git(inner, "init", "-q")
+    box.file(main / "node_modules" / "x.js", 1000)
+    row = one(box.scan(kinds=("cache",)), "cache", main)
+    assert [m["path"] for m in row["members"]] == [str(main / "node_modules")]
+
+
+def test_r1_f11_a_package_cache_at_a_checkout_gives_one_row_and_a_report(box):
+    main = box.repo()
+    box.file(main / ".venv" / "lib.py", 1000)
+    box.stub("uv", f"echo {main}")
+    assert len(rows(box.scan(kinds=("cache",)), "cache", main)) == 1
+
+
+def test_r1_f12_a_bare_repository_and_a_relative_registration_are_read(box):
+    seed = box.repo("seed")
+    bare = box.home / "src" / "bare.git"
+    box.git(box.root, "clone", "-q", "--bare", str(seed), str(bare))
+    linked = box.worktree(bare, box.root / "linked", name="linked")
+    box.set(here=linked)
+    assert rows(box.scan(kinds=("worktree",)), "worktree", linked) != []
+    rel = box.root / "rel"
+    if box.git(seed, "worktree", "add", "-q", "--relative-paths", "-b", "rel", str(rel), check=False).returncode:
+        pytest.skip("git before 2.48 writes no relative registration")
+    shutil.rmtree(rel)
+    assert box.dc.registration_name(box.machine, seed, rel) is not None
+
+
+def test_r1_f13_a_rename_in_the_worktree_column_consumes_its_source(dc):
+    assert dc.parse_status(b" R new\0!! old\0?? x\0") == (["new", "x"], [])
+
+
+def test_r1_f14_the_skill_says_git_deletes_ignored_files_without_asking():
+    text = (SCRIPT.parents[1] / "SKILL.md").read_text()
+    assert "refuses if the worktree changed since the scan" not in text
+    assert "deletes its ignored files" in text
