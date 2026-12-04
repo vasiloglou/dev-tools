@@ -18,13 +18,14 @@ approved, judged again at the moment it is removed.
   next instrument.
 - **Owner rulings so far:** the lane (a milestone), the scope (all four kinds) and the
   plan with D3 to D14, all on 2026-12-04. `auto=false`.
-- **Phase specs:** [notes/phase-1-spec.md](notes/phase-1-spec.md), a draft that waits for
-  its own owner gate. The plan gate does not approve it.
+- **Phase specs:** [notes/phase-1-spec.md](notes/phase-1-spec.md), approved by the owner
+  2026-12-04 with P1-D1 to P1-D6 as proposed; amended after the gate by the owner's ruling
+  on F1 (its I12).
 - **Phases:**
-  1. The scan, and a skill that reports. Nothing is removed by the script.
+  1. The scan, and a skill that reports. Nothing is removed by the script. Done:
+     [002-phase-1.md](002-phase-1.md). Review round `phase-1-r1`: 14 findings, all
+     reproduced and fixed at `ebe8623`; the repairs are unreviewed.
   2. The removal, the site's page and one rehearsal on the owner's machine.
   3. Close.
-- **Pending decisions:** P1-D1 to P1-D6 in section 7 of the phase 1 spec. Round 1
-  changed the proposal of P1-D5 and added P1-D6; round 2 changed P1-D6.
-- **Next action:** `process-phase` for phase 1, whose first stop is the spec's owner
-  gate. No code is written before it. The branch takes `main` first.
+- **Next action:** `process-phase` for phase 2, whose first stop is its spec's owner gate.
+  Its review brief takes its base at `c2aa3cc`, so the round reads phase 1's repairs.
