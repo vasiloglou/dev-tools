@@ -1,0 +1,133 @@
+{
+  "snapshot": "c44f8a405a3690c685812fb67e288c543946bcf66aa02c983f9bd33fbc237363",
+  "worker": "a56450e5634cdcc7edc552d6587e61c91436d7dfa8dda68b9b35fbe1357cbcb0",
+  "model": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+  "cli": "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7",
+  "commands": [
+    {
+      "args": [
+        "forward",
+        "--script",
+        "devtools/build_plugins.py",
+        "--target",
+        "devtools.build_plugins:build_plugin"
+      ],
+      "exit": 0,
+      "seconds": 0.675,
+      "peak_cli_rss_bytes": 232767488,
+      "gaps": 226,
+      "results": [
+        {
+          "declarations": [],
+          "evidence": "inferred",
+          "relationship": "reachable",
+          "root": "script:devtools/build_plugins.py",
+          "sites": [
+            "devtools/build_plugins.py:259:3-259:25",
+            "devtools/build_plugins.py:260:13-260:19",
+            "devtools/build_plugins.py:235:13-235:20",
+            "devtools/build_plugins.py:207:26-207:56"
+          ],
+          "target": "devtools.build_plugins:build_plugin"
+        }
+      ],
+      "previous_gaps": 226
+    },
+    {
+      "args": [
+        "reverse",
+        "--script",
+        "devtools/build_plugins.py",
+        "--target",
+        "devtools.build_plugins:build_plugin"
+      ],
+      "exit": 0,
+      "seconds": 0.694,
+      "peak_cli_rss_bytes": 233193472,
+      "gaps": 226,
+      "results": [
+        {
+          "declarations": [],
+          "evidence": "inferred",
+          "relationship": "reachable",
+          "root": "script:devtools/build_plugins.py",
+          "sites": [
+            "devtools/build_plugins.py:259:3-259:25",
+            "devtools/build_plugins.py:260:13-260:19",
+            "devtools/build_plugins.py:235:13-235:20",
+            "devtools/build_plugins.py:207:26-207:56"
+          ],
+          "target": "devtools.build_plugins:build_plugin"
+        }
+      ],
+      "previous_gaps": 226
+    },
+    {
+      "args": [
+        "candidates",
+        "--script",
+        "devtools/build_plugins.py"
+      ],
+      "exit": 0,
+      "seconds": 0.699,
+      "peak_cli_rss_bytes": 233193472,
+      "gaps": 226
+    },
+    {
+      "args": [
+        "reverse",
+        "--script",
+        "devtools/build_plugins.py",
+        "--target",
+        "devtools.build_plugins:shipped"
+      ],
+      "exit": 0,
+      "seconds": 0.67,
+      "peak_cli_rss_bytes": 233111552,
+      "gaps": 226,
+      "results": [],
+      "at_generator": [
+        {
+          "owner": "devtools.build_plugins:build_plugin",
+          "reason": "decorated or deferred callable",
+          "root": "script:devtools/build_plugins.py",
+          "site": "devtools/build_plugins.py:190:30-190:52"
+        },
+        {
+          "owner": "devtools.build_plugins:build_plugin",
+          "reason": "possible implicit BinOp dispatch",
+          "root": "script:devtools/build_plugins.py",
+          "site": "devtools/build_plugins.py:190:38-190:51"
+        },
+        {
+          "owner": "devtools.build_plugins:build_plugin",
+          "reason": "unsupported statement For",
+          "root": "script:devtools/build_plugins.py",
+          "site": "devtools/build_plugins.py:190:8-191:103"
+        }
+      ]
+    }
+  ],
+  "candidate_counts": {
+    "gap-qualified": 2540,
+    "reachable": 6
+  },
+  "previous_candidate_counts": {
+    "gap-qualified": 2540,
+    "reachable": 6
+  },
+  "shipped_classification": "gap-qualified",
+  "graph": {
+    "devtools.build_plugins:<script>": {
+      "contexts": 6,
+      "edges": 10,
+      "field_calls": 0
+    }
+  },
+  "python": "3.13.15",
+  "gnd": {
+    "distribution": "get-nick-done",
+    "version": "0.7.1",
+    "revision": "391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+  }
+}

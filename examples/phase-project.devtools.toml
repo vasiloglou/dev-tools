@@ -81,7 +81,7 @@ dest = "conftest.py"
 [[sync]]
 source = "skills/components"
 dest = ".claude/skills/components"
-exclude = ["scripts/components_index.py"]
+exclude = ["scripts/components_index.py", "scripts/python_reach.py", "scripts/python_reach.orm.json"]
 
 # Optional: the project's own rules about its components (references/rules.md in the
 # skill). The check needs GND; without it the check prints `skip:` and passes.
@@ -90,6 +90,14 @@ exclude = ["scripts/components_index.py"]
 # gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' gnd"
 # Where the phase tool is, for rules about the plans of a phase (`check --phase NN`).
 # phase_script = ".claude/skills/process-phase/scripts/phase_tool.py"
+
+[[sync]]
+source = "skills/components/scripts/python_reach.orm.json"
+dest = "scripts/python_reach.orm.json"
+
+[[sync]]
+source = "skills/components/scripts/python_reach.py"
+dest = "scripts/python_reach.py"
 
 [[sync]]
 source = "skills/components/scripts/components_index.py"

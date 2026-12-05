@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Adapt the checked phase 1 GND populations and AST inventories for per-root evidence in the installed CLI.",
+  "files": [
+    "skills/components/scripts/python_reach.py"
+  ],
+  "receipts": [
+    "781db221b108485e854b16194483ca09",
+    "8dae97da8a1f4ba58faa24177431ba62"
+  ],
+  "version": 1,
+  "id": "0237b0af29ed434b9a34586b06cd9e2e"
+}

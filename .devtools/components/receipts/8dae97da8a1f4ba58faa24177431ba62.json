@@ -1,0 +1,55 @@
+{
+  "query": "import graph",
+  "time": "2026-12-05T02:59:01.885578+00:00",
+  "head": "b1382d868735509c027167eb42fe121f117ead5e",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "subsystem",
+      "id": "subsystem.rule_check"
+    },
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.module_graph",
+        "skills.components.scripts.components_index.facts",
+        "skills.components.scripts.components_index.file_facts",
+        "skills.components.scripts.components_index.import_nodes",
+        "skills.components.scripts.components_index.raw_imports"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/rules_check.py",
+      "symbols": []
+    },
+    {
+      "kind": "component",
+      "id": "coders.attribution"
+    }
+  ],
+  "version": 1,
+  "id": "8dae97da8a1f4ba58faa24177431ba62"
+}
