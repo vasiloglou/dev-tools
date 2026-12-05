@@ -31,6 +31,9 @@ approved, judged again at the moment it is removed.
      with P2-D1 to P2-D4 as proposed. Review round `phase-2-r1`: 12 findings, all
      reproduced and fixed at `ac7495b`; the repairs are unreviewed. The rehearsal removed
      one `safe` group of two cache rows, on the owner's approval of that group.
-  3. Close.
-- **Next action:** `process-milestone` for the close: the close review, the full suite,
-  the plan's repair (phase 1's W9, phase 2's I5) and the question sweep.
+  3. Close. Done: [004-close.md](004-close.md), ruled by the owner 2026-12-05. Close
+     review rounds `close-r1` (10 findings) and `close-r2` (8), repaired at `bf60fc4`
+     and `3c5b2aa`; no third round (the stop rule); the repairs are unreviewed. The plan
+     carries the close amendments A1 to A5.
+- **Next action:** none in this milestone. The owner merges #76 and #77, then tags
+  0.1.34 with `release_plugins.py tag`. Q2 and Q4 are carried to the owner.

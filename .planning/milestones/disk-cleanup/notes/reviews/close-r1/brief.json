@@ -1,0 +1,76 @@
+{
+  "base": null,
+  "claims": [
+    "C1. On a fixture machine, scan --json exits 0, reports every branch of the plan's tier tables with the tier they give (as amended by A1 and A3), and leaves the fixture's files byte for byte as they were.",
+    "C2. remove removes a row only when it is named, --yes is passed and a fresh look gives it the tier and facts the scan recorded; a changed row is refused with exit 1; a keep row and a worktree with modified or untracked files are refused whatever is passed.",
+    "C3. No test reads the real home or temp folder, and no test deletes anything outside its own temporary folder.",
+    "C5. Both plugins and both example configs deliver the skill, and the delivered copy meets the phase tool's skill rules.",
+    "C6. README.md and the site describe the skill, and every capture on docs/cleanup.html is the output of a real run against a fixture machine that a test builds and compares.",
+    "C7. The rehearsal on the owner's machine is recorded: a real scan, one approved group removed by remove, free space before and after.",
+    "A1 to A4. The plan's close amendments say what the script does, and keep the approved wording they amend."
+  ],
+  "created": "2026-12-05T18:33:15.312815+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/disk-cleanup-plan.md",
+      "sha256": "e765ed7b0277d87ad66b100c7a813e8761ad8084202a3a02caa62688f14addba"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/001-plan.md",
+      "sha256": "9ca515a5b53aad427170c91dfd92e49f2c64e4458c836456fc4b363bb095eb3f"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/002-phase-1.md",
+      "sha256": "a0aea823372d5ea1fd77690f51b319ab6f6d71fe64bdb781381acc35afa2ed06"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/003-phase-2.md",
+      "sha256": "1b1a74d070c90a9fcc314e71be2ee27b38c4166a5277faa6fa27c7d98c9194c8"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/README.md",
+      "sha256": "7feede56eac08536332e3cd47a58df282bb05407e1d9cf6502fa8fa29229f797"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/phase-1-spec.md",
+      "sha256": "d11e4b145be99e4592b14a30d5382845dba757aa7ebfb7b77d88b408cbabfe8e"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/phase-2-spec.md",
+      "sha256": "3143b0440686e8e0c466fb0881dd3fe4ff9ce9b5ff0d3444e5749c10cf934ee7"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "5832b9d4524bdd7c574716e709c9db0fdafd4677e2ad29623b255388fe3e0475"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "2bdbf06b048c4aa495aa3e298a299132ace92ad7809da74d860878f39bb6d6a0"
+    },
+    {
+      "path": "skills/disk-cleanup/scripts/disk_cleanup.py",
+      "sha256": "9b3147ab242b7ec083994ffd24bb26a184daf1347760356fab377028eb1c21d0"
+    },
+    {
+      "path": "skills/disk-cleanup/SKILL.md",
+      "sha256": "b7cb84e0cfc34a105f4031dfe674be8314673237282df88d2563c9e099770784"
+    },
+    {
+      "path": "docs/cleanup.html",
+      "sha256": "e6def85aab05d3f951cda7db7c85c54599a569fee843abaded4a226c615d1b1d"
+    },
+    {
+      "path": "tests/test_disk_cleanup.py",
+      "sha256": "3d357da9ef86cdfc2cea9df7ce61cd447434d14d004d4f459793dfaca106c41c"
+    }
+  ],
+  "head": "57fc2161be3c1df752cfc6480d17232d181d6c93",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the disk-cleanup milestone, as its records state and as the code and texts do, meet the plan's completion predicates C1 to C7; does each record's claim hold against the files it names; do the plan's close amendments A1 to A4 state what the code does; and does any repair of rounds phase-1-r1 and phase-2-r1, which no round has read, break what it repaired or what it touched?",
+  "subject": "close",
+  "version": 1
+}
