@@ -217,6 +217,47 @@ Generate and search the component catalog using source ASTs, never package impor
 | `show(root, name) -> list[str]` | function | 2658 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
 | `main(argv) -> int` | function | 2714 | (no docstring) |
 
+## skills.components.scripts.python_reach — `skills/components/scripts/python_reach.py`
+Components: components.reach
+Extract bounded Python source facts for a root-local GND reachability query.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `digest(raw)` | function | 19 | (no docstring) |
+| `site(path, node)` | function | 23 | (no docstring) |
+| `relative(path)` | function | 27 | (no docstring) |
+| `sources(root, dirs)` | function | 34 | (no docstring) |
+| `snapshot(data)` | function | 47 | (no docstring) |
+| `path_expr(node, env)` | function | 52 | (no docstring) |
+| `writes(suite)` | function | 73 | (no docstring) |
+| `Index` | class | 89 | (no docstring) |
+| `Index.bind_import(self, mod, node, env)` | method | 146 | (no docstring) |
+| `Index.import_chain(self, mod, name, value)` | method | 157 | (no docstring) |
+| `Index.positional_fields(self, key)` | method | 169 | Recognize the generated positional initializer when field order is unambiguous. |
+| `Index.resolve(self, val, initializing)` | method | 212 | (no docstring) |
+| `import_state(env)` | function | 229 | (no docstring) |
+| `PendingCall` | class(Exception) | 233 | Suspend this analysis until the callee's import effects are available. |
+| `Extraction` | class | 237 | (no docstring) |
+| `Extraction.edge(self, owner, target, locations)` | method | 253 | (no docstring) |
+| `Extraction.gap(self, owner, location, reason)` | method | 256 | (no docstring) |
+| `Extraction.context(self, binding)` | method | 259 | (no docstring) |
+| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 273 | (no docstring) |
+| `Extraction.execute(self, owner, env)` | method | 284 | (no docstring) |
+| `Extraction.call_globals(self, owner, mod, env)` | method | 303 | (no docstring) |
+| `Extraction.analyze(self, root)` | method | 310 | (no docstring) |
+| `Extraction.visit(self, binding)` | method | 344 | (no docstring) |
+| `Extraction.statement(self, owner, mod, node, env)` | method | 406 | (no docstring) |
+| `Extraction.merge_exits(env, exits)` | method | 564 | (no docstring) |
+| `Extraction.for_statement(self, owner, mod, node, env)` | method | 569 | (no docstring) |
+| `Extraction.literal_loop(node)` | method | 610 | (no docstring) |
+| `Extraction.suite(self, owner, mod, stmts, local)` | method | 614 | (no docstring) |
+| `Extraction.try_statement(self, owner, mod, node, env)` | method | 642 | (no docstring) |
+| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 692 | (no docstring) |
+| `Extraction.expr(self, owner, mod, node, env)` | method | 705 | (no docstring) |
+| `infer(extraction, registries, reverse_target)` | function | 831 | (no docstring) |
+| `declarations(context, idx)` | function | 906 | (no docstring) |
+| `report(args)` | function | 951 | (no docstring) |
+
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules
 Check the project's own rules about its components. Optional: it needs GND installed.

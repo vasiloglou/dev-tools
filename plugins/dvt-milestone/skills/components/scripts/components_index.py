@@ -2719,6 +2719,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--no-cache', dest='fresh', action='store_true',
                         help='parse every source file, ignoring what earlier runs kept')
     commands = parser.add_subparsers(dest='command')
+    reach = commands.add_parser('reach', help='query Python dependency paths using GND')
+    reach.add_argument('mode', choices=('forward', 'reverse', 'candidates'))
+    for flag in ('source-dir', 'entry', 'console', 'script'):
+        reach.add_argument('--' + flag, action='append', default=[])
+    reach.add_argument('--profile', default='selected')
+    reach.add_argument('--context', type=Path)
+    reach.add_argument('--target')
+    reach.add_argument('--gnd-python', default=sys.executable)
     commands.add_parser('write')
     commands.add_parser('init')
     find = commands.add_parser('search')
@@ -2776,6 +2784,20 @@ def main(argv: list[str] | None = None) -> int:
         if isinstance(stream, io.TextIOWrapper):
             stream.reconfigure(errors='backslashreplace')
     args = parser.parse_args(argv)
+    if args.command == 'reach':
+        worker = Path(__file__).with_name('python_reach.py')
+        payload = vars(args) | {'root': str((args.root or Path.cwd()).resolve())}
+        try:
+            result = subprocess.run([args.gnd_python, '-I', str(worker)], input=json.dumps(payload, default=str),
+                                    text=True, capture_output=True)
+            if result.returncode in (0, 2) and json.loads(result.stdout).get('status'):
+                print(result.stdout.rstrip())
+                return result.returncode
+            reason = result.stderr.strip() or 'invalid GND worker response'
+        except (OSError, ValueError) as error:
+            reason = str(error)
+        print(json.dumps({'version': 1, 'status': 'incomplete', 'scope': payload['root'], 'reason': reason}))
+        return 2
     git_view = args.command in ('changed', 'facts') and (args.staged or args.revision_range)
     if not git_view:
         configure_index(working_settings())

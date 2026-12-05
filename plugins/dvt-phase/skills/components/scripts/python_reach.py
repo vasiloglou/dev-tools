@@ -1,0 +1,1094 @@
+"""Extract bounded Python source facts for a root-local GND reachability query."""
+import ast
+from collections import defaultdict
+import hashlib
+from importlib.metadata import EntryPoint
+import importlib.util
+import posixpath
+import json
+from pathlib import Path
+import sys
+import tempfile
+import tomllib
+
+
+MODEL = Path(__file__).with_suffix(".orm.json")
+UNKNOWN = ("unknown",)
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def site(path, node):
+    return f"{path}:{node.lineno}:{node.col_offset}-{node.end_lineno}:{node.end_col_offset}"
+
+
+def relative(path):
+    path = Path(path)
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError(f"expected checkout-relative path: {path}")
+    return path
+
+
+def sources(root, dirs):
+    data = {}
+    for directory in dirs:
+        base = root / directory
+        if not base.is_dir():
+            raise ValueError(f"missing source directory: {directory}")
+        for path in sorted(base.rglob("*.py")):
+            if not path.resolve().is_relative_to(root):
+                raise ValueError(f"source escapes checkout: {path}")
+            data[path.relative_to(root)] = path.read_bytes()
+    return data
+
+
+def snapshot(data):
+    manifest = {str(path): digest(raw) for path, raw in data.items()}
+    return digest(json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode())
+
+
+def path_expr(node, env):
+    if isinstance(node, ast.Name):
+        return env.get(node.id, UNKNOWN)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+        base = path_expr(node.left, env)
+        if base[0] == "path" and isinstance(node.right, ast.Constant) and isinstance(node.right.value, str):
+            joined = posixpath.normpath(posixpath.join(base[1], node.right.value))
+            if not joined.startswith(("/", "../")) and joined != "..":
+                return ("path", joined)
+    if isinstance(node, ast.Attribute) and node.attr == "parent":
+        base = path_expr(node.value, env)
+        if base[0] == "path" and base[1] != ".":
+            return ("path", str(Path(base[1]).parent))
+    if isinstance(node, ast.Call):
+        fn = node.func
+        if isinstance(fn, ast.Attribute) and fn.attr == "resolve" and not node.args:
+            return path_expr(fn.value, env)
+        if isinstance(fn, ast.Name) and env.get(fn.id) == ("symbol", "pathlib:Path") and len(node.args) == 1:
+            return path_expr(node.args[0], env)
+    return UNKNOWN
+
+def writes(suite):
+    names = set()
+    for stmt in suite:
+        for part in ast.walk(stmt):
+            if isinstance(part, ast.Name) and isinstance(part.ctx, (ast.Store, ast.Del)):
+                names.add(part.id)
+            elif isinstance(part, (ast.ExceptHandler, ast.FunctionDef, ast.AsyncFunctionDef,
+                                   ast.ClassDef, ast.MatchAs, ast.MatchStar)) and part.name:
+                names.add(part.name)
+            elif isinstance(part, ast.MatchMapping) and part.rest:
+                names.add(part.rest)
+            elif isinstance(part, ast.alias):
+                names.add(part.asname or part.name.split(".")[0])
+    return names
+
+
+class Index:
+    def __init__(self, data, dirs):
+        self.modules, self.paths, self.functions, self.classes = {}, {}, {}, {}
+        self.names = defaultdict(dict)
+        self.import_sites = {}
+        self.cached = {}
+
+        for path, raw in data.items():
+            roots = [d for d in dirs if path.is_relative_to(d)]
+            if len(roots) != 1:
+                raise ValueError(f"overlapping source directories at {path}")
+            parts = list(path.relative_to(roots[0]).with_suffix("").parts)
+            initializer = parts[-1] == "__init__"
+            if initializer:
+                parts.pop()
+            mod = ".".join(parts)
+            if mod in self.modules:
+                raise ValueError(f"ambiguous module: {path}")
+            tree = ast.parse(raw, filename=str(path))
+            self.modules[mod] = path, tree
+            self.paths[str(path)] = mod
+
+            names = self.names[mod]
+            names["__file__"] = ("path", str(path))
+            for node in tree.body:
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    key = f"{mod}:{node.name}"
+                    if isinstance(node, ast.FunctionDef) and len(node.decorator_list) == 1:
+                        deco = node.decorator_list[0]
+                        direct = isinstance(deco, ast.Name) and names.get(deco.id) == ("symbol", "functools:cache")
+                        qualified = (isinstance(deco, ast.Attribute) and deco.attr == "cache" and
+                                     isinstance(deco.value, ast.Name) and names.get(deco.value.id) == ("module", "functools"))
+                        if direct or qualified:
+                            self.cached[key] = site(path, deco)
+                    names[node.name] = ("definition", key)
+                    table = self.classes if isinstance(node, ast.ClassDef) else self.functions
+                    if key in self.classes or key in self.functions:
+                        raise ValueError(f"multiple definitions of {key}")
+                    table[key] = node
+                if isinstance(node, ast.Assign):
+                    for target in node.targets:
+                        if isinstance(target, ast.Name):
+                            names[target.id] = path_expr(node.value, names)
+                if isinstance(node, (ast.If, ast.For, ast.AsyncFor, ast.While, ast.Try, ast.With,
+                                     ast.AsyncWith, ast.Match)):
+                    # Functions read these globals after initialization. A binding
+                    # indexed before a compound statement may have been replaced.
+                    names.update(dict.fromkeys(writes([node]), UNKNOWN))
+                if isinstance(node, (ast.Import, ast.ImportFrom)):
+                    self.bind_import(mod, node, names)
+                    for alias in node.names:
+                        local = alias.asname or alias.name.split(".")[0]
+                        self.import_sites[mod, local] = site(path, node)
+
+        if "functools" in self.modules:
+            self.cached.clear()  # A checkout-local module can shadow the standard library.
+
+    def bind_import(self, mod, node, env):
+        package = mod if self.modules[mod][0].stem == "__init__" else mod.rpartition(".")[0]
+        if isinstance(node, ast.ImportFrom):
+            prefix = importlib.util.resolve_name("." * node.level + (node.module or ""), package)
+            for alias in node.names:
+                env[alias.asname or alias.name] = ("symbol", f"{prefix}:{alias.name}")
+        else:
+            for alias in node.names:
+                name = alias.asname or alias.name.split(".")[0]
+                env[name] = ("module", alias.name if alias.asname else name)
+
+    def import_chain(self, mod, name, value):
+        spans = []
+        seen = set()
+        while (mod, name) in self.import_sites and (mod, name) not in seen and self.names[mod].get(name) == value:
+            seen.add((mod, name))
+            spans.append(self.import_sites[mod, name])
+            if value[0] != "symbol":
+                break
+            mod, name = value[1].split(":", 1)
+            value = self.names.get(mod, {}).get(name)
+        return spans
+
+    def positional_fields(self, key):
+        """Recognize the generated positional initializer when field order is unambiguous."""
+        cls = self.classes[key]
+        mod = key.split(":")[0]
+        names = self.names[mod]
+        if cls.bases or cls.keywords or len(cls.decorator_list) != 1:
+            return None
+
+        def qualified(node):
+            if isinstance(node, ast.Name):
+                return self.resolve(names.get(node.id, UNKNOWN))
+            if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+                imported = names.get(node.value.id, UNKNOWN)
+                if imported[0] == "module":
+                    return ("symbol", imported[1] + ":" + node.attr)
+            return UNKNOWN
+
+        decorator = cls.decorator_list[0]
+        if isinstance(decorator, ast.Call):
+            if decorator.args or any(kw.arg != "frozen" or not isinstance(kw.value, ast.Constant)
+                                     or type(kw.value.value) != bool for kw in decorator.keywords):
+                return None
+            decorator = decorator.func
+        if qualified(decorator) != ("symbol", "dataclasses:dataclass"):
+            return None
+        fields = []
+        for member in cls.body:
+            if isinstance(member, ast.Pass) or (isinstance(member, ast.Expr) and isinstance(member.value, ast.Constant)):
+                continue
+            if not isinstance(member, ast.AnnAssign) or not isinstance(member.target, ast.Name) or member.value:
+                return None
+            annotation = member.annotation
+            if isinstance(annotation, ast.Subscript):
+                annotation = annotation.value
+            ordinary = isinstance(annotation, ast.Name) and annotation.id not in names and annotation.id in {
+                "int", "float", "str", "bool", "object", "bytes", "tuple", "dict", "list", "set"}
+            if not ordinary and qualified(annotation) not in {("symbol", "typing:Callable"), ("symbol", "collections.abc:Callable")}:
+                return None
+            fields.append((member.target.id, site(self.modules[mod][0], member)))
+        if len(dict(fields)) != len(fields):
+            return None
+        return fields
+
+    def resolve(self, val, initializing=None):
+        seen = set()
+        while val[0] == "symbol" and val not in seen:
+            seen.add(val)
+            mod, name = val[1].split(":", 1)
+            fallback = ("module", f"{mod}.{name}") if f"{mod}.{name}" in self.modules else val
+            if initializing and mod in initializing:
+                val = initializing[mod].get(name, UNKNOWN)
+            else:
+                val = self.names.get(mod, {}).get(name, fallback)
+        # Extraction carries callable values through assignments and parameters.
+        # A later rebinding of their original name cannot change their identity.
+        if val[0] == "definition" and initializing is None:
+            return ("symbol", val[1])
+        return val
+
+
+def import_state(env):
+    return {key: value for key, value in env.items() if key.startswith("<imported ")}
+
+
+class PendingCall(Exception):
+    """Suspend this analysis until the callee's import effects are available."""
+
+
+class Extraction:
+    def __init__(self, index, loaders):
+        self.idx, self.loaders = index, loaders
+        self.completed = {}
+        self.active = set()
+        self.contexts, self.owners = {}, {}
+        self.circular = set()
+        self.field_origins = {}
+        self.edges, self.gaps = {}, {}
+        self.deferred_calls = defaultdict(set)
+        self.evaluated = set()
+        self.skipped = set()
+        self.loop_exits = []
+        self.field_calls, self.field_bindings = set(), set()
+        self.conditions, self.field_conditions = [], {}
+
+    def edge(self, owner, target, locations):
+        self.edges[owner, locations[-1], target] = tuple(dict.fromkeys(self.conditions + locations))
+
+    def gap(self, owner, location, reason):
+        self.gaps[owner, location] = reason
+
+    def context(self, binding):
+        owner = binding[0]
+        if binding not in self.contexts:
+            if len(self.contexts) >= 1000:
+                raise ValueError(f"analysis context limit reached while scheduling {owner}")
+            node = owner if owner.endswith(":<script>") else f"@call{len(self.contexts)}"
+            self.contexts[binding] = node
+            self.owners[node] = owner
+            if node != owner:
+                # Project to a terminal definition for public queries and registry rules.
+                # Only the invocation node has outgoing implementation edges.
+                self.edges[node, "", owner] = ()
+        return self.contexts[binding]
+
+    def call(self, owner, env, args=(), globals_at_call=()):
+        while args and args[-1] == UNKNOWN:
+            args = args[:-1]
+        binding = owner, args, globals_at_call, tuple(sorted(import_state(env).items()))
+        node = self.context(binding)
+        if binding in self.completed:
+            env.update(self.completed[binding])
+        elif binding not in self.active:
+            raise PendingCall(binding)
+        return node
+
+    def execute(self, owner, env):
+        binding = owner, (), (), tuple(sorted(import_state(env).items()))
+        # Evaluate callees before resuming the caller at its import or call.
+        # Completed summaries make a replay idempotent; the explicit stack
+        # keeps the analysis depth independent of Python's recursion limit.
+        stack = [binding]
+        while stack:
+            current = stack[-1]
+            self.active.add(current)
+            try:
+                self.completed[current] = self.visit(current)
+            except PendingCall as pending:
+                stack.append(pending.args[0])
+            else:
+                self.active.remove(current)
+                stack.pop()
+        env.update(self.completed[binding])
+        return self.context(binding)
+
+    def call_globals(self, owner, mod, env):
+        if not self.owners[owner].endswith((":<module>", ":<script>")):
+            return self.globals_at_call
+        namespace = env if self.enclosing_globals is None else self.enclosing_globals
+        names = tuple(sorted((k, v) for k, v in namespace.items() if not k.startswith("<imported ")))
+        return self.globals_at_call + ((mod, names),)
+
+    def analyze(self, root):
+        loaded = {}
+        initializers = []
+        # A function entry presupposes import-time execution of its package and module.
+        root_mod, kind = root.split(":", 1)
+        parts = [] if kind == "<script>" else root_mod.split(".")
+        for i in range(1, len(parts) + 1):
+            mod = ".".join(parts[:i])
+            if mod in self.idx.modules:
+                initial = mod + ":<module>"
+                # Entry selection establishes initialization even for an empty file.
+                source = self.idx.modules[root_mod][0]
+                anchor = site(source, self.idx.functions[root])
+                marker = "<imported " + mod + ">"
+                if marker not in loaded:
+                    initializers.append((self.execute(initial, loaded), anchor))
+                    loaded[marker] = ("loaded",)
+        self.entry = self.execute(root, loaded)
+        for initial, anchor in initializers:
+            self.edge(self.entry, initial, [anchor])
+        # The worklist explores alternative import paths without a process-wide
+        # sys.modules. If a cycle has competing first-import contexts, do not
+        # combine their initializer witnesses as though both executions occurred.
+        for mod in self.circular:
+            target = mod + ":<module>"
+            nodes = {node for node, definition in self.owners.items() if definition == target}
+            if len(nodes) > 1:
+                path, tree = self.idx.modules[mod]
+                for node in nodes:
+                    self.gap(node, site(path, tree.body[0]), "ambiguous first import in cycle")
+                self.edges = {edge: sites for edge, sites in self.edges.items()
+                              if edge[0] not in nodes or edge[1] == ""}
+                self.field_calls = {row for row in self.field_calls if row[0] not in nodes}
+
+    def visit(self, binding):
+        owner, args, self.globals_at_call, loaded = binding
+        self.initializing = {module: dict(names) for module, names in self.globals_at_call}
+        invocation = self.context(binding)
+        self.conditions = []
+        self.loop_exits = []
+        self.return_caches = []
+        self.enclosing_globals = None
+        self.evaluated.clear()
+        self.skipped.clear()
+        mod, name = owner.split(":", 1)
+        path, tree = self.idx.modules[mod]
+        env = self.initializing.get(mod, self.idx.names[mod]).copy()
+        env["__file__"] = ("path", str(path))
+        if name in ("<module>", "<script>"):
+            env = {"__file__": ("path", str(path))}
+            body = tree.body
+        else:
+            fn = self.idx.functions[owner]
+            params = [p.arg for p in fn.args.posonlyargs + fn.args.args + fn.args.kwonlyargs]
+            env.update({p.arg: UNKNOWN for p in ast.walk(fn.args) if isinstance(p, ast.arg)})
+            env.update(zip(params, args))
+            body = fn.body
+        env.update(loaded)
+        if owner in self.idx.cached:
+            self.conditions.append(self.idx.cached[owner])
+        fallthrough = True
+        for i, stmt in enumerate(body):
+            if (self.statement(invocation, mod, stmt, env) is False
+                    or isinstance(stmt, (ast.Return, ast.Raise))):
+                fallthrough = False
+                self.skipped.update(body[i + 1:])
+                break
+        if owner in self.idx.cached:
+            self.conditions.pop()
+        # Check independently against the syntax tree for each execution owner.
+        # Definition bodies belong to later calls. A script main guard selects one branch.
+        pending = list(body)
+        while pending:
+            part = pending.pop()
+            if part in self.skipped:
+                continue
+            if isinstance(part, ast.Call) and (invocation, site(path, part)) not in self.evaluated:
+                raise ValueError(f"missing call disposition: {owner} {site(path, part)}")
+            if isinstance(part, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                pending.extend(part.decorator_list + part.args.defaults + [d for d in part.args.kw_defaults if d])
+                for annotation in [part.returns, *(a.annotation for a in ast.walk(part.args) if isinstance(a, ast.arg))]:
+                    if annotation is not None:
+                        pending.append(annotation)
+            elif isinstance(part, ast.Lambda):
+                pending.extend(part.args.defaults + [d for d in part.args.kw_defaults if d])
+            elif isinstance(part, ast.If) and ast.unparse(part.test) in ("__name__ == '__main__'", "'__main__' == __name__"):
+                pending.extend(part.body if name == "<script>" else part.orelse)
+            else:
+                pending.extend(ast.iter_child_nodes(part))
+
+        cache = import_state(env)
+        if self.return_caches:
+            exits = self.return_caches + ([cache.copy()] if fallthrough else [])
+            self.merge_exits(cache, exits)
+        return cache
+
+    def statement(self, owner, mod, node, env):
+        path = self.idx.modules[mod][0]
+        loc = site(path, node)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            # Decorators, defaults and class bodies execute when the definition is bound.
+            if isinstance(node, ast.ClassDef):
+                outer = self.enclosing_globals
+                self.enclosing_globals = env if outer is None else outer
+                local = self.enclosing_globals.copy()
+                for n in node.body:
+                    if isinstance(n, ast.AnnAssign) and not n.value:
+                        self.expr(owner, mod, n.annotation, local)
+                        continue
+                    self.statement(owner, mod, n, local)
+                env.update(import_state(local))
+                self.enclosing_globals = outer
+            expressions = list(node.decorator_list)
+            if isinstance(node, ast.ClassDef):
+                expressions += node.bases + [kw.value for kw in node.keywords]
+            else:
+                expressions += node.args.defaults + [d for d in node.args.kw_defaults if d]
+            for expr in expressions:
+                self.expr(owner, mod, expr, env)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for annotation in [node.returns, *(a.annotation for a in ast.walk(node.args) if isinstance(a, ast.arg))]:
+                    if annotation is not None:
+                        self.expr(owner, mod, annotation, env)
+            if node.decorator_list:
+                self.gap(owner, loc, "definition-time decorator dispatch")
+            if self.enclosing_globals is None and self.owners[owner].endswith((":<module>", ":<script>")):
+                env[node.name] = ("definition", f"{mod}:{node.name}")
+            else:
+                env[node.name] = UNKNOWN
+            return
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            imported_names = {}
+            self.idx.bind_import(mod, node, imported_names)
+            for alias in node.names:
+                local = alias.asname or alias.name.split(".")[0]
+                val = imported_names[local]
+                suspended = self.call_globals(owner, mod, env)
+                if isinstance(node, ast.Import):
+                    imported = alias.name
+                else:
+                    imported, member = val[1].split(":")
+                    submodule = f"{imported}.{member}"
+                    if self.idx.names.get(imported, {}).get(member) in (None, val) and submodule in self.idx.modules:
+                        imported = submodule
+                        val = ("module", submodule)
+                parts = imported.split(".")
+                for depth in range(1, len(parts) + 1):
+                    origin = ".".join(parts[:depth])
+                    if origin in self.idx.modules:
+                        target = origin + ":<module>"
+                        # Re-importing an active module returns its partial namespace.
+                        # Its initializer must not be scheduled a second time.
+                        marker = "<imported " + origin + ">"
+                        active = [namespace for namespace, _ in suspended]
+                        if origin in active:
+                            self.circular.update(active[active.index(origin):])
+                        elif marker not in env:
+                            self.edge(owner, self.call(target, env, globals_at_call=suspended), [loc])
+                        elif env.get(marker) == UNKNOWN:
+                            self.gap(owner, loc, "conditional import cache state")
+                        env[marker] = ("loaded",)
+                env[local] = val
+            return
+        if isinstance(node, (ast.With, ast.AsyncWith)):
+            self.gap(owner, loc, "implicit context manager entry and exit")
+            for item in node.items:
+                self.expr(owner, mod, item.context_expr, env)
+                self.conditions.append(site(path, item.context_expr))
+                if item.optional_vars:
+                    self.bind_with_target(owner, mod, item.optional_vars, env)
+            for child in node.body:
+                self.statement(owner, mod, child, env)
+            del self.conditions[-len(node.items):]
+            return
+        if isinstance(node, ast.Try):
+            return self.try_statement(owner, mod, node, env)
+        if isinstance(node, ast.Match):
+            self.expr(owner, mod, node.subject, env)
+            original = env.copy()
+            for case in node.cases:
+                local = original.copy()
+                pattern = site(path, case.pattern)
+                self.gap(owner, pattern, "possible pattern dispatch")
+                for part in ast.walk(case.pattern):
+                    if isinstance(part, (ast.MatchAs, ast.MatchStar)) and part.name:
+                        local[part.name] = UNKNOWN
+                    elif isinstance(part, ast.MatchMapping) and part.rest:
+                        local[part.rest] = UNKNOWN
+                self.conditions.append(pattern)
+                if case.guard:
+                    self.expr(owner, mod, case.guard, local)
+                    guard_site = site(path, case.guard)
+                    self.gap(owner, guard_site, "conditional truth test")
+                    self.conditions.append(guard_site)
+                for child in case.body:
+                    self.statement(owner, mod, child, local)
+                if case.guard:
+                    self.conditions.pop()
+                self.conditions.pop()
+                for name, value in local.items():
+                    if original.get(name) != value:
+                        env[name] = UNKNOWN
+            return
+        if isinstance(node, ast.If):
+            guard = ast.unparse(node.test)
+            if guard in ("__name__ == '__main__'", "'__main__' == __name__"):
+                branches = [node.body if self.owners[owner].endswith(":<script>") else node.orelse]
+            else:
+                self.expr(owner, mod, node.test, env)
+                self.gap(owner, loc, "conditional truth test")
+                branches = [node.body, node.orelse]
+            self.conditions.append(site(path, node.test))
+            exits = []
+            for branch in branches:
+                local = env.copy()
+                if self.suite(owner, mod, branch, local):
+                    exits.append(local)
+            self.conditions.pop()
+            self.merge_exits(env, exits)
+            return bool(exits)
+        if self.literal_loop(node):
+            return self.for_statement(owner, mod, node, env)
+        if isinstance(node, (ast.Break, ast.Continue)) and self.loop_exits and self.loop_exits[-1]:
+            breaks, continues = self.loop_exits[-1]
+            (breaks if isinstance(node, ast.Break) else continues).append(env.copy())
+            return False
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            env[node.targets[0].id] = self.expr(owner, mod, node.value, env)
+            return
+        if not isinstance(node, (ast.Expr, ast.Return, ast.Pass, ast.Raise)):
+            self.gap(owner, loc, "unsupported statement " + type(node).__name__)
+        nested_loop = isinstance(node, (ast.For, ast.AsyncFor, ast.While))
+        if nested_loop:
+            self.loop_exits.append(None)
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.expr):
+                self.expr(owner, mod, child, env)
+            elif isinstance(child, ast.stmt):
+                self.statement(owner, mod, child, env.copy())
+            elif isinstance(child, ast.ExceptHandler):
+                local = env.copy()
+                if child.type:
+                    self.expr(owner, mod, child.type, env)
+                if child.name:
+                    local[child.name] = UNKNOWN
+                for stmt in child.body:
+                    self.statement(owner, mod, stmt, local)
+
+        if isinstance(node, ast.Return):
+            self.return_caches.append(import_state(env))
+        if nested_loop:
+            self.loop_exits.pop()
+
+    @staticmethod
+    def merge_exits(env, exits):
+        for name in set().union(env, *exits):
+            values = {local.get(name, UNKNOWN) for local in exits}
+            env[name] = values.pop() if len(values) == 1 else UNKNOWN
+
+    def for_statement(self, owner, mod, node, env):
+        # Evaluate iterable expressions before binding the loop target.
+        items = []
+        pending = list(reversed(node.iter.elts))
+        while pending:
+            item = pending.pop()
+            if isinstance(item, ast.Starred) and isinstance(item.value, (ast.Tuple, ast.List)):
+                pending.extend(reversed(item.value.elts))
+            else:
+                items.append((isinstance(item, ast.Starred), self.expr(owner, mod, item, env)))
+        breaks, continues = [], []
+        self.loop_exits.append((breaks, continues))
+        exhausted = True
+        if not items:
+            self.skipped.update(node.body)
+        for starred, item in items:
+            next_iteration = []
+            if starred:
+                # An unpacking may contribute zero or many items. Join the
+                # zero-item path and widen loop-carried values before one visit.
+                next_iteration.append(env.copy())
+                env.update(dict.fromkeys(writes(node.body), UNKNOWN))
+                self.gap(owner, site(self.idx.modules[mod][0], node.iter), "unknown unpacked loop items")
+            env[node.target.id] = UNKNOWN if starred else item
+            continues.clear()
+            if self.suite(owner, mod, node.body, env):
+                next_iteration.append(env.copy())
+            next_iteration.extend(continues)
+            if not next_iteration:
+                exhausted = False
+                break
+            self.merge_exits(env, next_iteration)
+        self.loop_exits.pop()
+        if not exhausted:
+            self.skipped.update(node.orelse)
+        elif self.suite(owner, mod, node.orelse, env):
+            breaks.append(env.copy())
+        self.merge_exits(env, breaks)
+        return bool(breaks)
+
+    @staticmethod
+    def literal_loop(node):
+        return (isinstance(node, ast.For) and isinstance(node.target, ast.Name)
+                and isinstance(node.iter, (ast.Tuple, ast.List)))
+
+    def suite(self, owner, mod, stmts, local):
+        continues = True
+        for i, stmt in enumerate(stmts):
+            if isinstance(stmt, (ast.Return, ast.Raise, ast.Break, ast.Continue)):
+                continues = False
+            if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
+                fn = stmt.value.func
+                if isinstance(fn, ast.Name):
+                    val = self.idx.resolve(local.get(fn.id, UNKNOWN), self.initializing)
+                    callee = self.idx.functions.get(val[1]) if val[0] in ("definition", "symbol") else None
+                    if (isinstance(callee, ast.FunctionDef) and not callee.decorator_list
+                            and isinstance(callee.body[-1], ast.Raise)
+                            and not any(isinstance(n, (ast.Return, ast.Yield, ast.YieldFrom))
+                                        for n in ast.walk(callee))):
+                        continues = False
+            if self.statement(owner, mod, stmt, local) is False:
+                continues = False
+            if not continues:
+                self.skipped.update(stmts[i + 1:])
+                return False
+            # Conditional and unsupported stores cannot preserve a stale binding.
+            if not isinstance(stmt, (ast.Try, ast.If, ast.Import, ast.ImportFrom, ast.FunctionDef,
+                                     ast.AsyncFunctionDef, ast.ClassDef)) and not (
+                    isinstance(stmt, ast.Assign) and len(stmt.targets) == 1
+                    and isinstance(stmt.targets[0], ast.Name)) and not self.literal_loop(stmt):
+                local.update(dict.fromkeys(writes([stmt]), UNKNOWN))
+        return True
+
+    def try_statement(self, owner, mod, node, env):
+        # An exception may interrupt the suite between any two bindings.
+        self.gap(owner, site(self.idx.modules[mod][0], node), "possible exception flow")
+        interrupted = env | dict.fromkeys(writes(node.body), UNKNOWN)
+        # A finally suite can change bindings on a pending break or continue,
+        # or replace the transfer entirely.
+        transfers = (self.loop_exits[-1] if self.loop_exits and node.finalbody else None) or ()
+        if node.finalbody:
+            transfers = (*transfers, self.return_caches)
+        start = [len(paths) for paths in transfers]
+        normal = env.copy()
+        body_continues = self.suite(owner, mod, node.body, normal)
+        if not body_continues:
+            self.skipped.update(node.orelse)
+        exits = [normal] if body_continues and self.suite(owner, mod, node.orelse, normal) else []
+        for handler in node.handlers:
+            local = interrupted.copy()
+            if handler.type:
+                self.expr(owner, mod, handler.type, local)
+            if handler.name:
+                local[handler.name] = UNKNOWN
+            if self.suite(owner, mod, handler.body, local):
+                if handler.name:
+                    local[handler.name] = UNKNOWN  # Python clears the exception alias.
+                exits.append(local)
+        env.update({name: UNKNOWN for name in interrupted.keys() - env.keys()})
+        self.merge_exits(env, exits)
+        if node.finalbody:
+            # Cleanup also sees exceptional transfers from handlers and else.
+            cleanup = interrupted | dict.fromkeys(writes([*node.handlers, *node.orelse]), UNKNOWN)
+            end = [len(paths) for paths in transfers]
+            before_cleanup = import_state(cleanup)
+            cleanup_continues = self.suite(owner, mod, node.finalbody, cleanup)
+            if not cleanup_continues:
+                exits.clear()
+            final_values = {name: cleanup.get(name, UNKNOWN) for name in writes(node.finalbody)}
+            final_values.update({k: v for k, v in import_state(cleanup).items()
+                                 if before_cleanup.get(k) != v})
+            for paths, first, last in zip(transfers, start, end):
+                if cleanup_continues:
+                    for state in paths[first:last]:
+                        state.update(final_values)
+                else:
+                    del paths[first:last]
+            if exits:
+                env.update(final_values)
+        if not exits:
+            env.update(dict.fromkeys(env, UNKNOWN))
+        return bool(exits)
+
+    def bind_with_target(self, owner, mod, target, env):
+        # The binding receives the entry protocol's result. Assignment targets
+        # such as slots[index()] can evaluate further expressions of their own.
+        if isinstance(target, ast.Name):
+            env[target.id] = UNKNOWN
+        elif isinstance(target, (ast.Tuple, ast.List)):
+            for element in target.elts:
+                self.bind_with_target(owner, mod, element, env)
+        elif isinstance(target, ast.Starred):
+            self.bind_with_target(owner, mod, target.value, env)
+        else:
+            self.expr(owner, mod, target, env)
+
+    def expr(self, owner, mod, node, env):
+        path = self.idx.modules[mod][0]
+        loc = site(path, node)
+        if isinstance(node, ast.Name):
+            return self.idx.resolve(env.get(node.id, UNKNOWN), self.initializing)
+        if isinstance(node, ast.Constant):
+            return UNKNOWN
+        if isinstance(node, ast.IfExp):
+            self.expr(owner, mod, node.test, env)
+            guard = site(path, node.test)
+            self.gap(owner, guard, "conditional truth test")
+            self.conditions.append(guard)
+            self.expr(owner, mod, node.body, env)
+            self.expr(owner, mod, node.orelse, env)
+            self.conditions.pop()
+            return UNKNOWN
+        if isinstance(node, (ast.GeneratorExp, ast.ListComp, ast.DictComp, ast.SetComp)):
+            # The outer iterable is evaluated immediately. Remaining calls may depend
+            # on iteration, local bindings, filters, and later generator consumption.
+            first = node.generators[0].iter
+            self.expr(owner, mod, first, env)
+            self.gap(owner, loc, "unmodeled comprehension iteration")
+            eager = set(ast.walk(first))
+            for inner in ast.walk(node):
+                if inner not in eager and isinstance(inner, ast.Call):
+                    inner_site = site(path, inner)
+                    self.evaluated.add((owner, inner_site))
+                    self.gap(owner, inner_site, "call depends on comprehension iteration")
+            return UNKNOWN
+        if isinstance(node, ast.Lambda):
+            for default in node.args.defaults + [d for d in node.args.kw_defaults if d]:
+                self.expr(owner, mod, default, env)
+            return UNKNOWN
+        if isinstance(node, ast.Attribute):
+            recv = self.expr(owner, mod, node.value, env)
+            if recv[0] == "instance":
+                for field, value, declaration in recv[2]:
+                    if field == node.attr:
+                        return ("field", value, recv[1], declaration)
+            if recv[0] == "module":
+                return self.idx.resolve(("symbol", recv[1] + ":" + node.attr), self.initializing)
+            self.gap(owner, loc, "possible implicit attribute dispatch")
+            return path_expr(node, env)
+        if isinstance(node, ast.Call):
+            self.evaluated.add((owner, loc))
+            values = tuple(self.expr(owner, mod, arg, env) for arg in node.args)
+            keywords = {kw.arg: self.expr(owner, mod, kw.value, env) for kw in node.keywords}
+            target = self.expr(owner, mod, node.func, env)
+            proof = [loc]
+            field_call = target[0] == "field"
+            if field_call:
+                proof = [*target[2:], loc]
+                target = target[1]
+            key = target[1] if target[0] in ("definition", "symbol") else None
+            if key in self.idx.functions:
+                definition = self.idx.functions[key]
+                cache_site = self.idx.cached.get(key)
+                if (definition.decorator_list and not cache_site) or isinstance(definition, ast.AsyncFunctionDef) or any(
+                        isinstance(n, (ast.Yield, ast.YieldFrom)) for n in ast.walk(definition)):
+                    self.deferred_calls[key].add((owner, loc))
+                    self.gap(owner, loc, "decorated or deferred callable")
+                    return UNKNOWN
+                positional = definition.args.posonlyargs + definition.args.args
+                formals = [a.arg for a in positional + definition.args.kwonlyargs]
+                if (any(isinstance(a, ast.Starred) for a in node.args) or len(values) > len(positional)
+                    or any(k not in formals[len(values):] or k in {a.arg for a in definition.args.posonlyargs}
+                           for k in keywords)):
+                    self.gap(owner, loc, "unmodeled argument binding")
+                    arguments = ()
+                else:
+                    arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
+                # During initialization a queued invocation must read the bindings
+                # at this call site, including through calls into another module.
+                dest = self.call(key, env, arguments, self.call_globals(owner, mod, env))
+                if field_call:
+                    creation, declaration, invocation = proof
+                    # Keep a field join specific to its construction and call arguments.
+                    origin = creation, dest
+                    binding = self.field_origins.setdefault(origin, f"@field{len(self.field_origins)}")
+                    self.field_calls.add((owner, invocation, binding, declaration))
+                    self.field_conditions[owner, invocation, binding, declaration] = tuple(self.conditions + ([cache_site] if cache_site else []) + proof)
+                    self.field_bindings.add((binding, declaration, dest))
+                else:
+                    if isinstance(node.func, ast.Name):
+                        name = node.func.id
+                        proof = self.idx.import_chain(mod, name, env.get(name)) + proof
+                    self.edge(owner, dest, ([cache_site] if cache_site else []) + proof)
+            elif key in self.idx.classes:
+                fields = self.idx.positional_fields(key)
+                if fields is not None and not node.keywords and len(fields) == len(values):
+                    return ("instance", loc, tuple((name, value, span) for (name, span), value in zip(fields, values)))
+                self.gap(owner, loc, "unmodeled constructor")
+            if key == "runpy:run_path" or key in self.loaders:
+                pos, execute, declaration = self.loaders.get(key, (0, True, None))
+                if len(values) > pos and values[pos][0] == "path":
+                    file = values[pos][1]
+                    self.edge(owner, "file:" + file, [*([declaration] if declaration else []), loc])
+                    self.edge(owner, "load:" + file, [*([declaration] if declaration else []), loc])
+                    if execute and file in self.idx.paths:
+                        dest = self.idx.paths[file] + ":<module>"
+                        self.edge(owner, self.call(dest, env), [*([declaration] if declaration else []), loc])
+                    elif execute:
+                        self.gap(owner, loc, "loader target outside indexed sources")
+                else:
+                    self.gap(owner, loc, "unresolved loader argument")
+            elif key in self.idx.functions or key in self.idx.classes:
+                return UNKNOWN
+            elif isinstance(node.func, ast.Attribute) and node.func.attr == "is_file":
+                base = path_expr(node.func.value, env)
+                if base[0] == "path":
+                    self.edge(owner, "file:" + base[1], [loc])
+                else:
+                    self.gap(owner, loc, "unknown receiver")
+            elif isinstance(node.func, ast.Name) and node.func.id == "str" and node.func.id not in env and len(values) == 1 and values[0][0] == "path":
+                return values[0]
+            else:
+                self.gap(owner, loc, f"external call {key}" if key else "unresolved call")
+            return path_expr(node, env)
+        if not isinstance(node, (ast.Tuple, ast.List, ast.Dict)):
+            self.gap(owner, loc, "possible implicit " + type(node).__name__ + " dispatch")
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.expr):
+                self.expr(owner, mod, child, env)
+        return path_expr(node, env)
+
+
+def infer(extraction, registries, reverse_target=None):
+    from gnd import api
+
+    edges = extraction.edges
+    facts = {
+        "entry": [{"owner": extraction.entry}],
+        "calls": [dict(owner=o, site=s, target=t) for o, s, t in edges],
+        "gap": [dict(owner=o, site=s) for o, s in extraction.gaps],
+        "field_call": [dict(owner=o, site=s, creation=c, field=f) for o,s,c,f in extraction.field_calls],
+        "field_binding": [dict(creation=c, field=f, target=t) for c,f,t in extraction.field_bindings],
+        "registry": [dict(register=r, read=q, handler=h) for r, q, h in registries],
+    }
+    pop = {"format_version": 2, "instances": {}, "facts": facts,
+           "population": {"model_id": "urn:dev-tools:python-reach:1", "model": MODEL.name,
+                          "source": "tool-output", "covers": list(facts)}}
+    with tempfile.TemporaryDirectory() as temp:
+        directory = Path(temp)
+        population = directory / "source.pop.json"
+        population.write_text(json.dumps(pop))
+        relations = ["reachable", "retained"]
+        if reverse_target is None:
+            relations.append("reachable_gap")
+        check = api.check_with_extensions(MODEL, population, fact_types=relations, max_rows=10000)
+        rows = {}
+        for ext in check["extensions"]:
+            if ext["status"] != "complete":
+                raise ValueError(f"{ext['fact_type']}: {ext['status']}")
+            rows[ext["fact_type"]] = ext["rows"]
+        if set(rows) != set(relations) or check.get("exit_code", 0):
+            raise ValueError("incomplete GND extensions")
+        owners = {r["owner"] for r in rows["reachable"]}
+        retained = rows["retained"]
+        if reverse_target is None:
+            reached = sorted(owner for owner in owners if not owner.startswith("@call"))
+            gap_sites = {r["site"] for r in rows["reachable_gap"]}
+            gaps = {(node, loc) for node, loc in extraction.gaps
+                    if loc in gap_sites and extraction.owners.get(node, node) in owners}
+        else:
+            # reachable_gap(site) joins reachable(owner) with gap(owner, site).
+            # Filter the source rows by their exact invocation before projecting.
+            gaps = {(node, loc) for node, loc in extraction.gaps if node in owners}
+            retained = [r for r in retained if r["handler"] == reverse_target]
+            wanted = {reverse_target}
+            if reverse_target.startswith("file:"):
+                wanted.add("load:" + reverse_target[5:])
+            for row in retained:
+                wanted.update((row["register"], row["read"]))
+            reached = sorted(owners & wanted)
+        if not reached:
+            return {}, gaps, retained
+        request = directory / "targets.json"
+        request.write_text(json.dumps({"version": 1, "targets": [
+            {"fact_type": "reachable", "tuple": [{"primitive": "String", "value": t}]} for t in reached]}))
+        proof = api.witness(MODEL, population, request)
+        if proof["exit_code"] or len(proof["results"]) != len(reached):
+            raise ValueError("incomplete GND witness")
+        nodes = {n["id"]: n for n in proof["certificate"]["nodes"]}
+        paths = {}
+        for target, result in zip(reached, proof["results"]):
+            if result["status"] != "proved":
+                raise ValueError(f"missing proof for {target}")
+            stack = [result["root"]]
+            sites = []
+            while stack:
+                node = nodes[stack.pop()]
+                if node["kind"] == "base" and node["fact_type"] == "calls":
+                    sites.extend(edges[tuple(v["value"] for v in node["tuple"])])
+                if node["kind"] == "base" and node["fact_type"] == "field_call":
+                    field = tuple(v["value"] for v in node["tuple"])
+                    sites.extend(extraction.field_conditions[field])
+                stack.extend(reversed(node.get("premises", [])))
+            paths[target] = list(dict.fromkeys(sites))
+        return paths, gaps, retained
+
+
+def declarations(context, idx):
+    grouped = defaultdict(lambda: defaultdict(list))
+    loaders = {}
+    for d in context.get("declarations", []):
+        op, fn, location = d["operation"], d["callable"], d["site"]
+        # A declaration must identify a real source span in this checkout.
+        expected = {"operation", "callable", "site"} | ({"path_parameter", "executes_python"} if op == "loader"
+                    else {"registry", "handler"} if op == "register" else {"registry"})
+        if set(d) != expected:
+            raise ValueError(f"invalid fields for {op} declaration")
+        if fn not in idx.functions or location not in {
+            site(idx.modules[fn.split(":")[0]][0], n) for n in ast.walk(idx.functions[fn]) if getattr(n, "end_lineno", None)
+        }:
+            raise ValueError(f"invalid declaration for {fn} at {location}")
+        if op == "loader":
+            pos, executes = d["path_parameter"], d["executes_python"]
+            if type(pos) != int or pos < 0 or type(executes) != bool or fn in loaders:
+                raise ValueError(f"invalid loader declaration for {fn}")
+            loaders[fn] = pos, executes, location
+        elif op in ("register", "read"):
+            if op == "register":
+                mod = fn.split(":")[0]
+                nodes = [n for n in ast.walk(idx.functions[fn]) if getattr(n, "end_lineno", None)
+                         and site(idx.modules[mod][0], n) == location]
+                local = {n.arg for n in ast.walk(idx.functions[fn].args) if isinstance(n, ast.arg)}
+                local.update(n.id for n in ast.walk(idx.functions[fn]) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store))
+                values = []
+                for expr in nodes:
+                    if isinstance(expr, (ast.Assign, ast.AnnAssign)):
+                        values.append(expr.value)
+                    call = expr.value if isinstance(expr, ast.Expr) else expr
+                    if isinstance(call, ast.Call):
+                        values.extend(call.args + [kw.value for kw in call.keywords])
+                references = {idx.resolve(idx.names[mod].get(n.id, UNKNOWN)) for n in values
+                              if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id not in local}
+                if d["handler"] not in idx.functions or ("symbol", d["handler"]) not in references:
+                    raise ValueError(f"declared handler is unsupported at {location}")
+            grouped[d["registry"]][op].append(d)
+        else:
+            raise ValueError(f"unknown declaration operation: {op}")
+    pairs = {(r["callable"], q["callable"], r["handler"]): [r["site"], q["site"]]
+             for group in grouped.values() for r in group["register"] for q in group["read"]}
+    return pairs, loaders
+
+
+def report(args):
+    root = Path(args["root"])
+    dirs = [relative(d) for d in args["source_dir"]] or [Path("src") if (root / "src").is_dir() else Path(".")]
+    data = sources(root, dirs)
+    revision = snapshot(data)
+    idx = Index(data, dirs)
+    metadata = root / "pyproject.toml"
+    pyproject = metadata.read_bytes() if metadata.is_file() else b""
+    consoles = tomllib.loads(pyproject.decode()).get("project", {}).get("scripts", {})
+    raw = (root / args["context"]).read_bytes() if args["context"] else b'{"version":1}'
+    ctx = json.loads(raw)
+    if not isinstance(ctx, dict) or any(not isinstance(ctx.get(k, []), list) for k in ("profiles", "declarations", "observations")):
+        raise ValueError("invalid context structure")
+    if ctx.get("version") != 1 or set(ctx) - {"version", "profiles", "declarations", "observations"}:
+        raise ValueError("unsupported context")
+    registries, loaders = declarations(ctx, idx)
+    selected = [(fn, fn) for fn in args["entry"]]
+    for path in args["script"]:
+        name = str(relative(path))
+        selected.append(("script:" + name, idx.paths[name] + ":<script>"))
+    for name in args["console"] or ([] if selected else sorted(consoles)):
+        ep = EntryPoint(name=name, value=consoles[name], group="console_scripts")
+        if not ep.attr or "." in ep.attr:
+            raise ValueError(f"console {name} requires a module-level function: {ep.value}")
+        selected.append(("console:" + name, f"{ep.module}:{ep.attr}"))
+    if not selected:
+        raise ValueError("no entry points selected or discovered")
+    profiles = [(args["profile"], selected)]
+    seen_profiles = {args["profile"]}
+    for profile in ctx.get("profiles", []):
+        if set(profile) != {"name", "entries"} or profile["name"] in seen_profiles or not isinstance(profile["entries"], list):
+            raise ValueError("duplicate or invalid profile")
+        seen_profiles.add(profile["name"])
+        profiles.append((profile["name"], [(fn, fn) for fn in profile["entries"]]))
+    observed = set()
+    for row in ctx.get("observations", []):
+        if set(row) != {"snapshot", "definition"} or row["snapshot"] != revision or row["definition"] not in idx.functions:
+            raise ValueError("observation does not match the source snapshot or definition")
+        observed.add(row["definition"])
+    target = args["target"]
+    if args["mode"] == "reverse" and not target:
+        raise ValueError("reverse requires --target")
+    if target and target not in idx.functions and not (
+            target.startswith("file:") and target[5:] in idx.paths or
+            target.endswith(":<module>") and target.split(":")[0] in idx.modules):
+        raise ValueError(f"unknown target: {target}")
+    results, gaps, roots = [], [], []
+    unproved = []
+    cache_sites = set(idx.cached.values())
+    primary, other, retained_set = set(), set(), set()
+    for profile, entries in profiles:
+        for label, entry in dict.fromkeys(entries):
+            if entry not in idx.functions and not (label.startswith("script:") and entry.endswith(":<script>")):
+                raise ValueError(f"unknown root: {entry}")
+            extraction = Extraction(idx, loaders)
+            extraction.analyze(entry)
+            paths, unresolved, retained = infer(
+                extraction, registries, target if args["mode"] == "reverse" else None)
+            selected_profile = profile == args["profile"]
+            (primary if selected_profile else other).update(paths)
+            if not selected_profile:
+                other.update(r["handler"] for r in retained)
+                continue
+            origin = "pyproject.toml" if label.startswith("console:") else label.removeprefix("script:") if label.startswith("script:") else "explicit"
+            roots.append({"root": label, "entry": entry, "profile": profile, "origin": origin})
+            visible_gaps = {(extraction.owners.get(node, node), loc, extraction.gaps[node, loc])
+                            for node, loc in unresolved}
+            for owner, loc, reason in sorted(visible_gaps):
+                gaps.append(dict(root=label, owner=owner, site=loc, reason=reason))
+            initial_results = len(results)
+            for dest, locations in paths.items():
+                loaded = dest.startswith("load:")
+                if loaded:
+                    dest = "file:" + dest[5:]
+                if not target or dest == target:
+                    relation = "loads-file" if loaded else "requires-file" if dest.startswith("file:") else "reachable"
+                    declared = [location for _, _, location in loaders.values() if location in locations]
+                    miss_sites = [span for span in locations if span in cache_sites]
+                    results.append(dict(root=label, target=dest, relationship=relation, sites=locations,
+                                        **({"cache_miss_sites": miss_sites} if miss_sites else {}),
+                                        evidence="declared" if declared else "inferred", declarations=declared))
+            for r in retained:
+                register, read, handler = (r[k] for k in ("register", "read", "handler"))
+                retained_set.add(handler)
+                if not target or handler == target:
+                    results.append(dict(root=label, target=handler, relationship="conditionally-retained", evidence="declared",
+                                        sites=paths[register] + paths[read], declarations=registries[register, read, handler]))
+            if args["mode"] == "reverse" and len(results) == initial_results:
+                # Keep the invocation identity until after the reachability filter.
+                linked = {(extraction.owners[node], loc) for node, loc in
+                          unresolved.intersection(extraction.deferred_calls.get(target, ()))}
+                reason = "only general gaps" if visible_gaps else "no modeled path"
+                unproved.append(dict(root=label, target=target, gap_count=len(visible_gaps),
+                                     reason="target-linked gap" if linked else reason,
+                                     target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
+                                                  for owner, loc in sorted(linked)]))
+    out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+               extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
+               source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
+    if args["mode"] == "reverse":
+        out["unproved"] = unproved
+    if args["mode"] == "candidates":
+        inventory = set(idx.functions) | {"file:" + path for path in idx.paths}
+        for path, mod in idx.paths.items():
+            dest = "file:" + path
+            for scope in [primary, other]:
+                if any(k.startswith(mod + ":") for k in scope):
+                    scope.add(dest)
+            if any(k.startswith(mod + ":") for k in observed):
+                observed.add(dest)
+            if any(k.startswith(mod + ":") for k in retained_set):
+                retained_set.add(dest)
+        groups = {}
+        for dest in sorted(inventory):
+            if dest in primary:
+                status = "reachable"
+            elif dest in retained_set:
+                status = "conditionally-retained"
+            elif dest in observed:
+                status = "observed-only"
+            elif dest in other:
+                status = "other-profile-only"
+            elif gaps:
+                status = "gap-qualified"
+            else:
+                status = "outside modeled paths"
+            groups[dest] = status
+        out["advisory"] = True
+        out["candidates"] = groups
+    if (metadata.read_bytes() if metadata.is_file() else b"") != pyproject or (
+            args["context"] and (root / args["context"]).read_bytes() != raw):
+        raise ValueError("entry metadata or context changed during query")
+    if snapshot(sources(root, dirs)) != revision:
+        raise ValueError("source snapshot changed during query")
+    return out
+
+
+if __name__ == "__main__":
+    args = json.load(sys.stdin)
+    try:
+        print(json.dumps(report(args), sort_keys=True))
+    except (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError) as error:
+        print(json.dumps(dict(version=1, status="incomplete", scope=args["root"], reason=str(error))))
+        sys.exit(2)

@@ -1,0 +1,73 @@
+{
+  "query": "run-time loads",
+  "time": "2026-12-05T02:59:02.338789+00:00",
+  "head": "b1382d868735509c027167eb42fe121f117ead5e",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.file_facts",
+        "skills.components.scripts.components_index.text_loads",
+        "skills.components.scripts.components_index.run_graph",
+        "skills.components.scripts.components_index.facts",
+        "skills.components.scripts.components_index.cache_state"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/rules_check.py",
+      "symbols": [
+        "skills.components.scripts.rules_check.Problem",
+        "skills.components.scripts.rules_check.settings_error",
+        "skills.components.scripts.rules_check.load_settings",
+        "skills.components.scripts.rules_check.load_rules",
+        "skills.components.scripts.rules_check.run"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.settings_error",
+        "skills.dev-handoff.scripts.handoff.load_settings",
+        "skills.dev-handoff.scripts.handoff.branch_start",
+        "skills.dev-handoff.scripts.handoff._narrow",
+        "skills.dev-handoff.scripts.handoff.carry"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "devtools/sync.py",
+      "symbols": [
+        "devtools.sync.walk_project",
+        "devtools.sync.resolve_source",
+        "devtools.sync.squeeze"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "fbed41c4a1714cfa834e93a3c70da9e1"
+}

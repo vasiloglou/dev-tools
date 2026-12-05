@@ -126,7 +126,15 @@ dest = ".claude/skills/coders"
 [[sync]]
 source = "skills/components"
 dest = ".claude/skills/components"
-exclude = ["scripts/components_index.py"]
+exclude = ["scripts/components_index.py", "scripts/python_reach.py", "scripts/python_reach.orm.json"]
+
+[[sync]]
+source = "skills/components/scripts/python_reach.orm.json"
+dest = "scripts/python_reach.orm.json"
+
+[[sync]]
+source = "skills/components/scripts/python_reach.py"
+dest = "scripts/python_reach.py"
 
 [[sync]]
 source = "skills/components/scripts/components_index.py"

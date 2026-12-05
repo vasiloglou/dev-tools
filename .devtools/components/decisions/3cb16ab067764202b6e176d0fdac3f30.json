@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "The original pre-implementation searches on the public base identified components.index and components.rules. Reuse their CLI and GND integration for the source-only reachability worker.",
+  "files": [
+    "skills/components/scripts/python_reach.py"
+  ],
+  "receipts": [
+    "c2f19a1f202d4a15873f7193e1006a2f",
+    "f8946800be254ae29eb7716c25dea20d"
+  ],
+  "version": 1,
+  "id": "3cb16ab067764202b6e176d0fdac3f30"
+}

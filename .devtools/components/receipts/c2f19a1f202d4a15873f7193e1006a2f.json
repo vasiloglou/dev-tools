@@ -1,0 +1,61 @@
+{
+  "query": "facts for rules",
+  "time": "2026-12-05T01:03:43.811257+00:00",
+  "head": "f9453180bb4a1fee4095b4b74cd82114b22851ea",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "subsystem",
+      "id": "subsystem.rule_check"
+    },
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "component",
+      "id": "components.rules"
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.facts",
+        "skills.components.scripts.components_index.file_facts",
+        "skills.components.scripts.components_index.cache_path",
+        "skills.components.scripts.components_index.cache_stamp",
+        "skills.components.scripts.components_index.SearchInputError"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/rules_check.py",
+      "symbols": [
+        "skills.components.scripts.rules_check.example_sets",
+        "skills.components.scripts.rules_check.domains",
+        "skills.components.scripts.rules_check.model",
+        "skills.components.scripts.rules_check.named_facts",
+        "skills.components.scripts.rules_check.silent"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "c2f19a1f202d4a15873f7193e1006a2f"
+}
