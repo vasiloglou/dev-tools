@@ -500,3 +500,31 @@ def test_loop_and_exit_call_dispositions(tmp_path, body, called):
     targets = {row["target"] for row in report["results"]}
     assert "demo:dead" not in targets
     assert ("demo:live" in targets) == called
+
+
+@pytest.mark.parametrize("call_again", [False, True])
+def test_script_callback_before_reassignment(tmp_path, call_again):
+    (tmp_path / "driver.py").write_text("def run(fn): fn()\n")
+    (tmp_path / "demo.py").write_text(
+        "from driver import run\ndef first(): pass\ndef second(): pass\n"
+        "action = first\ndef main(): action()\nrun(main)\naction = second\n"
+        + ("run(main)\n" if call_again else ""))
+    report = run(tmp_path, "candidates", "--script", "demo.py")
+    calls = {r["target"]: r for r in report["results"]}
+    assert "demo:first" in calls
+    assert any(s.startswith("demo.py:6:") for s in calls["demo:first"]["sites"])
+    assert ("demo:second" in calls) == call_again
+    if call_again:
+        assert any(s.startswith("demo.py:8:") for s in calls["demo:second"]["sites"])
+    assert report["candidates"]["demo:first"] == "reachable"
+    assert not report["gaps"]
+
+
+def test_script_captured_callback_survives_original_name_rebinding(tmp_path):
+    (tmp_path / "demo.py").write_text(
+        "def original(): pass\ndef replacement(): pass\nsaved = original\n"
+        "original = replacement\ndef main(): saved()\nmain()\n")
+    report = run(tmp_path, "forward", "--script", "demo.py")
+    targets = {row["target"] for row in report["results"]}
+    assert "demo:original" in targets
+    assert "demo:replacement" not in targets

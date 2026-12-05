@@ -209,14 +209,21 @@ class Index:
             return None
         return fields
 
-    def resolve(self, val):
+    def resolve(self, val, initializing=None):
         seen = set()
         while val[0] == "symbol" and val not in seen:
             seen.add(val)
             mod, name = val[1].split(":", 1)
             fallback = ("module", f"{mod}.{name}") if f"{mod}.{name}" in self.modules else val
-            val = self.names.get(mod, {}).get(name, fallback)
-        return ("symbol", val[1]) if val[0] == "definition" else val
+            if initializing and mod in initializing:
+                val = initializing[mod].get(name, UNKNOWN)
+            else:
+                val = self.names.get(mod, {}).get(name, fallback)
+        # Extraction carries callable values through assignments and parameters.
+        # A later rebinding of their original name cannot change their identity.
+        if val[0] == "definition" and initializing is None:
+            return ("symbol", val[1])
+        return val
 
 
 class Extraction:
@@ -239,11 +246,11 @@ class Extraction:
     def gap(self, owner, location, reason):
         self.gaps[owner, location] = reason
 
-    def schedule(self, owner, args=()):
+    def schedule(self, owner, args=(), globals_at_call=()):
         # Missing and explicitly unknown trailing formals are equivalent.
         while args and args[-1] == UNKNOWN:
             args = args[:-1]
-        binding = owner, args
+        binding = owner, args, globals_at_call
         if binding not in self.contexts:
             if len(self.contexts) >= 1000:
                 raise ValueError(f"analysis context limit reached while scheduling {owner}")
@@ -271,13 +278,14 @@ class Extraction:
                 anchor = site(source, self.idx.functions[root])
                 self.edge(self.entry, self.schedule(initial), [anchor])
         while self.todo:
-            owner, args = self.todo.popleft()
-            invocation = self.contexts[owner, args]
+            owner, args, self.globals_at_call = self.todo.popleft()
+            self.initializing = {module: dict(names) for module, names in self.globals_at_call}
+            invocation = self.contexts[owner, args, self.globals_at_call]
             self.evaluated.clear()
             self.skipped.clear()
             mod, name = owner.split(":", 1)
             path, tree = self.idx.modules[mod]
-            env = self.idx.names[mod].copy()
+            env = self.initializing.get(mod, self.idx.names[mod]).copy()
             env["__file__"] = ("path", str(path))
             if name in ("<module>", "<script>"):
                 env = {"__file__": ("path", str(path))}
@@ -513,8 +521,8 @@ class Extraction:
             if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
                 fn = stmt.value.func
                 if isinstance(fn, ast.Name):
-                    val = self.idx.resolve(local.get(fn.id, UNKNOWN))
-                    callee = self.idx.functions.get(val[1]) if val[0] == "symbol" else None
+                    val = self.idx.resolve(local.get(fn.id, UNKNOWN), self.initializing)
+                    callee = self.idx.functions.get(val[1]) if val[0] in ("definition", "symbol") else None
                     if (isinstance(callee, ast.FunctionDef) and not callee.decorator_list
                             and isinstance(callee.body[-1], ast.Raise)
                             and not any(isinstance(n, (ast.Return, ast.Yield, ast.YieldFrom))
@@ -595,7 +603,7 @@ class Extraction:
         path = self.idx.modules[mod][0]
         loc = site(path, node)
         if isinstance(node, ast.Name):
-            return self.idx.resolve(env.get(node.id, UNKNOWN))
+            return self.idx.resolve(env.get(node.id, UNKNOWN), self.initializing)
         if isinstance(node, ast.Constant):
             return UNKNOWN
         if isinstance(node, ast.IfExp):
@@ -631,7 +639,7 @@ class Extraction:
                     if field == node.attr:
                         return ("field", value, recv[1], declaration)
             if recv[0] == "module":
-                return self.idx.resolve(("symbol", recv[1] + ":" + node.attr))
+                return self.idx.resolve(("symbol", recv[1] + ":" + node.attr), self.initializing)
             self.gap(owner, loc, "possible implicit attribute dispatch")
             return path_expr(node, env)
         if isinstance(node, ast.Call):
@@ -644,7 +652,7 @@ class Extraction:
             if field_call:
                 proof = [*target[2:], loc]
                 target = target[1]
-            key = target[1] if target[0] == "symbol" else None
+            key = target[1] if target[0] in ("definition", "symbol") else None
             if key in self.idx.functions:
                 definition = self.idx.functions[key]
                 cache_site = self.idx.cached.get(key)
@@ -662,7 +670,12 @@ class Extraction:
                     arguments = ()
                 else:
                     arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
-                dest = self.schedule(key, arguments)
+                # During initialization a queued invocation must read the bindings
+                # at this call site, including through calls into another module.
+                globals_at_call = self.globals_at_call
+                if owner.endswith((":<module>", ":<script>")):
+                    globals_at_call = ((mod, tuple(sorted(env.items()))),)
+                dest = self.schedule(key, arguments, globals_at_call)
                 if field_call:
                     creation, declaration, invocation = proof
                     # Keep a field join specific to its construction and call arguments.

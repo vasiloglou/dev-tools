@@ -31,3 +31,5 @@ Reverse queries request witnesses for the selected target, including a separate 
 A complete reverse report includes one entry in `unproved` for each selected root with no result for the requested target. A `target-linked gap` cites a call that resolves to that target but whose decorated or deferred body the extractor cannot follow. With `only general gaps`, the root has unresolved operations and the extractor found no specific link to the target. With `no modeled path`, the root has no reported gaps. The gap count covers all reported gaps for that root. These explanations describe the selected roots and modeled behavior. Candidate findings remain advisory.
 
 A function that reads a global reassigned inside module-level control flow can report an unresolved call. Literal loops track separate break, continue and exhaustion paths. Unpacking an unknown iterable contributes a gap. Calls after a modeled unconditional exit do not contribute witnesses.
+
+Calls made while a script or module initializes carry the modeled global bindings at that call site into the called functions. Calls made before and after a reassignment can therefore have different witnesses.
