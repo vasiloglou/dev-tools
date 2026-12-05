@@ -1,0 +1,154 @@
+{
+  "source_manifests": {
+    "chain": "be6411740a91f3ec127a327cece0b989651be5c43feb14d13e3d1028d3211c88",
+    "relocated": "4b7706e5c01c98dd0b2266e1b61fcdfe03f798f3e0c717f09562b4078d162bd0"
+  },
+  "flat_package": "sample",
+  "relocated_package": "parcel",
+  "rename": {
+    "front": "api",
+    "steps": "work",
+    "entry": "start",
+    "bridge": "route",
+    "leaf": "value",
+    "alternate": "dispatch",
+    "invoke": "apply",
+    "cycle_left": "turn",
+    "cycle_right": "repeat",
+    "receiver_root": "inspect_receiver"
+  },
+  "profiles": [
+    {
+      "root": "front.entry",
+      "reachable": [
+        "front.entry",
+        "steps.bridge",
+        "steps.leaf"
+      ],
+      "gap_sites": []
+    },
+    {
+      "root": "front.alternate",
+      "reachable": [
+        "front.alternate",
+        "steps.invoke"
+      ],
+      "gap_sites": [
+        "steps:10"
+      ]
+    },
+    {
+      "root": "steps.cycle_left",
+      "reachable": [
+        "steps.cycle_left",
+        "steps.cycle_right"
+      ],
+      "gap_sites": [
+        "steps:19"
+      ]
+    },
+    {
+      "root": "front.receiver_root",
+      "reachable": [
+        "front.receiver_root"
+      ],
+      "gap_sites": [
+        "front:13"
+      ]
+    }
+  ],
+  "normal_exit": 0,
+  "reachable_population": "function definitions only",
+  "site_identity": "module and line abbreviate the unique call span on each listed line",
+  "call_sites": [
+    [
+      "front:5",
+      "front.entry",
+      "steps.bridge",
+      "call"
+    ],
+    [
+      "front:9",
+      "front.alternate",
+      "steps.invoke",
+      "call"
+    ],
+    [
+      "front:13",
+      "front.receiver_root",
+      null,
+      "unresolved"
+    ],
+    [
+      "steps:2",
+      "steps.bridge",
+      "steps.leaf",
+      "call"
+    ],
+    [
+      "steps:10",
+      "steps.invoke",
+      null,
+      "unresolved"
+    ],
+    [
+      "steps:15",
+      "steps.cycle_left",
+      "steps.cycle_right",
+      "call"
+    ],
+    [
+      "steps:19",
+      "steps.cycle_right",
+      null,
+      "unresolved"
+    ],
+    [
+      "steps:20",
+      "steps.cycle_right",
+      "steps.cycle_left",
+      "call"
+    ]
+  ],
+  "witness_sites_for_leaf": [
+    "front:5",
+    "steps:2"
+  ],
+  "controls": {
+    "remove_bridge_call": {
+      "query_exit": 0,
+      "reachable": [
+        "front.entry",
+        "steps.bridge"
+      ],
+      "original_positive_assertion_exit": 1
+    },
+    "drop_receiver_site_disposition": {
+      "exit": 2,
+      "candidate_set_emitted": false
+    },
+    "output_limit": {
+      "max_rows": 0,
+      "status": "output-limit",
+      "exit": 2,
+      "candidate_set_emitted": false
+    },
+    "unknown_requested_relation": {
+      "status": "unavailable",
+      "exit": 2,
+      "candidate_set_emitted": false
+    },
+    "status_consumer": {
+      "inputs": [
+        "protected",
+        "future-status"
+      ],
+      "exit": 2,
+      "candidate_set_emitted": false
+    },
+    "changed_source_after_snapshot": {
+      "original_manifest_valid": false,
+      "original_witness_valid": false
+    }
+  }
+}

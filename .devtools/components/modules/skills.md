@@ -217,6 +217,36 @@ Generate and search the component catalog using source ASTs, never package impor
 | `show(root, name) -> list[str]` | function | 2658 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
 | `main(argv) -> int` | function | 2714 | (no docstring) |
 
+## skills.components.scripts.python_reach — `skills/components/scripts/python_reach.py`
+Components: components.reach
+Extract bounded Python source facts for a root-local GND reachability query.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `digest(raw)` | function | 19 | (no docstring) |
+| `site(path, node)` | function | 23 | (no docstring) |
+| `relative(path)` | function | 27 | (no docstring) |
+| `sources(root, dirs)` | function | 34 | (no docstring) |
+| `snapshot(data)` | function | 47 | (no docstring) |
+| `path_expr(node, env)` | function | 52 | (no docstring) |
+| `Index` | class | 73 | (no docstring) |
+| `Index.bind_import(self, mod, node, env)` | method | 125 | (no docstring) |
+| `Index.import_chain(self, mod, name, value)` | method | 136 | (no docstring) |
+| `Index.positional_fields(self, key)` | method | 148 | Recognize the generated positional initializer when field order is unambiguous. |
+| `Index.resolve(self, val)` | method | 191 | (no docstring) |
+| `Extraction` | class | 201 | (no docstring) |
+| `Extraction.edge(self, owner, target, locations)` | method | 213 | (no docstring) |
+| `Extraction.gap(self, owner, location, reason)` | method | 216 | (no docstring) |
+| `Extraction.schedule(self, owner, args)` | method | 219 | (no docstring) |
+| `Extraction.analyze(self, root)` | method | 237 | (no docstring) |
+| `Extraction.statement(self, owner, mod, node, env)` | method | 292 | (no docstring) |
+| `Extraction.try_statement(self, owner, mod, node, env)` | method | 420 | (no docstring) |
+| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 493 | (no docstring) |
+| `Extraction.expr(self, owner, mod, node, env)` | method | 506 | (no docstring) |
+| `infer(extraction, registries, reverse_target)` | function | 630 | (no docstring) |
+| `declarations(context, idx)` | function | 705 | (no docstring) |
+| `report(args)` | function | 750 | (no docstring) |
+
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules
 Check the project's own rules about its components. Optional: it needs GND installed.

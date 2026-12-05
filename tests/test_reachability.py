@@ -1,0 +1,442 @@
+"""Black-box controls for the installed Python reachability query."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+NOTES = ROOT / ".planning/milestones/python-reachability/notes"
+CLI = ROOT / "skills/components/scripts/components_index.py"
+# CI installs GND as an isolated uv tool. Its executable lives beside its Python.
+gnd = shutil.which("gnd")
+ENGINE = os.environ.get("GND_PYTHON", str(Path(gnd).resolve().with_name("python")) if gnd else sys.executable)
+
+
+def run(project, *args, cli=CLI, code=0, engine=ENGINE):
+    result = subprocess.run([sys.executable, str(cli), "--root", str(project), "reach",
+                             *args, "--gnd-python", engine], cwd=project,
+                            capture_output=True, text=True)
+    assert result.returncode == code, (result.stderr, result.stdout)
+    return json.loads(result.stdout)
+
+
+@pytest.fixture
+def project(tmp_path):
+    return shutil.copytree(NOTES / "phase-2-corpus/project", tmp_path / "sample")
+
+
+@pytest.mark.parametrize("holdout", [False, True])
+def test_callback_depends_on_receiver(project, holdout):
+    if holdout:
+        path = project / "src/folio/routes.py"
+        shutil.copy(NOTES / "phase-2-corpus/holdout/styles.py", path)
+        root, pair, selected = "folio.routes:start", ("west", "east"), 0
+    else:
+        path = project / "src/folio/core.py"
+        root, pair, selected = "folio.core:render", ("plain", "rich"), 1
+    module = root.split(":")[0]
+    original = path.read_text()
+    cls = "Routes" if holdout else "Styles"
+    original += f"\ndef unused_pair():\n    return {cls}({pair[1]}, {pair[0]})\n"
+    original += "\nclass Other:\n    back = None\n    second = None\n"
+    for order in (pair, pair[::-1]):
+        path.write_text(original.replace(", ".join(pair) + "))", ", ".join(order) + "))"))
+        report = run(project, "forward", "--entry", root)
+        by_target = {r["target"]: r for r in report["results"]}
+        hit = by_target[module + ":" + order[selected]]
+        assert module + ":" + order[1-selected] not in by_target
+        assert len({s for s in hit["sites"]}) >= 3
+
+
+def test_roots_and_file_dependencies(project):
+    entries = ("--entry", "folio.core:render", "--console", "folio", "--script", "src/folio/app.py")
+    report = run(project, "reverse", "--target", "folio.core:render", *entries)
+    paths = {r["root"]: r["sites"] for r in report["results"]}
+    assert set(paths) == {"folio.core:render", "console:folio", "script:src/folio/app.py"}
+    assert any(s.startswith("src/folio/app.py:9:") for s in paths["script:src/folio/app.py"])
+    assert any(s.startswith("src/folio/__init__.py:1:") for s in paths["console:folio"])
+    assert not any(s.startswith("src/folio/app.py:9:") for s in paths["console:folio"])
+    for file, relations in [("body", {"requires-file", "loads-file"}),
+                            ("header", {"requires-file"}), ("spare", set())]:
+        report = run(project, "reverse", "--target", f"file:src/folio/{file}.py")
+        assert {r["relationship"] for r in report["results"]} == relations
+    report = run(project, "forward", "--target", "folio.body:<module>")
+    assert report["results"][0]["root"] == "console:folio"
+    assert not (project / "docs").exists()
+
+
+def test_registry_requires_both_premises(project):
+    prefix = "folio.registry:"
+    path = "src/folio/registry.py"
+    declarations = [
+        dict(operation="register", registry="handlers", callable=prefix+"register", handler=prefix+"handler",
+             site=path+":9:4-9:31"),
+        dict(operation="read", registry="handlers", callable=prefix+"read", site=path+":13:4-13:32")]
+    context = project / "context.json"
+    context.write_text(json.dumps(dict(version=1, declarations=declarations)))
+    options = ("reverse", "--target", prefix+"handler", "--context", str(context))
+    together = run(project, *options, "--entry", prefix+"together")["results"]
+    assert [r["relationship"] for r in together] == ["conditionally-retained"]
+    assert together[0]["declarations"] == [d["site"] for d in declarations]
+    assert len(together[0]["sites"]) == 2
+    assert not run(project, *options, "--entry", prefix+"read", "--entry", prefix+"register")["results"]
+    assert not run(project, "reverse", "--target", prefix+"handler", "--entry", prefix+"together")["results"]
+
+
+def test_profiles_observations_and_implicit_dispatch(tmp_path):
+    project = tmp_path
+    source = project / "example.py"
+    source.write_text("def prod():\n    return live()\ndef live():\n    pass\n"
+                      "def tests():\n    pass\ndef observed():\n    pass\ndef unused():\n    pass\n"
+                      "def dynamic(x):\n    return x.prop\n")
+    baseline = run(project, "candidates", "--entry", "example:prod")
+    context = project / "context.json"
+    ctx = dict(version=1, profiles=[dict(name="tests", entries=["example:tests"])],
+               observations=[dict(definition="example:observed", snapshot=baseline["snapshot"])])
+    context.write_text(json.dumps(ctx))
+    result = run(project, "candidates", "--context", str(context), "--entry", "example:prod")
+    assert result["candidates"]["example:tests"] == "other-profile-only"
+    assert result["candidates"]["example:observed"] == "observed-only"
+    assert result["candidates"]["example:unused"] == "outside modeled paths"
+    dynamic = run(project, "candidates", "--entry", "example:dynamic", "--entry", "example:prod")
+    assert dynamic["candidates"]["example:unused"] == "gap-qualified"
+    assert dynamic["candidates"]["example:live"] == "reachable"
+    assert {g["root"] for g in dynamic["gaps"]} == {"example:dynamic"}
+    source.write_text(source.read_text()+"\n")
+    assert "snapshot" in run(project, "candidates", "--context", str(context),
+                             "--entry", "example:prod", code=2)["reason"]
+
+
+def test_error_and_read_only_controls(project):
+    sentinel = project / "SENTINEL"
+    spare = project / "src/folio/spare.py"
+    spare.write_text(f"open({str(sentinel)!r}, 'w').close()\n")
+    run(project, "forward")
+    assert not sentinel.exists()
+    (project / "pyproject.toml").unlink()
+    assert "no entry" in run(project, "candidates", code=2)["reason"]
+    assert run(project, "candidates", engine="/missing/gnd-python", code=2)["status"] == "incomplete"
+    spare.write_text("def (")
+    failed = run(project, "candidates", "--entry", "folio.core:render", code=2)
+    assert "candidates" not in failed and "spare.py" in failed["reason"]
+
+
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+def test_distributed_commands(project, tmp_path, workflow):
+    plugin = ROOT / f"plugins/dvt-{workflow}/skills/components/scripts/components_index.py"
+    args = ("reverse", "--target", "folio.core:rich")
+    answer = run(project, *args)
+    assert run(project, *args, cli=plugin) == answer
+    settings = (ROOT / f"examples/{workflow}-project.devtools.toml").read_text()
+    checkout = tmp_path / workflow
+    checkout.mkdir()
+    # Omit the example's optional post-sync actions. The sync itself is under test.
+    (checkout / ".devtools.toml").write_text("\n".join(line for line in settings.splitlines()
+                                                      if not line.startswith("after_apply =")))
+    subprocess.run([sys.executable, str(ROOT / "devtools/sync.py"), "apply", "--as-is", "--project",
+                    str(checkout)], capture_output=True, text=True, check=True)
+    assert run(project, *args, cli=checkout / "scripts/components_index.py") == answer
+    assert not (project / "docs").exists()
+
+
+def test_local_controls_with_incomplete_evidence(project, tmp_path):
+    # Exercise the installed process boundary with deliberately broken workers.
+    def mutated_cli(label, before, after):
+        folder = tmp_path / label
+        folder.mkdir()
+        for name in ("components_index.py", "python_reach.py", "python_reach.orm.json"):
+            shutil.copy(CLI.with_name(name), folder / name)
+        worker = folder / "python_reach.py"
+        text = worker.read_text()
+        assert text.count(before) == 1
+        worker.write_text(text.replace(before, after))
+        return folder / CLI.name
+
+    missing = mutated_cli("dropped", "self.evaluated.add((owner, loc))", "pass")
+    bounded = mutated_cli("bounded", "max_rows=10000", "max_rows=1")
+    for cli, reason in [(missing, "missing call disposition"), (bounded, "output-limit")]:
+        report = run(project, "candidates", cli=cli, code=2)
+        assert reason in report["reason"] and "candidates" not in report
+
+    many = tmp_path / "many"
+    many.mkdir()
+    (many / "app.py").write_text(
+        "def hit(): pass\ndef unused(): pass\ndef start(obj):\n    hit()\n" +
+        "    obj.dynamic\n" * 40)
+    limited = mutated_cli("gap-bound", "max_rows=10000", "max_rows=16")
+    full = run(many, "forward", "--entry", "app:start", cli=limited, code=2)
+    assert full["reason"] == "reachable_gap: output-limit"
+    for target, count in [("app:hit", 1), ("app:unused", 0)]:
+        args = ("reverse", "--entry", "app:start", "--target", target)
+        report = run(many, *args, cli=limited)
+        assert len(report["results"]) == count and len(report["gaps"]) == 40
+        assert report["gaps"] == run(many, "forward", "--entry", "app:start")["gaps"]
+
+
+def test_renamed_layout_is_independent(project, tmp_path):
+    source = project / "src/folio"
+    other = tmp_path / "different" / "src" / "almond"
+    shutil.copytree(source, other)
+    for path in other.glob("*.py"):
+        path.write_text(path.read_text().replace("render", "paint").replace("rich", "dark")
+                        .replace("body.py", "page.py").replace("header.py", "title.py"))
+    (other / "body.py").rename(other / "page.py")
+    (other / "header.py").rename(other / "title.py")
+    options = ("forward", "--entry")
+    report = run(project, *options, "folio.core:render")
+    renamed = run(other.parents[1], *options, "almond.core:paint")
+    def normalize(s):
+        for old, new in [("almond", "folio"), ("paint", "render"), ("dark", "rich"),
+                         ("page.py", "body.py"), ("title.py", "header.py"), ("folio.page:", "folio.body:")]:
+            s = s.replace(old, new)
+        return s
+    # Source columns naturally move under renames of unequal length.
+    assert renamed["model"] == report["model"]
+    pairs = {(r["relationship"], r["target"]) for r in report["results"]}
+    assert {(r["relationship"], normalize(r["target"]))
+            for r in renamed["results"]} == pairs
+    for row in renamed["results"]:
+        for span in row["sites"]:
+            filename, first, rest = span.split(":", 2)
+            col, finish = rest.split("-")
+            last, end_col = finish.split(":")
+            lines = (other.parents[1] / filename).read_bytes().splitlines()
+            assert 0 <= int(col) <= len(lines[int(first)-1])
+            assert 0 <= int(end_col) <= len(lines[int(last)-1])
+
+
+@pytest.mark.parametrize("layout", ["chain", "relocated"])
+def test_installed_phase_one_profiles(tmp_path, layout):
+    trial = NOTES / "trial"
+    key = json.loads((trial / "expected.json").read_bytes())
+    checkout = shutil.copytree(trial / layout, tmp_path / layout)
+    def identifier(short):
+        module, definition = short.split(".")
+        if layout == "relocated":
+            return f"{key['relocated_package']}.{key['rename'][module]}:{key['rename'][definition]}"
+        return f"{key['flat_package']}.{module}:{definition}"
+    for profile in key["profiles"]:
+        entry = identifier(profile["root"])
+        report = run(checkout, "forward", "--entry", entry)
+        functions = {r["target"] for r in report["results"] if not r["target"].endswith(":<module>")}
+        assert functions == {identifier(name) for name in profile["reachable"]}
+        assert bool(report["gaps"]) == bool(profile["gap_sites"])
+
+
+@pytest.mark.parametrize("statement", ["import pkg.mod", "from pkg import mod"])
+def test_submodule_initialization_is_reachable(tmp_path, statement):
+    package = tmp_path / "pkg"
+    package.mkdir()
+    (package / "__init__.py").touch()
+    (package / "mod.py").write_text("def used(): pass\nused()\n")
+    (tmp_path / "entry.py").write_text(f"def main():\n    {statement}\n")
+    result = run(tmp_path, "candidates", "--entry", "entry:main")
+    assert result["candidates"]["pkg.mod:used"] == "reachable"
+
+
+def test_phase_review_initialization_and_bindings(tmp_path):
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    (pkg / "__init__.py").touch()
+    (pkg / "defs.py").write_text("def new(): pass\ndef handler(): pass\nhandler = new\n")
+    (pkg / "main.py").write_text("from pkg.defs import handler\ndef old(): pass\ncb = old\n"
+                                 "def cb(): pass\ndef entry(flag):\n    cb()\n    if flag:\n        handler()\n")
+    result = run(tmp_path, "candidates", "--entry", "pkg.main:entry")
+    paths = {r["target"]: r for r in result["results"]}
+    assert result["candidates"]["file:pkg/__init__.py"] == "reachable"
+    assert "pkg.main:cb" in paths and "pkg.main:old" not in paths
+    assert "pkg.defs:new" in paths and "pkg.defs:handler" not in paths
+    assert "pkg/main.py:7:7-7:11" in paths["pkg.defs:new"]["sites"]
+    assert paths["pkg:<module>"]["sites"] == ["pkg/main.py:5:0-8:17"]
+
+
+def test_phase_review_paths_and_lambda(tmp_path):
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    (pkg / "x.py").touch()
+    path = pkg / "main.py"
+    src = ("from pathlib import Path\nfrom runpy import run_path\n"
+           "def hidden(): pass\nX = Path(__file__).parent / '../pkg/x.py'\n"
+           "def entry():\n    f = lambda: hidden()\n    run_path(str(X))\n")
+    path.write_text(src)
+    paths = {r["target"] for r in run(tmp_path, "forward", "--entry", "pkg.main:entry")["results"]}
+    assert "pkg.main:hidden" not in paths and "file:pkg/x.py" in paths
+    path.write_text(src.replace("parent / '../pkg/x.py'", "parent.parent.parent / 'pkg/x.py'"))
+    result = run(tmp_path, "forward", "--entry", "pkg.main:entry")
+    assert all(r["target"] != "file:pkg/x.py" for r in result["results"])
+    assert any(g["reason"] == "unresolved loader argument" for g in result["gaps"])
+
+
+def test_phase_review_console_and_declaration(project):
+    pyproject = project / "pyproject.toml"
+    pyproject.write_text(pyproject.read_text().replace("folio.app:main", "folio.app:main [cli]"))
+    assert run(project, "forward")["roots"][0]["entry"] == "folio.app:main"
+    ctx = project / "ctx.json"
+    ctx.write_text(json.dumps(dict(version=1, declarations=[dict(
+        operation="register", registry="handlers", callable="folio.registry:register",
+        handler="folio.registry:read", site="src/folio/registry.py:9:4-9:31")])))
+    assert "handler" in run(project, "candidates", "--context", str(ctx), code=2)["reason"]
+
+
+def test_self_import_in_package_initializer(tmp_path):
+    package = tmp_path / "pkg"
+    package.mkdir()
+    (package / "__init__.py").write_text("from . import plugin\n")
+    (package / "plugin.py").write_text("def setup(): pass\nsetup()\n")
+    (package / "tool.py").write_text("def main(): pass\n")
+    report = run(tmp_path, "candidates", "--entry", "pkg.tool:main")
+    assert report["candidates"]["pkg.plugin:setup"] == "reachable"
+
+
+def test_direct_script_and_conditional_expression(tmp_path):
+    package = tmp_path / "pkg"
+    package.mkdir()
+    (package / "__init__.py").write_text("def boot(): pass\nboot()\n")
+    (package / "tool.py").write_text("def f(): pass\ndef go(flag):\n    return f() if flag else 0\n"
+                                    "if __name__ == '__main__': go(True)\n")
+    paths = {r["target"]: r["sites"] for r in run(tmp_path, "forward", "--script", "pkg/tool.py")["results"]}
+    assert "pkg:boot" not in paths
+    assert "pkg/tool.py:3:18-3:22" in paths["pkg.tool:f"]
+
+
+def test_declaration_must_identify_a_value_at_the_registration(project):
+    name = "src/folio/registry.py"
+    path = project / name
+    path.write_text(path.read_text().replace('handlers["print"] = handler', 'handlers["print"] = handler\n    read()'))
+    ctx = project / "context.json"
+    for span in ["8:0-10:10", "10:4-10:10", "10:4-10:8"]:
+        ctx.write_text(json.dumps(dict(version=1, declarations=[dict(
+            operation="register", registry="handlers", callable="folio.registry:register",
+            handler="folio.registry:read", site=name+":"+span)])))
+        assert "handler" in run(project, "candidates", "--context", str(ctx), code=2)["reason"]
+
+
+def test_iteration_and_exception_paths_are_advisory(tmp_path):
+    fixture = NOTES.parent / "evidence/phase-3/controls/neutral.py"
+    shutil.copy(fixture, tmp_path)
+    report = run(tmp_path, "candidates", "--entry", "neutral:delayed")
+    assert report["advisory"] is True
+    assert report["candidates"]["neutral:source"] == "reachable"
+    assert report["candidates"]["neutral:accept"] == "gap-qualified"
+    assert any(gap["reason"] == "call depends on comprehension iteration" for gap in report["gaps"])
+    handler = run(tmp_path, "reverse", "--entry", "neutral:guarded", "--target", "neutral:rescue")
+    assert [row["target"] for row in handler["results"]] == ["neutral:rescue"]
+
+
+@pytest.mark.parametrize("prefix", ["", "async "])
+def test_with_items_are_evaluated_in_order(tmp_path, prefix):
+    (tmp_path / "scope.py").write_text(
+        "def first(): pass\ndef alternate(): pass\ndef second(x): pass\n"
+        "def slot(): pass\ndef inside(): pass\ndef callback(): pass\n"
+        f"{prefix}def entry(flag, slots):\n"
+        f"    {prefix}with (first() if flag else alternate()) as callback, second(callback()) as slots[slot()]:\n"
+        "        inside()\n    callback()\n")
+    report = run(tmp_path, "candidates", "--entry", "scope:entry")
+    paths = {r["target"]: r["sites"] for r in report["results"]}
+    assert all("scope:" + name in paths for name in ("first", "alternate", "second", "slot", "inside"))
+    assert "scope:callback" not in paths
+    assert report["advisory"] and report["candidates"]["scope:callback"] == "gap-qualified"
+
+
+@pytest.mark.parametrize("binding,decorator", [
+    ("from functools import cache as remember", "remember"), ("import functools as ft", "ft.cache"),
+])
+def test_cached_body_reachable_on_miss(tmp_path, binding, decorator):
+    (tmp_path / "sample.py").write_text(
+        f"{binding}\ndef leaf(): pass\n@{decorator}\ndef compute(): leaf()\n"
+        "def entry(): compute()\n")
+    report = run(tmp_path, "reverse", "--entry", "sample:entry", "--target", "sample:leaf")
+    row, = report["results"]
+    assert row["cache_miss_sites"] == [f"sample.py:3:1-3:{len(decorator)+1}"]
+    assert row["cache_miss_sites"][0] in row["sites"]
+
+
+def test_unrelated_cache_decorator_is_opaque(tmp_path):
+    (tmp_path / "sample.py").write_text(
+        "def cache(fn): return fn\ndef leaf(): pass\n@cache\ndef compute(): leaf()\n"
+        "from functools import cache\ndef entry(): compute()\n")
+    assert not run(tmp_path, "reverse", "--entry", "sample:entry", "--target", "sample:leaf")["results"]
+
+
+def test_match_subject_guard_capture_and_body(tmp_path):
+    (tmp_path / "sample.py").write_text(
+        "def subject(): pass\ndef check(x): pass\ndef body(): pass\ndef captured(): pass\n"
+        "def entry():\n    match subject():\n        case [captured] if check(captured):\n"
+        "            captured()\n            body()\n        case _:\n            pass\n")
+    r = run(tmp_path, "forward", "--entry", "sample:entry")
+    rows = {row["target"]: row for row in r["results"]}
+    assert {"sample:subject", "sample:check", "sample:body"} <= rows.keys()
+    assert "sample:captured" not in rows
+    assert {"sample.py:7:13-7:23", "sample.py:7:27-7:42"} <= set(rows["sample:body"]["sites"])
+
+
+def test_loader_witness_keeps_its_call_arguments(tmp_path):
+    (tmp_path / "example.py").write_text(
+        "from pathlib import Path\nfrom runpy import run_path\n"
+        "def load(path): run_path(str(path))\ndef relay(path): load(path)\n"
+        "def entry(unknown):\n    relay(unknown)\n"
+        "    relay(Path(__file__).parent / 'one.py')\n"
+        "    relay(Path(__file__).parent / 'two.py')\n")
+    for name in ("one", "two"):
+        (tmp_path / f"{name}.py").write_text("value = 1\n")
+    report = run(tmp_path, "forward", "--entry", "example:entry")
+    for line, name in [(7, "one"), (8, "two")]:
+        for row in [next(r for r in report["results"] if r["target"] == target and r["relationship"] == rel)
+                    for target, rel in [(f"file:{name}.py", "loads-file"), (f"{name}:<module>", "reachable")]]:
+            assert [int(s.split(":")[1]) for s in row["sites"]] == [line, 4, 3]
+    assert any(g["reason"] == "unresolved loader argument" for g in report["gaps"])
+
+
+def test_field_calls_keep_keyword_only_bindings(tmp_path):
+    (tmp_path / "example.py").write_text(
+        "from dataclasses import dataclass\nfrom pathlib import Path\nfrom runpy import run_path\n"
+        "@dataclass\nclass Box:\n    action: object\n"
+        "def load(*, path): run_path(str(path))\n"
+        "def relay(box, path): box.action(path=path)\n"
+        "def entry():\n    box = Box(load)\n"
+        "    relay(box, Path(__file__).parent / 'one.py')\n"
+        "    relay(box, Path(__file__).parent / 'two.py')\n")
+    for name in ("one", "two"):
+        (tmp_path / f"{name}.py").touch()
+    report = run(tmp_path, "forward", "--entry", "example:entry")
+    origins = {row["target"]: row["sites"][0] for row in report["results"]
+               if row["relationship"] == "loads-file"}
+    assert {target: int(span.split(":")[1]) for target, span in origins.items()} == {
+        "file:one.py": 11, "file:two.py": 12}
+
+
+def test_try_exit_bindings(tmp_path):
+    (tmp_path / "scope.py").write_text(
+        "def first(): pass\ndef other(): pass\ndef stop(): raise ValueError\n"
+        "def entry():\n"
+        "    try:\n        callback = first\n        saved = callback\n"
+        "    except ValueError:\n        raise\n    except TypeError:\n        stop()\n"
+        "    else:\n        next_call = saved\n    finally:\n        cleanup = other\n"
+        "    next_call()\n    cleanup()\n"
+        "def ambiguous():\n    try:\n        callback = first\n"
+        "    except Exception:\n        callback = other\n    callback()\n")
+    results = run(tmp_path, "forward", "--entry", "scope:entry")["results"]
+    assert {"scope:first", "scope:other"} <= {row["target"] for row in results}
+    report = run(tmp_path, "forward", "--entry", "scope:ambiguous")
+    assert not {"scope:first", "scope:other"} & {row["target"] for row in report["results"]}
+    assert report["gaps"]
+
+
+def test_empty_reverse_explains_each_root(tmp_path):
+    (tmp_path / "sample.py").write_text(
+        "def items(): yield 1\ndef linked():\n    for item in items(): pass\n"
+        "def uncertain(arg): arg()\ndef quiet(): pass\n")
+    roots = ["sample:linked", "sample:uncertain", "sample:quiet", "sample:items"]
+    args = [arg for root in roots for arg in ("--entry", root)]
+    report = run(tmp_path, "reverse", *args, "--target", "sample:items")
+    assert [row["root"] for row in report["results"]] == ["sample:items"]
+    linked, general, quiet = report["unproved"]
+    assert [row["root"] for row in report["unproved"]] == roots[:3]
+    assert linked["target_gaps"] == [dict(owner="sample:linked", site="sample.py:3:16-3:23",
+                                          reason="decorated or deferred callable")]
+    assert general["reason"] == "only general gaps" and general["gap_count"] == 1
+    assert quiet["reason"] == "no modeled path" and quiet["gap_count"] == 0

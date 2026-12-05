@@ -36,6 +36,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - bump and rebuild plugins: subsystem.release
 - bump version: plugins.release
 - bytes changed since brief: review.rounds
+- call graph: components.reach
+- callback target: components.reach
 - canonical component has a test: components.rules
 - capabilities stale: phase.state
 - carry ignored files: handoff.notes
@@ -81,10 +83,12 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - count extra dirs: components.index
 - coverage: components.index
 - credential files left out: review.rounds
+- dead code candidates: components.reach
 - declined units: sync.copies
 - deferred ledger: phase.state
 - delete files no longer shipped: sync.copies
 - deleted reread line: components.index
+- dependency paths: components.reach
 - deselect tests: phase.test_selection
 - devtools token: plugins.build
 - devtools-receipt: sync.copies
@@ -110,6 +114,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - fail on a reread line: components.index
 - fetch latest dev-tools: sync.copies
 - field under a later heading: components.index
+- file dependency: components.reach
 - file mode drift: sync.copies
 - file modes: plugins.build
 - file name git quotes: components.index
@@ -238,6 +243,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - push release tag: plugins.release
 - pytest phase option: phase.test_selection
 - pytest plugin: phase.test_selection
+- python reachability: components.reach
 - qwen coder: phase.coder_pool
 - raise version: plugins.release
 - rebuild plugins: plugins.build
@@ -246,6 +252,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - record rounds: coders.attribution
 - refuse a baseline: components.index
 - regenerate plugins: plugins.build
+- registry declaration: components.reach
 - release flow: subsystem.release
 - release notes: plugins.release
 - release plugins: plugins.release
@@ -428,7 +435,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_commit_install.py
 
 ### components.index
-- does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.; --index-only permits a supervisor to judge the search separately on its immutable Git view
+- does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.; --index-only permits a supervisor to judge the search separately on its immutable Git view. Dispatches reachability queries to the isolated Python worker.
 - verbs: component index, component catalog, search components, find existing code, does the project already have, generate index, check index stale, strict check, validate catalog, starter catalog, list components by area, unassigned modules, coverage, unassigned baseline, refuse a baseline, allow baseline, count extra dirs, draft entries, changed since base, base behind its upstream, stale local main, new caller of deprecated component, entries to reread, mark an entry reread, unanswered reread line, fail on a reread line, strict changed, module removed from a component, module moved to another component, deleted reread line, new public names not in verbs, removed names still described, edited line that is no field, where an entry ends, field under a later heading, path spelling, folder moved to another component, ignored file moved to another component, file name git quotes, file name with a line break, file name not UTF-8, link without its target, project folder with a line break, project folder not UTF-8, escape a name in output, source encoding, sha256 repository, review the index, duplicate names, import loops, show component, import graph, facts for rules, external libraries, parse cache, run-time loads, one script runs another, runs and run_by lines, also_runs, stated load, loads the script cannot read, subprocess call to a sibling script, runpy run_path, spec_from_file_location, component_runs fact, module_runs fact
 - status: canonical
 - modules: skills/components/scripts/components_index.py
@@ -441,6 +448,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_tools.py, tests/test_index_cache.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). search and --check read a parse cache in $XDG_CACHE_HOME/components-index/, outside the checkout, and drop cache files older than 30 days. review's leads read from the modules (same names, docstrings, size, entry points) cover the counted modules, so count_extra_dirs reaches them; the import graph stays within package_dir. In a plugin install the settings come from the current folder's checkout, whatever --root says.
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
+
+### components.reach
+- does: Extract Python source facts for selected entry points and use GND to explain possible call paths, file dependencies, conditional retention and gaps in removal evidence.
+- verbs: Python reachability, call graph, callback target, dependency paths, dead code candidates, file dependency, registry declaration
+- status: experimental
+- modules: skills/components/scripts/python_reach.py
+- uses: (none)
+- used_by: (none)
+- tests: tests/test_reachability.py
 
 ### components.rules
 - does: Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py) It also judges an observed hand-off population and verifies the three required rules against their examples. Judges search receipts, scoped overrides and briefs against a baseline with GND. Also judges the prove and rehearsal populations supplied by phase.state and exercises the rule examples. Judges phase work against explicit and trial branch registrations.

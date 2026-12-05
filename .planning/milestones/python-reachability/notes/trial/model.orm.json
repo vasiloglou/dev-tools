@@ -1,0 +1,147 @@
+{
+  "version": 4,
+  "model_id": "urn:python-reachability:trial:1",
+  "source": {
+    "confidence": "standard",
+    "kind": "text-conversation",
+    "mode": "one-shot"
+  },
+  "object_types": [
+    {
+      "id": "value",
+      "name": "Value",
+      "kind": "value",
+      "primitive": "String"
+    }
+  ],
+  "fact_types": [
+    {
+      "id": "entry",
+      "reading": "{Value}",
+      "roles": [
+        {
+          "role_name": "owner",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "calls",
+      "reading": "{Value} {Value} {Value}",
+      "roles": [
+        {
+          "role_name": "owner",
+          "object_type": "value"
+        },
+        {
+          "role_name": "site",
+          "object_type": "value"
+        },
+        {
+          "role_name": "target",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "reading": "{Value} {Value}",
+      "roles": [
+        {
+          "role_name": "owner",
+          "object_type": "value"
+        },
+        {
+          "role_name": "site",
+          "object_type": "value"
+        }
+      ]
+    },
+    {
+      "id": "reachable",
+      "reading": "{Value}",
+      "roles": [
+        {
+          "role_name": "owner",
+          "object_type": "value"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "clauses": [
+          {
+            "head": {
+              "owner": "$owner"
+            },
+            "body": [
+              {
+                "fact_type": "entry",
+                "bind": {
+                  "owner": "$owner"
+                }
+              }
+            ]
+          },
+          {
+            "head": {
+              "owner": "$target"
+            },
+            "body": [
+              {
+                "fact_type": "reachable",
+                "bind": {
+                  "owner": "$owner"
+                }
+              },
+              {
+                "fact_type": "calls",
+                "bind": {
+                  "owner": "$owner",
+                  "site": "$site",
+                  "target": "$target"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "reachable_gap",
+      "reading": "{Value}",
+      "roles": [
+        {
+          "role_name": "site",
+          "object_type": "value"
+        }
+      ],
+      "derivation": "derived",
+      "derivation_rule": {
+        "clauses": [
+          {
+            "head": {
+              "site": "$site"
+            },
+            "body": [
+              {
+                "fact_type": "reachable",
+                "bind": {
+                  "owner": "$owner"
+                }
+              },
+              {
+                "fact_type": "gap",
+                "bind": {
+                  "owner": "$owner",
+                  "site": "$site"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "constraints": [],
+  "rejected_proposals": []
+}

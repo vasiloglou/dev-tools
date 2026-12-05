@@ -1,0 +1,114 @@
+{
+  "snapshot": "f7ec1b64df8e2d53e9f88653047126c968bab66912867f34a9563de915e203f5",
+  "worker": "a56450e5634cdcc7edc552d6587e61c91436d7dfa8dda68b9b35fbe1357cbcb0",
+  "model": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+  "cli": "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7",
+  "commands": [
+    {
+      "args": [
+        "reverse",
+        "--entry",
+        "packaging.utils:parse_wheel_filename",
+        "--entry",
+        "packaging.utils:parse_sdist_filename",
+        "--target",
+        "packaging.utils:canonicalize_name"
+      ],
+      "exit": 0,
+      "seconds": 0.421,
+      "peak_cli_rss_bytes": 69042176,
+      "gaps": 433,
+      "results": [
+        {
+          "declarations": [],
+          "evidence": "inferred",
+          "relationship": "reachable",
+          "root": "packaging.utils:parse_wheel_filename",
+          "sites": [
+            "src/packaging/utils.py:114:11-114:39"
+          ],
+          "target": "packaging.utils:canonicalize_name"
+        },
+        {
+          "declarations": [],
+          "evidence": "inferred",
+          "relationship": "reachable",
+          "root": "packaging.utils:parse_sdist_filename",
+          "sites": [
+            "src/packaging/utils.py:154:11-154:39"
+          ],
+          "target": "packaging.utils:canonicalize_name"
+        }
+      ],
+      "previous_gaps": 433
+    },
+    {
+      "args": [
+        "reverse",
+        "--entry",
+        "packaging.utils:parse_wheel_filename",
+        "--entry",
+        "packaging.utils:parse_sdist_filename",
+        "--target",
+        "packaging.tags:parse_tag"
+      ],
+      "exit": 0,
+      "seconds": 0.411,
+      "peak_cli_rss_bytes": 69074944,
+      "gaps": 433,
+      "results": [
+        {
+          "declarations": [],
+          "evidence": "inferred",
+          "relationship": "reachable",
+          "root": "packaging.utils:parse_wheel_filename",
+          "sites": [
+            "src/packaging/utils.py:11:0-11:32",
+            "src/packaging/utils.py:133:11-133:31"
+          ],
+          "target": "packaging.tags:parse_tag"
+        }
+      ],
+      "previous_gaps": 433
+    },
+    {
+      "args": [
+        "candidates",
+        "--entry",
+        "packaging.utils:parse_wheel_filename",
+        "--entry",
+        "packaging.utils:parse_sdist_filename"
+      ],
+      "exit": 0,
+      "seconds": 0.443,
+      "peak_cli_rss_bytes": 68812800,
+      "gaps": 433
+    }
+  ],
+  "candidate_counts": {
+    "reachable": 12,
+    "gap-qualified": 85
+  },
+  "previous_candidate_counts": {
+    "reachable": 12,
+    "gap-qualified": 85
+  },
+  "graph": {
+    "packaging.utils:parse_wheel_filename": {
+      "contexts": 11,
+      "edges": 20,
+      "field_calls": 0
+    },
+    "packaging.utils:parse_sdist_filename": {
+      "contexts": 10,
+      "edges": 18,
+      "field_calls": 0
+    }
+  },
+  "python": "3.13.15",
+  "gnd": {
+    "distribution": "get-nick-done",
+    "version": "0.7.1",
+    "revision": "391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+  }
+}
