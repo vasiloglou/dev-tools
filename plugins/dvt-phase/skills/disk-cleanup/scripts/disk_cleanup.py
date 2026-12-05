@@ -511,27 +511,41 @@ def main_checkout(machine: Machine, folder: Path) -> "Path | None":
 def repositories(machine: Machine, settings: dict, extra=()) -> "list[Path]":
     """The main checkouts to scan, each once: the one that holds the script's working directory,
     those that own a checkout one or two levels under a worktrees place, and those that are direct
-    children of a folder in ``extra`` or the ``repo_dirs`` setting."""
-    candidates = [machine.here]
-    for place in places("worktrees"):
-        root = place_path(place, machine)
+    children of a folder in ``extra`` or the ``repo_dirs`` setting. A ``<repo>/`` place is read
+    under every repository found, until no new one is found (close-r1 F6)."""
+    def checkouts_in(root: "Path | None") -> "list[Path]":
         if not real_dir(root):
-            continue
+            return []
+        found_here = []
         for child in children(root):
             if real_dir(child):
-                candidates.extend([child] if has_git(child) else
+                found_here.extend([child] if has_git(child) else
                                   [grand for grand in children(child) if real_dir(grand) and has_git(grand)])
+        return found_here
+
+    candidates = [machine.here]
+    for place in places("worktrees"):
+        candidates.extend(checkouts_in(place_path(place, machine)))
     for folder in [*extra, *settings.get("repo_dirs", [])]:
         folder = Path(folder)
         if real_dir(folder):
             candidates.extend(child for child in children(folder) if real_dir(child) and is_repository(child))
-    found = []
-    for candidate in candidates:
-        if not Path(candidate).is_dir():
-            continue
-        main = main_checkout(machine, Path(candidate))
-        if main is not None and main not in found:
-            found.append(main)
+    found, read = [], set()
+    while candidates:
+        for candidate in candidates:
+            if not Path(candidate).is_dir():
+                continue
+            main = main_checkout(machine, Path(candidate))
+            if main is not None and main not in found:
+                found.append(main)
+        candidates = []
+        for repo in found:
+            if repo in read:
+                continue
+            read.add(repo)
+            for place in places("worktrees"):
+                if place["where"].startswith("<repo>/"):
+                    candidates.extend(checkouts_in(place_path(place, machine, repo)))
     return found
 
 
@@ -644,7 +658,7 @@ def ignored_entries(machine: Machine, worktree: Path, rels: "list[str]", taken: 
         if nested and measured["files"] == 0 and not measured["partial"]:  # a cut walk proves nothing (F6)
             continue
         entries.append({"path": rel, "bytes": measured["bytes"], "digest": measured["digest"],
-                        "repository": measured["repository"]})
+                        "repository": measured["repository"], "partial": measured["partial"]})
     if entries:
         kinds = ignored_kinds(worktree, machine)
         for entry in entries:
@@ -726,6 +740,11 @@ def worktree_row(machine: Machine, settings: dict, main: Path, record: dict, tak
     facts["ignored"] = entries
     if any(entry["repository"] for entry in entries):  # git deletes it with its ignored files (phase-2-r1 F6)
         blocked.append("an ignored folder holds a git repository, which git worktree remove would delete")
+    # git deletes what the walk never reached, a repository included (close-r1 F2)
+    if measured["cut"]:
+        blocked.append(f"more than {MAX_FILES} files: the walk stopped before the end")
+    if any(entry["partial"] for entry in entries):
+        blocked.append("an ignored folder the walk could not read to the end")
 
     def tier(name: str, why: str) -> dict:
         row["tier"] = name
@@ -741,6 +760,8 @@ def worktree_row(machine: Machine, settings: dict, main: Path, record: dict, tak
     if failures:
         evidence.extend(failures)
         return tier("review", "git could not answer for it")
+    if measured["partial"]:  # its size and age are lower bounds (S5; close-r1 F2)
+        return tier("review", "the walk was cut short or a folder could not be read")
     if changed:                                                        # W5
         return tier("review", f"{len(changed)} modified or untracked files")
     if hidden:
@@ -1020,6 +1041,8 @@ def package_row(machine: Machine, entry: tuple, seen: set, *, ask_seconds: float
         row["members"] = [member(folder, measured)]
         if measured["cut"]:  # phase-2-r1 F5
             row["blocked"].append(f"more than {MAX_FILES} files: the walk stopped before the end")
+    if measured["repository"] or is_repository(folder):  # git, not a cache tool, removes a checkout (close-r1 F8)
+        row["blocked"].append("holds a git repository: remove it with git")
     if live(folder, machine):
         row["tier"] = "keep"
         row["evidence"].append("a process is working in it")
@@ -1358,10 +1381,16 @@ def judge_again(machine: Machine, settings: dict, row: dict) -> "tuple[dict | No
         if fresh is None:
             return None, "no build output found in it now"
         return {**fresh, "_root": path}, ""
-    entry = next((e for e in PACKAGE_TOOLS if e[0] == facts.get("tool")), None)       # X1
-    fresh = package_row(machine, entry, set()) if entry is not None else None
-    if fresh is None or fresh["path"] != row["path"]:
-        return None, "the tool no longer names this folder"
+    # X1: every tool in the scan's order, so that the tool the scan would give this folder now is
+    # the one that acts, not the one the report names (close-r1 F1)
+    seen, fresh = set(), None
+    for entry in PACKAGE_TOOLS:
+        candidate = package_row(machine, entry, seen)
+        if candidate is not None and candidate["path"] == row["path"]:
+            fresh = candidate
+            break
+    if fresh is None:
+        return None, "no tool names this folder now"
     return {**fresh, "_root": path.parent}, ""
 
 

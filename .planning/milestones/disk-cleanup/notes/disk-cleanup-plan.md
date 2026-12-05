@@ -37,6 +37,16 @@ were repaired (below). The phase 1 spec is not approved: its owner gate is next.
   were reproduced by a command, the rest by walking the text. 14 are repaired, marked
   `(r2 Fn)`; F4 is answered in D6 and repaired only where it named a missing check;
   F8 is a stated boundary. **The repaired bytes carry no review opinion.**
+- **Amended at the close, 2026-12-05.** The phase records name four plan repairs, made
+  here at the sites they change, each marked `(close An)` with the raising record and
+  the prior wording kept: A1, W9 and a nested worktree (`002-phase-1.md`, refuted
+  premises; phase 1 spec I12); A2, what `remove` takes from the report (`003-phase-2.md`,
+  refuted premises; phase 2 spec I5, round `phase-2-r1` F1 and F2); A3, more blocked
+  reasons (`003-phase-2.md`; spec I5, F5 to F7); A4, Q1 answered (`002-phase-1.md`,
+  open questions; phase 1 spec I7); A5, two flags the synopsis offers and the script
+  lacks (close review `close-r1` F9). Round `close-r1` read A1 to A4 and found their
+  text wrong in places (F4, F5); the text above is that repair, and carries no review
+  opinion. These amendments fall under the close ruling.
 - **Review budget** (section 8): at most two rounds, r1 and r2, declared before either
   ran. Both are spent.
 
@@ -214,6 +224,24 @@ it finds. `remove` is a dry run without `--yes`.
 | `remove` | 0 | Every named row was removed (or, in a dry run, would be) |
 | `remove` | 1 | At least one named row was refused. The others were still handled |
 
+*Amended at the close (close A2).* The plan said `remove` "reads the JSON rows" (S0.6)
+and acts when the tier and the recorded facts are the same (S0.3). Phase 2 found that a
+report edited between the scan and the approval could then choose the command and the
+row (`003-phase-2.md`, refuted premises; round `phase-2-r1` F1, F2). `remove` takes from
+the report only a row's kind, its path and, for a worktree whose folder is gone, its
+repository; for a gathered scratch row, also the members it lists, each of which is
+looked at again on its own (close-r1 F4). The tier, the facts and the action come from
+the row the scan's own code builds again at that moment, a cache's tool included
+(close-r1 F1), and the report's row must agree with it. An id is accepted only when the
+scan's key for the row's path gives that id; a gathered row's key is its folder and
+tier, so the id does not name its members, and the dry run shows how many paths it
+reaches. A row whose fresh look leaves nothing to remove (a history row with no session
+older than the cut) is refused.
+
+*Amended at the close (close A5).* The synopsis above offers `--min-age-days` and
+`--min-mb`; the script was built without them, and `scan` exits 2 on either. The
+settings `min_age_days` and `min_mb` give both values (close-r1 F9).
+
 **Liveness.** A path is live when a running process has its working directory at the
 path or under it. The script reads working directories with `lsof -a -d cwd -Fn` where
 `lsof` exists, else from `/proc/<pid>/cwd`. When neither answers, or when the working
@@ -258,6 +286,24 @@ and for W1 the registration's `HEAD` and reflog are put to W6's test: they are w
 `remove` refuses outright (r1 F9). W1's row also says that the registration's index
 goes with it, which cannot be inspected without the folder (r2 F6).
 
+*Amended at the close (close A1, A3).* Under W9 as approved, a registered worktree is
+not counted as an ignored file of the worktree it sits in (r1 F1), so a worktree whose
+only ignored path was another registered worktree reached W10, and phase 1's spec made
+it `safe`. `git worktree remove` on such a worktree exited 0 and deleted the nested one
+with its modified and untracked files (`002-phase-1.md`, refuted premises; round
+`phase-1-r1` F1). Ruled by the owner, 2026-12-04, "review + blocked". A worktree row is
+**blocked**, so `remove` refuses it whatever is passed and whatever its tier, when any
+of these holds: it holds another registered worktree; an ignored folder in it holds a
+git repository (round `phase-2-r1` F6) or could not be walked to the end; its own walk
+was stopped by the file limit (close-r1 F2); git could not answer `status`, `ls-files`
+or the reflog for it (F7); its registration could not be read (W1); its index is split
+and was not read; and W5 and W6 as above. The tier is still the table's: a live or
+locked worktree stays `keep` (W2, W3), and one with a split index is `review` before
+W2 is read. A worktree whose walk did not reach the end is `review` (as S5). A failed
+`git remote` or `rev-list --not --remotes` leaves W7's `review` without a block: W6 has
+already shown every commit on some ref (close-r1 F5). The table's rows are kept as
+approved; this paragraph governs where they differ.
+
 The scan never deletes a branch and gives no advice about one: a worktree row names
 its branch, and what becomes of the branch is the owner's (r2 F13; the first draft
 promised a printed `git branch -d` command, which no part of the spec produced).
@@ -278,6 +324,13 @@ folder and tier, which lists its members):
 | S9 | None of the above, anywhere else in the temp folder or in a `scratch_dirs` folder | `review`: old and unused, and nothing shows it can be thrown away (D6) (r1 F2) |
 
 A scanned folder that is a link, or is reached through one, is not read (r2 F10).
+
+*Amended at the close (close A3).* S5's `review` is also **blocked** when the walk was
+stopped by the file limit: what lies beyond was never measured, and an unlink of the
+entry would reach it (round `phase-2-r1` F5). The same holds for an X3 path, which is
+left out of the build-output row. S6's checkout case was already blocked. An X1 folder
+that is, or holds, a git repository is blocked too: git, not a cache tool or an unlink,
+removes a checkout (close-r1 F8).
 
 **History** (D10). One row per agent and place, always `review`. The row says how many
 sessions there are and how large, and how many of them were last written more than
@@ -439,7 +492,8 @@ tiers, with the evidence for each row. Nothing is removed by the script.
 - P1.9. Both plugins and both examples deliver the skill, and it meets the skill rules
   (C5).
 
-*Spec:* `notes/phase-1-spec.md` (draft).
+*Spec:* `notes/phase-1-spec.md` (draft). (At the close: approved 2026-12-04; record
+`002-phase-1.md`.)
 
 ### Phase 2: the removal, the page and the rehearsal
 
@@ -482,7 +536,8 @@ again, and the owner sees what was freed.
   named row was refused.
 - P2.7. The rehearsal (C7).
 
-*Spec:* written when phase 1 is recorded.
+*Spec:* written when phase 1 is recorded. (At the close: `notes/phase-2-spec.md`,
+approved 2026-12-04; record `003-phase-2.md`.)
 
 ### Close
 
@@ -605,7 +660,9 @@ gate, 2026-12-04, each as proposed (`001-plan.md`).
 - Q1. Does Claude Code remove old sessions by itself, and by which setting? 126 of
   2,352 session files here are older than 30 days, which suggests it does. If so, the
   history row should name that setting before any removal. To be read from the tool's
-  documentation in phase 1.
+  documentation in phase 1. *Answered (close A4):* Claude Code deletes transcripts older
+  than its `cleanupPeriodDays` setting, 30 days by default, and the `claude` history
+  row's evidence names it (phase 1 spec I7, `002-phase-1.md`).
 - Q2. Where the three agents keep scratch, history and worktrees on Linux. Only a Mac
   was observed. The fixtures do not depend on it; the table rows for Linux are marked
   inherited until someone runs the scan there.

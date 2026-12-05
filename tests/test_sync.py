@@ -601,13 +601,19 @@ def test_both_examples_deliver_handle_issue_and_it_passes_the_skill_check(tmp_pa
 
 
 @pytest.mark.parametrize("example", ["phase-project.devtools.toml", "milestone-project.devtools.toml"])
-def test_both_examples_deliver_disk_cleanup_and_its_scan_runs_in_the_project(tmp_path, example):
+def test_both_examples_deliver_disk_cleanup_and_its_scan_runs_in_the_project(tmp_path, example, monkeypatch):
     # disk-cleanup (milestone disk-cleanup, phase 1, T41) serves either workflow. The copy meets the
     # skill rules, the settings the example writes are ones the script knows, and the synced script
     # scans the project with a PATH of the test's own and a home and temp folder of its own.
     import shutil
     import subprocess
     import sys
+    # the setup's git and sync read no configuration of the real home either (close-r1 F7)
+    setup_home = tmp_path / "setup-home"
+    setup_home.mkdir()
+    for name, value in (("HOME", str(setup_home)), ("XDG_CONFIG_HOME", str(setup_home / ".config")),
+                        ("GIT_CONFIG_NOSYSTEM", "1"), ("GIT_CONFIG_GLOBAL", os.devnull)):
+        monkeypatch.setenv(name, value)
     project = tmp_path / "fresh"
     project.mkdir()
     git(project, "init", "-qb", "main")

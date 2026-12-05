@@ -198,7 +198,7 @@ def full(box: Box) -> Box:
     box.file(box.home / ".claude/projects/p" / f"{uuid.UUID(int=1)}.jsonl")
     box.file(box.home / ".codex/sessions/2026/01/02/rollout-a.jsonl")
     cache = box.entry(box.home / ".cache" / "uv")
-    box.stub("uv", f"echo {cache}")
+    box.stub("uv", f"echo {q(cache)}")
     return box
 
 
@@ -592,7 +592,7 @@ def test_t25_a_tool_cache_is_safe_and_cleaned_by_its_tool(box, monkeypatch):
     cache = box.entry(box.root / "uvcache")
     for n in range(3):
         box.file(cache / f"more-{n}")
-    box.stub("uv", f'[ "$1 $2" = "cache dir" ] && echo {cache}')
+    box.stub("uv", f'[ "$1 $2" = "cache dir" ] && echo {q(cache)}')
     row = one(box.scan(), "cache", cache)
     assert row["tier"] == "safe" and row["action"]["by"] == "uv"
     assert row["action"]["argv"][-2:] == ["cache", "clean"]
@@ -605,13 +605,13 @@ def test_t26_an_absent_or_failing_tool_gives_no_row(box):
     assert rows(box.scan(), "cache") == []
     box.stub("uv", "exit 1")
     assert rows(box.scan(), "cache") == []
-    box.stub("uv", f"echo {box.root / 'nowhere'}")
+    box.stub("uv", f"echo {q(box.root / 'nowhere')}")
     assert rows(box.scan(), "cache") == []
 
 
 def test_t27_npm_is_found_without_running_it_and_unlinked(box):
     marker = box.root / "npm-ran"
-    box.stub("npm", f"/usr/bin/touch {marker}")
+    box.stub("npm", f"/usr/bin/touch {q(marker)}")
     cache = box.entry(box.home / ".npm" / "_cacache")
     row = one(box.scan(), "cache", cache)
     assert row["action"] == {"by": "unlink"} and [m["path"] for m in row["members"]] == [str(cache)]
@@ -644,7 +644,7 @@ def test_t29_without_the_handoff_script_there_is_no_build_row(box, monkeypatch):
 
 
 def test_t46_a_tool_that_does_not_answer_in_time_gives_no_row(box):
-    box.stub("uv", f"/bin/sleep 5; echo {box.root}")
+    box.stub("uv", f"/bin/sleep 5; echo {q(box.root)}")
     started = time.monotonic()
     assert box.dc.cache_rows(box.machine, box.settings(), [], frozenset(), ask_seconds=1) == []
     assert time.monotonic() - started < 4
@@ -652,7 +652,7 @@ def test_t46_a_tool_that_does_not_answer_in_time_gives_no_row(box):
 
 def test_t53_a_cache_in_use_unknown_or_holding_a_clone(box):
     cache = box.entry(box.root / "uvcache")
-    box.stub("uv", f"echo {cache}")
+    box.stub("uv", f"echo {q(cache)}")
     box.set(cwds=frozenset({str(cache)}))
     assert one(box.scan(), "cache", cache)["tier"] == "keep"
     box.set(cwds=None, liveness="unknown")
@@ -664,7 +664,7 @@ def test_t53_a_cache_in_use_unknown_or_holding_a_clone(box):
 
 def test_t54_homebrews_cache_is_unlinked_not_cleaned_by_brew(box):
     cache = box.entry(box.root / "brewcache")
-    box.stub("brew", f"echo {cache}")
+    box.stub("brew", f"echo {q(cache)}")
     row = one(box.scan(), "cache", cache)
     assert row["action"] == {"by": "unlink"} and [m["path"] for m in row["members"]] == [str(cache)]
 
@@ -678,9 +678,11 @@ def test_t50_the_real_tools_lookups_write_nothing(box, tmp_path):
         ask = found_by[1]
         home = tmp_path / f"home-{name}"
         home.mkdir()
-        env = {k: v for k, v in os.environ.items()
-               if not k.endswith("_CACHE") and k not in {"UV_CACHE_DIR", "PIP_CACHE_DIR", "XDG_CACHE_HOME"}}
-        env["HOME"] = str(home)
+        # nothing of the host but PATH: no config, cache or temp setting points the tool at the
+        # real home (close-r1 F7)
+        temp = tmp_path / f"tmp-{name}"
+        temp.mkdir()
+        env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home), "TMPDIR": str(temp), "LANG": "C"}
         done = subprocess.run([tool, *ask[1:]], env=env, capture_output=True, text=True, timeout=60)
         assert done.returncode == 0 and done.stdout.strip(), (name, done.stderr)
         assert list(home.iterdir()) == [], name
@@ -787,9 +789,9 @@ def test_t34_the_command_reads_only_the_machine_it_is_given(box, tmp_path):
     host = tmp_path / "host-tools"
     host.mkdir()
     for name in ("uv", "brew", "npm"):
-        box.stub(name, f"/usr/bin/touch {markers / ('host-' + name)}", folder=host)
+        box.stub(name, f"/usr/bin/touch {q(markers / ('host-' + name))}", folder=host)
     cache = box.home / ".cache" / "uv"
-    box.stub("uv", f"/usr/bin/touch {markers / 'uv'}; echo {cache}")
+    box.stub("uv", f"/usr/bin/touch {q(markers / 'uv')}; echo {q(cache)}")
     env = {"HOME": str(box.home), "TMPDIR": str(box.temp), "PATH": str(box.bin),
            "DISK_CLEANUP_TEMP": str(box.temp), "LANG": "C"}
     out = tmp_path / "report.json"
@@ -1088,7 +1090,7 @@ def test_r1_f10_build_output_that_holds_a_checkout_is_not_a_member(box):
 def test_r1_f11_a_package_cache_at_a_checkout_gives_one_row_and_a_report(box):
     main = box.repo()
     box.file(main / ".venv" / "lib.py", 1000)
-    box.stub("uv", f"echo {main}")
+    box.stub("uv", f"echo {q(main)}")
     assert len(rows(box.scan(kinds=("cache",)), "cache", main)) == 1
 
 
@@ -1156,6 +1158,11 @@ def results(out: str) -> dict:
     return found
 
 
+def q(path) -> str:
+    """A path as one shell word, for a stub's body (close-r1 F3)."""
+    return shlex.quote(str(path))
+
+
 def line_of(out: str, row_id: str) -> str:
     return next(line for line in out.splitlines() if row_id in line)
 
@@ -1163,8 +1170,8 @@ def line_of(out: str, row_id: str) -> str:
 def uv_stub(box, cache: Path, *, clean: str = "") -> Path:
     """A stub uv: ``cache dir`` names the folder; ``cache clean`` writes a marker and removes it."""
     marker = box.root.parent / "uv-cleaned"
-    box.stub("uv", f'case "$1 $2" in\n"cache dir") echo {cache};;\n'
-                   f'"cache clean") {clean or ""}/usr/bin/touch {marker}; /bin/rm -rf {cache};;\nesac')
+    box.stub("uv", f'case "$1 $2" in\n"cache dir") echo {q(cache)};;\n'
+                   f'"cache clean") {clean or ""}/usr/bin/touch {q(marker)}; /bin/rm -rf {q(cache)};;\nesac')
     return marker
 
 
@@ -1383,7 +1390,7 @@ def logging_git(box, *, refuse_remove: bool = False) -> Path:
     (box.bin / "git").unlink()
     refuse = ('case "$*" in *"worktree remove"*) echo "fatal: refused by the test" >&2; exit 128;; esac\n'
               if refuse_remove else "")
-    box.stub("git", f'printf "%s\\n" "$*" >> {log}\n{refuse}exec {GIT} "$@"')
+    box.stub("git", f'printf "%s\\n" "$*" >> {q(log)}\n{refuse}exec {q(GIT)} "$@"')
     return log
 
 
@@ -1447,9 +1454,9 @@ def test_t73_caches_are_cleaned_by_their_tool_in_time_or_unlinked(box):
     uv_stub(box, slow, clean="/bin/sleep 30; ")
     pipcache = box.entry(box.root / "pipcache")
     pip_marker = box.root.parent / "pip-purged"
-    box.stub("pip", f'case "$1 $2" in\n"cache dir") echo {pipcache};;\n"cache purge") /usr/bin/touch {pip_marker};;\nesac')
+    box.stub("pip", f'case "$1 $2" in\n"cache dir") echo {q(pipcache)};;\n"cache purge") /usr/bin/touch {q(pip_marker)};;\nesac')
     brewcache = box.entry(box.root / "Caches" / "Homebrew")
-    box.stub("brew", f"echo {brewcache}")
+    box.stub("brew", f"echo {q(brewcache)}")
     sibling = box.entry(box.root / "Caches" / "other")
     npmcache = box.entry(box.home / ".npm" / "_cacache")
     box.stub("npm", "exit 1")
@@ -1697,7 +1704,7 @@ def page_machine(dc, root: Path) -> Box:
     for n, when in ((11, PAGE_OLD), (12, PAGE_OLD), (13, PAGE_NOW - 7200)):
         box.file(projects / f"{uuid.UUID(int=n)}.jsonl", MIB, when)
     cache = box.entry(box.home / ".cache" / "uv", size=5 * MIB, when=PAGE_OLD)
-    box.stub("uv", f'case "$1 $2" in\n"cache dir") echo {cache};;\n"cache clean") /bin/rm -rf {cache};;\nesac')
+    box.stub("uv", f'case "$1 $2" in\n"cache dir") echo {q(cache)};;\n"cache clean") /bin/rm -rf {q(cache)};;\nesac')
     box.set(now=PAGE_NOW, here=main, free_bytes=50 * 2**30, total_bytes=500 * 2**30)
     return box
 
@@ -1813,7 +1820,7 @@ def test_t84_the_built_skill_says_how_to_remove(plugin):
 @pytest.mark.parametrize("shape", ["history", "gathered", "build"])
 def test_p2r1_f1_the_plan_does_not_choose_the_command(box, rm, shape):
     marker = box.root.parent / "ran"
-    box.stub("touch", f"/usr/bin/touch {marker}")
+    box.stub("touch", f"/usr/bin/touch {q(marker)}")
     if shape == "history":
         box.file(box.home / ".claude/projects/p" / f"{uuid.UUID(int=9)}.jsonl")
         report = box.scan(kinds=("history",))
@@ -2020,3 +2027,73 @@ def test_p2r1_f12_the_page_is_read_by_its_markup_not_its_spelling():
     assert shlex.split(captures(text)[0][1])[-1] == "my scan.json"
     nav = "<nav aria-label='Main'><a href='a.html'>A</a> <a href=\"b.html\" aria-current='page'>B</a></nav>"
     assert navigation(nav) == (["a.html", "b.html"], ["b.html"])
+
+
+# ------------------------------------------------------------------ close review round close-r1
+# One case per finding of notes/reviews/close-r1 that changed code, each red against 57fc216.
+
+def test_close_f1_the_cache_tool_is_the_one_the_scan_would_give_now(box, rm):
+    cache = box.entry(box.home / "Library" / "Caches" / "shared")
+    box.stub("brew", f"echo {q(cache)}")
+    report = box.scan(kinds=("cache",))
+    row = one(report, "cache", cache)
+    assert row["action"] == {"by": "unlink"}
+    marker = uv_stub(box, cache)                       # now uv names the same folder, and uv comes first
+    code, out, _ = rm(report, [row["id"]], yes=False)
+    assert code == 1 and results(out) == {row["id"]: "refused"}, out
+    assert cache.exists() and not marker.exists()
+
+
+@pytest.mark.parametrize("where", ["ignored", "worktree"])
+def test_close_f2_a_worktree_whose_walk_was_cut_is_blocked(box, rm, monkeypatch, where):
+    main = box.repo()
+    wt = box.worktree(main, name="big", old=False)
+    folder = wt / "build" if where == "ignored" else wt / "src"
+    for n in range(5):
+        box.file(folder / f"f{n}", 10)
+    if where == "worktree":
+        box.git(wt, "add", "-A")
+        box.git(wt, "commit", "-q", "-m", "files")
+        box.git(wt, "push", "-q", "origin", "big")
+        box.git(wt, "fetch", "-q", "origin")
+    box.age(wt)
+    box.age_git(wt)
+    monkeypatch.setattr(box.dc, "MAX_FILES", 3)
+    report = box.scan(kinds=("worktree",))
+    row = one(report, "worktree", wt)
+    assert row["blocked"], row
+    assert row["tier"] != "safe"
+    code, out, _ = rm(report, [row["id"]], reviewed=[row["id"]], yes=False)
+    assert code == 1 and results(out) == {row["id"]: "refused"}, out
+
+
+def test_close_f3_a_stub_takes_a_path_with_a_space_as_one_word(box):
+    cache = box.entry(box.root / "a b" / "uv")
+    box.file(box.root / "a b" / "keep.txt")
+    marker = uv_stub(box, cache)
+    subprocess.run([str(box.bin / "uv"), "cache", "clean"], cwd=box.root, check=True, timeout=30)
+    assert marker.exists() and not cache.exists()
+    assert (box.root / "a b" / "keep.txt").exists()
+
+
+def test_close_f6_a_repository_with_a_checkout_in_anothers_worktree_folder_is_scanned(box):
+    a = box.repo("a")
+    b = box.repo("b", parent=box.root / "elsewhere-src")
+    inside = box.worktree(b, a / ".claude" / "worktrees" / "from-b", name="from-b")
+    other = box.worktree(b, b.parent / "b-other", name="b-other")
+    box.set(here=a)
+    report = box.scan(kinds=("worktree",), repos=())
+    assert one(report, "worktree", inside) and one(report, "worktree", other)
+
+
+def test_close_f8_a_cache_folder_that_is_a_checkout_is_blocked(box, rm):
+    checkout = box.repo("cached", parent=box.root / "elsewhere-src")
+    box.age(checkout)
+    box.stub("brew", f"echo {q(checkout)}")
+    report = box.scan(kinds=("cache",), repos=())
+    row = one(report, "cache", checkout)
+    assert any("repository" in b for b in row["blocked"]), row
+    before = snapshot(box.root)
+    code, out, _ = rm(report, [row["id"]], reviewed=[row["id"]], yes=True)
+    assert code == 1 and results(out) == {row["id"]: "refused"}, out
+    assert snapshot(box.root) == before
