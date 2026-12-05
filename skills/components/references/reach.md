@@ -34,4 +34,4 @@ A function that reads a global reassigned inside module-level control flow can r
 
 Calls made while a script or module initializes carry the modeled global bindings at that call site into the called functions. Calls made before and after a reassignment can therefore have different witnesses.
 
-A call in a class body looks up its callee in the class scope. The called function reads its own module globals. Imports carry the suspended namespaces along the active import chain. When multiple modeled paths could initialize a module in a cycle first, its initializer contributes a gap.
+A call in a class body looks up its callee in the class scope. The called function reads its own module globals. Imports carry the suspended namespaces along the active import chain. Completed imports are reused across later imports and function calls on the same modeled path. When conditional paths can initialize a cycle in different orders, its initializer contributes a gap.

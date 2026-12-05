@@ -530,7 +530,7 @@ def test_script_captured_callback_survives_original_name_rebinding(tmp_path):
     assert "demo:replacement" not in targets
 
 
-@pytest.mark.parametrize("case", ["class", "nested-class", "cycle", "cycle-from", "three-modules", "cached"])
+@pytest.mark.parametrize("case", ["class", "nested-class", "cycle", "cycle-from", "three-modules", "cached", "cached-call", "cached-finally"])
 def test_initializer_callbacks_match_python(tmp_path, case):
     definitions = ("def early(): print('early')\ndef late(): print('late')\n"
                    "action = early\ndef invoke(): action()\n")
@@ -541,8 +541,12 @@ def test_initializer_callbacks_match_python(tmp_path, case):
         module = "demo"
     else:
         (tmp_path / "demo.py").write_text("import a\n")
-        (tmp_path / "a.py").write_text(definitions + "import b\naction = late\n"
-                                       + ("import b\n" if case == "cached" else ""))
+        first_import = {
+            "cached-call": "def load(): import b\nload()\n",
+            "cached-finally": "def load():\n    try: return\n    finally: import b\nload()\n",
+        }.get(case, "import b\n")
+        (tmp_path / "a.py").write_text(definitions + first_import + "action = late\n"
+                                      + ("import b\n" if case.startswith("cached") else ""))
         callback = "import a\na.invoke()\n" if case != "cycle-from" else "from a import invoke\ninvoke()\n"
         (tmp_path / "b.py").write_text("import c\n" if case == "three-modules" else callback)
         if case == "three-modules":
@@ -557,12 +561,45 @@ def test_initializer_callbacks_match_python(tmp_path, case):
     assert module + ":late" not in {row["target"] for row in report["results"]}
 
 
-def test_competing_circular_import_paths_are_qualified(tmp_path):
-    (tmp_path / "demo.py").write_text("import a\nimport b\n")
+@pytest.mark.parametrize("conditional", [False, True])
+def test_first_import_in_cycle(tmp_path, conditional):
+    script = "import sys\nif sys.argv[1:]:\n    import a\nelse:\n    import b\n" if conditional else "import a\nimport b\n"
+    (tmp_path / "demo.py").write_text(script)
     (tmp_path / "a.py").write_text("def early(): pass\ndef late(): pass\naction = early\n"
                                    "def invoke(): action()\nimport b\naction = late\n")
     (tmp_path / "b.py").write_text("import a\na.invoke()\n")
     report = run(tmp_path, "candidates", "--script", "demo.py")
     assert report["candidates"]["a:late"] != "reachable"
-    assert report["candidates"]["a:early"] == "gap-qualified"
-    assert any(g["reason"] == "ambiguous first import in cycle" for g in report["gaps"])
+    if conditional:
+        assert report["candidates"]["a:early"] == "gap-qualified"
+        assert any(g["reason"] == "ambiguous first import in cycle" for g in report["gaps"])
+    else:
+        assert report["candidates"]["a:early"] == "reachable"
+        assert not report["gaps"]
+
+
+def test_shared_imports_in_dense_acyclic_graph(tmp_path):
+    (tmp_path / "demo.py").write_text("import m10\n")
+    for i in range(11):
+        (tmp_path / f"m{i}.py").write_text("".join(f"import m{j}\n" for j in range(i))
+                                          + f"def f{i}(): pass\n")
+    report = run(tmp_path, "candidates", "--script", "demo.py")
+    assert not report["gaps"]
+    for i in range(11):
+        assert report["candidates"][f"m{i}:f{i}"] == "outside modeled paths"
+        assert report["candidates"][f"file:m{i}.py"] == "reachable"
+
+
+def test_package_initializers_reuse_completed_siblings(tmp_path):
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    (tmp_path / "demo.py").write_text("import pkg\n")
+    (pkg / "__init__.py").write_text("".join(f"from pkg import s{i}\n" for i in range(10)))
+    (pkg / "util.py").write_text("def unused(): pass\n")
+    for i in range(10):
+        previous = f"from . import s{i-1}\n" if i else ""
+        (pkg / f"s{i}.py").write_text("from pkg import util\n" + previous + "def unused(): pass\n")
+    report = run(tmp_path, "candidates", "--script", "demo.py")
+    assert not report["gaps"]
+    assert list(report["candidates"].values()).count("reachable") == 13
+    assert list(report["candidates"].values()).count("outside modeled paths") == 11

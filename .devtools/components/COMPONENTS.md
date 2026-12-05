@@ -450,7 +450,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
 
 ### components.reach
-- does: Extract Python source facts for selected entry points and use GND to explain possible call paths, file dependencies, conditional retention and gaps in removal evidence. Track callback reassignments across conditional branches and literal-loop iterations, and qualify global bindings that module-level control flow may change. Track module globals separately from class locals and retain suspended namespaces across circular imports.
+- does: Extract Python source facts for selected entry points and use GND to explain possible call paths, file dependencies, conditional retention and gaps in removal evidence. Track callback reassignments across conditional branches and literal-loop iterations, and qualify global bindings that module-level control flow may change. Track module globals separately from class locals and retain suspended namespaces across circular imports. Reuse completed module initializers across imports and calls on each modeled path.
 - verbs: Python reachability, call graph, callback target, dependency paths, dead code candidates, file dependency, registry declaration
 - status: experimental
 - modules: skills/components/scripts/python_reach.py

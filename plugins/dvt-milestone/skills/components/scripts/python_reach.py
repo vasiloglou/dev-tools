@@ -1,6 +1,6 @@
 """Extract bounded Python source facts for a root-local GND reachability query."""
 import ast
-from collections import defaultdict, deque
+from collections import defaultdict
 import hashlib
 from importlib.metadata import EntryPoint
 import importlib.util
@@ -226,10 +226,19 @@ class Index:
         return val
 
 
+def import_state(env):
+    return {key: value for key, value in env.items() if key.startswith("<imported ")}
+
+
+class PendingCall(Exception):
+    """Suspend this analysis until the callee's import effects are available."""
+
+
 class Extraction:
     def __init__(self, index, loaders):
         self.idx, self.loaders = index, loaders
-        self.todo = deque()
+        self.completed = {}
+        self.active = set()
         self.contexts, self.owners = {}, {}
         self.circular = set()
         self.field_origins = {}
@@ -247,33 +256,60 @@ class Extraction:
     def gap(self, owner, location, reason):
         self.gaps[owner, location] = reason
 
-    def schedule(self, owner, args=(), globals_at_call=()):
-        # Missing and explicitly unknown trailing formals are equivalent.
-        while args and args[-1] == UNKNOWN:
-            args = args[:-1]
-        binding = owner, args, globals_at_call
+    def context(self, binding):
+        owner = binding[0]
         if binding not in self.contexts:
             if len(self.contexts) >= 1000:
                 raise ValueError(f"analysis context limit reached while scheduling {owner}")
-            contextual = owner in self.idx.functions or globals_at_call
-            node = f"@call{len(self.contexts)}" if contextual else owner
+            node = owner if owner.endswith(":<script>") else f"@call{len(self.contexts)}"
             self.contexts[binding] = node
             self.owners[node] = owner
-            self.todo.append(binding)
             if node != owner:
                 # Project to a terminal definition for public queries and registry rules.
                 # Only the invocation node has outgoing implementation edges.
                 self.edges[node, "", owner] = ()
         return self.contexts[binding]
 
+    def call(self, owner, env, args=(), globals_at_call=()):
+        while args and args[-1] == UNKNOWN:
+            args = args[:-1]
+        binding = owner, args, globals_at_call, tuple(sorted(import_state(env).items()))
+        node = self.context(binding)
+        if binding in self.completed:
+            env.update(self.completed[binding])
+        elif binding not in self.active:
+            raise PendingCall(binding)
+        return node
+
+    def execute(self, owner, env):
+        binding = owner, (), (), tuple(sorted(import_state(env).items()))
+        # Evaluate callees before resuming the caller at its import or call.
+        # Completed summaries make a replay idempotent; the explicit stack
+        # keeps the analysis depth independent of Python's recursion limit.
+        stack = [binding]
+        while stack:
+            current = stack[-1]
+            self.active.add(current)
+            try:
+                self.completed[current] = self.visit(current)
+            except PendingCall as pending:
+                stack.append(pending.args[0])
+            else:
+                self.active.remove(current)
+                stack.pop()
+        env.update(self.completed[binding])
+        return self.context(binding)
+
     def call_globals(self, owner, mod, env):
         if not self.owners[owner].endswith((":<module>", ":<script>")):
             return self.globals_at_call
         namespace = env if self.enclosing_globals is None else self.enclosing_globals
-        return self.globals_at_call + ((mod, tuple(sorted(namespace.items()))),)
+        names = tuple(sorted((k, v) for k, v in namespace.items() if not k.startswith("<imported ")))
+        return self.globals_at_call + ((mod, names),)
 
     def analyze(self, root):
-        self.entry = self.schedule(root)
+        loaded = {}
+        initializers = []
         # A function entry presupposes import-time execution of its package and module.
         root_mod, kind = root.split(":", 1)
         parts = [] if kind == "<script>" else root_mod.split(".")
@@ -284,57 +320,13 @@ class Extraction:
                 # Entry selection establishes initialization even for an empty file.
                 source = self.idx.modules[root_mod][0]
                 anchor = site(source, self.idx.functions[root])
-                self.edge(self.entry, self.schedule(initial), [anchor])
-        while self.todo:
-            owner, args, self.globals_at_call = self.todo.popleft()
-            self.initializing = {module: dict(names) for module, names in self.globals_at_call}
-            invocation = self.contexts[owner, args, self.globals_at_call]
-            self.enclosing_globals = None
-            self.evaluated.clear()
-            self.skipped.clear()
-            mod, name = owner.split(":", 1)
-            path, tree = self.idx.modules[mod]
-            env = self.initializing.get(mod, self.idx.names[mod]).copy()
-            env["__file__"] = ("path", str(path))
-            if name in ("<module>", "<script>"):
-                env = {"__file__": ("path", str(path))}
-                body = tree.body
-            else:
-                fn = self.idx.functions[owner]
-                params = [p.arg for p in fn.args.posonlyargs + fn.args.args + fn.args.kwonlyargs]
-                env.update({p.arg: UNKNOWN for p in ast.walk(fn.args) if isinstance(p, ast.arg)})
-                env.update(zip(params, args))
-                body = fn.body
-            if owner in self.idx.cached:
-                self.conditions.append(self.idx.cached[owner])
-            for i, stmt in enumerate(body):
-                if (self.statement(invocation, mod, stmt, env) is False
-                        or isinstance(stmt, (ast.Return, ast.Raise))):
-                    self.skipped.update(body[i + 1:])
-                    break
-            if owner in self.idx.cached:
-                self.conditions.pop()
-            # Check independently against the syntax tree for each execution owner.
-            # Definition bodies belong to later calls. A script main guard selects one branch.
-            pending = list(body)
-            while pending:
-                part = pending.pop()
-                if part in self.skipped:
-                    continue
-                if isinstance(part, ast.Call) and (invocation, site(path, part)) not in self.evaluated:
-                    raise ValueError(f"missing call disposition: {owner} {site(path, part)}")
-                if isinstance(part, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    pending.extend(part.decorator_list + part.args.defaults + [d for d in part.args.kw_defaults if d])
-                    for annotation in [part.returns, *(a.annotation for a in ast.walk(part.args) if isinstance(a, ast.arg))]:
-                        if annotation is not None:
-                            pending.append(annotation)
-                elif isinstance(part, ast.Lambda):
-                    pending.extend(part.args.defaults + [d for d in part.args.kw_defaults if d])
-                elif isinstance(part, ast.If) and ast.unparse(part.test) in ("__name__ == '__main__'", "'__main__' == __name__"):
-                    pending.extend(part.body if name == "<script>" else part.orelse)
-                else:
-                    pending.extend(ast.iter_child_nodes(part))
-
+                marker = "<imported " + mod + ">"
+                if marker not in loaded:
+                    initializers.append((self.execute(initial, loaded), anchor))
+                    loaded[marker] = ("loaded",)
+        self.entry = self.execute(root, loaded)
+        for initial, anchor in initializers:
+            self.edge(self.entry, initial, [anchor])
         # The worklist explores alternative import paths without a process-wide
         # sys.modules. If a cycle has competing first-import contexts, do not
         # combine their initializer witnesses as though both executions occurred.
@@ -348,6 +340,68 @@ class Extraction:
                 self.edges = {edge: sites for edge, sites in self.edges.items()
                               if edge[0] not in nodes or edge[1] == ""}
                 self.field_calls = {row for row in self.field_calls if row[0] not in nodes}
+
+    def visit(self, binding):
+        owner, args, self.globals_at_call, loaded = binding
+        self.initializing = {module: dict(names) for module, names in self.globals_at_call}
+        invocation = self.context(binding)
+        self.conditions = []
+        self.loop_exits = []
+        self.return_caches = []
+        self.enclosing_globals = None
+        self.evaluated.clear()
+        self.skipped.clear()
+        mod, name = owner.split(":", 1)
+        path, tree = self.idx.modules[mod]
+        env = self.initializing.get(mod, self.idx.names[mod]).copy()
+        env["__file__"] = ("path", str(path))
+        if name in ("<module>", "<script>"):
+            env = {"__file__": ("path", str(path))}
+            body = tree.body
+        else:
+            fn = self.idx.functions[owner]
+            params = [p.arg for p in fn.args.posonlyargs + fn.args.args + fn.args.kwonlyargs]
+            env.update({p.arg: UNKNOWN for p in ast.walk(fn.args) if isinstance(p, ast.arg)})
+            env.update(zip(params, args))
+            body = fn.body
+        env.update(loaded)
+        if owner in self.idx.cached:
+            self.conditions.append(self.idx.cached[owner])
+        fallthrough = True
+        for i, stmt in enumerate(body):
+            if (self.statement(invocation, mod, stmt, env) is False
+                    or isinstance(stmt, (ast.Return, ast.Raise))):
+                fallthrough = False
+                self.skipped.update(body[i + 1:])
+                break
+        if owner in self.idx.cached:
+            self.conditions.pop()
+        # Check independently against the syntax tree for each execution owner.
+        # Definition bodies belong to later calls. A script main guard selects one branch.
+        pending = list(body)
+        while pending:
+            part = pending.pop()
+            if part in self.skipped:
+                continue
+            if isinstance(part, ast.Call) and (invocation, site(path, part)) not in self.evaluated:
+                raise ValueError(f"missing call disposition: {owner} {site(path, part)}")
+            if isinstance(part, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                pending.extend(part.decorator_list + part.args.defaults + [d for d in part.args.kw_defaults if d])
+                for annotation in [part.returns, *(a.annotation for a in ast.walk(part.args) if isinstance(a, ast.arg))]:
+                    if annotation is not None:
+                        pending.append(annotation)
+            elif isinstance(part, ast.Lambda):
+                pending.extend(part.args.defaults + [d for d in part.args.kw_defaults if d])
+            elif isinstance(part, ast.If) and ast.unparse(part.test) in ("__name__ == '__main__'", "'__main__' == __name__"):
+                pending.extend(part.body if name == "<script>" else part.orelse)
+            else:
+                pending.extend(ast.iter_child_nodes(part))
+
+        cache = import_state(env)
+        if self.return_caches:
+            exits = self.return_caches + ([cache.copy()] if fallthrough else [])
+            self.merge_exits(cache, exits)
+        return cache
 
     def statement(self, owner, mod, node, env):
         path = self.idx.modules[mod][0]
@@ -363,6 +417,7 @@ class Extraction:
                         self.expr(owner, mod, n.annotation, local)
                         continue
                     self.statement(owner, mod, n, local)
+                env.update(import_state(local))
                 self.enclosing_globals = outer
             expressions = list(node.decorator_list)
             if isinstance(node, ast.ClassDef):
@@ -409,7 +464,7 @@ class Extraction:
                         if origin in active:
                             self.circular.update(active[active.index(origin):])
                         elif marker not in env:
-                            self.edge(owner, self.schedule(target, globals_at_call=suspended), [loc])
+                            self.edge(owner, self.call(target, env, globals_at_call=suspended), [loc])
                         elif env.get(marker) == UNKNOWN:
                             self.gap(owner, loc, "conditional import cache state")
                         env[marker] = ("loaded",)
@@ -500,6 +555,8 @@ class Extraction:
                 for stmt in child.body:
                     self.statement(owner, mod, stmt, local)
 
+        if isinstance(node, ast.Return):
+            self.return_caches.append(import_state(env))
         if nested_loop:
             self.loop_exits.pop()
 
@@ -589,6 +646,8 @@ class Extraction:
         # A finally suite can change bindings on a pending break or continue,
         # or replace the transfer entirely.
         transfers = (self.loop_exits[-1] if self.loop_exits and node.finalbody else None) or ()
+        if node.finalbody:
+            transfers = (*transfers, self.return_caches)
         start = [len(paths) for paths in transfers]
         normal = env.copy()
         body_continues = self.suite(owner, mod, node.body, normal)
@@ -611,10 +670,13 @@ class Extraction:
             # Cleanup also sees exceptional transfers from handlers and else.
             cleanup = interrupted | dict.fromkeys(writes([*node.handlers, *node.orelse]), UNKNOWN)
             end = [len(paths) for paths in transfers]
+            before_cleanup = import_state(cleanup)
             cleanup_continues = self.suite(owner, mod, node.finalbody, cleanup)
             if not cleanup_continues:
                 exits.clear()
             final_values = {name: cleanup.get(name, UNKNOWN) for name in writes(node.finalbody)}
+            final_values.update({k: v for k, v in import_state(cleanup).items()
+                                 if before_cleanup.get(k) != v})
             for paths, first, last in zip(transfers, start, end):
                 if cleanup_continues:
                     for state in paths[first:last]:
@@ -713,7 +775,7 @@ class Extraction:
                     arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
                 # During initialization a queued invocation must read the bindings
                 # at this call site, including through calls into another module.
-                dest = self.schedule(key, arguments, self.call_globals(owner, mod, env))
+                dest = self.call(key, env, arguments, self.call_globals(owner, mod, env))
                 if field_call:
                     creation, declaration, invocation = proof
                     # Keep a field join specific to its construction and call arguments.
@@ -740,7 +802,7 @@ class Extraction:
                     self.edge(owner, "load:" + file, [*([declaration] if declaration else []), loc])
                     if execute and file in self.idx.paths:
                         dest = self.idx.paths[file] + ":<module>"
-                        self.edge(owner, self.schedule(dest), [*([declaration] if declaration else []), loc])
+                        self.edge(owner, self.call(dest, env), [*([declaration] if declaration else []), loc])
                     elif execute:
                         self.gap(owner, loc, "loader target outside indexed sources")
                 else:

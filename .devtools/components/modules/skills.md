@@ -235,23 +235,28 @@ Extract bounded Python source facts for a root-local GND reachability query.
 | `Index.import_chain(self, mod, name, value)` | method | 157 | (no docstring) |
 | `Index.positional_fields(self, key)` | method | 169 | Recognize the generated positional initializer when field order is unambiguous. |
 | `Index.resolve(self, val, initializing)` | method | 212 | (no docstring) |
-| `Extraction` | class | 229 | (no docstring) |
-| `Extraction.edge(self, owner, target, locations)` | method | 244 | (no docstring) |
-| `Extraction.gap(self, owner, location, reason)` | method | 247 | (no docstring) |
-| `Extraction.schedule(self, owner, args, globals_at_call)` | method | 250 | (no docstring) |
-| `Extraction.call_globals(self, owner, mod, env)` | method | 269 | (no docstring) |
-| `Extraction.analyze(self, root)` | method | 275 | (no docstring) |
-| `Extraction.statement(self, owner, mod, node, env)` | method | 352 | (no docstring) |
-| `Extraction.merge_exits(env, exits)` | method | 507 | (no docstring) |
-| `Extraction.for_statement(self, owner, mod, node, env)` | method | 512 | (no docstring) |
-| `Extraction.literal_loop(node)` | method | 553 | (no docstring) |
-| `Extraction.suite(self, owner, mod, stmts, local)` | method | 557 | (no docstring) |
-| `Extraction.try_statement(self, owner, mod, node, env)` | method | 585 | (no docstring) |
-| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 630 | (no docstring) |
-| `Extraction.expr(self, owner, mod, node, env)` | method | 643 | (no docstring) |
-| `infer(extraction, registries, reverse_target)` | function | 769 | (no docstring) |
-| `declarations(context, idx)` | function | 844 | (no docstring) |
-| `report(args)` | function | 889 | (no docstring) |
+| `import_state(env)` | function | 229 | (no docstring) |
+| `PendingCall` | class(Exception) | 233 | Suspend this analysis until the callee's import effects are available. |
+| `Extraction` | class | 237 | (no docstring) |
+| `Extraction.edge(self, owner, target, locations)` | method | 253 | (no docstring) |
+| `Extraction.gap(self, owner, location, reason)` | method | 256 | (no docstring) |
+| `Extraction.context(self, binding)` | method | 259 | (no docstring) |
+| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 273 | (no docstring) |
+| `Extraction.execute(self, owner, env)` | method | 284 | (no docstring) |
+| `Extraction.call_globals(self, owner, mod, env)` | method | 303 | (no docstring) |
+| `Extraction.analyze(self, root)` | method | 310 | (no docstring) |
+| `Extraction.visit(self, binding)` | method | 344 | (no docstring) |
+| `Extraction.statement(self, owner, mod, node, env)` | method | 406 | (no docstring) |
+| `Extraction.merge_exits(env, exits)` | method | 564 | (no docstring) |
+| `Extraction.for_statement(self, owner, mod, node, env)` | method | 569 | (no docstring) |
+| `Extraction.literal_loop(node)` | method | 610 | (no docstring) |
+| `Extraction.suite(self, owner, mod, stmts, local)` | method | 614 | (no docstring) |
+| `Extraction.try_statement(self, owner, mod, node, env)` | method | 642 | (no docstring) |
+| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 692 | (no docstring) |
+| `Extraction.expr(self, owner, mod, node, env)` | method | 705 | (no docstring) |
+| `infer(extraction, registries, reverse_target)` | function | 831 | (no docstring) |
+| `declarations(context, idx)` | function | 906 | (no docstring) |
+| `report(args)` | function | 951 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules
