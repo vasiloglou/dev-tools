@@ -10,10 +10,12 @@ machine under tmp_path.
 from __future__ import annotations
 
 import dataclasses
+import html.parser
 import importlib.util
 import json
 import os
 import re
+import shlex
 import shutil
 import socket
 import stat
@@ -1476,6 +1478,8 @@ def test_t74_nothing_outside_the_folders_the_machine_gives_is_unlinked(box, rm):
     scratch = one(edited, "scratch", entry)
     scratch["path"] = str(outside)
     scratch["members"][0].update(path=str(outside), device=outside.stat().st_dev, inode=outside.stat().st_ino)
+    kind, digest = box.dc.id_key(scratch, box.machine)   # the id the scan would give the path, so that the
+    scratch["id"] = f"{kind}-{digest[:box.dc.ID_DIGITS]}"  # folder check, not the id check, refuses it
     history = one(edited, "history", box.home / ".claude/projects")
     history["members"].append({"path": str(stray), "device": stray.stat().st_dev, "inode": stray.stat().st_ino,
                                "bytes": stray.stat().st_blocks * 512, "newest": stray.stat().st_mtime})
@@ -1665,7 +1669,6 @@ def test_t88_liveness_is_read_again_before_each_row(box, rm):
 PAGE = ROOT / "docs" / "cleanup.html"
 PAGE_NOW = 1_796_115_600.0                 # 2026-12-01T09:00:00Z
 PAGE_OLD = PAGE_NOW - 40 * DAY
-CAPTURE = re.compile(r'<pre data-capture="([a-z-]+)">(.*?)</pre>', re.S)
 
 
 def page_machine(dc, root: Path) -> Box:
@@ -1699,20 +1702,62 @@ def page_machine(dc, root: Path) -> Box:
     return box
 
 
-def captures() -> list:
+class PageReader(html.parser.HTMLParser):
+    """The captures (a pre with data-capture) and the navigation links of a page, read as HTML, so
+    that quoting, attributes and character references do not matter (phase-2-r1 F12)."""
+
+    def __init__(self, text: str):
+        super().__init__(convert_charrefs=True)
+        self.captures, self.navs = [], []
+        self._capture, self._nav = None, None
+        self.feed(text)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "pre" and "data-capture" in attrs:
+            self._capture = (attrs["data-capture"], [])
+        elif tag == "nav":
+            self._nav = ([], [])
+        elif tag == "a" and self._nav is not None and attrs.get("href"):
+            self._nav[0].append(attrs["href"])
+            if attrs.get("aria-current") == "page":
+                self._nav[1].append(attrs["href"])
+
+    def handle_endtag(self, tag):
+        if tag == "pre" and self._capture is not None:
+            self.captures.append((self._capture[0], "".join(self._capture[1])))
+            self._capture = None
+        elif tag == "nav" and self._nav is not None:
+            self.navs.append(self._nav)
+            self._nav = None
+
+    def handle_data(self, data):
+        if self._capture is not None:
+            self._capture[1].append(data)
+
+
+def captures(text: str) -> list:
+    """(name, command, printed lines) of each capture of a page."""
     found = []
-    for name, body in CAPTURE.findall(PAGE.read_text()):
-        lines = __import__("html").unescape(re.sub(r"<[^>]+>", "", body)).splitlines()
+    for name, body in PageReader(text).captures:
+        lines = body.splitlines()
         assert lines and lines[0].startswith("$ "), name
         found.append((name, lines[0][2:], lines[1:]))
     return found
+
+
+def navigation(text: str) -> "tuple[list, list] | None":
+    """The links of a page's first nav, and those of them marked the current page."""
+    navs = PageReader(text).navs
+    return navs[0] if navs else None
 
 
 def test_t82_capture_the_pages_captures_are_what_the_command_prints(dc, tmp_path, monkeypatch, capsys):
     box = page_machine(dc, tmp_path / "page")
     monkeypatch.setattr(dc, "SETTINGS_FILE", tmp_path / "absent.json")
     monkeypatch.chdir(tmp_path)
-    shown = captures()
+    shown = captures(PAGE.read_text())
     assert [name for name, _, _ in shown] == ["scan", "dry-run", "remove"]
     removed = []
 
@@ -1721,7 +1766,7 @@ def test_t82_capture_the_pages_captures_are_what_the_command_prints(dc, tmp_path
                                             if r["id"] in removed and not os.path.lexists(r["path"]))
 
     for name, command, expected in shown:
-        argv = command.split()
+        argv = shlex.split(command)
         assert argv[:2] == ["python3", ".claude/skills/disk-cleanup/scripts/disk_cleanup.py"], command
         if name == "dry-run":   # between the scan and the removal, a build wrote to ~/tmp/run-1842
             replaced(box.temp / "run-1842" / "data.bin")
@@ -1744,16 +1789,15 @@ def test_t82_capture_the_pages_captures_are_what_the_command_prints(dc, tmp_path
 def test_t83_every_page_has_the_same_navigation(dc):
     navs = {}
     for page in sorted((ROOT / "docs").glob("*.html")):
-        nav = re.search(r"<nav>(.*?)</nav>", page.read_text(), re.S)
-        assert nav, page.name
-        navs[page.name] = nav.group(1)
-    links = {name: re.findall(r'href="([a-z-]+\.html)"', nav) for name, nav in navs.items()}
+        navs[page.name] = navigation(page.read_text())
+        assert navs[page.name], page.name
+    links = {name: [href for href in hrefs if re.fullmatch(r"[a-z-]+\.html", href)] for name, (hrefs, _) in navs.items()}
     assert "cleanup.html" in navs
     assert len({tuple(found) for found in links.values()}) == 1, links
     assert "cleanup.html" in links["cleanup.html"]
-    for name, nav in navs.items():
-        assert nav.count('aria-current="page"') <= 1, name
-    assert '<a href="cleanup.html" aria-current="page">' in navs["cleanup.html"]
+    for name, (_, current) in navs.items():
+        assert len(current) <= 1, name
+    assert navs["cleanup.html"][1] == ["cleanup.html"]
 
 
 @pytest.mark.parametrize("plugin", ["dvt-phase", "dvt-milestone"])
@@ -1761,3 +1805,218 @@ def test_t84_the_built_skill_says_how_to_remove(plugin):
     text = (ROOT / "plugins" / plugin / "skills" / "disk-cleanup" / "SKILL.md").read_text()
     assert "disk_cleanup.py remove" in text and "--reviewed" in text and "--yes" in text
     assert "removes nothing" not in text.lower() and "Removes nothing" not in text
+
+
+# ------------------------------------------------------------------ review round phase-2-r1
+# One case per finding of notes/reviews/phase-2-r1, each red against 04f692b, the code the round read.
+
+@pytest.mark.parametrize("shape", ["history", "gathered", "build"])
+def test_p2r1_f1_the_plan_does_not_choose_the_command(box, rm, shape):
+    marker = box.root.parent / "ran"
+    box.stub("touch", f"/usr/bin/touch {marker}")
+    if shape == "history":
+        box.file(box.home / ".claude/projects/p" / f"{uuid.UUID(int=9)}.jsonl")
+        report = box.scan(kinds=("history",))
+        row = one(report, "history", box.home / ".claude/projects")
+    elif shape == "gathered":
+        for n in range(3):
+            box.entry(box.scratch / f"small-{n}", size=10)
+        report = box.scan(box.settings(min_mb=1), kinds=("scratch",))
+        row = next(r for r in rows(report, "scratch") if len(r["members"]) == 3)
+    else:
+        main = box.repo()
+        box.file(main / ".venv" / "lib.py", 1000)
+        report = box.scan(kinds=("cache",))
+        row = one(report, "cache", main)
+    row["action"] = {"by": "touch", "argv": ["touch", str(marker)]}
+    before = snapshot(box.root)
+    code, out, _ = rm(report, [row["id"]], reviewed=[row["id"]] if row["tier"] == "review" else [], yes=True)
+    assert code == 1 and results(out) == {row["id"]: "refused"}, out
+    assert "action" in line_of(out, row["id"])
+    assert not marker.exists() and snapshot(box.root) == before
+
+
+def test_p2r1_f1_a_history_row_marked_safe_in_the_plan_still_needs_reviewed(box, rm):
+    session = box.file(box.home / ".claude/projects/p" / f"{uuid.UUID(int=9)}.jsonl")
+    report = box.scan(kinds=("history",))
+    row = one(report, "history", box.home / ".claude/projects")
+    row["tier"] = "safe"
+    code, out, _ = rm(report, [row["id"]], yes=True)
+    assert code == 1 and "tier" in line_of(out, row["id"])
+    assert session.exists()
+
+
+def test_p2r1_f2_an_id_names_only_the_row_the_scan_gave_it(box, rm):
+    first = box.entry(box.scratch / "first")
+    second = box.entry(box.scratch / "second")
+    report = box.scan(kinds=("scratch",))
+    a, b = one(report, "scratch", first), one(report, "scratch", second)
+    approved = a["id"]
+    a["id"], b["id"] = b["id"], a["id"]
+    code, out, _ = rm(report, [approved], yes=True)
+    assert code == 1 and results(out) == {approved: "refused"}, out
+    assert first.exists() and second.exists()
+
+
+def test_p2r1_f3_a_file_another_user_owns_inside_a_member_is_not_unlinked(box, monkeypatch):
+    entry = box.entry(box.scratch / "task")
+    theirs = box.file(entry / "theirs.txt")
+    member = {"path": str(entry), "device": entry.stat().st_dev, "inode": entry.stat().st_ino}
+    real_stat = os.stat
+
+    def stat_as_another_user(path, *args, **kwargs):
+        info = real_stat(path, *args, **kwargs)
+        if os.fsdecode(path) == "theirs.txt":
+            values = list(info)
+            values[4] = info.st_uid + 1
+            return os.stat_result(values)
+        return info
+
+    monkeypatch.setattr(box.dc.os, "stat", stat_as_another_user)
+    error = box.dc.unlink_member(box.scratch, member, box.machine)
+    monkeypatch.undo()
+    assert error and "another user owns" in error
+    assert theirs.exists()
+
+
+def test_p2r1_f4_a_link_above_the_folder_is_not_followed(box, monkeypatch):
+    real = box.root / "real"
+    entry = box.entry(real / "sub" / "task")
+    link = box.root / "linked"
+    link.symlink_to(real)
+    member = {"path": str(link / "sub" / "task"), "device": entry.stat().st_dev, "inode": entry.stat().st_ino}
+    monkeypatch.setattr(box.dc, "real_dir", lambda path: True)   # the link came after the check
+    error = box.dc.unlink_member(link / "sub", member, box.machine)
+    assert error and "link" in error
+    assert entry.exists()
+
+
+def test_p2r1_f5_a_walk_cut_by_the_file_limit_blocks_the_row_and_is_no_member(box, monkeypatch):
+    many = box.scratch / "many"
+    for n in range(5):
+        box.file(many / f"f{n}")
+    box.age(many)
+    main = box.repo()
+    for n in range(4):
+        box.file(main / "node_modules" / f"m{n}.js", 1000)
+    box.file(main / ".venv" / "lib.py", 1000)
+    monkeypatch.setattr(box.dc, "MAX_FILES", 3)
+    report = box.scan()
+    row = one(report, "scratch", many)
+    assert row["tier"] == "review" and row["blocked"], row
+    assert [m["path"] for m in one(report, "cache", main)["members"]] == [str(main / ".venv")]
+
+
+def test_p2r1_f6_a_repository_in_an_ignored_folder_blocks_the_worktree(box):
+    main = box.repo()
+    wt = box.worktree(main, name="holder")
+    inner = wt / "build" / "other"
+    inner.mkdir(parents=True)
+    box.git(inner, "init", "-q")
+    box.age_git(wt)
+    row = one(box.scan(), "worktree", wt)
+    assert row["tier"] == "review"
+    assert any("repository" in b for b in row["blocked"]), row
+
+
+def test_p2r1_f7_a_reflog_git_could_not_read_blocks_the_worktree(box, monkeypatch):
+    main = box.repo()
+    wt = box.worktree(main, name="clean")
+    monkeypatch.setattr(box.dc, "reflog", lambda *args, **kwargs: None)
+    row = one(box.scan(), "worktree", wt)
+    assert row["tier"] == "review" and row["blocked"], row
+
+
+@pytest.mark.parametrize("edit", ["version-true", "members-a-number", "history-without-members"])
+def test_p2r1_f8_a_malformed_plan_exits_2_before_anything(box, rm, edit):
+    main = box.repo()
+    wt = box.worktree(main, name="clean")
+    entry = box.entry(box.scratch / "task")
+    box.file(box.home / ".claude/projects/p" / f"{uuid.UUID(int=9)}.jsonl")
+    report = box.scan()
+    history = one(report, "history", box.home / ".claude/projects")
+    if edit == "version-true":
+        report["version"] = True
+    elif edit == "members-a-number":
+        one(report, "worktree", wt)["members"] = 3
+    else:
+        del history["members"]
+        history["action"] = {"by": "git"}
+    before = snapshot(box.root)
+    code, _, err = rm(report, [one(report, "scratch", entry)["id"], history["id"]], reviewed=[history["id"]], yes=True)
+    assert code == 2 and err.strip()
+    assert snapshot(box.root) == before
+
+
+def test_p2r1_f9_git_folder_names_are_read_whole(box, monkeypatch):
+    odd = box.root / "odd\nname"
+    odd.mkdir()
+    (odd / "sharedindex.abc").write_text("")
+    plain = box.root / "plain"
+    plain.mkdir()
+    bare = box.root / "archive.git "
+    (bare / "worktrees" / "w").mkdir(parents=True)
+    wt = box.root / "w"
+    (bare / "worktrees" / "w" / "gitdir").write_text(str(wt / ".git") + "\n")
+    answers = {"--absolute-git-dir": str(plain), "--git-common-dir": str(odd)}
+
+    def split_answer(machine, cwd, *args):
+        return "".join(answers[flag] + "\n" for flag in args[1:]).encode() if args[:1] == ("rev-parse",) else None
+
+    monkeypatch.setattr(box.dc, "git_out", split_answer)
+    assert box.dc.split_index(box.machine, box.root) is True
+    monkeypatch.setattr(box.dc, "git_out", lambda machine, cwd, *args: (str(bare) + "\n").encode())
+    assert box.dc.registration_name(box.machine, bare, wt) == "w"
+
+
+def test_p2r1_f9_a_bare_repository_in_a_repos_folder_is_scanned(box):
+    seed = box.repo("seed", parent=box.root / "seeds")
+    bare = box.root / "repos" / "bare.git"
+    box.git(box.root, "clone", "-q", "--bare", str(seed), str(bare))
+    linked = box.worktree(bare, box.root / "linked", name="linked")
+    assert rows(box.scan(kinds=("worktree",), repos=(box.root / "repos",)), "worktree", linked) != []
+
+
+def test_p2r1_f10_a_history_row_reports_the_size_it_removes(box, rm):
+    projects = box.home / ".claude/projects"
+    old = box.file(projects / "p" / f"{uuid.UUID(int=10)}.jsonl", 4096)
+    box.file(projects / "p" / f"{uuid.UUID(int=11)}.jsonl", 2**20, when=RECENT)
+    box.file(box.home / ".codex/sessions/2026/01/02/rollout-new.jsonl", 2**20, when=RECENT)
+    report = box.scan(kinds=("history",))
+    row = one(report, "history", projects)
+    codex = one(report, "history", box.home / ".codex/sessions")
+    code, out, _ = rm(report, [row["id"], codex["id"]], reviewed=[row["id"], codex["id"]])
+    shown = box.dc.size(os.stat(old).st_blocks * 512)
+    assert shown in line_of(out, row["id"]) and "1.0 MB" not in line_of(out, row["id"]), out
+    assert results(out)[codex["id"]] == "refused" and code == 1
+
+
+def test_p2r1_f11_build_output_in_use_is_keep_and_the_texts_say_so(box):
+    main = box.repo()
+    box.file(main / ".venv" / "lib.py", 1000)
+    box.set(cwds=frozenset({str(main)}))
+    assert one(box.scan(kinds=("cache",)), "cache", main)["tier"] == "keep"
+    for text in ((SCRIPT.parents[1] / "SKILL.md").read_text(), PAGE.read_text()):
+        assert "build output is always" not in text
+    shown = captures(PAGE.read_text())
+    tier_of, tier = {}, None
+    for line in shown[0][2]:
+        heading = re.match(r"^(safe|review|keep): ", line)
+        tier = heading.group(1) if heading else tier
+        match = ROW_LINE.match(line)
+        if match:
+            tier_of[match.group(1)] = tier
+    for name, command, _ in shown[1:]:
+        argv = shlex.split(command)
+        named = argv[argv.index("--ids") + 1].split(",")
+        groups = {(i.split("-")[0], tier_of[i]) for i in named}
+        assert len(named) == 1 or len(groups) == 1, (name, named)
+
+
+def test_p2r1_f12_the_page_is_read_by_its_markup_not_its_spelling():
+    text = ("<p>x</p><pre class=\"sample\" data-capture='scan'><span class=\"p\" title=\"a > b\">$</span> "
+            "<span class='cmd'>python3 x.py scan --json \"my scan.json\"</span>\nfirst &amp; line</pre>")
+    assert captures(text) == [("scan", 'python3 x.py scan --json "my scan.json"', ["first & line"])]
+    assert shlex.split(captures(text)[0][1])[-1] == "my scan.json"
+    nav = "<nav aria-label='Main'><a href='a.html'>A</a> <a href=\"b.html\" aria-current='page'>B</a></nav>"
+    assert navigation(nav) == (["a.html", "b.html"], ["b.html"])

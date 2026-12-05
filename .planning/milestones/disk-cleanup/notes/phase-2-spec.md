@@ -585,3 +585,25 @@ Step 3, 2026-12-04, on `claude/disk-cleanup-phase-2`.
     `main_remove`.
   - T82's free-space stub counts only the named rows that are gone, so the capture's
     "after" is the before plus what was really removed, not what was named.
+
+Step 4, 2026-12-04, after review round `phase-2-r1` (12 findings, `notes/reviews/phase-2-r1/FINDINGS.md`).
+
+- **I5. What the round's repairs changed in the approved design and cases.**
+  - 6.3 is strengthened, not changed: `remove` now takes nothing from the plan but the kind,
+    the path and, for a worktree whose folder is gone, the repository. What runs comes
+    from the fresh row (F1), a history row and a gathered scratch row are rebuilt by the
+    scan's own code, and a named id must be the id the scan's key gives the row's path
+    (F2). A plan edited by hand is refused before any look, with "the plan gives this id
+    to a row the scan did not give it to".
+  - T74 edits a scratch row's path in the plan. The id check now refuses that row before
+    the folder check that T74 was written for. T74 gives the edited row the id its new
+    path would get, so the folder check still refuses it with the approved reason. The
+    expected answers are unchanged.
+  - Three blocked reasons are new in the scan: a walk stopped by the file limit (F5), an
+    ignored folder of a worktree that holds a git repository (F6), and git failing to
+    answer for a worktree (F7). Build output leaves out a path whose walk did not reach
+    the end (F5). No approved case expected otherwise.
+  - `docs/cleanup.html`: the dry run and the removal each name one group (F11), and T82
+    and T83 read the page with an HTML parser and the command with `shlex` (F12).
+  - A history row with no session older than the cut is refused ("nothing in it to
+    remove"), and a removal line gives the size the removal reaches (F10).

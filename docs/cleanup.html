@@ -58,18 +58,16 @@ review: 3 rows, 8.0 MB
       <span class="num">Approve</span>
       <h3>One group at a time, then a second look before anything goes</h3>
       <p>The agent shows you the tables and asks about one group at a time: the safe rows of one kind, or one review row with its evidence. A review row is removed only when you also name it with <code>--reviewed</code>. Approving one group does not carry to the next.</p>
-      <p><code>remove</code> does not trust the report. It builds each named row again, with the same code the scan used, and refuses a row whose tier or facts have changed: a process moved in, a file was edited, a commit was made, an entry was replaced. Here a build wrote to <code>~/tmp/run-1842</code> after the scan, so that row is refused.</p>
+      <p><code>remove</code> does not trust the report. It builds each named row again, with the same code the scan used, and refuses a row whose tier or facts have changed: a process moved in, a file was edited, a commit was made, an entry was replaced. What it runs, and which row an id names, come from that second look, never from the report file. Here a build wrote to <code>~/tmp/run-1842</code> after the scan, so that row is refused.</p>
       <p>Without <code>--yes</code> it is a dry run: it says what it would do, and the agent shows you before it asks again.</p>
     </div>
     <div>
 <div class="term"><div class="bar"><i></i><i></i><i></i><b>a project · the dry run</b><em>captured</em></div>
-<pre data-capture="dry-run"><span class="p">$</span> <span class="cmd">python3 .claude/skills/disk-cleanup/scripts/disk_cleanup.py remove --plan scan.json --ids worktree-5e5156602b2f,cache-798a4e0b3237,scratch-ad8ad79978c0 --reviewed scratch-ad8ad79978c0</span>
-disk-cleanup remove: 3 rows named from the scan at 2026-12-01T09:00:00+00:00 (dry run: nothing is removed)
-  would remove    worktree-5e5156602b2f     3.0 MB  ~/src/shop/.claude/worktrees/fix-login  by git worktree remove
-  would remove    cache-798a4e0b3237     5.0 MB  ~/.cache/uv  by uv cache clean
+<pre data-capture="dry-run"><span class="p">$</span> <span class="cmd">python3 .claude/skills/disk-cleanup/scripts/disk_cleanup.py remove --plan scan.json --ids scratch-ad8ad79978c0 --reviewed scratch-ad8ad79978c0</span>
+disk-cleanup remove: 1 row named from the scan at 2026-12-01T09:00:00+00:00 (dry run: nothing is removed)
   refused         scratch-ad8ad79978c0     2.0 MB  ~/tmp/run-1842  changed since the scan: members
 free space now: 50.0 GB</pre></div>
-      <p class="caption">The dry run judges every row again and removes nothing.</p>
+      <p class="caption">The dry run for one group, the review row <code>run-1842</code>: it judges the row again and removes nothing.</p>
     </div>
   </div>
 
@@ -82,13 +80,11 @@ free space now: 50.0 GB</pre></div>
     </div>
     <div>
 <div class="term"><div class="bar"><i></i><i></i><i></i><b>a project · removing the approved group</b><em>captured</em></div>
-<pre data-capture="remove"><span class="p">$</span> <span class="cmd">python3 .claude/skills/disk-cleanup/scripts/disk_cleanup.py remove --plan scan.json --ids worktree-5e5156602b2f,cache-798a4e0b3237,scratch-ad8ad79978c0 --reviewed scratch-ad8ad79978c0 --yes</span>
-disk-cleanup remove: 3 rows named from the scan at 2026-12-01T09:00:00+00:00, removing
+<pre data-capture="remove"><span class="p">$</span> <span class="cmd">python3 .claude/skills/disk-cleanup/scripts/disk_cleanup.py remove --plan scan.json --ids worktree-5e5156602b2f --yes</span>
+disk-cleanup remove: 1 row named from the scan at 2026-12-01T09:00:00+00:00, removing
   removed         worktree-5e5156602b2f     3.0 MB  ~/src/shop/.claude/worktrees/fix-login  by git worktree remove
-  removed         cache-798a4e0b3237     5.0 MB  ~/.cache/uv  by uv cache clean
-  refused         scratch-ad8ad79978c0     2.0 MB  ~/tmp/run-1842  changed since the scan: members
 free space: 50.0 GB before, 50.0 GB after</pre></div>
-      <p class="caption">Two rows removed, one refused because it changed. The machine of these captures is a test fixture with a fixed clock and free space; a test runs the same commands on it and fails when a capture differs.</p>
+      <p class="caption">Another group, the safe worktree, removed after its own dry run and your yes. The machine of these captures is a test fixture with a fixed clock and free space; a test runs the same commands on it and fails when a capture differs.</p>
     </div>
   </div>
 </div></section>
@@ -100,7 +96,7 @@ free space: 50.0 GB before, 50.0 GB after</pre></div>
     <tr><td>Worktree</td><td>A linked git worktree of a repository the scan found; never the main checkout</td><td>Clean, every commit on a remote-tracking branch, not in use, no git activity for a week, no ignored file, no other worktree inside it</td></tr>
     <tr><td>Scratch</td><td>An entry of the temp folder, of an agent's own scratch folder, or of a folder you name</td><td>In an agent's own scratch folder, old, not in use, holding no git repository, socket or pipe</td></tr>
     <tr><td>History</td><td>One row per agent and place: its sessions older than 30 days</td><td>Never: always review</td></tr>
-    <tr><td>Cache</td><td>The cache of uv, pip, npm or Homebrew, or the build output git ignores in a checkout</td><td>A package cache not in use; build output is always review</td></tr>
+    <tr><td>Cache</td><td>The cache of uv, pip, npm or Homebrew, or the build output git ignores in a checkout</td><td>A package cache not in use; build output never: it is review, or keep while a process works in the checkout</td></tr>
   </table></div>
   <div class="callout">
     <p><strong>It removes what you approved, and no more.</strong> It never runs <code>git worktree prune</code>, <code>brew cleanup</code> or <code>npm cache clean</code>, which reach beyond the rows shown; it never deletes a branch, forces a worktree's removal or touches a main checkout; and it never removes by any other means a row it refused.</p>

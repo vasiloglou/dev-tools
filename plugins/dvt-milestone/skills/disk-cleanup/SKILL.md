@@ -61,7 +61,7 @@ All of it can be said in plain words ("just the worktrees", "also look in
    | `worktree` | a git worktree of a scanned repository, the main checkout never | clean, every commit on a remote-tracking ref, not in use, no git activity for `min_age_days`, no ignored file, no other worktree inside it |
    | `scratch` | a direct child of the temp folder, of an agent's own scratch folder or of a `scratch_dirs` folder, or a folder in a worktree folder that is no checkout | in an agent's own scratch folder, old, not in use, no git repository, no socket or pipe |
    | `history` | one row per agent and place: its old sessions | never: always `review` |
-   | `cache` | the cache of `uv`, `pip`, `npm` or Homebrew, or build output git ignores in a checkout | a package cache not in use; build output is always `review` |
+   | `cache` | the cache of `uv`, `pip`, `npm` or Homebrew, or build output git ignores in a checkout | a package cache not in use; build output never: it is `review`, or `keep` while a process works in the checkout |
 
    `review` means nothing shows it can go: the user decides from the evidence.
    `keep` means something shows it must stay: a process works in it, the worktree

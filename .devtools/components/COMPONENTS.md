@@ -152,9 +152,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - hand off: handoff.notes
 - hand-off level: handoff.notes
 - handoff note: handoff.notes
+- history row of one place: cleanup.scan
 - hook readiness: commits.install
 - hooks path: commits.install
 - how many coders: phase.coder_pool
+- id_fits): cleanup.scan
 - ignore supervisor files: phase.codex_gate
 - ignored file moved to another component: components.index
 - ignored inventory: handoff.notes
@@ -216,6 +218,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - normative_for frontmatter: phase.state
 - not current: sync.copies
 - one script runs another: components.index
+- one-line git answer (one_line): cleanup.scan
 - outside allowlist: phase.codex_gate
 - package cache: cleanup.scan
 - parallel tracks: phase.coder_pool
@@ -285,6 +288,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - roadmap: phase.state
 - roadmap lint: phase.state
 - round evidence: phase.codex_gate
+- row id fits its path (id_key: cleanup.scan
 - rsync over ssh: handoff.notes
 - rule check: components.rules
 - rule check flow: subsystem.rule_check
@@ -363,6 +367,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - where an entry ends: components.index
 - which areas may import which: components.rules
 - which coders are on path: phase.coder_pool
+- whole number in a plan (whole): cleanup.scan
 - workstreams: migrate.from_gsd
 <!-- verbs:end -->
 
@@ -507,7 +512,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### cleanup.scan
 - does: Say what coding agents have left on the disk, in tiers safe, review and keep, with the evidence for each row: linked git worktrees of the repositories it finds, entries of the shared temp folder and of agents' own scratch folders, agents' session history per place, package tool caches and the build output git ignores in a checkout; the JSON report holds the identity of every path a row would remove (disk_cleanup.py scan), which changes nothing. Remove the rows the owner names from that report (disk_cleanup.py remove): read_plan refuses a report it cannot use with exit 2, remove_rows refuses a keep, blocked or unreviewed review row, judge_again builds each row afresh with the scan's own producers (package_row and build_row are cache_rows' two halves) and differences refuses one whose tier or facts changed; act removes a worktree with git worktree remove, a uv or pip cache with run_tool and the tool's own command under a time limit, and anything else with unlink_member, which opens every folder from its parent's descriptor without following a link and checks the member's device, file number and owner before unlinking; render_removal prints each row's result and the free space before and after; a dry run without --yes.
-- verbs: free disk space, disk cleanup, stale worktrees, scratch folders, temp folder, session history, package cache, build output, safe to remove, liveness, process working directory, folder size in blocks, what removing it would lose, scan report json, tier, git worktree list, bare repository shape, split index, nested worktree, remove rows, dry run, judged again, changed since the scan, unlink without following links, git worktree remove, uv cache clean, pip cache purge, free space before and after, plan file
+- verbs: free disk space, disk cleanup, stale worktrees, scratch folders, temp folder, session history, package cache, build output, safe to remove, liveness, process working directory, folder size in blocks, what removing it would lose, scan report json, tier, git worktree list, bare repository shape, split index, nested worktree, remove rows, dry run, judged again, changed since the scan, unlink without following links, git worktree remove, uv cache clean, pip cache purge, free space before and after, plan file, row id fits its path (id_key, id_fits), one-line git answer (one_line), whole number in a plan (whole), history row of one place
 - status: canonical
 - modules: skills/disk-cleanup/scripts/disk_cleanup.py
 - uses: (none)

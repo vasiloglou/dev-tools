@@ -399,10 +399,11 @@ def measure(path: Path, *, max_files: "int | None" = None, skip: "frozenset[Path
     socket or a pipe (``special``) or an entry named .git (``repository``), whether the walk was
     cut short or refused (``partial``), and a digest over every entry walked (path below the
     root, kind, file number, size, modification time) that changes when any file is replaced.
-    A folder in ``skip`` is not walked."""
+    ``cut`` says the file limit stopped it: what lies beyond was never seen, and an unlink would
+    reach it (phase-2-r1 F5). A folder in ``skip`` is not walked."""
     limit = MAX_FILES if max_files is None else max_files
     found = {"bytes": 0, "files": 0, "newest": 0.0, "special": False, "partial": False,
-             "repository": False}
+             "cut": False, "repository": False}
     digest = hashlib.sha256()
     counted = set()
     stack = [(path, "")]
@@ -430,7 +431,7 @@ def measure(path: Path, *, max_files: "int | None" = None, skip: "frozenset[Path
             if stat.S_ISSOCK(mode) or stat.S_ISFIFO(mode):
                 found["special"] = True
             if found["files"] >= limit:
-                found["partial"] = True
+                found["partial"] = found["cut"] = True
                 break
             continue
         if current != path and current in skip:
@@ -523,7 +524,7 @@ def repositories(machine: Machine, settings: dict, extra=()) -> "list[Path]":
     for folder in [*extra, *settings.get("repo_dirs", [])]:
         folder = Path(folder)
         if real_dir(folder):
-            candidates.extend(child for child in children(folder) if real_dir(child) and has_git(child))
+            candidates.extend(child for child in children(folder) if real_dir(child) and is_repository(child))
     found = []
     for candidate in candidates:
         if not Path(candidate).is_dir():
@@ -560,6 +561,14 @@ def unreached(machine: Machine, cwd: Path, heads: "list[str]") -> "int | None":
     return total
 
 
+def one_line(out: "bytes | None") -> "str | None":
+    """A path git or a file gives as its whole answer: only the one line end is taken off, so a
+    space or a line break inside the name stays (phase-2-r1 F9)."""
+    if out is None:
+        return None
+    return os.fsdecode(out[:-1] if out.endswith(b"\n") else out)
+
+
 def reflog(machine: Machine, cwd: Path, ref: str) -> "list[str] | None":
     out = git_out(machine, cwd, "reflog", "show", "--format=%H", ref, "--")
     return out.decode("ascii", "replace").split() if out is not None else None
@@ -567,14 +576,16 @@ def reflog(machine: Machine, cwd: Path, ref: str) -> "list[str] | None":
 
 def registration_name(machine: Machine, main: Path, path: Path) -> "str | None":
     """The folder under the common git folder's worktrees/ whose gitdir file names the worktree."""
-    out = git_out(machine, main, "rev-parse", "--absolute-git-dir")
-    if out is None:
+    answer = one_line(git_out(machine, main, "rev-parse", "--absolute-git-dir"))
+    if not answer:
         return None
-    admin = Path(os.fsdecode(out.strip())) / "worktrees"
+    admin = Path(answer) / "worktrees"
     for folder in children(admin):
         try:
-            named = (folder / "gitdir").read_text(encoding="utf-8", errors="surrogateescape").strip()
+            named = one_line((folder / "gitdir").read_bytes())
         except OSError:
+            continue
+        if not named:
             continue
         # git 2.48 can write the path relative to this folder (phase-1-r1 F12)
         if Path(os.path.normpath(folder / named)).parent == path:
@@ -606,10 +617,12 @@ def parse_status(out: bytes) -> "tuple[list[str], list[str]]":
 def split_index(machine: Machine, checkout: Path) -> bool:
     """The repository keeps a shared index (``sharedindex.*`` in its git folder or its common one),
     or git could not say where those are. Git sets the shared index's time whenever it reads it."""
-    out = git_out(machine, checkout, "rev-parse", "--absolute-git-dir", "--git-common-dir")
-    if out is None:
-        return True
-    folders = {checkout / Path(os.fsdecode(line)) for line in out.splitlines() if line}
+    folders = set()
+    for flag in ("--absolute-git-dir", "--git-common-dir"):  # one answer each: a name may hold a line
+        answer = one_line(git_out(machine, checkout, "rev-parse", flag))  # break (phase-2-r1 F9)
+        if not answer:
+            return True
+        folders.add(checkout / answer)
     return any(child.name.startswith("sharedindex.") for folder in folders for child in children(folder))
 
 
@@ -630,7 +643,8 @@ def ignored_entries(machine: Machine, worktree: Path, rels: "list[str]", taken: 
         measured = measure(path, skip=nested)
         if nested and measured["files"] == 0 and not measured["partial"]:  # a cut walk proves nothing (F6)
             continue
-        entries.append({"path": rel, "bytes": measured["bytes"], "digest": measured["digest"]})
+        entries.append({"path": rel, "bytes": measured["bytes"], "digest": measured["digest"],
+                        "repository": measured["repository"]})
     if entries:
         kinds = ignored_kinds(worktree, machine)
         for entry in entries:
@@ -705,9 +719,13 @@ def worktree_row(machine: Machine, settings: dict, main: Path, record: dict, tak
         blocked.append("files git was told not to check")
     if count:
         blocked.append("commits no ref reaches")
+    if failures:  # what git did not answer could be the only copy of work (phase-2-r1 F7)
+        blocked.append("git could not answer for it")
 
     entries = ignored_entries(machine, path, ignored, taken) if status is not None else []
     facts["ignored"] = entries
+    if any(entry["repository"] for entry in entries):  # git deletes it with its ignored files (phase-2-r1 F6)
+        blocked.append("an ignored folder holds a git repository, which git worktree remove would delete")
 
     def tier(name: str, why: str) -> dict:
         row["tier"] = name
@@ -833,6 +851,8 @@ def scratch_entry(machine: Machine, settings: dict, path: Path, agent: str, is_o
     if stat.S_ISDIR(mode) and is_repository(path):
         row["blocked"].append("a git checkout: remove it with git" if has_git(path)
                               else "a bare git repository: remove it with git")
+    if measured["cut"]:  # an unlink would reach what the walk never saw (phase-2-r1 F5)
+        row["blocked"].append(f"more than {MAX_FILES} files: the walk stopped before the end")
 
     def tier(name: str, *why: str) -> dict:
         row["tier"] = name
@@ -937,26 +957,29 @@ def sessions(place: dict, machine: Machine) -> "list[dict]":
     return found
 
 
-def history_rows(machine: Machine, settings: dict) -> "list[dict]":
-    found = []
+def history_row(machine: Machine, settings: dict, place: dict) -> "dict | None":
+    """One history place's row: always review; its members are the sessions older than the cut."""
+    root = place_path(place, machine)
+    if not real_dir(root):
+        return None
     cut = settings["history_age_days"]
-    for place in places("history"):
-        root = place_path(place, machine)
-        if not real_dir(root):
-            continue
-        every = sessions(place, machine)
-        older = [s for s in every if not s.get("partial") and machine.now - s["newest"] > cut * DAY]
-        evidence = [f"{len(every)} sessions, {len(older)} of them last written more than {cut} days ago "
-                    f"({size(sum(s['bytes'] for s in older))})"]
-        if place["agent"] in HISTORY_NOTES:
-            evidence.append(HISTORY_NOTES[place["agent"]])
-        found.append({"kind": "history", "tier": "review", "agent": place["agent"], "path": str(root),
-                      "bytes": sum(s["bytes"] for s in every), "evidence": evidence, "blocked": [],
-                      "facts": {"sessions": len(every), "bytes": sum(s["bytes"] for s in every),
-                                "older_sessions": len(older), "older_bytes": sum(s["bytes"] for s in older),
-                                "cut_days": cut},
-                      "members": older, "action": {"by": "unlink"}})
-    return found
+    every = sessions(place, machine)
+    older = [s for s in every if not s.get("partial") and machine.now - s["newest"] > cut * DAY]
+    evidence = [f"{len(every)} sessions, {len(older)} of them last written more than {cut} days ago "
+                f"({size(sum(s['bytes'] for s in older))})"]
+    if place["agent"] in HISTORY_NOTES:
+        evidence.append(HISTORY_NOTES[place["agent"]])
+    return {"kind": "history", "tier": "review", "agent": place["agent"], "path": str(root),
+            "bytes": sum(s["bytes"] for s in every), "evidence": evidence, "blocked": [],
+            "facts": {"sessions": len(every), "bytes": sum(s["bytes"] for s in every),
+                      "older_sessions": len(older), "older_bytes": sum(s["bytes"] for s in older),
+                      "cut_days": cut},
+            "members": older, "action": {"by": "unlink"}}
+
+
+def history_rows(machine: Machine, settings: dict) -> "list[dict]":
+    return [row for row in (history_row(machine, settings, place) for place in places("history"))
+            if row is not None]
 
 
 # --------------------------------------------------------------------------- caches (6.7)
@@ -995,6 +1018,8 @@ def package_row(machine: Machine, entry: tuple, seen: set, *, ask_seconds: float
     else:
         row["action"] = {"by": "unlink"}
         row["members"] = [member(folder, measured)]
+        if measured["cut"]:  # phase-2-r1 F5
+            row["blocked"].append(f"more than {MAX_FILES} files: the walk stopped before the end")
     if live(folder, machine):
         row["tier"] = "keep"
         row["evidence"].append("a process is working in it")
@@ -1021,7 +1046,9 @@ def build_row(machine: Machine, checkout: Path, taken: "frozenset[Path]") -> "di
         if kind != "rebuild" or path.name == ".git" or holds_registered(path, taken):
             continue
         measured = measure(path)
-        if measured["repository"]:  # git, not an unlink, removes a repository (phase-1-r1 F10)
+        # git, not an unlink, removes a repository (phase-1-r1 F10); a walk that did not reach the
+        # end cannot say there is none (phase-2-r1 F5)
+        if measured["repository"] or measured["partial"]:
             continue
         members.append(member(path, measured))
     if not members:
@@ -1065,14 +1092,25 @@ def gathered(row: dict) -> bool:
     return any(m.get("path") != row["path"] for m in row.get("members") or []) and row["kind"] == "scratch"
 
 
+def id_key(row: dict, machine: Machine) -> "tuple[str, str]":
+    """The kind and the full digest a row's id is cut from."""
+    text = display(row["path"], machine) + ("\0" + row["tier"] if gathered(row) else "")
+    return row["kind"], hashlib.sha256(os.fsencode(text)).hexdigest()
+
+
+def id_fits(row: dict, machine: Machine) -> bool:
+    """The row's id is one row_ids could give it: its kind, then at least ID_DIGITS digits of its key,
+    lengthened four at a time (phase-2-r1 F2)."""
+    kind, digest = id_key(row, machine)
+    width = len(row["id"]) - len(kind) - 1
+    return width >= ID_DIGITS and (width - ID_DIGITS) % 4 == 0 and row["id"] == f"{kind}-{digest[:width]}"
+
+
 def row_ids(rows: "list[dict]", machine: Machine, digits: int = ID_DIGITS) -> None:
     """Give each row its id: its kind and the first digits of the SHA-256 of its path (home ~, temp
     <temp>; for a gathered row the folder and the tier). Two rows that would share an id take four
     more digits each until they differ. Two rows of one kind with one key are an error."""
-    keys = []
-    for row in rows:
-        text = display(row["path"], machine) + ("\0" + row["tier"] if gathered(row) else "")
-        keys.append((row["kind"], hashlib.sha256(os.fsencode(text)).hexdigest()))
+    keys = [id_key(row, machine) for row in rows]
     if len(set(keys)) < len(keys):
         raise ValueError("two rows of one kind have one path")
     widths = [digits] * len(rows)
@@ -1173,20 +1211,28 @@ def plan_error(message: str):
     raise SystemExit(2)
 
 
+def whole(value) -> bool:
+    """An int that is not a bool: JSON's true is no count (phase-2-r1 F8)."""
+    return type(value) is int
+
+
 def scan_row_shape(row) -> bool:
-    """The fields remove reads, with their types."""
+    """The fields remove reads, with their types. A row of a kind that lists members (scratch,
+    history, build output, or any row removed by unlinking) has a list of them; a worktree or a
+    tool's cache has none (phase-2-r1 F8)."""
     if not (isinstance(row, dict) and isinstance(row.get("id"), str) and row["id"]
             and row.get("kind") in KINDS and row.get("tier") in TIERS and isinstance(row.get("path"), str)
-            and isinstance(row.get("bytes"), int) and isinstance(row.get("blocked"), list)
+            and whole(row.get("bytes")) and isinstance(row.get("blocked"), list)
             and isinstance(row.get("facts"), dict) and isinstance(row.get("action"), dict)
             and isinstance(row["action"].get("by"), str)):
         return False
     members = row.get("members")
-    if row["action"]["by"] == "unlink" and not isinstance(members, list):
-        return False
-    return members is None or all(isinstance(m, dict) and isinstance(m.get("path"), str)
-                                  and isinstance(m.get("device"), int) and isinstance(m.get("inode"), int)
-                                  for m in members)
+    listed = row["kind"] in ("scratch", "history") or row["action"]["by"] == "unlink" or "checkout" in row["facts"]
+    if not listed:
+        return members is None
+    return isinstance(members, list) and all(
+        isinstance(m, dict) and isinstance(m.get("path"), str) and whole(m.get("device"))
+        and whole(m.get("inode")) and whole(m.get("bytes")) for m in members)
 
 
 def read_plan(path: Path) -> dict:
@@ -1196,7 +1242,8 @@ def read_plan(path: Path) -> dict:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError) as exc:
         plan_error(f"{path}: not a JSON report of scan: {exc}")
-    if not isinstance(data, dict) or data.get("version") != REPORT_VERSION or not isinstance(data.get("rows"), list):
+    if not isinstance(data, dict) or not whole(data.get("version")) or data["version"] != REPORT_VERSION \
+            or not isinstance(data.get("rows"), list):
         plan_error(f"{path}: not a version {REPORT_VERSION} report of scan")
     seen = set()
     for row in data["rows"]:
@@ -1260,7 +1307,13 @@ def judge_scratch(machine: Machine, settings: dict, row: dict) -> "tuple[dict | 
         return scratch_entry(machine, settings, path, agent, is_own)
 
     if gathered(row):
-        return {**row, "_entries": [entry_row(Path(m["path"])) for m in row["members"]], "_root": folder}, ""
+        entries = [entry_row(Path(m["path"])) for m in row["members"]]
+        tiers = {entry["tier"] for entry in entries if entry is not None}
+        return {"kind": "scratch", "tier": tiers.pop() if len(tiers) == 1 and all(entries) else None,
+                "path": str(folder), "bytes": sum(entry["bytes"] for entry in entries if entry is not None),
+                "blocked": sorted({b for entry in entries if entry is not None for b in entry["blocked"]}),
+                "members": [entry["members"][0] if entry is not None else None for entry in entries],
+                "action": {"by": "unlink"}, "_root": folder}, ""
     fresh = entry_row(Path(row["path"]))
     if fresh is None:
         return None, "no longer a scratch entry"
@@ -1292,9 +1345,10 @@ def judge_again(machine: Machine, settings: dict, row: dict) -> "tuple[dict | No
         return judge_scratch(machine, settings, row)
     if kind == "history":
         place = next((p for p in places("history") if place_path(p, machine) == path), None)
-        if place is None or not real_dir(path):
+        fresh = history_row(machine, settings, place) if place is not None else None
+        if fresh is None:
             return None, "not a history place"
-        return {**row, "_sessions": {s["path"]: s for s in sessions(place, machine)}, "_root": path}, ""
+        return {**fresh, "_root": path}, ""
     if "checkout" in facts:                                                             # X3
         main = lists_checkout(machine, path)
         if main is None:
@@ -1317,37 +1371,19 @@ def differences(row: dict, fresh: dict, machine: Machine, settings: dict) -> "li
     def unequal(fields) -> "list[str]":
         return [field for field in fields if row.get(field) != fresh.get(field)]
 
+    def listed_now() -> "list[str]":
+        """Each listed member is one the fresh row lists too, unchanged: a history row's sessions
+        that are still old, build output's paths that still are."""
+        now = {m["path"]: m for m in fresh.get("members") or []}
+        return ["members"] if any(now.get(m["path"]) != m for m in row["members"]) else []
+
     kind, facts = row["kind"], row["facts"]
     if kind == "worktree":
         return unequal(("tier", "path", "bytes", "blocked", "facts", "action"))
-    if kind == "scratch" and "_entries" in fresh:
-        found = set()
-        for listed, entry in zip(row["members"], fresh["_entries"]):
-            if entry is None:
-                found.add("members")
-                continue
-            if entry["tier"] != row["tier"]:
-                found.add("tier")
-            if entry["blocked"]:
-                found.add("blocked")
-            if entry["members"][0] != listed:
-                found.add("members")
-        return sorted(found)
-    if kind == "history":
-        cut = settings["history_age_days"] * DAY
-        for listed in row["members"]:
-            now = fresh["_sessions"].get(listed["path"])
-            if now is None or now != listed or now.get("partial") or machine.now - now["newest"] <= cut:
-                return ["members"]
-        return []
-    if kind == "cache" and "checkout" in facts:
-        found = unequal(("tier",))
-        fresh_members = {m["path"]: m for m in fresh.get("members", [])}
-        if any(fresh_members.get(m["path"]) != m for m in row["members"]):
-            found.append("members")
-        return found
-    if kind == "cache" and row["action"]["by"] != "unlink":
-        found = unequal(("tier", "path", "action"))
+    if kind == "history" or (kind == "cache" and "checkout" in facts):
+        return unequal(("tier", "path", "blocked", "action")) + listed_now()
+    if kind == "cache" and fresh["action"]["by"] != "unlink":
+        found = unequal(("tier", "path", "blocked", "action"))
         if (facts.get("device"), facts.get("inode")) != (fresh["facts"].get("device"), fresh["facts"].get("inode")):
             found.append("facts")
         return found
@@ -1363,20 +1399,23 @@ def open_failure(part: str, folder_fd: int, exc: OSError) -> str:
     return f"cannot open {escaped(part)}: {exc.strerror}"
 
 
-def clear_folder(fd: int, where: str, removed: list) -> "str | None":
+def clear_folder(fd: int, where: str, removed: list, uid: int) -> "str | None":
     """Unlink everything in the open folder, depth first, every folder opened from its parent's
-    descriptor without following a link. None, or what stopped it."""
+    descriptor without following a link, each entry the user's own (phase-2-r1 F3). None, or what
+    stopped it."""
     with os.scandir(fd) as entries:
         names = sorted(entry.name for entry in entries)
     for name in names:
         info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+        if info.st_uid != uid:
+            return f"another user owns {escaped(where + '/' + name)}"
         if stat.S_ISDIR(info.st_mode):
             try:
                 child = os.open(name, OPEN_FOLDER, dir_fd=fd)
             except OSError as exc:
                 return f"cannot open {escaped(where + '/' + name)}: {exc.strerror}"
             try:
-                error = clear_folder(child, where + "/" + name, removed)
+                error = clear_folder(child, where + "/" + name, removed, uid)
             finally:
                 os.close(child)
             if error:
@@ -1404,12 +1443,14 @@ def unlink_member(root: Path, member: dict, machine: Machine, removed: "list | N
         return "the folder it was found in is not a real folder"
     opened = []
     try:
+        # from the file system's root down, each folder from its parent's descriptor: a link put in
+        # above the root after real_dir looked is not followed (phase-2-r1 F4)
         try:
-            fd = os.open(str(root), OPEN_FOLDER)
+            fd = os.open(root.anchor, OPEN_FOLDER)
         except OSError as exc:
-            return f"cannot open {escaped(str(root))}: {exc.strerror}"
+            return f"cannot open {escaped(root.anchor)}: {exc.strerror}"
         opened.append(fd)
-        for part in parts[:-1]:
+        for part in [*root.parts[1:], *parts[:-1]]:
             try:
                 fd = os.open(part, OPEN_FOLDER, dir_fd=fd)
             except OSError as exc:
@@ -1438,7 +1479,7 @@ def unlink_member(root: Path, member: dict, machine: Machine, removed: "list | N
         now = os.fstat(folder)
         if (now.st_dev, now.st_ino) != (member.get("device"), member.get("inode")):
             return "replaced since it was judged"
-        error = clear_folder(folder, str(path), removed)
+        error = clear_folder(folder, str(path), removed, machine.uid)
         if error:
             return error
         os.rmdir(name, dir_fd=fd)
@@ -1465,26 +1506,28 @@ def how(row: dict) -> str:
 
 
 def act(machine: Machine, row: dict, fresh: dict, clean_seconds: float) -> "tuple[str, str]":
-    """Remove a row that was judged again and found the same: (result, reason)."""
-    by = row["action"]["by"]
+    """Remove a row that was judged again and found the same: (result, reason). What runs comes from
+    the row as the scan's code made it now, never from the plan file (phase-2-r1 F1); the paths
+    unlinked are the plan's members, each found unchanged in the fresh row."""
+    by = fresh["action"]["by"]
     if by == "git":
         main = Path(fresh["facts"]["repository"])
-        done = git(machine, main, "worktree", "remove", row["path"], timeout=clean_seconds)
+        done = git(machine, main, "worktree", "remove", fresh["path"], timeout=clean_seconds)
         if done is None:
             return "refused", f"git could not run or did not finish in {clean_seconds:g} s"
         if done.returncode != 0:
             return "refused", "git refused: " + escaped(os.fsdecode(done.stderr).strip() or f"exit {done.returncode}")
-        return "removed", how(row)
+        return "removed", how(fresh)
     if by != "unlink":
         exe = shutil.which(by, path=machine.path)
         if not exe:
             return "refused", f"{by} is not on PATH"
-        code, _, err, stopped = run_tool(machine, [exe, *row["action"]["argv"][1:]], clean_seconds)
+        code, _, err, stopped = run_tool(machine, [exe, *fresh["action"]["argv"][1:]], clean_seconds)
         if stopped:
             return "refused", f"{by} was stopped after {clean_seconds:g} s"
         if code != 0:
             return "refused", f"{by} failed: " + escaped(os.fsdecode(err).strip() or f"exit {code}")
-        return "removed", how(row)
+        return "removed", how(fresh)
     targets = []
     for listed in row["members"]:
         targets.append(listed)
@@ -1510,9 +1553,15 @@ def remove_rows(machine: Machine, settings: dict, plan: dict, ids: "list[str]", 
             continue
         handled.add(row_id)
         row = rows_by_id[row_id]
-        result = {"id": row_id, "kind": row["kind"], "path": row["path"], "bytes": row["bytes"],
+        listed = row.get("members")
+        # the size the removal reaches: a history row's old sessions, not all of them (phase-2-r1 F10)
+        reached = sum(m["bytes"] for m in listed) if isinstance(listed, list) else row["bytes"]
+        result = {"id": row_id, "kind": row["kind"], "path": row["path"], "bytes": reached,
                   "result": "refused", "reason": ""}
         results.append(result)
+        if not id_fits(row, machine):  # an id names the row the scan gave it, no other (phase-2-r1 F2)
+            result["reason"] = "the plan gives this id to a row the scan did not give it to"
+            continue
         if row["tier"] == "keep":                                                       # R1
             result["reason"] = "keep: something is using it"
             continue
@@ -1521,6 +1570,10 @@ def remove_rows(machine: Machine, settings: dict, plan: dict, ids: "list[str]", 
             continue
         if row["tier"] == "review" and row_id not in reviewed:                          # R3
             result["reason"] = "a review row is removed only when also named with --reviewed"
+            continue
+        if isinstance(listed, list) and not listed:
+            result["reason"] = "nothing in it to remove: no session is older than the cut" \
+                if row["kind"] == "history" else "nothing in it to remove"
             continue
         now = machine
         if probe is not None:
@@ -1535,7 +1588,7 @@ def remove_rows(machine: Machine, settings: dict, plan: dict, ids: "list[str]", 
             result["reason"] = "changed since the scan: " + ", ".join(changed)
             continue
         if not yes:
-            result["result"], result["reason"] = "would remove", how(row)
+            result["result"], result["reason"] = "would remove", how(fresh if fresh["action"]["by"] != "unlink" else row)
             continue
         result["result"], result["reason"] = act(now, row, fresh, clean_seconds)
     return results
