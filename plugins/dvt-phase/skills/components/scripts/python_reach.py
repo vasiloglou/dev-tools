@@ -231,6 +231,7 @@ class Extraction:
         self.idx, self.loaders = index, loaders
         self.todo = deque()
         self.contexts, self.owners = {}, {}
+        self.circular = set()
         self.field_origins = {}
         self.edges, self.gaps = {}, {}
         self.deferred_calls = defaultdict(set)
@@ -254,7 +255,8 @@ class Extraction:
         if binding not in self.contexts:
             if len(self.contexts) >= 1000:
                 raise ValueError(f"analysis context limit reached while scheduling {owner}")
-            node = f"@call{len(self.contexts)}" if owner in self.idx.functions else owner
+            contextual = owner in self.idx.functions or globals_at_call
+            node = f"@call{len(self.contexts)}" if contextual else owner
             self.contexts[binding] = node
             self.owners[node] = owner
             self.todo.append(binding)
@@ -263,6 +265,12 @@ class Extraction:
                 # Only the invocation node has outgoing implementation edges.
                 self.edges[node, "", owner] = ()
         return self.contexts[binding]
+
+    def call_globals(self, owner, mod, env):
+        if not self.owners[owner].endswith((":<module>", ":<script>")):
+            return self.globals_at_call
+        namespace = env if self.enclosing_globals is None else self.enclosing_globals
+        return self.globals_at_call + ((mod, tuple(sorted(namespace.items()))),)
 
     def analyze(self, root):
         self.entry = self.schedule(root)
@@ -281,6 +289,7 @@ class Extraction:
             owner, args, self.globals_at_call = self.todo.popleft()
             self.initializing = {module: dict(names) for module, names in self.globals_at_call}
             invocation = self.contexts[owner, args, self.globals_at_call]
+            self.enclosing_globals = None
             self.evaluated.clear()
             self.skipped.clear()
             mod, name = owner.split(":", 1)
@@ -326,21 +335,35 @@ class Extraction:
                 else:
                     pending.extend(ast.iter_child_nodes(part))
 
+        # The worklist explores alternative import paths without a process-wide
+        # sys.modules. If a cycle has competing first-import contexts, do not
+        # combine their initializer witnesses as though both executions occurred.
+        for mod in self.circular:
+            target = mod + ":<module>"
+            nodes = {node for node, definition in self.owners.items() if definition == target}
+            if len(nodes) > 1:
+                path, tree = self.idx.modules[mod]
+                for node in nodes:
+                    self.gap(node, site(path, tree.body[0]), "ambiguous first import in cycle")
+                self.edges = {edge: sites for edge, sites in self.edges.items()
+                              if edge[0] not in nodes or edge[1] == ""}
+                self.field_calls = {row for row in self.field_calls if row[0] not in nodes}
+
     def statement(self, owner, mod, node, env):
         path = self.idx.modules[mod][0]
         loc = site(path, node)
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             # Decorators, defaults and class bodies execute when the definition is bound.
-            if owner.endswith((":<module>", ":<script>")):
-                env[node.name] = ("definition", f"{mod}:{node.name}")
-            else:
-                env[node.name] = UNKNOWN
             if isinstance(node, ast.ClassDef):
+                outer = self.enclosing_globals
+                self.enclosing_globals = env if outer is None else outer
+                local = self.enclosing_globals.copy()
                 for n in node.body:
                     if isinstance(n, ast.AnnAssign) and not n.value:
-                        self.expr(owner, mod, n.annotation, env)
+                        self.expr(owner, mod, n.annotation, local)
                         continue
-                    self.statement(owner, mod, n, env.copy())
+                    self.statement(owner, mod, n, local)
+                self.enclosing_globals = outer
             expressions = list(node.decorator_list)
             if isinstance(node, ast.ClassDef):
                 expressions += node.bases + [kw.value for kw in node.keywords]
@@ -354,11 +377,18 @@ class Extraction:
                         self.expr(owner, mod, annotation, env)
             if node.decorator_list:
                 self.gap(owner, loc, "definition-time decorator dispatch")
+            if self.enclosing_globals is None and self.owners[owner].endswith((":<module>", ":<script>")):
+                env[node.name] = ("definition", f"{mod}:{node.name}")
+            else:
+                env[node.name] = UNKNOWN
             return
         if isinstance(node, (ast.Import, ast.ImportFrom)):
-            self.idx.bind_import(mod, node, env)
+            imported_names = {}
+            self.idx.bind_import(mod, node, imported_names)
             for alias in node.names:
-                val = env[alias.asname or alias.name.split(".")[0]]
+                local = alias.asname or alias.name.split(".")[0]
+                val = imported_names[local]
+                suspended = self.call_globals(owner, mod, env)
                 if isinstance(node, ast.Import):
                     imported = alias.name
                 else:
@@ -366,13 +396,24 @@ class Extraction:
                     submodule = f"{imported}.{member}"
                     if self.idx.names.get(imported, {}).get(member) in (None, val) and submodule in self.idx.modules:
                         imported = submodule
-                        env[alias.asname or member] = ("module", submodule)
+                        val = ("module", submodule)
                 parts = imported.split(".")
                 for depth in range(1, len(parts) + 1):
                     origin = ".".join(parts[:depth])
                     if origin in self.idx.modules:
                         target = origin + ":<module>"
-                        self.edge(owner, self.schedule(target), [loc])
+                        # Re-importing an active module returns its partial namespace.
+                        # Its initializer must not be scheduled a second time.
+                        marker = "<imported " + origin + ">"
+                        active = [namespace for namespace, _ in suspended]
+                        if origin in active:
+                            self.circular.update(active[active.index(origin):])
+                        elif marker not in env:
+                            self.edge(owner, self.schedule(target, globals_at_call=suspended), [loc])
+                        elif env.get(marker) == UNKNOWN:
+                            self.gap(owner, loc, "conditional import cache state")
+                        env[marker] = ("loaded",)
+                env[local] = val
             return
         if isinstance(node, (ast.With, ast.AsyncWith)):
             self.gap(owner, loc, "implicit context manager entry and exit")
@@ -417,7 +458,7 @@ class Extraction:
         if isinstance(node, ast.If):
             guard = ast.unparse(node.test)
             if guard in ("__name__ == '__main__'", "'__main__' == __name__"):
-                branches = [node.body if owner.endswith(":<script>") else node.orelse]
+                branches = [node.body if self.owners[owner].endswith(":<script>") else node.orelse]
             else:
                 self.expr(owner, mod, node.test, env)
                 self.gap(owner, loc, "conditional truth test")
@@ -672,10 +713,7 @@ class Extraction:
                     arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
                 # During initialization a queued invocation must read the bindings
                 # at this call site, including through calls into another module.
-                globals_at_call = self.globals_at_call
-                if owner.endswith((":<module>", ":<script>")):
-                    globals_at_call = ((mod, tuple(sorted(env.items()))),)
-                dest = self.schedule(key, arguments, globals_at_call)
+                dest = self.schedule(key, arguments, self.call_globals(owner, mod, env))
                 if field_call:
                     creation, declaration, invocation = proof
                     # Keep a field join specific to its construction and call arguments.

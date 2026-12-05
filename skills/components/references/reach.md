@@ -33,3 +33,5 @@ A complete reverse report includes one entry in `unproved` for each selected roo
 A function that reads a global reassigned inside module-level control flow can report an unresolved call. Literal loops track separate break, continue and exhaustion paths. Unpacking an unknown iterable contributes a gap. Calls after a modeled unconditional exit do not contribute witnesses.
 
 Calls made while a script or module initializes carry the modeled global bindings at that call site into the called functions. Calls made before and after a reassignment can therefore have different witnesses.
+
+A call in a class body looks up its callee in the class scope. The called function reads its own module globals. Imports carry the suspended namespaces along the active import chain. When multiple modeled paths could initialize a module in a cycle first, its initializer contributes a gap.

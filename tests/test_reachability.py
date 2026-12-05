@@ -528,3 +528,41 @@ def test_script_captured_callback_survives_original_name_rebinding(tmp_path):
     targets = {row["target"] for row in report["results"]}
     assert "demo:original" in targets
     assert "demo:replacement" not in targets
+
+
+@pytest.mark.parametrize("case", ["class", "nested-class", "cycle", "cycle-from", "three-modules", "cached"])
+def test_initializer_callbacks_match_python(tmp_path, case):
+    definitions = ("def early(): print('early')\ndef late(): print('late')\n"
+                   "action = early\ndef invoke(): action()\n")
+    if case in {"class", "nested-class"}:
+        body = ("    for action in (late,):\n        invoke()\n" if case == "class" else
+                "    action = late\n    class Nested:\n        invoke()\n")
+        (tmp_path / "demo.py").write_text(definitions + "class C:\n" + body)
+        module = "demo"
+    else:
+        (tmp_path / "demo.py").write_text("import a\n")
+        (tmp_path / "a.py").write_text(definitions + "import b\naction = late\n"
+                                       + ("import b\n" if case == "cached" else ""))
+        callback = "import a\na.invoke()\n" if case != "cycle-from" else "from a import invoke\ninvoke()\n"
+        (tmp_path / "b.py").write_text("import c\n" if case == "three-modules" else callback)
+        if case == "three-modules":
+            (tmp_path / "c.py").write_text(callback)
+        module = "a"
+
+    runtime = subprocess.run([sys.executable, "demo.py"], cwd=tmp_path, text=True,
+                             capture_output=True, check=True)
+    assert runtime.stdout.splitlines() == ["early"]
+    report = run(tmp_path, "candidates", "--script", "demo.py")
+    assert report["candidates"][module + ":early"] == "reachable"
+    assert module + ":late" not in {row["target"] for row in report["results"]}
+
+
+def test_competing_circular_import_paths_are_qualified(tmp_path):
+    (tmp_path / "demo.py").write_text("import a\nimport b\n")
+    (tmp_path / "a.py").write_text("def early(): pass\ndef late(): pass\naction = early\n"
+                                   "def invoke(): action()\nimport b\naction = late\n")
+    (tmp_path / "b.py").write_text("import a\na.invoke()\n")
+    report = run(tmp_path, "candidates", "--script", "demo.py")
+    assert report["candidates"]["a:late"] != "reachable"
+    assert report["candidates"]["a:early"] == "gap-qualified"
+    assert any(g["reason"] == "ambiguous first import in cycle" for g in report["gaps"])
