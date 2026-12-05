@@ -1,8 +1,10 @@
-"""Tests for skills/disk-cleanup/scripts/disk_cleanup.py (milestone disk-cleanup, phase 1).
+"""Tests for skills/disk-cleanup/scripts/disk_cleanup.py (milestone disk-cleanup, phases 1 and 2).
 
 Each case builds its own machine under tmp_path (S0.7): a home, a temp folder, a PATH of the test's
 own, a clock, and repositories with a bare repository as their remote. The T numbers are the cases
-of section 8 of .planning/milestones/disk-cleanup/notes/phase-1-spec.md. T41 is in test_sync.py.
+of section 8 of .planning/milestones/disk-cleanup/notes/phase-1-spec.md (T1 to T57; T41 is in
+test_sync.py) and of phase-2-spec.md (T58 to T88). A case that removes removes only on its own
+machine under tmp_path.
 """
 
 from __future__ import annotations
@@ -1110,3 +1112,647 @@ def test_r1_f14_the_skill_says_git_deletes_ignored_files_without_asking():
     text = (SCRIPT.parents[1] / "SKILL.md").read_text()
     assert "refuses if the worktree changed since the scan" not in text
     assert "deletes its ignored files" in text
+
+
+# ================================================================== phase 2: remove (phase-2-spec.md)
+
+MIB = 2**20
+RESULT_LINE = re.compile(r"^\s*(would remove|removed in part|removed|refused)\s+((?:worktree|scratch|history|cache)-[0-9a-f]+)\s")
+
+
+@pytest.fixture
+def rm(box, monkeypatch, capsys):
+    """Run ``remove`` through main on the box's machine; the plan and the settings live beside the
+    box, not in it, so a snapshot of the box sees only what the command did."""
+    settings = box.root.parent / "settings.json"
+    settings.write_text(json.dumps(box.settings()))
+    monkeypatch.setattr(box.dc, "SETTINGS_FILE", settings)
+
+    def run(report, ids, reviewed=(), yes=False, *, probe=None, free=None, argv=None):
+        plan = box.root.parent / "plan.json"
+        plan.write_text(json.dumps(report))
+        args = argv if argv is not None else ["remove", "--plan", str(plan), "--ids", ",".join(ids)]
+        if argv is None and reviewed:
+            args += ["--reviewed", ",".join(reviewed)]
+        if argv is None and yes:
+            args.append("--yes")
+        capsys.readouterr()
+        code = code_of(lambda: box.dc.main(args, machine=box.machine, probe=probe,
+                                           free=free or (lambda: box.machine.free_bytes)))
+        out = capsys.readouterr()
+        return code, out.out, out.err
+    return run
+
+
+def results(out: str) -> dict:
+    """{id: result word} from the printed lines of remove."""
+    found = {}
+    for line in out.splitlines():
+        match = RESULT_LINE.match(line)
+        if match:
+            found[match.group(2)] = match.group(1)
+    return found
+
+
+def line_of(out: str, row_id: str) -> str:
+    return next(line for line in out.splitlines() if row_id in line)
+
+
+def uv_stub(box, cache: Path, *, clean: str = "") -> Path:
+    """A stub uv: ``cache dir`` names the folder; ``cache clean`` writes a marker and removes it."""
+    marker = box.root.parent / "uv-cleaned"
+    box.stub("uv", f'case "$1 $2" in\n"cache dir") echo {cache};;\n'
+                   f'"cache clean") {clean or ""}/usr/bin/touch {marker}; /bin/rm -rf {cache};;\nesac')
+    return marker
+
+
+def replaced(path: Path) -> Path:
+    """Put a new file in place of path, with the same bytes and times: another file number."""
+    info = path.stat()
+    fresh = path.with_name(path.name + ".new")
+    fresh.write_bytes(path.read_bytes())
+    os.replace(fresh, path)
+    os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+    return path
+
+
+def moved_and_made_again(box, path: Path, away: Path) -> None:
+    """The entry renamed away (so its file numbers are not reused), and one like it made at the path."""
+    away.parent.mkdir(parents=True, exist_ok=True)
+    path.rename(away)
+    box.entry(path)
+
+
+def test_t58_without_yes_nothing_is_removed(box, rm):
+    main = box.repo()
+    wt = box.worktree(main, name="clean")
+    entry = box.entry(box.scratch / "task")
+    cache = box.entry(box.root / "uvcache")
+    marker = uv_stub(box, cache)
+    report = box.scan()
+    ids = [one(report, k, p)["id"] for k, p in (("worktree", wt), ("scratch", entry), ("cache", cache))]
+    assert {r["tier"] for r in report["rows"] if r["id"] in ids} == {"safe"}
+    before = snapshot(box.root)
+    code, out, _ = rm(report, ids)
+    assert code == 0, out
+    assert results(out) == {i: "would remove" for i in ids}
+    assert snapshot(box.root) == before
+    assert not marker.exists()
+
+
+def test_t59_safe_rows_named_with_yes_are_removed_by_their_owners(box, rm):
+    main = box.repo()
+    wt = box.worktree(main, name="clean")
+    entry = box.entry(box.scratch / "task")
+    cache = box.entry(box.root / "uvcache")
+    marker = uv_stub(box, cache)
+    report = box.scan()
+    ids = [one(report, k, p)["id"] for k, p in (("worktree", wt), ("scratch", entry), ("cache", cache))]
+    code, out, _ = rm(report, ids, yes=True, free=lambda: 51 * 2**30)
+    assert code == 0, out
+    assert results(out) == {i: "removed" for i in ids}
+    assert not wt.exists() and str(wt) not in box.git(main, "worktree", "list").stdout
+    assert box.git(main, "branch", "--list", "clean").stdout.strip()
+    assert not entry.exists() and box.scratch.is_dir()
+    assert marker.exists() and not cache.exists()
+    last = out.strip().splitlines()[-1]
+    assert "50.0 GB before" in last and "51.0 GB after" in last
+
+
+def test_t60_a_review_row_needs_reviewed(box, rm):
+    main = box.repo()
+    venv = box.worktree(main, name="venv")
+    box.file(venv / ".venv" / "lib.py", 1000)
+    box.age_git(venv)
+    entry = box.entry(box.temp / "run-1")
+    report = box.scan()
+    ids = [one(report, "worktree", venv)["id"], one(report, "scratch", entry)["id"]]
+    assert {r["tier"] for r in report["rows"] if r["id"] in ids} == {"review"}
+    code, out, _ = rm(report, ids, yes=True)
+    assert code == 1 and results(out) == {i: "refused" for i in ids}
+    assert "--reviewed" in line_of(out, ids[0])
+    assert venv.exists() and entry.exists()
+    code, out, _ = rm(report, ids, reviewed=ids, yes=True)
+    assert code == 0, out
+    assert not venv.exists() and not entry.exists()
+
+
+def test_t61_a_keep_row_is_refused_whatever_is_passed(box, rm):
+    wt = box.worktree(box.repo())
+    entry = box.entry(box.scratch / "service")
+    os.mkfifo(entry / "pipe")
+    box.age(entry)
+    box.set(cwds=frozenset({str(wt)}))
+    report = box.scan()
+    ids = [one(report, "worktree", wt)["id"], one(report, "scratch", entry)["id"]]
+    assert {r["tier"] for r in report["rows"] if r["id"] in ids} == {"keep"}
+    code, out, _ = rm(report, ids, reviewed=ids, yes=True)
+    assert code == 1 and results(out) == {i: "refused" for i in ids}
+    assert all("keep" in line_of(out, i) for i in ids)
+    assert wt.exists() and entry.exists()
+
+
+def test_t62_a_process_that_moved_in_since_the_scan_refuses_the_row(box, rm):
+    wt = box.worktree(box.repo())
+    entry = box.entry(box.scratch / "task")
+    report = box.scan()
+    ids = [one(report, "worktree", wt)["id"], one(report, "scratch", entry)["id"]]
+    box.set(cwds=frozenset({str(wt), str(entry)}))
+    code, out, _ = rm(report, ids, yes=True)
+    assert code == 1 and results(out) == {i: "refused" for i in ids}
+    for i in ids:
+        assert "changed since the scan" in line_of(out, i) and "tier" in line_of(out, i)
+    assert wt.exists() and entry.exists()
+
+
+def test_t63_a_file_modified_since_the_scan_refuses_the_row(box, rm):
+    wt = box.worktree(box.repo())
+    entry = box.entry(box.scratch / "task")
+    report = box.scan()
+    ids = [one(report, "worktree", wt)["id"], one(report, "scratch", entry)["id"]]
+    (wt / "README").write_text("edited after the scan\n")
+    box.file(entry / "data.bin", 3 * MIB)
+    box.age(entry)
+    code, out, _ = rm(report, ids, yes=True)
+    assert code == 1 and results(out) == {i: "refused" for i in ids}
+    assert all("changed since the scan" in line_of(out, i) for i in ids)
+    assert (wt / "README").read_text() == "edited after the scan\n" and entry.exists()
+
+
+def test_t64_a_commit_made_since_the_scan_refuses_the_row(box, rm):
+    main = box.repo()
+    wt = box.worktree(main, name="pushed")
+    report = box.scan()
+    row_id = one(report, "worktree", wt)["id"]
+    box.commit(wt)
+    box.git(wt, "push", "-q", "origin", "pushed")
+    box.age_git(wt)
+    assert one(box.scan(), "worktree", wt)["tier"] == "safe"
+    code, out, _ = rm(report, [row_id], yes=True)
+    assert code == 1 and "facts" in line_of(out, row_id)
+    assert wt.exists()
+
+
+def test_t65_an_ignored_file_that_appeared_or_was_replaced_refuses_the_row(box, rm):
+    main = box.repo()
+    clean = box.worktree(main, name="clean")
+    carried = box.worktree(main, name="carried")
+    kept = box.file(carried / "out" / "results.csv", 100)
+    box.age_git(carried)
+    report = box.scan()
+    ids = [one(report, "worktree", clean)["id"], one(report, "worktree", carried)["id"]]
+    box.file(clean / "out" / "late.csv", 100)
+    replaced(kept)
+    code, out, _ = rm(report, ids, reviewed=ids[1:], yes=True)
+    assert code == 1 and results(out) == {i: "refused" for i in ids}
+    assert (clean / "out" / "late.csv").exists() and kept.exists()
+
+
+def test_t66_a_row_whose_entry_member_or_session_was_replaced_is_refused_whole(box, rm):
+    away = box.root.parent / "away"
+    entry = box.entry(box.scratch / "task")
+    small = [box.entry(box.scratch / f"small-{n}", size=10) for n in range(12)]
+    sessions = [box.file(box.home / ".claude/projects/p" / f"{uuid.UUID(int=n)}.jsonl") for n in (1, 2)]
+    report = box.scan(box.settings(min_mb=1))
+    gathered = [r for r in rows(report, "scratch") if len(r["members"]) == 12]
+    assert len(gathered) == 1
+    ids = [one(report, "scratch", entry)["id"], gathered[0]["id"],
+           one(report, "history", box.home / ".claude/projects")["id"]]
+    moved_and_made_again(box, entry, away / "task")
+    moved_and_made_again(box, small[5], away / "small-5")
+    replaced(sessions[0])
+    code, out, _ = rm(report, ids, reviewed=ids[2:], yes=True)
+    assert code == 1 and results(out) == {i: "refused" for i in ids}
+    assert entry.exists() and all(path.exists() for path in small) and all(p.exists() for p in sessions)
+
+
+def test_t67_a_file_under_a_member_replaced_by_one_of_the_same_size_and_time(box, rm):
+    entry = box.entry(box.scratch / "task")
+    report = box.scan()
+    row_id = one(report, "scratch", entry)["id"]
+    replaced(entry / "data.bin")
+    box.age(entry)
+    code, out, _ = rm(report, [row_id], yes=True)
+    assert code == 1 and "members" in line_of(out, row_id)
+    assert entry.exists()
+
+
+def test_t68_a_tool_cache_is_held_to_its_folder_and_tier_only(box, rm):
+    cache = box.entry(box.root / "uvcache")
+    marker = uv_stub(box, cache)
+    report = box.scan()
+    row_id = one(report, "cache", cache)["id"]
+    box.file(cache / "written-after-the-scan", 5000)
+    code, out, _ = rm(report, [row_id], yes=True)
+    assert code == 0, out
+    assert marker.exists() and not cache.exists()
+    marker.unlink()
+    box.entry(cache)
+    report = box.scan()
+    row_id = one(report, "cache", cache)["id"]
+    moved_and_made_again(box, cache, box.root.parent / "away" / "uvcache")
+    code, out, _ = rm(report, [row_id], yes=True)
+    assert code == 1 and "facts" in line_of(out, row_id)
+    assert not marker.exists() and cache.exists()
+
+
+def test_t69_a_plan_or_arguments_it_cannot_use_exit_2_before_anything(box, rm):
+    entry = box.entry(box.scratch / "task")
+    report = box.scan()
+    row = one(report, "scratch", entry)
+    no_blocked = json.loads(json.dumps(report))
+    del one(no_blocked, "scratch", entry)["blocked"]
+    cases = [({**report, "version": 2}, [row["id"]], ()),
+             ({**report, "rows": report["rows"] + [dict(row)]}, [row["id"]], ()),
+             (no_blocked, [row["id"]], ()),
+             (report, ["scratch-000000000000"], ()),
+             (report, [row["id"]], ("scratch-000000000000",)),
+             (report, [""], ())]
+    before = snapshot(box.root)
+    for plan, ids, reviewed in cases:
+        code, _, err = rm(plan, ids, reviewed=reviewed, yes=True)
+        assert code == 2 and err.strip(), (ids, reviewed)
+    assert snapshot(box.root) == before
+
+
+def logging_git(box, *, refuse_remove: bool = False) -> Path:
+    """A git on the fixture's PATH that logs its arguments and runs the real one."""
+    log = box.root.parent / "git.log"
+    (box.bin / "git").unlink()
+    refuse = ('case "$*" in *"worktree remove"*) echo "fatal: refused by the test" >&2; exit 128;; esac\n'
+              if refuse_remove else "")
+    box.stub("git", f'printf "%s\\n" "$*" >> {log}\n{refuse}exec {GIT} "$@"')
+    return log
+
+
+def test_t70_a_worktree_is_removed_by_git_worktree_remove_and_nothing_more(box, rm):
+    main = box.repo()
+    gone = box.worktree(main, name="gone")
+    other = box.worktree(main, name="other")
+    clean = box.worktree(main, name="clean")
+    shutil.rmtree(gone)
+    shutil.rmtree(other)
+    log = logging_git(box)
+    report = box.scan()
+    ids = [one(report, "worktree", gone)["id"], one(report, "worktree", clean)["id"]]
+    code, out, _ = rm(report, ids, reviewed=ids[:1], yes=True)
+    assert code == 0, out
+    listed = box.git(main, "worktree", "list", "--porcelain").stdout
+    assert str(gone) not in listed and str(clean) not in listed and str(other) in listed
+    calls = log.read_text().splitlines()
+    removes = [c for c in calls if "worktree remove" in c]
+    assert len(removes) == 2 and {c.split()[-1] for c in removes} == {str(gone), str(clean)}
+    assert not any("--force" in c or " -f" in c or "prune" in c for c in calls)
+    for name in ("gone", "other", "clean"):
+        assert box.git(main, "branch", "--list", name).stdout.strip(), name
+
+
+def test_t71_a_blocked_row_is_refused_whatever_gave_its_tier(box, rm):
+    main = box.repo()
+    lost = box.worktree(main, name="lost", detached=True, old=False)
+    box.commit(lost)
+    holder = box.worktree(main, name="holder")
+    box.worktree(main, holder / "build" / "nested", name="nested")
+    box.age_git(holder)
+    split = box.worktree(main, name="split")
+    box.git(split, "update-index", "--split-index")
+    box.age_git(split)
+    loose = box.repo("loose", remote=False, parent=box.scratch)
+    box.age(loose)
+    report = box.scan()
+    named = [one(report, "worktree", p) for p in (lost, holder, split)] + [one(report, "scratch", loose)]
+    assert all(r["blocked"] for r in named) and {r["tier"] for r in named} == {"review"}
+    ids = [r["id"] for r in named]
+    code, out, _ = rm(report, ids, reviewed=ids, yes=True)
+    assert code == 1 and results(out) == {i: "refused" for i in ids}
+    assert all("blocked" in line_of(out, i) for i in ids)
+    assert lost.exists() and holder.exists() and split.exists() and loose.exists()
+
+
+def test_t72_when_git_refuses_the_row_is_refused_with_its_message(box, rm):
+    wt = box.worktree(box.repo())
+    logging_git(box, refuse_remove=True)
+    report = box.scan()
+    row_id = one(report, "worktree", wt)["id"]
+    code, out, _ = rm(report, [row_id], yes=True)
+    assert code == 1 and results(out) == {row_id: "refused"}
+    assert "refused by the test" in line_of(out, row_id)
+    assert wt.exists()
+
+
+def test_t73_caches_are_cleaned_by_their_tool_in_time_or_unlinked(box):
+    slow = box.entry(box.root / "uvcache")
+    uv_stub(box, slow, clean="/bin/sleep 30; ")
+    pipcache = box.entry(box.root / "pipcache")
+    pip_marker = box.root.parent / "pip-purged"
+    box.stub("pip", f'case "$1 $2" in\n"cache dir") echo {pipcache};;\n"cache purge") /usr/bin/touch {pip_marker};;\nesac')
+    brewcache = box.entry(box.root / "Caches" / "Homebrew")
+    sibling = box.entry(box.root / "Caches" / "other")
+    npmcache = box.entry(box.home / ".npm" / "_cacache")
+    npmlogs = box.entry(box.home / ".npm" / "_logs")
+    report = box.scan(kinds=("cache",))
+    ids = {p: one(report, "cache", p)["id"] for p in (slow, pipcache, brewcache, npmcache)}
+    started = time.monotonic()
+    found = box.dc.remove_rows(box.machine, box.settings(), report, list(ids.values()), set(), yes=True,
+                               clean_seconds=1)
+    assert time.monotonic() - started < 20
+    by_id = {r["id"]: r for r in found}
+    assert by_id[ids[slow]]["result"] == "refused" and "stopped after 1 s" in by_id[ids[slow]]["reason"]
+    assert slow.exists()
+    assert by_id[ids[pipcache]]["result"] == "removed" and pip_marker.exists()
+    assert by_id[ids[brewcache]]["result"] == "removed" and not brewcache.exists() and sibling.exists()
+    assert by_id[ids[npmcache]]["result"] == "removed" and not npmcache.exists() and npmlogs.exists()
+
+
+def test_t74_nothing_outside_the_folders_the_machine_gives_is_unlinked(box, rm):
+    outside = box.entry(box.root / "elsewhere" / "keep-me")
+    entry = box.entry(box.scratch / "task")
+    stray = box.file(box.root / "elsewhere" / "stray.jsonl")
+    box.file(box.home / ".claude/projects/p" / f"{uuid.UUID(int=3)}.jsonl")
+    report = box.scan()
+    edited = json.loads(json.dumps(report))
+    scratch = one(edited, "scratch", entry)
+    scratch["path"] = str(outside)
+    scratch["members"][0].update(path=str(outside), device=outside.stat().st_dev, inode=outside.stat().st_ino)
+    history = one(edited, "history", box.home / ".claude/projects")
+    history["members"].append({"path": str(stray), "device": stray.stat().st_dev, "inode": stray.stat().st_ino,
+                               "bytes": stray.stat().st_blocks * 512, "newest": stray.stat().st_mtime})
+    code, out, _ = rm(edited, [scratch["id"], history["id"]], reviewed=[history["id"]], yes=True)
+    assert code == 1
+    assert "not in a scratch folder" in line_of(out, scratch["id"])
+    assert "changed since the scan" in line_of(out, history["id"])
+    member = {"path": str(outside), "device": outside.stat().st_dev, "inode": outside.stat().st_ino}
+    assert "outside the folder it was found in" in box.dc.unlink_member(box.temp, member, box.machine)
+    assert outside.exists() and stray.exists() and entry.exists()
+
+
+def test_t75_a_link_swapped_in_after_the_look_is_not_followed(box, rm, monkeypatch):
+    projects = box.home / ".claude/projects"
+    name = f"{uuid.UUID(int=4)}.jsonl"
+    box.file(projects / "p" / name)
+    target = box.root / "outside"
+    decoy = box.file(target / name)
+    report = box.scan(kinds=("history",))
+    row_id = one(report, "history", projects)["id"]
+    real = box.dc.judge_again
+
+    def judged_then_swapped(*args, **kwargs):
+        answer = real(*args, **kwargs)
+        (projects / "p").rename(box.root.parent / "p-away")
+        (projects / "p").symlink_to(target)
+        return answer
+
+    monkeypatch.setattr(box.dc, "judge_again", judged_then_swapped)
+    code, out, _ = rm(report, [row_id], reviewed=[row_id], yes=True)
+    assert code == 1 and results(out) == {row_id: "refused"}
+    assert "reached through a link" in line_of(out, row_id)
+    assert decoy.exists()
+
+
+def test_t76_a_member_another_user_owns_is_not_unlinked(box):
+    entry = box.entry(box.scratch / "task")
+    member = {"path": str(entry), "device": entry.stat().st_dev, "inode": entry.stat().st_ino}
+    other = dataclasses.replace(box.machine, uid=box.machine.uid + 1)
+    assert "another user owns it" in box.dc.unlink_member(box.scratch, member, other)
+    assert entry.exists()
+
+
+def test_t77_a_history_row_removes_its_listed_sessions_and_nothing_else(box, rm):
+    projects = box.home / ".claude/projects"
+    first = box.file(projects / "p" / f"{uuid.UUID(int=5)}.jsonl")
+    second = box.file(projects / "q" / f"{uuid.UUID(int=6)}.jsonl")
+    beside = box.entry(second.with_suffix(""))
+    newer = box.file(projects / "p" / f"{uuid.UUID(int=8)}.jsonl", when=RECENT)
+    memory = box.entry(projects / "p" / "memory")
+    notes = box.file(projects / "p" / "notes.jsonl")
+    report = box.scan(kinds=("history",))
+    row = one(report, "history", projects)
+    assert sorted(m["path"] for m in row["members"]) == sorted([str(first), str(second)])
+    code, out, _ = rm(report, [row["id"]], reviewed=[row["id"]], yes=True)
+    assert code == 0, out
+    assert not first.exists() and not second.exists() and not beside.exists()
+    assert newer.exists() and memory.exists() and notes.exists()
+
+
+def test_t78_one_refusal_makes_exit_1_and_the_other_rows_are_still_handled(box, rm):
+    changed = box.entry(box.scratch / "changed")
+    fine = box.entry(box.scratch / "fine")
+    report = box.scan()
+    ids = [one(report, "scratch", changed)["id"], one(report, "scratch", fine)["id"]]
+    box.file(changed / "late.bin", 10)
+    box.age(changed)
+    code, out, _ = rm(report, ids, yes=True)
+    assert code == 1 and results(out) == {ids[0]: "refused", ids[1]: "removed"}
+    assert changed.exists() and not fine.exists()
+    assert "before" in out.strip().splitlines()[-1]
+
+
+def test_t79_build_output_removes_its_listed_paths_only(box, rm):
+    main = box.repo()
+    box.file(main / ".venv" / "lib.py", 1000)
+    box.file(main / "node_modules" / "x" / "index.js", 1000)
+    carried = box.file(main / "out" / "results.csv", 100)
+    report = box.scan(kinds=("cache",))
+    row_id = one(report, "cache", main)["id"]
+    code, out, _ = rm(report, [row_id], reviewed=[row_id], yes=True)
+    assert code == 0, out
+    assert not (main / ".venv").exists() and not (main / "node_modules").exists()
+    assert carried.exists() and (main / "README").exists() and (main / ".git").is_dir()
+
+
+def test_t80_the_command_removes_only_on_the_machine_it_runs_on(box, tmp_path):
+    main = box.repo()
+    real_old = time.time() - 30 * DAY
+    entry = box.entry(box.scratch / "task", when=real_old)
+    decoys = tmp_path / "decoys"
+    box.entry(decoys / "keep-me", when=real_old)
+    before = snapshot(decoys)
+    env = {"HOME": str(box.home), "TMPDIR": str(box.temp), "PATH": str(box.bin),
+           "DISK_CLEANUP_TEMP": str(box.temp), "LANG": "C"}
+    plan = tmp_path / "plan.json"
+    done = subprocess.run([sys.executable, str(SCRIPT), "scan", "--kinds", "scratch", "--json", str(plan)], cwd=main,
+                          env=env, capture_output=True, text=True, timeout=300)
+    assert done.returncode == 0, done.stderr
+    row = one(json.loads(plan.read_text()), "scratch", entry.resolve())
+    assert row["tier"] == "safe", row
+    done = subprocess.run([sys.executable, str(SCRIPT), "remove", "--plan", str(plan), "--ids", row["id"], "--yes"],
+                          cwd=main, env=env, capture_output=True, text=True, timeout=300)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not entry.exists()
+    assert snapshot(decoys) == before
+
+
+def test_t81_the_printed_report_is_not_a_plan(box, rm, tmp_path):
+    entry = box.entry(box.scratch / "task")
+    report = box.scan()
+    printed = tmp_path / "printed.txt"
+    printed.write_text("\n".join(box.dc.render(report)) + "\n")
+    code, _, err = rm(report, [], argv=["remove", "--plan", str(printed), "--ids", one(report, "scratch", entry)["id"]])
+    assert code == 2 and err.strip()
+    assert entry.exists()
+
+
+def test_t85_removing_a_gathered_row_reaches_only_its_members(box, rm):
+    small = [box.entry(box.scratch / f"small-{n}", size=10) for n in range(12)]
+    report = box.scan(box.settings(min_mb=1))
+    gathered = [r for r in rows(report, "scratch") if len(r["members"]) == 12]
+    assert len(gathered) == 1 and gathered[0]["tier"] == "safe"
+    late = box.entry(box.scratch / "small-late", size=10)
+    code, out, _ = rm(report, [gathered[0]["id"]], yes=True)
+    assert code == 0, out
+    assert not any(path.exists() for path in small) and late.exists()
+
+
+def test_t86_a_worktree_holding_another_is_refused_and_judged_alone_after(box, rm):
+    main = box.repo()
+    holder = box.worktree(main, name="holder")
+    nested = box.worktree(main, holder / "build" / "nested", name="nested")
+    box.age_git(holder)
+    report = box.scan()
+    ids = [one(report, "worktree", nested)["id"], one(report, "worktree", holder)["id"]]
+    assert one(report, "worktree", nested)["tier"] == "safe"
+    code, out, _ = rm(report, ids, yes=True, reviewed=ids[1:])
+    assert code == 1 and results(out) == {ids[0]: "removed", ids[1]: "refused"}
+    assert not nested.exists() and holder.exists()
+    assert one(box.scan(), "worktree", holder)["blocked"] == []
+
+
+@pytest.mark.skipif(AS_ROOT, reason="root reads a folder of mode 0")
+def test_t87_an_unlink_stopped_part_way_says_so(box, rm):
+    entry = box.entry(box.scratch / "task")
+    shut = entry / "shut"
+    shut.mkdir()
+    box.age(entry)
+    shut.chmod(0)
+    try:
+        report = box.scan()
+        row = one(report, "scratch", entry)
+        assert row["tier"] == "review"
+        code, out, _ = rm(report, [row["id"]], reviewed=[row["id"]], yes=True)
+    finally:
+        shut.chmod(0o755)
+    assert code == 1 and results(out)[row["id"]] in {"removed in part", "refused"}
+    assert "shut" in line_of(out, row["id"])
+
+
+def test_t88_liveness_is_read_again_before_each_row(box, rm):
+    first = box.entry(box.scratch / "first")
+    second = box.entry(box.scratch / "second")
+    wt = box.worktree(box.repo())
+    report = box.scan()
+    ids = [one(report, "scratch", first)["id"], one(report, "scratch", second)["id"]]
+    calls = []
+
+    def probe():
+        calls.append(1)
+        return (frozenset({str(second)}) if len(calls) > 1 else frozenset()), "lsof"
+
+    code, out, _ = rm(report, ids, yes=True, probe=probe)
+    assert code == 1 and results(out) == {ids[0]: "removed", ids[1]: "refused"}
+    assert "tier" in line_of(out, ids[1]) and second.exists()
+    wt_id = one(report, "worktree", wt)["id"]
+    code, out, _ = rm(report, [wt_id], yes=True, probe=lambda: (None, "unknown"))
+    assert code == 1 and "tier" in line_of(out, wt_id) and wt.exists()
+
+
+# ------------------------------------------------------------------ the page (6.8)
+
+PAGE = ROOT / "docs" / "cleanup.html"
+PAGE_NOW = 1_796_115_600.0                 # 2026-12-01T09:00:00Z
+PAGE_OLD = PAGE_NOW - 40 * DAY
+CAPTURE = re.compile(r'<pre data-capture="([a-z-]+)">(.*?)</pre>', re.S)
+
+
+def page_machine(dc, root: Path) -> Box:
+    """The machine the page's captures come from. Its rows depend on no user id (no Claude scratch
+    folder), and its sizes print alike on APFS and ext4: whole megabytes, little else."""
+    box = Box(dc, root, temp_in_home=True)
+    main = box.home / "src" / "shop"
+    main.mkdir(parents=True)
+    box.git(main, "init", "-q", "-b", "main")
+    (main / ".gitignore").write_text(GITIGNORE)
+    (main / "assets.bin").write_bytes(b"a" * (3 * MIB))
+    box.git(main, "add", "-A")
+    box.git(main, "commit", "-q", "-m", "start")
+    bare = box.root / "remotes" / "shop.git"
+    box.git(box.root, "init", "-q", "--bare", str(bare))
+    box.git(main, "remote", "add", "origin", str(bare))
+    box.git(main, "push", "-q", "origin", "main")
+    box.git(main, "fetch", "-q", "origin")
+    for name in ("fix-login", "new-search"):
+        wt = box.worktree(main, name=name, old=False)
+        box.git(wt, "push", "-q", "origin", name)
+        box.age_git(wt, PAGE_OLD)
+    box.file(main / ".claude/worktrees/new-search/notes.txt", 100, PAGE_OLD)
+    box.entry(box.temp / "run-1842", size=2 * MIB, when=PAGE_OLD)
+    projects = box.home / ".claude/projects/-src-shop"
+    for n, when in ((11, PAGE_OLD), (12, PAGE_OLD), (13, PAGE_NOW - 7200)):
+        box.file(projects / f"{uuid.UUID(int=n)}.jsonl", MIB, when)
+    cache = box.entry(box.home / ".cache" / "uv", size=5 * MIB, when=PAGE_OLD)
+    box.stub("uv", f'case "$1 $2" in\n"cache dir") echo {cache};;\n"cache clean") /bin/rm -rf {cache};;\nesac')
+    box.set(now=PAGE_NOW, here=main, free_bytes=50 * 2**30, total_bytes=500 * 2**30)
+    return box
+
+
+def captures() -> list:
+    found = []
+    for name, body in CAPTURE.findall(PAGE.read_text()):
+        lines = __import__("html").unescape(re.sub(r"<[^>]+>", "", body)).splitlines()
+        assert lines and lines[0].startswith("$ "), name
+        found.append((name, lines[0][2:], lines[1:]))
+    return found
+
+
+def test_t82_capture_the_pages_captures_are_what_the_command_prints(dc, tmp_path, monkeypatch, capsys):
+    box = page_machine(dc, tmp_path / "page")
+    monkeypatch.setattr(dc, "SETTINGS_FILE", tmp_path / "absent.json")
+    monkeypatch.chdir(tmp_path)
+    shown = captures()
+    assert [name for name, _, _ in shown] == ["scan", "dry-run", "remove"]
+    removed = []
+
+    def free():
+        return box.machine.free_bytes + sum(r["bytes"] for r in json.loads((tmp_path / "scan.json").read_text())["rows"]
+                                            if r["id"] in removed)
+
+    for name, command, expected in shown:
+        argv = command.split()
+        assert argv[:2] == ["python3", ".claude/skills/disk-cleanup/scripts/disk_cleanup.py"], command
+        if name == "dry-run":   # between the scan and the removal, a build wrote to ~/tmp/run-1842
+            replaced(box.temp / "run-1842" / "data.bin")
+            box.age(box.temp / "run-1842", PAGE_OLD)
+        if name == "remove":
+            removed[:] = argv[argv.index("--ids") + 1].split(",")
+        capsys.readouterr()
+        code = code_of(lambda: dc.main(argv[2:], machine=box.machine, probe=None, free=free))
+        printed = capsys.readouterr().out.splitlines()
+        assert printed == expected, (name, printed)
+        if name == "scan":
+            report = json.loads((tmp_path / "scan.json").read_text())
+            for tier in dc.TIERS:
+                tiered = [r["bytes"] for r in report["rows"] if r["tier"] == tier]
+                for count in tiered + ([sum(tiered)] if tiered else []):
+                    assert count % MIB < 40 * 1024 or count < MIB, (tier, count)
+            assert code == 0
+
+
+def test_t83_every_page_has_the_same_navigation(dc):
+    navs = {}
+    for page in sorted((ROOT / "docs").glob("*.html")):
+        nav = re.search(r"<nav>(.*?)</nav>", page.read_text(), re.S)
+        assert nav, page.name
+        navs[page.name] = nav.group(1)
+    links = {name: re.findall(r'href="([a-z-]+\.html)"', nav) for name, nav in navs.items()}
+    assert "cleanup.html" in navs
+    assert len({tuple(found) for found in links.values()}) == 1, links
+    assert "cleanup.html" in links["cleanup.html"]
+    for name, nav in navs.items():
+        assert nav.count('aria-current="page"') <= 1, name
+    assert '<a href="cleanup.html" aria-current="page">' in navs["cleanup.html"]
+
+
+@pytest.mark.parametrize("plugin", ["dvt-phase", "dvt-milestone"])
+def test_t84_the_built_skill_says_how_to_remove(plugin):
+    text = (ROOT / "plugins" / plugin / "skills" / "disk-cleanup" / "SKILL.md").read_text()
+    assert "disk_cleanup.py remove" in text and "--reviewed" in text and "--yes" in text
+    assert "removes nothing" not in text.lower() and "Removes nothing" not in text

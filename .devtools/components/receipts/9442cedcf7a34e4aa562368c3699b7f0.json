@@ -1,0 +1,70 @@
+{
+  "query": "page capture compared with command output",
+  "time": "2026-12-05T04:15:50.853809+00:00",
+  "head": "ae696adaae8353d46d84bf46f127101d5de5b7ae",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "devtools/sync.py",
+      "symbols": [
+        "devtools.sync.open_source",
+        "devtools.sync.covers",
+        "devtools.sync.walk_project"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.git",
+        "skills.components.scripts.components_index.shown",
+        "skills.components.scripts.components_index.git_bytes",
+        "skills.components.scripts.components_index.settings_error",
+        "skills.components.scripts.components_index.symbols"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/disk-cleanup/scripts/disk_cleanup.py",
+      "symbols": [
+        "skills.disk-cleanup.scripts.disk_cleanup.ask",
+        "skills.disk-cleanup.scripts.disk_cleanup.tool_env",
+        "skills.disk-cleanup.scripts.disk_cleanup.git",
+        "skills.disk-cleanup.scripts.disk_cleanup.git_out",
+        "skills.disk-cleanup.scripts.disk_cleanup.is_live"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.parse_plan",
+        "skills.phase.process-phase.scripts.phase_tool.wave_shared_paths",
+        "skills.phase.process-phase.scripts.phase_tool.check_plans",
+        "skills.phase.process-phase.scripts.phase_tool.changed_paths",
+        "skills.phase.process-phase.scripts.phase_tool.trial_gnd"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "9442cedcf7a34e4aa562368c3699b7f0"
+}
