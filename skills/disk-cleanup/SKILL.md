@@ -1,6 +1,6 @@
 ---
 name: disk-cleanup
-description: Finds what coding agents (Claude Code, Codex, Gemini) leave on any machine's disk -- git worktrees, scratch folders in the temp directory, session history, package caches and build output -- and reports each in a tier, safe, review or keep, with the evidence for it. The scan reads and changes nothing. Use when the disk is full or nearly full, or when asked to free space, clean up after agents, or find stale worktrees, temp folders or caches. Removes nothing itself yet; it names the command for the rows a tool already removes safely.
+description: Finds what coding agents (Claude Code, Codex, Gemini) leave on any machine's disk -- git worktrees, scratch folders in the temp directory, session history, package caches and build output -- and reports each in a tier, safe, review or keep, with the evidence for it. The scan reads and changes nothing. Use when the disk is full or nearly full, or when asked to free space, clean up after agents, or find stale worktrees, temp folders or caches. Removes only the rows the user approves, each judged again first, by the tool that owns it.
 ---
 
 # Clean up what coding agents leave on the disk
@@ -9,9 +9,10 @@ Agents leave worktrees, scratch folders, session history and caches behind, and
 some of it is the only copy of work. This skill finds all of it, says what each
 item is and why it is or is not safe to remove, and leaves the choice to the user.
 
-**This version removes nothing.** The script has one command, `scan`, which only
-reads. Removal comes in a later release. Until then a few rows name a command the
-user can run (step 5); every other row waits.
+The script has two commands. `disk_cleanup.py scan` only reads.
+`disk_cleanup.py remove` removes the rows the user names, and only after it has
+looked at each one again: a row whose tier or facts changed since the scan is
+refused.
 
 What the scan cannot see, so a `safe` row is never a promise:
 
@@ -73,24 +74,35 @@ All of it can be said in plain words ("just the worktrees", "also look in
 
 4. **Ask per group.** A group is one tier of one kind, or one row the user names.
    Ask "remove these?" once per group, never once for everything. A `review` row
-   is asked about on its own, with its evidence. Never offer a `keep` row.
+   is asked about on its own, with its evidence. Never offer a `keep` row, or a row
+   whose evidence says `blocked`: `remove` refuses both whatever is passed.
 
-5. **Say what removal does for each kind** the user approved:
+5. **Remove the group the user approved**, first as a dry run:
 
-   | Row | What the user can run now |
+   ```bash
+   python3 <tool> remove --plan "$SCRATCH/disk-scan.json" --ids <the group's ids> --reviewed <its review ids>
+   ```
+
+   Leave `--reviewed` off when the group has no `review` row. Show the user what it
+   prints: each row it would remove, and each it refuses with the reason. Then, only
+   on the user's yes to that, run the same command with `--yes`. Approval of one
+   group does not carry to the next.
+
+   What `remove` does with each row it accepts:
+
+   | Row | Removed by |
    |---|---|
-   | `worktree`, `safe` | `git -C <repository> worktree remove <path>`: git refuses only for a modified or untracked file, and deletes its ignored files without asking, so scan again just before; the branch and its commits stay |
-   | `cache` of `uv` | `uv cache clean` |
-   | `cache` of `pip` | `pip cache purge` |
-   | anything else | nothing yet: it waits for the `remove` command of a later release |
+   | `worktree` | `git worktree remove <path>`, never `--force` or `prune`. git refuses a modified or untracked file itself, and deletes its ignored files without asking. The branch and its commits stay |
+   | `cache` of `uv`, of `pip` | `uv cache clean`, `pip cache purge`, stopped after ten minutes. pip removes only the files it knows as its own |
+   | anything else | unlinked by the script: only the paths the row lists, inside the folder the scan found them in, reached through no link, and the same files the scan saw |
 
-   Run one only with the user's yes for that group, and run the command the row's
-   `action.argv` shows, not one you build. Never remove a row's path with `rm`:
-   the later `remove` checks each entry's identity before it unlinks, and a
-   command by hand does not. A worktree removed by hand skips that second look.
+   A refused row: say why, from its line. Never remove by hand what `remove`
+   refused, with `rm` or any other command. A row "changed since the scan" needs a
+   new scan and a new approval.
 
-6. **Report** what was removed, by row id and size, and the free space after.
-   Scan again if the user wants the new totals.
+6. **Report** from the command's own lines: each row removed, by id and size, and
+   the free space before and after. Exit 1 means at least one row was refused;
+   the others were still handled.
 
 ## Settings
 
@@ -111,9 +123,9 @@ an agent's worktree folder (`.claude/worktrees`, `~/.codex/worktrees`).
 
 ## What this skill does not do
 
-- Remove anything itself, in this version.
-- Run `git worktree prune`, `brew cleanup` or `npm cache clean`: each reaches
-  beyond the rows the user approved.
+- Remove a row the user did not name, or one `remove` refused.
+- Run `git worktree prune`, `brew cleanup` or `npm cache clean`, or delete a
+  branch: each reaches beyond the rows the user approved.
 - Change an agent's own retention settings. Claude Code deletes its own sessions
   older than its `cleanupPeriodDays` setting (30 days by default); the history
   row says so.

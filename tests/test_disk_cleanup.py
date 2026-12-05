@@ -1447,8 +1447,10 @@ def test_t73_caches_are_cleaned_by_their_tool_in_time_or_unlinked(box):
     pip_marker = box.root.parent / "pip-purged"
     box.stub("pip", f'case "$1 $2" in\n"cache dir") echo {pipcache};;\n"cache purge") /usr/bin/touch {pip_marker};;\nesac')
     brewcache = box.entry(box.root / "Caches" / "Homebrew")
+    box.stub("brew", f"echo {brewcache}")
     sibling = box.entry(box.root / "Caches" / "other")
     npmcache = box.entry(box.home / ".npm" / "_cacache")
+    box.stub("npm", "exit 1")
     npmlogs = box.entry(box.home / ".npm" / "_logs")
     report = box.scan(kinds=("cache",))
     ids = {p: one(report, "cache", p)["id"] for p in (slow, pipcache, brewcache, npmcache)}
@@ -1567,6 +1569,9 @@ def test_t80_the_command_removes_only_on_the_machine_it_runs_on(box, tmp_path):
     decoys = tmp_path / "decoys"
     box.entry(decoys / "keep-me", when=real_old)
     before = snapshot(decoys)
+    lsof = shutil.which("lsof") or shutil.which("lsof", path="/usr/sbin:/usr/bin")
+    if lsof:  # the command's own probe; on Linux without lsof it reads /proc
+        (box.bin / "lsof").symlink_to(lsof)
     env = {"HOME": str(box.home), "TMPDIR": str(box.temp), "PATH": str(box.bin),
            "DISK_CLEANUP_TEMP": str(box.temp), "LANG": "C"}
     plan = tmp_path / "plan.json"
@@ -1711,9 +1716,9 @@ def test_t82_capture_the_pages_captures_are_what_the_command_prints(dc, tmp_path
     assert [name for name, _, _ in shown] == ["scan", "dry-run", "remove"]
     removed = []
 
-    def free():
+    def free():  # the fixed free space, plus what the run removed: the named rows that are gone
         return box.machine.free_bytes + sum(r["bytes"] for r in json.loads((tmp_path / "scan.json").read_text())["rows"]
-                                            if r["id"] in removed)
+                                            if r["id"] in removed and not os.path.lexists(r["path"]))
 
     for name, command, expected in shown:
         argv = command.split()

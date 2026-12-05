@@ -1,4 +1,4 @@
 interface:
   display_name: "Disk Cleanup"
-  short_description: "Find what coding agents left on the disk, in tiers"
+  short_description: "Find what coding agents left on the disk, and remove what you approve"
   default_prompt: "Use $disk-cleanup to see what can be removed from this disk."

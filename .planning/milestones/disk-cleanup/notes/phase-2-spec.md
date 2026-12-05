@@ -559,3 +559,29 @@ Step 3, 2026-12-04, on `claude/disk-cleanup-phase-2`.
   `rules.html` marks `components.html` (rules sits under the component index). T83 now
   holds every page to the same links in the same order, at most one `aria-current` per
   page, and the new page's on its own link. The navigation's meaning is unchanged.
+- **I2. T73 as written red had no `brew` or `npm` stub.** Its fixture stubbed `uv` and
+  `pip` only, so the scan found no Homebrew row inside the fixture and the test failed
+  looking it up, not on what `remove` does. The test now stubs `brew` to name the
+  fixture's Homebrew cache. It also stubs `npm` to exit 1, as a guard only: the script
+  never runs npm and finds its cache under the fixture home's `~/.npm`. What the test
+  asserts about each of the four rows is unchanged.
+- **I3. T80's row was `review`, not `safe`, because liveness was `unknown`.** The fixture
+  `PATH` held only the stubs, so `lsof` was not found and the scan's rule (no worktree or
+  scratch row is `safe` when liveness is unknown) held. The test links the host's `lsof`
+  into the fixture's `bin`. The rule was right; the fixture was short.
+- **I4. Names and shapes the design left open, fixed while implementing.**
+  - `render_removal` takes `taken_at`, the plan's scan time, so its header names the scan
+    it removes from.
+  - `run_tool(machine, argv, seconds)` returns the exit (None when stopped), output,
+    errors and whether the time limit stopped it; the scan's `ask` is now a call to it.
+  - `shown_path(path, home)` was factored out of `render` and is shared with
+    `render_removal`.
+  - `cache_rows` was split into `package_row` and `build_row`, so `judge_again` rebuilds
+    one cache row with the scan's own producers. Behaviour-preserving: the 12 cache tests
+    of phase 1 exited 0 before and after.
+  - The remove side's helpers: `plan_error`, `scan_row_shape`, `read_plan`, `unique`,
+    `place_repos`, `lists_checkout`, `judge_scratch`, `judge_again`, `differences`,
+    `open_failure`, `clear_folder`, `unlink_member`, `how`, `act`, `remove_rows`,
+    `main_remove`.
+  - T82's free-space stub counts only the named rows that are gone, so the capture's
+    "after" is the before plus what was really removed, not what was named.

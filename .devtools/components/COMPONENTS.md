@@ -43,6 +43,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - carry ignored files: handoff.notes
 - changed paths: phase.codex_gate
 - changed since base: components.index
+- changed since the scan: cleanup.scan
 - check commit attribution: coders.attribution
 - check copies: sync.copies
 - check index stale: components.index
@@ -95,6 +96,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - doctor: commits.install, handoff.notes
 - does the project already have: components.index
 - draft entries: components.index
+- dry run: cleanup.scan
 - dry run conversion: migrate.from_gsd
 - dry run sync: sync.copies
 - dry run tag: plugins.release
@@ -126,6 +128,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - forbidden imports: components.rules
 - force overwrite: sync.copies
 - free disk space: cleanup.scan
+- free space before and after: cleanup.scan
 - fresh clone: commits.install
 - gate problems: phase.state
 - gemini coder: phase.coder_pool
@@ -135,6 +138,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - git ignores delivered files: sync.copies
 - git numstat: phase.codex_gate
 - git worktree list: cleanup.scan
+- git worktree remove: cleanup.scan
 - github release: plugins.release
 - gnd check: components.rules
 - gnd readiness: commits.check
@@ -169,6 +173,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - is a release due: plugins.release
 - json envelope: phase.state
 - judge rules over facts: subsystem.rule_check
+- judged again: cleanup.scan
 - key decisions to decisions md: migrate.from_gsd
 - key files: handoff.notes
 - kimi coder: phase.coder_pool
@@ -224,7 +229,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - phase diff review: review.rounds
 - phase state: phase.state
 - phase status: phase.state
+- pip cache purge: cleanup.scan
 - plan facts: phase.state
+- plan file: cleanup.scan
 - plan order: phase.state
 - plan review: review.rounds
 - plan scope drift: phase.state
@@ -261,6 +268,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - release plugins: plugins.release
 - release status: plugins.release
 - remedy: components.rules
+- remove rows: cleanup.scan
 - remove stale plugin files: plugins.build
 - removed names still described: components.index
 - report repairs: coders.attribution
@@ -343,9 +351,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - unassigned modules: components.index
 - unfinished phase: migrate.from_gsd
 - units not taken: sync.copies
+- unlink without following links: cleanup.scan
 - unregistered phase work: phase.state
 - untracked files: phase.codex_gate
 - upstream commit: sync.copies
+- uv cache clean: cleanup.scan
 - validate catalog: components.index
 - version cadence: coders.attribution
 - what removing it would lose: cleanup.scan
@@ -380,7 +390,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.release
 - tests: tests/test_plugins.py, tests/test_release_plugins.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
-- reread: 2026-12-04, disk-cleanup phase 1: both plugins list one more skill, disk-cleanup, and the path rewrite names it; what the build does is unchanged.
+- reread: 2026-12-04, disk-cleanup phase 2: both plugin descriptions now say the disk-cleanup skill also removes; what the build does is unchanged.
 
 ### plugins.release
 - does: Release the plugins: status says whether a release is due or plugins/ is stale, bump raises the version and rebuilds, tag checks main, a clean tree, a fresh build and a real change, then makes plugins-vX.Y.Z with notes; --push and --github send it (release_plugins.py)
@@ -496,15 +506,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## Cleaning up after agents
 
 ### cleanup.scan
-- does: Say what coding agents have left on the disk, in tiers safe, review and keep, with the evidence for each row: linked git worktrees of the repositories it finds, entries of the shared temp folder and of agents' own scratch folders, agents' session history per place, package tool caches and the build output git ignores in a checkout; the JSON report holds the identity of every path a row would remove (disk_cleanup.py scan). It changes nothing and removes nothing.
-- verbs: free disk space, disk cleanup, stale worktrees, scratch folders, temp folder, session history, package cache, build output, safe to remove, liveness, process working directory, folder size in blocks, what removing it would lose, scan report json, tier, git worktree list, bare repository shape, split index, nested worktree
+- does: Say what coding agents have left on the disk, in tiers safe, review and keep, with the evidence for each row: linked git worktrees of the repositories it finds, entries of the shared temp folder and of agents' own scratch folders, agents' session history per place, package tool caches and the build output git ignores in a checkout; the JSON report holds the identity of every path a row would remove (disk_cleanup.py scan), which changes nothing. Remove the rows the owner names from that report (disk_cleanup.py remove): read_plan refuses a report it cannot use with exit 2, remove_rows refuses a keep, blocked or unreviewed review row, judge_again builds each row afresh with the scan's own producers (package_row and build_row are cache_rows' two halves) and differences refuses one whose tier or facts changed; act removes a worktree with git worktree remove, a uv or pip cache with run_tool and the tool's own command under a time limit, and anything else with unlink_member, which opens every folder from its parent's descriptor without following a link and checks the member's device, file number and owner before unlinking; render_removal prints each row's result and the free space before and after; a dry run without --yes.
+- verbs: free disk space, disk cleanup, stale worktrees, scratch folders, temp folder, session history, package cache, build output, safe to remove, liveness, process working directory, folder size in blocks, what removing it would lose, scan report json, tier, git worktree list, bare repository shape, split index, nested worktree, remove rows, dry run, judged again, changed since the scan, unlink without following links, git worktree remove, uv cache clean, pip cache purge, free space before and after, plan file
 - status: canonical
 - modules: skills/disk-cleanup/scripts/disk_cleanup.py
 - uses: (none)
 - used_by: (none)
 - runs: handoff.notes
 - tests: tests/test_disk_cleanup.py, tests/test_sync.py
-- notes: Written in milestone disk-cleanup, phase 1. It runs handoff.py ignored --all --json as a subprocess for each checkout: the kind of an ignored path is a hint and the list of rebuild paths, never evidence that a row is safe. Every git command it starts, and every one the hand-off script starts under it, runs with no optional lock and the file-system monitor off. The machine (home, temp folder, user id, clock, process list, PATH, environment) is a parameter, so tests build their own. Removal is phase 2. A repository whose index is split is not read (git sets the shared index's time when it reads it); a bare repository is found by its HEAD, objects and refs (review round phase-1-r1).
+- notes: Written in milestone disk-cleanup, phase 1. It runs handoff.py ignored --all --json as a subprocess for each checkout: the kind of an ignored path is a hint and the list of rebuild paths, never evidence that a row is safe. Every git command it starts, and every one the hand-off script starts under it, runs with no optional lock and the file-system monitor off. The machine (home, temp folder, user id, clock, process list, PATH, environment) is a parameter, so tests build their own. Removal is phase 2: the folders it unlinks in come from the machine, the settings and git, never from the report, and liveness is read again before each row. A repository whose index is split is not read (git sets the shared index's time when it reads it); a bare repository is found by its HEAD, objects and refs (review round phase-1-r1).
 
 ## The milestone workflow
 

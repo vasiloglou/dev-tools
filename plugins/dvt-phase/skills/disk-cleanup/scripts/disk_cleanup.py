@@ -3,6 +3,7 @@
 lose (disk-cleanup skill).
 
     disk_cleanup.py scan [--json FILE] [--kinds worktree,scratch,history,cache] [--repos DIR ...]
+    disk_cleanup.py remove --plan FILE --ids ID[,ID ...] [--reviewed ID[,ID ...]] [--yes]
 
 Four kinds of thing are reported, one row each:
 
@@ -18,7 +19,14 @@ first, and the row says why. ``keep``: in use, locked, or holding a running serv
 ``scan`` changes nothing. It runs git (always with ``--no-optional-locks`` and the file-system
 monitor off), ``lsof``, the hand-off script's ``ignored`` listing, and ``uv cache dir``,
 ``pip cache dir`` and ``brew --cache``. It never runs npm, and it runs no cleaning command. The one
-file it writes is the one ``--json`` names. This version removes nothing.
+file it writes is the one ``--json`` names.
+
+``remove`` reads that file and removes the rows named with ``--ids`` (a ``review`` row only when
+also named with ``--reviewed``; a ``keep`` row or a blocked one never), each after a second look
+that must give the tier and the facts the scan recorded. A worktree is removed with ``git worktree
+remove``, a uv or pip cache with its tool's own command, anything else by unlinking the paths the
+row lists, inside the folder the machine says they are in, through no link. Without ``--yes`` it
+only says what it would do.
 
 ``--repos DIR``: the direct children of DIR that are repositories are scanned too, as are those
 under the ``repo_dirs`` setting.
@@ -27,7 +35,8 @@ Stdlib only; runs on the system python3 (3.9) with git.
 Settings: disk_cleanup.settings.json beside this script, or .devtools/disk_cleanup.settings.json
 in the project when the script is in a plugin. DISK_CLEANUP_TEMP names the temp folder in place
 of /tmp: it is for tests, and only ``real_machine`` reads it.
-Exit codes: 0; 2 usage error, a settings file it cannot use, or a --json file it cannot write.
+Exit codes: 0; 1 (remove) at least one named row was refused, the others still handled; 2 usage
+error, a settings file or plan it cannot use, or a --json file it cannot write.
 """
 
 from __future__ import annotations
@@ -52,6 +61,7 @@ TIERS = ("safe", "review", "keep")
 KINDS = ("worktree", "scratch", "history", "cache")
 MAX_FILES = 2_000_000          # one walk stops here; the row is then review
 ID_DIGITS = 12
+CLEAN_SECONDS = 600            # remove: a tool's cleaning command or git is stopped after this
 DAY = 86400.0
 MB = 1024 * 1024
 
@@ -226,24 +236,31 @@ def git_error(machine: Machine, cwd: Path, *args: str) -> str:
     return "git {} failed: {}".format(args[0], message[0] if message else f"exit {done.returncode}")
 
 
-def ask(machine: Machine, argv: "list[str]", seconds: float):
-    """Run a package tool's lookup command in the home folder; its output, or None when it fails or
-    does not answer in time. The tool's whole process group is stopped at the limit."""
+def run_tool(machine: Machine, argv: "list[str]", seconds: float) -> "tuple[int | None, bytes, bytes, bool]":
+    """Run a package tool in the home folder: (exit, output, error output, stopped at the limit).
+    The exit is None when it could not start. Its whole process group is stopped at the limit."""
     try:
         proc = subprocess.Popen(argv, cwd=str(machine.home), env=tool_env(machine), stdin=subprocess.DEVNULL,
-                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
-    except OSError:
-        return None
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+    except OSError as exc:
+        return None, b"", os.fsencode(str(exc)), False
     try:
-        out, _ = proc.communicate(timeout=seconds)
+        out, err = proc.communicate(timeout=seconds)
     except subprocess.TimeoutExpired:
         try:
             os.killpg(proc.pid, signal.SIGKILL)
         except OSError:
             pass
         proc.communicate()
-        return None
-    return out if proc.returncode == 0 else None
+        return proc.returncode, b"", b"", True
+    return proc.returncode, out, err, False
+
+
+def ask(machine: Machine, argv: "list[str]", seconds: float):
+    """Run a package tool's lookup command; its output, or None when it fails or does not answer in
+    time."""
+    code, out, _, stopped = run_tool(machine, argv, seconds)
+    return out if code == 0 and not stopped else None
 
 
 # --------------------------------------------------------------------------- liveness (6.2)
@@ -944,77 +961,93 @@ def history_rows(machine: Machine, settings: dict) -> "list[dict]":
 
 # --------------------------------------------------------------------------- caches (6.7)
 
+def package_row(machine: Machine, entry: tuple, seen: set, *, ask_seconds: float = 30) -> "dict | None":
+    """X1 for one package tool of PACKAGE_TOOLS: its cache folder's row, or None (X2). A folder in
+    ``seen`` gives no second row; the folder is added to it."""
+    tool, found_by, part, removal = entry
+    exe = shutil.which(tool, path=machine.path)
+    if not exe:
+        return None
+    how, where = found_by[0], found_by[1:]
+    if how == "ask":
+        out = ask(machine, [exe, *where[0][1:]], ask_seconds)
+        # The path is the whole answer but its one line end: a space is part of the name, and an
+        # answer of two lines names no one folder (phase-1-r1 F2).
+        answer = os.fsdecode(out or b"")
+        answer = answer[:-1] if answer.endswith("\n") else answer
+        if not answer or "\n" in answer:
+            return None                                                                 # X2
+        folder = Path(answer)
+    else:
+        variable, default = where
+        folder = Path(machine.env.get(variable) or machine.home / default)
+    folder = folder / part if part else folder
+    if not real_dir(folder) or folder in seen:
+        return None
+    seen.add(folder)
+    measured = measure(folder)
+    row = {"kind": "cache", "tier": "safe", "agent": "", "path": str(folder), "bytes": measured["bytes"],
+           "evidence": [f"{tool}'s cache"], "blocked": [],
+           "facts": {"tool": tool, "device": os.lstat(folder).st_dev, "inode": os.lstat(folder).st_ino,
+                     "newest": measured["newest"]}}
+    if removal[0] == "tool":
+        row["action"] = {"by": tool, "argv": [tool, *removal[1][1:]]}
+    else:
+        row["action"] = {"by": "unlink"}
+        row["members"] = [member(folder, measured)]
+    if live(folder, machine):
+        row["tier"] = "keep"
+        row["evidence"].append("a process is working in it")
+    elif machine.cwds is None:
+        row["tier"] = "review"
+        row["evidence"].append("liveness is unknown: no process list could be read")
+    elif measured["partial"]:
+        row["tier"] = "review"
+        row["evidence"].append("the walk was cut short or a folder could not be read")
+    elif measured["repository"]:
+        row["tier"] = "review"
+        row["evidence"].append("holds a git repository")
+    return row
+
+
+def build_row(machine: Machine, checkout: Path, taken: "frozenset[Path]") -> "dict | None":
+    """X3 for one checkout: the ignored paths the hand-off script calls rebuild, or None."""
+    kinds = ignored_kinds(checkout, machine) if not split_index(machine, checkout) else None
+    if not kinds:
+        return None
+    members = []
+    for rel, kind in sorted(kinds.items()):
+        path = checkout / rel.rstrip("/")
+        if kind != "rebuild" or path.name == ".git" or holds_registered(path, taken):
+            continue
+        measured = measure(path)
+        if measured["repository"]:  # git, not an unlink, removes a repository (phase-1-r1 F10)
+            continue
+        members.append(member(path, measured))
+    if not members:
+        return None
+    is_live = live(checkout, machine)
+    return {"kind": "cache", "tier": "keep" if is_live else "review", "agent": "", "path": str(checkout),
+            "bytes": sum(m["bytes"] for m in members),
+            "evidence": ["a process is working in the checkout" if is_live else "build output git ignores",
+                         ", ".join("{} {}".format(Path(m["path"]).name, size(m["bytes"])) for m in members)],
+            "blocked": [], "facts": {"checkout": str(checkout)}, "members": members,
+            "action": {"by": "unlink"}}
+
+
 def cache_rows(machine: Machine, settings: dict, checkouts: "list[Path]", taken: "frozenset[Path]", *,
                ask_seconds: float = 30) -> "list[dict]":
     found, seen = [], set()
-    for tool, found_by, part, removal in PACKAGE_TOOLS:                               # X1
-        exe = shutil.which(tool, path=machine.path)
-        if not exe:
-            continue
-        how, where = found_by[0], found_by[1:]
-        if how == "ask":
-            out = ask(machine, [exe, *where[0][1:]], ask_seconds)
-            # The path is the whole answer but its one line end: a space is part of the name, and an
-            # answer of two lines names no one folder (phase-1-r1 F2).
-            answer = os.fsdecode(out or b"")
-            answer = answer[:-1] if answer.endswith("\n") else answer
-            if not answer or "\n" in answer:
-                continue                                                                # X2
-            folder = Path(answer)
-        else:
-            variable, default = where
-            folder = Path(machine.env.get(variable) or machine.home / default)
-        folder = folder / part if part else folder
-        if not real_dir(folder) or folder in seen:
-            continue
-        seen.add(folder)
-        measured = measure(folder)
-        row = {"kind": "cache", "tier": "safe", "agent": "", "path": str(folder), "bytes": measured["bytes"],
-               "evidence": [f"{tool}'s cache"], "blocked": [],
-               "facts": {"tool": tool, "device": os.lstat(folder).st_dev, "inode": os.lstat(folder).st_ino,
-                         "newest": measured["newest"]}}
-        if removal[0] == "tool":
-            row["action"] = {"by": tool, "argv": [tool, *removal[1][1:]]}
-        else:
-            row["action"] = {"by": "unlink"}
-            row["members"] = [member(folder, measured)]
-        if live(folder, machine):
-            row["tier"] = "keep"
-            row["evidence"].append("a process is working in it")
-        elif machine.cwds is None:
-            row["tier"] = "review"
-            row["evidence"].append("liveness is unknown: no process list could be read")
-        elif measured["partial"]:
-            row["tier"] = "review"
-            row["evidence"].append("the walk was cut short or a folder could not be read")
-        elif measured["repository"]:
-            row["tier"] = "review"
-            row["evidence"].append("holds a git repository")
-        found.append(row)
+    for entry in PACKAGE_TOOLS:                                                         # X1
+        row = package_row(machine, entry, seen, ask_seconds=ask_seconds)
+        if row is not None:
+            found.append(row)
     for checkout in checkouts:                                                          # X3
         if checkout in seen:  # a package cache is this checkout: one row for one path (phase-1-r1 F11)
             continue
-        kinds = ignored_kinds(checkout, machine) if not split_index(machine, checkout) else None
-        if not kinds:
-            continue
-        members = []
-        for rel, kind in sorted(kinds.items()):
-            path = checkout / rel.rstrip("/")
-            if kind != "rebuild" or path.name == ".git" or holds_registered(path, taken):
-                continue
-            measured = measure(path)
-            if measured["repository"]:  # git, not an unlink, removes a repository (phase-1-r1 F10)
-                continue
-            members.append(member(path, measured))
-        if not members:
-            continue
-        is_live = live(checkout, machine)
-        found.append({"kind": "cache", "tier": "keep" if is_live else "review", "agent": "", "path": str(checkout),
-                      "bytes": sum(m["bytes"] for m in members),
-                      "evidence": ["a process is working in the checkout" if is_live else "build output git ignores",
-                                   ", ".join("{} {}".format(Path(m["path"]).name, size(m["bytes"])) for m in members)],
-                      "blocked": [], "facts": {"checkout": str(checkout)}, "members": members,
-                      "action": {"by": "unlink"}})
+        row = build_row(machine, checkout, taken)
+        if row is not None:
+            found.append(row)
     return found
 
 
@@ -1089,15 +1122,20 @@ def escaped(text: str) -> str:
     return "".join(ch if ch.isprintable() else ch.encode("unicode_escape").decode("ascii") for ch in text)
 
 
+def shown_path(path: str, home: str) -> str:
+    """A path as the printed report shows it: the home folder as ~, on one line."""
+    if path == home or path.startswith(home.rstrip(os.sep) + os.sep):
+        path = "~" + path[len(home):]
+    return escaped(path)
+
+
 def render(report: dict) -> "list[str]":
     """The printed report: the free space and the liveness source, then per tier a heading with its
     total and one line per row (id, size, kind, path, evidence). Paths under the home print with ~."""
     home = report["volume"]["path"]
 
     def show(path: str) -> str:
-        if path == home or path.startswith(home.rstrip(os.sep) + os.sep):
-            path = "~" + path[len(home):]
-        return escaped(path)
+        return shown_path(path, home)
 
     volume = report["volume"]
     lines = [f"disk-cleanup scan at {report['taken_at']}: {size(volume['free_bytes'])} free of "
@@ -1121,18 +1159,451 @@ def render(report: dict) -> "list[str]":
     return lines
 
 
-def main(argv=None, *, machine: "Machine | None" = None) -> int:
+# --------------------------------------------------------------------------- remove (phase 2)
+# remove reads the JSON report scan wrote, judges each named row again with the scan's own
+# producers, and acts only on a row whose tier and facts are what the scan recorded (S0.3). The
+# folders it may unlink in come from the machine, the settings and git, never from the report.
+
+OPEN_FOLDER = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+
+
+def plan_error(message: str):
+    """A plan file or arguments remove cannot use: say why on standard error and exit 2."""
+    print(f"disk_cleanup.py remove: {message}", file=sys.stderr)
+    raise SystemExit(2)
+
+
+def scan_row_shape(row) -> bool:
+    """The fields remove reads, with their types."""
+    if not (isinstance(row, dict) and isinstance(row.get("id"), str) and row["id"]
+            and row.get("kind") in KINDS and row.get("tier") in TIERS and isinstance(row.get("path"), str)
+            and isinstance(row.get("bytes"), int) and isinstance(row.get("blocked"), list)
+            and isinstance(row.get("facts"), dict) and isinstance(row.get("action"), dict)
+            and isinstance(row["action"].get("by"), str)):
+        return False
+    members = row.get("members")
+    if row["action"]["by"] == "unlink" and not isinstance(members, list):
+        return False
+    return members is None or all(isinstance(m, dict) and isinstance(m.get("path"), str)
+                                  and isinstance(m.get("device"), int) and isinstance(m.get("inode"), int)
+                                  for m in members)
+
+
+def read_plan(path: Path) -> dict:
+    """The report scan wrote, checked: version 1, every row of a scan row's shape, no id twice. Exit 2
+    on anything else, before any row is looked at."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        plan_error(f"{path}: not a JSON report of scan: {exc}")
+    if not isinstance(data, dict) or data.get("version") != REPORT_VERSION or not isinstance(data.get("rows"), list):
+        plan_error(f"{path}: not a version {REPORT_VERSION} report of scan")
+    seen = set()
+    for row in data["rows"]:
+        if not scan_row_shape(row):
+            name = row.get("id") if isinstance(row, dict) else None
+            plan_error(f"{path}: a row without the fields of a scan row ({escaped(str(name))})")
+        if row["id"] in seen:
+            plan_error(f"{path}: the id {escaped(row['id'])} is on two rows")
+        seen.add(row["id"])
+    return data
+
+
+def unique(paths) -> "list[Path]":
+    found = []
+    for path in paths:
+        if path not in found:
+            found.append(path)
+    return found
+
+
+def place_repos(folder: Path, machine: Machine) -> "list[Path]":
+    """The repository whose <repo>/... worktrees place of AGENT_PLACES the folder is, when git says
+    it is a main checkout."""
+    found = []
+    for place in places("worktrees"):
+        if not place["where"].startswith("<repo>/"):
+            continue
+        tail = Path(place["where"][len("<repo>/"):]).parts
+        if len(folder.parts) > len(tail) and folder.parts[-len(tail):] == tail:
+            repo = Path(*folder.parts[:-len(tail)])
+            if main_checkout(machine, repo) == repo:
+                found.append(repo)
+    return found
+
+
+def lists_checkout(machine: Machine, checkout: Path) -> "Path | None":
+    """The main checkout of the repository git says the checkout belongs to, when git lists it."""
+    main = main_checkout(machine, checkout)
+    if main is None:
+        return None
+    paths = [Path(r["worktree"]) for r in listing(machine, main) or [] if "worktree" in r]
+    return main if checkout in paths else None
+
+
+def judge_scratch(machine: Machine, settings: dict, row: dict) -> "tuple[dict | None, str]":
+    folder = Path(row["path"]) if gathered(row) else Path(row["path"]).parent
+    repos = unique([*repositories(machine, settings), *place_repos(folder, machine)])
+    match = [entry for entry in scratch_folders(machine, settings, repos) if entry[0] == folder]
+    if not match:
+        return None, "not in a scratch folder"
+    _, agent, is_own, no_checkout = match[0]
+    own = {place_path(p, machine) for p in places("scratch")}
+    taken = registered(repos, machine)
+
+    def entry_row(path: Path) -> "dict | None":
+        if path.parent != folder or path in own or path in taken:
+            return None
+        if no_checkout and (has_git(path) or real_dir(path) and any(
+                has_git(child) for child in children(path) if real_dir(child))):
+            return None
+        return scratch_entry(machine, settings, path, agent, is_own)
+
+    if gathered(row):
+        return {**row, "_entries": [entry_row(Path(m["path"])) for m in row["members"]], "_root": folder}, ""
+    fresh = entry_row(Path(row["path"]))
+    if fresh is None:
+        return None, "no longer a scratch entry"
+    return {**fresh, "_root": folder}, ""
+
+
+def judge_again(machine: Machine, settings: dict, row: dict) -> "tuple[dict | None, str]":
+    """The row as the scan would make it now, or None and why it cannot be made. From the report it
+    takes the kind and the path, and for a worktree whose folder is gone the repository to ask, which
+    git then confirms. An unlink row's answer holds ``_root``, the folder found on the machine."""
+    path = Path(row["path"])
+    kind, facts = row["kind"], row["facts"]
+    if kind == "worktree":
+        if os.path.lexists(path):
+            main = main_checkout(machine, path)
+            if main is None or str(main) != facts.get("repository"):
+                return None, "git does not name the repository the scan named"
+        else:
+            main = Path(str(facts.get("repository", "")))
+            if not main.is_absolute() or main_checkout(machine, main) != main:
+                return None, "its repository is not one git answers for"
+        record = next((r for r in (listing(machine, main) or [])[1:]
+                       if r.get("worktree") == str(path) and "bare" not in r), None)
+        if record is None:
+            return None, "git no longer lists it"
+        repos = unique([*repositories(machine, settings), main])
+        return worktree_row(machine, settings, main, record, registered(repos, machine), repos), ""
+    if kind == "scratch":
+        return judge_scratch(machine, settings, row)
+    if kind == "history":
+        place = next((p for p in places("history") if place_path(p, machine) == path), None)
+        if place is None or not real_dir(path):
+            return None, "not a history place"
+        return {**row, "_sessions": {s["path"]: s for s in sessions(place, machine)}, "_root": path}, ""
+    if "checkout" in facts:                                                             # X3
+        main = lists_checkout(machine, path)
+        if main is None:
+            return None, "git does not list it as a checkout"
+        repos = unique([*repositories(machine, settings), main])
+        fresh = build_row(machine, path, registered(repos, machine))
+        if fresh is None:
+            return None, "no build output found in it now"
+        return {**fresh, "_root": path}, ""
+    entry = next((e for e in PACKAGE_TOOLS if e[0] == facts.get("tool")), None)       # X1
+    fresh = package_row(machine, entry, set()) if entry is not None else None
+    if fresh is None or fresh["path"] != row["path"]:
+        return None, "the tool no longer names this folder"
+    return {**fresh, "_root": path.parent}, ""
+
+
+def differences(row: dict, fresh: dict, machine: Machine, settings: dict) -> "list[str]":
+    """The fields in which the fresh row is not the scan's (6.3 of the phase 2 spec). Evidence and
+    the id are never compared: evidence names ages, which move with the clock."""
+    def unequal(fields) -> "list[str]":
+        return [field for field in fields if row.get(field) != fresh.get(field)]
+
+    kind, facts = row["kind"], row["facts"]
+    if kind == "worktree":
+        return unequal(("tier", "path", "bytes", "blocked", "facts", "action"))
+    if kind == "scratch" and "_entries" in fresh:
+        found = set()
+        for listed, entry in zip(row["members"], fresh["_entries"]):
+            if entry is None:
+                found.add("members")
+                continue
+            if entry["tier"] != row["tier"]:
+                found.add("tier")
+            if entry["blocked"]:
+                found.add("blocked")
+            if entry["members"][0] != listed:
+                found.add("members")
+        return sorted(found)
+    if kind == "history":
+        cut = settings["history_age_days"] * DAY
+        for listed in row["members"]:
+            now = fresh["_sessions"].get(listed["path"])
+            if now is None or now != listed or now.get("partial") or machine.now - now["newest"] <= cut:
+                return ["members"]
+        return []
+    if kind == "cache" and "checkout" in facts:
+        found = unequal(("tier",))
+        fresh_members = {m["path"]: m for m in fresh.get("members", [])}
+        if any(fresh_members.get(m["path"]) != m for m in row["members"]):
+            found.append("members")
+        return found
+    if kind == "cache" and row["action"]["by"] != "unlink":
+        found = unequal(("tier", "path", "action"))
+        if (facts.get("device"), facts.get("inode")) != (fresh["facts"].get("device"), fresh["facts"].get("inode")):
+            found.append("facts")
+        return found
+    return unequal(("tier", "path", "bytes", "blocked", "members", "action"))
+
+
+def open_failure(part: str, folder_fd: int, exc: OSError) -> str:
+    try:
+        if stat.S_ISLNK(os.stat(part, dir_fd=folder_fd, follow_symlinks=False).st_mode):
+            return "reached through a link"
+    except OSError:
+        pass
+    return f"cannot open {escaped(part)}: {exc.strerror}"
+
+
+def clear_folder(fd: int, where: str, removed: list) -> "str | None":
+    """Unlink everything in the open folder, depth first, every folder opened from its parent's
+    descriptor without following a link. None, or what stopped it."""
+    with os.scandir(fd) as entries:
+        names = sorted(entry.name for entry in entries)
+    for name in names:
+        info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+        if stat.S_ISDIR(info.st_mode):
+            try:
+                child = os.open(name, OPEN_FOLDER, dir_fd=fd)
+            except OSError as exc:
+                return f"cannot open {escaped(where + '/' + name)}: {exc.strerror}"
+            try:
+                error = clear_folder(child, where + "/" + name, removed)
+            finally:
+                os.close(child)
+            if error:
+                return error
+            os.rmdir(name, dir_fd=fd)
+        else:
+            os.unlink(name, dir_fd=fd)
+        removed.append(where + "/" + name)
+    return None
+
+
+def unlink_member(root: Path, member: dict, machine: Machine, removed: "list | None" = None) -> "str | None":
+    """Unlink one member of a row inside its root: reached through no link from the root, the same
+    file (device and file number) as the member, owned by the user. None, or what stopped it;
+    ``removed`` collects what was unlinked before a stop."""
+    removed = [] if removed is None else removed
+    path = Path(member["path"])
+    try:
+        parts = path.relative_to(root).parts
+    except ValueError:
+        return "outside the folder it was found in"
+    if not parts or ".." in parts or str(path) != os.path.normpath(str(path)):
+        return "outside the folder it was found in"
+    if not real_dir(root):
+        return "the folder it was found in is not a real folder"
+    opened = []
+    try:
+        try:
+            fd = os.open(str(root), OPEN_FOLDER)
+        except OSError as exc:
+            return f"cannot open {escaped(str(root))}: {exc.strerror}"
+        opened.append(fd)
+        for part in parts[:-1]:
+            try:
+                fd = os.open(part, OPEN_FOLDER, dir_fd=fd)
+            except OSError as exc:
+                return open_failure(part, fd, exc)
+            opened.append(fd)
+        name = parts[-1]
+        try:
+            info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+        except FileNotFoundError:
+            return "gone since it was judged"
+        if stat.S_ISLNK(info.st_mode):
+            return "a link"
+        if (info.st_dev, info.st_ino) != (member.get("device"), member.get("inode")):
+            return "replaced since it was judged"
+        if info.st_uid != machine.uid:
+            return "another user owns it"
+        if not stat.S_ISDIR(info.st_mode):
+            os.unlink(name, dir_fd=fd)
+            removed.append(str(path))
+            return None
+        try:
+            folder = os.open(name, OPEN_FOLDER, dir_fd=fd)
+        except OSError as exc:
+            return open_failure(name, fd, exc)
+        opened.append(folder)
+        now = os.fstat(folder)
+        if (now.st_dev, now.st_ino) != (member.get("device"), member.get("inode")):
+            return "replaced since it was judged"
+        error = clear_folder(folder, str(path), removed)
+        if error:
+            return error
+        os.rmdir(name, dir_fd=fd)
+        removed.append(str(path))
+        return None
+    except OSError as exc:
+        return f"{exc.strerror}: {escaped(str(exc.filename or path))}"
+    finally:
+        for fd in reversed(opened):
+            os.close(fd)
+
+
+def how(row: dict) -> str:
+    """What removing the row runs, for its printed line."""
+    by = row["action"]["by"]
+    if by == "git":
+        return "by git worktree remove"
+    if by != "unlink":
+        return "by " + " ".join(row["action"].get("argv") or [by])
+    count = len(row.get("members") or [])
+    if row["kind"] == "history":
+        count += sum(1 for m in row["members"] if isinstance(m.get("beside"), dict))
+    return f"by unlinking {count} path{'s' if count != 1 else ''}"
+
+
+def act(machine: Machine, row: dict, fresh: dict, clean_seconds: float) -> "tuple[str, str]":
+    """Remove a row that was judged again and found the same: (result, reason)."""
+    by = row["action"]["by"]
+    if by == "git":
+        main = Path(fresh["facts"]["repository"])
+        done = git(machine, main, "worktree", "remove", row["path"], timeout=clean_seconds)
+        if done is None:
+            return "refused", f"git could not run or did not finish in {clean_seconds:g} s"
+        if done.returncode != 0:
+            return "refused", "git refused: " + escaped(os.fsdecode(done.stderr).strip() or f"exit {done.returncode}")
+        return "removed", how(row)
+    if by != "unlink":
+        exe = shutil.which(by, path=machine.path)
+        if not exe:
+            return "refused", f"{by} is not on PATH"
+        code, _, err, stopped = run_tool(machine, [exe, *row["action"]["argv"][1:]], clean_seconds)
+        if stopped:
+            return "refused", f"{by} was stopped after {clean_seconds:g} s"
+        if code != 0:
+            return "refused", f"{by} failed: " + escaped(os.fsdecode(err).strip() or f"exit {code}")
+        return "removed", how(row)
+    targets = []
+    for listed in row["members"]:
+        targets.append(listed)
+        if row["kind"] == "history" and isinstance(listed.get("beside"), dict):
+            targets.append(listed["beside"])
+    removed = []
+    for target in targets:
+        error = unlink_member(fresh["_root"], target, machine, removed)
+        if error:
+            return ("removed in part" if removed else "refused"), error
+    return "removed", how(row)
+
+
+def remove_rows(machine: Machine, settings: dict, plan: dict, ids: "list[str]", reviewed: "set[str]", *,
+                yes: bool, probe=None, free=None, clean_seconds: float = CLEAN_SECONDS) -> "list[dict]":
+    """One result per named id, in the order named: would remove, removed, removed in part or
+    refused, with the reason. Without ``yes`` nothing is changed. ``probe`` (None: keep the machine's
+    answer) reads liveness again before each row is judged."""
+    rows_by_id = {row["id"]: row for row in plan["rows"]}
+    results, handled = [], set()
+    for row_id in ids:
+        if row_id in handled:
+            continue
+        handled.add(row_id)
+        row = rows_by_id[row_id]
+        result = {"id": row_id, "kind": row["kind"], "path": row["path"], "bytes": row["bytes"],
+                  "result": "refused", "reason": ""}
+        results.append(result)
+        if row["tier"] == "keep":                                                       # R1
+            result["reason"] = "keep: something is using it"
+            continue
+        if row["blocked"]:                                                              # R2
+            result["reason"] = "blocked: " + ", ".join(str(b) for b in row["blocked"])
+            continue
+        if row["tier"] == "review" and row_id not in reviewed:                          # R3
+            result["reason"] = "a review row is removed only when also named with --reviewed"
+            continue
+        now = machine
+        if probe is not None:
+            cwds, source = probe()
+            now = dataclasses.replace(machine, cwds=cwds, liveness=source)
+        fresh, why = judge_again(now, settings, row)
+        if fresh is None:
+            result["reason"] = why
+            continue
+        changed = differences(row, fresh, now, settings)
+        if changed:
+            result["reason"] = "changed since the scan: " + ", ".join(changed)
+            continue
+        if not yes:
+            result["result"], result["reason"] = "would remove", how(row)
+            continue
+        result["result"], result["reason"] = act(now, row, fresh, clean_seconds)
+    return results
+
+
+def render_removal(results: "list[dict]", *, yes: bool, before: int, after: "int | None", home: str,
+                   taken_at: str) -> "list[str]":
+    """The printed lines of remove: a heading, one line per named row, and the free space."""
+    count = len(results)
+    lines = [f"disk-cleanup remove: {count} row{'s' if count != 1 else ''} named from the scan at "
+             f"{escaped(taken_at)}" + (", removing" if yes else " (dry run: nothing is removed)")]
+    for result in results:
+        lines.append("  {:<15} {}  {:>9}  {}  {}".format(result["result"], result["id"], size(result["bytes"]),
+                                                       shown_path(result["path"], home), escaped(result["reason"])))
+    if yes:
+        lines.append(f"free space: {size(before)} before, {size(after if after is not None else before)} after")
+    else:
+        lines.append(f"free space now: {size(before)}")
+    return lines
+
+
+def main_remove(parser, args, *, machine: "Machine | None", probe, free) -> int:
+    ids = [item for item in args.ids.split(",") if item]
+    reviewed = {item for item in args.reviewed.split(",") if item}
+    if not ids:
+        plan_error("--ids names no row")
+    if reviewed - set(ids):
+        plan_error("--reviewed names a row --ids does not: " + ", ".join(sorted(reviewed - set(ids))))
+    settings = load_settings(SETTINGS_FILE)
+    plan = read_plan(Path(args.plan))
+    known = {row["id"] for row in plan["rows"]}
+    missing = [item for item in ids if item not in known]
+    if missing:
+        plan_error("not in the plan: " + ", ".join(escaped(item) for item in missing))
+    if machine is None:
+        machine = real_machine()
+        if probe is None:
+            probe = lambda: live_cwds(uid=machine.uid, path=machine.path)  # noqa: E731
+    if free is None:
+        free = lambda: shutil.disk_usage(str(machine.home)).free  # noqa: E731
+    results = remove_rows(machine, settings, plan, ids, reviewed, yes=args.yes, probe=probe)
+    after = free() if args.yes else None
+    print("\n".join(render_removal(results, yes=args.yes, before=machine.free_bytes, after=after,
+                                   home=str(machine.home), taken_at=str(plan.get("taken_at", "")))))
+    return 0 if all(r["result"] in ("removed", "would remove") for r in results) else 1
+
+
+def main(argv=None, *, machine: "Machine | None" = None, probe=None, free=None) -> int:
     parser = argparse.ArgumentParser(prog="disk_cleanup.py",
-                                     description="Say what coding agents have left on the disk. Changes nothing.")
+                                     description="Say what coding agents have left on the disk, and remove "
+                                                 "the rows the owner names after a second look.")
     commands = parser.add_subparsers(dest="command")
     command = commands.add_parser("scan", help="report worktrees, scratch, history and caches, in tiers")
     command.add_argument("--json", metavar="FILE", help="also write the report here")
     command.add_argument("--kinds", default=",".join(KINDS), help="comma-separated: " + ", ".join(KINDS))
     command.add_argument("--repos", action="append", default=[], metavar="DIR",
                          help="a folder whose direct children are repositories to scan")
+    removing = commands.add_parser("remove", help="remove the named rows of a scan's --json report, each "
+                                                  "judged again first; a dry run without --yes")
+    removing.add_argument("--plan", required=True, metavar="FILE", help="the report scan --json wrote")
+    removing.add_argument("--ids", required=True, help="comma-separated ids of the rows to remove")
+    removing.add_argument("--reviewed", default="", help="comma-separated ids of the review rows among them")
+    removing.add_argument("--yes", action="store_true", help="remove; without it, say what would be removed")
     args = parser.parse_args(argv)
+    if args.command == "remove":
+        return main_remove(parser, args, machine=machine, probe=probe, free=free)
     if args.command != "scan":
-        parser.error("say scan")
+        parser.error("say scan or remove")
     kinds = tuple(kind for kind in args.kinds.split(",") if kind)
     if not kinds or set(kinds) - set(KINDS):
         parser.error("--kinds takes " + ", ".join(KINDS))

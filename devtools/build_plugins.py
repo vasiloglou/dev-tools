@@ -58,7 +58,7 @@ PLUGINS = {
                        "contract (process-phase, phase-tests), its helper agents, independent PR reviews "
                        "(review-pr), the component index, GitHub issue handling (handle-issue), "
                        "hand-offs between assistants and machines (dev-handoff, dev-takeover), "
-                       "and a scan of what coding agents leave on the disk (disk-cleanup).",
+                       "and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
         "keywords": ["workflow", "planning", "tdd", "phases", "components"],
         "skills": {"process-phase": "skills/phase/process-phase",
                    "phase-tests": "skills/phase/phase-tests",
@@ -92,7 +92,7 @@ PLUGINS = {
                        "(start-milestone, process-milestone, process-phase), independent PR reviews "
                        "(review-pr), the component index, GitHub issue handling (handle-issue), "
                        "hand-offs between assistants and machines (dev-handoff, dev-takeover), "
-                       "and a scan of what coding agents leave on the disk (disk-cleanup).",
+                       "and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
         "keywords": ["workflow", "planning", "milestones", "review", "components"],
         "skills": {"start-milestone": "skills/milestone/start-milestone",
                    "process-milestone": "skills/milestone/process-milestone",

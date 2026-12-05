@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disk cleanup · dev-tools</title>
+<meta name="description" content="Find what coding agents leave on the disk, and remove only what you approve, each item judged again first.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html">dev<span>-</span>tools</a>
+  <nav>
+    <a href="why.html">Why</a>
+    <a href="phase.html">Phase workflow</a>
+    <a href="milestone.html">Milestone workflow</a>
+    <a href="components.html">Component index</a>
+    <a href="handoff.html">Hand-offs</a>
+    <a href="cleanup.html" aria-current="page">Disk cleanup</a>
+    <a href="adopt.html">Add it to your project</a>
+    <a href="contribute.html">Contribute</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="page-head"><div class="wrap">
+  <p class="eyebrow">Disk cleanup</p>
+  <h1>Clear what coding agents leave on the disk, and nothing they still need.</h1>
+  <p class="lede">Agents leave git worktrees, scratch folders in the temp directory, session history and package caches behind, and some of it is the only copy of work. The <code>disk-cleanup</code> skill finds all four kinds, says what removing each item would lose, and removes only the items you approve, after looking at each one again. It works with either workflow, and in a project that uses neither.</p>
+</div></div>
+
+<section><div class="wrap">
+  <div class="feature">
+    <div>
+      <span class="num">Scan</span>
+      <h3>Every item in one of three tiers, with the evidence for it</h3>
+      <p><code>scan</code> only reads. Each row is <strong>safe</strong> (nothing the scan can see would be lost), <strong>review</strong> (it may hold something unique, or something about it is unknown) or <strong>keep</strong> (a process is working in it, it is locked, or it holds a running service's socket).</p>
+      <p>Only three things can be safe: a package cache nobody is using, an old, unused entry in an agent's own scratch folder, and a worktree that is clean, has every commit on a remote-tracking branch, is not in use, has had no git activity for a week, and holds no ignored file and no other worktree. Anything old and unused somewhere else is review: age alone never makes a thing disposable.</p>
+      <p>Session history is always review. A worktree with unsaved files, or with commits that no branch reaches, is marked <em>blocked</em>, and nothing removes it.</p>
+    </div>
+    <div>
+<div class="term"><div class="bar"><i></i><i></i><i></i><b>a project · what the agents left</b><em>captured</em></div>
+<pre data-capture="scan"><span class="p">$</span> <span class="cmd">python3 .claude/skills/disk-cleanup/scripts/disk_cleanup.py scan --json scan.json</span>
+disk-cleanup scan at 2026-12-01T09:00:00+00:00: 50.0 GB free of 500.0 GB on the volume of ~; liveness from lsof
+safe: 2 rows, 8.0 MB
+  cache-798a4e0b3237     5.0 MB  cache     ~/.cache/uv  uv&#x27;s cache
+  worktree-5e5156602b2f     3.0 MB  worktree  ~/src/shop/.claude/worktrees/fix-login  clean; every commit is on a remote-tracking ref, as of the last fetch; last git activity 40 days ago; no ignored file
+review: 3 rows, 8.0 MB
+  worktree-a8be2a605b33     3.0 MB  worktree  ~/src/shop/.claude/worktrees/new-search  1 modified or untracked files; blocked: modified or untracked files
+  history-07ae9e65ce17     3.0 MB  history   ~/.claude/projects  3 sessions, 2 of them last written more than 30 days ago (2.0 MB); Claude Code itself deletes sessions older than its cleanupPeriodDays setting (30 days by default); 2 paths
+  scratch-ad8ad79978c0     2.0 MB  scratch   ~/tmp/run-1842  old and unused; nothing shows it can be thrown away; last changed 40 days ago</pre></div>
+      <p class="caption">One table per tier, largest first. The report is also written as JSON for the next step. Nothing was changed.</p>
+    </div>
+  </div>
+
+  <div class="feature flip">
+    <div>
+      <span class="num">Approve</span>
+      <h3>One group at a time, then a second look before anything goes</h3>
+      <p>The agent shows you the tables and asks about one group at a time: the safe rows of one kind, or one review row with its evidence. A review row is removed only when you also name it with <code>--reviewed</code>. Approving one group does not carry to the next.</p>
+      <p><code>remove</code> does not trust the report. It builds each named row again, with the same code the scan used, and refuses a row whose tier or facts have changed: a process moved in, a file was edited, a commit was made, an entry was replaced. Here a build wrote to <code>~/tmp/run-1842</code> after the scan, so that row is refused.</p>
+      <p>Without <code>--yes</code> it is a dry run: it says what it would do, and the agent shows you before it asks again.</p>
+    </div>
+    <div>
+<div class="term"><div class="bar"><i></i><i></i><i></i><b>a project · the dry run</b><em>captured</em></div>
+<pre data-capture="dry-run"><span class="p">$</span> <span class="cmd">python3 .claude/skills/disk-cleanup/scripts/disk_cleanup.py remove --plan scan.json --ids worktree-5e5156602b2f,cache-798a4e0b3237,scratch-ad8ad79978c0 --reviewed scratch-ad8ad79978c0</span>
+disk-cleanup remove: 3 rows named from the scan at 2026-12-01T09:00:00+00:00 (dry run: nothing is removed)
+  would remove    worktree-5e5156602b2f     3.0 MB  ~/src/shop/.claude/worktrees/fix-login  by git worktree remove
+  would remove    cache-798a4e0b3237     5.0 MB  ~/.cache/uv  by uv cache clean
+  refused         scratch-ad8ad79978c0     2.0 MB  ~/tmp/run-1842  changed since the scan: members
+free space now: 50.0 GB</pre></div>
+      <p class="caption">The dry run judges every row again and removes nothing.</p>
+    </div>
+  </div>
+
+  <div class="feature">
+    <div>
+      <span class="num">Remove</span>
+      <h3>Each thing is removed by the tool that owns it</h3>
+      <p>A worktree goes with <code>git worktree remove</code>, never with <code>--force</code>, so git's own refusals still hold, and its branch and commits stay. A uv or pip cache is cleaned by its own command, stopped if it runs too long. Everything else is unlinked by the script: only the paths the row lists, inside the folder the scan found them in, never through a link, and only if each is still the file the scan saw.</p>
+      <p>A refused row stays as it is, and the exit is 1. The free space is measured before and after.</p>
+    </div>
+    <div>
+<div class="term"><div class="bar"><i></i><i></i><i></i><b>a project · removing the approved group</b><em>captured</em></div>
+<pre data-capture="remove"><span class="p">$</span> <span class="cmd">python3 .claude/skills/disk-cleanup/scripts/disk_cleanup.py remove --plan scan.json --ids worktree-5e5156602b2f,cache-798a4e0b3237,scratch-ad8ad79978c0 --reviewed scratch-ad8ad79978c0 --yes</span>
+disk-cleanup remove: 3 rows named from the scan at 2026-12-01T09:00:00+00:00, removing
+  removed         worktree-5e5156602b2f     3.0 MB  ~/src/shop/.claude/worktrees/fix-login  by git worktree remove
+  removed         cache-798a4e0b3237     5.0 MB  ~/.cache/uv  by uv cache clean
+  refused         scratch-ad8ad79978c0     2.0 MB  ~/tmp/run-1842  changed since the scan: members
+free space: 50.0 GB before, 50.0 GB after</pre></div>
+      <p class="caption">Two rows removed, one refused because it changed. The machine of these captures is a test fixture with a fixed clock and free space; a test runs the same commands on it and fails when a capture differs.</p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap narrow">
+  <h2>What can be safe, by kind</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Kind</th><th>What it is</th><th>Safe only when</th></tr>
+    <tr><td>Worktree</td><td>A linked git worktree of a repository the scan found; never the main checkout</td><td>Clean, every commit on a remote-tracking branch, not in use, no git activity for a week, no ignored file, no other worktree inside it</td></tr>
+    <tr><td>Scratch</td><td>An entry of the temp folder, of an agent's own scratch folder, or of a folder you name</td><td>In an agent's own scratch folder, old, not in use, holding no git repository, socket or pipe</td></tr>
+    <tr><td>History</td><td>One row per agent and place: its sessions older than 30 days</td><td>Never: always review</td></tr>
+    <tr><td>Cache</td><td>The cache of uv, pip, npm or Homebrew, or the build output git ignores in a checkout</td><td>A package cache not in use; build output is always review</td></tr>
+  </table></div>
+  <div class="callout">
+    <p><strong>It removes what you approved, and no more.</strong> It never runs <code>git worktree prune</code>, <code>brew cleanup</code> or <code>npm cache clean</code>, which reach beyond the rows shown; it never deletes a branch, forces a worktree's removal or touches a main checkout; and it never removes by any other means a row it refused.</p>
+  </div>
+  <div class="next">
+    <a class="btn primary" href="adopt.html">Add it to your project</a>
+    <a class="btn" href="handoff.html">See the hand-off skills</a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>dev-tools · development-process skills for Claude Code and Codex</span>
+  <span><a href="why.html">Why it exists</a> · <a href="contribute.html">Contribute</a> · <a href="https://github.com/vasiloglou/dev-tools">Source on GitHub</a></span>
+</div></footer>
+</body>
+</html>
