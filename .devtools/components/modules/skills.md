@@ -349,46 +349,47 @@ disk_cleanup.py: say what coding agents have left on the disk, and what removing
 | `split_index(machine, checkout) -> bool` | function | 631 | The repository keeps a shared index (``sharedindex.*`` in its git folder or its common one), |
 | `holds_registered(path, taken) -> "frozenset[Path]"` | function | 643 | (no docstring) |
 | `ignored_entries(machine, worktree, rels, taken) -> "list[dict]"` | function | 647 | W9: the ignored paths that count. One that is another registered worktree does not; one that |
-| `worktree_row(machine, settings, main, record, taken, repos) -> dict` | function | 669 | (no docstring) |
-| `worktree_rows(machine, settings, repos) -> "list[dict]"` | function | 805 | (no docstring) |
-| `ignored_kinds(checkout, machine) -> "dict[str, str] \| None"` | function | 818 | Each ignored path's kind from ``handoff.py ignored --all --json``, or None when the script is |
-| `scratch_folders(machine, settings, repos) -> "list[tuple[Path, str, bool, bool]]"` | function | 839 | (folder, agent, is an agent's own scratch place, only entries holding no checkout). |
-| `scratch_entry(machine, settings, path, agent, is_own) -> "dict \| None"` | function | 857 | (no docstring) |
-| `scratch_rows(machine, settings, taken, repos) -> "list[dict]"` | function | 900 | (no docstring) |
-| `sessions(place, machine) -> "list[dict]"` | function | 933 | Each session of one history place: a regular file at exactly its pattern's depth whose name |
-| `history_row(machine, settings, place) -> "dict \| None"` | function | 981 | One history place's row: always review; its members are the sessions older than the cut. |
-| `history_rows(machine, settings) -> "list[dict]"` | function | 1001 | (no docstring) |
-| `package_row(machine, entry, seen, *, ask_seconds) -> "dict \| None"` | function | 1008 | X1 for one package tool of PACKAGE_TOOLS: its cache folder's row, or None (X2). A folder in |
-| `build_row(machine, checkout, taken) -> "dict \| None"` | function | 1061 | X3 for one checkout: the ignored paths the hand-off script calls rebuild, or None. |
-| `cache_rows(machine, settings, checkouts, taken, *, ask_seconds) -> "list[dict]"` | function | 1088 | (no docstring) |
-| `display(path, machine) -> str` | function | 1106 | The path with the temp folder written <temp> and the home ~, for ids. |
-| `gathered(row) -> bool` | function | 1114 | (no docstring) |
-| `id_key(row, machine) -> "tuple[str, str]"` | function | 1118 | The kind and the full digest a row's id is cut from. |
-| `id_fits(row, machine) -> bool` | function | 1124 | The row's id is one row_ids could give it: its kind, then at least ID_DIGITS digits of its key, |
-| `row_ids(rows, machine, digits) -> None` | function | 1132 | Give each row its id: its kind and the first digits of the SHA-256 of its path (home ~, temp |
-| `scan(machine, settings, *, kinds, repos) -> dict` | function | 1154 | The report: rows of each kind asked for, each with its tier, evidence and what removing it |
-| `escaped(text) -> str` | function | 1181 | One line: a control character is written escaped. |
-| `shown_path(path, home) -> str` | function | 1186 | A path as the printed report shows it: the home folder as ~, on one line. |
-| `render(report) -> "list[str]"` | function | 1193 | The printed report: the free space and the liveness source, then per tier a heading with its |
-| `plan_error(message)` | function | 1231 | A plan file or arguments remove cannot use: say why on standard error and exit 2. |
-| `whole(value) -> bool` | function | 1237 | An int that is not a bool: JSON's true is no count (phase-2-r1 F8). |
-| `scan_row_shape(row) -> bool` | function | 1242 | The fields remove reads, with their types. A row of a kind that lists members (scratch, |
-| `read_plan(path) -> dict` | function | 1261 | The report scan wrote, checked: version 1, every row of a scan row's shape, no id twice. Exit 2 |
-| `unique(paths) -> "list[Path]"` | function | 1282 | (no docstring) |
-| `place_repos(folder, machine) -> "list[Path]"` | function | 1290 | The repository whose <repo>/... worktrees place of AGENT_PLACES the folder is, when git says |
-| `lists_checkout(machine, checkout) -> "Path \| None"` | function | 1305 | The main checkout of the repository git says the checkout belongs to, when git lists it. |
-| `judge_scratch(machine, settings, row) -> "tuple[dict \| None, str]"` | function | 1314 | (no docstring) |
-| `judge_again(machine, settings, row) -> "tuple[dict \| None, str]"` | function | 1346 | The row as the scan would make it now, or None and why it cannot be made. From the report it |
-| `differences(row, fresh, machine, settings) -> "list[str]"` | function | 1397 | The fields in which the fresh row is not the scan's (6.3 of the phase 2 spec). Evidence and |
-| `open_failure(part, folder_fd, exc) -> str` | function | 1422 | (no docstring) |
-| `clear_folder(fd, where, removed, uid) -> "str \| None"` | function | 1431 | Unlink everything in the open folder, depth first, every folder opened from its parent's |
-| `unlink_member(root, member, machine, removed) -> "str \| None"` | function | 1459 | Unlink one member of a row inside its root: reached through no link from the root, the same |
-| `how(row) -> str` | function | 1524 | What removing the row runs, for its printed line. |
-| `act(machine, row, fresh, clean_seconds) -> "tuple[str, str]"` | function | 1537 | Remove a row that was judged again and found the same: (result, reason). What runs comes from |
-| `remove_rows(machine, settings, plan, ids, reviewed, *, yes, probe, free, clean_seconds) -> "list[di…` | function | 1573 | One result per named id, in the order named: would remove, removed, removed in part or |
-| `render_removal(results, *, yes, before, after, home, taken_at) -> "list[str]"` | function | 1626 | The printed lines of remove: a heading, one line per named row, and the free space. |
-| `main_remove(parser, args, *, machine, probe, free) -> int` | function | 1642 | (no docstring) |
-| `main(argv, *, machine, probe, free) -> int` | function | 1668 | (no docstring) |
+| `worktree_row(machine, settings, main, record, taken, repos) -> dict` | function | 670 | (no docstring) |
+| `worktree_rows(machine, settings, repos) -> "list[dict]"` | function | 806 | (no docstring) |
+| `ignored_kinds(checkout, machine) -> "dict[str, str] \| None"` | function | 819 | Each ignored path's kind from ``handoff.py ignored --all --json``, or None when the script is |
+| `scratch_folders(machine, settings, repos) -> "list[tuple[Path, str, bool, bool]]"` | function | 840 | (folder, agent, is an agent's own scratch place, only entries holding no checkout). |
+| `scratch_entry(machine, settings, path, agent, is_own) -> "dict \| None"` | function | 858 | (no docstring) |
+| `scratch_rows(machine, settings, taken, repos) -> "list[dict]"` | function | 901 | (no docstring) |
+| `sessions(place, machine) -> "list[dict]"` | function | 934 | Each session of one history place: a regular file at exactly its pattern's depth whose name |
+| `history_row(machine, settings, place) -> "dict \| None"` | function | 982 | One history place's row: always review; its members are the sessions older than the cut. |
+| `history_rows(machine, settings) -> "list[dict]"` | function | 1002 | (no docstring) |
+| `package_row(machine, entry, seen, *, ask_seconds) -> "dict \| None"` | function | 1009 | X1 for one package tool of PACKAGE_TOOLS: its cache folder's row, or None (X2). A folder in |
+| `build_row(machine, checkout, taken) -> "dict \| None"` | function | 1066 | X3 for one checkout: the ignored paths the hand-off script calls rebuild, or None. |
+| `cache_rows(machine, settings, checkouts, taken, *, ask_seconds) -> "list[dict]"` | function | 1093 | (no docstring) |
+| `display(path, machine) -> str` | function | 1111 | The path with the temp folder written <temp> and the home ~, for ids. |
+| `gathered(row) -> bool` | function | 1119 | (no docstring) |
+| `id_key(row, machine) -> "tuple[str, str]"` | function | 1123 | The kind and the full digest a row's id is cut from. |
+| `id_fits(row, machine) -> bool` | function | 1129 | The row's id is one row_ids could give it: its kind, then at least ID_DIGITS digits of its key, |
+| `row_ids(rows, machine, digits) -> None` | function | 1137 | Give each row its id: its kind and the first digits of the SHA-256 of its path (home ~, temp |
+| `scan(machine, settings, *, kinds, repos) -> dict` | function | 1159 | The report: rows of each kind asked for, each with its tier, evidence and what removing it |
+| `escaped(text) -> str` | function | 1186 | One line: a control character is written escaped. |
+| `shown_path(path, home) -> str` | function | 1191 | A path as the printed report shows it: the home folder as ~, on one line. |
+| `render(report) -> "list[str]"` | function | 1198 | The printed report: the free space and the liveness source, then per tier a heading with its |
+| `plan_error(message)` | function | 1236 | A plan file or arguments remove cannot use: say why on standard error and exit 2. |
+| `whole(value) -> bool` | function | 1242 | An int that is not a bool: JSON's true is no count (phase-2-r1 F8). |
+| `scan_row_shape(row) -> bool` | function | 1247 | The fields remove reads, with their types. A row of a kind that lists members (scratch, |
+| `read_plan(path) -> dict` | function | 1266 | The report scan wrote, checked: version 1, every row of a scan row's shape, no id twice. Exit 2 |
+| `unique(paths) -> "list[Path]"` | function | 1287 | (no docstring) |
+| `place_repos(folder, machine) -> "list[Path]"` | function | 1295 | The repository whose <repo>/... worktrees place of AGENT_PLACES the folder is, when git says |
+| `lists_checkout(machine, checkout) -> "Path \| None"` | function | 1310 | The main checkout of the repository git says the checkout belongs to, when git lists it. |
+| `judge_scratch(machine, settings, row) -> "tuple[dict \| None, str]"` | function | 1319 | (no docstring) |
+| `package_named(machine, path) -> "dict \| None"` | function | 1351 | The package cache row the scan would give the folder now, every tool asked in the scan's |
+| `judge_again(machine, settings, row) -> "tuple[dict \| None, str]"` | function | 1363 | The row as the scan would make it now, or None and why it cannot be made. From the report it |
+| `differences(row, fresh, machine, settings) -> "list[str]"` | function | 1409 | The fields in which the fresh row is not the scan's (6.3 of the phase 2 spec). Evidence and |
+| `open_failure(part, folder_fd, exc) -> str` | function | 1437 | (no docstring) |
+| `clear_folder(fd, where, removed, uid) -> "str \| None"` | function | 1446 | Unlink everything in the open folder, depth first, every folder opened from its parent's |
+| `unlink_member(root, member, machine, removed) -> "str \| None"` | function | 1474 | Unlink one member of a row inside its root: reached through no link from the root, the same |
+| `how(row) -> str` | function | 1539 | What removing the row runs, for its printed line. |
+| `act(machine, row, fresh, clean_seconds) -> "tuple[str, str]"` | function | 1552 | Remove a row that was judged again and found the same: (result, reason). What runs comes from |
+| `remove_rows(machine, settings, plan, ids, reviewed, *, yes, probe, free, clean_seconds) -> "list[di…` | function | 1588 | One result per named id, in the order named: would remove, removed, removed in part or |
+| `render_removal(results, *, yes, before, after, home, taken_at) -> "list[str]"` | function | 1641 | The printed lines of remove: a heading, one line per named row, and the free space. |
+| `main_remove(parser, args, *, machine, probe, free) -> int` | function | 1657 | (no docstring) |
+| `main(argv, *, machine, probe, free) -> int` | function | 1683 | (no docstring) |
 
 ## skills.milestone.process-phase.scripts.review_tool — `skills/milestone/process-phase/scripts/review_tool.py`
 Components: review.rounds

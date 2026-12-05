@@ -45,8 +45,9 @@ were repaired (below). The phase 1 spec is not approved: its owner gate is next.
   reasons (`003-phase-2.md`; spec I5, F5 to F7); A4, Q1 answered (`002-phase-1.md`,
   open questions; phase 1 spec I7); A5, two flags the synopsis offers and the script
   lacks (close review `close-r1` F9). Round `close-r1` read A1 to A4 and found their
-  text wrong in places (F4, F5); the text above is that repair, and carries no review
-  opinion. These amendments fall under the close ruling.
+  text wrong in places (F4, F5), and round `close-r2` read the repair and found more
+  (F8); the text here is the repair of both, and carries no review opinion. These
+  amendments fall under the close ruling.
 - **Review budget** (section 8): at most two rounds, r1 and r2, declared before either
   ran. Both are spent.
 
@@ -229,10 +230,14 @@ and acts when the tier and the recorded facts are the same (S0.3). Phase 2 found
 report edited between the scan and the approval could then choose the command and the
 row (`003-phase-2.md`, refuted premises; round `phase-2-r1` F1, F2). `remove` takes from
 the report only a row's kind, its path and, for a worktree whose folder is gone, its
-repository; for a gathered scratch row, also the members it lists, each of which is
-looked at again on its own (close-r1 F4). The tier, the facts and the action come from
+repository; for a gathered scratch row, a history row and build output, also the
+members it lists: removal reaches only those, and each must be one the fresh row lists
+too, unchanged, so a session or path that appeared after the scan is not removed
+(close-r1 F4, close-r2 F8). The tier, the facts and the action come from
 the row the scan's own code builds again at that moment, a cache's tool included
-(close-r1 F1), and the report's row must agree with it. An id is accepted only when the
+(close-r1 F1, close-r2 F2), and the report's row must agree with it. A build-output
+row whose checkout a package tool now names as its cache is refused, since the scan
+would give that folder a cache row instead (close-r2 F3). An id is accepted only when the
 scan's key for the row's path gives that id; a gathered row's key is its folder and
 tier, so the id does not name its members, and the dry run shows how many paths it
 reaches. A row whose fresh look leaves nothing to remove (a history row with no session
@@ -299,7 +304,8 @@ was stopped by the file limit (close-r1 F2); git could not answer `status`, `ls-
 or the reflog for it (F7); its registration could not be read (W1); its index is split
 and was not read; and W5 and W6 as above. The tier is still the table's: a live or
 locked worktree stays `keep` (W2, W3), and one with a split index is `review` before
-W2 is read. A worktree whose walk did not reach the end is `review` (as S5). A failed
+W2 is read. A worktree whose walk did not reach the end is `review` (as S5) when no
+earlier row, W2 to W4, gives its tier. A failed
 `git remote` or `rev-list --not --remotes` leaves W7's `review` without a block: W6 has
 already shown every commit on some ref (close-r1 F5). The table's rows are kept as
 approved; this paragraph governs where they differ.
@@ -330,7 +336,9 @@ stopped by the file limit: what lies beyond was never measured, and an unlink of
 entry would reach it (round `phase-2-r1` F5). The same holds for an X3 path, which is
 left out of the build-output row. S6's checkout case was already blocked. An X1 folder
 that is, or holds, a git repository is blocked too: git, not a cache tool or an unlink,
-removes a checkout (close-r1 F8).
+removes a checkout (close-r1 F8). So is an X1 folder whose walk did not reach the end,
+whichever tool or unlink would clean it, since what the walk never reached could be a
+repository (close-r2 F1).
 
 **History** (D10). One row per agent and place, always `review`. The row says how many
 sessions there are and how large, and how many of them were last written more than

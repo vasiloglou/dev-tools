@@ -519,8 +519,8 @@ def repositories(machine: Machine, settings: dict, extra=()) -> "list[Path]":
         found_here = []
         for child in children(root):
             if real_dir(child):
-                found_here.extend([child] if has_git(child) else
-                                  [grand for grand in children(child) if real_dir(grand) and has_git(grand)])
+                found_here.extend([child] if has_git(child) else [])
+                found_here.extend(grand for grand in children(child) if real_dir(grand) and has_git(grand))
         return found_here
 
     candidates = [machine.here]
@@ -658,7 +658,8 @@ def ignored_entries(machine: Machine, worktree: Path, rels: "list[str]", taken: 
         if nested and measured["files"] == 0 and not measured["partial"]:  # a cut walk proves nothing (F6)
             continue
         entries.append({"path": rel, "bytes": measured["bytes"], "digest": measured["digest"],
-                        "repository": measured["repository"], "partial": measured["partial"]})
+                        "repository": measured["repository"],
+                        **({"partial": True} if measured["partial"] else {})})  # close-r2 F7
     if entries:
         kinds = ignored_kinds(worktree, machine)
         for entry in entries:
@@ -743,7 +744,7 @@ def worktree_row(machine: Machine, settings: dict, main: Path, record: dict, tak
     # git deletes what the walk never reached, a repository included (close-r1 F2)
     if measured["cut"]:
         blocked.append(f"more than {MAX_FILES} files: the walk stopped before the end")
-    if any(entry["partial"] for entry in entries):
+    if any(entry.get("partial") for entry in entries):
         blocked.append("an ignored folder the walk could not read to the end")
 
     def tier(name: str, why: str) -> dict:
@@ -1039,8 +1040,12 @@ def package_row(machine: Machine, entry: tuple, seen: set, *, ask_seconds: float
     else:
         row["action"] = {"by": "unlink"}
         row["members"] = [member(folder, measured)]
-        if measured["cut"]:  # phase-2-r1 F5
-            row["blocked"].append(f"more than {MAX_FILES} files: the walk stopped before the end")
+    # what the walk never reached could be a repository, whoever cleans the folder (phase-2-r1 F5;
+    # close-r2 F1)
+    if measured["cut"]:
+        row["blocked"].append(f"more than {MAX_FILES} files: the walk stopped before the end")
+    elif measured["partial"]:
+        row["blocked"].append("a folder in it could not be read")
     if measured["repository"] or is_repository(folder):  # git, not a cache tool, removes a checkout (close-r1 F8)
         row["blocked"].append("holds a git repository: remove it with git")
     if live(folder, machine):
@@ -1343,6 +1348,18 @@ def judge_scratch(machine: Machine, settings: dict, row: dict) -> "tuple[dict | 
     return {**fresh, "_root": folder}, ""
 
 
+def package_named(machine: Machine, path: Path) -> "dict | None":
+    """The package cache row the scan would give the folder now, every tool asked in the scan's
+    order, so that the tool that acts is the one the scan would name, not the report's (close-r1
+    F1), or None."""
+    seen = set()
+    for entry in PACKAGE_TOOLS:
+        candidate = package_row(machine, entry, seen)
+        if candidate is not None and candidate["path"] == str(path):
+            return candidate
+    return None
+
+
 def judge_again(machine: Machine, settings: dict, row: dict) -> "tuple[dict | None, str]":
     """The row as the scan would make it now, or None and why it cannot be made. From the report it
     takes the kind and the path, and for a worktree whose folder is gone the repository to ask, which
@@ -1376,19 +1393,14 @@ def judge_again(machine: Machine, settings: dict, row: dict) -> "tuple[dict | No
         main = lists_checkout(machine, path)
         if main is None:
             return None, "git does not list it as a checkout"
+        if package_named(machine, path) is not None:  # the scan gives it a cache row instead (close-r2 F3)
+            return None, "a package tool names this folder as its cache now"
         repos = unique([*repositories(machine, settings), main])
         fresh = build_row(machine, path, registered(repos, machine))
         if fresh is None:
             return None, "no build output found in it now"
         return {**fresh, "_root": path}, ""
-    # X1: every tool in the scan's order, so that the tool the scan would give this folder now is
-    # the one that acts, not the one the report names (close-r1 F1)
-    seen, fresh = set(), None
-    for entry in PACKAGE_TOOLS:
-        candidate = package_row(machine, entry, seen)
-        if candidate is not None and candidate["path"] == row["path"]:
-            fresh = candidate
-            break
+    fresh = package_named(machine, path)                                             # X1
     if fresh is None:
         return None, "no tool names this folder now"
     return {**fresh, "_root": path.parent}, ""
@@ -1407,16 +1419,19 @@ def differences(row: dict, fresh: dict, machine: Machine, settings: dict) -> "li
         return ["members"] if any(now.get(m["path"]) != m for m in row["members"]) else []
 
     kind, facts = row["kind"], row["facts"]
+    tool = ["facts"] if kind == "cache" and "checkout" not in facts \
+        and facts.get("tool") != fresh["facts"].get("tool") else []     # close-r2 F2
     if kind == "worktree":
         return unequal(("tier", "path", "bytes", "blocked", "facts", "action"))
     if kind == "history" or (kind == "cache" and "checkout" in facts):
         return unequal(("tier", "path", "blocked", "action")) + listed_now()
     if kind == "cache" and fresh["action"]["by"] != "unlink":
         found = unequal(("tier", "path", "blocked", "action"))
-        if (facts.get("device"), facts.get("inode")) != (fresh["facts"].get("device"), fresh["facts"].get("inode")):
+        if tool or (facts.get("device"), facts.get("inode")) != (fresh["facts"].get("device"),
+                                                                fresh["facts"].get("inode")):
             found.append("facts")
         return found
-    return unequal(("tier", "path", "bytes", "blocked", "members", "action"))
+    return unequal(("tier", "path", "bytes", "blocked", "members", "action")) + tool
 
 
 def open_failure(part: str, folder_fd: int, exc: OSError) -> str:

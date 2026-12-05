@@ -614,6 +614,9 @@ def test_both_examples_deliver_disk_cleanup_and_its_scan_runs_in_the_project(tmp
     for name, value in (("HOME", str(setup_home)), ("XDG_CONFIG_HOME", str(setup_home / ".config")),
                         ("GIT_CONFIG_NOSYSTEM", "1"), ("GIT_CONFIG_GLOBAL", os.devnull)):
         monkeypatch.setenv(name, value)
+    for name in [n for n in os.environ if n == "GIT_CONFIG_COUNT" or n == "GIT_CONFIG_PARAMETERS"
+                 or n.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_"))]:  # close-r2 F6
+        monkeypatch.delenv(name)
     project = tmp_path / "fresh"
     project.mkdir()
     git(project, "init", "-qb", "main")
