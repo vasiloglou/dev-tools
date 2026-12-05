@@ -239,13 +239,16 @@ Extract bounded Python source facts for a root-local GND reachability query.
 | `Extraction.gap(self, owner, location, reason)` | method | 216 | (no docstring) |
 | `Extraction.schedule(self, owner, args)` | method | 219 | (no docstring) |
 | `Extraction.analyze(self, root)` | method | 237 | (no docstring) |
-| `Extraction.statement(self, owner, mod, node, env)` | method | 292 | (no docstring) |
-| `Extraction.try_statement(self, owner, mod, node, env)` | method | 420 | (no docstring) |
-| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 493 | (no docstring) |
-| `Extraction.expr(self, owner, mod, node, env)` | method | 506 | (no docstring) |
-| `infer(extraction, registries, reverse_target)` | function | 630 | (no docstring) |
-| `declarations(context, idx)` | function | 705 | (no docstring) |
-| `report(args)` | function | 750 | (no docstring) |
+| `Extraction.statement(self, owner, mod, node, env)` | method | 293 | (no docstring) |
+| `Extraction.literal_loop(node)` | method | 433 | (no docstring) |
+| `Extraction.writes(suite)` | method | 438 | (no docstring) |
+| `Extraction.suite(self, owner, mod, stmts, local)` | method | 453 | (no docstring) |
+| `Extraction.try_statement(self, owner, mod, node, env)` | method | 480 | (no docstring) |
+| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 513 | (no docstring) |
+| `Extraction.expr(self, owner, mod, node, env)` | method | 526 | (no docstring) |
+| `infer(extraction, registries, reverse_target)` | function | 650 | (no docstring) |
+| `declarations(context, idx)` | function | 725 | (no docstring) |
+| `report(args)` | function | 770 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules

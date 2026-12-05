@@ -440,3 +440,27 @@ def test_empty_reverse_explains_each_root(tmp_path):
                                           reason="decorated or deferred callable")]
     assert general["reason"] == "only general gaps" and general["gap_count"] == 1
     assert quiet["reason"] == "no modeled path" and quiet["gap_count"] == 0
+
+
+@pytest.mark.parametrize(("body", "expected"), [
+    ("if flag:\n    action = other\n    action()", {"other"}),
+    ("if flag:\n    action = other\nelse:\n    action = other\naction()", {"other"}),
+    ("if flag:\n    action = other\naction()", set()),
+    ("for action in (helper, other):\n    pass\naction()", {"other"}),
+    ("for item in (1,):\n    action = other\naction()", {"other"}),
+    ("for item in ():\n    action = other\naction()", {"helper"}),
+    ("for item in (1, 2):\n    action()\n    action = other", {"helper", "other"}),
+])
+def test_callback_bindings_across_control_flow(tmp_path, body, expected):
+    from textwrap import indent
+
+    (tmp_path / "demo.py").write_text(
+        "def helper(): pass\ndef other(): pass\ndef main(flag):\n    action = helper\n"
+        + indent(body, "    ") + "\n")
+    result = run(tmp_path, "candidates", "--entry", "demo:main")
+    targets = {r["target"] for r in result["results"]}
+    assert {name for name in ("helper", "other") if "demo:" + name in targets} == expected
+    if not expected:
+        assert result["candidates"]["demo:other"] == "gap-qualified"
+    elif "other" in expected:
+        assert result["candidates"]["demo:other"] == "reachable"

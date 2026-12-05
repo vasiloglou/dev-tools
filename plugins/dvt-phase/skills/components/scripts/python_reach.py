@@ -267,7 +267,8 @@ class Extraction:
             if owner in self.idx.cached:
                 self.conditions.append(self.idx.cached[owner])
             for stmt in body:
-                self.statement(invocation, mod, stmt, env)
+                if self.statement(invocation, mod, stmt, env) is False:
+                    break
             if owner in self.idx.cached:
                 self.conditions.pop()
             # Check independently against the syntax tree for each execution owner.
@@ -380,24 +381,35 @@ class Extraction:
         if isinstance(node, ast.If):
             guard = ast.unparse(node.test)
             if guard in ("__name__ == '__main__'", "'__main__' == __name__"):
-                body = node.body if owner.endswith(":<script>") else node.orelse
+                branches = [node.body if owner.endswith(":<script>") else node.orelse]
             else:
                 self.expr(owner, mod, node.test, env)
                 self.gap(owner, loc, "conditional truth test")
-                body = node.body + node.orelse
+                branches = [node.body, node.orelse]
             self.conditions.append(site(path, node.test))
-            for child in body:
-                self.statement(owner, mod, child, env.copy())
+            exits = []
+            for branch in branches:
+                local = env.copy()
+                if self.suite(owner, mod, branch, local):
+                    exits.append(local)
             self.conditions.pop()
-            return
-        if isinstance(node, ast.For) and isinstance(node.target, ast.Name) and isinstance(node.iter, (ast.Tuple, ast.List)):
-            for item in node.iter.elts:
-                local = env | {node.target.id: self.expr(owner, mod, item, env)}
-                for child in node.body:
-                    self.statement(owner, mod, child, local)
-            for child in node.orelse:
-                self.statement(owner, mod, child, env)
-            return
+            for name in set().union(env, *exits):
+                values = {local.get(name, UNKNOWN) for local in exits}
+                env[name] = values.pop() if len(values) == 1 else UNKNOWN
+            return bool(exits)
+        if self.literal_loop(node):
+            # Python evaluates the entire iterable before the first assignment.
+            items = [self.expr(owner, mod, item, env) for item in node.iter.elts]
+            if any(isinstance(item, ast.Starred) for item in node.iter.elts):
+                raise ValueError(f"unsupported unpacking in literal loop at {loc}")
+            if any(isinstance(part, (ast.Break, ast.Continue))
+                   for stmt in node.body for part in ast.walk(stmt)):
+                raise ValueError(f"unsupported control transfer in literal loop at {loc}")
+            for item in items:
+                env[node.target.id] = item
+                if not self.suite(owner, mod, node.body, env):
+                    return False
+            return self.suite(owner, mod, node.orelse, env)
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
             env[node.targets[0].id] = self.expr(owner, mod, node.value, env)
             return
@@ -417,53 +429,61 @@ class Extraction:
                 for stmt in child.body:
                     self.statement(owner, mod, stmt, local)
 
+    @staticmethod
+    def literal_loop(node):
+        return (isinstance(node, ast.For) and isinstance(node.target, ast.Name)
+                and isinstance(node.iter, (ast.Tuple, ast.List)))
+
+    @staticmethod
+    def writes(suite):
+        names = set()
+        for stmt in suite:
+            for part in ast.walk(stmt):
+                if isinstance(part, ast.Name) and isinstance(part.ctx, (ast.Store, ast.Del)):
+                    names.add(part.id)
+                elif isinstance(part, (ast.ExceptHandler, ast.FunctionDef, ast.AsyncFunctionDef,
+                                       ast.ClassDef, ast.MatchAs, ast.MatchStar)) and part.name:
+                    names.add(part.name)
+                elif isinstance(part, ast.MatchMapping) and part.rest:
+                    names.add(part.rest)
+                elif isinstance(part, ast.alias):
+                    names.add(part.asname or part.name.split(".")[0])
+        return names
+
+    def suite(self, owner, mod, stmts, local):
+        continues = True
+        for stmt in stmts:
+            if isinstance(stmt, (ast.Return, ast.Raise, ast.Break, ast.Continue)):
+                continues = False
+            if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
+                fn = stmt.value.func
+                if isinstance(fn, ast.Name):
+                    val = self.idx.resolve(local.get(fn.id, UNKNOWN))
+                    callee = self.idx.functions.get(val[1]) if val[0] == "symbol" else None
+                    if (isinstance(callee, ast.FunctionDef) and not callee.decorator_list
+                            and isinstance(callee.body[-1], ast.Raise)
+                            and not any(isinstance(n, (ast.Return, ast.Yield, ast.YieldFrom))
+                                        for n in ast.walk(callee))):
+                        continues = False
+            if self.statement(owner, mod, stmt, local) is False:
+                continues = False
+            if not continues:
+                return False
+            # Conditional and unsupported stores cannot preserve a stale binding.
+            if not isinstance(stmt, (ast.Try, ast.If, ast.Import, ast.ImportFrom, ast.FunctionDef,
+                                     ast.AsyncFunctionDef, ast.ClassDef)) and not (
+                    isinstance(stmt, ast.Assign) and len(stmt.targets) == 1
+                    and isinstance(stmt.targets[0], ast.Name)) and not self.literal_loop(stmt):
+                local.update(dict.fromkeys(self.writes([stmt]), UNKNOWN))
+        return True
+
     def try_statement(self, owner, mod, node, env):
         # An exception may interrupt the suite between any two bindings.
-        def writes(suite):
-            names = set()
-            for stmt in suite:
-                for part in ast.walk(stmt):
-                    if isinstance(part, ast.Name) and isinstance(part.ctx, (ast.Store, ast.Del)):
-                        names.add(part.id)
-                    elif isinstance(part, (ast.ExceptHandler, ast.FunctionDef, ast.AsyncFunctionDef,
-                                           ast.ClassDef, ast.MatchAs, ast.MatchStar)) and part.name:
-                        names.add(part.name)
-                    elif isinstance(part, ast.MatchMapping) and part.rest:
-                        names.add(part.rest)
-                    elif isinstance(part, ast.alias):
-                        names.add(part.asname or part.name.split(".")[0])
-            return names
-
-        def suite(stmts, local):
-            continues = True
-            for stmt in stmts:
-                if isinstance(stmt, (ast.Return, ast.Raise, ast.Break, ast.Continue)):
-                    continues = False
-                if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
-                    fn = stmt.value.func
-                    if isinstance(fn, ast.Name):
-                        val = self.idx.resolve(local.get(fn.id, UNKNOWN))
-                        callee = self.idx.functions.get(val[1]) if val[0] == "symbol" else None
-                        if (isinstance(callee, ast.FunctionDef) and not callee.decorator_list
-                                and isinstance(callee.body[-1], ast.Raise)
-                                and not any(isinstance(n, (ast.Return, ast.Yield, ast.YieldFrom))
-                                            for n in ast.walk(callee))):
-                            continues = False
-                if self.statement(owner, mod, stmt, local) is False:
-                    continues = False
-                # Conditional and unsupported stores cannot preserve a stale binding.
-                if not isinstance(stmt, (ast.Try, ast.Import, ast.ImportFrom, ast.FunctionDef,
-                                         ast.AsyncFunctionDef, ast.ClassDef)) and not (
-                        isinstance(stmt, ast.Assign) and len(stmt.targets) == 1
-                        and isinstance(stmt.targets[0], ast.Name)):
-                    local.update(dict.fromkeys(writes([stmt]), UNKNOWN))
-            return continues
-
         self.gap(owner, site(self.idx.modules[mod][0], node), "possible exception flow")
-        interrupted = env | dict.fromkeys(writes(node.body), UNKNOWN)
+        interrupted = env | dict.fromkeys(self.writes(node.body), UNKNOWN)
         normal = env.copy()
-        body_continues = suite(node.body, normal)
-        else_continues = suite(node.orelse, normal)
+        body_continues = self.suite(owner, mod, node.body, normal)
+        else_continues = self.suite(owner, mod, node.orelse, normal)
         exits = [normal] if body_continues and else_continues else []
         for handler in node.handlers:
             local = interrupted.copy()
@@ -471,7 +491,7 @@ class Extraction:
                 self.expr(owner, mod, handler.type, local)
             if handler.name:
                 local[handler.name] = UNKNOWN
-            if suite(handler.body, local):
+            if self.suite(owner, mod, handler.body, local):
                 if handler.name:
                     local[handler.name] = UNKNOWN  # Python clears the exception alias.
                 exits.append(local)
@@ -480,11 +500,11 @@ class Extraction:
             env[name] = values.pop() if len(values) == 1 else UNKNOWN
         if node.finalbody:
             # Cleanup also sees exceptional transfers from handlers and else.
-            cleanup = env | dict.fromkeys(writes([*node.body, *node.handlers, *node.orelse]), UNKNOWN)
-            cleanup_continues = suite(node.finalbody, cleanup)
+            cleanup = env | dict.fromkeys(self.writes([*node.body, *node.handlers, *node.orelse]), UNKNOWN)
+            cleanup_continues = self.suite(owner, mod, node.finalbody, cleanup)
             if not cleanup_continues:
                 exits.clear()
-            for name in writes(node.finalbody):
+            for name in self.writes(node.finalbody):
                 env[name] = cleanup.get(name, UNKNOWN) if exits else UNKNOWN
         if not exits:
             env.update(dict.fromkeys(env, UNKNOWN))
