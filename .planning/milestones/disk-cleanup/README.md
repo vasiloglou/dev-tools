@@ -25,7 +25,12 @@ approved, judged again at the moment it is removed.
   1. The scan, and a skill that reports. Nothing is removed by the script. Done:
      [002-phase-1.md](002-phase-1.md). Review round `phase-1-r1`: 14 findings, all
      reproduced and fixed at `ebe8623`; the repairs are unreviewed.
-  2. The removal, the site's page and one rehearsal on the owner's machine.
+  2. The removal, the site's page and one rehearsal on the owner's machine. Done:
+     [003-phase-2.md](003-phase-2.md). Spec
+     [notes/phase-2-spec.md](notes/phase-2-spec.md), approved by the owner 2026-12-04
+     with P2-D1 to P2-D4 as proposed. Review round `phase-2-r1`: 12 findings, all
+     reproduced and fixed at `ac7495b`; the repairs are unreviewed. The rehearsal removed
+     one `safe` group of two cache rows, on the owner's approval of that group.
   3. Close.
-- **Next action:** `process-phase` for phase 2, whose first stop is its spec's owner gate.
-  Its review brief takes its base at `c2aa3cc`, so the round reads phase 1's repairs.
+- **Next action:** `process-milestone` for the close: the close review, the full suite,
+  the plan's repair (phase 1's W9, phase 2's I5) and the question sweep.
