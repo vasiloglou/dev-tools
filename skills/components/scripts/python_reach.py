@@ -70,6 +70,22 @@ def path_expr(node, env):
             return path_expr(node.args[0], env)
     return UNKNOWN
 
+def writes(suite):
+    names = set()
+    for stmt in suite:
+        for part in ast.walk(stmt):
+            if isinstance(part, ast.Name) and isinstance(part.ctx, (ast.Store, ast.Del)):
+                names.add(part.id)
+            elif isinstance(part, (ast.ExceptHandler, ast.FunctionDef, ast.AsyncFunctionDef,
+                                   ast.ClassDef, ast.MatchAs, ast.MatchStar)) and part.name:
+                names.add(part.name)
+            elif isinstance(part, ast.MatchMapping) and part.rest:
+                names.add(part.rest)
+            elif isinstance(part, ast.alias):
+                names.add(part.asname or part.name.split(".")[0])
+    return names
+
+
 class Index:
     def __init__(self, data, dirs):
         self.modules, self.paths, self.functions, self.classes = {}, {}, {}, {}
@@ -113,6 +129,11 @@ class Index:
                     for target in node.targets:
                         if isinstance(target, ast.Name):
                             names[target.id] = path_expr(node.value, names)
+                if isinstance(node, (ast.If, ast.For, ast.AsyncFor, ast.While, ast.Try, ast.With,
+                                     ast.AsyncWith, ast.Match)):
+                    # Functions read these globals after initialization. A binding
+                    # indexed before a compound statement may have been replaced.
+                    names.update(dict.fromkeys(writes([node]), UNKNOWN))
                 if isinstance(node, (ast.Import, ast.ImportFrom)):
                     self.bind_import(mod, node, names)
                     for alias in node.names:
@@ -207,6 +228,8 @@ class Extraction:
         self.edges, self.gaps = {}, {}
         self.deferred_calls = defaultdict(set)
         self.evaluated = set()
+        self.skipped = set()
+        self.loop_exits = []
         self.field_calls, self.field_bindings = set(), set()
         self.conditions, self.field_conditions = [], {}
 
@@ -251,6 +274,7 @@ class Extraction:
             owner, args = self.todo.popleft()
             invocation = self.contexts[owner, args]
             self.evaluated.clear()
+            self.skipped.clear()
             mod, name = owner.split(":", 1)
             path, tree = self.idx.modules[mod]
             env = self.idx.names[mod].copy()
@@ -266,8 +290,10 @@ class Extraction:
                 body = fn.body
             if owner in self.idx.cached:
                 self.conditions.append(self.idx.cached[owner])
-            for stmt in body:
-                if self.statement(invocation, mod, stmt, env) is False:
+            for i, stmt in enumerate(body):
+                if (self.statement(invocation, mod, stmt, env) is False
+                        or isinstance(stmt, (ast.Return, ast.Raise))):
+                    self.skipped.update(body[i + 1:])
                     break
             if owner in self.idx.cached:
                 self.conditions.pop()
@@ -276,6 +302,8 @@ class Extraction:
             pending = list(body)
             while pending:
                 part = pending.pop()
+                if part in self.skipped:
+                    continue
                 if isinstance(part, ast.Call) and (invocation, site(path, part)) not in self.evaluated:
                     raise ValueError(f"missing call disposition: {owner} {site(path, part)}")
                 if isinstance(part, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -393,28 +421,22 @@ class Extraction:
                 if self.suite(owner, mod, branch, local):
                     exits.append(local)
             self.conditions.pop()
-            for name in set().union(env, *exits):
-                values = {local.get(name, UNKNOWN) for local in exits}
-                env[name] = values.pop() if len(values) == 1 else UNKNOWN
+            self.merge_exits(env, exits)
             return bool(exits)
         if self.literal_loop(node):
-            # Python evaluates the entire iterable before the first assignment.
-            items = [self.expr(owner, mod, item, env) for item in node.iter.elts]
-            if any(isinstance(item, ast.Starred) for item in node.iter.elts):
-                raise ValueError(f"unsupported unpacking in literal loop at {loc}")
-            if any(isinstance(part, (ast.Break, ast.Continue))
-                   for stmt in node.body for part in ast.walk(stmt)):
-                raise ValueError(f"unsupported control transfer in literal loop at {loc}")
-            for item in items:
-                env[node.target.id] = item
-                if not self.suite(owner, mod, node.body, env):
-                    return False
-            return self.suite(owner, mod, node.orelse, env)
+            return self.for_statement(owner, mod, node, env)
+        if isinstance(node, (ast.Break, ast.Continue)) and self.loop_exits and self.loop_exits[-1]:
+            breaks, continues = self.loop_exits[-1]
+            (breaks if isinstance(node, ast.Break) else continues).append(env.copy())
+            return False
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
             env[node.targets[0].id] = self.expr(owner, mod, node.value, env)
             return
         if not isinstance(node, (ast.Expr, ast.Return, ast.Pass, ast.Raise)):
             self.gap(owner, loc, "unsupported statement " + type(node).__name__)
+        nested_loop = isinstance(node, (ast.For, ast.AsyncFor, ast.While))
+        if nested_loop:
+            self.loop_exits.append(None)
         for child in ast.iter_child_nodes(node):
             if isinstance(child, ast.expr):
                 self.expr(owner, mod, child, env)
@@ -429,30 +451,63 @@ class Extraction:
                 for stmt in child.body:
                     self.statement(owner, mod, stmt, local)
 
+        if nested_loop:
+            self.loop_exits.pop()
+
+    @staticmethod
+    def merge_exits(env, exits):
+        for name in set().union(env, *exits):
+            values = {local.get(name, UNKNOWN) for local in exits}
+            env[name] = values.pop() if len(values) == 1 else UNKNOWN
+
+    def for_statement(self, owner, mod, node, env):
+        # Evaluate iterable expressions before binding the loop target.
+        items = []
+        pending = list(reversed(node.iter.elts))
+        while pending:
+            item = pending.pop()
+            if isinstance(item, ast.Starred) and isinstance(item.value, (ast.Tuple, ast.List)):
+                pending.extend(reversed(item.value.elts))
+            else:
+                items.append((isinstance(item, ast.Starred), self.expr(owner, mod, item, env)))
+        breaks, continues = [], []
+        self.loop_exits.append((breaks, continues))
+        exhausted = True
+        if not items:
+            self.skipped.update(node.body)
+        for starred, item in items:
+            next_iteration = []
+            if starred:
+                # An unpacking may contribute zero or many items. Join the
+                # zero-item path and widen loop-carried values before one visit.
+                next_iteration.append(env.copy())
+                env.update(dict.fromkeys(writes(node.body), UNKNOWN))
+                self.gap(owner, site(self.idx.modules[mod][0], node.iter), "unknown unpacked loop items")
+            env[node.target.id] = UNKNOWN if starred else item
+            continues.clear()
+            if self.suite(owner, mod, node.body, env):
+                next_iteration.append(env.copy())
+            next_iteration.extend(continues)
+            if not next_iteration:
+                exhausted = False
+                break
+            self.merge_exits(env, next_iteration)
+        self.loop_exits.pop()
+        if not exhausted:
+            self.skipped.update(node.orelse)
+        elif self.suite(owner, mod, node.orelse, env):
+            breaks.append(env.copy())
+        self.merge_exits(env, breaks)
+        return bool(breaks)
+
     @staticmethod
     def literal_loop(node):
         return (isinstance(node, ast.For) and isinstance(node.target, ast.Name)
                 and isinstance(node.iter, (ast.Tuple, ast.List)))
 
-    @staticmethod
-    def writes(suite):
-        names = set()
-        for stmt in suite:
-            for part in ast.walk(stmt):
-                if isinstance(part, ast.Name) and isinstance(part.ctx, (ast.Store, ast.Del)):
-                    names.add(part.id)
-                elif isinstance(part, (ast.ExceptHandler, ast.FunctionDef, ast.AsyncFunctionDef,
-                                       ast.ClassDef, ast.MatchAs, ast.MatchStar)) and part.name:
-                    names.add(part.name)
-                elif isinstance(part, ast.MatchMapping) and part.rest:
-                    names.add(part.rest)
-                elif isinstance(part, ast.alias):
-                    names.add(part.asname or part.name.split(".")[0])
-        return names
-
     def suite(self, owner, mod, stmts, local):
         continues = True
-        for stmt in stmts:
+        for i, stmt in enumerate(stmts):
             if isinstance(stmt, (ast.Return, ast.Raise, ast.Break, ast.Continue)):
                 continues = False
             if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
@@ -468,23 +523,29 @@ class Extraction:
             if self.statement(owner, mod, stmt, local) is False:
                 continues = False
             if not continues:
+                self.skipped.update(stmts[i + 1:])
                 return False
             # Conditional and unsupported stores cannot preserve a stale binding.
             if not isinstance(stmt, (ast.Try, ast.If, ast.Import, ast.ImportFrom, ast.FunctionDef,
                                      ast.AsyncFunctionDef, ast.ClassDef)) and not (
                     isinstance(stmt, ast.Assign) and len(stmt.targets) == 1
                     and isinstance(stmt.targets[0], ast.Name)) and not self.literal_loop(stmt):
-                local.update(dict.fromkeys(self.writes([stmt]), UNKNOWN))
+                local.update(dict.fromkeys(writes([stmt]), UNKNOWN))
         return True
 
     def try_statement(self, owner, mod, node, env):
         # An exception may interrupt the suite between any two bindings.
         self.gap(owner, site(self.idx.modules[mod][0], node), "possible exception flow")
-        interrupted = env | dict.fromkeys(self.writes(node.body), UNKNOWN)
+        interrupted = env | dict.fromkeys(writes(node.body), UNKNOWN)
+        # A finally suite can change bindings on a pending break or continue,
+        # or replace the transfer entirely.
+        transfers = (self.loop_exits[-1] if self.loop_exits and node.finalbody else None) or ()
+        start = [len(paths) for paths in transfers]
         normal = env.copy()
         body_continues = self.suite(owner, mod, node.body, normal)
-        else_continues = self.suite(owner, mod, node.orelse, normal)
-        exits = [normal] if body_continues and else_continues else []
+        if not body_continues:
+            self.skipped.update(node.orelse)
+        exits = [normal] if body_continues and self.suite(owner, mod, node.orelse, normal) else []
         for handler in node.handlers:
             local = interrupted.copy()
             if handler.type:
@@ -495,17 +556,24 @@ class Extraction:
                 if handler.name:
                     local[handler.name] = UNKNOWN  # Python clears the exception alias.
                 exits.append(local)
-        for name in set().union(env, *exits, normal, interrupted):
-            values = {local.get(name, UNKNOWN) for local in exits}
-            env[name] = values.pop() if len(values) == 1 else UNKNOWN
+        env.update({name: UNKNOWN for name in interrupted.keys() - env.keys()})
+        self.merge_exits(env, exits)
         if node.finalbody:
             # Cleanup also sees exceptional transfers from handlers and else.
-            cleanup = env | dict.fromkeys(self.writes([*node.body, *node.handlers, *node.orelse]), UNKNOWN)
+            cleanup = interrupted | dict.fromkeys(writes([*node.handlers, *node.orelse]), UNKNOWN)
+            end = [len(paths) for paths in transfers]
             cleanup_continues = self.suite(owner, mod, node.finalbody, cleanup)
             if not cleanup_continues:
                 exits.clear()
-            for name in self.writes(node.finalbody):
-                env[name] = cleanup.get(name, UNKNOWN) if exits else UNKNOWN
+            final_values = {name: cleanup.get(name, UNKNOWN) for name in writes(node.finalbody)}
+            for paths, first, last in zip(transfers, start, end):
+                if cleanup_continues:
+                    for state in paths[first:last]:
+                        state.update(final_values)
+                else:
+                    del paths[first:last]
+            if exits:
+                env.update(final_values)
         if not exits:
             env.update(dict.fromkeys(env, UNKNOWN))
         return bool(exits)

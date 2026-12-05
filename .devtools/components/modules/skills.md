@@ -229,26 +229,28 @@ Extract bounded Python source facts for a root-local GND reachability query.
 | `sources(root, dirs)` | function | 34 | (no docstring) |
 | `snapshot(data)` | function | 47 | (no docstring) |
 | `path_expr(node, env)` | function | 52 | (no docstring) |
-| `Index` | class | 73 | (no docstring) |
-| `Index.bind_import(self, mod, node, env)` | method | 125 | (no docstring) |
-| `Index.import_chain(self, mod, name, value)` | method | 136 | (no docstring) |
-| `Index.positional_fields(self, key)` | method | 148 | Recognize the generated positional initializer when field order is unambiguous. |
-| `Index.resolve(self, val)` | method | 191 | (no docstring) |
-| `Extraction` | class | 201 | (no docstring) |
-| `Extraction.edge(self, owner, target, locations)` | method | 213 | (no docstring) |
-| `Extraction.gap(self, owner, location, reason)` | method | 216 | (no docstring) |
-| `Extraction.schedule(self, owner, args)` | method | 219 | (no docstring) |
-| `Extraction.analyze(self, root)` | method | 237 | (no docstring) |
-| `Extraction.statement(self, owner, mod, node, env)` | method | 293 | (no docstring) |
-| `Extraction.literal_loop(node)` | method | 433 | (no docstring) |
-| `Extraction.writes(suite)` | method | 438 | (no docstring) |
-| `Extraction.suite(self, owner, mod, stmts, local)` | method | 453 | (no docstring) |
-| `Extraction.try_statement(self, owner, mod, node, env)` | method | 480 | (no docstring) |
-| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 513 | (no docstring) |
-| `Extraction.expr(self, owner, mod, node, env)` | method | 526 | (no docstring) |
-| `infer(extraction, registries, reverse_target)` | function | 650 | (no docstring) |
-| `declarations(context, idx)` | function | 725 | (no docstring) |
-| `report(args)` | function | 770 | (no docstring) |
+| `writes(suite)` | function | 73 | (no docstring) |
+| `Index` | class | 89 | (no docstring) |
+| `Index.bind_import(self, mod, node, env)` | method | 146 | (no docstring) |
+| `Index.import_chain(self, mod, name, value)` | method | 157 | (no docstring) |
+| `Index.positional_fields(self, key)` | method | 169 | Recognize the generated positional initializer when field order is unambiguous. |
+| `Index.resolve(self, val)` | method | 212 | (no docstring) |
+| `Extraction` | class | 222 | (no docstring) |
+| `Extraction.edge(self, owner, target, locations)` | method | 236 | (no docstring) |
+| `Extraction.gap(self, owner, location, reason)` | method | 239 | (no docstring) |
+| `Extraction.schedule(self, owner, args)` | method | 242 | (no docstring) |
+| `Extraction.analyze(self, root)` | method | 260 | (no docstring) |
+| `Extraction.statement(self, owner, mod, node, env)` | method | 321 | (no docstring) |
+| `Extraction.merge_exits(env, exits)` | method | 458 | (no docstring) |
+| `Extraction.for_statement(self, owner, mod, node, env)` | method | 463 | (no docstring) |
+| `Extraction.literal_loop(node)` | method | 504 | (no docstring) |
+| `Extraction.suite(self, owner, mod, stmts, local)` | method | 508 | (no docstring) |
+| `Extraction.try_statement(self, owner, mod, node, env)` | method | 536 | (no docstring) |
+| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 581 | (no docstring) |
+| `Extraction.expr(self, owner, mod, node, env)` | method | 594 | (no docstring) |
+| `infer(extraction, registries, reverse_target)` | function | 718 | (no docstring) |
+| `declarations(context, idx)` | function | 793 | (no docstring) |
+| `report(args)` | function | 838 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules

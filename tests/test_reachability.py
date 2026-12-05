@@ -464,3 +464,39 @@ def test_callback_bindings_across_control_flow(tmp_path, body, expected):
         assert result["candidates"]["demo:other"] == "gap-qualified"
     elif "other" in expected:
         assert result["candidates"]["demo:other"] == "reachable"
+
+
+@pytest.mark.parametrize("loop", [
+    "for i in (1,):\n    action = other",
+    "for action in (other,):\n    pass",
+])
+def test_module_loop_drops_stale_callback(tmp_path, loop):
+    (tmp_path / "demo.py").write_text("def old(): pass\ndef other(): pass\naction = old\n"
+                                      + loop + "\ndef main(): action()\n")
+    report = run(tmp_path, "candidates", "--entry", "demo:main")
+    assert "demo:old" not in {row["target"] for row in report["results"]}
+    assert report["candidates"]["demo:other"] in {"reachable", "gap-qualified"}
+
+
+@pytest.mark.parametrize(("body", "called"), [
+    ("if flag:\n    return\n    dead()\nlive()", True),
+    ("try:\n    return\n    dead()\nexcept Exception:\n    pass", False),
+    ("if flag:\n    return\nelse:\n    return\ndead()", False),
+    ("for i in (1,):\n    return\ndead()", False),
+    ("for i in ():\n    dead()\nlive()", True),
+    ("for i in (*(),):\n    dead()\nlive()", True),
+    ("action = dead\nfor i in (1,):\n    try: break\n    finally: action = live\naction()", True),
+    ("for i in (1, 2):\n    if flag: continue\n    live()", True),
+    ("for i in (1,):\n    while flag: break\n    live()", True),
+    ("for i in (1, *flag):\n    live()", True),
+    ("for i in (1, 2):\n    break\n    dead()\nelse:\n    dead()\nlive()", True),
+])
+def test_loop_and_exit_call_dispositions(tmp_path, body, called):
+    from textwrap import indent
+
+    (tmp_path / "demo.py").write_text("def dead(): pass\ndef live(): pass\ndef main(flag):\n"
+                                      + indent(body, "    ") + "\n")
+    report = run(tmp_path, "forward", "--entry", "demo:main")
+    targets = {row["target"] for row in report["results"]}
+    assert "demo:dead" not in targets
+    assert ("demo:live" in targets) == called
