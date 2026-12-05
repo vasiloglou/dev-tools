@@ -1,0 +1,65 @@
+{
+  "query": "delete files dry run yes",
+  "time": "2026-12-05T04:15:50.594782+00:00",
+  "head": "ae696adaae8353d46d84bf46f127101d5de5b7ae",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.carry",
+        "skills.dev-handoff.scripts.handoff.pull",
+        "skills.dev-handoff.scripts.handoff.settings_error",
+        "skills.dev-handoff.scripts.handoff._narrow",
+        "skills.dev-handoff.scripts.handoff.takeover"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "sync.copies"
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.review_tool.load_settings",
+        "skills.milestone.process-phase.scripts.review_tool.Stop",
+        "skills.milestone.process-phase.scripts.review_tool.split_diff",
+        "skills.milestone.process-phase.scripts.review_tool.without_secrets",
+        "skills.milestone.process-phase.scripts.review_tool.changed_files"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.review_tool.load_settings",
+        "skills.phase.process-phase.scripts.review_tool.Stop",
+        "skills.phase.process-phase.scripts.review_tool.split_diff",
+        "skills.phase.process-phase.scripts.review_tool.without_secrets",
+        "skills.phase.process-phase.scripts.review_tool.changed_files"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "556ca32f8a4348389c236ef6cd86331d"
+}

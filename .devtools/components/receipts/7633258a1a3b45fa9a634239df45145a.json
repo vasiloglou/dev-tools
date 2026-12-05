@@ -1,0 +1,65 @@
+{
+  "query": "remove folder without following links",
+  "time": "2026-12-05T04:15:48.767203+00:00",
+  "head": "ae696adaae8353d46d84bf46f127101d5de5b7ae",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/disk-cleanup/scripts/disk_cleanup.py",
+      "symbols": [
+        "skills.disk-cleanup.scripts.disk_cleanup.measure",
+        "skills.disk-cleanup.scripts.disk_cleanup.real_dir",
+        "skills.disk-cleanup.scripts.disk_cleanup.sessions",
+        "skills.disk-cleanup.scripts.disk_cleanup.Machine",
+        "skills.disk-cleanup.scripts.disk_cleanup.real_machine"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/sync.py",
+      "symbols": [
+        "devtools.sync.read_commit",
+        "devtools.sync.unit_names",
+        "devtools.sync.git_line",
+        "devtools.sync.resolve_source",
+        "devtools.sync.open_source"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff._size",
+        "skills.dev-handoff.scripts.handoff._narrow",
+        "skills.dev-handoff.scripts.handoff._in_the_way",
+        "skills.dev-handoff.scripts.handoff._plan",
+        "skills.dev-handoff.scripts.handoff.snapshot"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "7633258a1a3b45fa9a634239df45145a"
+}

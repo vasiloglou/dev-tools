@@ -1,0 +1,15 @@
+{
+  "action": "new",
+  "reason": "No component unlinks a tree through parent descriptors without following links, so unlink_member is new. The dry run until --yes adapts the pattern the release and sync tools use; run_tool generalizes the scan's own ask; free space reuses the scan's statvfs reading. A synced script imports nothing, so nothing is imported from other skills.",
+  "files": [
+    "skills/disk-cleanup/scripts/disk_cleanup.py"
+  ],
+  "receipts": [
+    "7633258a1a3b45fa9a634239df45145a",
+    "556ca32f8a4348389c236ef6cd86331d",
+    "5a41dfc3fd1546559341f03a5bcbb689",
+    "e95df308e4304aaf890235bc39c52c6e"
+  ],
+  "version": 1,
+  "id": "65c8ceb56b1448cc977800fd03517c5b"
+}

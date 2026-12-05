@@ -1,0 +1,59 @@
+{
+  "query": "free disk space before and after",
+  "time": "2026-12-05T04:15:50.767259+00:00",
+  "head": "ae696adaae8353d46d84bf46f127101d5de5b7ae",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/disk-cleanup/scripts/disk_cleanup.py",
+      "symbols": [
+        "skills.disk-cleanup.scripts.disk_cleanup.real_machine",
+        "skills.disk-cleanup.scripts.disk_cleanup.render",
+        "skills.disk-cleanup.scripts.disk_cleanup.tool_env",
+        "skills.disk-cleanup.scripts.disk_cleanup.member"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "cleanup.scan"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/sync.py",
+      "symbols": [
+        "devtools.sync.git_line",
+        "devtools.sync.squeeze"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.counted_modules",
+        "skills.components.scripts.components_index.docstring",
+        "skills.components.scripts.components_index.file_facts"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "e95df308e4304aaf890235bc39c52c6e"
+}
