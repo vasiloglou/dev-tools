@@ -1,0 +1,150 @@
+{
+  "base": "a87c6b8",
+  "claims": [
+    "A valid phase-start replacement must pass the independent prior transition investigation. An unchanged unrelated destination and a still-callable retirement are refused."
+  ],
+  "created": "2026-12-06T01:20:52.767507+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-2-r2/diff.patch",
+      "sha256": "affee40e5f8663de718fed623c68cc55808135d7bdb856c977220122387dea37"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "deb1a39f8ed5cd9eed22e7c8a8fdf51cd96f7b2576954216e09a43b859e7b251"
+    },
+    {
+      "path": ".devtools/components/decisions/3d17f98429a342b3a3e510009499f8b6.json",
+      "sha256": "58f8905fc23d444d9282812326aaaab0ea6caf5bf7ba097c6f31f9a9d0690639"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "a670df90a9c3013a8926199177860c8e731954096d0320351884bbc92ba56ed1"
+    },
+    {
+      "path": ".devtools/components/receipts/8c20156202374d5b8c0096f137ff2bbf.json",
+      "sha256": "5ab4c122ab4878db60b45060436700b98bc7daea88b92c1c27e0fe4a64e50919"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/phase-2-approval.sha256",
+      "sha256": "fac109b59829d284eb9e0936dafc171298a7d7fd28f8b7cfa20194cd595f3f3d"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/phase-2-spec.md",
+      "sha256": "e8af07d20bc875b0e22af7250dd0240106f1f4197b0ef4bffccd905e76d84a02"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-2-r1/BRIEF.md",
+      "sha256": "c067238d094ef46fb7e48f2a4995c17ed91e54f3de11c0411f40981e25165225"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "d32e17c3e4b080fdf54e43b57a767ae9c4fe46c1154b365df005887ab58cae2a"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-2-r1/brief.json",
+      "sha256": "1aa9c9e71f44aa48f9d8e8cfc73931e9636d805edbe804a146f725cb6446e7b8"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "eb2c220ad98536cf76b3e4e660e9eadb0fb4efe239feb368f7e2ec485c6ee43a"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-2-r1/review.md",
+      "sha256": "831cbed5115df8d2fea87efb6c405f714f8ec566798f55842dc1ae9ff8fd18ea"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-2-r1/run.json",
+      "sha256": "6e2494245064e5e9408c7fb1fbaa6103fd4d68dd696464d613a15f2eaeb8ecac"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "8f84ade2d56d086e8307558b6e50be1c3bf36534e464e9d9f58942e6a37e2d4c"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "95f680530983fb5fc880c2dac9f57dfb6f9e7c1e0447256971b9d039b4ff5ebe"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "7d29ce475209ec5cdb0fb0cec92711a9b2c788ab3a4c896256b094d3fa4d236a"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/install.py",
+      "sha256": "c5ebf0225ba7d9fef02056dd3e340bb4b6ed2e31a1c6aa3568552b62d625f316"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/reach_evidence.orm.json",
+      "sha256": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "2dcd4be7935f2d94edc3e3c9db45252015ff81e909898684128718159e0dc1bb"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/reach_probe.py",
+      "sha256": "e31d3505563e06d13c7652390aec6da4a493abfef4dd92c28f2a348453160fe5"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/components/scripts/python_reach.py",
+      "sha256": "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "5b6c460530621355a03aab150ba9f8699cd846f77d5703da30f33df9ea207291"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/install.py",
+      "sha256": "c5ebf0225ba7d9fef02056dd3e340bb4b6ed2e31a1c6aa3568552b62d625f316"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/reach_evidence.orm.json",
+      "sha256": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "2dcd4be7935f2d94edc3e3c9db45252015ff81e909898684128718159e0dc1bb"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/reach_probe.py",
+      "sha256": "e31d3505563e06d13c7652390aec6da4a493abfef4dd92c28f2a348453160fe5"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/components/scripts/python_reach.py",
+      "sha256": "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa"
+    },
+    {
+      "path": "skills/commit-checks/scripts/install.py",
+      "sha256": "c5ebf0225ba7d9fef02056dd3e340bb4b6ed2e31a1c6aa3568552b62d625f316"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_evidence.orm.json",
+      "sha256": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "2dcd4be7935f2d94edc3e3c9db45252015ff81e909898684128718159e0dc1bb"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_probe.py",
+      "sha256": "e31d3505563e06d13c7652390aec6da4a493abfef4dd92c28f2a348453160fe5"
+    },
+    {
+      "path": "skills/components/scripts/python_reach.py",
+      "sha256": "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa"
+    },
+    {
+      "path": "tests/test_reach_evidence.py",
+      "sha256": "c52d95ba0b159d51e391a1a2fba737d75b7dc196353519fa31a3d0289447221b"
+    }
+  ],
+  "head": "a87c6b8c16692d3240eee5b3da211baf3047d0aa",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do the fixes close the four verified blockers from round one? Focus on the exact contract for dependency identity, replacement, retirement, and local transition proofs. Distinguish release blockers from hardening.",
+  "subject": "phase",
+  "version": 1
+}

@@ -123,7 +123,7 @@ class Index:
                     names[node.name] = ("definition", key)
                     table = self.classes if isinstance(node, ast.ClassDef) else self.functions
                     if key in self.classes or key in self.functions:
-                        raise ValueError(f"multiple definitions of {key}")
+                        raise AnalysisLimit("ambiguous_definitions", "snapshot", f"multiple definitions of {key}")
                     table[key] = node
                 if isinstance(node, ast.Assign):
                     for target in node.targets:
@@ -260,7 +260,7 @@ class Extraction:
         owner = binding[0]
         if binding not in self.contexts:
             if len(self.contexts) >= 1000:
-                raise ValueError(f"analysis context limit reached while scheduling {owner}")
+                raise AnalysisLimit("context_limit", "subject", f"analysis context limit reached while scheduling {owner}")
             node = owner if owner.endswith(":<script>") else f"@call{len(self.contexts)}"
             self.contexts[binding] = node
             self.owners[node] = owner
@@ -828,7 +828,43 @@ class Extraction:
         return path_expr(node, env)
 
 
-def infer(extraction, registries, reverse_target=None):
+class AnalysisLimit(ValueError):
+    def __init__(self, code, scope, message):
+        super().__init__(message)
+        self.code, self.scope = code, scope
+
+
+def certify(api, model, population, targets, directory):
+    """Recompute and kernel-replay positive rows against this exact population."""
+    proofs = []
+    for offset in range(0, len(targets), 64):
+        batch = targets[offset:offset + 64]
+        request = directory / "proof-targets.json"
+        request.write_text(json.dumps({"version": 1, "targets": batch}))
+        result = api.witness(model, population, request)
+        if result["exit_code"] or len(result["results"]) != len(batch):
+            raise ValueError("witness production refused")
+        certificate = result["certificate"]
+        path = directory / "proof.json"
+        path.write_text(json.dumps(certificate))
+        replay = api.replay(model, population, path)
+        if replay["exit_code"] or len(replay["results"]) != len(batch):
+            raise ValueError("kernel replay refused")
+        nodes = {n["id"]: n for n in certificate["nodes"]}
+        for target, row in zip(batch, replay["results"]):
+            root = nodes.get(row["root"], {})
+            if (row["status"] != "proved" or row["target"] != target
+                    or any(root.get(k) != v for k, v in target.items())):
+                raise ValueError("certificate root does not prove requested target")
+        proofs.append(certificate)
+    return proofs
+
+
+def proof_target(relation, values):
+    return {"fact_type": relation, "tuple": [{"primitive": "String", "value": value} for value in values]}
+
+
+def infer(extraction, registries, reverse_target=None, audit=None):
     from gnd import api
 
     edges = extraction.edges
@@ -853,6 +889,8 @@ def infer(extraction, registries, reverse_target=None):
         check = api.check_with_extensions(MODEL, population, fact_types=relations, max_rows=10000)
         rows = {}
         for ext in check["extensions"]:
+            if ext["status"] == "output-limit":
+                raise AnalysisLimit("output_limit", "subject", f"{ext['fact_type']}: output-limit")
             if ext["status"] != "complete":
                 raise ValueError(f"{ext['fact_type']}: {ext['status']}")
             rows[ext["fact_type"]] = ext["rows"]
@@ -876,6 +914,11 @@ def infer(extraction, registries, reverse_target=None):
             for row in retained:
                 wanted.update((row["register"], row["read"]))
             reached = sorted(owners & wanted)
+        if audit is not None:
+            targets = [proof_target("reachable", [owner]) for owner in reached]
+            targets.extend(proof_target("retained", [r[k] for k in ("register", "read", "handler")]) for r in retained)
+            audit.append(dict(population=digest(population.read_bytes()), targets=targets,
+                              certificates=certify(api, MODEL, population, targets, directory)))
         if not reached:
             return {}, gaps, retained
         request = directory / "targets.json"
@@ -993,7 +1036,8 @@ def report(args):
     if target and target not in idx.functions and not (
             target.startswith("file:") and target[5:] in idx.paths or
             target.endswith(":<module>") and target.split(":")[0] in idx.modules):
-        raise ValueError(f"unknown target: {target}")
+        raise AnalysisLimit("unsupported_target", "subject", f"unknown target: {target}")
+    audit = [] if args.get("verify_proofs") else None
     results, gaps, roots = [], [], []
     unproved = []
     cache_sites = set(idx.cached.values())
@@ -1005,7 +1049,7 @@ def report(args):
             extraction = Extraction(idx, loaders)
             extraction.analyze(entry)
             paths, unresolved, retained = infer(
-                extraction, registries, target if args["mode"] == "reverse" else None)
+                extraction, registries, target if args["mode"] == "reverse" else None, audit)
             selected_profile = profile == args["profile"]
             (primary if selected_profile else other).update(paths)
             if not selected_profile:
@@ -1047,6 +1091,8 @@ def report(args):
     out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
                extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
                source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
+    if audit is not None:
+        out["proofs"] = audit
     if args["mode"] == "reverse":
         out["unproved"] = unproved
     if args["mode"] == "candidates":
@@ -1090,5 +1136,7 @@ if __name__ == "__main__":
     try:
         print(json.dumps(report(args), sort_keys=True))
     except (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError) as error:
-        print(json.dumps(dict(version=1, status="incomplete", scope=args["root"], reason=str(error))))
+        print(json.dumps(dict(version=1, status="incomplete", scope=args["root"], reason=str(error), failure_version=1,
+                              code=getattr(error, "code", "infrastructure"),
+                              failure_scope=getattr(error, "scope", "query"))))
         sys.exit(2)

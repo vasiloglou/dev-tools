@@ -86,12 +86,12 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `git(root, *args, optional)` | function | 21 | (no docstring) |
-| `unit_location(root)` | function | 30 | The unit location and how the project acquired it. |
-| `gnd_rows(root, passive)` | function | 49 | (no docstring) |
-| `deliver(unit, adoption)` | function | 62 | (no docstring) |
-| `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 94 | (no docstring) |
-| `main()` | function | 153 | (no docstring) |
+| `git(root, *args, optional)` | function | 22 | (no docstring) |
+| `unit_location(root)` | function | 31 | The unit location and how the project acquired it. |
+| `gnd_rows(root, passive)` | function | 50 | (no docstring) |
+| `deliver(unit, adoption)` | function | 63 | (no docstring) |
+| `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 95 | (no docstring) |
+| `main()` | function | 154 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
 Components: commits.check
@@ -110,6 +110,40 @@ Classify immutable Python changes for the reachability evidence gate.
 | `paired_paths(old, new)` | function | 153 | Map old paths to identical paths, unique exact renames or absence. |
 | `root_paths(repo, base, head, roots)` | function | 167 | Return path-level observations; symbol resolution belongs to the verifier. |
 | `classify_changes(repo, base, head, *, policy, declared_removals)` | function | 176 | (no docstring) |
+
+## skills.commit-checks.scripts.reach_evidence — `skills/commit-checks/scripts/reach_evidence.py`
+Components: commits.check
+Collect and verify revision-bound Python reachability evidence.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `digest(value)` | function | 22 | (no docstring) |
+| `safe(path)` | function | 26 | (no docstring) |
+| `worker_path()` | function | 32 | (no docstring) |
+| `module_name(path, dirs)` | function | 41 | (no docstring) |
+| `Snapshot` | class | 49 | (no docstring) |
+| `Snapshot.tree(self, path)` | method | 79 | (no docstring) |
+| `Snapshot.definition(self, entry)` | method | 84 | (no docstring) |
+| `Snapshot.resolve(self, entry)` | method | 95 | (no docstring) |
+| `python_for_gnd()` | function | 99 | (no docstring) |
+| `execute(python, script, request, cwd, *flags)` | function | 108 | (no docstring) |
+| `query(worker, snap, entry, target)` | function | 120 | (no docstring) |
+| `readiness(worker, root)` | function | 137 | (no docstring) |
+| `changed_calls(row, snap, old)` | function | 150 | Identify calls on added lines absent from the corresponding old function. |
+| `run_case(snap, entry, case, row)` | function | 213 | (no docstring) |
+| `judge(req)` | function | 231 | (no docstring) |
+| `replacement_anchored(old, new, before, after)` | function | 266 | (no docstring) |
+| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 283 | (no docstring) |
+| `retired_outcome(snap, entry)` | function | 451 | (no docstring) |
+| `literal_covers(snap, row, record, run)` | function | 459 | (no docstring) |
+
+## skills.commit-checks.scripts.reach_probe — `skills/commit-checks/scripts/reach_probe.py`
+Components: commits.check
+Execute one policy-approved Python scenario and collect file/line observations.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `run(request)` | function | 12 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index
@@ -272,9 +306,12 @@ Extract bounded Python source facts for a root-local GND reachability query.
 | `Extraction.try_statement(self, owner, mod, node, env)` | method | 642 | (no docstring) |
 | `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 692 | (no docstring) |
 | `Extraction.expr(self, owner, mod, node, env)` | method | 705 | (no docstring) |
-| `infer(extraction, registries, reverse_target)` | function | 831 | (no docstring) |
-| `declarations(context, idx)` | function | 906 | (no docstring) |
-| `report(args)` | function | 951 | (no docstring) |
+| `AnalysisLimit` | class(ValueError) | 831 | (no docstring) |
+| `certify(api, model, population, targets, directory)` | function | 837 | Recompute and kernel-replay positive rows against this exact population. |
+| `proof_target(relation, values)` | function | 863 | (no docstring) |
+| `infer(extraction, registries, reverse_target, audit)` | function | 867 | (no docstring) |
+| `declarations(context, idx)` | function | 949 | (no docstring) |
+| `report(args)` | function | 994 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules

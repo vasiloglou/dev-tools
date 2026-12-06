@@ -1,0 +1,58 @@
+{
+  "query": "witness reach replay evidence",
+  "time": "2026-12-06T01:04:35.261503+00:00",
+  "head": "a87c6b8c16692d3240eee5b3da211baf3047d0aa",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "cleanup.scan"
+    },
+    {
+      "kind": "component",
+      "id": "commits.check"
+    },
+    {
+      "kind": "component",
+      "id": "components.reach"
+    },
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/reach_changes.py",
+      "symbols": []
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.resolve_loads",
+        "skills.components.scripts.components_index.component_graph",
+        "skills.components.scripts.components_index.cycle_groups",
+        "skills.components.scripts.components_index.tree_search_settings",
+        "skills.components.scripts.components_index.search_inputs"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "8c20156202374d5b8c0096f137ff2bbf"
+}

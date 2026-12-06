@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend existing worker and commit-checks classifier with immutable evidence verification and a separate controlled behavioral probe.",
+  "files": [
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_probe.py"
+  ],
+  "receipts": [
+    "8c20156202374d5b8c0096f137ff2bbf"
+  ],
+  "version": 1,
+  "id": "3d17f98429a342b3a3e510009499f8b6"
+}
