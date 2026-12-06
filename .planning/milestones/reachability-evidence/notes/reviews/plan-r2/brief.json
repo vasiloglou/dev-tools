@@ -1,0 +1,26 @@
+{
+  "base": null,
+  "claims": [
+    "Cumulative range, base scope and roots, supported fallbacks and automatic partial-removal triggers implement the owner rulings while dead-code findings remain advisory."
+  ],
+  "created": "2026-12-05T22:15:28.233537+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reachability-evidence-plan.md",
+      "sha256": "c5510eceb03314743ad5e596312661a336653c3b6d39757f907e62dcc59c35d8"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/phase-1-spec.md",
+      "sha256": "f3fec00d5a1005f69b4ab449299d730add52698c642b855442f7df2c93c9ad7c"
+    }
+  ],
+  "head": "c4776d762c34767b5a16cced605ffa731501a1a9",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Are the four round-one owner rulings faithfully implemented in the amended plan and phase-1 draft, with measurable gate outcomes? Distinguish remaining plan decisions from details suitable for phase specs. Verify findings against the submitted bytes and shipped public tools as applicable and give a plan-gate recommendation.",
+  "subject": "plan",
+  "version": 1
+}
