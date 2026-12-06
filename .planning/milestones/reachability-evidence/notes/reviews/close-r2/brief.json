@@ -1,0 +1,54 @@
+{
+  "base": null,
+  "claims": [
+    "Across a branch rename, deleting the start file and re-running begin refuses. A restored original still exposes local deletion obligations. Both delivered workflows exercise their real range command."
+  ],
+  "created": "2026-12-06T02:00:16.952747+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/close-r1/review.md",
+      "sha256": "31f9bd33fa34adea1b972c81b1a2b61d3730d692b77da516a32f536ce5f1c1a5"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/close-r1/FINDINGS.md",
+      "sha256": "dccbf88bbb3b06beabf8642cee0a08fb9a95b0c587a022797c32625f1b26289d"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_gate.py",
+      "sha256": "31242b7e1d54426bbd044a1c1af286276dbaffb299a09b12af99b76c6289521f"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "b73414037b8aa6d4b7437aeb1630149fd9da38205bb0aa7ea6e4ab6afe53d3a9"
+    },
+    {
+      "path": "tests/test_reach_gate.py",
+      "sha256": "9cc5c90d34fba099c91cfb1e0e61f0eb3083024a99f6f7f3839c2e47f086cf90"
+    },
+    {
+      "path": "tests/test_sync.py",
+      "sha256": "4279478f168bf0609a985dad6bb5a77c891e8acd1b96de1d6b79aee0063fb7a8"
+    },
+    {
+      "path": "examples/components-check.yml",
+      "sha256": "d0ede0c38babb4852329351d3487fc6617f33992bd709e0063dec6f0d13a17cf"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/close-adoption.json",
+      "sha256": "9f7fab7ddb7d67f07d4c161d98ffa7c0248877059e89debfd19e1e86ba28f9c3"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/close-sweep.md",
+      "sha256": "b3a027e40901a95072aeda8f22c3a36e0bd6e3ca42006e22ab5e4953de3b3138"
+    }
+  ],
+  "head": "3c77ac8b37636df06ea3bfab791b96bffb65492b",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Decide milestone close after the two verified blockers in close-r1. Check the re-begin after rename and the delivered workflow regression against the repaired files. Treat the unchanged portions of your first close review as historical evidence. The driver runs the full suite and main-only matrix.",
+  "subject": "close",
+  "version": 1
+}
