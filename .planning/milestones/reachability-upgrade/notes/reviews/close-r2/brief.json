@@ -1,0 +1,50 @@
+{
+  "base": null,
+  "claims": [
+    "A fresh deterministic project recreates close-witness.json and the project interpreter handles scenario dependencies. Required choices and invalid inputs are distinguishable."
+  ],
+  "created": "2026-12-06T05:17:38.732842+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/close-sweep.md",
+      "sha256": "a5a2fe9c557f12241a8ab37705b23d0bc352ea252da674943366056f78c20d4e"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/reviews/close-r1/FINDINGS.md",
+      "sha256": "380ae6b9b32ab70f395c9116623a7219dbccbfc073f40775436a1b85be39be6b"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/close-witness.json",
+      "sha256": "b401ab89734731e63711f3c98cadd1de58b7bbfcc1ce33e5ced004903da0c46a"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/replay-witness.py",
+      "sha256": "430ee97b6b31d35824ffbc76e75850727dd8aea16ff26d2d27adedcb7e79ea16"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/005-phase-gates.md",
+      "sha256": "0c9a4c1fecf4ac867d0912e963483eb039536e699fb843438564cf41da859f6a"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_adopt.py",
+      "sha256": "ffd034718efd41ebab0639c135135189da2e6311b6994a2fff07879b3d7dd611"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "7bcdb4bce0bcc6dff6118e5704a6f6b00f34e0a76318e052849721406667efb0"
+    },
+    {
+      "path": "tests/test_reach_upgrade.py",
+      "sha256": "16d202ecc850d3d344c4263f0b188238903807c6951668873c68e35f0166afe7"
+    }
+  ],
+  "head": "d1eb89c91f7a85dd62405c6e49f2684a7f3a3e33",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Verify close-r1 repairs at d1eb89c, especially byte-for-byte witness regeneration, execution environment and the action-required exit contract. Name any remaining blocking acceptance issue. The full local suite is being rerun and will be separately gated by its exit.",
+  "subject": "close",
+  "version": 1
+}
