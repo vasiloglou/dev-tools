@@ -269,3 +269,119 @@ def test_review_prior_install_and_unrelated_ci(project, tmp_path, monkeypatch):
     assert ".github/workflows/lint.yml" not in names
     assert POLICY in adopter.publish(repo, shadow, names, head)
 
+
+
+def action(repo, *args, code=0, plugin=PLUGIN):
+    done = subprocess.run([sys.executable, "-I", plugin/"skills/commit-checks/scripts/reach_upgrade.py",
+                           *args,"--project",repo], text=True, capture_output=True)
+    assert done.returncode == code, (done.stdout, done.stderr)
+    return done.stdout if code != 2 else done.stderr
+
+
+def test_enable_trial_is_retained_and_preserves_index(project):
+    repo, base = project
+    put(repo, "unrelated.txt", "keep\n")
+    git(repo, "add", "unrelated.txt")
+    original = git(repo,"write-tree")
+    result = json.loads(action(repo, "enable","--target",base,"--root","demo"))
+    assert result["status"] == "adoption-trial" and result["evidence_ok"] and result["obligations"] == 0
+    assert POLICY in result["included"] and "unrelated.txt" not in result["included"]
+    assert git(repo,"rev-parse", result["proposed"]+"^{tree}") == result["tree"]
+    assert git(repo,"write-tree") == original and git(repo,"rev-parse","HEAD") == base
+    again = json.loads(action(repo, "enable","--target",base))
+    assert again["written"] == [] and again["tree"] == result["tree"]
+    put(repo, "src/demo/cli.py", "def main(): return 1\n")
+    git(repo, "add", "src/demo/cli.py")
+    put(repo, "src/demo/cli.py", "def main(): return 2\n")
+    assert "mixed staged" in action(repo,"enable","--target",base,"--include-path","src/demo/cli.py",code=2)
+
+
+def test_shipped_pr_job_uses_enabled_base(project, tmp_path):
+    import textwrap
+    repo, _ = project
+    source = "src/demo/cli.py"
+    original = "def main():\n    return 0\n"
+    growth = "def main():\n    total = 0\n" + "    total += 1\n"*30 + "    return total\n"
+    put(repo, source, original)
+    put(repo, "docs/components/COMPONENTS.md", "# Components\n\n### demo.cli\n- does: Run demo\n- verbs: run demo\n- status: canonical\n- modules: src/demo/cli.py\n")
+    base = save(repo)
+    put(repo, source, growth)
+    trial = json.loads(action(repo,"enable","--target",base,"--root","demo","--include-path",source))
+    assert trial["status"] == "adoption-trial" and trial["ok"] and not trial["evidence_ok"] and trial["missing"]
+    put(repo, source, original)
+    enabled = save(repo)
+    put(repo, source, growth)
+    missing = json.loads(action(repo,"enable","--target",enabled,"--include-path",source,code=1))
+    assert missing["status"] == "enforced" and not missing["evidence_ok"] and not missing["written"]
+    put(repo, UNIT+"/scripts/check.py", "raise SystemExit('HEAD_SENTINEL')\n")
+    catalog = repo/"docs/components/COMPONENTS.md"
+    catalog.write_text(catalog.read_text().replace("- does: Run demo", "- does: Return the demo total"))
+    bad = save(repo)
+
+    workflow = (repo/".github/workflows/components-check.yml").read_text()
+    shell = textwrap.dedent(workflow.split("        run: |\n")[-1])
+    def run_job(tip, label):
+        folder = tmp_path/label
+        folder.mkdir()
+        return subprocess.run(["bash","-e","-c",shell],cwd=repo,text=True,capture_output=True,
+                              env=dict(os.environ, BASE_SHA=enabled,HEAD_SHA=tip,RUNNER_TEMP=str(folder)))
+    failed = run_job(bad, "first")
+    assert failed.returncode == 1 and "HEAD_SENTINEL" not in failed.stdout+failed.stderr
+    rows = {key["id"]:dict(disposition="Exercise the changed demo command",base={"expect":0},head={"expect":30})
+            for key in missing["missing"]}
+    put(repo, ".devtools/reach-evidence.json", json.dumps({"version":1,"rows":rows}))
+    accepted = run_job(save(repo), "second")
+    assert accepted.returncode == 0, accepted.stdout+accepted.stderr
+
+
+def test_sync_noop_reports_upgrade_and_decline(project):
+    repo, _ = project
+    put(repo,".devtools.toml",'[[sync]]\nsource="skills/coders"\ndest=".claude/skills/coders"\n')
+    save(repo)
+    cmd = [sys.executable,ROOT/"devtools/sync.py","apply","--project",repo,"--source",ROOT,"--as-is"]
+    subprocess.run(cmd,check=True,capture_output=True)
+    second = subprocess.run(cmd,check=True,capture_output=True,text=True)
+    assert '"keep"' in second.stdout and "Reachability missing" in second.stdout
+    action(repo,"decline")
+    assert "Reachability missing" not in subprocess.run(cmd,check=True,capture_output=True,text=True).stdout
+    action(repo,"reconsider")
+    assert "Reachability missing" in subprocess.run(cmd,check=True,capture_output=True,text=True).stdout
+
+
+def test_synced_mapped_index_trial(project):
+    repo, _ = project
+    cfg = (ROOT/"examples/milestone-project.devtools.toml").read_text().replace(
+        'after_apply = ["python3 scripts/components_index.py write", "python3 .devtools/commit-checks/scripts/install.py --after-sync"]',
+        "after_apply = []").replace("scripts/components_index.py\"", "tools/index.py\"")
+    cfg = cfg.replace('source = "skills/components/tools/index.py"', 'source = "skills/components/scripts/components_index.py"')
+    cfg = cfg.replace('exclude = ["tools/index.py"', 'exclude = ["scripts/components_index.py"')
+    put(repo, ".devtools.toml", cfg)
+    base = save(repo)
+    done = subprocess.run([sys.executable, ROOT/"devtools/sync.py","apply","--as-is","--project",repo],
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    save(repo)
+    result = json.loads(action(repo,"enable","--target",base,"--root","demo",plugin=PLUGIN))
+    assert result["status"] == "adoption-trial" and result["evidence_ok"]
+    assert "docs/components/graph.md" in result["written"]
+    save(repo)
+    assert action(repo, "advice") == ""
+
+
+def test_dirty_catalog_and_nested_sync_advice(project, tmp_path):
+    repo, _ = project
+    catalog = "docs/components/COMPONENTS.md"
+    original = "# Components\n\n### demo.cli\n- does: Run demo\n- verbs: run demo\n- status: canonical\n- modules: src/demo/cli.py\n"
+    put(repo, catalog, original)
+    base = save(repo)
+    put(repo, catalog, original.replace("Run demo","Keep the owner's description"))
+    result = json.loads(action(repo, "enable", "--root","demo","--target",base))
+    assert result["evidence_ok"] and "Keep the owner's description" in (repo/catalog).read_text()
+
+
+def test_nested_sync_advice(project):
+    repo, _ = project
+    put(repo,"sub/.devtools.toml",'[[sync]]\nsource="skills/coders"\ndest="coders"\n')
+    nested = subprocess.run([sys.executable, ROOT/"devtools/sync.py","apply","--as-is","--project",repo/"sub"],
+                            check=True,text=True,capture_output=True)
+    assert "Reachability inspection unavailable" not in nested.stdout

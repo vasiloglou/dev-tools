@@ -420,12 +420,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## Taking the skills into a project
 
 ### sync.copies
-- does: Copy dev-tools skills, agents and scripts into a project from its .devtools.toml and keep the copies honest with a receipt: apply writes, updates and deletes them, check finds drift and, against a dev-tools source, says whether the project is current; it fetches the dev-tools checkout's upstream and reads the upstream's files when the checkout is only behind (resolve_source; --as-is reads it as it is); both name the shipped units the config does not take that a delivered file names or that are new since the last sync, unless declined; survey finds a project's own copies and prints a starter config, compare shows what an apply would replace (sync.py)
+- does: Copy dev-tools skills, agents and scripts into a project from its .devtools.toml and keep the copies honest with a receipt: apply writes, updates and deletes them, check finds drift and, against a dev-tools source, says whether the project is current; it fetches the dev-tools checkout's upstream and reads the upstream's files when the checkout is only behind (resolve_source; --as-is reads it as it is); both name the shipped units the config does not take that a delivered file names or that are new since the last sync, unless declined; survey finds a project's own copies and prints a starter config, compare shows what an apply would replace. Successful sync advises Python projects about missing reachability (sync.py)
 - verbs: sync skills, copy skills into project, install skills, apply sync, devtools.toml, receipt, devtools-receipt, check copies, hand edit, adopt existing copies, survey project, starter config, compare before replacing, settings files, after_apply, fill tokens, delete files no longer shipped, interrupted apply, dry run sync, force overwrite, file mode drift, exclude files, git ignores delivered files, lines only the project has, units not taken, declined units, named by a delivered file, new units since last sync, project behind dev-tools, not current, check strict, receipt only, fetch latest dev-tools, upstream commit, as-is, git archive
 - status: canonical
 - modules: devtools/sync.py
 - uses: (none)
 - used_by: (none)
+- runs: commits.check
 - run_by: migrate.from_gsd
 - tests: tests/test_sync.py
 - distinct_from: migrate.from_gsd
@@ -447,20 +448,20 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The component index
 
 ### commits.check
-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Inspect committed upgrade wiring and suggest revision-bound Python entry points (reach_upgrade.py)
+- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Handle project upgrade choices, inspect committed wiring and suggest revision-bound Python entry points (reach_upgrade.py)
 - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
 - status: canonical
 - modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py, skills/commit-checks/scripts/reach_upgrade.py
 - uses: (none)
 - used_by: (none)
 - runs: components.index, components.rules, phase.state
-- run_by: commits.install
+- run_by: commits.install, sync.copies
 - also_runs: components.index, components.rules, phase.state
 - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py
 - reread: 2026-12-02. The upgrade inspector rejects Git metadata destinations before selection or writes.
 
 ### commits.install
-- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync. Prepare explicit root choices, verified companion delivery and index refresh in an isolated checkout (reach_adopt.py)
+- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync. Prepare explicit root choices, verified companion delivery and index refresh and an immutable GND trial in an isolated checkout (reach_adopt.py)
 - verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness
 - status: canonical
 - modules: skills/commit-checks/scripts/install.py, skills/commit-checks/scripts/reach_adopt.py

@@ -107,7 +107,13 @@ Prepare reachability adoption in a disposable checkout before publishing verifie
 | `release_plugin(mapped)` | function | 77 | (no docstring) |
 | `companions(project, mapped, declined, previous)` | function | 87 | (no docstring) |
 | `prepare(project, shadow, base, head, choices, previous)` | function | 130 | Only the disposable checkout receives the policy, managed files and refreshed index. |
-| `publish(project, shadow, names, prepared_from)` | function | 177 | Validate every preimage before the first replace. Completed writes are safe to retry. |
+| `publish(project, shadow, names, prepared_from)` | function | 179 | Validate every preimage before the first replace. Completed writes are safe to retry. |
+| `snapshot(shadow, parent, names)` | function | 200 | Create an immutable comparison without touching a ref or the project's index. |
+| `overlay(project, shadow, names)` | function | 216 | (no docstring) |
+| `staged_overlap(project, names)` | function | 227 | (no docstring) |
+| `verify_base_tools(repo, base, previous)` | function | 239 | Check exactly the regular blobs the base resolver would execute. |
+| `enable(project, target, choices, extra, previous)` | function | 264 | (no docstring) |
+| `inspect_proposal(shadow, target, tip)` | function | 316 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
 Components: commits.check

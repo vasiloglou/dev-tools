@@ -289,17 +289,41 @@ def inspect_project(project: Path, target: str) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["inspect"])
+    parser.add_argument("command", choices=["inspect","enable","decline","reconsider","advice"])
     parser.add_argument("--project", type=Path, default=Path.cwd())
-    parser.add_argument("--target", required=True)
+    parser.add_argument("--target")
+    parser.add_argument("--root", action="append", default=[], help="command, or logical=path.py:callable")
+    parser.add_argument("--include-path", action="append", default=[], help="additional proposed file")
+    parser.add_argument("--previous-release", type=Path)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
+    from reach_adopt import enable, preference, set_declined
+    project = args.project.resolve()
     try:
-        result = inspect_project(args.project, args.target)
+        if args.command == "advice":
+            if preference(project).get("declined"):
+                return 0
+            report = inspect_project(project, commit(project,"HEAD"))
+            needs_setup = any(r["state"] != "present" for r in report["checks"] if r["name"] != "phase")
+            if report["state"] != "inapplicable" and needs_setup:
+                print(f"Reachability {report['state']}. Inspect entry points with {sys.executable} {Path(__file__).resolve()} inspect --project {project} --target <remote/branch-or-full-SHA>.")
+            return 0
+        if args.command in {"decline","reconsider"}:
+            result = set_declined(project, args.command == "decline")
+        else:
+            target = args.target
+            if not target and os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+                event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
+                target = event["pull_request"]["base"]["sha"]
+            if not target:
+                raise ValueError("supply --target remote/branch or a full offline commit")
+            result = (inspect_project(project,target) if args.command == "inspect" else
+                      enable(project,target,args.root,args.include_path,args.previous_release))
     except (ValueError, KeyError, OSError, TypeError, AttributeError) as exc:
-        parser.exit(2, f"upgrade inspection refused: {exc}\n")
+        parser.exit(2, f"upgrade refused: {exc}\n")
     print(json.dumps(result, indent=2))
+    return 0 if result.get("ok", True) else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

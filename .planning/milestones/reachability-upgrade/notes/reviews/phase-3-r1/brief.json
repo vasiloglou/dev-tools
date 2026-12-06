@@ -1,0 +1,102 @@
+{
+  "base": "24724f6",
+  "claims": [
+    "The public command performs a real GND trial and the unchanged PR range workflow enforces evidence after adoption."
+  ],
+  "created": "2026-12-06T05:01:39.952101+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "cb773730e10d60bf3ca12193d8d47c50d9b49e27fe445d3deab1de2e6ae1b555"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "9510d65e89c86f02d20cb1f9f3c77acb9dfb62411b0affaf72386c458716bfcb"
+    },
+    {
+      "path": ".devtools/components/graph.md",
+      "sha256": "a64b545e83667fd73a362602e8b8c4154890bf332a4f12c4a0ef6833d93c8759"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "fbd8574303c1d4a9b3bbaa99921f3f3c34c1489234289230c72638b3dc310e3d"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "4643d15ba0d4df7f51dcecc30dc3490adf281dd5a784d93c96cc9f4247e1a1eb"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "b2530d229ed75601505963b7cb9f87d882aa3a255a752ca37d35950595d052c5"
+    },
+    {
+      "path": "devtools/sync.py",
+      "sha256": "1d28d02ca0887b7a29bbaef6b05b2b51fadc54411ded24533d4718d5f0b5ef2d"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "d12c74624c3ebc48674acbd59d0458653547405943851190f0f65135d683f141"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "e5a37e614a15dd81320f03160501fabf041a329eef43125fb4e35a61c86df7bd"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/SKILL.md",
+      "sha256": "1f5afcda775dae075d55df3de36bd6a557044034d6b06e7690166200655022e7"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/reach_adopt.py",
+      "sha256": "c4eb6fca01a4ba7a93706feb77ee75dda4c7c65c40a2520258e3b7819a3fa751"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "32b28d661db44dfd7abd68f9430c414768a8f5ef35a30c7787e4ad18ec7d1641"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "e8379dfff0c061601b9206f2d1995ed2bf7ff9768d38fd320258b693ec8ce139"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/SKILL.md",
+      "sha256": "99038b6ff6b5424184c0d2ebb36661705d8a71a1e1cc4d6387b74034242cd764"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/reach_adopt.py",
+      "sha256": "c4eb6fca01a4ba7a93706feb77ee75dda4c7c65c40a2520258e3b7819a3fa751"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "32b28d661db44dfd7abd68f9430c414768a8f5ef35a30c7787e4ad18ec7d1641"
+    },
+    {
+      "path": "skills/commit-checks/SKILL.md",
+      "sha256": "7b7b2823ac3b7767a385dc39ca70a508e5d72e6044d82d3c552d82eb0dff1b50"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_adopt.py",
+      "sha256": "c4eb6fca01a4ba7a93706feb77ee75dda4c7c65c40a2520258e3b7819a3fa751"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "32b28d661db44dfd7abd68f9430c414768a8f5ef35a30c7787e4ad18ec7d1641"
+    },
+    {
+      "path": "tests/test_reach_upgrade.py",
+      "sha256": "f18cde83457a310f0143b803fef60bf277a2fe20235998ef566e6b80c4d9cbb6"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/phase-3-spec.md",
+      "sha256": "ac5016cf46c2b00a577e96f1e40bee57273b58db74e18ef7e36edaab8afb745a"
+    }
+  ],
+  "head": "24724f64f7e0fea80201905fdab659e5a3f87dd8",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the actual sync and enable paths, immutable proposed revision, preservation of project inputs, and the enabled-base PR witness. Identify reproducible defects impacting normal upgrade or evidence.",
+  "subject": "phase",
+  "version": 1
+}

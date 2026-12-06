@@ -160,6 +160,8 @@ def prepare(project, shadow, base, head, choices, previous=None):
     writer = paths[INDEX]
     if not writer.is_file() or writer.read_bytes() != (release_plugin(mapped)/INDEX).read_bytes():
         raise ValueError(f"reconcile component index writer at {writer.relative_to(shadow)}")
+    for directory in [settings[INDEX].get("package_dir", "src"), *settings[INDEX].get("extra_source_dirs", [])]:
+        local(shadow, directory)
     docs = str(settings[INDEX].get("docs_dir", "docs/components"))
     directory = local(shadow, docs)
     if directory == shadow or any(p.is_symlink() for p in directory.rglob("*")):
@@ -185,7 +187,7 @@ def publish(project, shadow, names, prepared_from):
         if current == desired:
             continue
         if current != blob(shadow, prepared_from, name):
-            raise ValueError(f"{name} changed during preparation; retry with the current checkout")
+            raise ValueError(f"{name} changed during preparation; review the file and supply --include-path explicitly to retry")
         writes.append((name, dest, desired, src))
     for name, dest, data, source in writes:
         if data is None:
@@ -193,3 +195,129 @@ def publish(project, shadow, names, prepared_from):
         else:
             atomic(dest, data, source.stat().st_mode & 0o777)
     return [name for name, *_ in writes]
+
+
+def snapshot(shadow, parent, names):
+    """Create an immutable comparison without touching a ref or the project's index."""
+    for name in names:
+        if not local(shadow, name).exists() and blob(shadow, parent, name) is None:
+            continue
+        git(shadow, "add", "-A", "--", ":(literal)"+name)
+    tree = git(shadow, "write-tree").decode().strip()
+    if tree == git(shadow, "rev-parse", parent+"^{tree}").decode().strip():
+        return parent
+    date = git(shadow, "show", "-s", "--format=%aI", parent).decode().strip()
+    env = dict(os.environ, GIT_AUTHOR_NAME="dev-tools", GIT_COMMITTER_NAME="dev-tools",
+               GIT_AUTHOR_EMAIL="upgrade@invalid", GIT_COMMITTER_EMAIL="upgrade@invalid",
+               GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date)
+    return git(shadow, "commit-tree", tree, "-p", parent, "-m", "project upgrade trial", env=env).decode().strip()
+
+
+def overlay(project, shadow, names):
+    for name in names:
+        src, dest = local(project, name), local(shadow, name)
+        if src.is_file():
+            atomic(dest, src.read_bytes(), src.stat().st_mode & 0o777)
+        elif src.exists():
+            raise ValueError(f"select a file, not a directory: {name}")
+        else:
+            dest.unlink(missing_ok=True)
+
+
+def staged_overlap(project, names):
+    if not names:
+        return
+    paths = [":(literal)"+name for name in names]
+    staged = set(git(project, "diff", "--cached", "--name-only", "-z", "--", *paths).split(b"\0"))
+    dirty = set(git(project, "diff", "--name-only", "-z", "--", *paths).split(b"\0"))
+    unstaged_new = set(git(project, "ls-files", "-o", "--exclude-standard", "-z", "--", *paths).split(b"\0"))
+    overlap = sorted(os.fsdecode(p) for p in staged & (dirty | unstaged_new) if p)
+    if overlap:
+        raise ValueError("mixed staged and unstaged inputs: " + ", ".join(overlap))
+
+
+def verify_base_tools(repo, base, previous):
+    """Check exactly the regular blobs the base resolver would execute."""
+    from reach_gate import pinned_verifier
+    if blob(repo, base, POLICY) is None:
+        return
+    _, mapped = read_config(repo)
+    plugin = release_plugin(mapped)
+    prior = json.loads((plugin/"skills/commit-checks/references/upgrade-prior.json").read_bytes())
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        pinned_verifier(repo, base, root)
+        for file in root.rglob("*"):
+            if not file.is_file():
+                continue
+            name = str(file.relative_to(root))
+            data = file.read_bytes()
+            if (plugin/name).is_file() and data == (plugin/name).read_bytes():
+                continue
+            if hashlib.sha256(data).hexdigest() in prior.get(name, []):
+                continue
+            if previous and (previous/name).is_file() and data == (previous/name).read_bytes():
+                continue
+            raise ValueError(f"base verifier differs from trusted release: {name}")
+
+
+def enable(project, target, choices, extra, previous=None):
+    from reach_gate import merge_base, run
+    from reach_upgrade import resolve_target
+    project = project.resolve()
+    if Path(git(project, "rev-parse", "--show-toplevel").decode().strip()).resolve() != project:
+        raise ValueError("--project must name the Git root")
+    if any(os.environ.get(k) for k in ("GIT_DIR","GIT_WORK_TREE","GIT_INDEX_FILE","GIT_OBJECT_DIRECTORY","GIT_COMMON_DIR")):
+        raise ValueError("run project upgrade outside an alternate Git directory or index environment")
+    target = resolve_target(project, target)
+    head = git(project, "rev-parse", "HEAD").decode().strip()
+    base = merge_base(project, target, head)
+    scripts, _, settings = locations(project)
+    adjacent = str(scripts[INDEX].relative_to(project).with_suffix(".settings.json"))
+    catalog = str(Path(settings[INDEX].get("docs_dir", "docs/components"))/"COMPONENTS.md")
+    controls = {".devtools.toml", ".devtools-receipt.json", POLICY, PREFERENCE, catalog,
+                ".devtools/components_index.settings.json", adjacent}
+    selected = sorted(set(extra) | {p for p in controls if local(project,p).is_file() or blob(project,head,p) is not None})
+    staged_overlap(project, selected)
+    with tempfile.TemporaryDirectory() as tmp:
+        shadow = Path(tmp).resolve()/"project"
+        git(project, "clone", "--quiet", "--shared", "--no-checkout", "--", str(project), str(shadow))
+        git(shadow, "-c", "core.hooksPath=/dev/null", "checkout", "--quiet", "--detach", head)
+        overlay(project, shadow, selected)
+        start = snapshot(shadow, head, selected)
+        names = prepare(project, shadow, base, start, choices, previous)
+        staged_overlap(project, names)
+        tip = snapshot(shadow, start, names)
+        inspection = inspect_proposal(shadow, target, tip)
+        verify_base_tools(shadow, base, previous)
+        paths = sorted(set(names + selected))
+        changed = git(shadow, "diff", "--name-only", "-z", head, tip)
+        included = [os.fsdecode(p) for p in changed.split(b"\0") if p]
+        print("Trial inputs " + json.dumps(dict(base=base, proposed=tip, paths=included)), file=sys.stderr, flush=True)
+        result = run(shadow, "pr", target, tip, None)
+        report = dict(status=result["status"], ok=result["ok"], evidence_ok=result["evidence_ok"],
+                      target=target, base=base, head=head, proposed=tip,
+                      tree=git(shadow, "rev-parse", tip+"^{tree}").decode().strip(),
+                      included=included,
+                      roots=json.loads(local(shadow,POLICY).read_bytes())["roots"],
+                      include=inspection["include"], exclude=inspection["exclude"],
+                      checks=inspection["checks"], obligations=len(result["cumulative"]["obligations"]),
+                      missing=result["cumulative"]["missing"], errors=result["cumulative"]["errors"])
+        # Retain the exact inspected commits as unreachable Git objects, accessible by SHA.
+        pack = git(shadow, "pack-objects", "--stdout", "--revs", data=f"{tip}\n^{head}\n".encode())
+        git(project, "unpack-objects", "-q", data=pack)
+        if git(project, "rev-parse", "HEAD").decode().strip() != head:
+            raise ValueError("project HEAD moved during the trial; retry")
+        staged_overlap(project, paths)
+        report["written"] = publish(project, shadow, names, start) if report["ok"] else []
+        return report
+
+
+def inspect_proposal(shadow, target, tip):
+    from reach_upgrade import inspect_project
+    git(shadow, "-c", "core.hooksPath=/dev/null", "checkout", "--quiet", "--detach", tip)
+    report = inspect_project(shadow, target)
+    for row in report["checks"]:
+        if row["name"] in {"policy", "worker", "verifier", "index", "pr"} and row["state"] != "present":
+            raise ValueError(f"{row['name']} {row['state']} at {row['path']}: {row['reason']}")
+    return report
