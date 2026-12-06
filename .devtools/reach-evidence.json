@@ -748,6 +748,142 @@
         "expect": 0,
         "stdout": ""
       }
+    },
+    "9e7cdbf4d86f343b26cbbf33823a88d8e6268c4c023be152e070bc576a626116": {
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dd4a8e07eefab52ded565b007770aaf1ec7d1b39bed569127be6576f7dd9792a": {
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "98cf0b3217ef7e03abd5a11d6764403362ed492e4daae2ef07046805c843710b": {
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f192a3212bb07019b92907174520f6e3b93c55408e620a034478887cdaa63a78": {
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c313ecd5b792b18dab86d82bd60e643c173722c21009e9b485e0eeab699b3ae6": {
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "47fb69f80166436a7cd247d6a205a9fce65389e6ea7feaf1867f40d2e4808e07": {
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ea2f34314ab1b24fe4acaafafb24431a1506f2b085506190636e7f5e6165e248": {
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b5612c5cf851e83c3e97294bd23ce4d2dce1071de4e305c9389f4d1886e2673c": {
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
     }
   }
 }
