@@ -71,7 +71,7 @@ def select_policy(repo, base, head, choices):
         if label in cfg["roots"]:
             raise ValueError(f"duplicate root {label}")
         cfg["roots"][label] = dict(path=path, name=name)
-    bound, _ = root_report(repo, base, head, cfg, files)
+    bound, _ = root_report(repo, base, head, cfg, files, retain_roots=not choices)
     for row in bound:
         if any(o.startswith("configured root ") for o in row["origins"]) and not row["selectable"]:
             raise ValueError(f"root {row['path']}:{row['name']} needs a binding in scope at base and head")

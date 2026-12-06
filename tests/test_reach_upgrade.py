@@ -402,3 +402,44 @@ def test_automation_can_distinguish_a_required_choice(project):
     assert json.loads(action(repo,"advice","--json"))["next_actions"] == state["next_actions"]
     put(repo, ".devtools.toml", "[[sync]")
     assert ".devtools.toml" in action(repo,"enable","--target",base,"--json",code=2)
+
+
+def test_retain_resolved_root_outside_growth_scope(project):
+    repo, base = project
+    action(repo, "enable", "--target", base, "--root", "demo")
+    policy = json.loads((repo / POLICY).read_bytes())
+    policy["include"] = ["src/core"]
+    put(repo, POLICY, json.dumps(policy))
+    put(repo, "src/core/service.py", "def value(): return 1\n")
+    base = save(repo)
+
+    report = inspect(repo, base)
+    root = next(row for row in report["candidates"] if row["command"] == "demo")
+    assert root["base"] == root["head"] == "resolved" and not root["in_scope"]
+    assert next(c for c in report["checks"] if c["name"] == "policy")["state"] == "present"
+    trial = json.loads(action(repo, "enable", "--target", base))
+    assert trial["evidence_ok"] and trial["obligations"] == 0
+    assert json.loads((repo / POLICY).read_bytes()) == policy
+
+
+def test_sync_advice_checks_delivered_release(project, tmp_path):
+    repo, base = project
+    action(repo, "enable", "--target", base, "--root", "demo")
+    put(repo, ".devtools/reach-upgrade.json", '{"standalone":true}')
+    probe = "skills/commit-checks/scripts/reach_probe.py"
+    dest = UNIT + "/scripts/reach_probe.py"
+    put(repo, ".devtools.toml", f'[[sync]]\nsource="{probe}"\ndest="{dest}"\n')
+    save(repo)
+
+    release = tmp_path / "release"
+    shutil.copytree(ROOT / "skills", release / "skills", symlinks=True)
+    shutil.copytree(ROOT / "examples", release / "examples")
+    put(release, probe, (release / probe).read_text() + "\n# New release\n")
+    sync = [sys.executable, ROOT / "devtools/sync.py", "apply", "--as-is",
+            "--source", release, "--project", repo]
+    subprocess.run([*sync, "--adopt"], capture_output=True, text=True, check=True)
+    save(repo)
+    again = subprocess.run(sync, capture_output=True, text=True, check=True)
+    assert '"keep": 1' in again.stdout
+    assert "Reachability" not in again.stdout
+    assert "Reachability partial" in action(repo, "advice")

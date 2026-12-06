@@ -480,7 +480,7 @@ def identity(args, source_root: Path, config: dict) -> dict:
     return source_identity(source_root, config)
 
 
-def advise_reachability(project: Path) -> None:
+def advise_reachability(project: Path, source_root: Path) -> None:
     """Offer a project upgrade after a successful sync, including a no-op."""
     head = subprocess.run(["git", "-C", project, "rev-parse", "--verify", "--quiet", "HEAD"],
                           capture_output=True)
@@ -490,7 +490,8 @@ def advise_reachability(project: Path) -> None:
     if root.returncode or Path(os.fsdecode(root.stdout).strip()).resolve() != project:
         return
     script = SOURCE_ROOT / "skills/commit-checks/scripts/reach_upgrade.py"
-    done = subprocess.run([sys.executable, "-I", "-B", script, "advice", "--project", project],
+    done = subprocess.run([sys.executable, "-I", "-B", script, "advice", "--project", project,
+                           "--reference-release", source_root],
                           capture_output=True, text=True)
     if done.returncode:
         print("Reachability inspection unavailable:", done.stderr.strip())
@@ -560,7 +561,7 @@ def cmd_apply(args) -> int:
                       file=sys.stderr)
                 print("the files and the receipt are written; run the command by hand once it works", file=sys.stderr)
                 return 4
-    advise_reachability(project)
+    advise_reachability(project, source_root)
     return 0
 
 

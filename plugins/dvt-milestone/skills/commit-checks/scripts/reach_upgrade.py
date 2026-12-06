@@ -95,7 +95,7 @@ def policy_for(repo, files):
         raise ValueError(f"{POLICY}: {exc}") from exc
 
 
-def root_report(repo, base, head, policy, files):
+def root_report(repo, base, head, policy, files, *, retain_roots=True):
     dirs = policy["source_dirs"]
     old = inventory(repo, base) if base != head else files
     candidates = {}
@@ -126,18 +126,18 @@ def root_report(repo, base, head, policy, files):
             return "requires package execution"
         return "resolved"
 
-    def add(path, name, command, origin):
+    def add(path, name, command, origin, *, retained=False):
         key = (path, name)
         if key not in candidates:
             left, right = resolve(old, path, name), resolve(files, path, name)
             candidates[key] = dict(path=path, name=name, command=command, origins=[],
                                    source_dirs=[d for d in dirs if Path(path).is_relative_to(d)],
                                    base=left, head=right, in_scope=selected(path),
-                                   selectable=left == right == "resolved" and selected(path))
+                                   selectable=left == right == "resolved" and (retained or selected(path)))
         candidates[key]["origins"].append(origin)
 
     for logical, entry in sorted(policy["roots"].items()):
-        add(entry["path"], entry["name"], logical, "configured root " + logical)
+        add(entry["path"], entry["name"], logical, "configured root " + logical, retained=retain_roots)
     try:
         scripts = tomllib.loads((blob(repo, head, "pyproject.toml") or b"").decode()).get("project", {}).get("scripts", {})
     except ValueError as exc:
@@ -220,7 +220,7 @@ def check_files(repo, rev, name, pairs):
     return dict(name=name, state="present", path=pairs[0][0], reason="verified committed installation")
 
 
-def inspect_project(project: Path, target: str) -> dict:
+def inspect_project(project: Path, target: str, release=RELEASE) -> dict:
     repo = project.resolve()
     if Path(git(repo, "rev-parse", "--show-toplevel").decode().strip()).resolve() != repo:
         raise ValueError("--project must name the Git root")
@@ -230,22 +230,23 @@ def inspect_project(project: Path, target: str) -> dict:
     cfg, mapped = read_config(repo)
     files = inventory(repo, head)
     policy = policy_for(repo, files)
+    reference_unit = release / "skills/commit-checks"
     actual_unit, actual_worker = pinned_locations(repo, head)
     unit = actual_unit or mapped.get("skills/commit-checks", ".devtools/commit-checks")
     worker = actual_worker or mapped.get(WORKER, "scripts/python_reach.py")
     checks = [check_files(repo, head, "policy", [(POLICY, None)]),
-              check_files(repo, head, "verifier", [(unit + "/scripts/" + n, HERE/n) for n in VERIFIER_FILES]),
-              check_files(repo, head, "worker", [(str(Path(worker).with_suffix(ext)), (RELEASE/WORKER).with_suffix(ext))
+              check_files(repo, head, "verifier", [(unit + "/scripts/" + n, reference_unit/"scripts"/n) for n in VERIFIER_FILES]),
+              check_files(repo, head, "worker", [(str(Path(worker).with_suffix(ext)), (release/WORKER).with_suffix(ext))
                                                  for ext in (".py",".orm.json")])]
     paths, _, settings = locations(repo)
     docs = str(safe(settings[INDEX].get("docs_dir", "docs/components")) / "COMPONENTS.md")
-    checks.append(check_files(repo, head, "index", [(str(paths[INDEX].relative_to(repo)), RELEASE/INDEX), (docs, None)]))
+    checks.append(check_files(repo, head, "index", [(str(paths[INDEX].relative_to(repo)), release/INDEX), (docs, None)]))
     phase = str(paths[PHASE].relative_to(repo))
-    ref = RELEASE/"skills/process-phase/scripts/phase_tool.py"
+    ref = release/"skills/process-phase/scripts/phase_tool.py"
     if not ref.is_file():
-        ref = RELEASE/"skills/phase/process-phase/scripts/phase_tool.py"
+        ref = release/"skills/phase/process-phase/scripts/phase_tool.py"
     if not ref.is_file():
-        ref = UNIT/"references/phase_tool.sha256"
+        ref = reference_unit/"references/phase_tool.sha256"
     phase_check = check_files(repo, head, "phase", [(phase, ref)])
     if phase_check["state"] == "missing":
         setup = local(repo, ".claude/settings.json")
@@ -261,9 +262,9 @@ def inspect_project(project: Path, target: str) -> dict:
             phase_check.update(state="inapplicable" if standalone else "manual",
                                reason="explicit standalone checks" if standalone else "verify phase workflow selection")
     checks.append(phase_check)
-    workflow = UNIT/"references/components-check.yml"
+    workflow = reference_unit/"references/components-check.yml"
     if not workflow.is_file():
-        workflow = RELEASE/WORKFLOW
+        workflow = release/WORKFLOW
     listed = workflows(repo, head)
     rows = [check_files(repo, head, "pr", [(p, workflow)]) for p in listed]
     pr = next((r for r in rows if r["state"] == "present"), None)
@@ -298,8 +299,11 @@ def main():
     parser.add_argument("--root", action="append", default=[], help="command, or logical=path.py:callable")
     parser.add_argument("--include-path", action="append", default=[], help="additional proposed file")
     parser.add_argument("--previous-release", type=Path)
+    parser.add_argument("--reference-release", type=Path, help="release files to compare during sync advice")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
+    if args.reference_release and args.command != "advice":
+        parser.error("--reference-release applies only to advice")
     from reach_adopt import SelectionRequired, enable, preference, set_declined
     project = args.project.resolve()
     try:
@@ -308,13 +312,17 @@ def main():
                 if args.json:
                     print(json.dumps(dict(status="declined", next_actions=["reconsider"])))
                 return 0
-            report = inspect_project(project, commit(project,"HEAD"))
+            release = args.reference_release.resolve() if args.reference_release else RELEASE
+            report = inspect_project(project, commit(project,"HEAD"), release)
             if args.json:
                 print(json.dumps(report))
                 return 0
             needs_setup = any(r["state"] != "present" for r in report["checks"] if r["name"] != "phase")
             if report["state"] != "inapplicable" and needs_setup:
-                print(f"Reachability {report['state']}. Inspect entry points with {sys.executable} {Path(__file__).resolve()} inspect --project {project} --target <remote/branch-or-full-SHA>.")
+                # The sync source can be a disposable checkout of the delivered commit.
+                script = Path(__file__).resolve() if release == RELEASE else "skills/commit-checks/scripts/reach_upgrade.py"
+                location = "" if release == RELEASE else " from a checkout of the delivered release"
+                print(f"Reachability {report['state']}. Inspect entry points{location} with {sys.executable} {script} inspect --project {project} --target <remote/branch-or-full-SHA>.")
             return 0
         if args.command in {"decline","reconsider"}:
             result = set_declined(project, args.command == "decline")

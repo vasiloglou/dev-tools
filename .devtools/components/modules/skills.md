@@ -197,12 +197,12 @@ Inspect a project's reachability installation using a trusted dev-tools release.
 | `resolve_target(repo, target)` | function | 35 | (no docstring) |
 | `read_config(repo)` | function | 49 | (no docstring) |
 | `policy_for(repo, files)` | function | 69 | (no docstring) |
-| `root_report(repo, base, head, policy, files)` | function | 98 | (no docstring) |
+| `root_report(repo, base, head, policy, files, *, retain_roots)` | function | 98 | (no docstring) |
 | `python_invocations(body)` | function | 171 | Literal one-command YAML run steps, including indented script blocks. |
 | `workflows(repo, rev)` | function | 198 | (no docstring) |
 | `check_files(repo, rev, name, pairs)` | function | 204 | (no docstring) |
-| `inspect_project(project, target) -> dict` | function | 223 | (no docstring) |
-| `main()` | function | 293 | (no docstring) |
+| `inspect_project(project, target, release) -> dict` | function | 223 | (no docstring) |
+| `main()` | function | 294 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index

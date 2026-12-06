@@ -11,4 +11,4 @@ The project upgrade discovers missing reachability wiring, helps the maintainer 
 | [005](005-phase-gates.md) | Phase commands, exits and evidence digests |
 | [006](006-close.md) | Close ruling, verification and residuals |
 
-The [milestone plan](notes/reachability-upgrade-plan.md) and [question sweep](notes/close-sweep.md) trace the owner rulings. The [witness recipe](notes/replay-witness.py) reproduces the [captured adoption result](notes/close-witness.json). The [review rounds](notes/reviews) retain the exact inputs, findings and dispositions.
+The [milestone plan](notes/reachability-upgrade-plan.md) and [question sweep](notes/close-sweep.md) trace the owner rulings. The [witness recipe](notes/replay-witness.py) reproduces the [0.1.51 adoption result](notes/pr-82-witness.json). The [0.1.50 capture](notes/close-witness.json) remains the evidence for record 006. The [review rounds](notes/reviews) retain the exact inputs, findings and dispositions.
