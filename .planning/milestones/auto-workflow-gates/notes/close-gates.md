@@ -15,3 +15,4 @@ Run from the repository root with Python 3.12 and the GND 0.7.1 environment used
 | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require` | exited 0 |
 | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require` | exited 0 |
 | `python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require` | exited 0 |
+| `uv run --offline --no-project --with pytest python -m pytest tests -q -rs` | exited 0 in a clean macOS clone of product tree 6c8b1eb98ba1cbe001fbdb4f6bcd082aa41608d1; 1232 passed, 3 filesystem-specific skips in 810.96s |
