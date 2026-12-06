@@ -1,0 +1,57 @@
+{
+  "query": "folder size bytes on disk",
+  "time": "2026-12-04T21:08:13.206409+00:00",
+  "head": "13c91fffece49cd89635af554f83400bc91e069b",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.files_at",
+        "skills.components.scripts.components_index.module_paths",
+        "skills.components.scripts.components_index.counted_modules",
+        "skills.components.scripts.components_index.source_text",
+        "skills.components.scripts.components_index.module_inventory"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff._size",
+        "skills.dev-handoff.scripts.handoff.ignored_inventory",
+        "skills.dev-handoff.scripts.handoff.snapshot",
+        "skills.dev-handoff.scripts.handoff._git_fields",
+        "skills.dev-handoff.scripts.handoff._max_bytes"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "component",
+      "id": "review.rounds"
+    }
+  ],
+  "version": 1,
+  "id": "75ca2c73a1c84885bc89acbb9461efcf"
+}

@@ -1,0 +1,41 @@
+{
+  "query": "site navigation pages html",
+  "time": "2026-12-05T04:15:50.938040+00:00",
+  "head": "ae696adaae8353d46d84bf46f127101d5de5b7ae",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.symbols",
+        "skills.components.scripts.components_index.module_inventory",
+        "skills.components.scripts.components_index.shown"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "83d17cf024424aee9379d5ad7b752637"
+}

@@ -1,0 +1,13 @@
+{
+  "action": "new",
+  "reason": "No test compares a docs page capture with a command's output or checks that every page carries the same navigation; both are test-only helpers in the phase's own test file.",
+  "files": [
+    "tests/test_disk_cleanup.py"
+  ],
+  "receipts": [
+    "9442cedcf7a34e4aa562368c3699b7f0",
+    "83d17cf024424aee9379d5ad7b752637"
+  ],
+  "version": 1,
+  "id": "f61b63f4505e47d49fa569240d5007b5"
+}

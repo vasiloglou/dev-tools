@@ -1,0 +1,204 @@
+{
+  "base": "c2aa3cc",
+  "claims": [
+    "P2.1. Without --yes nothing is removed and the command says what would be.",
+    "P2.2. A safe row is removed when named. A review row is removed only when it is also in --reviewed. A keep row, or a row whose evidence says blocked, is refused whatever is passed.",
+    "P2.3. A row whose tier or facts changed since the scan is refused whole: a process moved in, a file was modified, a commit was made, an ignored file appeared or was replaced, the entry or a listed member or session was replaced at the same path, or a file under a member was replaced by one of the same size. A uv or pip row is held to its folder's identity and its tier only. A plan with an unknown version, or one id on two rows, exits 2 before anything is touched.",
+    "P2.4. A worktree is removed by git worktree remove <path> with no --force; git worktree prune is never run; no branch is deleted; a worktree holding another stays blocked.",
+    "P2.5. A uv or pip cache is cleaned by its tool with a time limit; anything else is unlinked only inside a folder the machine and the settings give (never one the plan names), through no link, also between the last look and the unlink, and only when the user owns it; a history row removes only the sessions it listed that are still the same files and still older than the cut.",
+    "P2.6. The command prints the free space before and after, and exits 1 when any named row was refused.",
+    "The captures in docs/cleanup.html are what the command prints on the fixture machine T82 builds."
+  ],
+  "created": "2026-12-05T04:39:06.988809+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "15640c2e19ab9e7ce4575493975b403c9ee4cd5bcee9f718a4ab9330ae9443c6"
+    },
+    {
+      "path": ".claude-plugin/marketplace.json",
+      "sha256": "0f5776a6814413c2e53138a324bd1f23a0f725279fa9c414bddeb09583adab94"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "132c696fb210d0e842d8fb0302dbeaef1639edb6a54177a5aadc136a6d229fc5"
+    },
+    {
+      "path": ".devtools/components/decisions/65c8ceb56b1448cc977800fd03517c5b.json",
+      "sha256": "b3f5d5cea4d7849e8cd92cef91bd9b93465b6880b93998346399dec635760a06"
+    },
+    {
+      "path": ".devtools/components/decisions/f61b63f4505e47d49fa569240d5007b5.json",
+      "sha256": "2e5060d2ccc870a96c1b4df21137535ea710eb690f926222928f18cb3c211803"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "f6f4e02cbf46030608f9e693d51d037f45881bd01d1783004cae905366045b13"
+    },
+    {
+      "path": ".devtools/components/receipts/556ca32f8a4348389c236ef6cd86331d.json",
+      "sha256": "33611eb95852430ac7e3ffeefdcafadf803c9f8b266695cdf7e7d4b428221a89"
+    },
+    {
+      "path": ".devtools/components/receipts/5a41dfc3fd1546559341f03a5bcbb689.json",
+      "sha256": "01afa2af8711be8c9c11362d028fb9eccacdc3ae684681d45bb0daf1d30ebe4e"
+    },
+    {
+      "path": ".devtools/components/receipts/7633258a1a3b45fa9a634239df45145a.json",
+      "sha256": "ea6b355bb4813a43d79e5f7b4397656e1d572afee2641897aa08a23b15470389"
+    },
+    {
+      "path": ".devtools/components/receipts/83d17cf024424aee9379d5ad7b752637.json",
+      "sha256": "fd800d991b685087f9a9f14c6c397d89e986d2b2460213976ae43aee9dae2cab"
+    },
+    {
+      "path": ".devtools/components/receipts/9442cedcf7a34e4aa562368c3699b7f0.json",
+      "sha256": "7096c361e83fbaf27be2eac57f7d0b0ae91543d0c6a3307bb5c020829e4161be"
+    },
+    {
+      "path": ".devtools/components/receipts/e95df308e4304aaf890235bc39c52c6e.json",
+      "sha256": "5031dc1c78f30ac388e6800f81bfb506634a0bfa85e900ba18a7978d6e5ee44f"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/002-phase-1.md",
+      "sha256": "a0aea823372d5ea1fd77690f51b319ab6f6d71fe64bdb781381acc35afa2ed06"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/README.md",
+      "sha256": "f2a77c20f6d2aa036bd696c9281519121d8bb6a9df5348677374373989e14644"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/phase-1-spec.md",
+      "sha256": "d11e4b145be99e4592b14a30d5382845dba757aa7ebfb7b77d88b408cbabfe8e"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/phase-2-spec.md",
+      "sha256": "f1e7460023b8fb8f6385145f99b5e972218faf7da09827ada9fc7f9a53a3bf4d"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "5914700bdef790e7fa39d27a84e8baadc4a698170d37ada3fc71fd82a19098c2"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "5832b9d4524bdd7c574716e709c9db0fdafd4677e2ad29623b255388fe3e0475"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "ccc4827ac2672e62878d32f47a0f61dba9fe4372972cbc9273b07aaa70faf0a8"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "dac4a694e7f7de981ff65ac87c7bb7aff9654516724992b9b307fc890965a21d"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/reviews/phase-1-r1/review.md",
+      "sha256": "1e5d14475733faad372c84d6550aef882cf16533d0cad7bde4db60bebe2d5411"
+    },
+    {
+      "path": ".planning/milestones/disk-cleanup/notes/reviews/phase-1-r1/run.json",
+      "sha256": "6bdced37904afcbbf89748310abd34226a6feea27c18071cde03ebf24a89c21a"
+    },
+    {
+      "path": "README.md",
+      "sha256": "a0011dab8a0ad11e57b3512a128cae355023d634942691a58f629a6c1058b15f"
+    },
+    {
+      "path": "devtools/build_plugins.py",
+      "sha256": "bbb635e56f78771e3b033d280b90c62fb7450aaa60d7278c9a876afa23af02ca"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "2df6676e7457c1264949dabe7dfd9d2f15762f6fb8625d318d3ae093a40ecae4"
+    },
+    {
+      "path": "docs/cleanup.html",
+      "sha256": "9cad1da966228ec0eac6bc8ddcab59cf12687d27bf748d6a68bc4e6f26a73719"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "93c6094081ba55f28473a9bc140c1cf3ac1109b96bb2ae66b26e5356ddabae30"
+    },
+    {
+      "path": "docs/components.html",
+      "sha256": "e0d3cd19ee590bdcd53c9b7d41ce26993577ff7c4d7a4aefbee99c116e5da7d3"
+    },
+    {
+      "path": "docs/contribute.html",
+      "sha256": "d0c93e4322f8f837364971487ddd5954bb1b1e68f554dab87b35b90713b20991"
+    },
+    {
+      "path": "docs/handoff.html",
+      "sha256": "c36e6708f8bcd1cc252ccc180e319f412492122f126d852428d681c4de312755"
+    },
+    {
+      "path": "docs/index.html",
+      "sha256": "0a449bf578b13b7a959eea0f1fe721a10045fbf44a37830d3b3bbf17be353e5d"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "b1e4112a1b78d4a8aa57ca569e8289f5338a9f24366e32639d8af54bcf0c1f6f"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "29ae45db50747e4b1cceea45401d1606c6c3038e505f16e111430806fa834980"
+    },
+    {
+      "path": "docs/rules.html",
+      "sha256": "07d563ccbf68427494d43ce5318055248118584bfcd3bdb30ce99c05a5de56ca"
+    },
+    {
+      "path": "docs/why.html",
+      "sha256": "e8ab38127b40fede28cb312fefd0c70de9afcfe3679cad89cfa7fc28e4b98892"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "cd5ad65dfe5553d7e4906ec686ddba38b9ef5620791795bd299e612789ec7b8e"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/disk-cleanup/SKILL.md",
+      "sha256": "61a17b5e1615e9b9e6c1364a7361eb24c02767529b04b01a413d5b35d0db8412"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/disk-cleanup/scripts/disk_cleanup.py",
+      "sha256": "5cb2917400b2e1bbbfbb32b0a826e401a1c4736bc1536686451c9f333927761d"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "673aa658b53a5e69f9fed2f0581d29783d3f8a3d4e5c7dab2621c6ba2ba5b586"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/disk-cleanup/SKILL.md",
+      "sha256": "66ba0f4fe38757637f58f6dc28475d371df1d6d00021ea8f780ae2aeb751bb64"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/disk-cleanup/scripts/disk_cleanup.py",
+      "sha256": "5cb2917400b2e1bbbfbb32b0a826e401a1c4736bc1536686451c9f333927761d"
+    },
+    {
+      "path": "skills/disk-cleanup/SKILL.md",
+      "sha256": "ba8a8539c70c839e524ccb498b8bbfdb52e0f3e934dd78ac8694bbc4b6c8aeb1"
+    },
+    {
+      "path": "skills/disk-cleanup/agents/openai.yaml",
+      "sha256": "c60f74c3ee2ec5d9fad6897ac3ae4792f974ea5a522b7bbf2e2e4dac31f73a48"
+    },
+    {
+      "path": "skills/disk-cleanup/scripts/disk_cleanup.py",
+      "sha256": "5cb2917400b2e1bbbfbb32b0a826e401a1c4736bc1536686451c9f333927761d"
+    },
+    {
+      "path": "tests/test_disk_cleanup.py",
+      "sha256": "4ebf0a0ba8299d8b2497d85af15fbc01c004f1b3a7666a7d2beb750dc0815e5e"
+    }
+  ],
+  "head": "04f692b9600112991bfd0f44d94af8725a8dbca2",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does disk_cleanup.py remove delete only the rows the user named whose fresh look matches the scan, by the tool that owns each, and nothing else on the machine -- on inputs the tests do not build as well as on those they do; do the repairs of review round phase-1-r1 (ebe8623) hold; and does the delivered skill text and docs/cleanup.html say what the script does and does not do?",
+  "subject": "phase",
+  "version": 1
+}

@@ -362,6 +362,94 @@ handoff.py: hand a branch to another coding assistant, developer or machine, and
 | `takeover(root, *, home) -> dict` | function | 1312 | Everything the receiving side checks before continuing, in one report. |
 | `main(argv) -> int` | function | 1503 | (no docstring) |
 
+## skills.disk-cleanup.scripts.disk_cleanup — `skills/disk-cleanup/scripts/disk_cleanup.py`
+Components: cleanup.scan
+disk_cleanup.py: say what coding agents have left on the disk, and what removing each item would
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `plugin_root(script)` | function | 71 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 80 | The git checkout that holds the working directory, or the working directory. |
+| `Machine` | class | 140 | Everything the scan reads of the machine. A test builds one under its own folder (S0.7). |
+| `real_machine() -> Machine` | function | 155 | This machine. The only function that reads the real home, temp folder, user id, clock, |
+| `settings_error(message)` | function | 170 | A settings file this script cannot use: say why on standard error and exit 2. |
+| `load_settings(path) -> dict` | function | 176 | (no docstring) |
+| `tool_env(machine) -> "dict[str, str]"` | function | 198 | The environment every command of the scan runs in. Git, whoever starts it (the hand-off |
+| `git(machine, cwd, *args, timeout)` | function | 210 | Run git in cwd; None when it cannot start. Every git command of the scan goes through here: |
+| `git_out(machine, cwd, *args)` | function | 225 | git's standard output as bytes, or None when it failed. |
+| `git_error(machine, cwd, *args) -> str` | function | 231 | (no docstring) |
+| `run_tool(machine, argv, seconds) -> "tuple[int \| None, bytes, bytes, bool]"` | function | 239 | Run a package tool in the home folder: (exit, output, error output, stopped at the limit). |
+| `ask(machine, argv, seconds)` | function | 259 | Run a package tool's lookup command; its output, or None when it fails or does not answer in |
+| `live_cwds(*, uid, path, proc) -> "tuple[frozenset[str] \| None, str]"` | function | 268 | The working directories of running processes, and where they came from: ``lsof`` where it is |
+| `is_live(path, cwds) -> bool` | function | 318 | Some working directory is the path or under it, compared as path parts. |
+| `live(path, machine) -> bool` | function | 324 | A process sits in the path. The script's own folder counts, even when liveness is unknown. |
+| `place_path(place, machine, repo) -> "Path \| None"` | function | 331 | (no docstring) |
+| `places(what) -> "list[dict]"` | function | 342 | (no docstring) |
+| `real_dir(path) -> bool` | function | 346 | A folder, not a link, and reached through no link: its resolved path is itself (r2 F10). |
+| `children(folder) -> "list[Path]"` | function | 355 | (no docstring) |
+| `has_git(path) -> bool` | function | 362 | (no docstring) |
+| `bare_shape(names) -> bool` | function | 370 | A folder's entries are those of a bare repository: HEAD, objects and refs (phase-1-r1 F4). |
+| `is_repository(path) -> bool` | function | 375 | A checkout (an entry named .git) or a bare repository. |
+| `agent_of(path, machine, repos) -> str` | function | 385 | (no docstring) |
+| `measure(path, *, max_files, skip) -> dict` | function | 396 | Walk a path without following links or opening a file: the blocks it holds (a file with |
+| `member(path, measured) -> dict` | function | 454 | What phase 2 compares before it unlinks a path (S0.3). |
+| `ago(seconds) -> str` | function | 465 | (no docstring) |
+| `size(count) -> str` | function | 470 | (no docstring) |
+| `parse_worktrees(out) -> "list[dict]"` | function | 481 | ``git worktree list --porcelain -z``: one dict per worktree, the main checkout first. |
+| `listing(machine, folder) -> "list[dict] \| None"` | function | 497 | (no docstring) |
+| `main_checkout(machine, folder) -> "Path \| None"` | function | 502 | The repository's first listed worktree: its main checkout, or the bare repository itself, |
+| `repositories(machine, settings, extra) -> "list[Path]"` | function | 511 | The main checkouts to scan, each once: the one that holds the script's working directory, |
+| `registered(repos, machine) -> "frozenset[Path]"` | function | 552 | Every worktree path git lists for the repositories, main checkouts included. |
+| `unreached(machine, cwd, heads) -> "int \| None"` | function | 562 | How many commits the heads reach that no branch, tag or remote-tracking ref holds; None when |
+| `one_line(out) -> "str \| None"` | function | 578 | A path git or a file gives as its whole answer: only the one line end is taken off, so a |
+| `reflog(machine, cwd, ref) -> "list[str] \| None"` | function | 586 | (no docstring) |
+| `registration_name(machine, main, path) -> "str \| None"` | function | 591 | The folder under the common git folder's worktrees/ whose gitdir file names the worktree. |
+| `parse_status(out) -> "tuple[list[str], list[str]]"` | function | 610 | ``status --porcelain=v1 -z``: (changed or untracked paths, ignored paths). |
+| `split_index(machine, checkout) -> bool` | function | 631 | The repository keeps a shared index (``sharedindex.*`` in its git folder or its common one), |
+| `holds_registered(path, taken) -> "frozenset[Path]"` | function | 643 | (no docstring) |
+| `ignored_entries(machine, worktree, rels, taken) -> "list[dict]"` | function | 647 | W9: the ignored paths that count. One that is another registered worktree does not; one that |
+| `worktree_row(machine, settings, main, record, taken, repos) -> dict` | function | 670 | (no docstring) |
+| `worktree_rows(machine, settings, repos) -> "list[dict]"` | function | 806 | (no docstring) |
+| `ignored_kinds(checkout, machine) -> "dict[str, str] \| None"` | function | 819 | Each ignored path's kind from ``handoff.py ignored --all --json``, or None when the script is |
+| `scratch_folders(machine, settings, repos) -> "list[tuple[Path, str, bool, bool]]"` | function | 840 | (folder, agent, is an agent's own scratch place, only entries holding no checkout). |
+| `scratch_entry(machine, settings, path, agent, is_own) -> "dict \| None"` | function | 858 | (no docstring) |
+| `scratch_rows(machine, settings, taken, repos) -> "list[dict]"` | function | 901 | (no docstring) |
+| `sessions(place, machine) -> "list[dict]"` | function | 934 | Each session of one history place: a regular file at exactly its pattern's depth whose name |
+| `history_row(machine, settings, place) -> "dict \| None"` | function | 982 | One history place's row: always review; its members are the sessions older than the cut. |
+| `history_rows(machine, settings) -> "list[dict]"` | function | 1002 | (no docstring) |
+| `package_row(machine, entry, seen, *, ask_seconds) -> "dict \| None"` | function | 1009 | X1 for one package tool of PACKAGE_TOOLS: its cache folder's row, or None (X2). A folder in |
+| `build_row(machine, checkout, taken) -> "dict \| None"` | function | 1066 | X3 for one checkout: the ignored paths the hand-off script calls rebuild, or None. |
+| `cache_rows(machine, settings, checkouts, taken, *, ask_seconds) -> "list[dict]"` | function | 1093 | (no docstring) |
+| `display(path, machine) -> str` | function | 1111 | The path with the temp folder written <temp> and the home ~, for ids. |
+| `gathered(row) -> bool` | function | 1119 | (no docstring) |
+| `id_key(row, machine) -> "tuple[str, str]"` | function | 1123 | The kind and the full digest a row's id is cut from. |
+| `id_fits(row, machine) -> bool` | function | 1129 | The row's id is one row_ids could give it: its kind, then at least ID_DIGITS digits of its key, |
+| `row_ids(rows, machine, digits) -> None` | function | 1137 | Give each row its id: its kind and the first digits of the SHA-256 of its path (home ~, temp |
+| `scan(machine, settings, *, kinds, repos) -> dict` | function | 1159 | The report: rows of each kind asked for, each with its tier, evidence and what removing it |
+| `escaped(text) -> str` | function | 1186 | One line: a control character is written escaped. |
+| `shown_path(path, home) -> str` | function | 1191 | A path as the printed report shows it: the home folder as ~, on one line. |
+| `render(report) -> "list[str]"` | function | 1198 | The printed report: the free space and the liveness source, then per tier a heading with its |
+| `plan_error(message)` | function | 1236 | A plan file or arguments remove cannot use: say why on standard error and exit 2. |
+| `whole(value) -> bool` | function | 1242 | An int that is not a bool: JSON's true is no count (phase-2-r1 F8). |
+| `scan_row_shape(row) -> bool` | function | 1247 | The fields remove reads, with their types. A row of a kind that lists members (scratch, |
+| `read_plan(path) -> dict` | function | 1266 | The report scan wrote, checked: version 1, every row of a scan row's shape, no id twice. Exit 2 |
+| `unique(paths) -> "list[Path]"` | function | 1287 | (no docstring) |
+| `place_repos(folder, machine) -> "list[Path]"` | function | 1295 | The repository whose <repo>/... worktrees place of AGENT_PLACES the folder is, when git says |
+| `lists_checkout(machine, checkout) -> "Path \| None"` | function | 1310 | The main checkout of the repository git says the checkout belongs to, when git lists it. |
+| `judge_scratch(machine, settings, row) -> "tuple[dict \| None, str]"` | function | 1319 | (no docstring) |
+| `package_named(machine, path) -> "dict \| None"` | function | 1351 | The package cache row the scan would give the folder now, every tool asked in the scan's |
+| `judge_again(machine, settings, row) -> "tuple[dict \| None, str]"` | function | 1363 | The row as the scan would make it now, or None and why it cannot be made. From the report it |
+| `differences(row, fresh, machine, settings) -> "list[str]"` | function | 1409 | The fields in which the fresh row is not the scan's (6.3 of the phase 2 spec). Evidence and |
+| `open_failure(part, folder_fd, exc) -> str` | function | 1437 | (no docstring) |
+| `clear_folder(fd, where, removed, uid) -> "str \| None"` | function | 1446 | Unlink everything in the open folder, depth first, every folder opened from its parent's |
+| `unlink_member(root, member, machine, removed) -> "str \| None"` | function | 1474 | Unlink one member of a row inside its root: reached through no link from the root, the same |
+| `how(row) -> str` | function | 1539 | What removing the row runs, for its printed line. |
+| `act(machine, row, fresh, clean_seconds) -> "tuple[str, str]"` | function | 1552 | Remove a row that was judged again and found the same: (result, reason). What runs comes from |
+| `remove_rows(machine, settings, plan, ids, reviewed, *, yes, probe, free, clean_seconds) -> "list[di…` | function | 1588 | One result per named id, in the order named: would remove, removed, removed in part or |
+| `render_removal(results, *, yes, before, after, home, taken_at) -> "list[str]"` | function | 1641 | The printed lines of remove: a heading, one line per named row, and the free space. |
+| `main_remove(parser, args, *, machine, probe, free) -> int` | function | 1657 | (no docstring) |
+| `main(argv, *, machine, probe, free) -> int` | function | 1683 | (no docstring) |
+
 ## skills.milestone.process-phase.scripts.review_tool — `skills/milestone/process-phase/scripts/review_tool.py`
 Components: review.rounds
 review_tool.py: the independent review of the milestone workflow (process-phase skill).

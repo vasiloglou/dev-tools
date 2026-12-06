@@ -1,0 +1,71 @@
+{
+  "query": "run a command with a time limit kill process group",
+  "time": "2026-12-05T04:15:50.680772+00:00",
+  "head": "ae696adaae8353d46d84bf46f127101d5de5b7ae",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.settings_error",
+        "skills.components.scripts.components_index.file_facts",
+        "skills.components.scripts.components_index.cache_state",
+        "skills.components.scripts.components_index.text_loads",
+        "skills.components.scripts.components_index.run_graph"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/disk-cleanup/scripts/disk_cleanup.py",
+      "symbols": [
+        "skills.disk-cleanup.scripts.disk_cleanup.ask",
+        "skills.disk-cleanup.scripts.disk_cleanup.tool_env",
+        "skills.disk-cleanup.scripts.disk_cleanup.git",
+        "skills.disk-cleanup.scripts.disk_cleanup.real_machine",
+        "skills.disk-cleanup.scripts.disk_cleanup.live"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "devtools/from_gsd.py",
+      "symbols": [
+        "devtools.from_gsd.one_run",
+        "devtools.from_gsd.runs",
+        "devtools.from_gsd.read_roadmap",
+        "devtools.from_gsd.gsd_entries",
+        "devtools.from_gsd.hook_files"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "devtools/sync.py",
+      "symbols": [
+        "devtools.sync.walk_project",
+        "devtools.sync.resolve_source",
+        "devtools.sync.open_source",
+        "devtools.sync.squeeze"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "5a41dfc3fd1546559341f03a5bcbb689"
+}

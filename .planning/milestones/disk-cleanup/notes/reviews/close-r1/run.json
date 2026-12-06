@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "codex",
+    "exec",
+    "--ephemeral",
+    "-c",
+    "model_reasoning_effort=\"high\"",
+    "--sandbox",
+    "read-only",
+    "--color",
+    "never",
+    "--skip-git-repo-check",
+    "--add-dir",
+    "{dir}",
+    "-o",
+    "{dir}/review.md",
+    "Read {dir}/BRIEF.md and follow it."
+  ],
+  "brief_sha256": "79ce8901aedaa78c41d8eff04e1fb0baf80b1728568443c88a390bbc0f2c8b8c",
+  "effort": "high",
+  "exit": 0,
+  "finished": "2026-12-05T18:37:29+00:00",
+  "model": "codex default",
+  "pid": 10122,
+  "review_sha256": "5f432aa18b6ccc8afaca4e7a47aefd41370302cafb7806611c42926a73452ee2",
+  "reviewer": "codex",
+  "sanitized_sha256": "3b3f537de011842677408e9a8c99ed87fbf1501b80b2cf5dfc9f07fdced07d0f",
+  "started": "2026-12-05T18:33:18+00:00",
+  "state": "done",
+  "stdout": "review.log",
+  "timeout_minutes": 60
+}

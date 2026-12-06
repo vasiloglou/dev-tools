@@ -1,0 +1,64 @@
+{
+  "query": "git worktree list",
+  "time": "2026-12-04T21:08:12.662106+00:00",
+  "head": "13c91fffece49cd89635af554f83400bc91e069b",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.ignored_inventory",
+        "skills.dev-handoff.scripts.handoff._git_fields",
+        "skills.dev-handoff.scripts.handoff._tracked",
+        "skills.dev-handoff.scripts.handoff._remote_inventory",
+        "skills.dev-handoff.scripts.handoff.checkout_root"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/coder_pool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.coder_pool.local_config_path",
+        "skills.phase.process-phase.scripts.coder_pool.checkout_root",
+        "skills.phase.process-phase.scripts.coder_pool.SubsetReader.key",
+        "skills.phase.process-phase.scripts.coder_pool.SubsetReader.array",
+        "skills.phase.process-phase.scripts.coder_pool.deep_merge"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/from_gsd.py",
+      "symbols": [
+        "devtools.from_gsd.hook_files",
+        "devtools.from_gsd.phase_numbers",
+        "devtools.from_gsd.same_phase",
+        "devtools.from_gsd.runs",
+        "devtools.from_gsd.out_of_scope"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "e6e29cbab12b4f53bc4b31e1be3204aa"
+}

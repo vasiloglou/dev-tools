@@ -30,8 +30,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - apply sync: sync.copies
 - archive gsd files: migrate.from_gsd
 - as-is: sync.copies
+- bare repository shape: cleanup.scan
 - base behind its upstream: components.index
 - branch registration: phase.state
+- build output: cleanup.scan
 - build plugins: plugins.build
 - bump and rebuild plugins: subsystem.release
 - bump version: plugins.release
@@ -43,6 +45,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - carry ignored files: handoff.notes
 - changed paths: phase.codex_gate
 - changed since base: components.index
+- changed since the scan: cleanup.scan
 - check commit attribution: coders.attribution
 - check copies: sync.copies
 - check index stale: components.index
@@ -93,9 +96,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - devtools token: plugins.build
 - devtools-receipt: sync.copies
 - devtools.toml: sync.copies
+- disk cleanup: cleanup.scan
 - doctor: commits.install, handoff.notes
 - does the project already have: components.index
 - draft entries: components.index
+- dry run: cleanup.scan
 - dry run conversion: migrate.from_gsd
 - dry run sync: sync.copies
 - dry run tag: plugins.release
@@ -124,8 +129,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - find existing code: components.index
 - findings ledger: review.rounds
 - folder moved to another component: components.index
+- folder size in blocks: cleanup.scan
 - forbidden imports: components.rules
 - force overwrite: sync.copies
+- free disk space: cleanup.scan
+- free space before and after: cleanup.scan
 - fresh clone: commits.install
 - gate problems: phase.state
 - gemini coder: phase.coder_pool
@@ -134,6 +142,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - git archive: sync.copies
 - git ignores delivered files: sync.copies
 - git numstat: phase.codex_gate
+- git worktree list: cleanup.scan
+- git worktree remove: cleanup.scan
 - github release: plugins.release
 - gnd check: components.rules
 - gnd readiness: commits.check
@@ -147,9 +157,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - hand off: handoff.notes
 - hand-off level: handoff.notes
 - handoff note: handoff.notes
+- history row of one place: cleanup.scan
 - hook readiness: commits.install
 - hooks path: commits.install
 - how many coders: phase.coder_pool
+- id_fits): cleanup.scan
 - ignore supervisor files: phase.codex_gate
 - ignored file moved to another component: components.index
 - ignored inventory: handoff.notes
@@ -168,6 +180,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - is a release due: plugins.release
 - json envelope: phase.state
 - judge rules over facts: subsystem.rule_check
+- judged again: cleanup.scan
 - key decisions to decisions md: migrate.from_gsd
 - key files: handoff.notes
 - kimi coder: phase.coder_pool
@@ -180,6 +193,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - link without its target: components.index
 - list components by area: components.index
 - list handoffs: handoff.notes
+- liveness: cleanup.scan
 - loads the script cannot read: components.index
 - major version: plugins.release
 - map requirement ids: migrate.from_gsd
@@ -199,6 +213,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - move from gsd: migrate.from_gsd
 - named by a delivered file: sync.copies
 - near misses: components.rules
+- nested worktree: cleanup.scan
 - new caller of deprecated component: components.index
 - new public names not in verbs: components.index
 - new units since last sync: sync.copies
@@ -208,7 +223,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - normative_for frontmatter: phase.state
 - not current: sync.copies
 - one script runs another: components.index
+- one-line git answer (one_line): cleanup.scan
 - outside allowlist: phase.codex_gate
+- package cache: cleanup.scan
 - parallel tracks: phase.coder_pool
 - parent commit: commits.check
 - parked phases: migrate.from_gsd
@@ -220,7 +237,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - phase diff review: review.rounds
 - phase state: phase.state
 - phase status: phase.state
+- pip cache purge: cleanup.scan
 - plan facts: phase.state
+- plan file: cleanup.scan
 - plan order: phase.state
 - plan review: review.rounds
 - plan scope drift: phase.state
@@ -234,6 +253,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - post review to pull request: review.rounds
 - pr review: review.rounds
 - private module rule: components.rules
+- process working directory: cleanup.scan
 - project behind dev-tools: sync.copies
 - project commands: commits.check
 - project folder not utf-8: components.index
@@ -258,10 +278,12 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - release plugins: plugins.release
 - release status: plugins.release
 - remedy: components.rules
+- remove rows: cleanup.scan
 - remove stale plugin files: plugins.build
 - removed names still described: components.index
 - report repairs: coders.attribution
 - report rewrites: coders.attribution
+- repository discovery: cleanup.scan
 - requirements coverage: phase.state
 - reserve trial: coders.attribution
 - restarted phase numbering: migrate.from_gsd
@@ -274,6 +296,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - roadmap: phase.state
 - roadmap lint: phase.state
 - round evidence: phase.codex_gate
+- row id fits its path (id_key: cleanup.scan
 - rsync over ssh: handoff.notes
 - rule check: components.rules
 - rule check flow: subsystem.rule_check
@@ -284,11 +307,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run-time loads: components.index
 - runpy run_path: components.index
 - runs and run_by lines: components.index
+- safe to remove: cleanup.scan
 - sanitize review: review.rounds
+- scan report json: cleanup.scan
+- scratch folders: cleanup.scan
 - search components: components.index
 - secret in note: handoff.notes
 - select acceptance tests: phase.test_selection
 - select pool model: coders.attribution
+- session history: cleanup.scan
 - sessions per account: phase.coder_pool
 - settings files: sync.copies
 - sha256 repository: components.index
@@ -299,8 +326,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - snapshot of the checkout: handoff.notes
 - source encoding: components.index
 - spec_from_file_location: components.index
+- split index: cleanup.scan
 - staged commit gate: commits.check
 - stale local main: components.index
+- stale worktrees: cleanup.scan
 - stamp coder: coders.attribution
 - standing check for code fitted to its examples: review.rounds
 - starter catalog: components.index
@@ -319,9 +348,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tag release: plugins.release
 - take over: handoff.notes
 - takeover ready: handoff.notes
+- temp folder: cleanup.scan
 - template citations: phase.state
 - test lock: phase.state
 - test rules on examples: components.rules
+- tier: cleanup.scan
 - to-merge drafts: migrate.from_gsd
 - toml without tomllib: phase.coder_pool
 - track cap: subsystem.phase_status
@@ -332,15 +363,19 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - unassigned modules: components.index
 - unfinished phase: migrate.from_gsd
 - units not taken: sync.copies
+- unlink without following links: cleanup.scan
 - unregistered phase work: phase.state
 - untracked files: phase.codex_gate
 - upstream commit: sync.copies
+- uv cache clean: cleanup.scan
 - validate catalog: components.index
 - version cadence: coders.attribution
+- what removing it would lose: cleanup.scan
 - what would be lost: handoff.notes
 - where an entry ends: components.index
 - which areas may import which: components.rules
 - which coders are on path: phase.coder_pool
+- whole number in a plan (whole): cleanup.scan
 - workstreams: migrate.from_gsd
 <!-- verbs:end -->
 
@@ -368,6 +403,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.release
 - tests: tests/test_plugins.py, tests/test_release_plugins.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
+- reread: 2026-12-04, disk-cleanup phase 2: both plugin descriptions now say the disk-cleanup skill also removes; what the build does is unchanged.
 
 ### plugins.release
 - does: Release the plugins: status says whether a release is due or plugins/ is stale, bump raises the version and rebuilds, tag checks main, a clean tree, a fresh build and a real change, then makes plugins-vX.Y.Z with notes; --push and --github send it (release_plugins.py)
@@ -483,10 +519,24 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: commits.install, components.rules
+- run_by: cleanup.scan
 - also_runs: commits.install
 - tests: tests/test_handoff.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index), and its phase-1-r3 and r4 repairs (e2b2762, 22d6258). takeover checks and reports the branch already checked out; it does not switch or fetch. It is not ready while an ignored path the note was written with, other than a key file, does not exist here, or while the new inventory cannot be verified. It uses path existence for readiness and can report folder counts through GND, redacting one that looks like a key only in the report. A missing key file is reported in missing_keys and does not block. write keeps every line it generates to one line: a value that holds a line break (the remote's path, the base, --from, the project's setup command) is JSON-escaped, so it cannot print a snapshot marker or the ignored-files heading on a line of its own (the review of vasiloglou/dev-tools#37, F1). carry and pull are dry runs until --yes and never replace a file the receiving checkout tracks; a pull from another host sends this script over ssh on stdin.
 - reread: 2026-12-02. The receiver names the minimum version when GND rejects the integer v2 schema version.
+
+## Cleaning up after agents
+
+### cleanup.scan
+- does: Say what coding agents have left on the disk, in tiers safe, review and keep, with the evidence for each row: linked git worktrees of the repositories it finds, entries of the shared temp folder and of agents' own scratch folders, agents' session history per place, package tool caches and the build output git ignores in a checkout; the JSON report holds the identity of every path a row would remove (disk_cleanup.py scan), which changes nothing. Remove the rows the owner names from that report (disk_cleanup.py remove): read_plan refuses a report it cannot use with exit 2, remove_rows refuses a keep, blocked or unreviewed review row, judge_again builds each row afresh with the scan's own producers (package_row and build_row are cache_rows' two halves) and differences refuses one whose tier or facts changed; act removes a worktree with git worktree remove, a uv or pip cache with run_tool and the tool's own command under a time limit, and anything else with unlink_member, which opens every folder from its parent's descriptor without following a link and checks the member's device, file number and owner before unlinking; render_removal prints each row's result and the free space before and after; a dry run without --yes. repositories reads the agent worktree folder of every repository it finds until no new one appears; for a cache row the second look takes the tool the scan would give the folder now; a cache folder that holds a repository, and a worktree whose walk stopped before the end, are blocked (close review close-r1). package_named gives the cache row the scan would give a folder now, for a package row and to refuse build output a tool now names; a cache whose walk did not reach the end is blocked whoever cleans it (close-r2).
+- verbs: free disk space, disk cleanup, stale worktrees, scratch folders, temp folder, session history, package cache, build output, safe to remove, liveness, process working directory, folder size in blocks, what removing it would lose, scan report json, tier, git worktree list, bare repository shape, split index, nested worktree, remove rows, dry run, judged again, changed since the scan, unlink without following links, git worktree remove, uv cache clean, pip cache purge, free space before and after, plan file, row id fits its path (id_key, id_fits), one-line git answer (one_line), whole number in a plan (whole), history row of one place, repository discovery
+- status: canonical
+- modules: skills/disk-cleanup/scripts/disk_cleanup.py
+- uses: (none)
+- used_by: (none)
+- runs: handoff.notes
+- tests: tests/test_disk_cleanup.py, tests/test_sync.py
+- notes: Written in milestone disk-cleanup, phase 1. It runs handoff.py ignored --all --json as a subprocess for each checkout: the kind of an ignored path is a hint and the list of rebuild paths, never evidence that a row is safe. Every git command it starts, and every one the hand-off script starts under it, runs with no optional lock and the file-system monitor off. The machine (home, temp folder, user id, clock, process list, PATH, environment) is a parameter, so tests build their own. Removal is phase 2: the folders it unlinks in come from the machine, the settings and git, never from the report, and liveness is read again before each row. A repository whose index is split is not read (git sets the shared index's time when it reads it); a bare repository is found by its HEAD, objects and refs (review round phase-1-r1).
 
 ## The milestone workflow
 
@@ -564,7 +614,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-11-29, held-by-checks phase 6: the builder includes the commit-check unit in both plugins and keeps the hook executable; the release flow still runs that builder.
+- reread: 2026-12-04, disk-cleanup phase 1: the builder lists one more skill in both plugins; the release flow still runs that builder.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow.
