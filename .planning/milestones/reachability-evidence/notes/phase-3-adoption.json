@@ -1,0 +1,65 @@
+{
+  "merge_base": "56d24344204109b73d0c96e16e6c76a4e6938b7e",
+  "head_tree": "5a4fffe910a6e431f515210b1a750894c71867bb",
+  "negative_missing": 3,
+  "negative_seconds": 2.225,
+  "verified": 3,
+  "verified_seconds": 3.348,
+  "policy_proof_batches": 1,
+  "observations": [
+    {
+      "id": "623e3bb23cde5e54378b5792f7ef532db0e320fe71aa2752db7f1f9f9ce9e610",
+      "path": "skills/commit-checks/scripts/install.py",
+      "span": [
+        76,
+        76
+      ],
+      "status": "unproved",
+      "old_span_seen": false,
+      "base": {
+        "stdout": "",
+        "value": 0
+      },
+      "head": {
+        "stdout": "",
+        "value": 0
+      }
+    },
+    {
+      "id": "5de720319d5d42ddde4cc7601fbef2ab4779b3352fb9bd8b4acadf4a32ee7967",
+      "path": "skills/components/scripts/python_reach.py",
+      "span": [
+        852,
+        852
+      ],
+      "status": "unproved",
+      "old_span_seen": false,
+      "base": {
+        "stdout": "",
+        "value": 0
+      },
+      "head": {
+        "stdout": "",
+        "value": 0
+      }
+    },
+    {
+      "id": "9cc78c24ee8e543c8e7a7179bde46f7d4a9ef9bca63d7852a8220b14375b781f",
+      "path": "skills/components/scripts/python_reach.py",
+      "span": [
+        864,
+        867
+      ],
+      "status": "unproved",
+      "old_span_seen": false,
+      "base": {
+        "stdout": "",
+        "value": 0
+      },
+      "head": {
+        "stdout": "",
+        "value": 0
+      }
+    }
+  ]
+}

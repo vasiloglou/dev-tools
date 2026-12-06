@@ -242,6 +242,8 @@ def test_runtime_side_effect_is_private(tmp_path):
     class View:
         root = tmp_path
         dirs = ["."]
+        links = {}
+        runtime_copy = ev.Snapshot.runtime_copy
     (tmp_path/"app.py").write_text('from pathlib import Path\nPath("marker").touch()\n')
     assert ev.retired_outcome(View(),{"path":"app.py","name":"old"}) == "missing callable old"
     assert not (tmp_path/"marker").exists()

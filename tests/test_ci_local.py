@@ -40,7 +40,9 @@ def test_full_matrix_runs_only_on_a_milestone_close_push():
     assert "if: github.event_name == 'pull_request'" in phase
     assert "if: github.event_name == 'push'" in close
     assert "matrix:" not in phase and "pytest tests" not in phase
-    assert 'scripts/check.py --range "$BASE_SHA..$HEAD_SHA"' in phase
+    assert 'runner="skills/commit-checks/scripts/check.py"' in phase
+    assert 'runner="$RUNNER_TEMP/reach-base/$runner"' in phase
+    assert 'python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"' in phase
     assert "matrix:" in close and "pytest tests" in close
 
 

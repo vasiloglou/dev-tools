@@ -447,10 +447,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The component index
 
 ### commits.check
-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py)
+- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations (reach_gate.py)
 - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
 - status: canonical
-- modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py
+- modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py
 - uses: (none)
 - used_by: (none)
 - runs: components.index, components.rules, phase.state
@@ -460,7 +460,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-02. The GND readiness diagnostic now prints the install command pinned to 391db8de.
 
 ### commits.install
-- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability classifier, verifier, probe and GND models, and report manual integration during sync
+- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync
 - verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness
 - status: canonical
 - modules: skills/commit-checks/scripts/install.py
@@ -555,7 +555,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The phase workflow
 
 ### phase.state
-- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete. Admits isolated waves and conditionally fast-forwards the registered branch after individual and combined checks. Inventories product changes for independent duplication reviews and checks their dispositions. Pins the planning base and verifies proposed capabilities against definitions, negative searches or earlier producer declarations. Orders up to four numeric phase segments and locks each phase’s own acceptance files.
+- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete. Admits isolated waves and conditionally fast-forwards the registered branch after individual and combined checks. Inventories product changes for independent duplication reviews and checks their dispositions. Pins the planning base and verifies proposed capabilities against definitions, negative searches or earlier producer declarations. Orders up to four numeric phase segments and locks each phase’s own acceptance files. Capture the phase reachability baseline and require evidence before completing an enabled phase.
 - verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
 - status: canonical
 - modules: skills/phase/process-phase/scripts/phase_tool.py

@@ -51,7 +51,7 @@ class Snapshot:
         self.root, self.dirs = dest, dirs
         self._trees = {}
         dest.mkdir()
-        files = {}
+        files, modes, links = {}, {}, {}
         tree = git(repo, "rev-parse", "--verify", "--end-of-options", rev + "^{tree}").decode().strip()
         for entry in git(repo, "ls-tree", "-rz", tree).split(b"\0"):
             if entry:
@@ -59,10 +59,16 @@ class Snapshot:
                 mode, _, oid = meta.split()
                 if mode in (b"100644", b"100755"):
                     files[os.fsdecode(name)] = oid.decode()
+                    modes[os.fsdecode(name)] = int(mode, 8) & 0o777
+                elif mode == b"120000":
+                    links[os.fsdecode(name)] = oid.decode()
         self.sources = {p:oid for p,oid in files.items() if p.endswith(".py")
                         and any(Path(p).is_relative_to(d) for d in dirs)}
-        self.binding = digest([self.sources, {p:files.get(p) for p in ["pyproject.toml", *runtime_inputs]}])
-        selected = {p:oid for p,oid in files.items() if p in self.sources or p in runtime_inputs or p == "pyproject.toml"}
+        def runtime_path(p):
+            return any(Path(p).is_relative_to(item) for item in runtime_inputs)
+        selected = {p:oid for p,oid in files.items() if p in self.sources or runtime_path(p) or p == "pyproject.toml"}
+        self.links = {p:git(repo,"cat-file","blob",oid).decode() for p,oid in links.items() if runtime_path(p)}
+        self.binding = digest([{p:(oid,modes[p]) for p,oid in selected.items()}, self.links])
         data = git(repo, "cat-file", "--batch", data="".join(o + "\n" for o in selected.values()).encode())
         offset = 0
         for path, oid in selected.items():
@@ -74,7 +80,18 @@ class Snapshot:
             item.parent.mkdir(exist_ok=True, parents=True)
             offset = end + 1
             item.write_bytes(data[offset:offset + int(size)])
+            item.chmod(modes[path])
             offset += int(size) + 1
+
+    def runtime_copy(self, dest):
+        shutil.copytree(self.root,dest)
+        for path, link in self.links.items():
+            item = dest / safe(path)
+            target = (item.parent / link).resolve()
+            if Path(link).is_absolute() or not target.is_relative_to(dest) or not target.is_file():
+                raise ValueError(f"runtime input link needs a selected in-project file: {path}")
+            item.parent.mkdir(parents=True,exist_ok=True)
+            item.symlink_to(link)
 
     def tree(self, path):
         if path not in self._trees:
@@ -219,7 +236,7 @@ def run_case(snap, entry, case, row):
                subject_name=row["name"], subject_module=module_name(row["path"],snap.dirs), module=module_name(entry["path"],snap.dirs))
     with tempfile.TemporaryDirectory() as temporary:
         runtime = Path(temporary).resolve() / "source"
-        shutil.copytree(snap.root, runtime)
+        snap.runtime_copy(runtime)
         result = execute(sys.executable, HERE / "reach_probe.py", req, runtime)
     observed = result["observation"]
     if (not result["entered"] or digest(observed["value"]) != digest(case["expect"])
@@ -452,7 +469,7 @@ def retired_outcome(snap, entry):
     req = dict(module=module_name(entry["path"],snap.dirs), entry=entry, dirs=snap.dirs)
     with tempfile.TemporaryDirectory() as temp:
         runtime = Path(temp).resolve() / "source"
-        shutil.copytree(snap.root,runtime)
+        snap.runtime_copy(runtime)
         return execute(sys.executable,HERE/"reach_probe.py",req,runtime,"--retired")["outcome"]
 
 
@@ -478,7 +495,14 @@ def literal_covers(snap,row,record,run):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--judge"]:
+    if sys.argv[1:] == ["--gate-input"]:
+        try:
+            request = json.load(sys.stdin)
+            request["repo"] = Path(request["repo"])
+            print(json.dumps(verify(**request)))
+        except (OSError,ValueError,KeyError,TypeError,subprocess.TimeoutExpired) as exc:
+            sys.exit(f"evidence input refused: {exc}")
+    elif sys.argv[1:] == ["--judge"]:
         print(json.dumps(judge(json.load(sys.stdin))))
     else:
         parser = argparse.ArgumentParser(description=__doc__)

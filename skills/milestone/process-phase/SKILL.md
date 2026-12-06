@@ -25,6 +25,12 @@ searched and reused (step 1), the index changes with the code (step 3), and its
 check against the phase's changed files is a gate in the record (step 6). A
 project with no index skips all three; nothing else in this skill depends on it.
 
+## Reachability evidence for enabled projects
+
+Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `python3 <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file and the original branch’s Git ref under `refs/devtools/reach-start/` through merges and rebases. On hand-off, transfer the original ref from the originating checkout and retain the branch name. After a branch rename, copy the original ref to the name printed by the refusal. Before recording completion, stage the proposed changes and run `python3 <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
+
+A growing existing function requires head evidence at the configured threshold (30 added code lines by default). Investigate deleted definitions, modules and changed function arms at base. Supply a disposition and behavioral replay for each required relationship. Use the verifier's returned obligation IDs. Missing or stale evidence refuses phase completion. Reachability gaps and dead-code candidates inform the owner's decision. The standalone PR uses the same cumulative obligations; phase-local removals also need the recorded phase-start comparison.
+
 ## Summary
 
 **What:** one phase of a milestone, executed end to end under the plan's

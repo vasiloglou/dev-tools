@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "threshold": 30,
+  "include": ["devtools", "skills"],
+  "exclude": ["plugins", ".planning"],
+  "source_dirs": ["devtools", "skills"],
+  "roots": {"build": {"path": "devtools/build_plugins.py", "name": ""}},
+  "runtime": true,
+  "runtime_inputs": ["devtools/PLUGIN_VERSION", "skills", "agents", "plugins", ".claude-plugin"]
+}

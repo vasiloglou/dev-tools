@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse commits.check range, phase.state completion, classifier local_base and phase 2 verifier; isolate shared revision/policy/receipt selection.",
+  "files": [
+    "skills/commit-checks/scripts/reach_gate.py"
+  ],
+  "receipts": [
+    "f5d1a45c9bc04e3b8b69167c245f2c25"
+  ],
+  "version": 1,
+  "id": "1de9ea68b07b4b949476abc95c6416df"
+}
