@@ -77,8 +77,10 @@ names; this table is the contract.
 
 ## Auto intake
 
-Before a fresh auto run, resolve the named milestone or standalone phase and read the
-owner's current instructions. List required external actions and genuinely relevant
+Resolve the named milestone or standalone phase and read the owner’s current
+instructions. An existing intake for that scope, or evidence the scoped run already
+started, makes this a resume. Use the resume rule below even in a new chat.
+For a fresh scope, take intake once. List required external actions and genuinely relevant
 optional ones together (for example the review tool, packet, recipients and budget).
 Use choices the owner already made for this scope. If choices remain, offer one
 bundled intake with a local-only option before any external action. A project default

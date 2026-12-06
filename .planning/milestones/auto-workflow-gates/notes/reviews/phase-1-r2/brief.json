@@ -1,0 +1,84 @@
+{
+  "base": "fb35f01",
+  "claims": [],
+  "created": "2026-12-06T15:27:48.022866+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "4b48a5713c77c03e2ac1c6832cc130e71af35e4b0b80cb6850772f1f9aa34a4c"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/phase-1-start.json",
+      "sha256": "389c5b6a110cf0943b76d3a4307b5438df8ed7f7d788b836c5d6ec55fda3ae60"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "045130b9b266db6ec1cc3ecc8b054a0e244b3f13b1e9a72600ac980c37a6680c"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "d5bfba5effb554ef96b904fecc81c937413d27444c4ef187090bc403e481c19a"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "0e865592838530eff37af66ecb1567ca35bee4b9f0e51ac325bafc1c30bd5a1d"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "6f22ded983a71083c38c9a0b5b08918b5d64414e728594d39bae20ddba093916"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/review.md",
+      "sha256": "f73232bb41c5987b2cc7839d6224e2b2ea311e9c7124da41a405697fd48ed5d2"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/run.json",
+      "sha256": "9b9fddddf3e27ccca70865d255166e4bf78957d0d15017b88e9257352cea2831"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "89712c02fb85b2fb49e2bba3d4cf97a7099c4d13fc73c95d5d4db914dc98cc54"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "9bcd875a00a76809f0aa1c08ba821781e89dd873c8bcb1ef403f263567694a58"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "63e0180a5548c527a3c0a9335067bcf992a6bfdb87295fd2bf4cfac24264b60d"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/process-milestone/SKILL.md",
+      "sha256": "76c31d8f19963e14057d7f0c7ebc422cd187be301c33bfb53fba8b15a981842e"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/process-phase/SKILL.md",
+      "sha256": "8a7ed66d723ddb6ad56fd79b58517265f93e5c9a6a27ac5572b6a81bcd613b64"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "43249141d2039583b1cfeb6879512f082227ef3f0307d286af5e0eeae4642b9e"
+    },
+    {
+      "path": "skills/milestone/process-milestone/SKILL.md",
+      "sha256": "74da15c212b665772583a1d40ae0bbe9b308d05c04fc69abc43e124b48dd5531"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "8718e240d0f0f4f20cf375e21fea426f52350518657310c57d18282de8be3b78"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/phase-1-spec.md",
+      "sha256": "ec1ff79917461bd625a3229917f36f37401f22d229026a82a5326ad5e8c516a0"
+    }
+  ],
+  "head": "53bf350a7d80fcfaece1f662c61fc6ab47d276a7",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Final re-review of shipped text after repairing round 1. Check the manual guard, external scope, resume recognition, skipped coder maintenance and the installed no-repeat contract for all scenarios. Assess remaining findings by release impact. Return final verdict.",
+  "subject": "phase",
+  "version": 1
+}
