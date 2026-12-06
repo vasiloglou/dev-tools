@@ -89,9 +89,32 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 | `git(root, *args, optional)` | function | 22 | (no docstring) |
 | `unit_location(root)` | function | 31 | The unit location and how the project acquired it. |
 | `gnd_rows(root, passive)` | function | 50 | (no docstring) |
-| `deliver(unit, adoption)` | function | 63 | (no docstring) |
-| `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 95 | (no docstring) |
-| `main()` | function | 154 | (no docstring) |
+| `delivery_sources(origin, adoption)` | function | 63 | (no docstring) |
+| `deliver(unit, adoption)` | function | 81 | (no docstring) |
+| `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 100 | (no docstring) |
+| `main()` | function | 159 | (no docstring) |
+
+## skills.commit-checks.scripts.reach_adopt — `skills/commit-checks/scripts/reach_adopt.py`
+Components: commits.install
+Prepare reachability adoption in a disposable checkout before publishing verified files.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `preference(project)` | function | 18 | (no docstring) |
+| `atomic(path, data, mode)` | function | 26 | (no docstring) |
+| `set_declined(project, declined)` | function | 38 | (no docstring) |
+| `SelectionRequired` | class(ValueError) | 45 | An otherwise valid adoption needs an owner choice of entry points. |
+| `select_policy(repo, base, head, choices)` | function | 49 | (no docstring) |
+| `release_plugin(mapped)` | function | 81 | (no docstring) |
+| `companions(project, mapped, declined, previous)` | function | 91 | (no docstring) |
+| `prepare(project, shadow, base, head, choices, previous)` | function | 134 | Only the disposable checkout receives the policy, managed files and refreshed index. |
+| `publish(project, shadow, names, prepared_from)` | function | 183 | Validate every preimage before the first replace. Completed writes are safe to retry. |
+| `snapshot(shadow, parent, names)` | function | 204 | Create an immutable comparison without touching a ref or the project's index. |
+| `overlay(project, shadow, names)` | function | 220 | (no docstring) |
+| `staged_overlap(project, names)` | function | 231 | (no docstring) |
+| `verify_base_tools(repo, base, previous)` | function | 243 | Check exactly the regular blobs the base resolver would execute. |
+| `enable(project, target, choices, extra, previous)` | function | 268 | (no docstring) |
+| `inspect_proposal(shadow, target, tip)` | function | 321 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
 Components: commits.check
@@ -148,12 +171,13 @@ Run cumulative PR and phase-local reachability evidence checks.
 | `merge_base(repo, left, right)` | function | 26 | (no docstring) |
 | `blob(repo, rev, path, required)` | function | 33 | (no docstring) |
 | `phase_tip(repo, raw)` | function | 48 | Freeze staged source, policy, receipts and behavioral inputs. |
-| `pinned_verifier(repo, revision, temp)` | function | 69 | (no docstring) |
-| `compare(repo, program, base, head, policy, evidence, **options)` | function | 97 | (no docstring) |
-| `anchor_ref(repo, path)` | function | 106 | (no docstring) |
-| `checked_anchor(repo, path)` | function | 112 | (no docstring) |
-| `run(repo, mode, target, head, state_path)` | function | 123 | (no docstring) |
-| `main()` | function | 192 | (no docstring) |
+| `pinned_locations(repo, revision)` | function | 69 | Return the actual committed unit and worker used by the verifier. |
+| `pinned_verifier(repo, revision, temp)` | function | 86 | (no docstring) |
+| `compare(repo, program, base, head, policy, evidence, **options)` | function | 104 | (no docstring) |
+| `anchor_ref(repo, path)` | function | 113 | (no docstring) |
+| `checked_anchor(repo, path)` | function | 119 | (no docstring) |
+| `run(repo, mode, target, head, state_path)` | function | 130 | (no docstring) |
+| `main()` | function | 199 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_probe — `skills/commit-checks/scripts/reach_probe.py`
 Components: commits.check
@@ -162,6 +186,23 @@ Execute one policy-approved Python scenario and collect file/line observations.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `run(request)` | function | 12 | (no docstring) |
+
+## skills.commit-checks.scripts.reach_upgrade — `skills/commit-checks/scripts/reach_upgrade.py`
+Components: commits.check
+Inspect a project's reachability installation using a trusted dev-tools release.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `local(repo, name)` | function | 28 | (no docstring) |
+| `resolve_target(repo, target)` | function | 35 | (no docstring) |
+| `read_config(repo)` | function | 49 | (no docstring) |
+| `policy_for(repo, files)` | function | 69 | (no docstring) |
+| `root_report(repo, base, head, policy, files, *, retain_roots)` | function | 98 | (no docstring) |
+| `python_invocations(body)` | function | 171 | Literal one-command YAML run steps, including indented script blocks. |
+| `workflows(repo, rev)` | function | 198 | (no docstring) |
+| `check_files(repo, rev, name, pairs)` | function | 204 | (no docstring) |
+| `inspect_project(project, target, release) -> dict` | function | 223 | (no docstring) |
+| `main()` | function | 294 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index

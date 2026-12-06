@@ -1,0 +1,57 @@
+{
+  "query": "component index",
+  "time": "2026-12-06T03:45:17.585865+00:00",
+  "head": "ad0331a6b3254afea55625bb625344955510f0f4",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "subsystem",
+      "id": "subsystem.rule_check"
+    },
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "component",
+      "id": "components.rules"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/build_plugins.py",
+      "symbols": []
+    },
+    {
+      "kind": "module",
+      "id": "devtools/sync.py",
+      "symbols": [
+        "devtools.sync.related"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "c1ffcbf98fab4fbfa5d5b1f41b35ab20"
+}

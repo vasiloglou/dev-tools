@@ -1,0 +1,1254 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 2848f5a..433e833 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -447,16 +447,16 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The component index
+ 
+ ### commits.check
+-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py)
++- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Inspect committed upgrade wiring and suggest revision-bound Python entry points (reach_upgrade.py)
+ - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
+ - status: canonical
+-- modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py
++- modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py, skills/commit-checks/scripts/reach_upgrade.py
+ - uses: (none)
+ - used_by: (none)
+ - runs: components.index, components.rules, phase.state
+ - run_by: commits.install
+ - also_runs: components.index, components.rules, phase.state
+-- tests: tests/test_commit_checks.py
++- tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py
+ - reread: 2026-12-02. The GND readiness diagnostic now prints the install command pinned to 391db8de.
+ 
+ ### commits.install
+diff --git a/.devtools/components/decisions/1521b6bd611c4ca6858cb62eb4d5c15a.json b/.devtools/components/decisions/1521b6bd611c4ca6858cb62eb4d5c15a.json
+new file mode 100644
+index 0000000..95204c9
+--- /dev/null
++++ b/.devtools/components/decisions/1521b6bd611c4ca6858cb62eb4d5c15a.json
+@@ -0,0 +1,12 @@
++{
++  "action": "adapt",
++  "reason": "Use the range checker\u2019s immutable Git readers and Python source-scope rules for adoption inspection.",
++  "files": [
++    "skills/commit-checks/scripts/reach_upgrade.py"
++  ],
++  "receipts": [
++    "f3702fff3b9e4769bee9d7017c7f049c"
++  ],
++  "version": 1,
++  "id": "1521b6bd611c4ca6858cb62eb4d5c15a"
++}
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index d7bbcd2..8eed3d0 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -13,9 +13,9 @@ Build the Claude Code plugins in plugins/ from the skills in this repository.
+ | `rewrite(text, plugin, origin, hits) -> str` | function | 156 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
+ | `shipped(folder)` | function | 170 | (no docstring) |
+ | `build_plugin(name, spec, hits) -> dict[str, bytes]` | function | 177 | (no docstring) |
+-| `build() -> dict[Path, bytes]` | function | 207 | (no docstring) |
+-| `stale(wanted) -> list[str]` | function | 228 | (no docstring) |
+-| `main(argv) -> int` | function | 235 | (no docstring) |
++| `build() -> dict[Path, bytes]` | function | 208 | (no docstring) |
++| `stale(wanted) -> list[str]` | function | 229 | (no docstring) |
++| `main(argv) -> int` | function | 236 | (no docstring) |
+ 
+ ## devtools.from_gsd — `devtools/from_gsd.py`
+ Components: migrate.from_gsd
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index e080e70..3d53043 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -148,12 +148,13 @@ Run cumulative PR and phase-local reachability evidence checks.
+ | `merge_base(repo, left, right)` | function | 26 | (no docstring) |
+ | `blob(repo, rev, path, required)` | function | 33 | (no docstring) |
+ | `phase_tip(repo, raw)` | function | 48 | Freeze staged source, policy, receipts and behavioral inputs. |
+-| `pinned_verifier(repo, revision, temp)` | function | 69 | (no docstring) |
+-| `compare(repo, program, base, head, policy, evidence, **options)` | function | 97 | (no docstring) |
+-| `anchor_ref(repo, path)` | function | 106 | (no docstring) |
+-| `checked_anchor(repo, path)` | function | 112 | (no docstring) |
+-| `run(repo, mode, target, head, state_path)` | function | 123 | (no docstring) |
+-| `main()` | function | 192 | (no docstring) |
++| `pinned_locations(repo, revision)` | function | 69 | Return the actual committed unit and worker used by the verifier. |
++| `pinned_verifier(repo, revision, temp)` | function | 86 | (no docstring) |
++| `compare(repo, program, base, head, policy, evidence, **options)` | function | 104 | (no docstring) |
++| `anchor_ref(repo, path)` | function | 113 | (no docstring) |
++| `checked_anchor(repo, path)` | function | 119 | (no docstring) |
++| `run(repo, mode, target, head, state_path)` | function | 130 | (no docstring) |
++| `main()` | function | 199 | (no docstring) |
+ 
+ ## skills.commit-checks.scripts.reach_probe — `skills/commit-checks/scripts/reach_probe.py`
+ Components: commits.check
+@@ -163,6 +164,22 @@ Execute one policy-approved Python scenario and collect file/line observations.
+ | --- | --- | --- | --- |
+ | `run(request)` | function | 12 | (no docstring) |
+ 
++## skills.commit-checks.scripts.reach_upgrade — `skills/commit-checks/scripts/reach_upgrade.py`
++Components: commits.check
++Inspect a project's reachability installation using a trusted dev-tools release.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `local(repo, name)` | function | 27 | (no docstring) |
++| `resolve_target(repo, target)` | function | 34 | (no docstring) |
++| `read_config(repo)` | function | 48 | (no docstring) |
++| `policy_for(repo, files)` | function | 63 | (no docstring) |
++| `root_report(repo, base, head, policy, files)` | function | 92 | (no docstring) |
++| `workflows(repo, rev)` | function | 154 | (no docstring) |
++| `check_files(repo, rev, name, pairs)` | function | 160 | (no docstring) |
++| `inspect_project(project, target) -> dict` | function | 177 | (no docstring) |
++| `main()` | function | 232 | (no docstring) |
++
+ ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
+ Components: components.index
+ Generate and search the component catalog using source ASTs, never package imports.
+diff --git a/.planning/milestones/reachability-upgrade/notes/phase-1-start.json b/.planning/milestones/reachability-upgrade/notes/phase-1-start.json
+new file mode 100644
+index 0000000..2dd4b97
+--- /dev/null
++++ b/.planning/milestones/reachability-upgrade/notes/phase-1-start.json
+@@ -0,0 +1 @@
++{"base": "ad0331a6b3254afea55625bb625344955510f0f4", "start": "049891de9192af6616fdfc67f4f0442a39291207", "target": "origin/main", "target_sha": "ad0331a6b3254afea55625bb625344955510f0f4", "version": 1}
+\ No newline at end of file
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 79e0dd8..9506d14 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.46
++0.1.47
+diff --git a/devtools/build_plugins.py b/devtools/build_plugins.py
+index 9b548ed..05a1480 100644
+--- a/devtools/build_plugins.py
++++ b/devtools/build_plugins.py
+@@ -175,7 +175,8 @@ def shipped(folder: Path):
+ 
+ 
+ def build_plugin(name: str, spec: dict, hits: dict) -> dict[str, bytes]:
+-    files: dict[str, bytes] = {}
++    files: dict[str, bytes] = {"skills/commit-checks/references/components-check.yml":
++                               (ROOT / "examples/components-check.yml").read_bytes()}
+ 
+     def add(dest: str, source: Path, skill: bool = False) -> None:
+         data = source.read_bytes()
+diff --git a/docs/adopt.html b/docs/adopt.html
+index de53cfd..d8256f2 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -531,6 +531,7 @@ next_step: discuss</pre></div>
+     <a class="btn" href="milestone.html">See the milestone workflow</a>
+   </div>
+ </div></section>
++<section class="wrap"><h2>Inspect Python reachability after upgrading</h2><p>Run the inspector from the trusted dev-tools checkout or installed plugin. Supply a full commit ID for offline comparison, or a current remote-tracking branch. The report lists committed prerequisites, local edits and entry points that resolve at both revisions.</p><pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --json</pre></section>
+ </main>
+ 
+ <footer><div class="wrap">
+diff --git a/plugins/dvt-milestone/.claude-plugin/plugin.json b/plugins/dvt-milestone/.claude-plugin/plugin.json
+index 4c700ff..b0da5c6 100644
+--- a/plugins/dvt-milestone/.claude-plugin/plugin.json
++++ b/plugins/dvt-milestone/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-milestone",
+-  "version": "0.1.46",
++  "version": "0.1.47",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-milestone/skills/commit-checks/references/components-check.yml b/plugins/dvt-milestone/skills/commit-checks/references/components-check.yml
+new file mode 100644
+index 0000000..665d997
+--- /dev/null
++++ b/plugins/dvt-milestone/skills/commit-checks/references/components-check.yml
+@@ -0,0 +1,37 @@
++# Replay the staged component, search and project checks for each commit against its parent.
++# Local phase-branch registration is checked in the author's clone. A PR cannot see unpushed branches.
++name: commit checks
++
++on:
++  pull_request:
++
++permissions:
++  contents: read
++
++jobs:
++  components:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v5
++        with:
++          ref: ${{ github.event.pull_request.head.sha }}
++          fetch-depth: 0
++          persist-credentials: false
++      - uses: actions/setup-python@v6
++        with:
++          python-version: "3.12"
++      - name: Install GND 0.7.1 for required rule judgments
++        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
++      # Install any dependencies your project's own commands need before the range check.
++      - name: Check each pull-request commit
++        env:
++          BASE_SHA: ${{ github.event.pull_request.base.sha }}
++          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
++        run: |
++          merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
++          runner=".devtools/commit-checks/scripts/check.py"
++          if git cat-file -e "$merge_base:.devtools/reachability.json"; then
++            git worktree add --quiet --detach "$RUNNER_TEMP/reach-base" "$merge_base"
++            runner="$RUNNER_TEMP/reach-base/$runner"
++          fi
++          python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_gate.py b/plugins/dvt-milestone/skills/commit-checks/scripts/reach_gate.py
+index cd65bef..2931429 100644
+--- a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_gate.py
++++ b/plugins/dvt-milestone/skills/commit-checks/scripts/reach_gate.py
+@@ -66,7 +66,8 @@ def phase_tip(repo, raw):
+     return git(repo,"commit-tree",tree,"-p",parent,"-m","staged phase snapshot",env=env).decode().strip()
+ 
+ 
+-def pinned_verifier(repo, revision, temp):
++def pinned_locations(repo, revision):
++    """Return the actual committed unit and worker used by the verifier."""
+     config = tomllib.loads((blob(repo,revision,".devtools.toml") or b"").decode())
+     units = [".devtools/commit-checks", "skills/commit-checks"]
+     workers = ["skills/components/scripts/python_reach.py","scripts/python_reach.py"]
+@@ -76,10 +77,16 @@ def pinned_verifier(repo, revision, temp):
+         if item["source"] == "skills/components/scripts/python_reach.py":
+             workers.insert(0,item["dest"])
+     unit = next((u for u in units if blob(repo,revision,u+"/scripts/reach_evidence.py") is not None), None)
++    if unit:
++        workers.insert(0,unit+"/plugin/skills/components/scripts/python_reach.py")
++    worker = next((p for p in workers if blob(repo,revision,p) is not None),None)
++    return unit, worker
++
++
++def pinned_verifier(repo, revision, temp):
++    unit, worker = pinned_locations(repo, revision)
+     if not unit:
+         raise ValueError("enabled policy needs a trusted verifier committed at its base")
+-    workers.insert(0,unit+"/plugin/skills/components/scripts/python_reach.py")
+-    worker = next((p for p in workers if blob(repo,revision,p) is not None),None)
+     if not worker:
+         raise ValueError("install the reachability worker at the policy revision")
+     folder = temp/"skills/commit-checks/scripts"
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_upgrade.py b/plugins/dvt-milestone/skills/commit-checks/scripts/reach_upgrade.py
+new file mode 100644
+index 0000000..4101dad
+--- /dev/null
++++ b/plugins/dvt-milestone/skills/commit-checks/scripts/reach_upgrade.py
+@@ -0,0 +1,247 @@
++"""Inspect a project's reachability installation using a trusted dev-tools release."""
++import argparse
++import ast
++import json
++import os
++from pathlib import Path
++import re
++import sys
++import tomllib
++
++sys.dont_write_bytecode = True
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++from check import INDEX, PHASE, git, locations
++from reach_changes import inventory, scope
++from reach_evidence import module_name, safe
++from reach_gate import POLICY, blob, commit, merge_base, pinned_locations
++
++UNIT = HERE.parent
++RELEASE = UNIT.parents[1]
++WORKER = "skills/components/scripts/python_reach.py"
++WORKFLOW = "examples/components-check.yml"
++VERIFIER_FILES = ("check.py", "reach_changes.py", "reach_gate.py", "reach_probe.py",
++                  "reach_evidence.py", "reach_evidence.orm.json")
++
++
++def local(repo, name):
++    path = repo / safe(name)
++    if path.resolve() != path:
++        raise ValueError(f"{name}: expected an in-project path without symlinks")
++    return path
++
++
++def resolve_target(repo, target):
++    if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", target):
++        return commit(repo, target)
++    ref = target.removeprefix("refs/remotes/")
++    remote, _, branch = ref.partition("/")
++    if not branch or remote not in git(repo, "remote").decode().splitlines():
++        raise ValueError("--target needs a full offline commit or remote/branch")
++    tip = commit(repo, "refs/remotes/" + ref)
++    rows = git(repo, "ls-remote", "--exit-code", "--refs", remote, "refs/heads/" + branch).splitlines()
++    if len(rows) != 1 or rows[0].split()[0].decode() != tip:
++        raise ValueError(f"stale target {target}; fetch its remote and retry")
++    return tip
++
++
++def read_config(repo):
++    path = local(repo, ".devtools.toml")
++    cfg = tomllib.loads(path.read_text()) if path.exists() else {}
++    mapped = {}
++    for item in cfg.get("sync", []):
++        src, dest = str(safe(item["source"])), str(safe(item["dest"]))
++        local(repo, dest)
++        if src in ("skills/commit-checks", WORKER, INDEX, WORKFLOW) and src in mapped:
++            raise ValueError(f"{path}: ambiguous mapping for {src}")
++        if dest in mapped.values():
++            raise ValueError(f"{path}: duplicate destination {dest}")
++        mapped[src] = dest
++    return cfg, mapped
++
++
++def policy_for(repo, files):
++    path = local(repo, POLICY)
++    if not path.exists():
++        dirs = ["src"] if any(p.startswith("src/") for p in files) else ["."]
++        return dict(version=1, runtime=True, source_dirs=dirs, roots={})
++    try:
++        policy = json.loads(path.read_bytes())
++        if policy["version"] != 1 or policy["runtime"] is not True or not policy["roots"]:
++            raise ValueError("expected version 1 with runtime enabled and configured roots")
++        if set(policy) - {"version","runtime","roots","source_dirs","runtime_inputs","evidence_path","include","exclude","threshold"}:
++            raise ValueError("unknown policy setting")
++        for entry in policy["roots"].values():
++            local(repo, entry["path"])
++            if not isinstance(entry["name"], str):
++                raise ValueError("invalid callable name")
++        for key in ("source_dirs", "runtime_inputs"):
++            paths = policy.get(key, [])
++            if not isinstance(paths, list) or key == "source_dirs" and not paths:
++                raise ValueError(f"invalid {key}")
++            for name in paths:
++                local(repo, name)
++        if "evidence_path" in policy:
++            local(repo, policy["evidence_path"])
++        scope({k:policy[k] for k in ("include","exclude","threshold") if k in policy})
++        return policy
++    except (ValueError, TypeError, KeyError, AttributeError) as exc:
++        raise ValueError(f"{POLICY}: {exc}") from exc
++
++
++def root_report(repo, base, head, policy, files):
++    dirs = policy["source_dirs"]
++    old = inventory(repo, base) if base != head else files
++    candidates = {}
++    diagnostics = []
++    _, selected = scope({"include":policy.get("include", dirs), "exclude":policy.get("exclude", [])})
++
++    def resolve(sources, path, name):
++        if path not in sources:
++            return "missing path"
++        try:
++            module_name(path, dirs)
++            tree = ast.parse(git(repo, "cat-file", "blob", sources[path]))
++        except (SyntaxError, ValueError) as err:
++            return str(err)
++        if name and not any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name for n in tree.body):
++            return "missing top-level callable"
++        if not name and path.endswith("/__main__.py") and any(
++                isinstance(n, ast.ImportFrom) and n.level or isinstance(n, ast.Name) and n.id in {"__package__", "__spec__"}
++                for n in ast.walk(tree)):
++            return "requires package execution"
++        return "resolved"
++
++    def add(path, name, command, origin):
++        key = (path, name)
++        if key not in candidates:
++            left, right = resolve(old, path, name), resolve(files, path, name)
++            candidates[key] = dict(path=path, name=name, command=command, origins=[],
++                                   source_dirs=[d for d in dirs if Path(path).is_relative_to(d)],
++                                   base=left, head=right, in_scope=selected(path),
++                                   selectable=left == right == "resolved" and selected(path))
++        candidates[key]["origins"].append(origin)
++
++    for logical, entry in sorted(policy["roots"].items()):
++        add(entry["path"], entry["name"], logical, "configured root " + logical)
++    scripts = tomllib.loads((blob(repo, head, "pyproject.toml") or b"").decode()).get("project", {}).get("scripts", {})
++    for command, target in sorted(scripts.items()):
++        mod, _, name = target.partition(":")
++        paths = {str(Path(d) / (mod.replace(".", "/") + suffix))
++                 for d in dirs for suffix in (".py", "/__init__.py")} & files.keys()
++        if len(paths) == 1 and name.isidentifier():
++            add(paths.pop(), name, command, "pyproject.toml [project.scripts] " + command)
++        else:
++            diagnostics.append(f"{command}: ambiguous or unsupported target {target} ({sorted(paths)})")
++    for path in sorted(files):
++        if path.endswith("/__main__.py") and any(Path(path).is_relative_to(d) for d in dirs):
++            try:
++                mod = module_name(path, dirs).removesuffix(".__main__")
++            except ValueError as err:
++                diagnostics.append(str(err))
++                continue
++            add(path, "", "python -m " + mod, "tracked package __main__")
++    for path in workflows(repo, head):
++        for line in blob(repo, head, path, True).decode().splitlines():
++            match = re.fullmatch(r"\s*(?:- )?run:\s*(python3? ([\w./-]+\.py))\s*", line)
++            if match and match[2] in files:
++                add(match[2], "", match[1], path)
++            elif re.match(r"\s*(?:- )?run:\s*python", line):
++                diagnostics.append(f"{path}: unsupported invocation {line.strip()}")
++    return list(candidates.values()), diagnostics
++
++
++def workflows(repo, rev):
++    names = git(repo, "ls-tree", "-rz", "--name-only", rev, "--", ".github/workflows")
++    return sorted(os.fsdecode(n) for n in names.split(b"\0") if n and
++                  Path(os.fsdecode(n)).parent == Path(".github/workflows") and n.endswith((b".yml", b".yaml")))
++
++
++def check_files(repo, rev, name, pairs):
++    for path, reference in pairs:
++        current = local(repo, path)
++        stored = blob(repo, rev, path)
++        if stored is None:
++            state = "manual" if current.exists() else "missing"
++            return dict(name=name, state=state, path=path, reason="absent from committed installation")
++        if not current.is_file() or current.read_bytes() != stored:
++            return dict(name=name, state="manual", path=path, reason="checkout differs from committed file")
++        if reference is not None:
++            if not reference.is_file() or reference.resolve() == current:
++                return dict(name=name, state="manual", path=path, reason="independent release reference unavailable")
++            if stored != reference.read_bytes():
++                return dict(name=name, state="stale", path=path, reason="differs from trusted release")
++    return dict(name=name, state="present", path=pairs[0][0], reason="verified committed installation")
++
++
++def inspect_project(project: Path, target: str) -> dict:
++    repo = project.resolve()
++    if Path(git(repo, "rev-parse", "--show-toplevel").decode().strip()).resolve() != repo:
++        raise ValueError("--project must name the Git root")
++    tip = resolve_target(repo, target)
++    head = commit(repo, "HEAD")
++    base = merge_base(repo, tip, head)
++    cfg, mapped = read_config(repo)
++    files = inventory(repo, head)
++    policy = policy_for(repo, files)
++    actual_unit, actual_worker = pinned_locations(repo, head)
++    unit = actual_unit or mapped.get("skills/commit-checks", ".devtools/commit-checks")
++    worker = actual_worker or mapped.get(WORKER, "scripts/python_reach.py")
++    checks = [check_files(repo, head, "policy", [(POLICY, None)]),
++              check_files(repo, head, "verifier", [(unit + "/scripts/" + n, HERE/n) for n in VERIFIER_FILES]),
++              check_files(repo, head, "worker", [(str(Path(worker).with_suffix(ext)), (RELEASE/WORKER).with_suffix(ext))
++                                                 for ext in (".py",".orm.json")])]
++    paths, _, settings = locations(repo)
++    docs = str(safe(settings[INDEX].get("docs_dir", "docs/components")) / "COMPONENTS.md")
++    checks.append(check_files(repo, head, "index", [(str(paths[INDEX].relative_to(repo)), RELEASE/INDEX), (docs, None)]))
++    phase = str(paths[PHASE].relative_to(repo))
++    ref = RELEASE/"skills/process-phase/scripts/phase_tool.py"
++    if not ref.is_file():
++        ref = RELEASE/"skills/phase/process-phase/scripts/phase_tool.py"
++    phase_check = check_files(repo, head, "phase", [(phase, ref)])
++    if phase_check["state"] == "missing":
++        setup = local(repo, ".claude/settings.json")
++        enabled = json.loads(setup.read_bytes()).get("enabledPlugins", {}) if setup.exists() else {}
++        if "skills/milestone/process-phase" in mapped or enabled.get("dvt-milestone@dvt"):
++            phase_check.update(state="manual", reason="milestone skill instructs begin and completion; procedural wiring")
++        elif not any("process-phase" in key for key in mapped) and not enabled.get("dvt-phase@dvt"):
++            phase_check.update(state="inapplicable", reason="no phase workflow selected")
++    checks.append(phase_check)
++    workflow = UNIT/"references/components-check.yml"
++    if not workflow.is_file():
++        workflow = RELEASE/WORKFLOW
++    listed = workflows(repo, head)
++    rows = [check_files(repo, head, "pr", [(p, workflow)]) for p in listed]
++    pr = next((r for r in rows if r["state"] == "present"), None)
++    if pr and unit != ".devtools/commit-checks":
++        pr.update(state="manual", reason="workflow runner differs from verifier destination")
++    checks.append(pr or dict(name="pr", state="manual" if listed else "missing",
++                             path=", ".join(listed) or ".github/workflows/components-check.yml",
++                             reason="no recognized committed PR range workflow"))
++    candidates, diagnostics = root_report(repo, base, head, policy, files)
++    specific = checks[:3]
++    states = {row["state"] for row in checks}
++    state = ("inapplicable" if not files else "ready" if states <= {"present","inapplicable"}
++             else "missing" if all(r["state"] == "missing" for r in specific) else "partial")
++    return dict(version=1, state=state, target=tip, base=base, head=head, checks=checks,
++                source_dirs=policy["source_dirs"], include=policy.get("include", policy["source_dirs"]),
++                exclude=policy.get("exclude", []), threshold=policy.get("threshold", 30),
++                candidates=candidates, diagnostics=diagnostics, declined=cfg.get("declined", []))
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("command", choices=["inspect"])
++    parser.add_argument("--project", type=Path, default=Path.cwd())
++    parser.add_argument("--target", required=True)
++    parser.add_argument("--json", action="store_true")
++    args = parser.parse_args()
++    try:
++        result = inspect_project(args.project, args.target)
++    except (ValueError, KeyError, OSError, TypeError, AttributeError) as exc:
++        parser.exit(2, f"upgrade inspection refused: {exc}\n")
++    print(json.dumps(result, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/plugins/dvt-phase/.claude-plugin/plugin.json b/plugins/dvt-phase/.claude-plugin/plugin.json
+index cec2775..962948f 100644
+--- a/plugins/dvt-phase/.claude-plugin/plugin.json
++++ b/plugins/dvt-phase/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-phase",
+-  "version": "0.1.46",
++  "version": "0.1.47",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-phase/skills/commit-checks/references/components-check.yml b/plugins/dvt-phase/skills/commit-checks/references/components-check.yml
+new file mode 100644
+index 0000000..665d997
+--- /dev/null
++++ b/plugins/dvt-phase/skills/commit-checks/references/components-check.yml
+@@ -0,0 +1,37 @@
++# Replay the staged component, search and project checks for each commit against its parent.
++# Local phase-branch registration is checked in the author's clone. A PR cannot see unpushed branches.
++name: commit checks
++
++on:
++  pull_request:
++
++permissions:
++  contents: read
++
++jobs:
++  components:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v5
++        with:
++          ref: ${{ github.event.pull_request.head.sha }}
++          fetch-depth: 0
++          persist-credentials: false
++      - uses: actions/setup-python@v6
++        with:
++          python-version: "3.12"
++      - name: Install GND 0.7.1 for required rule judgments
++        run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
++      # Install any dependencies your project's own commands need before the range check.
++      - name: Check each pull-request commit
++        env:
++          BASE_SHA: ${{ github.event.pull_request.base.sha }}
++          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
++        run: |
++          merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
++          runner=".devtools/commit-checks/scripts/check.py"
++          if git cat-file -e "$merge_base:.devtools/reachability.json"; then
++            git worktree add --quiet --detach "$RUNNER_TEMP/reach-base" "$merge_base"
++            runner="$RUNNER_TEMP/reach-base/$runner"
++          fi
++          python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/reach_gate.py b/plugins/dvt-phase/skills/commit-checks/scripts/reach_gate.py
+index cd65bef..2931429 100644
+--- a/plugins/dvt-phase/skills/commit-checks/scripts/reach_gate.py
++++ b/plugins/dvt-phase/skills/commit-checks/scripts/reach_gate.py
+@@ -66,7 +66,8 @@ def phase_tip(repo, raw):
+     return git(repo,"commit-tree",tree,"-p",parent,"-m","staged phase snapshot",env=env).decode().strip()
+ 
+ 
+-def pinned_verifier(repo, revision, temp):
++def pinned_locations(repo, revision):
++    """Return the actual committed unit and worker used by the verifier."""
+     config = tomllib.loads((blob(repo,revision,".devtools.toml") or b"").decode())
+     units = [".devtools/commit-checks", "skills/commit-checks"]
+     workers = ["skills/components/scripts/python_reach.py","scripts/python_reach.py"]
+@@ -76,10 +77,16 @@ def pinned_verifier(repo, revision, temp):
+         if item["source"] == "skills/components/scripts/python_reach.py":
+             workers.insert(0,item["dest"])
+     unit = next((u for u in units if blob(repo,revision,u+"/scripts/reach_evidence.py") is not None), None)
++    if unit:
++        workers.insert(0,unit+"/plugin/skills/components/scripts/python_reach.py")
++    worker = next((p for p in workers if blob(repo,revision,p) is not None),None)
++    return unit, worker
++
++
++def pinned_verifier(repo, revision, temp):
++    unit, worker = pinned_locations(repo, revision)
+     if not unit:
+         raise ValueError("enabled policy needs a trusted verifier committed at its base")
+-    workers.insert(0,unit+"/plugin/skills/components/scripts/python_reach.py")
+-    worker = next((p for p in workers if blob(repo,revision,p) is not None),None)
+     if not worker:
+         raise ValueError("install the reachability worker at the policy revision")
+     folder = temp/"skills/commit-checks/scripts"
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/reach_upgrade.py b/plugins/dvt-phase/skills/commit-checks/scripts/reach_upgrade.py
+new file mode 100644
+index 0000000..4101dad
+--- /dev/null
++++ b/plugins/dvt-phase/skills/commit-checks/scripts/reach_upgrade.py
+@@ -0,0 +1,247 @@
++"""Inspect a project's reachability installation using a trusted dev-tools release."""
++import argparse
++import ast
++import json
++import os
++from pathlib import Path
++import re
++import sys
++import tomllib
++
++sys.dont_write_bytecode = True
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++from check import INDEX, PHASE, git, locations
++from reach_changes import inventory, scope
++from reach_evidence import module_name, safe
++from reach_gate import POLICY, blob, commit, merge_base, pinned_locations
++
++UNIT = HERE.parent
++RELEASE = UNIT.parents[1]
++WORKER = "skills/components/scripts/python_reach.py"
++WORKFLOW = "examples/components-check.yml"
++VERIFIER_FILES = ("check.py", "reach_changes.py", "reach_gate.py", "reach_probe.py",
++                  "reach_evidence.py", "reach_evidence.orm.json")
++
++
++def local(repo, name):
++    path = repo / safe(name)
++    if path.resolve() != path:
++        raise ValueError(f"{name}: expected an in-project path without symlinks")
++    return path
++
++
++def resolve_target(repo, target):
++    if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", target):
++        return commit(repo, target)
++    ref = target.removeprefix("refs/remotes/")
++    remote, _, branch = ref.partition("/")
++    if not branch or remote not in git(repo, "remote").decode().splitlines():
++        raise ValueError("--target needs a full offline commit or remote/branch")
++    tip = commit(repo, "refs/remotes/" + ref)
++    rows = git(repo, "ls-remote", "--exit-code", "--refs", remote, "refs/heads/" + branch).splitlines()
++    if len(rows) != 1 or rows[0].split()[0].decode() != tip:
++        raise ValueError(f"stale target {target}; fetch its remote and retry")
++    return tip
++
++
++def read_config(repo):
++    path = local(repo, ".devtools.toml")
++    cfg = tomllib.loads(path.read_text()) if path.exists() else {}
++    mapped = {}
++    for item in cfg.get("sync", []):
++        src, dest = str(safe(item["source"])), str(safe(item["dest"]))
++        local(repo, dest)
++        if src in ("skills/commit-checks", WORKER, INDEX, WORKFLOW) and src in mapped:
++            raise ValueError(f"{path}: ambiguous mapping for {src}")
++        if dest in mapped.values():
++            raise ValueError(f"{path}: duplicate destination {dest}")
++        mapped[src] = dest
++    return cfg, mapped
++
++
++def policy_for(repo, files):
++    path = local(repo, POLICY)
++    if not path.exists():
++        dirs = ["src"] if any(p.startswith("src/") for p in files) else ["."]
++        return dict(version=1, runtime=True, source_dirs=dirs, roots={})
++    try:
++        policy = json.loads(path.read_bytes())
++        if policy["version"] != 1 or policy["runtime"] is not True or not policy["roots"]:
++            raise ValueError("expected version 1 with runtime enabled and configured roots")
++        if set(policy) - {"version","runtime","roots","source_dirs","runtime_inputs","evidence_path","include","exclude","threshold"}:
++            raise ValueError("unknown policy setting")
++        for entry in policy["roots"].values():
++            local(repo, entry["path"])
++            if not isinstance(entry["name"], str):
++                raise ValueError("invalid callable name")
++        for key in ("source_dirs", "runtime_inputs"):
++            paths = policy.get(key, [])
++            if not isinstance(paths, list) or key == "source_dirs" and not paths:
++                raise ValueError(f"invalid {key}")
++            for name in paths:
++                local(repo, name)
++        if "evidence_path" in policy:
++            local(repo, policy["evidence_path"])
++        scope({k:policy[k] for k in ("include","exclude","threshold") if k in policy})
++        return policy
++    except (ValueError, TypeError, KeyError, AttributeError) as exc:
++        raise ValueError(f"{POLICY}: {exc}") from exc
++
++
++def root_report(repo, base, head, policy, files):
++    dirs = policy["source_dirs"]
++    old = inventory(repo, base) if base != head else files
++    candidates = {}
++    diagnostics = []
++    _, selected = scope({"include":policy.get("include", dirs), "exclude":policy.get("exclude", [])})
++
++    def resolve(sources, path, name):
++        if path not in sources:
++            return "missing path"
++        try:
++            module_name(path, dirs)
++            tree = ast.parse(git(repo, "cat-file", "blob", sources[path]))
++        except (SyntaxError, ValueError) as err:
++            return str(err)
++        if name and not any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name for n in tree.body):
++            return "missing top-level callable"
++        if not name and path.endswith("/__main__.py") and any(
++                isinstance(n, ast.ImportFrom) and n.level or isinstance(n, ast.Name) and n.id in {"__package__", "__spec__"}
++                for n in ast.walk(tree)):
++            return "requires package execution"
++        return "resolved"
++
++    def add(path, name, command, origin):
++        key = (path, name)
++        if key not in candidates:
++            left, right = resolve(old, path, name), resolve(files, path, name)
++            candidates[key] = dict(path=path, name=name, command=command, origins=[],
++                                   source_dirs=[d for d in dirs if Path(path).is_relative_to(d)],
++                                   base=left, head=right, in_scope=selected(path),
++                                   selectable=left == right == "resolved" and selected(path))
++        candidates[key]["origins"].append(origin)
++
++    for logical, entry in sorted(policy["roots"].items()):
++        add(entry["path"], entry["name"], logical, "configured root " + logical)
++    scripts = tomllib.loads((blob(repo, head, "pyproject.toml") or b"").decode()).get("project", {}).get("scripts", {})
++    for command, target in sorted(scripts.items()):
++        mod, _, name = target.partition(":")
++        paths = {str(Path(d) / (mod.replace(".", "/") + suffix))
++                 for d in dirs for suffix in (".py", "/__init__.py")} & files.keys()
++        if len(paths) == 1 and name.isidentifier():
++            add(paths.pop(), name, command, "pyproject.toml [project.scripts] " + command)
++        else:
++            diagnostics.append(f"{command}: ambiguous or unsupported target {target} ({sorted(paths)})")
++    for path in sorted(files):
++        if path.endswith("/__main__.py") and any(Path(path).is_relative_to(d) for d in dirs):
++            try:
++                mod = module_name(path, dirs).removesuffix(".__main__")
++            except ValueError as err:
++                diagnostics.append(str(err))
++                continue
++            add(path, "", "python -m " + mod, "tracked package __main__")
++    for path in workflows(repo, head):
++        for line in blob(repo, head, path, True).decode().splitlines():
++            match = re.fullmatch(r"\s*(?:- )?run:\s*(python3? ([\w./-]+\.py))\s*", line)
++            if match and match[2] in files:
++                add(match[2], "", match[1], path)
++            elif re.match(r"\s*(?:- )?run:\s*python", line):
++                diagnostics.append(f"{path}: unsupported invocation {line.strip()}")
++    return list(candidates.values()), diagnostics
++
++
++def workflows(repo, rev):
++    names = git(repo, "ls-tree", "-rz", "--name-only", rev, "--", ".github/workflows")
++    return sorted(os.fsdecode(n) for n in names.split(b"\0") if n and
++                  Path(os.fsdecode(n)).parent == Path(".github/workflows") and n.endswith((b".yml", b".yaml")))
++
++
++def check_files(repo, rev, name, pairs):
++    for path, reference in pairs:
++        current = local(repo, path)
++        stored = blob(repo, rev, path)
++        if stored is None:
++            state = "manual" if current.exists() else "missing"
++            return dict(name=name, state=state, path=path, reason="absent from committed installation")
++        if not current.is_file() or current.read_bytes() != stored:
++            return dict(name=name, state="manual", path=path, reason="checkout differs from committed file")
++        if reference is not None:
++            if not reference.is_file() or reference.resolve() == current:
++                return dict(name=name, state="manual", path=path, reason="independent release reference unavailable")
++            if stored != reference.read_bytes():
++                return dict(name=name, state="stale", path=path, reason="differs from trusted release")
++    return dict(name=name, state="present", path=pairs[0][0], reason="verified committed installation")
++
++
++def inspect_project(project: Path, target: str) -> dict:
++    repo = project.resolve()
++    if Path(git(repo, "rev-parse", "--show-toplevel").decode().strip()).resolve() != repo:
++        raise ValueError("--project must name the Git root")
++    tip = resolve_target(repo, target)
++    head = commit(repo, "HEAD")
++    base = merge_base(repo, tip, head)
++    cfg, mapped = read_config(repo)
++    files = inventory(repo, head)
++    policy = policy_for(repo, files)
++    actual_unit, actual_worker = pinned_locations(repo, head)
++    unit = actual_unit or mapped.get("skills/commit-checks", ".devtools/commit-checks")
++    worker = actual_worker or mapped.get(WORKER, "scripts/python_reach.py")
++    checks = [check_files(repo, head, "policy", [(POLICY, None)]),
++              check_files(repo, head, "verifier", [(unit + "/scripts/" + n, HERE/n) for n in VERIFIER_FILES]),
++              check_files(repo, head, "worker", [(str(Path(worker).with_suffix(ext)), (RELEASE/WORKER).with_suffix(ext))
++                                                 for ext in (".py",".orm.json")])]
++    paths, _, settings = locations(repo)
++    docs = str(safe(settings[INDEX].get("docs_dir", "docs/components")) / "COMPONENTS.md")
++    checks.append(check_files(repo, head, "index", [(str(paths[INDEX].relative_to(repo)), RELEASE/INDEX), (docs, None)]))
++    phase = str(paths[PHASE].relative_to(repo))
++    ref = RELEASE/"skills/process-phase/scripts/phase_tool.py"
++    if not ref.is_file():
++        ref = RELEASE/"skills/phase/process-phase/scripts/phase_tool.py"
++    phase_check = check_files(repo, head, "phase", [(phase, ref)])
++    if phase_check["state"] == "missing":
++        setup = local(repo, ".claude/settings.json")
++        enabled = json.loads(setup.read_bytes()).get("enabledPlugins", {}) if setup.exists() else {}
++        if "skills/milestone/process-phase" in mapped or enabled.get("dvt-milestone@dvt"):
++            phase_check.update(state="manual", reason="milestone skill instructs begin and completion; procedural wiring")
++        elif not any("process-phase" in key for key in mapped) and not enabled.get("dvt-phase@dvt"):
++            phase_check.update(state="inapplicable", reason="no phase workflow selected")
++    checks.append(phase_check)
++    workflow = UNIT/"references/components-check.yml"
++    if not workflow.is_file():
++        workflow = RELEASE/WORKFLOW
++    listed = workflows(repo, head)
++    rows = [check_files(repo, head, "pr", [(p, workflow)]) for p in listed]
++    pr = next((r for r in rows if r["state"] == "present"), None)
++    if pr and unit != ".devtools/commit-checks":
++        pr.update(state="manual", reason="workflow runner differs from verifier destination")
++    checks.append(pr or dict(name="pr", state="manual" if listed else "missing",
++                             path=", ".join(listed) or ".github/workflows/components-check.yml",
++                             reason="no recognized committed PR range workflow"))
++    candidates, diagnostics = root_report(repo, base, head, policy, files)
++    specific = checks[:3]
++    states = {row["state"] for row in checks}
++    state = ("inapplicable" if not files else "ready" if states <= {"present","inapplicable"}
++             else "missing" if all(r["state"] == "missing" for r in specific) else "partial")
++    return dict(version=1, state=state, target=tip, base=base, head=head, checks=checks,
++                source_dirs=policy["source_dirs"], include=policy.get("include", policy["source_dirs"]),
++                exclude=policy.get("exclude", []), threshold=policy.get("threshold", 30),
++                candidates=candidates, diagnostics=diagnostics, declined=cfg.get("declined", []))
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("command", choices=["inspect"])
++    parser.add_argument("--project", type=Path, default=Path.cwd())
++    parser.add_argument("--target", required=True)
++    parser.add_argument("--json", action="store_true")
++    args = parser.parse_args()
++    try:
++        result = inspect_project(args.project, args.target)
++    except (ValueError, KeyError, OSError, TypeError, AttributeError) as exc:
++        parser.exit(2, f"upgrade inspection refused: {exc}\n")
++    print(json.dumps(result, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/skills/commit-checks/scripts/reach_gate.py b/skills/commit-checks/scripts/reach_gate.py
+index cd65bef..2931429 100644
+--- a/skills/commit-checks/scripts/reach_gate.py
++++ b/skills/commit-checks/scripts/reach_gate.py
+@@ -66,7 +66,8 @@ def phase_tip(repo, raw):
+     return git(repo,"commit-tree",tree,"-p",parent,"-m","staged phase snapshot",env=env).decode().strip()
+ 
+ 
+-def pinned_verifier(repo, revision, temp):
++def pinned_locations(repo, revision):
++    """Return the actual committed unit and worker used by the verifier."""
+     config = tomllib.loads((blob(repo,revision,".devtools.toml") or b"").decode())
+     units = [".devtools/commit-checks", "skills/commit-checks"]
+     workers = ["skills/components/scripts/python_reach.py","scripts/python_reach.py"]
+@@ -76,10 +77,16 @@ def pinned_verifier(repo, revision, temp):
+         if item["source"] == "skills/components/scripts/python_reach.py":
+             workers.insert(0,item["dest"])
+     unit = next((u for u in units if blob(repo,revision,u+"/scripts/reach_evidence.py") is not None), None)
++    if unit:
++        workers.insert(0,unit+"/plugin/skills/components/scripts/python_reach.py")
++    worker = next((p for p in workers if blob(repo,revision,p) is not None),None)
++    return unit, worker
++
++
++def pinned_verifier(repo, revision, temp):
++    unit, worker = pinned_locations(repo, revision)
+     if not unit:
+         raise ValueError("enabled policy needs a trusted verifier committed at its base")
+-    workers.insert(0,unit+"/plugin/skills/components/scripts/python_reach.py")
+-    worker = next((p for p in workers if blob(repo,revision,p) is not None),None)
+     if not worker:
+         raise ValueError("install the reachability worker at the policy revision")
+     folder = temp/"skills/commit-checks/scripts"
+diff --git a/skills/commit-checks/scripts/reach_upgrade.py b/skills/commit-checks/scripts/reach_upgrade.py
+new file mode 100644
+index 0000000..4101dad
+--- /dev/null
++++ b/skills/commit-checks/scripts/reach_upgrade.py
+@@ -0,0 +1,247 @@
++"""Inspect a project's reachability installation using a trusted dev-tools release."""
++import argparse
++import ast
++import json
++import os
++from pathlib import Path
++import re
++import sys
++import tomllib
++
++sys.dont_write_bytecode = True
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++from check import INDEX, PHASE, git, locations
++from reach_changes import inventory, scope
++from reach_evidence import module_name, safe
++from reach_gate import POLICY, blob, commit, merge_base, pinned_locations
++
++UNIT = HERE.parent
++RELEASE = UNIT.parents[1]
++WORKER = "skills/components/scripts/python_reach.py"
++WORKFLOW = "examples/components-check.yml"
++VERIFIER_FILES = ("check.py", "reach_changes.py", "reach_gate.py", "reach_probe.py",
++                  "reach_evidence.py", "reach_evidence.orm.json")
++
++
++def local(repo, name):
++    path = repo / safe(name)
++    if path.resolve() != path:
++        raise ValueError(f"{name}: expected an in-project path without symlinks")
++    return path
++
++
++def resolve_target(repo, target):
++    if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", target):
++        return commit(repo, target)
++    ref = target.removeprefix("refs/remotes/")
++    remote, _, branch = ref.partition("/")
++    if not branch or remote not in git(repo, "remote").decode().splitlines():
++        raise ValueError("--target needs a full offline commit or remote/branch")
++    tip = commit(repo, "refs/remotes/" + ref)
++    rows = git(repo, "ls-remote", "--exit-code", "--refs", remote, "refs/heads/" + branch).splitlines()
++    if len(rows) != 1 or rows[0].split()[0].decode() != tip:
++        raise ValueError(f"stale target {target}; fetch its remote and retry")
++    return tip
++
++
++def read_config(repo):
++    path = local(repo, ".devtools.toml")
++    cfg = tomllib.loads(path.read_text()) if path.exists() else {}
++    mapped = {}
++    for item in cfg.get("sync", []):
++        src, dest = str(safe(item["source"])), str(safe(item["dest"]))
++        local(repo, dest)
++        if src in ("skills/commit-checks", WORKER, INDEX, WORKFLOW) and src in mapped:
++            raise ValueError(f"{path}: ambiguous mapping for {src}")
++        if dest in mapped.values():
++            raise ValueError(f"{path}: duplicate destination {dest}")
++        mapped[src] = dest
++    return cfg, mapped
++
++
++def policy_for(repo, files):
++    path = local(repo, POLICY)
++    if not path.exists():
++        dirs = ["src"] if any(p.startswith("src/") for p in files) else ["."]
++        return dict(version=1, runtime=True, source_dirs=dirs, roots={})
++    try:
++        policy = json.loads(path.read_bytes())
++        if policy["version"] != 1 or policy["runtime"] is not True or not policy["roots"]:
++            raise ValueError("expected version 1 with runtime enabled and configured roots")
++        if set(policy) - {"version","runtime","roots","source_dirs","runtime_inputs","evidence_path","include","exclude","threshold"}:
++            raise ValueError("unknown policy setting")
++        for entry in policy["roots"].values():
++            local(repo, entry["path"])
++            if not isinstance(entry["name"], str):
++                raise ValueError("invalid callable name")
++        for key in ("source_dirs", "runtime_inputs"):
++            paths = policy.get(key, [])
++            if not isinstance(paths, list) or key == "source_dirs" and not paths:
++                raise ValueError(f"invalid {key}")
++            for name in paths:
++                local(repo, name)
++        if "evidence_path" in policy:
++            local(repo, policy["evidence_path"])
++        scope({k:policy[k] for k in ("include","exclude","threshold") if k in policy})
++        return policy
++    except (ValueError, TypeError, KeyError, AttributeError) as exc:
++        raise ValueError(f"{POLICY}: {exc}") from exc
++
++
++def root_report(repo, base, head, policy, files):
++    dirs = policy["source_dirs"]
++    old = inventory(repo, base) if base != head else files
++    candidates = {}
++    diagnostics = []
++    _, selected = scope({"include":policy.get("include", dirs), "exclude":policy.get("exclude", [])})
++
++    def resolve(sources, path, name):
++        if path not in sources:
++            return "missing path"
++        try:
++            module_name(path, dirs)
++            tree = ast.parse(git(repo, "cat-file", "blob", sources[path]))
++        except (SyntaxError, ValueError) as err:
++            return str(err)
++        if name and not any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name for n in tree.body):
++            return "missing top-level callable"
++        if not name and path.endswith("/__main__.py") and any(
++                isinstance(n, ast.ImportFrom) and n.level or isinstance(n, ast.Name) and n.id in {"__package__", "__spec__"}
++                for n in ast.walk(tree)):
++            return "requires package execution"
++        return "resolved"
++
++    def add(path, name, command, origin):
++        key = (path, name)
++        if key not in candidates:
++            left, right = resolve(old, path, name), resolve(files, path, name)
++            candidates[key] = dict(path=path, name=name, command=command, origins=[],
++                                   source_dirs=[d for d in dirs if Path(path).is_relative_to(d)],
++                                   base=left, head=right, in_scope=selected(path),
++                                   selectable=left == right == "resolved" and selected(path))
++        candidates[key]["origins"].append(origin)
++
++    for logical, entry in sorted(policy["roots"].items()):
++        add(entry["path"], entry["name"], logical, "configured root " + logical)
++    scripts = tomllib.loads((blob(repo, head, "pyproject.toml") or b"").decode()).get("project", {}).get("scripts", {})
++    for command, target in sorted(scripts.items()):
++        mod, _, name = target.partition(":")
++        paths = {str(Path(d) / (mod.replace(".", "/") + suffix))
++                 for d in dirs for suffix in (".py", "/__init__.py")} & files.keys()
++        if len(paths) == 1 and name.isidentifier():
++            add(paths.pop(), name, command, "pyproject.toml [project.scripts] " + command)
++        else:
++            diagnostics.append(f"{command}: ambiguous or unsupported target {target} ({sorted(paths)})")
++    for path in sorted(files):
++        if path.endswith("/__main__.py") and any(Path(path).is_relative_to(d) for d in dirs):
++            try:
++                mod = module_name(path, dirs).removesuffix(".__main__")
++            except ValueError as err:
++                diagnostics.append(str(err))
++                continue
++            add(path, "", "python -m " + mod, "tracked package __main__")
++    for path in workflows(repo, head):
++        for line in blob(repo, head, path, True).decode().splitlines():
++            match = re.fullmatch(r"\s*(?:- )?run:\s*(python3? ([\w./-]+\.py))\s*", line)
++            if match and match[2] in files:
++                add(match[2], "", match[1], path)
++            elif re.match(r"\s*(?:- )?run:\s*python", line):
++                diagnostics.append(f"{path}: unsupported invocation {line.strip()}")
++    return list(candidates.values()), diagnostics
++
++
++def workflows(repo, rev):
++    names = git(repo, "ls-tree", "-rz", "--name-only", rev, "--", ".github/workflows")
++    return sorted(os.fsdecode(n) for n in names.split(b"\0") if n and
++                  Path(os.fsdecode(n)).parent == Path(".github/workflows") and n.endswith((b".yml", b".yaml")))
++
++
++def check_files(repo, rev, name, pairs):
++    for path, reference in pairs:
++        current = local(repo, path)
++        stored = blob(repo, rev, path)
++        if stored is None:
++            state = "manual" if current.exists() else "missing"
++            return dict(name=name, state=state, path=path, reason="absent from committed installation")
++        if not current.is_file() or current.read_bytes() != stored:
++            return dict(name=name, state="manual", path=path, reason="checkout differs from committed file")
++        if reference is not None:
++            if not reference.is_file() or reference.resolve() == current:
++                return dict(name=name, state="manual", path=path, reason="independent release reference unavailable")
++            if stored != reference.read_bytes():
++                return dict(name=name, state="stale", path=path, reason="differs from trusted release")
++    return dict(name=name, state="present", path=pairs[0][0], reason="verified committed installation")
++
++
++def inspect_project(project: Path, target: str) -> dict:
++    repo = project.resolve()
++    if Path(git(repo, "rev-parse", "--show-toplevel").decode().strip()).resolve() != repo:
++        raise ValueError("--project must name the Git root")
++    tip = resolve_target(repo, target)
++    head = commit(repo, "HEAD")
++    base = merge_base(repo, tip, head)
++    cfg, mapped = read_config(repo)
++    files = inventory(repo, head)
++    policy = policy_for(repo, files)
++    actual_unit, actual_worker = pinned_locations(repo, head)
++    unit = actual_unit or mapped.get("skills/commit-checks", ".devtools/commit-checks")
++    worker = actual_worker or mapped.get(WORKER, "scripts/python_reach.py")
++    checks = [check_files(repo, head, "policy", [(POLICY, None)]),
++              check_files(repo, head, "verifier", [(unit + "/scripts/" + n, HERE/n) for n in VERIFIER_FILES]),
++              check_files(repo, head, "worker", [(str(Path(worker).with_suffix(ext)), (RELEASE/WORKER).with_suffix(ext))
++                                                 for ext in (".py",".orm.json")])]
++    paths, _, settings = locations(repo)
++    docs = str(safe(settings[INDEX].get("docs_dir", "docs/components")) / "COMPONENTS.md")
++    checks.append(check_files(repo, head, "index", [(str(paths[INDEX].relative_to(repo)), RELEASE/INDEX), (docs, None)]))
++    phase = str(paths[PHASE].relative_to(repo))
++    ref = RELEASE/"skills/process-phase/scripts/phase_tool.py"
++    if not ref.is_file():
++        ref = RELEASE/"skills/phase/process-phase/scripts/phase_tool.py"
++    phase_check = check_files(repo, head, "phase", [(phase, ref)])
++    if phase_check["state"] == "missing":
++        setup = local(repo, ".claude/settings.json")
++        enabled = json.loads(setup.read_bytes()).get("enabledPlugins", {}) if setup.exists() else {}
++        if "skills/milestone/process-phase" in mapped or enabled.get("dvt-milestone@dvt"):
++            phase_check.update(state="manual", reason="milestone skill instructs begin and completion; procedural wiring")
++        elif not any("process-phase" in key for key in mapped) and not enabled.get("dvt-phase@dvt"):
++            phase_check.update(state="inapplicable", reason="no phase workflow selected")
++    checks.append(phase_check)
++    workflow = UNIT/"references/components-check.yml"
++    if not workflow.is_file():
++        workflow = RELEASE/WORKFLOW
++    listed = workflows(repo, head)
++    rows = [check_files(repo, head, "pr", [(p, workflow)]) for p in listed]
++    pr = next((r for r in rows if r["state"] == "present"), None)
++    if pr and unit != ".devtools/commit-checks":
++        pr.update(state="manual", reason="workflow runner differs from verifier destination")
++    checks.append(pr or dict(name="pr", state="manual" if listed else "missing",
++                             path=", ".join(listed) or ".github/workflows/components-check.yml",
++                             reason="no recognized committed PR range workflow"))
++    candidates, diagnostics = root_report(repo, base, head, policy, files)
++    specific = checks[:3]
++    states = {row["state"] for row in checks}
++    state = ("inapplicable" if not files else "ready" if states <= {"present","inapplicable"}
++             else "missing" if all(r["state"] == "missing" for r in specific) else "partial")
++    return dict(version=1, state=state, target=tip, base=base, head=head, checks=checks,
++                source_dirs=policy["source_dirs"], include=policy.get("include", policy["source_dirs"]),
++                exclude=policy.get("exclude", []), threshold=policy.get("threshold", 30),
++                candidates=candidates, diagnostics=diagnostics, declined=cfg.get("declined", []))
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("command", choices=["inspect"])
++    parser.add_argument("--project", type=Path, default=Path.cwd())
++    parser.add_argument("--target", required=True)
++    parser.add_argument("--json", action="store_true")
++    args = parser.parse_args()
++    try:
++        result = inspect_project(args.project, args.target)
++    except (ValueError, KeyError, OSError, TypeError, AttributeError) as exc:
++        parser.exit(2, f"upgrade inspection refused: {exc}\n")
++    print(json.dumps(result, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tests/test_reach_upgrade.py b/tests/test_reach_upgrade.py
+new file mode 100644
+index 0000000..cd0085c
+--- /dev/null
++++ b/tests/test_reach_upgrade.py
+@@ -0,0 +1,133 @@
++"""Exercise the shipped project upgrade inspector in real Git projects."""
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++
++import pytest
++
++ROOT = Path(__file__).resolve().parents[1]
++PLUGIN = ROOT/"plugins/dvt-milestone"
++UNIT = ".devtools/commit-checks"
++POLICY = ".devtools/reachability.json"
++
++
++def git(repo, *args):
++    return subprocess.check_output(["git", "-C", repo, *args], text=True).strip()
++
++
++def put(repo, path, data):
++    dest = repo/path
++    dest.parent.mkdir(parents=True, exist_ok=True)
++    dest.write_bytes(data.encode() if isinstance(data, str) else data)
++
++
++def save(repo):
++    git(repo, "add", ".")
++    git(repo, "-c", "user.name=test", "-c", "user.email=test@localhost", "commit", "-qm", "fixture")
++    return git(repo, "rev-parse", "HEAD")
++
++
++def inspect(repo, target, plugin=PLUGIN, code=0):
++    done = subprocess.run([sys.executable, "-I", plugin/"skills/commit-checks/scripts/reach_upgrade.py",
++                           "inspect", "--project", repo, "--target", target, "--json"], capture_output=True, text=True)
++    assert done.returncode == code, (done.stdout, done.stderr)
++    return json.loads(done.stdout) if code == 0 else done.stderr
++
++
++@pytest.fixture
++def project(tmp_path):
++    repo = tmp_path/"project"
++    repo.mkdir()
++    git(repo, "init", "-q")
++    put(repo, "src/demo/cli.py", "raise RuntimeError('never import during discovery')\ndef main(): pass\n")
++    put(repo, "pyproject.toml", '[project.scripts]\ndemo = "demo.cli:main"\n')
++    put(repo, ".devtools.toml", 'declined = ["skills/coders"]\n')
++    return repo, save(repo)
++
++
++def test_both_plugins_in_isolation(project, tmp_path):
++    repo, base = project
++    before = (git(repo, "write-tree"), git(repo, "show-ref"), git(repo, "status", "--porcelain"))
++    reports = []
++    for name in ("dvt-phase", "dvt-milestone"):
++        plugin = tmp_path/name
++        shutil.copytree(ROOT/"plugins"/name, plugin)
++        reports.append(inspect(repo, base, plugin))
++    assert reports[0] == reports[1]
++    result = reports[0]
++    assert result["state"] == "missing" and result["declined"] == ["skills/coders"]
++    row, = result["candidates"]
++    assert row["selectable"] and row["source_dirs"] == ["src"] and row["path"] == "src/demo/cli.py"
++    assert (git(repo, "write-tree"), git(repo, "show-ref"), git(repo, "status", "--porcelain")) == before
++
++
++def test_paths_on_both_sides_and_diagnostics(project):
++    repo, base = project
++    put(repo, "src/demo/__main__.py", "from .cli import main\n")
++    put(repo, "src/new.py", "def start(): pass\n")
++    put(repo, "pyproject.toml", '[project.scripts]\na="demo.cli:main"\nb="demo.cli:main"\nc="new:start"\n')
++    put(repo, ".github/workflows/test.yml", 'steps:\n  - run: python src/new.py\n  - run: python "$SCRIPT"\n')
++    save(repo)
++    rows = inspect(repo, base)
++    candidates = {r["command"]: r for r in rows["candidates"]}
++    assert candidates["a"]["selectable"] and len(candidates["a"]["origins"]) == 2
++    assert candidates["c"]["base"] == "missing path" and not candidates["c"]["selectable"]
++    assert not candidates["python -m demo"]["selectable"] and rows["diagnostics"]
++    assert "python src/new.py" in candidates
++
++
++def test_installation_inventory(project):
++    repo, base = project
++    shutil.copytree(PLUGIN/"skills/commit-checks", repo/UNIT)
++    bundle = repo/UNIT/"plugin"
++    shutil.copytree(PLUGIN/"skills/components", bundle/"skills/components")
++    put(repo, UNIT+"/plugin/.claude-plugin/plugin.json", (PLUGIN/".claude-plugin/plugin.json").read_bytes())
++    put(repo, "docs/components/COMPONENTS.md", "# Components\n")
++    put(repo, ".github/workflows/renamed.yml", (ROOT/"examples/components-check.yml").read_bytes())
++    save(repo)
++    assert inspect(repo, base)["state"] == "partial"
++    put(repo, POLICY, json.dumps(dict(version=1, runtime=True, threshold=37, source_dirs=["src"],
++                                     roots={"demo":{"path":"src/demo/cli.py","name":"main"}})))
++    save(repo)
++    result = inspect(repo, base)
++    assert result["state"] == "ready" and result["threshold"] == 37, result["checks"]
++    with (repo/UNIT/"scripts/check.py").open("a") as f:
++        f.write("# local edit\n")
++    assert inspect(repo, base)["checks"][1]["state"] == "manual"
++    save(repo)
++    assert inspect(repo, base)["checks"][1]["state"] == "stale"
++    put(repo, ".github/workflows/renamed.yml", "# " + (ROOT/"examples/components-check.yml").read_text())
++    save(repo)
++    assert inspect(repo, base)["checks"][-1]["state"] == "manual"
++
++
++def test_reject_bad_inputs(project):
++    repo, base = project
++    for value in ('{', '{"version":1}'):
++        put(repo, POLICY, value)
++        assert POLICY in inspect(repo, base, code=2)
++    (repo/POLICY).unlink()
++    put(repo, ".devtools.toml", '[[sync]]\nsource="skills/commit-checks"\ndest="../escape"\n')
++    assert "relative" in inspect(repo, base, code=2)
++    put(repo, ".devtools.toml", '[[sync]]\nsource="skills/commit-checks"\ndest="u"\n'*2)
++    assert "ambiguous" in inspect(repo, base, code=2)
++    (repo/".devtools.toml").unlink()
++    os.symlink(repo.parent/"outside", repo/".devtools.toml")
++    assert ".devtools.toml" in inspect(repo, base, code=2)
++
++
++def test_remote_target_freshness(project, tmp_path):
++    repo, base = project
++    remote = tmp_path/"upstream.git"
++    subprocess.run(["git", "clone", "-q", "--bare", repo, remote], check=True)
++    git(repo, "remote", "add", "upstream", str(remote))
++    git(repo, "fetch", "-q", "upstream")
++    branch = git(repo, "branch", "--show-current")
++    assert inspect(repo, "upstream/"+branch)["target"] == base
++    put(repo, "new.py", "")
++    head = save(repo)
++    git(repo, "update-ref", "refs/remotes/upstream/"+branch, head)
++    assert "stale" in inspect(repo, "upstream/"+branch, code=2)

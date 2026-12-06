@@ -1,0 +1,147 @@
+{
+  "status": "adoption-trial",
+  "ok": true,
+  "evidence_ok": false,
+  "target": "bafa0151c6db527cf7bb2c99fd9264da7d804d06",
+  "base": "bafa0151c6db527cf7bb2c99fd9264da7d804d06",
+  "head": "bafa0151c6db527cf7bb2c99fd9264da7d804d06",
+  "proposed": "8037eb5e1f050483ab2a91192d9399c3e0469dcc",
+  "tree": "28f75138ce7f1ccf85e6e93e81c8f028f89a76dc",
+  "included": [
+    ".devtools/commit-checks/hooks/pre-commit",
+    ".devtools/commit-checks/plugin/.claude-plugin/plugin.json",
+    ".devtools/commit-checks/plugin/skills/components/references/handoff-rules.json",
+    ".devtools/commit-checks/plugin/skills/components/references/phase-branch-rules.json",
+    ".devtools/commit-checks/plugin/skills/components/references/phase-trial-rules.json",
+    ".devtools/commit-checks/plugin/skills/components/references/search-rules.json",
+    ".devtools/commit-checks/plugin/skills/components/scripts/components_index.py",
+    ".devtools/commit-checks/plugin/skills/components/scripts/python_reach.orm.json",
+    ".devtools/commit-checks/plugin/skills/components/scripts/python_reach.py",
+    ".devtools/commit-checks/plugin/skills/components/scripts/rules_check.py",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/agent-delegation.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/architect-overrides.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/milestone-record-format.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/review-and-record.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/review-convergence.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/review-tool.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/spec-note-contract.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/standing-rules.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/verification-selection.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/scripts/review_tool.py",
+    ".devtools/commit-checks/scripts/check.py",
+    ".devtools/commit-checks/scripts/install.py",
+    ".devtools/commit-checks/scripts/reach_changes.py",
+    ".devtools/commit-checks/scripts/reach_evidence.orm.json",
+    ".devtools/commit-checks/scripts/reach_evidence.py",
+    ".devtools/commit-checks/scripts/reach_gate.py",
+    ".devtools/commit-checks/scripts/reach_probe.py",
+    ".devtools/components_index.settings.json",
+    ".devtools/reachability.json",
+    ".github/workflows/components-check.yml",
+    "docs/components/COMPONENTS.md",
+    "docs/components/graph.md",
+    "docs/components/modules/demo.md",
+    "src/demo/cli.py"
+  ],
+  "roots": {
+    "demo": {
+      "path": "src/demo/cli.py",
+      "name": "main"
+    }
+  },
+  "include": [
+    "src"
+  ],
+  "exclude": [],
+  "checks": [
+    {
+      "name": "policy",
+      "state": "present",
+      "path": ".devtools/reachability.json",
+      "reason": "verified committed installation"
+    },
+    {
+      "name": "verifier",
+      "state": "present",
+      "path": ".devtools/commit-checks/scripts/reach_evidence.py",
+      "reason": "verified committed installation"
+    },
+    {
+      "name": "worker",
+      "state": "present",
+      "path": ".devtools/commit-checks/plugin/skills/components/scripts/python_reach.py",
+      "reason": "verified committed installation"
+    },
+    {
+      "name": "index",
+      "state": "present",
+      "path": ".devtools/commit-checks/plugin/skills/components/scripts/components_index.py",
+      "reason": "verified committed installation"
+    },
+    {
+      "name": "phase",
+      "state": "manual",
+      "path": ".claude/skills/process-phase/scripts/phase_tool.py",
+      "reason": "verify phase workflow selection"
+    },
+    {
+      "name": "pr",
+      "state": "present",
+      "path": ".github/workflows/components-check.yml",
+      "reason": "verified committed installation"
+    }
+  ],
+  "obligations": 1,
+  "missing": [
+    {
+      "id": "fdc4c3c5046359289580174c3d637bd49cbf3f18d84e9d1a08e6b5e28890b62d",
+      "root": "demo"
+    }
+  ],
+  "errors": [
+    {
+      "id": "fdc4c3c5046359289580174c3d637bd49cbf3f18d84e9d1a08e6b5e28890b62d",
+      "subject": "src/demo/cli.py",
+      "reason": "supply a disposition and replay scenario"
+    },
+    {
+      "id": "fdc4c3c5046359289580174c3d637bd49cbf3f18d84e9d1a08e6b5e28890b62d",
+      "reason": "head replay must hit a changed statement or verify changed metadata"
+    }
+  ],
+  "written": [
+    ".devtools/commit-checks/hooks/pre-commit",
+    ".devtools/commit-checks/plugin/.claude-plugin/plugin.json",
+    ".devtools/commit-checks/plugin/skills/components/references/handoff-rules.json",
+    ".devtools/commit-checks/plugin/skills/components/references/phase-branch-rules.json",
+    ".devtools/commit-checks/plugin/skills/components/references/phase-trial-rules.json",
+    ".devtools/commit-checks/plugin/skills/components/references/search-rules.json",
+    ".devtools/commit-checks/plugin/skills/components/scripts/components_index.py",
+    ".devtools/commit-checks/plugin/skills/components/scripts/python_reach.orm.json",
+    ".devtools/commit-checks/plugin/skills/components/scripts/python_reach.py",
+    ".devtools/commit-checks/plugin/skills/components/scripts/rules_check.py",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/agent-delegation.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/architect-overrides.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/milestone-record-format.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/review-and-record.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/review-convergence.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/review-tool.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/spec-note-contract.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/standing-rules.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/references/verification-selection.md",
+    ".devtools/commit-checks/plugin/skills/process-phase/scripts/review_tool.py",
+    ".devtools/commit-checks/scripts/check.py",
+    ".devtools/commit-checks/scripts/install.py",
+    ".devtools/commit-checks/scripts/reach_changes.py",
+    ".devtools/commit-checks/scripts/reach_evidence.orm.json",
+    ".devtools/commit-checks/scripts/reach_evidence.py",
+    ".devtools/commit-checks/scripts/reach_gate.py",
+    ".devtools/commit-checks/scripts/reach_probe.py",
+    ".devtools/components_index.settings.json",
+    ".devtools/reachability.json",
+    ".github/workflows/components-check.yml",
+    "docs/components/COMPONENTS.md",
+    "docs/components/graph.md",
+    "docs/components/modules/demo.md"
+  ]
+}

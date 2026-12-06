@@ -1,0 +1,26 @@
+{
+  "base": null,
+  "claims": [
+    "An unchanged legacy Git adopter can discover incomplete wiring, select supported roots and perform an honest first-enablement trial without changing unrelated work. Each phase has a falsifiable acceptance gate."
+  ],
+  "created": "2026-12-06T03:47:03.647036+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/reviews/plan-r1-inputs/reachability-upgrade-plan.md",
+      "sha256": "3bafab8483ce2d15ca4769e75931ea379c9f424d270235229406644f109fea55"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/reviews/plan-r1-inputs/phase-1-spec.md",
+      "sha256": "625b29d926fe579b22644907cd869a44384c5c0dac4827843274f5dbef2d63c2"
+    }
+  ],
+  "head": "ad0331a6b3254afea55625bb625344955510f0f4",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the proposed upgrade plan and first-phase spec for implementability against released 0.1.46. Prioritize demonstrable false-ready, missed normal update, wrong snapshot, incompatible root or destructive repair cases. Identify owner decisions separately.",
+  "subject": "plan",
+  "version": 1
+}

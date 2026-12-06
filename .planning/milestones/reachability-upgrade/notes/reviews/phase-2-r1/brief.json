@@ -1,0 +1,106 @@
+{
+  "base": "a1db894",
+  "claims": [
+    "Preparation uses an isolated checkout and checks existing files before publishing selected changes."
+  ],
+  "created": "2026-12-06T04:53:28.258120+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "b32036159f19df0a2bc8850d01b85118aa86ad03e7421cae270a1fe3e1cc8986"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "4d734bf5ab2f659b4388b6db1f019d0821f3cea43d4c681f76c4ec9815a4f021"
+    },
+    {
+      "path": ".devtools/components/decisions/9f8aa421b5dd4da5af089c83a7711cec.json",
+      "sha256": "5e0406b729607fcf50e9f77450519a2f3336cc528babe15422d174e6755300cb"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "d980c46064063dbdca6daa6cf4c724b763f7af7655ac15d5ead0032e3dc74691"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "1679cbd52219b78a560c17522b2ac9c6e20e42d6559032a297c41abc5342e450"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "fd7f08c9ff6d86452ca8711d369faf6ba760f8b624e8909e83e3e0f607e719e2"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "f38c4dc04a6e61f4292c8c8173cd1fa9513148148cd412cad5b2edd43870685f"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "79c5659a4f77cab3ae515d980726e53314033bcd77f5b5850e920fd27be03e8a"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/install.py",
+      "sha256": "d4550a62295b2d4ac1fba859ea269fdcbcf86add496aefbb92080061715f26b1"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/reach_adopt.py",
+      "sha256": "05a79b4a9332d6bf1f36e85117a38ecf53b45a28f3cb13da74251a97a83e1cf7"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "66ab1060751aebf33179d85750b365eaa6c71101a03cf6c6ffd4c2f6851dc871"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "33728ef2c8a0e4dab72a6409cc726e4c8f95595b54c9a46eeb3e2d34ee84b764"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "79c5659a4f77cab3ae515d980726e53314033bcd77f5b5850e920fd27be03e8a"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/install.py",
+      "sha256": "d4550a62295b2d4ac1fba859ea269fdcbcf86add496aefbb92080061715f26b1"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/reach_adopt.py",
+      "sha256": "05a79b4a9332d6bf1f36e85117a38ecf53b45a28f3cb13da74251a97a83e1cf7"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "66ab1060751aebf33179d85750b365eaa6c71101a03cf6c6ffd4c2f6851dc871"
+    },
+    {
+      "path": "skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "79c5659a4f77cab3ae515d980726e53314033bcd77f5b5850e920fd27be03e8a"
+    },
+    {
+      "path": "skills/commit-checks/scripts/install.py",
+      "sha256": "d4550a62295b2d4ac1fba859ea269fdcbcf86add496aefbb92080061715f26b1"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_adopt.py",
+      "sha256": "05a79b4a9332d6bf1f36e85117a38ecf53b45a28f3cb13da74251a97a83e1cf7"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "66ab1060751aebf33179d85750b365eaa6c71101a03cf6c6ffd4c2f6851dc871"
+    },
+    {
+      "path": "tests/test_reach_upgrade.py",
+      "sha256": "c3bbb0a587ad42d4f8a331db530ecec15ee19f2cb7523aa825c4eff01930df64"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/phase-2-spec.md",
+      "sha256": "5f52cdf7f39229c36bc1a01fd21881f18423fb5675254775fb046d65037fe868"
+    }
+  ],
+  "head": "a1db894ee75237d624fb3c10209f3f1368b59673",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Assess selection, preservation, repeatability, portable delivery and index preparation. Phase 3 supplies the shadow checkout and immutable trial. Prioritize concrete project data loss, wrong wiring and inability to adopt.",
+  "subject": "phase",
+  "version": 1
+}

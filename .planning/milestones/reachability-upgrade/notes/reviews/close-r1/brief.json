@@ -1,0 +1,58 @@
+{
+  "base": null,
+  "claims": [
+    "The shipped workflow detects missing checks, retains explicit project choice, refreshes the index and runs a real revision-bound trial while preserving advisory dead-code semantics."
+  ],
+  "created": "2026-12-06T05:09:11.132343+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/reachability-upgrade-plan.md",
+      "sha256": "bd7c9785a44aab7bce018cde9caf9aac7bb7579bfb7260a8ad4f6b29fb1c13dc"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/001-plan.md",
+      "sha256": "4084b8a294897281cc4602ee17808498361eb6315c6b8d4cccd3a58af432e861"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/002-phase-1.md",
+      "sha256": "1746be210dee961a5838197159bbe7eee0e49f8022f4ea68379e3d9b81c7c1b6"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/003-phase-2.md",
+      "sha256": "e26889506a2d4ff2a488f358ae5a2568edcfb73374b32fd8df7182f68a00f7d0"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/004-phase-3.md",
+      "sha256": "9c9603b473f74cd45d9dcd18d897cc9a71d8288141171a8ecb616e5fdee79cc4"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/close-sweep.md",
+      "sha256": "203475ae142b964d4f42c25d3b9ca8f915a5f6389d4031a415eef87538c06bfe"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/upgrade-witness.json",
+      "sha256": "fdb7c2bb428eabd297e60153bd00c811105e47f50d64daabc99716408bd32714"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "edb248343e9c6ef4aa32c439d77426030f011d3224b81280b8fa8f4186ecaef7"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_adopt.py",
+      "sha256": "c86146f4642738ee30fb977720fbeb77adcc0ffab33ac2e9d379712794edf0d6"
+    },
+    {
+      "path": "tests/test_reach_upgrade.py",
+      "sha256": "1803bc652acca920886b7376fbb373f08c761f0e2ac9c12a98de3284732dc3f0"
+    }
+  ],
+  "head": "4a75cf18b983369f7d8f78dbf11dfab35a4b4e88",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Assess closure against the owner-approved plan at 4a75cf1. Verify material acceptance gaps, distinguish residuals and check the end-to-end witness. The full-suite command is separately running; the driver will record its exit before close.",
+  "subject": "close",
+  "version": 1
+}

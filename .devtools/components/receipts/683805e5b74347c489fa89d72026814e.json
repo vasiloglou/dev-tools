@@ -1,0 +1,60 @@
+{
+  "query": "phase completion",
+  "time": "2026-12-06T03:45:17.502505+00:00",
+  "head": "ad0331a6b3254afea55625bb625344955510f0f4",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.phase_reach_evidence",
+        "skills.phase.process-phase.scripts.phase_tool.norm_phase",
+        "skills.phase.process-phase.scripts.phase_tool.phase_key",
+        "skills.phase.process-phase.scripts.phase_tool.phase_list",
+        "skills.phase.process-phase.scripts.phase_tool.Planning.phases"
+      ]
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.phase_status"
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.rule_check"
+    },
+    {
+      "kind": "component",
+      "id": "commits.check"
+    },
+    {
+      "kind": "component",
+      "id": "components.rules"
+    }
+  ],
+  "version": 1,
+  "id": "683805e5b74347c489fa89d72026814e"
+}

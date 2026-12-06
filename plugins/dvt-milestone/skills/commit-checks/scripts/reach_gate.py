@@ -66,7 +66,8 @@ def phase_tip(repo, raw):
     return git(repo,"commit-tree",tree,"-p",parent,"-m","staged phase snapshot",env=env).decode().strip()
 
 
-def pinned_verifier(repo, revision, temp):
+def pinned_locations(repo, revision):
+    """Return the actual committed unit and worker used by the verifier."""
     config = tomllib.loads((blob(repo,revision,".devtools.toml") or b"").decode())
     units = [".devtools/commit-checks", "skills/commit-checks"]
     workers = ["skills/components/scripts/python_reach.py","scripts/python_reach.py"]
@@ -76,10 +77,16 @@ def pinned_verifier(repo, revision, temp):
         if item["source"] == "skills/components/scripts/python_reach.py":
             workers.insert(0,item["dest"])
     unit = next((u for u in units if blob(repo,revision,u+"/scripts/reach_evidence.py") is not None), None)
+    if unit:
+        workers.insert(0,unit+"/plugin/skills/components/scripts/python_reach.py")
+    worker = next((p for p in workers if blob(repo,revision,p) is not None),None)
+    return unit, worker
+
+
+def pinned_verifier(repo, revision, temp):
+    unit, worker = pinned_locations(repo, revision)
     if not unit:
         raise ValueError("enabled policy needs a trusted verifier committed at its base")
-    workers.insert(0,unit+"/plugin/skills/components/scripts/python_reach.py")
-    worker = next((p for p in workers if blob(repo,revision,p) is not None),None)
     if not worker:
         raise ValueError("install the reachability worker at the policy revision")
     folder = temp/"skills/commit-checks/scripts"
