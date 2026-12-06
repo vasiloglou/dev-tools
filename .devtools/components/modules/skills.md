@@ -151,9 +151,9 @@ Run cumulative PR and phase-local reachability evidence checks.
 | `pinned_verifier(repo, revision, temp)` | function | 69 | (no docstring) |
 | `compare(repo, program, base, head, policy, evidence, **options)` | function | 97 | (no docstring) |
 | `anchor_ref(repo, path)` | function | 106 | (no docstring) |
-| `checked_anchor(repo, path)` | function | 113 | (no docstring) |
-| `run(repo, mode, target, head, state_path)` | function | 124 | (no docstring) |
-| `main()` | function | 190 | (no docstring) |
+| `checked_anchor(repo, path)` | function | 112 | (no docstring) |
+| `run(repo, mode, target, head, state_path)` | function | 123 | (no docstring) |
+| `main()` | function | 192 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_probe — `skills/commit-checks/scripts/reach_probe.py`
 Components: commits.check

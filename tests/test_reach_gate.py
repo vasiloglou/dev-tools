@@ -78,6 +78,12 @@ def test_local_deletion_only(project):
     assert gate(repo,"begin","--target","main","--state",anchor).returncode == 0
     (repo/"new.py").unlink()
     commit(repo)
+    git(repo,"branch","-m","renamed")
+    original = (repo/anchor).read_bytes()
+    (repo/anchor).unlink()
+    rejected = gate(repo,"begin","--target","main","--state",anchor)
+    assert rejected.returncode != 0, rejected.stdout
+    (repo/anchor).write_bytes(original)
     assert gate(repo,"pr","--target","main").returncode == 0
     result = gate(repo,"phase","--target","main","--state",anchor)
     report = json.loads(result.stdout)
@@ -220,4 +226,6 @@ def test_recorded_start_cannot_be_advanced(project):
     commit(repo)
     git(repo,"branch","-m","renamed")
     result = gate(repo,"phase","--target","main","--state",str(anchor))
-    assert result.returncode == 2 and "restore the original begin ref" in result.stderr
+    assert result.returncode == 2 and "restore the original anchor" in result.stderr
+    anchor.unlink()
+    assert gate(repo,"begin","--target","main","--state",str(anchor)).returncode != 0

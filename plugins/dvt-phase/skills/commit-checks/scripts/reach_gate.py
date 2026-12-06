@@ -105,8 +105,7 @@ def compare(repo, program, base, head, policy, evidence, **options):
 
 def anchor_ref(repo, path):
     relative = path.resolve().relative_to(repo.resolve()).as_posix()
-    branch = git(repo,"rev-parse","--abbrev-ref","HEAD").decode().strip()
-    identity = hashlib.sha256((branch + "\0" + relative).encode()).hexdigest()
+    identity = hashlib.sha256(relative.encode()).hexdigest()
     return "refs/devtools/reach-start/" + identity
 
 
@@ -136,6 +135,9 @@ def run(repo, mode, target, head, state_path):
             if recorded["target"] != target:
                 raise ValueError("phase already began against a different target")
             return recorded
+        relative = state_path.resolve().relative_to(repo.resolve()).as_posix()
+        if git(repo,"log","-1","--format=%H","HEAD","--",":(literal)"+relative):
+            raise ValueError("this phase already has a recorded start; restore its original anchor and begin ref")
         state_path.parent.mkdir(parents=True,exist_ok=True)
         raw_state = json.dumps(state,sort_keys=True).encode()
         ref = anchor_ref(repo,state_path)

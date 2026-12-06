@@ -1,7 +1,7 @@
 {
   "version": 1,
   "rows": {
-    "623e3bb23cde5e54378b5792f7ef532db0e320fe71aa2752db7f1f9f9ce9e610": {
+    "0931ed61d907fc9b2af7dd9bb5552716ed79a566fc90bb81e5a4f38a179dc1c7": {
       "disposition": "Building plugins reads the shipped files. The installer copies the new reachability runtime; the fresh-clone fixture exercises that change.",
       "base": {
         "argv": [
@@ -18,7 +18,7 @@
         "stdout": ""
       }
     },
-    "5de720319d5d42ddde4cc7601fbef2ab4779b3352fb9bd8b4acadf4a32ee7967": {
+    "cbe7e9b0237dc43264bafcdbe0cdc5d3584a672dd4f9d148af3893c5e27e234c": {
       "disposition": "Building plugins copies the analyzer without invoking inference. The focused analyzer tests and five published witness rows exercise the changed inference paths.",
       "base": {
         "argv": [
@@ -35,7 +35,7 @@
         "stdout": ""
       }
     },
-    "9cc78c24ee8e543c8e7a7179bde46f7d4a9ef9bca63d7852a8220b14375b781f": {
+    "ef4b8aa769bee1c6870127364b90796efbbc268869de1c52e8356e6116b810e6": {
       "disposition": "Building plugins copies the analyzer without invoking inference. The focused analyzer tests and five published witness rows exercise the changed inference paths.",
       "base": {
         "argv": [
