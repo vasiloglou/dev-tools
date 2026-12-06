@@ -1,0 +1,102 @@
+{
+  "base": "049891d",
+  "claims": [
+    "The inspector checks committed regular files against independent released bytes, evaluates both revisions and preserves the project."
+  ],
+  "created": "2026-12-06T04:44:50.059548+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "1b74e5b1c0ee85094622716940575aa32cb56fe44d2bfe1e0dad091bd2bb1f5b"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "a35eabafa1f88b52949de4d933b22fc6c74ea7b2c1f6f04d6652476bb9c4882c"
+    },
+    {
+      "path": ".devtools/components/decisions/1521b6bd611c4ca6858cb62eb4d5c15a.json",
+      "sha256": "a73611f460a480845cd39ea0762de4b5cc3336673284c25b60c2211299fb6add"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "e017bdb3f3f5a4006f9ac0a70bce2b3335e84139c038226fd9e34da2a39c6bbc"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "872dae20b159e604b19e15bfd208fd40019ac22dd07a00850416289b67318b1d"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/phase-1-start.json",
+      "sha256": "9834e661462b2e467c70a8f8e01ef4c861287cd03f2a6763be1fecd7d689ec4f"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "339576cb65d219c73663037939204654d18f39683f3b38ed72ecd3edba722f57"
+    },
+    {
+      "path": "devtools/build_plugins.py",
+      "sha256": "4e6e70cf47effa242b2d2a4002b4d366b51471a8ecb2e28e79e2e3aca2e1f512"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "6147fb6c7a0d64d2b9481ee3f8a3a140a55e195525cf8d5ff8edec39fd78a8ae"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "8b921ced8f8d4cc2865a946c05c3fd7dd1438741861b0e005f92389ec7515e59"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/references/components-check.yml",
+      "sha256": "d0ede0c38babb4852329351d3487fc6617f33992bd709e0063dec6f0d13a17cf"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/reach_gate.py",
+      "sha256": "99c46e6261833853edb84d1b21c245307f828154457e8f20e4b9a194b374df14"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "3baa86bcf5a3fbef3093116dadcdf1306d470e1937ec3620ba246d7cc7b4129c"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "baa454e77fd14590f0c24230f0605cbd7d26e7c53918a8bbb96b1e78efcc2273"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/references/components-check.yml",
+      "sha256": "d0ede0c38babb4852329351d3487fc6617f33992bd709e0063dec6f0d13a17cf"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/reach_gate.py",
+      "sha256": "99c46e6261833853edb84d1b21c245307f828154457e8f20e4b9a194b374df14"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "3baa86bcf5a3fbef3093116dadcdf1306d470e1937ec3620ba246d7cc7b4129c"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_gate.py",
+      "sha256": "99c46e6261833853edb84d1b21c245307f828154457e8f20e4b9a194b374df14"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "3baa86bcf5a3fbef3093116dadcdf1306d470e1937ec3620ba246d7cc7b4129c"
+    },
+    {
+      "path": "tests/test_reach_upgrade.py",
+      "sha256": "7846ee302077d1114ef0325aff7de9e1860e9bb926ec8b099306522d857cc405"
+    },
+    {
+      "path": ".planning/milestones/reachability-upgrade/notes/phase-1-spec.md",
+      "sha256": "13f8bb17cbd58b47a7796462d58dd69906865ca7c22e29d421f9936963b90737"
+    }
+  ],
+  "head": "049891de9192af6616fdfc67f4f0442a39291207",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the read-only inspector against the approved phase 1 contract. Prioritize reproducible false-ready, root-binding and false-negative findings; distinguish phase 2/3 concerns.",
+  "subject": "phase",
+  "version": 1
+}

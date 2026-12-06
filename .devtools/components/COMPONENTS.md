@@ -403,7 +403,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.release
 - tests: tests/test_plugins.py, tests/test_release_plugins.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
-- reread: 2026-12-04, disk-cleanup phase 2: both plugin descriptions now say the disk-cleanup skill also removes; what the build does is unchanged.
+- reread: 2026-12-05. The builder ships the phase driver digest in both plugins for independent upgrade inspection.
 
 ### plugins.release
 - does: Release the plugins: status says whether a release is due or plugins/ is stale, bump raises the version and rebuilds, tag checks main, a clean tree, a fresh build and a real change, then makes plugins-vX.Y.Z with notes; --push and --github send it (release_plugins.py)
@@ -447,16 +447,16 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The component index
 
 ### commits.check
-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py)
+- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Inspect committed upgrade wiring and suggest revision-bound Python entry points (reach_upgrade.py)
 - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
 - status: canonical
-- modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py
+- modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py, skills/commit-checks/scripts/reach_upgrade.py
 - uses: (none)
 - used_by: (none)
 - runs: components.index, components.rules, phase.state
 - run_by: commits.install
 - also_runs: components.index, components.rules, phase.state
-- tests: tests/test_commit_checks.py
+- tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py
 - reread: 2026-12-02. The GND readiness diagnostic now prints the install command pinned to 391db8de.
 
 ### commits.install
@@ -614,7 +614,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-04, disk-cleanup phase 1: the builder lists one more skill in both plugins; the release flow still runs that builder.
+- reread: 2026-12-05. The release builder now fingerprints the shared phase driver.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow.

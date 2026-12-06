@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Use the range checker\u2019s immutable Git readers and Python source-scope rules for adoption inspection.",
+  "files": [
+    "skills/commit-checks/scripts/reach_upgrade.py"
+  ],
+  "receipts": [
+    "f3702fff3b9e4769bee9d7017c7f049c"
+  ],
+  "version": 1,
+  "id": "1521b6bd611c4ca6858cb62eb4d5c15a"
+}

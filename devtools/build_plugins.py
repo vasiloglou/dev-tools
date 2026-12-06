@@ -23,6 +23,7 @@ Scripts are copied byte for byte. plugins/ is generated: change the skills, then
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -175,7 +176,8 @@ def shipped(folder: Path):
 
 
 def build_plugin(name: str, spec: dict, hits: dict) -> dict[str, bytes]:
-    files: dict[str, bytes] = {}
+    phase_tool = ROOT / "skills/phase/process-phase/scripts/phase_tool.py"
+    files = {"skills/commit-checks/references/phase_tool.sha256": hashlib.sha256(phase_tool.read_bytes()).hexdigest().encode()}
 
     def add(dest: str, source: Path, skill: bool = False) -> None:
         data = source.read_bytes()

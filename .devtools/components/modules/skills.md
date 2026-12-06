@@ -148,12 +148,13 @@ Run cumulative PR and phase-local reachability evidence checks.
 | `merge_base(repo, left, right)` | function | 26 | (no docstring) |
 | `blob(repo, rev, path, required)` | function | 33 | (no docstring) |
 | `phase_tip(repo, raw)` | function | 48 | Freeze staged source, policy, receipts and behavioral inputs. |
-| `pinned_verifier(repo, revision, temp)` | function | 69 | (no docstring) |
-| `compare(repo, program, base, head, policy, evidence, **options)` | function | 97 | (no docstring) |
-| `anchor_ref(repo, path)` | function | 106 | (no docstring) |
-| `checked_anchor(repo, path)` | function | 112 | (no docstring) |
-| `run(repo, mode, target, head, state_path)` | function | 123 | (no docstring) |
-| `main()` | function | 192 | (no docstring) |
+| `pinned_locations(repo, revision)` | function | 69 | Return the actual committed unit and worker used by the verifier. |
+| `pinned_verifier(repo, revision, temp)` | function | 86 | (no docstring) |
+| `compare(repo, program, base, head, policy, evidence, **options)` | function | 104 | (no docstring) |
+| `anchor_ref(repo, path)` | function | 113 | (no docstring) |
+| `checked_anchor(repo, path)` | function | 119 | (no docstring) |
+| `run(repo, mode, target, head, state_path)` | function | 130 | (no docstring) |
+| `main()` | function | 199 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_probe — `skills/commit-checks/scripts/reach_probe.py`
 Components: commits.check
@@ -162,6 +163,23 @@ Execute one policy-approved Python scenario and collect file/line observations.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `run(request)` | function | 12 | (no docstring) |
+
+## skills.commit-checks.scripts.reach_upgrade — `skills/commit-checks/scripts/reach_upgrade.py`
+Components: commits.check
+Inspect a project's reachability installation using a trusted dev-tools release.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `local(repo, name)` | function | 28 | (no docstring) |
+| `resolve_target(repo, target)` | function | 35 | (no docstring) |
+| `read_config(repo)` | function | 49 | (no docstring) |
+| `policy_for(repo, files)` | function | 69 | (no docstring) |
+| `root_report(repo, base, head, policy, files)` | function | 98 | (no docstring) |
+| `python_invocations(body)` | function | 171 | Literal one-command YAML run steps, including indented script blocks. |
+| `workflows(repo, rev)` | function | 198 | (no docstring) |
+| `check_files(repo, rev, name, pairs)` | function | 204 | (no docstring) |
+| `inspect_project(project, target) -> dict` | function | 223 | (no docstring) |
+| `main()` | function | 290 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index

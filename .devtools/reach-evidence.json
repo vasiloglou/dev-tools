@@ -153,6 +153,57 @@
         "expect": 0,
         "stdout": ""
       }
+    },
+    "6702a50931202ceb1c6c22eb983837dc6d933bda8e70838b4bbc74e0d5429b29": {
+      "disposition": "The build root packages reach_gate.py; it does not invoke the verifier resolver. Both accepted locations and refusal on absence remain in pinned_verifier; real phase/PR checks exercise them in test_reach_gate.py.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6d7c0e39c2531516da6e4ba753b86d055f76f5b52dd969b9f5d76a993eb2d475": {
+      "disposition": "The build root packages reach_gate.py; it does not invoke the verifier resolver. Both accepted locations and refusal on absence remain in pinned_verifier; real phase/PR checks exercise them in test_reach_gate.py.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1b34fad941cefeefeb97837d2ac4affa6d13e0cab230d3502c7abd551fd89929": {
+      "disposition": "The build root packages reach_gate.py; it does not invoke the verifier resolver. Both accepted locations and refusal on absence remain in pinned_verifier; real phase/PR checks exercise them in test_reach_gate.py.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
     }
   }
 }
