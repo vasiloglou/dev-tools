@@ -10,3 +10,5 @@
 | What was exercised? | Driver gates verify packaged files and repository behavior. The independent phase review walks the shipped instructions against the scenario table. This is a text contract for assistants, not a runtime permission manager. |
 
 A fresh chat without verifiable external authorization stays local-only and reports any required reviewer as blocked. The owner can voluntarily restate the selection. Ordinary workflow gates still have no reapproval prompt. The shared agent-delegation reference also serves dvt-phase; the milestone-specific auto intake controls its prompts.
+
+When switching an already-started manual milestone to auto, include any desired external actions in the invocation. The reviewer found the existing prior-work wording could otherwise yield local-only. This is a documented mixed-mode residual. Phase review stopped after two approvals and no new blocking finding.
