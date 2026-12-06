@@ -1,0 +1,9 @@
+F1 2 existing installed check.py differs; reinstall refuses
+F2 install the reachability worker at the policy revision
+F3 version 1 base policy must enable controlled runtime verification
+F4 two plausible refs produced different merge bases on the same head
+F5 missing mandatory base root new: {'path': 'newcli.py', 'name': 'main'}
+F9 expected exactly one analysis source directory for src/shop/cli.py
+F6 both current manifests deliver the unit, worker and CI job
+F8 sync already recognizes the commit-checks unit decline
+F11 examples/components-check.yml has no token for values: ['runner']

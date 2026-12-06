@@ -1,0 +1,60 @@
+{
+  "query": "reachability entry",
+  "time": "2026-12-06T03:45:17.419638+00:00",
+  "head": "ad0331a6b3254afea55625bb625344955510f0f4",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "component",
+      "id": "components.reach"
+    },
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/reach_evidence.py",
+      "symbols": [
+        "skills.commit-checks.scripts.reach_evidence.Snapshot.definition",
+        "skills.commit-checks.scripts.reach_evidence.Snapshot.resolve",
+        "skills.commit-checks.scripts.reach_evidence.query",
+        "skills.commit-checks.scripts.reach_evidence.run_case",
+        "skills.commit-checks.scripts.reach_evidence.retired_outcome"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "cleanup.scan"
+    },
+    {
+      "kind": "component",
+      "id": "coders.attribution"
+    }
+  ],
+  "version": 1,
+  "id": "f3702fff3b9e4769bee9d7017c7f049c"
+}
