@@ -94,7 +94,11 @@ This is why the plain suite stays green while a phase's tests are red, and why a
 
 ## Rule 7 — The TESTLOCK
 
-After the user sees the red run and the NN-TESTS.md table:
+For the first lock, check the red result, traceability table and checklist. If
+the calling roadmap phase has a verified `auto=true` grant for this exact phase,
+record the delegated Specify ruling and continue without asking the owner to
+lock the tests. Otherwise obtain the owner's approval. Then write and check
+the lock. Rule 8 still applies to every subsequent change.
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py testlock --phase NN --write --fixture <each fixture path the tests read>
@@ -131,7 +135,7 @@ Valid reasons:
 - a seeded sampler producing at least 20 distinct valid results on two fixtures;
 - anti-examples.
 
-`references/checklist.md` is the review checklist to run before asking for the Specify gate.
+`references/checklist.md` is the review checklist to run before recording the Specify ruling.
 
 ## Output of this skill
 

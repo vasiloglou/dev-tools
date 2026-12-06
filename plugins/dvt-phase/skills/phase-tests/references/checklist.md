@@ -46,6 +46,6 @@ A test that passes vacuously is a valid reason to re-lock through a DEC (SKILL.m
 - [ ] `NN-EVIDENCE/red.txt` holds the full `-rA` output.
 
 ## Lock
-- [ ] The user has approved `NN-TESTS.md` and the red summary.
+- [ ] The initial contract and red summary have an owner ruling or a recorded delegated ruling under this phase’s `auto=true`. Later re-locks follow Rule 8.
 - [ ] `phase_tool.py testlock --phase NN --write` has run, and `check --testlock NN` is clean.
 - [ ] The lock covers the helpers and `conftest.py` as well as the test files.

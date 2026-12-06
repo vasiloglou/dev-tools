@@ -266,3 +266,15 @@ def test_coder_commands_from_each_delivered_layout(tmp_path, monkeypatch, workfl
         assert stamp.stdout == "Coded-By: codex/m1; cli=9.9.9\n", stamp.stderr
     else:
         assert stamp.returncode == 2 and "pool_script" in stamp.stderr
+
+
+def test_roadmap_auto_delegation_reaches_installed_specify_gate(installed):
+    plugin, _ = installed("dvt-phase")
+    skills = plugin / "skills"
+    phase = (skills / "process-phase/SKILL.md").read_text()
+    assert "[auto=true|auto=false]" in phase.split("argument-hint:", 1)[1].splitlines()[0]
+    for path in ("phase-tests/SKILL.md", "phase-tests/references/checklist.md",
+                 "process-phase/references/specify.md"):
+        contract = (skills / path).read_text()
+        assert "auto=true" in contract and "delegated" in contract, path
+    assert "the user approves it at a human gate" in (skills / "phase-tests/SKILL.md").read_text()

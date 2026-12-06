@@ -10,7 +10,11 @@ A gray area is a choice where:
 
 Scout the code before asking. First list the capabilities the phase will need, as verbs and data, and run the `components` skill's Consult steps for each (`scripts/components_index.py search <verbs>`, the matching `docs/components/COMPONENTS.md` entries and `docs/components/external/`). Write the hits into `NN-CONTEXT.md` as a **Components in scope** table (capability, component id or external name, status, reuse / adapt / reject candidate) before any architecture decision. Start from the `subsystem.*` hits: their `flow:` is the call order the phase changes. For each component the phase will change, add its `used_by:` callers (full list in `docs/components/graph.md`) as the blast radius, so the Discuss gate sees what already exists in the project and in its dependencies. Then use Grep and Read on those modules and the ones listed in **Reuses**, or an Explore subagent, so every question comes with concrete options grounded in the current implementation. For example: "`<function>` in `src/<package>/<module>.py` already validates its input; keep that in the new backend?"
 
-## 2. Ask in batches
+## 2. Resolve scope choices
+
+In a delegated phase, record in-scope choices and their rationale in the
+discussion log. Continue once the evidence supports the verdict. Use the
+following question batches for manual approval.
 
 - Use AskUserQuestion with 3–5 related questions per batch. Each question has 2–4 options, and your recommendation comes first, marked "(recommended)".
 - Offer shortcuts: "accept all recommendations", "reject all", "decide individually".
@@ -46,7 +50,7 @@ Phases are prototype-first: goals with measurable targets, a prototype on a real
 asset, then straight to locked tests. When `NN-CONTEXT.md` has
 `evidence_gate: required` (the template default), this gate is mandatory, not
 reserved for a material unknown. Write `NN-EVIDENCE/prove.md` from
-`templates/PROVE.md`; the user approves it together with CONTEXT, in the same
+`templates/PROVE.md`; approve it under the phase’s selected mode together with CONTEXT, in the same
 gate. Older phases without the marker are unaffected; `--override DEC-NNN` waives
 the artifact check.
 
@@ -110,7 +114,7 @@ that held into Specify and TDD. A changed product contract needs an owner decisi
 
 ```bash
 python3 .claude/skills/process-phase/scripts/phase_tool.py check --context .planning/phases/NN-<slug>/NN-CONTEXT.md
-# human approves the CX table and NN-EVIDENCE/prove.md
+# Record the owner or delegated ruling on the CX table and NN-EVIDENCE/prove.md.
 python3 .claude/skills/process-phase/scripts/phase_tool.py advance --to context_approved
 git add .planning/phases/NN-<slug>/ .planning/STATE.md .planning/ROADMAP.md
 git commit -m "docs(NN): capture phase context"

@@ -1,7 +1,7 @@
 ---
 name: process-phase
-description: Runs one roadmap phase through the .planning/ contract, test first. Steps are Orient, Discuss, Specify, Plan, Implement with focused red/green tests, Verify with one final full regression run, and Close. Human gates follow Discuss, Specify and Plan, and Close has one too. Reuse valid test results; no repeated replay or evidence-review loops. phase_tool.py owns every status transition. Use when the user explicitly invokes /process-phase to start, resume or advance a phase, or asks what comes next on the roadmap. Explicit invocation only. Not for ad-hoc fixes outside the roadmap or for amending MANIFESTO.md outside a phase close.
-argument-hint: "[NN|next] [--step discuss|specify|plan|implement|verify|close] [--mode guided|fast]"
+description: Runs one roadmap phase through the .planning/ contract, test first. Steps are Orient, Discuss, Specify, Plan, Implement with focused red/green tests, Verify with one final full regression run, and Close. Explicit auto=true delegates routine approvals for the named phase. Manual runs use the human gates. Reuse valid test results; no repeated replay or evidence-review loops. phase_tool.py owns every status transition. Use when the user explicitly invokes /process-phase to start, resume or advance a phase, or asks what comes next on the roadmap. Explicit invocation only. Not for ad-hoc fixes outside the roadmap or for amending MANIFESTO.md outside a phase close.
+argument-hint: "[NN|next] [--step discuss|specify|plan|implement|verify|close] [--mode guided|fast] [auto=true|auto=false]"
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Bash(git commit *) Bash(git switch *) Bash(git merge *) Bash(git stash *) Bash(git worktree *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/codex_gate.py *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/coder_pool.py *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/rules_check.py *) Bash(.venv/bin/pytest *) Bash(.venv/bin/python -m pytest *) Bash(codex exec *) Bash(codex --version) Bash(gemini *) Bash(claude -p *) Bash(claude --version) Bash(git checkout -- *)
 ---
@@ -10,7 +10,36 @@ allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bas
 
 # process-phase
 
-At the start of work, when the project takes the `coders` skill, run
+## Phase approval
+
+An explicit `auto=true` delegates routine Discuss, Specify (initial test lock),
+Plan and local Close decisions for one roadmap phase. Resolve `next` to its phase
+ID first. This is a skill argument; use the normal `phase_tool.py` commands.
+A fresh invocation without delegation is manual. `--mode fast` only batches
+questions. Explicit `auto=false` or revocation returns control to the owner.
+
+Record the owner's instruction, exact phase and any external permissions in
+`NN-DISCUSSION-LOG.md`. Pass this scope to `phase-tests`. On resume, including
+after a manual gate, reuse an explicit grant for this phase that you can trace
+to the owner's instruction. Prior progress or an agent-written note alone grants
+no authority. At each routine gate inspect the required artifacts and checks,
+record **delegated approval** with the artifact revision or digest in the log,
+then advance without a confirmation prompt. These rules govern routine approval
+wording in the step references and checklists. Honor stricter project rules.
+
+Settle any outstanding external choices together at entry. Use only the actions,
+resources and limits the owner authorized. Skip unselected optional actions.
+If a required human decision, external permission or technical prerequisite is
+missing, report the blocked gate and continue independent work. Keep explicit
+human acceptance, changes to a locked test or contract, overrides, and
+manifesto amendments subject to their usual rules. Local Close means phase
+bookkeeping; merge, push, PR and release each require their own authorization.
+
+## Coder maintenance
+
+In auto mode skip optional coder maintenance unless it was selected. If it was
+selected, follow the agreed limits without asking again; an unselected update
+stays pending. In manual mode, when the project takes the `coders` skill, run
 `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
 substituting the current driving tool. Exit 0 continues silently. On exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask
@@ -70,7 +99,7 @@ whatever files that folder holds.
 
 ## Status and artifacts
 
-| Step | Requires | Leaves with | Human gate |
+| Step | Requires | Leaves with | Gate |
 |---|---|---|---|
 | 0 Orient | any | unchanged | only unresolved scope/access choices |
 | 1 Discuss | not_started | context_approved | CONTEXT with goals/targets and `prove.md` (prototype verdicts) |
@@ -125,14 +154,14 @@ Details: `references/discuss.md`.
 
 ## Step 2 — Specify
 
-Go straight from the prototype to tests: use `phase-tests` to lock the targets
+Give `phase-tests` the phase ID and approval mode. Use it to lock the targets
 that held (`prove.md` §5) and every retained exit criterion; Killed goals and
 deferrals get no locked test, and one that removes or changes an exit criterion
 needs a user-approved DEC amending CONTEXT and ROADMAP first. Helpers cite the
 `prove.md` §4 oracle cases. Run them red
 for the right reason, record traceability in `NN-TESTS.md`, and lock the tests and
-fixtures with `testlock --phase NN --write --fixture ...`. Approve the contract,
-then advance to `tests_approved`. Tests and expected outputs must not be weakened
+fixtures with `testlock --phase NN --write --fixture ...` after the initial
+contract ruling. Check the lock, then advance to `tests_approved`. Tests and expected outputs must not be weakened
 to hide a product defect.
 
 Details: `references/specify.md`.
