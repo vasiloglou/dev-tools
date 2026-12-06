@@ -1348,6 +1348,26 @@ def test_t67_a_file_under_a_member_replaced_by_one_of_the_same_size_and_time(box
     assert entry.exists()
 
 
+def test_same_inode_rewrite_with_restored_mtime_refuses_removal(box, rm):
+    entry = box.entry(box.scratch / "task", size=100)
+    path = entry / "data.bin"
+    before = path.stat()
+    report = box.scan()
+    row_id = one(report, "scratch", entry)["id"]
+    path.write_bytes(b"y" * before.st_size)
+    # On a coarse clock the status-change time can still be in the original tick.
+    deadline = time.monotonic() + 3
+    while True:
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        if path.stat().st_ctime_ns != before.st_ctime_ns:
+            break
+        assert time.monotonic() < deadline, "filesystem did not advance ctime"
+        time.sleep(0.01)
+    code, out, _ = rm(report, [row_id], yes=True)
+    assert code == 1 and "members" in line_of(out, row_id)
+    assert path.read_bytes() == b"y" * before.st_size
+
+
 def test_t68_a_tool_cache_is_held_to_its_folder_and_tier_only(box, rm):
     cache = box.entry(box.root / "uvcache")
     marker = uv_stub(box, cache)

@@ -398,7 +398,7 @@ def measure(path: Path, *, max_files: "int | None" = None, skip: "frozenset[Path
     several hard links counted once), its files, newest modification time, whether it holds a
     socket or a pipe (``special``) or an entry named .git (``repository``), whether the walk was
     cut short or refused (``partial``), and a digest over every entry walked (path below the
-    root, kind, file number, size, modification time) that changes when any file is replaced.
+    root, kind, device, file number, size, modification time and status-change time).
     ``cut`` says the file limit stopped it: what lies beyond was never seen, and an unlink would
     reach it (phase-2-r1 F5). A folder in ``skip`` is not walked."""
     limit = MAX_FILES if max_files is None else max_files
@@ -417,8 +417,8 @@ def measure(path: Path, *, max_files: "int | None" = None, skip: "frozenset[Path
             found["partial"] = True
             continue
         mode = info.st_mode
-        digest.update(os.fsencode(rel) + b"\0" + "{:o} {} {} {}\n".format(
-            stat.S_IFMT(mode), info.st_ino, info.st_size, info.st_mtime_ns).encode())
+        digest.update(os.fsencode(rel) + b"\0" + "{:o} {} {} {} {} {}\n".format(
+            stat.S_IFMT(mode), info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns).encode())
         found["newest"] = max(found["newest"], info.st_mtime)
         if not stat.S_ISDIR(mode) or info.st_nlink < 2 or (info.st_dev, info.st_ino) not in counted:
             found["bytes"] += getattr(info, "st_blocks", 0) * 512 if hasattr(info, "st_blocks") else info.st_size
