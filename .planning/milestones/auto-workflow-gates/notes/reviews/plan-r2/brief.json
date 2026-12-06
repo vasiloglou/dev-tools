@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-06T15:19:29.524915+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/auto-workflow-gates-plan.md",
+      "sha256": "f7c2bcab85a383ef006ce351c0b831a4eeaa8cfd9df3a7e76e6fe8c487767c18"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/phase-1-spec.md",
+      "sha256": "0a8a6b5652a24c720abfbe2194d983c7cbb0d2936493c0bd699e7615b180d6a5"
+    }
+  ],
+  "head": "2ea1e2fdedb1a2bd3f43163506c2072177856a4a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Final read-only check of the amended plan and phase spec. Did the section 10 rulings and scenario table resolve the original blockers? Return final verdict. No implementation is part of this packet.",
+  "subject": "plan",
+  "version": 1
+}
