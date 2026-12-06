@@ -9,7 +9,7 @@ import sys
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PLUGIN = ROOT/"plugins/dvt-milestone"
+PLUGIN = ROOT/"plugins/dvtm"
 UNIT = ".devtools/commit-checks"
 POLICY = ".devtools/reachability.json"
 
@@ -52,7 +52,7 @@ def test_both_plugins_in_isolation(project, tmp_path):
     repo, base = project
     before = (git(repo, "write-tree"), git(repo, "show-ref"), git(repo, "status", "--porcelain"))
     reports = []
-    for name in ("dvt-phase", "dvt-milestone"):
+    for name in ("dvtp", "dvtm"):
         plugin = tmp_path/name
         shutil.copytree(ROOT/"plugins"/name, plugin)
         reports.append(inspect(repo, base, plugin))
@@ -62,6 +62,21 @@ def test_both_plugins_in_isolation(project, tmp_path):
     row, = result["candidates"]
     assert row["selectable"] and row["source_dirs"] == ["src"] and row["path"] == "src/demo/cli.py"
     assert (git(repo, "write-tree"), git(repo, "show-ref"), git(repo, "status", "--porcelain")) == before
+
+
+@pytest.mark.parametrize(("name", "reason"), [
+    ("dvtm", "milestone skill instructs begin and completion; procedural wiring"),
+    ("dvt-milestone", "milestone skill instructs begin and completion; procedural wiring"),
+    ("dvtp", "verify phase workflow selection"),
+    ("dvt-phase", "verify phase workflow selection"),
+])
+def test_enabled_plugin_takes_precedence_over_standalone(project, name, reason):
+    repo, base = project
+    put(repo, ".claude/settings.json", json.dumps({"enabledPlugins": {f"{name}@dvt": True}}))
+    put(repo, ".devtools/reach-upgrade.json", '{"standalone":true}')
+    save(repo)
+    phase = next(row for row in inspect(repo, base)["checks"] if row["name"] == "phase")
+    assert (phase["state"], phase["reason"]) == ("manual", reason)
 
 
 def test_paths_on_both_sides_and_diagnostics(project):
@@ -163,9 +178,9 @@ def test_review_invalid_inputs(project):
 def test_review_phase_reference(project):
     repo, base = project
     tool = "skills/process-phase/scripts/phase_tool.py"
-    put(repo, ".claude/"+tool, (ROOT/"plugins/dvt-phase"/tool).read_bytes())
+    put(repo, ".claude/"+tool, (ROOT/"plugins/dvtp"/tool).read_bytes())
     save(repo)
-    for name in ("dvt-phase", "dvt-milestone"):
+    for name in ("dvtp", "dvtm"):
         result = inspect(repo, base, ROOT/"plugins"/name)
         assert next(r for r in result["checks"] if r["name"]=="phase")["state"] == "present"
 
@@ -259,7 +274,7 @@ def test_review_prior_install_and_unrelated_ci(project, tmp_path, monkeypatch):
     put(repo, UNIT+"/hooks/pre-commit", hook.read_bytes())
     (repo/UNIT/"hooks/pre-commit").chmod(0o750)
     manifest = (PLUGIN/".claude-plugin/plugin.json").read_text()
-    prior = manifest.replace(json.loads(manifest)["version"], "0.1.46")
+    prior = manifest.replace(json.loads(manifest)["version"], "0.1.46").replace('"dvtm"', '"dvt-milestone"')
     put(repo, UNIT+"/plugin/.claude-plugin/plugin.json", prior)
     put(repo, ".github/workflows/lint.yml", "steps:\n  - run: semver --range '>=1.0' 1.2.3\n")
     head = save(repo)

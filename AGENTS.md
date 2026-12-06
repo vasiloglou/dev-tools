@@ -1,7 +1,7 @@
 # Working on dev-tools
 
 dev-tools is developed with dev-tools. Work on this repository runs under the milestone
-workflow, from the released `dvt-milestone` plugin, and is described in that workflow's
+workflow, from the released `dvtm` plugin, and is described in that workflow's
 words.
 
 Read before you start:
@@ -57,7 +57,7 @@ ruling), "another pass" (a review round), "the fix list" (the findings ledger).
 - `dev-tools`: the project and the repository, in prose.
 - `devtools`: in file and folder names (`devtools/`, `.devtools.toml`, `.devtools/`,
   `adopt-devtools`).
-- `dvt`: the marketplace, and the prefix of the plugins (`dvt-phase`, `dvt-milestone`).
+- `dvt`: the marketplace, and the prefix of the plugins (`dvtp`, `dvtm`).
 
 ## Commands
 
@@ -78,7 +78,7 @@ Before writing a module or a function, search the component index
 (`.devtools/components/`) for what already exists:
 
 ```bash
-python3 plugins/dvt-milestone/skills/components/scripts/components_index.py search <words>
+python3 plugins/dvtm/skills/components/scripts/components_index.py search <words>
 ```
 
 ## Before you finish

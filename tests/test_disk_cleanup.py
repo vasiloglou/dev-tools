@@ -959,7 +959,7 @@ def test_t45_a_helper_answer_that_cannot_be_used_is_none(box, monkeypatch, body)
 
 # ------------------------------------------------------------------ delivery (6.9)
 
-@pytest.mark.parametrize("plugin", ["dvt-phase", "dvt-milestone"])
+@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
 def test_t40_both_plugins_deliver_the_skill(plugin):
     spec = importlib.util.spec_from_file_location("phase_tool", ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
     phase_tool = importlib.util.module_from_spec(spec)
@@ -1829,7 +1829,7 @@ def test_t83_every_page_has_the_same_navigation(dc):
     assert navs["cleanup.html"][1] == ["cleanup.html"]
 
 
-@pytest.mark.parametrize("plugin", ["dvt-phase", "dvt-milestone"])
+@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
 def test_t84_the_built_skill_says_how_to_remove(plugin):
     text = (ROOT / "plugins" / plugin / "skills" / "disk-cleanup" / "SKILL.md").read_text()
     assert "disk_cleanup.py remove" in text and "--reviewed" in text and "--yes" in text

@@ -38,7 +38,7 @@ jobs:
       - name: Check generated plugins
         run: python3 devtools/build_plugins.py --check
       - name: Check the component index
-        run: python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict
+        run: python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
       - name: Judge every pull-request commit against its parent
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -93,19 +93,19 @@ jobs:
         run: python3 devtools/build_plugins.py --check
 
       - name: The component index is current, and no baseline is kept
-        run: python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict
+        run: python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
 
       - name: Judge the shipped hand-off rule examples
-        run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require
+        run: python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --require
 
       - name: Judge the shipped search requirement examples
-        run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require
+        run: python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require
 
       - name: Judge the shipped trial and rehearsal examples
-        run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require
+        run: python3 plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require
 
       - name: Judge the shipped phase branch examples
-        run: python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require
+        run: python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require
 
       - name: All tests
         run: uv run --no-project --python "${{ matrix.python }}" --with pytest python -m pytest tests -q -rs

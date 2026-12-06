@@ -10,7 +10,7 @@ import sys
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "plugins/dvt-phase/skills/components/scripts"
+SCRIPTS = ROOT / "plugins/dvtp/skills/components/scripts"
 INDEX = SCRIPTS / "components_index.py"
 RULES = SCRIPTS / "rules_check.py"
 
@@ -245,7 +245,7 @@ def test_staged_leads_and_working_tree_are_separate(repo):
 def test_phase_plan_resolves_receipt_ids_when_the_index_requires_search(repo):
     import importlib.util
 
-    script = ROOT / "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py"
+    script = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
     spec = importlib.util.spec_from_file_location("phase_search_test", script)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module

@@ -125,9 +125,9 @@ def test_error_and_read_only_controls(project):
     assert "candidates" not in failed and "spare.py" in failed["reason"]
 
 
-@pytest.mark.parametrize("workflow", ["phase", "milestone"])
-def test_distributed_commands(project, tmp_path, workflow):
-    plugin = ROOT / f"plugins/dvt-{workflow}/skills/components/scripts/components_index.py"
+@pytest.mark.parametrize(("workflow", "plugin_name"), [("phase", "dvtp"), ("milestone", "dvtm")])
+def test_distributed_commands(project, tmp_path, workflow, plugin_name):
+    plugin = ROOT / f"plugins/{plugin_name}/skills/components/scripts/components_index.py"
     args = ("reverse", "--target", "folio.core:rich")
     answer = run(project, *args)
     assert run(project, *args, cli=plugin) == answer

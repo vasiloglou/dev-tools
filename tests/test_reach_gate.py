@@ -39,7 +39,7 @@ def project(tmp_path):
     git(tmp_path,"config","user.email","fixture@example.org")
     (tmp_path/".devtools").mkdir()
     unit = tmp_path/".devtools/commit-checks"
-    plugin = SCRIPTS.parents[2]/"plugins/dvt-milestone"
+    plugin = SCRIPTS.parents[2]/"plugins/dvtm"
     command(tmp_path,sys.executable,str(plugin/"skills/commit-checks/scripts/install.py"),"--root",str(tmp_path)).check_returncode()
     (tmp_path/"app.py").write_text("def public(x):\n    return x\n")
     (tmp_path/POLICY).write_text(json.dumps({"version":1,"roots":{"cli":{"path":"app.py","name":"public"}},
@@ -123,7 +123,7 @@ def test_normal_entry_points_refuse_then_accept(project):
     (repo/"app.py").write_text("def public(x):\n    y = x + 1\n    return y\n")
     commit(repo)
     checks = repo/".devtools/commit-checks/scripts/check.py"
-    phase_tool = SCRIPTS.parents[2]/"plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py"
+    phase_tool = SCRIPTS.parents[2]/"plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
     def complete():
         return command(repo,sys.executable,str(phase_tool),"--root",str(repo),"complete","--phase","01")
     assert command(repo,sys.executable,str(checks),"--range","main..HEAD").returncode == 1
@@ -196,7 +196,7 @@ def test_automatic_begin_and_trusted_phase_coordinator(project):
     state.write_text("---\ncurrent_phase: 01\nphase_status: not_started\nbase_branch: main\ncompleted_phases: []\n---\n")
     (repo/".planning/ROADMAP.md").write_text("## Phase 1: Reader\n- **Slug:** reader\n- **Status:** not_started\n")
     (repo/".planning/DECISIONS.md").write_text("| DEC-001 | Owner |\n")
-    tool = SCRIPTS.parents[2]/"plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py"
+    tool = SCRIPTS.parents[2]/"plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
     args = [sys.executable,str(tool),"--root",str(repo)]
     begin = command(repo,*args,"advance","--to","context_approved","--override","DEC-001")
     assert begin.returncode == 0, begin.stdout + begin.stderr

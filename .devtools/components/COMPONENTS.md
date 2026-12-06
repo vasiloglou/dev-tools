@@ -4,7 +4,7 @@ What dev-tools' own code can already do, by capability. Search it before writing
 from the repository root:
 
 ```bash
-python3 plugins/dvt-milestone/skills/components/scripts/components_index.py search <what you need, in plain words>
+python3 plugins/dvtm/skills/components/scripts/components_index.py search <what you need, in plain words>
 ```
 
 The command runs the built copy of the index script, which reads its settings from
@@ -105,8 +105,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - dry run sync: sync.copies
 - dry run tag: plugins.release
 - duplicate names: components.index
-- dvt-milestone: plugins.build
-- dvt-phase: plugins.build
+- dvtm: plugins.build
+- dvtp: plugins.build
 - edited line that is no field: components.index
 - effective tracks: phase.coder_pool
 - entries to reread: components.index
@@ -393,8 +393,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_coders.py, tests/test_plugins.py
 
 ### plugins.build
-- does: Build the dvt-phase and dvt-milestone plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
-- verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvt-phase, dvt-milestone, installed from plugin note, plugin agents, file modes, remove stale plugin files
+- does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
+- verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files
 - status: canonical
 - modules: devtools/build_plugins.py
 - uses: (none)
@@ -406,7 +406,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-05. The builder ships the phase driver digest in both plugins for independent upgrade inspection.
 
 ### plugins.release
-- does: Release the plugins: status says whether a release is due or plugins/ is stale, bump raises the version and rebuilds, tag checks main, a clean tree, a fresh build and a real change, then makes plugins-vX.Y.Z with notes; --push and --github send it (release_plugins.py)
+- does: Release dvtm and dvtp: status says whether a release is due or plugins/ is stale, bump raises the version and rebuilds, tag checks main, a clean tree, a fresh build and a real change, then makes plugins-vX.Y.Z with notes; --push and --github send it (release_plugins.py)
 - verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION
 - status: canonical
 - modules: devtools/release_plugins.py
@@ -458,7 +458,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: commits.install, sync.copies
 - also_runs: components.index, components.rules, phase.state
 - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py
-- reread: 2026-12-02. The upgrade inspector rejects Git metadata destinations before selection or writes.
+- reread: 2026-12-06. The upgrade inspector recognizes both current and former plugin IDs in project settings.
 
 ### commits.install
 - does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync. Retain configured roots that resolve outside the growth scope, require explicit root choices before first adoption and prepare verified companion delivery, index refresh and an immutable GND trial in an isolated checkout (reach_adopt.py)
@@ -471,6 +471,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: handoff.notes
 - also_runs: components.index
 - tests: tests/test_commit_install.py, tests/test_reach_upgrade.py
+- reread: 2026-12-06. Adoption from a release checkout selects plugins/dvtp or plugins/dvtm for companion delivery.
 
 ### components.index
 - does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.; --index-only permits a supervisor to judge the search separately on its immutable Git view. Dispatches reachability queries to the isolated Python worker.
@@ -508,7 +509,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.rule_check
 - also_runs: components.index, phase.state
 - tests: tests/test_tools.py, tests/test_phase_branch_rules.py
-- notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Without GND, check, test and suggest print skip: and exit 0 (1 with --require); a check that could not run exits 2. It runs components_index.py facts and phase_tool.py facts as subprocesses and loads phase_tool.py with importlib (subsystem.rule_check), and keeps its own copy of phase_tool's PLAN_KEYS. In a dvt-milestone install its default phase_script is missing (that plugin ships no phase_tool.py), so check --phase cannot run there. check --base relays the index script's note: line when facts were read at the upstream of a base that is behind it.
+- notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Without GND, check, test and suggest print skip: and exit 0 (1 with --require); a check that could not run exits 2. It runs components_index.py facts and phase_tool.py facts as subprocesses and loads phase_tool.py with importlib (subsystem.rule_check), and keeps its own copy of phase_tool's PLAN_KEYS. In a dvtm install its default phase_script is missing (that plugin ships no phase_tool.py), so check --phase cannot run there. check --base relays the index script's note: line when facts were read at the upstream of a base that is behind it.
 - reread: 2026-12-02. Search and phase rule diagnostics identify the tested GND source revision 391db8de.
 
 ## Moving work between assistants and machines
@@ -609,7 +610,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## Where one script runs another
 
 ### subsystem.release
-- does: Release the plugins: release_plugins.py builds plugins/ through build_plugins.py, in memory for status and tag and on disk for bump
+- does: Release dvtm and dvtp: release_plugins.py builds plugins/ through build_plugins.py, in memory for status and tag and on disk for bump
 - verbs: release flow, bump and rebuild plugins
 - status: canonical
 - components: plugins.release, plugins.build

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release the Claude Code plugins in plugins/ (dvt-phase, dvt-milestone).
+"""Release the Claude Code plugins in plugins/ (dvtp, dvtm).
 
 Claude Code keeps an installed plugin until its version changes, so every change to the
 skills ships under a new version. A release takes two steps, matching how changes land:

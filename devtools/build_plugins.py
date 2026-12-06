@@ -5,8 +5,8 @@
     python3 devtools/build_plugins.py --check  # exit 1 if they differ from what a build writes
 
 Each workflow is its own plugin, because both have a skill called process-phase:
-``dvt-phase`` (the phase workflow, its agents and the component index) and
-``dvt-milestone`` (the milestone workflow and the component index). The marketplace at the
+``dvtp`` (the phase workflow, its agents and the component index) and
+``dvtm`` (the milestone workflow and the component index). The marketplace at the
 root of this repository lists both; a project installs one.
 
 A plugin is one copy shared by every project, so the build rewrites what in a synced copy
@@ -54,7 +54,7 @@ EXCLUDE = {"evals", "agents"}
 SKIP = {"__pycache__", ".DS_Store"}
 PROJECT_RULES = ".devtools/project.md"
 PLUGINS = {
-    "dvt-phase": {
+    "dvtp": {
         "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ "
                        "contract (process-phase, phase-tests), its helper agents, independent PR reviews "
                        "(review-pr), the component index, GitHub issue handling (handle-issue), "
@@ -85,10 +85,10 @@ PLUGINS = {
         },
         "agents": "agents",
         # A plugin's agents are named after the plugin.
-        "rewrites": [(r"`\.claude/agents/(phase-[\w-]+)\.md`", r"the `dvt-phase:\1` agent"),
-                     (r"`(phase-(?:implementer|researcher|test-writer|verifier|code-reviewer))`", r"`dvt-phase:\1`")],
+        "rewrites": [(r"`\.claude/agents/(phase-[\w-]+)\.md`", r"the `dvtp:\1` agent"),
+                     (r"`(phase-(?:implementer|researcher|test-writer|verifier|code-reviewer))`", r"`dvtp:\1`")],
     },
-    "dvt-milestone": {
+    "dvtm": {
         "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase "
                        "(start-milestone, process-milestone, process-phase), independent PR reviews "
                        "(review-pr), the component index, GitHub issue handling (handle-issue), "

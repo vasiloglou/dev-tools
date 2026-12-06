@@ -7,8 +7,8 @@
   "description": "The dev-tools development-process skills as Claude Code plugins. Install one workflow.",
   "plugins": [
     {
-      "name": "dvt-phase",
-      "source": "./plugins/dvt-phase",
+      "name": "dvtp",
+      "source": "./plugins/dvtp",
       "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
       "category": "development",
       "keywords": [
@@ -20,8 +20,8 @@
       ]
     },
     {
-      "name": "dvt-milestone",
-      "source": "./plugins/dvt-milestone",
+      "name": "dvtm",
+      "source": "./plugins/dvtm",
       "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
       "category": "development",
       "keywords": [
