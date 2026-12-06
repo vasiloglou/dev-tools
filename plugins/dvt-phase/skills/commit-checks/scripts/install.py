@@ -60,13 +60,11 @@ def gnd_rows(root, passive=False):
     return [{"name": "GND", "ok": info["ok"], "detail": info["detail"], "fix": info.get("fix", "")}]
 
 
-def deliver(unit, adoption):
-    if unit == UNIT:
-        return
-    sources = {Path(name): UNIT / name for name in RUNTIME}
-    plugin = UNIT.parents[1]
+def delivery_sources(origin, adoption):
+    sources = {Path(name): origin / name for name in RUNTIME}
+    plugin = origin.parents[1]
     manifest = Path(".claude-plugin/plugin.json")
-    if adoption not in {"sync", "source"} and UNIT.parent.name == "skills" and (plugin / manifest).is_file():
+    if adoption not in {"sync", "source"} and origin.parent.name == "skills" and (plugin / manifest).is_file():
         # These are the plugin tools that the staged and range runners need in
         # the judged tree. Never copy local settings or interpreter caches.
         package = [plugin / manifest]
@@ -77,6 +75,13 @@ def deliver(unit, adoption):
             package.extend(plugin.glob(pattern))
         for src in package:
             sources[Path("plugin") / src.relative_to(plugin)] = src
+    return sources
+
+
+def deliver(unit, adoption):
+    if unit == UNIT:
+        return
+    sources = delivery_sources(UNIT, adoption)
     if unit.exists():
         for name, src in sources.items():
             dest = unit / name

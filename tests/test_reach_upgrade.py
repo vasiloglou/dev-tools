@@ -191,3 +191,81 @@ def test_no_python_and_duplicate_callable(tmp_path):
     head = save(tmp_path)
     row, = inspect(tmp_path, head)["candidates"]
     assert row["head"] == "ambiguous top-level callable" and not row["selectable"]
+
+
+def adoption_api(monkeypatch):
+    path = ROOT/"skills/commit-checks/scripts"
+    monkeypatch.syspath_prepend(str(path))
+    import reach_adopt
+    return reach_adopt
+
+
+def test_prepare_and_publish(project, tmp_path, monkeypatch):
+    adopter = adoption_api(monkeypatch)
+    repo, base = project
+    shadow = tmp_path/"shadow"
+    git(repo, "clone", "-q", str(repo), str(shadow))
+    names = adopter.prepare(repo, shadow, base, base, ["demo"])
+    assert not (repo/POLICY).exists()
+    assert "docs/components/modules/demo.md" in names
+    assert not git(repo, "status", "--porcelain")
+    assert set(adopter.publish(repo, shadow, names, base)) == set(names)
+    policy = json.loads((repo/POLICY).read_bytes())
+    assert policy["roots"]["demo"]["path"] == "src/demo/cli.py"
+    assert adopter.publish(repo, shadow, names, base) == []
+    assert git(repo, "diff", "--cached") == "" and git(repo, "rev-parse", "HEAD") == base
+    head = save(repo)
+    shadow = tmp_path/"second"
+    git(repo, "clone", "-q", str(repo), str(shadow))
+    again = adopter.prepare(repo, shadow, base, head, [])
+    assert adopter.publish(repo, shadow, again, head) == []
+
+
+def test_respect_declines_and_existing_files(project, tmp_path, monkeypatch):
+    adopter = adoption_api(monkeypatch)
+    repo, base = project
+    shadow = tmp_path/"shadow"
+    git(repo, "clone", "-q", str(repo), str(shadow))
+    put(repo, ".devtools/reach-upgrade.json", '{"standalone":true}\n')
+    adopter.set_declined(repo, True)
+    with pytest.raises(ValueError, match="declined"):
+        adopter.prepare(repo, shadow, base, base, ["demo"])
+    adopter.set_declined(repo, False)
+    assert adopter.preference(repo) == {"standalone":True,"declined":False}
+    put(repo, ".github/workflows/components-check.yml", "name: custom\n")
+    with pytest.raises(ValueError, match="local file"):
+        adopter.prepare(repo, shadow, base, base, ["my-cli=src/demo/cli.py:main"])
+    assert (repo/".github/workflows/components-check.yml").read_text() == "name: custom\n"
+    assert not (repo/POLICY).exists()
+
+
+def test_review_publish_preserves_preparation_input(project, tmp_path, monkeypatch):
+    adopter = adoption_api(monkeypatch)
+    repo, head = project
+    shadow = tmp_path/"shadow"
+    git(repo, "clone", "-q", str(repo), str(shadow))
+    names = adopter.prepare(repo, shadow, head, head, ["demo"])
+    put(repo, POLICY, '{"threshold":50}')
+    with pytest.raises(ValueError, match="changed during preparation"):
+        adopter.publish(repo, shadow, names, head)
+    assert (repo/POLICY).read_text() == '{"threshold":50}'
+    assert not (repo/UNIT).exists()
+
+
+def test_review_prior_install_and_unrelated_ci(project, tmp_path, monkeypatch):
+    adopter = adoption_api(monkeypatch)
+    repo, base = project
+    hook = PLUGIN/"skills/commit-checks/hooks/pre-commit"
+    put(repo, UNIT+"/hooks/pre-commit", hook.read_bytes())
+    (repo/UNIT/"hooks/pre-commit").chmod(0o750)
+    manifest = (PLUGIN/".claude-plugin/plugin.json").read_text()
+    prior = manifest.replace(json.loads(manifest)["version"], "0.1.46")
+    put(repo, UNIT+"/plugin/.claude-plugin/plugin.json", prior)
+    put(repo, ".github/workflows/lint.yml", "steps:\n  - run: semver --range '>=1.0' 1.2.3\n")
+    head = save(repo)
+    shadow = tmp_path/"shadow"
+    git(repo, "clone", "-q", str(repo), str(shadow))
+    names = adopter.prepare(repo, shadow, base, head, ["demo"])
+    assert ".github/workflows/lint.yml" not in names
+    assert POLICY in adopter.publish(repo, shadow, names, head)
+

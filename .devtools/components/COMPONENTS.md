@@ -457,13 +457,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: commits.install
 - also_runs: components.index, components.rules, phase.state
 - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py
-- reread: 2026-12-02. The GND readiness diagnostic now prints the install command pinned to 391db8de.
+- reread: 2026-12-02. The upgrade inspector rejects Git metadata destinations before selection or writes.
 
 ### commits.install
-- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync
+- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync. Prepare explicit root choices, verified companion delivery and index refresh in an isolated checkout (reach_adopt.py)
 - verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness
 - status: canonical
-- modules: skills/commit-checks/scripts/install.py
+- modules: skills/commit-checks/scripts/install.py, skills/commit-checks/scripts/reach_adopt.py
 - uses: (none)
 - used_by: (none)
 - runs: commits.check

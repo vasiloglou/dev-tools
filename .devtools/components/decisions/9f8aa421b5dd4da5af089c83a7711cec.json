@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Prepare project delivery using installer sources, the existing index writer and the revision-bound inspector.",
+  "files": [
+    "skills/commit-checks/scripts/reach_adopt.py"
+  ],
+  "receipts": [
+    "e293780488434130a2ed449248524870",
+    "c1ffcbf98fab4fbfa5d5b1f41b35ab20"
+  ],
+  "version": 1,
+  "id": "9f8aa421b5dd4da5af089c83a7711cec"
+}

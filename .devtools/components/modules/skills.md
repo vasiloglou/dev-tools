@@ -89,9 +89,25 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 | `git(root, *args, optional)` | function | 22 | (no docstring) |
 | `unit_location(root)` | function | 31 | The unit location and how the project acquired it. |
 | `gnd_rows(root, passive)` | function | 50 | (no docstring) |
-| `deliver(unit, adoption)` | function | 63 | (no docstring) |
-| `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 95 | (no docstring) |
-| `main()` | function | 154 | (no docstring) |
+| `delivery_sources(origin, adoption)` | function | 63 | (no docstring) |
+| `deliver(unit, adoption)` | function | 81 | (no docstring) |
+| `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 100 | (no docstring) |
+| `main()` | function | 159 | (no docstring) |
+
+## skills.commit-checks.scripts.reach_adopt — `skills/commit-checks/scripts/reach_adopt.py`
+Components: commits.install
+Prepare reachability adoption in a disposable checkout before publishing verified files.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `preference(project)` | function | 18 | (no docstring) |
+| `atomic(path, data, mode)` | function | 26 | (no docstring) |
+| `set_declined(project, declined)` | function | 38 | (no docstring) |
+| `select_policy(repo, base, head, choices)` | function | 45 | (no docstring) |
+| `release_plugin(mapped)` | function | 77 | (no docstring) |
+| `companions(project, mapped, declined, previous)` | function | 87 | (no docstring) |
+| `prepare(project, shadow, base, head, choices, previous)` | function | 130 | Only the disposable checkout receives the policy, managed files and refreshed index. |
+| `publish(project, shadow, names, prepared_from)` | function | 177 | Validate every preimage before the first replace. Completed writes are safe to retry. |
 
 ## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
 Components: commits.check

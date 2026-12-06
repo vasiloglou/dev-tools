@@ -1,0 +1,12 @@
+{
+  "skills/commit-checks/scripts/install.py": [
+    "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9"
+  ],
+  "skills/commit-checks/scripts/reach_gate.py": [
+    "31242b7e1d54426bbd044a1c1af286276dbaffb299a09b12af99b76c6289521f"
+  ],
+  ".claude-plugin/plugin.json": [
+    "2227148db676f427d85facc759ec9094b399c037e914ab31e9e323a7c582f070",
+    "3dec4a647e2aee11230c28b4763bc97b3bc87393b81e9f3bd8b11a34168634d7"
+  ]
+}

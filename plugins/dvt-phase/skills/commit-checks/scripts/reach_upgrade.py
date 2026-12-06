@@ -27,7 +27,7 @@ VERIFIER_FILES = ("reach_evidence.py", "reach_evidence.orm.json", "reach_changes
 
 def local(repo, name):
     path = repo / safe(name)
-    if path.resolve() != path:
+    if any(part.casefold() == ".git" for part in safe(name).parts) or path.resolve() != path:
         raise ValueError(f"{name}: expected an in-project path without symlinks")
     return path
 
