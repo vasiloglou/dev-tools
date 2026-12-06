@@ -1,0 +1,59 @@
+{
+  "query": "git diff reachability classification",
+  "time": "2026-12-06T00:46:18.593324+00:00",
+  "head": "936f859fe56d6d7cc6a82d5797523d489db7fe1f",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "component",
+      "id": "phase.codex_gate"
+    },
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.review_tool.unquote",
+        "skills.milestone.process-phase.scripts.review_tool.header_paths",
+        "skills.milestone.process-phase.scripts.review_tool.split_diff",
+        "skills.milestone.process-phase.scripts.review_tool.checkout_root",
+        "skills.milestone.process-phase.scripts.review_tool.git"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/codex_gate.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.codex_gate.git_environment",
+        "skills.phase.process-phase.scripts.codex_gate.git"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "f1818a72016f4ddd97b29448149fd298"
+}

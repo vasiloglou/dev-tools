@@ -1,0 +1,2644 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index a05a6be..9f1186e 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -411,10 +411,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The component index
+ 
+ ### commits.check
+-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view
++- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py)
+ - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
+ - status: canonical
+-- modules: skills/commit-checks/scripts/check.py
++- modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py
+ - uses: (none)
+ - used_by: (none)
+ - runs: components.index, components.rules, phase.state
+diff --git a/.devtools/components/decisions/f8666f9c17784ed59c2dc63f01df30b2.json b/.devtools/components/decisions/f8666f9c17784ed59c2dc63f01df30b2.json
+new file mode 100644
+index 0000000..0de8c25
+--- /dev/null
++++ b/.devtools/components/decisions/f8666f9c17784ed59c2dc63f01df30b2.json
+@@ -0,0 +1,12 @@
++{
++  "action": "adapt",
++  "reason": "Reuse the commit checker Git reader; the classifier adds immutable Python change obligations and source anchors.",
++  "files": [
++    "skills/commit-checks/scripts/reach_changes.py"
++  ],
++  "receipts": [
++    "f1818a72016f4ddd97b29448149fd298"
++  ],
++  "version": 1,
++  "id": "f8666f9c17784ed59c2dc63f01df30b2"
++}
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 3b9a7cb..908a793 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -71,14 +71,14 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
+ | `inside(root, name)` | function | 22 | (no docstring) |
+ | `read_object(path)` | function | 29 | (no docstring) |
+ | `git(root, *args, env, data)` | function | 38 | (no docstring) |
+-| `locations(root)` | function | 45 | Find installed tools from the sync map, plugin settings or conventional destinations. |
+-| `requirements(root)` | function | 124 | (no docstring) |
+-| `readiness(root, required, command, env, passive)` | function | 138 | (no docstring) |
+-| `run_check(root, env, label, argv)` | function | 161 | (no docstring) |
+-| `command_overrides(root, paths, phase, planning)` | function | 175 | (no docstring) |
+-| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 200 | (no docstring) |
+-| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 283 | (no docstring) |
+-| `main()` | function | 318 | (no docstring) |
++| `locations(root)` | function | 46 | Find installed tools from the sync map, plugin settings or conventional destinations. |
++| `requirements(root)` | function | 125 | (no docstring) |
++| `readiness(root, required, command, env, passive)` | function | 139 | (no docstring) |
++| `run_check(root, env, label, argv)` | function | 162 | (no docstring) |
++| `command_overrides(root, paths, phase, planning)` | function | 176 | (no docstring) |
++| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 201 | (no docstring) |
++| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 284 | (no docstring) |
++| `main()` | function | 319 | (no docstring) |
+ 
+ ## skills.commit-checks.scripts.install — `skills/commit-checks/scripts/install.py`
+ Components: commits.install
+@@ -93,6 +93,24 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
+ | `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 94 | (no docstring) |
+ | `main()` | function | 153 | (no docstring) |
+ 
++## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
++Components: commits.check
++Classify immutable Python changes for the reachability evidence gate.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `local_base(repo, start, original_target, current_base)` | function | 20 | Carry the start snapshot forward across an upstream merge or rebase. |
++| `inventory(repo, revision)` | function | 35 | (no docstring) |
++| `scope(policy)` | function | 47 | (no docstring) |
++| `changes(repo, old, new)` | function | 65 | (no docstring) |
++| `Source` | class | 78 | (no docstring) |
++| `Source.visit(self, node, owner)` | method | 93 | (no docstring) |
++| `Source.anchors(self, changed, surviving)` | method | 107 | (no docstring) |
++| `arms(definition)` | function | 118 | (no docstring) |
++| `paired_paths(old, new)` | function | 147 | Map old paths to identical paths, unique exact renames or absence. |
++| `root_paths(repo, base, head, roots)` | function | 161 | Return path-level observations; symbol resolution belongs to the verifier. |
++| `classify_changes(repo, base, head, *, policy, declared_removals)` | function | 170 | (no docstring) |
++
+ ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
+ Components: components.index
+ Generate and search the component catalog using source ASTs, never package imports.
+diff --git a/.devtools/components/receipts/f1818a72016f4ddd97b29448149fd298.json b/.devtools/components/receipts/f1818a72016f4ddd97b29448149fd298.json
+new file mode 100644
+index 0000000..7898052
+--- /dev/null
++++ b/.devtools/components/receipts/f1818a72016f4ddd97b29448149fd298.json
+@@ -0,0 +1,59 @@
++{
++  "query": "git diff reachability classification",
++  "time": "2026-12-06T00:46:18.593324+00:00",
++  "head": "936f859fe56d6d7cc6a82d5797523d489db7fe1f",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "components.index"
++    },
++    {
++      "kind": "component",
++      "id": "phase.codex_gate"
++    },
++    {
++      "kind": "component",
++      "id": "phase.state"
++    },
++    {
++      "kind": "module",
++      "id": "skills/milestone/process-phase/scripts/review_tool.py",
++      "symbols": [
++        "skills.milestone.process-phase.scripts.review_tool.unquote",
++        "skills.milestone.process-phase.scripts.review_tool.header_paths",
++        "skills.milestone.process-phase.scripts.review_tool.split_diff",
++        "skills.milestone.process-phase.scripts.review_tool.checkout_root",
++        "skills.milestone.process-phase.scripts.review_tool.git"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/codex_gate.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.codex_gate.git_environment",
++        "skills.phase.process-phase.scripts.codex_gate.git"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "f1818a72016f4ddd97b29448149fd298"
++}
+diff --git a/.planning/milestones/reachability-evidence/notes/phase-1-approval.sha256 b/.planning/milestones/reachability-evidence/notes/phase-1-approval.sha256
+new file mode 100644
+index 0000000..7cd5e3c
+--- /dev/null
++++ b/.planning/milestones/reachability-evidence/notes/phase-1-approval.sha256
+@@ -0,0 +1 @@
++31d1e0288b8e4293aba8c333937979777ab03aebce21bd39cb2b389890335af6  .planning/milestones/reachability-evidence/notes/phase-1-spec.md
+diff --git a/.planning/milestones/reachability-evidence/notes/phase-1-spec.md b/.planning/milestones/reachability-evidence/notes/phase-1-spec.md
+index 6c68475..bfcb299 100644
+--- a/.planning/milestones/reachability-evidence/notes/phase-1-spec.md
++++ b/.planning/milestones/reachability-evidence/notes/phase-1-spec.md
+@@ -57,3 +57,9 @@ Planning estimate: 120–220 source lines and 100–180 fixture/test lines. Meas
+ ## Approval instrument
+ 
+ The owner rules on this spec after the milestone plan gate. Record the approved digest. Before adding a new module, record the reuse search receipt and decision against its actual path. This draft authorizes no code changes.
++
++## Phase 1 delegated ruling
++
++Delegated approval (auto=true), 2026-12-05, from the owner's invocation of process-milestone reachability-evidence. Receipt f1818a72016f4ddd97b29448149fd298 located commits.check and components.reach. Place the classifier beside commits.check, sharing its immutable Git reader. Retain the proposed budget as an estimate and report measured size. Claude via the released review helper reviews the phase diff. The focused classifier tests, generated plugins and strict index are the phase gates. The broad matrix belongs to milestone close.
++
++Implement the specified function-scope arm boundary and retain smaller module/class removals by declaration. For phase-local attribution compare the saved phase-start tree after integrating the updated upstream base with Git merge-tree, then compare that tree with the phase head. Refuse conflicts and ambiguous merge bases explicitly. Bind old source anchors to the resulting immutable tree, retain the recorded start and upstream SHAs, and use the actual phase-start tree when no upstream update intervened. Test an upstream-only deletion and an independent phase-owned deletion under both merge and rebase. Phase 3 owns the phase caller. The phase 2 replay controls remain assigned to the plan's section 9.
+diff --git a/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/BRIEF.md b/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/BRIEF.md
+new file mode 100644
+index 0000000..7044039
+--- /dev/null
++++ b/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/BRIEF.md
+@@ -0,0 +1,87 @@
++# Review brief: a phase's diff
++
++You are an independent reviewer, working in a different tool from the one that produced
++this work. Nothing here asks you to agree with it. Answer from the files themselves, not
++from any summary of them, including this brief's.
++
++## The question
++
++Does the classifier satisfy the approved phase 1 contract over immutable source revisions and conservatively report the relevant growth and deletion subjects?
++
++## Claims to test
++
++The author claims what follows. For each, try to show where it is false: a claim is
++met only if you looked for the case that breaks it and did not find one.
++
++- C1. Both merge and rebase fixtures preserve a local deletion and exclude an upstream-only removal.
++- C2. Growth anchors tie counted additions to head statements; partial deletions carry base spans.
++
++## The change under review
++
++The work from `936f859` to the working tree at `936f859fe56d` with uncommitted changes. Its diff is `.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/diff.patch`.
++
++## What to read
++
++Paths are relative to the repository root, the directory you start in. Before you rely
++on a file, check its SHA-256 (`shasum -a 256 <path>`); if one differs, say so first in
++your answer: you are not reading the bytes this brief names.
++
++| File | SHA-256 |
++|---|---|
++| `.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/diff.patch` | `6adce0a7dc3a439cef2b92e2c2b828bd507876e5cc062a9d737a6578279bf04a` |
++| `.devtools/components/COMPONENTS.md` | `a5254572a2a2d95ab8d23caa894bd9cde7c6015eef6a7a525c2cd0df97ca1b67` |
++| `.devtools/components/decisions/f8666f9c17784ed59c2dc63f01df30b2.json` | `4ea2049e556a7798489116350870808af73f8b27ed219595237f4aec59980eec` |
++| `.devtools/components/modules/skills.md` | `8f77163daa7bc9abbd2c962ab7c7da82c5f6574a91356c8724e8fb680b81dfcd` |
++| `.devtools/components/receipts/f1818a72016f4ddd97b29448149fd298.json` | `49cd7dcfbf3b4f943459fc394d73ef21bccbb0099c02ce242e44b2cfdf544c2b` |
++| `.planning/milestones/reachability-evidence/notes/phase-1-approval.sha256` | `7fff47d2a06368e18b533bded11a7576f5a8c7a55130b34fcf32b6f9775fb104` |
++| `.planning/milestones/reachability-evidence/notes/phase-1-spec.md` | `31d1e0288b8e4293aba8c333937979777ab03aebce21bd39cb2b389890335af6` |
++| `devtools/PLUGIN_VERSION` | `a7f94bf3ea19f1e365fe391914734285127f1cd84e2bdfc74c244d81774910b6` |
++| `docs/adopt.html` | `cc8277cd6c8092973679132e472bc208f7c2fda124ee27ec3a69bad4919a991f` |
++| `plugins/dvt-milestone/.claude-plugin/plugin.json` | `7ebe48fa28e673fe0b15f1b3924a7aaeb4d2818ec549de4590a4433534e1c624` |
++| `plugins/dvt-milestone/skills/commit-checks/scripts/reach_changes.py` | `2d4474ae15c7e3daf2a61c81e697b311b1557b0c7a0261c1b4694b7a6ca900fe` |
++| `plugins/dvt-phase/.claude-plugin/plugin.json` | `0b2999e065d989f9aeaf31d14bb8d7ae19dabf38353cb6111e53ec7befb92352` |
++| `plugins/dvt-phase/skills/commit-checks/scripts/reach_changes.py` | `2d4474ae15c7e3daf2a61c81e697b311b1557b0c7a0261c1b4694b7a6ca900fe` |
++| `skills/commit-checks/scripts/reach_changes.py` | `2d4474ae15c7e3daf2a61c81e697b311b1557b0c7a0261c1b4694b7a6ca900fe` |
++| `tests/test_reach_changes.py` | `38a529d8d758d2cba61dab3116af3f2c2e60659f2a71e019569ffea3ade5c1b3` |
++
++You may read anything else in the repository that helps you answer.
++
++## A standing check: code fitted to its examples
++
++Whatever the question above, also look in the code this change adds or changes for a
++solution that handles the examples in its tests and fixtures, and not the whole class of
++input it is given:
++
++- a regular expression, string split, slice or index over structured text (JSON, YAML,
++  TOML, source code, paths, command lines) that a parser or an existing reader in this
++  repository already reads;
++- a pattern over output this project renders itself (a report, a table, a log line), where
++  the code could have been handed the data instead;
++- a pattern fitted to the fixtures: it matches every committed example and fails on a
++  legal input with other whitespace, quoting, casing, nesting, Unicode or a line break;
++- a branch on one literal name, file or message, added to make one case pass;
++- a second matcher for something an existing helper already does.
++
++A regular expression is not a finding in itself: one that states the whole grammar of a
++flat token (an identifier, a version number, a hex digest) is the right tool. For each
++suspect, build a legal input that the tests and fixtures lack and run the code on it.
++Report a finding only with that input: what the code returned and what it should have
++returned. A suspicion with no breaking input is style: label it so. In your list of what
++you checked, name each matcher you tried and the input you tried it with.
++
++## Rules
++
++- Read only. Do not edit, create, stage, commit, push or post anything.
++- Do not open `.env` files, keys, tokens, `auth.json` or any other credential file, and do
++  not print environment variables. If you need one, name it and go on without it.
++- A finding names its file and line and the consequence someone would observe. Run what
++  you can to show it; where you only read, say so.
++
++## What to return
++
++1. Findings, each with an id (F1, F2, ...), file and line, what is wrong, the observable
++   consequence, and how to reproduce it. A finding with no observable consequence is
++   style: label it so.
++2. What you checked and found true.
++3. What you could not check, and why.
++4. A last line: `VERDICT: APPROVE` or `VERDICT: CHANGES_REQUESTED`.
+diff --git a/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/FINDINGS.md b/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/FINDINGS.md
+new file mode 100644
+index 0000000..e78349c
+--- /dev/null
++++ b/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/FINDINGS.md
+@@ -0,0 +1,15 @@
++# Phase 1 first review
++
++| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
++|---|---|---|---|---|---|---|
++| F1 | Git colors hide growth | yes | blocking | fixed | phase-1-r2 input | Both color settings failed before disabling color. |
++| F2 | Python 3.12+ drops literal lines of f-strings | yes | blocking | fixed | phase-1-r2 input | Named token families retain literal lines. |
++| F3 | Comment-only declaration and wrong owner | yes | hardening | fixed | phase-1-r2 input | Require overlap with removed code and report the enclosing owner of the overlap. |
++| F4 | Untouched duplicate arms emit obligations | yes | hardening | fixed | phase-1-r2 input | Skip unchanged AST definitions before arm pairing. |
++| F5 | Repeated qualified definitions refuse the comparison | yes | hardening | deferred | — | Delegated ruling under the approved phase 1 diagnostic option. Surface the ambiguous name. Pin refusing behavior for a property setter. Distinguish classifier ambiguity from snapshot limitations during phase 2. |
++| F6 | Directory exclusions select descendants | yes | hardening | fixed | phase-1-r2 input | Compare path components against exclusion globs. |
++| F7 | Conflicted phase-base merge loses diagnostic | yes | hardening | fixed | phase-1-r2 input | Preserve merge-tree diagnostics on stdout. Conflict fixture checks path. |
++| F8 | Local installation omits classifier | yes | blocking | fixed | phase-1-r2 input | Include runtime companion and verify installed bytes. |
++| F9 | Missing phase 1 test cases | yes | completeness | fixed | phase-1-r2 input | Exercise CLI exits, class deletion, ambiguous move, nested ownership, Git config, scope, and immutable comparisons. |
++
++Round budget is two reads unless a verified blocker needs a further repair. One independent Claude reviewer. Full suite reserved for close.
+diff --git a/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/brief.json b/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/brief.json
+new file mode 100644
+index 0000000..3b170fd
+--- /dev/null
++++ b/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/brief.json
+@@ -0,0 +1,79 @@
++{
++  "base": "936f859",
++  "claims": [
++    "Both merge and rebase fixtures preserve a local deletion and exclude an upstream-only removal.",
++    "Growth anchors tie counted additions to head statements; partial deletions carry base spans."
++  ],
++  "created": "2026-12-06T00:49:19.471672+00:00",
++  "deleted": [],
++  "dirty": true,
++  "files": [
++    {
++      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/diff.patch",
++      "sha256": "6adce0a7dc3a439cef2b92e2c2b828bd507876e5cc062a9d737a6578279bf04a"
++    },
++    {
++      "path": ".devtools/components/COMPONENTS.md",
++      "sha256": "a5254572a2a2d95ab8d23caa894bd9cde7c6015eef6a7a525c2cd0df97ca1b67"
++    },
++    {
++      "path": ".devtools/components/decisions/f8666f9c17784ed59c2dc63f01df30b2.json",
++      "sha256": "4ea2049e556a7798489116350870808af73f8b27ed219595237f4aec59980eec"
++    },
++    {
++      "path": ".devtools/components/modules/skills.md",
++      "sha256": "8f77163daa7bc9abbd2c962ab7c7da82c5f6574a91356c8724e8fb680b81dfcd"
++    },
++    {
++      "path": ".devtools/components/receipts/f1818a72016f4ddd97b29448149fd298.json",
++      "sha256": "49cd7dcfbf3b4f943459fc394d73ef21bccbb0099c02ce242e44b2cfdf544c2b"
++    },
++    {
++      "path": ".planning/milestones/reachability-evidence/notes/phase-1-approval.sha256",
++      "sha256": "7fff47d2a06368e18b533bded11a7576f5a8c7a55130b34fcf32b6f9775fb104"
++    },
++    {
++      "path": ".planning/milestones/reachability-evidence/notes/phase-1-spec.md",
++      "sha256": "31d1e0288b8e4293aba8c333937979777ab03aebce21bd39cb2b389890335af6"
++    },
++    {
++      "path": "devtools/PLUGIN_VERSION",
++      "sha256": "a7f94bf3ea19f1e365fe391914734285127f1cd84e2bdfc74c244d81774910b6"
++    },
++    {
++      "path": "docs/adopt.html",
++      "sha256": "cc8277cd6c8092973679132e472bc208f7c2fda124ee27ec3a69bad4919a991f"
++    },
++    {
++      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
++      "sha256": "7ebe48fa28e673fe0b15f1b3924a7aaeb4d2818ec549de4590a4433534e1c624"
++    },
++    {
++      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/reach_changes.py",
++      "sha256": "2d4474ae15c7e3daf2a61c81e697b311b1557b0c7a0261c1b4694b7a6ca900fe"
++    },
++    {
++      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
++      "sha256": "0b2999e065d989f9aeaf31d14bb8d7ae19dabf38353cb6111e53ec7befb92352"
++    },
++    {
++      "path": "plugins/dvt-phase/skills/commit-checks/scripts/reach_changes.py",
++      "sha256": "2d4474ae15c7e3daf2a61c81e697b311b1557b0c7a0261c1b4694b7a6ca900fe"
++    },
++    {
++      "path": "skills/commit-checks/scripts/reach_changes.py",
++      "sha256": "2d4474ae15c7e3daf2a61c81e697b311b1557b0c7a0261c1b4694b7a6ca900fe"
++    },
++    {
++      "path": "tests/test_reach_changes.py",
++      "sha256": "38a529d8d758d2cba61dab3116af3f2c2e60659f2a71e019569ffea3ade5c1b3"
++    }
++  ],
++  "head": "936f859fe56d6d7cc6a82d5797523d489db7fe1f",
++  "left_out": [],
++  "notes": [],
++  "pr": null,
++  "question": "Does the classifier satisfy the approved phase 1 contract over immutable source revisions and conservatively report the relevant growth and deletion subjects?",
++  "subject": "phase",
++  "version": 1
++}
+diff --git a/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/diff.patch b/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/diff.patch
+new file mode 100644
+index 0000000..b2b20b6
+--- /dev/null
++++ b/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/diff.patch
+@@ -0,0 +1,1056 @@
++diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
++index a05a6be..9f1186e 100644
++--- a/.devtools/components/COMPONENTS.md
+++++ b/.devtools/components/COMPONENTS.md
++@@ -411,10 +411,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
++ ## The component index
++ 
++ ### commits.check
++-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view
+++- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py)
++ - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
++ - status: canonical
++-- modules: skills/commit-checks/scripts/check.py
+++- modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py
++ - uses: (none)
++ - used_by: (none)
++ - runs: components.index, components.rules, phase.state
++diff --git a/.devtools/components/decisions/f8666f9c17784ed59c2dc63f01df30b2.json b/.devtools/components/decisions/f8666f9c17784ed59c2dc63f01df30b2.json
++new file mode 100644
++index 0000000..0de8c25
++--- /dev/null
+++++ b/.devtools/components/decisions/f8666f9c17784ed59c2dc63f01df30b2.json
++@@ -0,0 +1,12 @@
+++{
+++  "action": "adapt",
+++  "reason": "Reuse the commit checker Git reader; the classifier adds immutable Python change obligations and source anchors.",
+++  "files": [
+++    "skills/commit-checks/scripts/reach_changes.py"
+++  ],
+++  "receipts": [
+++    "f1818a72016f4ddd97b29448149fd298"
+++  ],
+++  "version": 1,
+++  "id": "f8666f9c17784ed59c2dc63f01df30b2"
+++}
++diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
++index 3b9a7cb..3a446e5 100644
++--- a/.devtools/components/modules/skills.md
+++++ b/.devtools/components/modules/skills.md
++@@ -93,6 +93,24 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
++ | `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 94 | (no docstring) |
++ | `main()` | function | 153 | (no docstring) |
++ 
+++## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
+++Components: commits.check
+++Classify immutable Python changes for the reachability evidence gate.
+++
+++| Symbol | Kind | Line | Summary |
+++| --- | --- | --- | --- |
+++| `local_base(repo, start, original_target, current_base)` | function | 20 | Carry the start snapshot forward across an upstream merge or rebase. |
+++| `inventory(repo, revision)` | function | 35 | (no docstring) |
+++| `scope(policy)` | function | 47 | (no docstring) |
+++| `changes(repo, old, new)` | function | 64 | (no docstring) |
+++| `Source` | class | 77 | (no docstring) |
+++| `Source.visit(self, node, owner)` | method | 91 | (no docstring) |
+++| `Source.anchors(self, changed, surviving)` | method | 105 | (no docstring) |
+++| `arms(definition)` | function | 116 | (no docstring) |
+++| `paired_paths(old, new)` | function | 145 | Map old paths to identical paths, unique exact renames or absence. |
+++| `root_paths(repo, base, head, roots)` | function | 159 | Return path-level observations; symbol resolution belongs to the verifier. |
+++| `classify_changes(repo, base, head, *, policy, declared_removals)` | function | 168 | (no docstring) |
+++
++ ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
++ Components: components.index
++ Generate and search the component catalog using source ASTs, never package imports.
++diff --git a/.devtools/components/receipts/f1818a72016f4ddd97b29448149fd298.json b/.devtools/components/receipts/f1818a72016f4ddd97b29448149fd298.json
++new file mode 100644
++index 0000000..7898052
++--- /dev/null
+++++ b/.devtools/components/receipts/f1818a72016f4ddd97b29448149fd298.json
++@@ -0,0 +1,59 @@
+++{
+++  "query": "git diff reachability classification",
+++  "time": "2026-12-06T00:46:18.593324+00:00",
+++  "head": "936f859fe56d6d7cc6a82d5797523d489db7fe1f",
+++  "modules": [
+++    "devtools/build_plugins.py",
+++    "devtools/from_gsd.py",
+++    "devtools/release_plugins.py",
+++    "devtools/sync.py",
+++    "skills/coders/scripts/coders_tool.py",
+++    "skills/commit-checks/scripts/check.py",
+++    "skills/commit-checks/scripts/install.py",
+++    "skills/components/scripts/components_index.py",
+++    "skills/components/scripts/python_reach.py",
+++    "skills/components/scripts/rules_check.py",
+++    "skills/dev-handoff/scripts/handoff.py",
+++    "skills/milestone/process-phase/scripts/review_tool.py",
+++    "skills/phase/process-phase/scripts/coder_pool.py",
+++    "skills/phase/process-phase/scripts/codex_gate.py",
+++    "skills/phase/process-phase/scripts/phase_tool.py",
+++    "skills/phase/process-phase/scripts/review_tool.py",
+++    "skills/phase/pytest/phase_selection.py"
+++  ],
+++  "hits": [
+++    {
+++      "kind": "component",
+++      "id": "components.index"
+++    },
+++    {
+++      "kind": "component",
+++      "id": "phase.codex_gate"
+++    },
+++    {
+++      "kind": "component",
+++      "id": "phase.state"
+++    },
+++    {
+++      "kind": "module",
+++      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+++      "symbols": [
+++        "skills.milestone.process-phase.scripts.review_tool.unquote",
+++        "skills.milestone.process-phase.scripts.review_tool.header_paths",
+++        "skills.milestone.process-phase.scripts.review_tool.split_diff",
+++        "skills.milestone.process-phase.scripts.review_tool.checkout_root",
+++        "skills.milestone.process-phase.scripts.review_tool.git"
+++      ]
+++    },
+++    {
+++      "kind": "module",
+++      "id": "skills/phase/process-phase/scripts/codex_gate.py",
+++      "symbols": [
+++        "skills.phase.process-phase.scripts.codex_gate.git_environment",
+++        "skills.phase.process-phase.scripts.codex_gate.git"
+++      ]
+++    }
+++  ],
+++  "version": 1,
+++  "id": "f1818a72016f4ddd97b29448149fd298"
+++}
++diff --git a/.planning/milestones/reachability-evidence/notes/phase-1-approval.sha256 b/.planning/milestones/reachability-evidence/notes/phase-1-approval.sha256
++new file mode 100644
++index 0000000..7cd5e3c
++--- /dev/null
+++++ b/.planning/milestones/reachability-evidence/notes/phase-1-approval.sha256
++@@ -0,0 +1 @@
+++31d1e0288b8e4293aba8c333937979777ab03aebce21bd39cb2b389890335af6  .planning/milestones/reachability-evidence/notes/phase-1-spec.md
++diff --git a/.planning/milestones/reachability-evidence/notes/phase-1-spec.md b/.planning/milestones/reachability-evidence/notes/phase-1-spec.md
++index 6c68475..bfcb299 100644
++--- a/.planning/milestones/reachability-evidence/notes/phase-1-spec.md
+++++ b/.planning/milestones/reachability-evidence/notes/phase-1-spec.md
++@@ -57,3 +57,9 @@ Planning estimate: 120–220 source lines and 100–180 fixture/test lines. Meas
++ ## Approval instrument
++ 
++ The owner rules on this spec after the milestone plan gate. Record the approved digest. Before adding a new module, record the reuse search receipt and decision against its actual path. This draft authorizes no code changes.
+++
+++## Phase 1 delegated ruling
+++
+++Delegated approval (auto=true), 2026-12-05, from the owner's invocation of process-milestone reachability-evidence. Receipt f1818a72016f4ddd97b29448149fd298 located commits.check and components.reach. Place the classifier beside commits.check, sharing its immutable Git reader. Retain the proposed budget as an estimate and report measured size. Claude via the released review helper reviews the phase diff. The focused classifier tests, generated plugins and strict index are the phase gates. The broad matrix belongs to milestone close.
+++
+++Implement the specified function-scope arm boundary and retain smaller module/class removals by declaration. For phase-local attribution compare the saved phase-start tree after integrating the updated upstream base with Git merge-tree, then compare that tree with the phase head. Refuse conflicts and ambiguous merge bases explicitly. Bind old source anchors to the resulting immutable tree, retain the recorded start and upstream SHAs, and use the actual phase-start tree when no upstream update intervened. Test an upstream-only deletion and an independent phase-owned deletion under both merge and rebase. Phase 3 owns the phase caller. The phase 2 replay controls remain assigned to the plan's section 9.
++diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
++index 37f868f..4a3e97d 100644
++--- a/devtools/PLUGIN_VERSION
+++++ b/devtools/PLUGIN_VERSION
++@@ -1 +1 @@
++-0.1.41
+++0.1.42
++diff --git a/docs/adopt.html b/docs/adopt.html
++index a4a3163..51f8525 100644
++--- a/docs/adopt.html
+++++ b/docs/adopt.html
++@@ -43,6 +43,7 @@
++ 
++ <section class="band"><div class="wrap">
++   <div class="section-head"><h2>Three steps</h2></div>
+++  <p>To inspect Python changes between two Git revisions, run <code>python3 .devtools/commit-checks/scripts/reach_changes.py BASE HEAD</code> in the checkout. It reports growth of 30 or more added code lines in an existing function, deleted definitions or modules, removed control-flow arms, and substantial line removals. Each row identifies the revision side and source span to investigate. Set a positive threshold with <code>--policy '{"threshold": 10}'</code>. These observations help a maintainer investigate changes. Dead-code findings remain advisory.</p>
++   <p>Start with a Git checkout. Both example configurations deliver an executable pre-commit hook and the pull-request workflow. Sync installs the hook in the current clone. If the project already uses Git hooks, sync preserves them and finishes. Add the printed command on its own line in the active pre-commit hook, where its exit can stop the commit. In each fresh clone, run <code>python3 .devtools/commit-checks/scripts/install.py</code>. Run <code>python3 .devtools/commit-checks/scripts/install.py --doctor</code> to inspect the wiring. The phase example enables local branch checks, which require GND. The pull-request workflow installs its pinned version. For local setup, run:</p>
++   <pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"</pre>
++ 
++diff --git a/plugins/dvt-milestone/.claude-plugin/plugin.json b/plugins/dvt-milestone/.claude-plugin/plugin.json
++index fa6504d..2b782ef 100644
++--- a/plugins/dvt-milestone/.claude-plugin/plugin.json
+++++ b/plugins/dvt-milestone/.claude-plugin/plugin.json
++@@ -1,6 +1,6 @@
++ {
++   "name": "dvt-milestone",
++-  "version": "0.1.41",
+++  "version": "0.1.42",
++   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
++   "author": {
++     "name": "vasiloglou",
++diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_changes.py b/plugins/dvt-milestone/skills/commit-checks/scripts/reach_changes.py
++new file mode 100644
++index 0000000..a993170
++--- /dev/null
+++++ b/plugins/dvt-milestone/skills/commit-checks/scripts/reach_changes.py
++@@ -0,0 +1,234 @@
+++"""Classify immutable Python changes for the reachability evidence gate."""
+++import argparse
+++import ast
+++from collections import Counter, defaultdict
+++from fnmatch import fnmatchcase
+++import io
+++import json
+++import os
+++from pathlib import Path, PurePosixPath
+++import re
+++import tokenize
+++
+++from check import git
+++
+++
+++DEFINITIONS = (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+++FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+++
+++
+++def local_base(repo, start, original_target, current_base):
+++    """Carry the start snapshot forward across an upstream merge or rebase."""
+++    for arg in (start, original_target, current_base):
+++        if not re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", arg):
+++            raise ValueError("phase endpoints require full commit IDs")
+++    if git(repo, "merge-base", "--all", original_target, start).decode().split() != [original_target]:
+++        raise ValueError("phase start does not descend from recorded upstream base")
+++    if original_target == current_base:
+++        return start
+++    if git(repo, "merge-base", "--all", original_target, current_base).decode().split() != [original_target]:
+++        raise ValueError("upstream history changed; re-establish phase attribution")
+++    return git(repo, "merge-tree", "--write-tree", "--merge-base=" + original_target,
+++               start, current_base).decode().strip()
+++
+++
+++def inventory(repo, revision):
+++    tree = git(repo, "rev-parse", "--verify", "--end-of-options", revision + "^{tree}").decode().strip()
+++    files = {}
+++    for entry in git(repo, "ls-tree", "-rz", tree).split(b"\0"):
+++        if entry:
+++            header, path = entry.split(b"\t", 1)
+++            mode, _, blob = header.split()
+++            if mode in (b"100644", b"100755") and path.endswith(b".py"):
+++                files[os.fsdecode(path)] = blob.decode()
+++    return files
+++
+++
+++def scope(policy):
+++    threshold = policy.get("threshold", 30)
+++    if type(threshold) is not int or threshold <= 0:
+++        raise ValueError("threshold must be a positive integer")
+++    include, exclude = policy.get("include", ["."]), policy.get("exclude", [])
+++    for field in (include, exclude):
+++        if not isinstance(field, list) or any(not isinstance(x, str) or not x
+++                or PurePosixPath(x).is_absolute() or ".." in PurePosixPath(x).parts for x in field):
+++            raise ValueError("include and exclude must contain repository-relative paths")
+++    if not include:
+++        raise ValueError("empty source scope")
+++    def selected(path):
+++        return (any(PurePosixPath(path).is_relative_to(d) for d in include)
+++                and not any(fnmatchcase(path, g) for g in exclude))
+++    return threshold, selected
+++
+++
+++def changes(repo, old, new):
+++    lines = [set(), set()]
+++    if old == new:
+++        return lines
+++    patch = git(repo, "diff", "--text", "--no-ext-diff", "--no-textconv", "--diff-algorithm=myers",
+++                "--no-indent-heuristic", "--unified=0", "--inter-hunk-context=0", old, new)
+++    for hunk in re.finditer(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", patch, re.M):
+++        for side in (0, 1):
+++            start, count = hunk.groups()[2 * side:2 * side + 2]
+++            lines[side].update(range(int(start), int(start) + int(count or 1)))
+++    return lines
+++
+++
+++class Source:
+++    def __init__(self, repo, blob, path):
+++        data = git(repo, "cat-file", "blob", blob)
+++        self.tree = ast.parse(data, filename=path)
+++        self.defs = {}
+++        self.statements = {}
+++        self.signatures = set()
+++        self.code = set()
+++        self.length = len(data.splitlines())
+++        for t in tokenize.tokenize(io.BytesIO(data).readline):
+++            if t.type in (tokenize.NAME, tokenize.NUMBER, tokenize.OP, tokenize.STRING) or t.type > tokenize.ENCODING:
+++                self.code.update(n for n, part in enumerate(t.string.split('\n'), t.start[0]) if part.strip())
+++        self.visit(self.tree, "")
+++
+++    def visit(self, node, owner):
+++        if isinstance(node, DEFINITIONS):
+++            owner = ".".join(filter(None, (owner, node.name)))
+++            if owner in self.defs:
+++                raise ValueError(f"ambiguous definition: {owner}")
+++            self.defs[owner] = node
+++            first = min([node.lineno] + [d.lineno for d in node.decorator_list])
+++            self.signatures.update(range(first, node.body[0].lineno))
+++        elif isinstance(node, ast.stmt):
+++            for n in range(node.lineno, node.end_lineno + 1):
+++                self.statements[n] = (owner, node)
+++        for child in ast.iter_child_nodes(node):
+++            self.visit(child, owner)
+++
+++    def anchors(self, changed, surviving):
+++        by_owner = defaultdict(list)
+++        for n in sorted((changed & self.code) - self.signatures):
+++            owner, stmt = self.statements.get(n, ("", None))
+++            while owner and owner not in surviving:
+++                owner = owner.rpartition(".")[0]
+++            if owner and isinstance(self.defs[owner], FUNCTIONS):
+++                by_owner[owner].append(dict(line=n, span=[stmt.lineno, stmt.end_lineno], construct=type(stmt).__name__))
+++        return by_owner
+++
+++
+++def arms(definition):
+++    found = defaultdict(list)
+++    def visit(node, parent):
+++        groups = []
+++        if isinstance(node, (ast.If, ast.While, ast.For, ast.AsyncFor)):
+++            expr = getattr(node, "test", None) or node.iter
+++            key = (type(node).__name__, ast.dump(expr))
+++            groups = [(key + (field,), getattr(node, field)) for field in ("body", "orelse")]
+++        elif isinstance(node, ast.Match):
+++            groups = [(("case", ast.dump(node.subject), ast.dump(c.pattern), ast.dump(c.guard) if c.guard else ""), c.body)
+++                      for c in node.cases]
+++        elif isinstance(node, (ast.Try, ast.TryStar)):
+++            groups = [((type(node).__name__, field), getattr(node, field)) for field in ("body", "orelse", "finalbody")]
+++            groups += [(("except", ast.dump(h.type) if h.type else "*"), h.body) for h in node.handlers]
+++        if groups:
+++            for key, body in groups:
+++                if body:
+++                    path = parent + (key,)
+++                    found[path].append([body[0].lineno, body[-1].end_lineno])
+++                    for item in body:
+++                        visit(item, path)
+++        elif not isinstance(node, DEFINITIONS):
+++            for child in ast.iter_child_nodes(node):
+++                visit(child, parent)
+++    for stmt in definition.body:
+++        visit(stmt, ())
+++    return found
+++
+++
+++def paired_paths(old, new):
+++    """Map old paths to identical paths, unique exact renames or absence."""
+++    gone, arrived = old.keys() - new.keys(), new.keys() - old.keys()
+++    counts = Counter(old[p] for p in gone)
+++    destinations = defaultdict(list)
+++    for p in arrived:
+++        destinations[new[p]].append(p)
+++    paired = {p: p for p in old.keys() & new.keys()}
+++    for path in gone:
+++        matches = destinations[old[path]]
+++        paired[path] = matches[0] if counts[old[path]] == 1 and len(matches) == 1 else None
+++    return paired
+++
+++
+++def root_paths(repo, base, head, roots):
+++    """Return path-level observations; symbol resolution belongs to the verifier."""
+++    old, new = inventory(repo, base), inventory(repo, head)
+++    paired = paired_paths(old, new)
+++    return [{"root": root, "base_path": path, "base_blob": old.get(path),
+++             "head_path": paired.get(path), "head_blob": new.get(paired.get(path))}
+++            for root, path in sorted(roots.items())]
+++
+++
+++def classify_changes(repo, base, head, *, policy, declared_removals=()):
+++    threshold, selected = scope(policy)
+++    old, new = inventory(repo, base), inventory(repo, head)
+++    paired = paired_paths(old, new)
+++    rows, matched = [], set()
+++    declarations = list(declared_removals)
+++    for path, blob in sorted(old.items()):
+++        if not selected(path):
+++            continue
+++        after = paired[path]
+++        newblob = new.get(after) if after and selected(after) else None
+++        if blob == newblob:
+++            continue
+++        before = Source(repo, blob, path)
+++        later = Source(repo, newblob, after) if newblob else None
+++        removed, added = changes(repo, blob, newblob) if later else (set(range(1, before.length + 1)), set())
+++        def emit(kind, name, span, anchors=(), additions=0, removals=0):
+++            growth = kind == "growth"
+++            rows.append(dict(kind=kind, side="head" if growth else "base", path=after if growth else path,
+++                             name=name, span=span, old_blob=blob, new_blob=newblob,
+++                             anchors=list(anchors), added=additions, removed=removals))
+++        surviving = {n for n in before.defs if later and n in later.defs
+++                     and type(before.defs[n]) is type(later.defs[n])}
+++        left = before.anchors(removed, surviving)
+++        right = later.anchors(added, surviving) if later else {}
+++        if not later:
+++            emit("deleted_module", "", [1, max(1, before.length)])
+++        for name, node in before.defs.items():
+++            span = [node.lineno, node.end_lineno]
+++            if name not in surviving:
+++                emit("deleted_definition", name, span)
+++            elif isinstance(node, FUNCTIONS):
+++                additions, removals = right[name], left[name]
+++                current = later.defs[name]
+++                if len(additions) >= threshold:
+++                    emit("growth", name, [current.lineno, current.end_lineno], additions, len(additions), len(removals))
+++                if len(removals) >= threshold:
+++                    emit("removed_lines", name, span, removals, len(additions), len(removals))
+++                old_arms, new_arms = arms(node), arms(current)
+++                for key, spans in old_arms.items():
+++                    if len(spans) != 1 or len(new_arms[key]) != 1:
+++                        for arm in spans:
+++                            emit("removed_arm", name, arm)
+++        for i, declaration in enumerate(declarations):
+++            if declaration["path"] == path:
+++                start, end = declaration["span"]
+++                if 1 <= start <= end <= before.length and any(start <= n <= end for n in removed):
+++                    owner, _ = before.statements.get(start, ("", None))
+++                    emit("declared_removal", owner, [start, end])
+++                    matched.add(i)
+++    if len(matched) != len(declarations):
+++        raise ValueError("declared removal does not overlap removed in-scope base source")
+++    return sorted(rows, key=lambda r: (r["side"], r["path"], r["name"], r["span"], r["kind"]))
+++
+++
+++if __name__ == "__main__":
+++    parser = argparse.ArgumentParser(description=__doc__)
+++    parser.add_argument("base")
+++    parser.add_argument("head")
+++    parser.add_argument("--policy", type=json.loads, default={})
+++    parser.add_argument("--declared-removals", type=json.loads, default=[])
+++    args = parser.parse_args()
+++    try:
+++        print(json.dumps(classify_changes(Path.cwd(), args.base, args.head, policy=args.policy,
+++                                          declared_removals=args.declared_removals), sort_keys=True))
+++    except (OSError, SyntaxError, ValueError, KeyError, TypeError, tokenize.TokenError) as exc:
+++        parser.exit(2, f"{exc}\n")
++diff --git a/plugins/dvt-phase/.claude-plugin/plugin.json b/plugins/dvt-phase/.claude-plugin/plugin.json
++index 384c50f..ebe973f 100644
++--- a/plugins/dvt-phase/.claude-plugin/plugin.json
+++++ b/plugins/dvt-phase/.claude-plugin/plugin.json
++@@ -1,6 +1,6 @@
++ {
++   "name": "dvt-phase",
++-  "version": "0.1.41",
+++  "version": "0.1.42",
++   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
++   "author": {
++     "name": "vasiloglou",
++diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/reach_changes.py b/plugins/dvt-phase/skills/commit-checks/scripts/reach_changes.py
++new file mode 100644
++index 0000000..a993170
++--- /dev/null
+++++ b/plugins/dvt-phase/skills/commit-checks/scripts/reach_changes.py
++@@ -0,0 +1,234 @@
+++"""Classify immutable Python changes for the reachability evidence gate."""
+++import argparse
+++import ast
+++from collections import Counter, defaultdict
+++from fnmatch import fnmatchcase
+++import io
+++import json
+++import os
+++from pathlib import Path, PurePosixPath
+++import re
+++import tokenize
+++
+++from check import git
+++
+++
+++DEFINITIONS = (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+++FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+++
+++
+++def local_base(repo, start, original_target, current_base):
+++    """Carry the start snapshot forward across an upstream merge or rebase."""
+++    for arg in (start, original_target, current_base):
+++        if not re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", arg):
+++            raise ValueError("phase endpoints require full commit IDs")
+++    if git(repo, "merge-base", "--all", original_target, start).decode().split() != [original_target]:
+++        raise ValueError("phase start does not descend from recorded upstream base")
+++    if original_target == current_base:
+++        return start
+++    if git(repo, "merge-base", "--all", original_target, current_base).decode().split() != [original_target]:
+++        raise ValueError("upstream history changed; re-establish phase attribution")
+++    return git(repo, "merge-tree", "--write-tree", "--merge-base=" + original_target,
+++               start, current_base).decode().strip()
+++
+++
+++def inventory(repo, revision):
+++    tree = git(repo, "rev-parse", "--verify", "--end-of-options", revision + "^{tree}").decode().strip()
+++    files = {}
+++    for entry in git(repo, "ls-tree", "-rz", tree).split(b"\0"):
+++        if entry:
+++            header, path = entry.split(b"\t", 1)
+++            mode, _, blob = header.split()
+++            if mode in (b"100644", b"100755") and path.endswith(b".py"):
+++                files[os.fsdecode(path)] = blob.decode()
+++    return files
+++
+++
+++def scope(policy):
+++    threshold = policy.get("threshold", 30)
+++    if type(threshold) is not int or threshold <= 0:
+++        raise ValueError("threshold must be a positive integer")
+++    include, exclude = policy.get("include", ["."]), policy.get("exclude", [])
+++    for field in (include, exclude):
+++        if not isinstance(field, list) or any(not isinstance(x, str) or not x
+++                or PurePosixPath(x).is_absolute() or ".." in PurePosixPath(x).parts for x in field):
+++            raise ValueError("include and exclude must contain repository-relative paths")
+++    if not include:
+++        raise ValueError("empty source scope")
+++    def selected(path):
+++        return (any(PurePosixPath(path).is_relative_to(d) for d in include)
+++                and not any(fnmatchcase(path, g) for g in exclude))
+++    return threshold, selected
+++
+++
+++def changes(repo, old, new):
+++    lines = [set(), set()]
+++    if old == new:
+++        return lines
+++    patch = git(repo, "diff", "--text", "--no-ext-diff", "--no-textconv", "--diff-algorithm=myers",
+++                "--no-indent-heuristic", "--unified=0", "--inter-hunk-context=0", old, new)
+++    for hunk in re.finditer(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", patch, re.M):
+++        for side in (0, 1):
+++            start, count = hunk.groups()[2 * side:2 * side + 2]
+++            lines[side].update(range(int(start), int(start) + int(count or 1)))
+++    return lines
+++
+++
+++class Source:
+++    def __init__(self, repo, blob, path):
+++        data = git(repo, "cat-file", "blob", blob)
+++        self.tree = ast.parse(data, filename=path)
+++        self.defs = {}
+++        self.statements = {}
+++        self.signatures = set()
+++        self.code = set()
+++        self.length = len(data.splitlines())
+++        for t in tokenize.tokenize(io.BytesIO(data).readline):
+++            if t.type in (tokenize.NAME, tokenize.NUMBER, tokenize.OP, tokenize.STRING) or t.type > tokenize.ENCODING:
+++                self.code.update(n for n, part in enumerate(t.string.split('\n'), t.start[0]) if part.strip())
+++        self.visit(self.tree, "")
+++
+++    def visit(self, node, owner):
+++        if isinstance(node, DEFINITIONS):
+++            owner = ".".join(filter(None, (owner, node.name)))
+++            if owner in self.defs:
+++                raise ValueError(f"ambiguous definition: {owner}")
+++            self.defs[owner] = node
+++            first = min([node.lineno] + [d.lineno for d in node.decorator_list])
+++            self.signatures.update(range(first, node.body[0].lineno))
+++        elif isinstance(node, ast.stmt):
+++            for n in range(node.lineno, node.end_lineno + 1):
+++                self.statements[n] = (owner, node)
+++        for child in ast.iter_child_nodes(node):
+++            self.visit(child, owner)
+++
+++    def anchors(self, changed, surviving):
+++        by_owner = defaultdict(list)
+++        for n in sorted((changed & self.code) - self.signatures):
+++            owner, stmt = self.statements.get(n, ("", None))
+++            while owner and owner not in surviving:
+++                owner = owner.rpartition(".")[0]
+++            if owner and isinstance(self.defs[owner], FUNCTIONS):
+++                by_owner[owner].append(dict(line=n, span=[stmt.lineno, stmt.end_lineno], construct=type(stmt).__name__))
+++        return by_owner
+++
+++
+++def arms(definition):
+++    found = defaultdict(list)
+++    def visit(node, parent):
+++        groups = []
+++        if isinstance(node, (ast.If, ast.While, ast.For, ast.AsyncFor)):
+++            expr = getattr(node, "test", None) or node.iter
+++            key = (type(node).__name__, ast.dump(expr))
+++            groups = [(key + (field,), getattr(node, field)) for field in ("body", "orelse")]
+++        elif isinstance(node, ast.Match):
+++            groups = [(("case", ast.dump(node.subject), ast.dump(c.pattern), ast.dump(c.guard) if c.guard else ""), c.body)
+++                      for c in node.cases]
+++        elif isinstance(node, (ast.Try, ast.TryStar)):
+++            groups = [((type(node).__name__, field), getattr(node, field)) for field in ("body", "orelse", "finalbody")]
+++            groups += [(("except", ast.dump(h.type) if h.type else "*"), h.body) for h in node.handlers]
+++        if groups:
+++            for key, body in groups:
+++                if body:
+++                    path = parent + (key,)
+++                    found[path].append([body[0].lineno, body[-1].end_lineno])
+++                    for item in body:
+++                        visit(item, path)
+++        elif not isinstance(node, DEFINITIONS):
+++            for child in ast.iter_child_nodes(node):
+++                visit(child, parent)
+++    for stmt in definition.body:
+++        visit(stmt, ())
+++    return found
+++
+++
+++def paired_paths(old, new):
+++    """Map old paths to identical paths, unique exact renames or absence."""
+++    gone, arrived = old.keys() - new.keys(), new.keys() - old.keys()
+++    counts = Counter(old[p] for p in gone)
+++    destinations = defaultdict(list)
+++    for p in arrived:
+++        destinations[new[p]].append(p)
+++    paired = {p: p for p in old.keys() & new.keys()}
+++    for path in gone:
+++        matches = destinations[old[path]]
+++        paired[path] = matches[0] if counts[old[path]] == 1 and len(matches) == 1 else None
+++    return paired
+++
+++
+++def root_paths(repo, base, head, roots):
+++    """Return path-level observations; symbol resolution belongs to the verifier."""
+++    old, new = inventory(repo, base), inventory(repo, head)
+++    paired = paired_paths(old, new)
+++    return [{"root": root, "base_path": path, "base_blob": old.get(path),
+++             "head_path": paired.get(path), "head_blob": new.get(paired.get(path))}
+++            for root, path in sorted(roots.items())]
+++
+++
+++def classify_changes(repo, base, head, *, policy, declared_removals=()):
+++    threshold, selected = scope(policy)
+++    old, new = inventory(repo, base), inventory(repo, head)
+++    paired = paired_paths(old, new)
+++    rows, matched = [], set()
+++    declarations = list(declared_removals)
+++    for path, blob in sorted(old.items()):
+++        if not selected(path):
+++            continue
+++        after = paired[path]
+++        newblob = new.get(after) if after and selected(after) else None
+++        if blob == newblob:
+++            continue
+++        before = Source(repo, blob, path)
+++        later = Source(repo, newblob, after) if newblob else None
+++        removed, added = changes(repo, blob, newblob) if later else (set(range(1, before.length + 1)), set())
+++        def emit(kind, name, span, anchors=(), additions=0, removals=0):
+++            growth = kind == "growth"
+++            rows.append(dict(kind=kind, side="head" if growth else "base", path=after if growth else path,
+++                             name=name, span=span, old_blob=blob, new_blob=newblob,
+++                             anchors=list(anchors), added=additions, removed=removals))
+++        surviving = {n for n in before.defs if later and n in later.defs
+++                     and type(before.defs[n]) is type(later.defs[n])}
+++        left = before.anchors(removed, surviving)
+++        right = later.anchors(added, surviving) if later else {}
+++        if not later:
+++            emit("deleted_module", "", [1, max(1, before.length)])
+++        for name, node in before.defs.items():
+++            span = [node.lineno, node.end_lineno]
+++            if name not in surviving:
+++                emit("deleted_definition", name, span)
+++            elif isinstance(node, FUNCTIONS):
+++                additions, removals = right[name], left[name]
+++                current = later.defs[name]
+++                if len(additions) >= threshold:
+++                    emit("growth", name, [current.lineno, current.end_lineno], additions, len(additions), len(removals))
+++                if len(removals) >= threshold:
+++                    emit("removed_lines", name, span, removals, len(additions), len(removals))
+++                old_arms, new_arms = arms(node), arms(current)
+++                for key, spans in old_arms.items():
+++                    if len(spans) != 1 or len(new_arms[key]) != 1:
+++                        for arm in spans:
+++                            emit("removed_arm", name, arm)
+++        for i, declaration in enumerate(declarations):
+++            if declaration["path"] == path:
+++                start, end = declaration["span"]
+++                if 1 <= start <= end <= before.length and any(start <= n <= end for n in removed):
+++                    owner, _ = before.statements.get(start, ("", None))
+++                    emit("declared_removal", owner, [start, end])
+++                    matched.add(i)
+++    if len(matched) != len(declarations):
+++        raise ValueError("declared removal does not overlap removed in-scope base source")
+++    return sorted(rows, key=lambda r: (r["side"], r["path"], r["name"], r["span"], r["kind"]))
+++
+++
+++if __name__ == "__main__":
+++    parser = argparse.ArgumentParser(description=__doc__)
+++    parser.add_argument("base")
+++    parser.add_argument("head")
+++    parser.add_argument("--policy", type=json.loads, default={})
+++    parser.add_argument("--declared-removals", type=json.loads, default=[])
+++    args = parser.parse_args()
+++    try:
+++        print(json.dumps(classify_changes(Path.cwd(), args.base, args.head, policy=args.policy,
+++                                          declared_removals=args.declared_removals), sort_keys=True))
+++    except (OSError, SyntaxError, ValueError, KeyError, TypeError, tokenize.TokenError) as exc:
+++        parser.exit(2, f"{exc}\n")
++diff --git a/skills/commit-checks/scripts/reach_changes.py b/skills/commit-checks/scripts/reach_changes.py
++new file mode 100644
++index 0000000..a993170
++--- /dev/null
+++++ b/skills/commit-checks/scripts/reach_changes.py
++@@ -0,0 +1,234 @@
+++"""Classify immutable Python changes for the reachability evidence gate."""
+++import argparse
+++import ast
+++from collections import Counter, defaultdict
+++from fnmatch import fnmatchcase
+++import io
+++import json
+++import os
+++from pathlib import Path, PurePosixPath
+++import re
+++import tokenize
+++
+++from check import git
+++
+++
+++DEFINITIONS = (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+++FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+++
+++
+++def local_base(repo, start, original_target, current_base):
+++    """Carry the start snapshot forward across an upstream merge or rebase."""
+++    for arg in (start, original_target, current_base):
+++        if not re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", arg):
+++            raise ValueError("phase endpoints require full commit IDs")
+++    if git(repo, "merge-base", "--all", original_target, start).decode().split() != [original_target]:
+++        raise ValueError("phase start does not descend from recorded upstream base")
+++    if original_target == current_base:
+++        return start
+++    if git(repo, "merge-base", "--all", original_target, current_base).decode().split() != [original_target]:
+++        raise ValueError("upstream history changed; re-establish phase attribution")
+++    return git(repo, "merge-tree", "--write-tree", "--merge-base=" + original_target,
+++               start, current_base).decode().strip()
+++
+++
+++def inventory(repo, revision):
+++    tree = git(repo, "rev-parse", "--verify", "--end-of-options", revision + "^{tree}").decode().strip()
+++    files = {}
+++    for entry in git(repo, "ls-tree", "-rz", tree).split(b"\0"):
+++        if entry:
+++            header, path = entry.split(b"\t", 1)
+++            mode, _, blob = header.split()
+++            if mode in (b"100644", b"100755") and path.endswith(b".py"):
+++                files[os.fsdecode(path)] = blob.decode()
+++    return files
+++
+++
+++def scope(policy):
+++    threshold = policy.get("threshold", 30)
+++    if type(threshold) is not int or threshold <= 0:
+++        raise ValueError("threshold must be a positive integer")
+++    include, exclude = policy.get("include", ["."]), policy.get("exclude", [])
+++    for field in (include, exclude):
+++        if not isinstance(field, list) or any(not isinstance(x, str) or not x
+++                or PurePosixPath(x).is_absolute() or ".." in PurePosixPath(x).parts for x in field):
+++            raise ValueError("include and exclude must contain repository-relative paths")
+++    if not include:
+++        raise ValueError("empty source scope")
+++    def selected(path):
+++        return (any(PurePosixPath(path).is_relative_to(d) for d in include)
+++                and not any(fnmatchcase(path, g) for g in exclude))
+++    return threshold, selected
+++
+++
+++def changes(repo, old, new):
+++    lines = [set(), set()]
+++    if old == new:
+++        return lines
+++    patch = git(repo, "diff", "--text", "--no-ext-diff", "--no-textconv", "--diff-algorithm=myers",
+++                "--no-indent-heuristic", "--unified=0", "--inter-hunk-context=0", old, new)
+++    for hunk in re.finditer(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", patch, re.M):
+++        for side in (0, 1):
+++            start, count = hunk.groups()[2 * side:2 * side + 2]
+++            lines[side].update(range(int(start), int(start) + int(count or 1)))
+++    return lines
+++
+++
+++class Source:
+++    def __init__(self, repo, blob, path):
+++        data = git(repo, "cat-file", "blob", blob)
+++        self.tree = ast.parse(data, filename=path)
+++        self.defs = {}
+++        self.statements = {}
+++        self.signatures = set()
+++        self.code = set()
+++        self.length = len(data.splitlines())
+++        for t in tokenize.tokenize(io.BytesIO(data).readline):
+++            if t.type in (tokenize.NAME, tokenize.NUMBER, tokenize.OP, tokenize.STRING) or t.type > tokenize.ENCODING:
+++                self.code.update(n for n, part in enumerate(t.string.split('\n'), t.start[0]) if part.strip())
+++        self.visit(self.tree, "")
+++
+++    def visit(self, node, owner):
+++        if isinstance(node, DEFINITIONS):
+++            owner = ".".join(filter(None, (owner, node.name)))
+++            if owner in self.defs:
+++                raise ValueError(f"ambiguous definition: {owner}")
+++            self.defs[owner] = node
+++            first = min([node.lineno] + [d.lineno for d in node.decorator_list])
+++            self.signatures.update(range(first, node.body[0].lineno))
+++        elif isinstance(node, ast.stmt):
+++            for n in range(node.lineno, node.end_lineno + 1):
+++                self.statements[n] = (owner, node)
+++        for child in ast.iter_child_nodes(node):
+++            self.visit(child, owner)
+++
+++    def anchors(self, changed, surviving):
+++        by_owner = defaultdict(list)
+++        for n in sorted((changed & self.code) - self.signatures):
+++            owner, stmt = self.statements.get(n, ("", None))
+++            while owner and owner not in surviving:
+++                owner = owner.rpartition(".")[0]
+++            if owner and isinstance(self.defs[owner], FUNCTIONS):
+++                by_owner[owner].append(dict(line=n, span=[stmt.lineno, stmt.end_lineno], construct=type(stmt).__name__))
+++        return by_owner
+++
+++
+++def arms(definition):
+++    found = defaultdict(list)
+++    def visit(node, parent):
+++        groups = []
+++        if isinstance(node, (ast.If, ast.While, ast.For, ast.AsyncFor)):
+++            expr = getattr(node, "test", None) or node.iter
+++            key = (type(node).__name__, ast.dump(expr))
+++            groups = [(key + (field,), getattr(node, field)) for field in ("body", "orelse")]
+++        elif isinstance(node, ast.Match):
+++            groups = [(("case", ast.dump(node.subject), ast.dump(c.pattern), ast.dump(c.guard) if c.guard else ""), c.body)
+++                      for c in node.cases]
+++        elif isinstance(node, (ast.Try, ast.TryStar)):
+++            groups = [((type(node).__name__, field), getattr(node, field)) for field in ("body", "orelse", "finalbody")]
+++            groups += [(("except", ast.dump(h.type) if h.type else "*"), h.body) for h in node.handlers]
+++        if groups:
+++            for key, body in groups:
+++                if body:
+++                    path = parent + (key,)
+++                    found[path].append([body[0].lineno, body[-1].end_lineno])
+++                    for item in body:
+++                        visit(item, path)
+++        elif not isinstance(node, DEFINITIONS):
+++            for child in ast.iter_child_nodes(node):
+++                visit(child, parent)
+++    for stmt in definition.body:
+++        visit(stmt, ())
+++    return found
+++
+++
+++def paired_paths(old, new):
+++    """Map old paths to identical paths, unique exact renames or absence."""
+++    gone, arrived = old.keys() - new.keys(), new.keys() - old.keys()
+++    counts = Counter(old[p] for p in gone)
+++    destinations = defaultdict(list)
+++    for p in arrived:
+++        destinations[new[p]].append(p)
+++    paired = {p: p for p in old.keys() & new.keys()}
+++    for path in gone:
+++        matches = destinations[old[path]]
+++        paired[path] = matches[0] if counts[old[path]] == 1 and len(matches) == 1 else None
+++    return paired
+++
+++
+++def root_paths(repo, base, head, roots):
+++    """Return path-level observations; symbol resolution belongs to the verifier."""
+++    old, new = inventory(repo, base), inventory(repo, head)
+++    paired = paired_paths(old, new)
+++    return [{"root": root, "base_path": path, "base_blob": old.get(path),
+++             "head_path": paired.get(path), "head_blob": new.get(paired.get(path))}
+++            for root, path in sorted(roots.items())]
+++
+++
+++def classify_changes(repo, base, head, *, policy, declared_removals=()):
+++    threshold, selected = scope(policy)
+++    old, new = inventory(repo, base), inventory(repo, head)
+++    paired = paired_paths(old, new)
+++    rows, matched = [], set()
+++    declarations = list(declared_removals)
+++    for path, blob in sorted(old.items()):
+++        if not selected(path):
+++            continue
+++        after = paired[path]
+++        newblob = new.get(after) if after and selected(after) else None
+++        if blob == newblob:
+++            continue
+++        before = Source(repo, blob, path)
+++        later = Source(repo, newblob, after) if newblob else None
+++        removed, added = changes(repo, blob, newblob) if later else (set(range(1, before.length + 1)), set())
+++        def emit(kind, name, span, anchors=(), additions=0, removals=0):
+++            growth = kind == "growth"
+++            rows.append(dict(kind=kind, side="head" if growth else "base", path=after if growth else path,
+++                             name=name, span=span, old_blob=blob, new_blob=newblob,
+++                             anchors=list(anchors), added=additions, removed=removals))
+++        surviving = {n for n in before.defs if later and n in later.defs
+++                     and type(before.defs[n]) is type(later.defs[n])}
+++        left = before.anchors(removed, surviving)
+++        right = later.anchors(added, surviving) if later else {}
+++        if not later:
+++            emit("deleted_module", "", [1, max(1, before.length)])
+++        for name, node in before.defs.items():
+++            span = [node.lineno, node.end_lineno]
+++            if name not in surviving:
+++                emit("deleted_definition", name, span)
+++            elif isinstance(node, FUNCTIONS):
+++                additions, removals = right[name], left[name]
+++                current = later.defs[name]
+++                if len(additions) >= threshold:
+++                    emit("growth", name, [current.lineno, current.end_lineno], additions, len(additions), len(removals))
+++                if len(removals) >= threshold:
+++                    emit("removed_lines", name, span, removals, len(additions), len(removals))
+++                old_arms, new_arms = arms(node), arms(current)
+++                for key, spans in old_arms.items():
+++                    if len(spans) != 1 or len(new_arms[key]) != 1:
+++                        for arm in spans:
+++                            emit("removed_arm", name, arm)
+++        for i, declaration in enumerate(declarations):
+++            if declaration["path"] == path:
+++                start, end = declaration["span"]
+++                if 1 <= start <= end <= before.length and any(start <= n <= end for n in removed):
+++                    owner, _ = before.statements.get(start, ("", None))
+++                    emit("declared_removal", owner, [start, end])
+++                    matched.add(i)
+++    if len(matched) != len(declarations):
+++        raise ValueError("declared removal does not overlap removed in-scope base source")
+++    return sorted(rows, key=lambda r: (r["side"], r["path"], r["name"], r["span"], r["kind"]))
+++
+++
+++if __name__ == "__main__":
+++    parser = argparse.ArgumentParser(description=__doc__)
+++    parser.add_argument("base")
+++    parser.add_argument("head")
+++    parser.add_argument("--policy", type=json.loads, default={})
+++    parser.add_argument("--declared-removals", type=json.loads, default=[])
+++    args = parser.parse_args()
+++    try:
+++        print(json.dumps(classify_changes(Path.cwd(), args.base, args.head, policy=args.policy,
+++                                          declared_removals=args.declared_removals), sort_keys=True))
+++    except (OSError, SyntaxError, ValueError, KeyError, TypeError, tokenize.TokenError) as exc:
+++        parser.exit(2, f"{exc}\n")
++diff --git a/tests/test_reach_changes.py b/tests/test_reach_changes.py
++new file mode 100644
++index 0000000..cac4a55
++--- /dev/null
+++++ b/tests/test_reach_changes.py
++@@ -0,0 +1,137 @@
+++import subprocess
+++import sys
+++from pathlib import Path
+++
+++import pytest
+++
+++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/commit-checks/scripts"))
+++import reach_changes as rc
+++
+++
+++def git(repo, *args):
+++    return subprocess.check_output(["git", "-C", repo, *args], text=True).strip()
+++
+++
+++@pytest.fixture
+++def repo(tmp_path):
+++    git(tmp_path, "init", "-q", "-b", "main")
+++    git(tmp_path, "config", "user.email", "fixture@example.org")
+++    git(tmp_path, "config", "user.name", "Fixture")
+++    return tmp_path
+++
+++
+++def save(repo, name, content):
+++    (repo / name).write_text(content)
+++    git(repo, "add", "-A")
+++    git(repo, "commit", "-qm", "fixture")
+++    return git(repo, "rev-parse", "HEAD")
+++
+++
+++@pytest.mark.parametrize("count", [29, 30, 31])
+++def test_growth(repo, count):
+++    old = "def run(flag):\n    if flag:\n        pass\n    return 1\n"
+++    base = save(repo, "app.py", old)
+++    head = save(repo, "app.py", old.replace("        pass", "        value = 1\n" * count + "        pass"))
+++    (repo / "app.py").write_text("invalid python!!")
+++    rows = rc.classify_changes(repo, base, head, policy={})
+++    assert len(rows) == int(count >= 30)
+++    if rows:
+++        assert rows[0]["added"] == count
+++        assert [a["line"] for a in rows[0]["anchors"]] == list(range(3, 3 + count))
+++
+++
+++def test_partial_removal(repo):
+++    base = save(repo, "app.py", "def run(x):\n    if x:\n        return 4\n    else:\n        return 2\n")
+++    head = save(repo, "app.py", "def run(x):\n    if x:\n        return 4\n")
+++    rows = rc.classify_changes(repo, base, head, policy={})
+++    assert [(r["side"], r["kind"], r["span"]) for r in rows] == [("base", "removed_arm", [5, 5])]
+++
+++
+++@pytest.mark.parametrize("move", ["merge", "rebase"])
+++def test_upstream_attribution(repo, move):
+++    save(repo, "upstream.py", "old = 1\n")
+++    target = save(repo, "local.py", "def old(): pass\n")
+++    git(repo, "switch", "-qc", "phase")
+++    start = save(repo, "previous.py", "value = 1\n")
+++    (repo / "local.py").unlink()
+++    save(repo, "marker", "phase")
+++    git(repo, "switch", "-q", "main")
+++    (repo / "upstream.py").unlink()
+++    upstream = save(repo, "other", "upstream")
+++    git(repo, "switch", "-q", "phase")
+++    git(repo, move, "main")
+++    tree = rc.local_base(repo, start, target, upstream)
+++    rows = rc.classify_changes(repo, tree, "HEAD", policy={})
+++    assert {r["path"] for r in rows} == {"local.py"}
+++
+++
+++def test_nested_growth_and_counted_literal(repo):
+++    old = "class Box:\n    async def run(self):\n        return 1\n"
+++    base = save(repo, "box.py", old)
+++    new = old.replace("        return 1", '        """summary\n' + "        # text\n" * 29 + '        """\n'
+++                      + "        # ignored\n        def nested():\n            return 2\n        return 1")
+++    head = save(repo, "box.py", new)
+++    row, = rc.classify_changes(repo, base, head, policy={})
+++    assert (row["name"], row["added"]) == ("Box.run", 32)
+++    assert row["anchors"][5]["span"] == [3, 33]
+++
+++
+++def test_two_sided_and_declaration(repo):
+++    old = "def run():\n" + "".join(f"    x = {i}\n" for i in range(30))
+++    base = save(repo, "a.py", old)
+++    head = save(repo, "a.py", old.replace("x =", "y ="))
+++    decl = [{"path": "a.py", "span": [3, 4]}]
+++    rows = rc.classify_changes(repo, base, head, policy={}, declared_removals=decl)
+++    assert {(r["kind"], r["side"]) for r in rows} == {("growth", "head"), ("removed_lines", "base"), ("declared_removal", "base")}
+++    with pytest.raises(ValueError, match="overlap"):
+++        rc.classify_changes(repo, base, head, policy={}, declared_removals=[{"path": "a.py", "span": [1, 1]}])
+++    for invalid in [False, 0, 1.5, "30"]:
+++        with pytest.raises(ValueError, match="threshold"):
+++            rc.classify_changes(repo, base, head, policy={"threshold": invalid})
+++
+++
+++def test_split_threshold(repo):
+++    base = save(repo, "a.py", "def run():\n    pass\n")
+++    mid = save(repo, "a.py", (repo / "a.py").read_text() + "    value = 1\n" * 15)
+++    head = save(repo, "a.py", (repo / "a.py").read_text() + "    value = 2\n" * 15)
+++    assert not rc.classify_changes(repo, base, mid, policy={})
+++    assert not rc.classify_changes(repo, mid, head, policy={})
+++    assert rc.classify_changes(repo, base, head, policy={})[0]["added"] == 30
+++    assert rc.classify_changes(repo, base, mid, policy={"threshold": 10})[0]["added"] == 15
+++
+++
+++def test_scope_and_exact_rename(repo):
+++    (repo / "src").mkdir()
+++    base = save(repo, "src/a.py", "def old(): pass\n")
+++    git(repo, "mv", "src/a.py", "src/b.py")
+++    git(repo, "commit", "-qm", "rename")
+++    renamed = git(repo, "rev-parse", "HEAD")
+++    assert not rc.classify_changes(repo, base, renamed, policy={})
+++    git(repo, "mv", "src/b.py", "outside.py")
+++    git(repo, "commit", "-qm", "move")
+++    rows = rc.classify_changes(repo, renamed, "HEAD", policy={"include": ["src"]})
+++    assert {r["kind"] for r in rows} == {"deleted_definition", "deleted_module"}
+++
+++
+++@pytest.mark.parametrize(("old","new"), [
+++    ("while x:\n        pass\n    else:\n        stop()", "while x:\n        pass"),
+++    ("match x:\n        case 1: return 1\n        case _: return 2", "match x:\n        case _: return 2"),
+++    ("try:\n        go()\n    except ValueError:\n        stop()\n    finally:\n        end()", "try:\n        go()\n    finally:\n        end()"),
+++])
+++def test_removed_suites(repo, old, new):
+++    base = save(repo, "a.py", "def f(x):\n    " + old + "\n")
+++    head = save(repo, "a.py", "def f(x):\n    " + new + "\n")
+++    row, = rc.classify_changes(repo, base, head, policy={})
+++    assert row["kind"] == "removed_arm"
+++
+++
+++def test_root_observations(repo):
+++    base = save(repo, "a.py", "def entry(): pass\n")
+++    git(repo, "mv", "a.py", "b.py")
+++    git(repo, "commit", "-qm", "move")
+++    root, = rc.root_paths(repo, base, "HEAD", {"entry": "a.py"})
+++    assert root["head_path"] == "b.py" and root["head_blob"] == root["base_blob"]
+++    (repo / "b.py").unlink()
+++    save(repo, "README", "retired")
+++    root, = rc.root_paths(repo, base, "HEAD", {"entry": "a.py"})
+++    assert root["head_path"] is None
+diff --git a/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/review.md b/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/review.md
+new file mode 100644
+index 0000000..d9cfd45
+--- /dev/null
++++ b/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/review.md
+@@ -0,0 +1,71 @@
++The review is done and the verdict is changes requested: both claims hold, but two defects can make the classifier silently miss growth. All 15 SHA-256 values in the brief match the files on disk. The 14 focused tests pass on Python 3.11 and 3.13, and `build_plugins.py --check` exited 0. I also ran edge-case probes in throwaway repositories under `/tmp`. The ExitPlanMode tool isn't available here, so the review is below in full and also saved at `~/.claude/plans/read-users-nikolaosvasiloglou-codex-work-silly-origami.md`.
++
++## 1. Findings
++
++**F1 — blocking.** `skills/commit-checks/scripts/reach_changes.py:68-70`. `changes()` runs `git diff` without `--no-color`, then looks for lines starting `@@`. If the user has `color.ui=always` or `color.diff=always` set, every hunk header starts with a colour code, so no line counts as changed. The classifier then exits 0 with no rows, and the spec forbids local Git settings from changing the result.
++- Repro: a function gains 30 lines. With `git config color.ui always` the result is `[]`; it should be `[('growth', 30)]`. `color.diff always` gives the same `[]`.
++- These settings did not change the result: `diff.noprefix`, `diff.algorithm=histogram`, `diff.suppressBlankEmpty`.
++
++**F2 — blocking.** `reach_changes.py:87`. The token filter `... or t.type > tokenize.ENCODING` misses f-strings on Python 3.12 and later. There, f-strings come as separate FSTRING tokens numbered 59–61, below ENCODING (65), so the text-only lines of a multiline f-string are not counted. The result depends on the Python version, and CI runs both 3.11 and 3.14.
++- Repro: add a 31-line `f"""…"""` string. Python 3.11 reports `[('growth', 31)]`; Python 3.13 reports `[]`. A plain `"""` string reports growth on both.
++
++**F3 — hardening.** `reach_changes.py:214-216`.
++- A declaration is accepted if it covers any removed diff line, including a removed comment, which is not removed source.
++- Its owner is looked up from the declaration's first line, so a declaration starting on a comment inside `f` gets the name `''` instead of `f`. The spec says the enclosing identity must be kept.
++- Repro: remove `# note` from `def f():\n    # note\n    return 1` and declare `[2,2]`. It is accepted as `declared_removal` with `name: ''`.
++
++**F4 — hardening.** `reach_changes.py:128, 207-210`. The key for a `try` block has no selector, and `if`/`for`/`while` keys are only the condition. Two sibling `try:` blocks, or two identical `if x:` blocks, always look ambiguous. Any edit elsewhere in the file then reports `removed_arm` rows for a function nobody touched.
++- Repro: function `g` has two sibling try/except blocks and only `other()` changes. Result: 4 `removed_arm` rows for `g`.
++
++**F5 — hardening; needs the owner's ruling.** `reach_changes.py:94-95`. Any repeated qualified name raises an error. That includes a property with its setter, `@overload` stubs, and `try/except ImportError` fallbacks. Valid, ordinary Python therefore makes the whole comparison exit nonzero, though the Goal keeps nonzero exits for invalid configuration or unreadable inputs. The spec's "diagnostic" option allows it, but the gate would stop on very common code.
++- Repro: a class with a property `x` and its setter raises `ValueError: ambiguous definition: A.x`.
++
++**F6 — hardening.** `reach_changes.py:60`. Includes are matched as directory prefixes, but exclusions as whole-path globs. Plan R2's own example, "exclude generated plugins/", excludes nothing when written as `"plugins/"` or `"plugins"`, and nothing reports it. Only `"plugins/*"` works.
++
++**F7 — hardening.** `reach_changes.py:31` with `check.py:41`. A merge conflict is refused, but `git merge-tree` writes the conflict details to standard output, which the error doesn't show. The message is just `git merge-tree: ` with no path, and the Goal requires the affected path.
++
++**F8 — hardening; found by reading, not run.** `docs/adopt.html` tells users to run `python3 .devtools/commit-checks/scripts/reach_changes.py`. But `RUNTIME` in `install.py:18` copies only `pre-commit`, `check.py` and `install.py`. A local install never gets `reach_changes.py`, so the documented command fails.
++
++**F9 — completeness.** `tests/test_reach_changes.py` lacks tests the spec asks for:
++- command-line exit codes (0 for a valid comparison, nonzero for malformed input)
++- that signature-only and decorator-only lines are not counted
++- a surviving nested function measured separately from its parent
++- deleting a one-line class
++- an ambiguous move between files with identical content
++- an exact rename under different Git configs (this would have caught F1)
++- the cumulative versus phase-local parity case
++- a source copy versus a generated copy
++
++The C1 test also checks only which paths are reported, not the row kinds or spans.
++
++## 2. What I checked and found true
++
++- **C1 holds.** In both the merge and rebase fixtures, only `local.py` is reported. Comparing from the phase start instead would also report `upstream.py`, so the test does tell the two apart. The full-commit-ID check, the ancestry checks, the case with no upstream update, and the conflict refusal all work as specified.
++- **C2 holds, except where F2 drops f-string lines.**
++  - A 30-line added conditional body is anchored to the head `If` at [2,31] and to each assignment line, separately from the function entry.
++  - The docstring is anchored to its literal [3,33].
++  - Partial deletions (`removed_lines`, `removed_arm`) carry base spans.
++  - Removed arms were found for: a one-line `else`, an `elif`, a `match` case, an exception handler, and the `else` of `while` and `async for`. An arm whose body changed correctly gave no row.
++- **Also correct:**
++  - the 29/30/31 threshold and the threshold override
++  - rejection of `False`, 0, 1.5 and `"30"` as thresholds
++  - split-commit parity
++  - files with Windows line endings
++  - exact renames and moves out of scope
++  - root path observations
++  - ignoring an invalid file in the working tree
++- All three copies of `reach_changes.py` are byte-identical.
++- **Pattern matches the brief asks about:**
++  - The commit-ID regex covers a flat token, so it's fine.
++  - The hunk-header regex follows Git's own format but breaks under colour (F1).
++  - Splitting `git ls-tree -z` output works for paths with spaces.
++  - Splitting token text on newlines works with Windows line endings.
++  - The exclusion glob matching is F6.
++
++## 3. What I could not check
++
++- The installer gap in F8 was read, not run.
++- I didn't run Python 3.14; 3.13 already shows the 3.12-and-later token behaviour behind F2.
++- I didn't run the strict component-index gate.
++
++VERDICT: CHANGES_REQUESTED
+diff --git a/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/run.json b/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/run.json
+new file mode 100644
+index 0000000..2e0b9c5
+--- /dev/null
++++ b/.planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/run.json
+@@ -0,0 +1,26 @@
++{
++  "argv": [
++    "claude",
++    "-p",
++    "--model",
++    "opus",
++    "--permission-mode",
++    "plan",
++    "--add-dir",
++    "{dir}",
++    "--",
++    "Read {dir}/BRIEF.md and follow it."
++  ],
++  "brief_sha256": "8914b066c8953c313dc682c657554bcd165bba580ebc796a95b7b3468906579d",
++  "effort": "",
++  "exit": 0,
++  "finished": "2026-12-06T00:55:59+00:00",
++  "model": "opus",
++  "pid": 39943,
++  "review_sha256": "a984988285a6550b562b0ae47f837cdcfc207e78f6d48c1b025aaf0bfb46800c",
++  "reviewer": "claude",
++  "started": "2026-12-06T00:51:34+00:00",
++  "state": "done",
++  "stdout": "review.md",
++  "timeout_minutes": 60
++}
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 37f868f..4a3e97d 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.41
++0.1.42
+diff --git a/docs/adopt.html b/docs/adopt.html
+index a4a3163..51f8525 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -43,6 +43,7 @@
+ 
+ <section class="band"><div class="wrap">
+   <div class="section-head"><h2>Three steps</h2></div>
++  <p>To inspect Python changes between two Git revisions, run <code>python3 .devtools/commit-checks/scripts/reach_changes.py BASE HEAD</code> in the checkout. It reports growth of 30 or more added code lines in an existing function, deleted definitions or modules, removed control-flow arms, and substantial line removals. Each row identifies the revision side and source span to investigate. Set a positive threshold with <code>--policy '{"threshold": 10}'</code>. These observations help a maintainer investigate changes. Dead-code findings remain advisory.</p>
+   <p>Start with a Git checkout. Both example configurations deliver an executable pre-commit hook and the pull-request workflow. Sync installs the hook in the current clone. If the project already uses Git hooks, sync preserves them and finishes. Add the printed command on its own line in the active pre-commit hook, where its exit can stop the commit. In each fresh clone, run <code>python3 .devtools/commit-checks/scripts/install.py</code>. Run <code>python3 .devtools/commit-checks/scripts/install.py --doctor</code> to inspect the wiring. The phase example enables local branch checks, which require GND. The pull-request workflow installs its pinned version. For local setup, run:</p>
+   <pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"</pre>
+ 
+diff --git a/plugins/dvt-milestone/.claude-plugin/plugin.json b/plugins/dvt-milestone/.claude-plugin/plugin.json
+index fa6504d..2b782ef 100644
+--- a/plugins/dvt-milestone/.claude-plugin/plugin.json
++++ b/plugins/dvt-milestone/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-milestone",
+-  "version": "0.1.41",
++  "version": "0.1.42",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/check.py b/plugins/dvt-milestone/skills/commit-checks/scripts/check.py
+index 05ac4a9..7e8fc9d 100644
+--- a/plugins/dvt-milestone/skills/commit-checks/scripts/check.py
++++ b/plugins/dvt-milestone/skills/commit-checks/scripts/check.py
+@@ -38,7 +38,8 @@ def read_object(path):
+ def git(root, *args, env=None, data=None):
+     proc = subprocess.run(["git", "-C", str(root), *args], env=env, input=data, capture_output=True)
+     if proc.returncode:
+-        raise ValueError(f"git {args[0]}: {os.fsdecode(proc.stderr).strip()}")
++        diagnostic = proc.stderr or (proc.stdout if args[0] == "merge-tree" else b"")
++        raise ValueError(f"git {args[0]}: {os.fsdecode(diagnostic).strip()}")
+     return proc.stdout
+ 
+ 
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/install.py b/plugins/dvt-milestone/skills/commit-checks/scripts/install.py
+index 28fca66..0fa6caa 100644
+--- a/plugins/dvt-milestone/skills/commit-checks/scripts/install.py
++++ b/plugins/dvt-milestone/skills/commit-checks/scripts/install.py
+@@ -15,7 +15,7 @@ import tomllib
+ UNIT = Path(__file__).resolve().parents[1]
+ DEFAULT = Path(".devtools/commit-checks")
+ ORIGIN = "skills/commit-checks"
+-RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py")
++RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py")
+ 
+ 
+ def git(root, *args, optional=False):
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_changes.py b/plugins/dvt-milestone/skills/commit-checks/scripts/reach_changes.py
+new file mode 100644
+index 0000000..368ee3d
+--- /dev/null
++++ b/plugins/dvt-milestone/skills/commit-checks/scripts/reach_changes.py
+@@ -0,0 +1,240 @@
++"""Classify immutable Python changes for the reachability evidence gate."""
++import argparse
++import ast
++from collections import Counter, defaultdict
++from fnmatch import fnmatchcase
++import io
++import json
++import os
++from pathlib import Path, PurePosixPath
++import re
++import tokenize
++
++from check import git
++
++
++DEFINITIONS = (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
++FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
++
++
++def local_base(repo, start, original_target, current_base):
++    """Carry the start snapshot forward across an upstream merge or rebase."""
++    for arg in (start, original_target, current_base):
++        if not re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", arg):
++            raise ValueError("phase endpoints require full commit IDs")
++    if git(repo, "merge-base", "--all", original_target, start).decode().split() != [original_target]:
++        raise ValueError("phase start does not descend from recorded upstream base")
++    if original_target == current_base:
++        return start
++    if git(repo, "merge-base", "--all", original_target, current_base).decode().split() != [original_target]:
++        raise ValueError("upstream history changed; re-establish phase attribution")
++    return git(repo, "merge-tree", "--write-tree", "--merge-base=" + original_target,
++               start, current_base).decode().strip()
++
++
++def inventory(repo, revision):
++    tree = git(repo, "rev-parse", "--verify", "--end-of-options", revision + "^{tree}").decode().strip()
++    files = {}
++    for entry in git(repo, "ls-tree", "-rz", tree).split(b"\0"):
++        if entry:
++            header, path = entry.split(b"\t", 1)
++            mode, _, blob = header.split()
++            if mode in (b"100644", b"100755") and path.endswith(b".py"):
++                files[os.fsdecode(path)] = blob.decode()
++    return files
++
++
++def scope(policy):
++    threshold = policy.get("threshold", 30)
++    if type(threshold) is not int or threshold <= 0:
++        raise ValueError("threshold must be a positive integer")
++    include, exclude = policy.get("include", ["."]), policy.get("exclude", [])
++    for field in (include, exclude):
++        if not isinstance(field, list) or any(not isinstance(x, str) or not x
++                or PurePosixPath(x).is_absolute() or ".." in PurePosixPath(x).parts for x in field):
++            raise ValueError("include and exclude must contain repository-relative paths")
++    if not include:
++        raise ValueError("empty source scope")
++    def selected(path):
++        return (any(PurePosixPath(path).is_relative_to(d) for d in include)
++                and not any(fnmatchcase(str(part), g.rstrip("/"))
++                            for g in exclude for part in (PurePosixPath(path), *PurePosixPath(path).parents)))
++    return threshold, selected
++
++
++def changes(repo, old, new):
++    lines = [set(), set()]
++    if old == new:
++        return lines
++    patch = git(repo, "diff", "--no-color", "--text", "--no-ext-diff", "--no-textconv", "--diff-algorithm=myers",
++                "--no-indent-heuristic", "--unified=0", "--inter-hunk-context=0", old, new)
++    for hunk in re.finditer(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", patch, re.M):
++        for side in (0, 1):
++            start, count = hunk.groups()[2 * side:2 * side + 2]
++            lines[side].update(range(int(start), int(start) + int(count or 1)))
++    return lines
++
++
++class Source:
++    def __init__(self, repo, blob, path):
++        data = git(repo, "cat-file", "blob", blob)
++        self.tree = ast.parse(data, filename=path)
++        self.defs = {}
++        self.statements = {}
++        self.signatures = set()
++        self.code = set()
++        self.length = len(data.splitlines())
++        for t in tokenize.tokenize(io.BytesIO(data).readline):
++            if (t.type in (tokenize.NAME, tokenize.NUMBER, tokenize.OP, tokenize.STRING)
++                    or tokenize.tok_name[t.type].startswith(("FSTRING_", "TSTRING_"))):
++                self.code.update(n for n, part in enumerate(t.string.split('\n'), t.start[0]) if part.strip())
++        self.visit(self.tree, "")
++
++    def visit(self, node, owner):
++        if isinstance(node, DEFINITIONS):
++            owner = ".".join(filter(None, (owner, node.name)))
++            if owner in self.defs:
++                raise ValueError(f"ambiguous definition: {owner}")
++            self.defs[owner] = node
++            first = min([node.lineno] + [d.lineno for d in node.decorator_list])
++            self.signatures.update(range(first, node.body[0].lineno))
++        elif isinstance(node, ast.stmt):
++            for n in range(node.lineno, node.end_lineno + 1):
++                self.statements[n] = (owner, node)
++        for child in ast.iter_child_nodes(node):
++            self.visit(child, owner)
++
++    def anchors(self, changed, surviving):
++        by_owner = defaultdict(list)
++        for n in sorted((changed & self.code) - self.signatures):
++            owner, stmt = self.statements.get(n, ("", None))
++            while owner and owner not in surviving:
++                owner = owner.rpartition(".")[0]
++            if owner and isinstance(self.defs[owner], FUNCTIONS):
++                by_owner[owner].append(dict(line=n, span=[stmt.lineno, stmt.end_lineno], construct=type(stmt).__name__))
++        return by_owner
++
++
++def arms(definition):
++    found = defaultdict(list)
++    def visit(node, parent):
++        groups = []
++        if isinstance(node, (ast.If, ast.While, ast.For, ast.AsyncFor)):
++            expr = getattr(node, "test", None) or node.iter
++            key = (type(node).__name__, ast.dump(expr))
++            groups = [(key + (field,), getattr(node, field)) for field in ("body", "orelse")]
++        elif isinstance(node, ast.Match):
++            groups = [(("case", ast.dump(node.subject), ast.dump(c.pattern), ast.dump(c.guard) if c.guard else ""), c.body)
++                      for c in node.cases]
++        elif isinstance(node, (ast.Try, ast.TryStar)):
++            groups = [((type(node).__name__, field), getattr(node, field)) for field in ("body", "orelse", "finalbody")]
++            groups += [(("except", ast.dump(h.type) if h.type else "*"), h.body) for h in node.handlers]
++        if groups:
++            for key, body in groups:
++                if body:
++                    path = parent + (key,)
++                    found[path].append([body[0].lineno, body[-1].end_lineno])
++                    for item in body:
++                        visit(item, path)
++        elif not isinstance(node, DEFINITIONS):
++            for child in ast.iter_child_nodes(node):
++                visit(child, parent)
++    for stmt in definition.body:
++        visit(stmt, ())
++    return found
++
++
++def paired_paths(old, new):
++    """Map old paths to identical paths, unique exact renames or absence."""
++    gone, arrived = old.keys() - new.keys(), new.keys() - old.keys()
++    counts = Counter(old[p] for p in gone)
++    destinations = defaultdict(list)
++    for p in arrived:
++        destinations[new[p]].append(p)
++    paired = {p: p for p in old.keys() & new.keys()}
++    for path in gone:
++        matches = destinations[old[path]]
++        paired[path] = matches[0] if counts[old[path]] == 1 and len(matches) == 1 else None
++    return paired
++
++
++def root_paths(repo, base, head, roots):
++    """Return path-level observations; symbol resolution belongs to the verifier."""
++    old, new = inventory(repo, base), inventory(repo, head)
++    paired = paired_paths(old, new)
++    return [{"root": root, "base_path": path, "base_blob": old.get(path),
++             "head_path": paired.get(path), "head_blob": new.get(paired.get(path))}
++            for root, path in sorted(roots.items())]
++
++
++def classify_changes(repo, base, head, *, policy, declared_removals=()):
++    threshold, selected = scope(policy)
++    old, new = inventory(repo, base), inventory(repo, head)
++    paired = paired_paths(old, new)
++    rows, matched = [], set()
++    declarations = list(declared_removals)
++    for path, blob in sorted(old.items()):
++        if not selected(path):
++            continue
++        after = paired[path]
++        newblob = new.get(after) if after and selected(after) else None
++        if blob == newblob:
++            continue
++        before = Source(repo, blob, path)
++        later = Source(repo, newblob, after) if newblob else None
++        removed, added = changes(repo, blob, newblob) if later else (set(range(1, before.length + 1)), set())
++        def emit(kind, name, span, anchors=(), additions=0, removals=0):
++            growth = kind == "growth"
++            rows.append(dict(kind=kind, side="head" if growth else "base", path=after if growth else path,
++                             name=name, span=span, old_blob=blob, new_blob=newblob,
++                             anchors=list(anchors), added=additions, removed=removals))
++        surviving = {n for n in before.defs if later and n in later.defs
++                     and type(before.defs[n]) is type(later.defs[n])}
++        left = before.anchors(removed, surviving)
++        right = later.anchors(added, surviving) if later else {}
++        if not later:
++            emit("deleted_module", "", [1, max(1, before.length)])
++        for name, node in before.defs.items():
++            span = [node.lineno, node.end_lineno]
++            if name not in surviving:
++                emit("deleted_definition", name, span)
++            elif isinstance(node, FUNCTIONS):
++                additions, removals = right[name], left[name]
++                current = later.defs[name]
++                if len(additions) >= threshold:
++                    emit("growth", name, [current.lineno, current.end_lineno], additions, len(additions), len(removals))
++                if len(removals) >= threshold:
++                    emit("removed_lines", name, span, removals, len(additions), len(removals))
++                if ast.dump(node) == ast.dump(current):
++                    continue
++                old_arms, new_arms = arms(node), arms(current)
++                for key, spans in old_arms.items():
++                    if len(spans) != 1 or len(new_arms[key]) != 1:
++                        for arm in spans:
++                            emit("removed_arm", name, arm)
++        for i, declaration in enumerate(declarations):
++            if declaration["path"] == path:
++                start, end = declaration["span"]
++                if 1 <= start <= end <= before.length and (overlap := sorted(n for n in removed & before.code if start <= n <= end)):
++                    for owner in sorted({max((name for name, node in before.defs.items()
++                                              if node.lineno <= n <= node.end_lineno), key=len, default="")
++                                         for n in overlap}):
++                        emit("declared_removal", owner, [start, end])
++                    matched.add(i)
++    if len(matched) != len(declarations):
++        raise ValueError("declared removal does not overlap removed in-scope base source")
++    return sorted(rows, key=lambda r: (r["side"], r["path"], r["name"], r["span"], r["kind"]))
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("base")
++    parser.add_argument("head")
++    parser.add_argument("--policy", type=json.loads, default={})
++    parser.add_argument("--declared-removals", type=json.loads, default=[])
++    args = parser.parse_args()
++    try:
++        print(json.dumps(classify_changes(Path.cwd(), args.base, args.head, policy=args.policy,
++                                          declared_removals=args.declared_removals), sort_keys=True))
++    except (OSError, SyntaxError, ValueError, KeyError, TypeError, tokenize.TokenError) as exc:
++        parser.exit(2, f"{exc}\n")
+diff --git a/plugins/dvt-phase/.claude-plugin/plugin.json b/plugins/dvt-phase/.claude-plugin/plugin.json
+index 384c50f..ebe973f 100644
+--- a/plugins/dvt-phase/.claude-plugin/plugin.json
++++ b/plugins/dvt-phase/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-phase",
+-  "version": "0.1.41",
++  "version": "0.1.42",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), and hand-offs between assistants and machines (dev-handoff, dev-takeover).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/check.py b/plugins/dvt-phase/skills/commit-checks/scripts/check.py
+index 05ac4a9..7e8fc9d 100644
+--- a/plugins/dvt-phase/skills/commit-checks/scripts/check.py
++++ b/plugins/dvt-phase/skills/commit-checks/scripts/check.py
+@@ -38,7 +38,8 @@ def read_object(path):
+ def git(root, *args, env=None, data=None):
+     proc = subprocess.run(["git", "-C", str(root), *args], env=env, input=data, capture_output=True)
+     if proc.returncode:
+-        raise ValueError(f"git {args[0]}: {os.fsdecode(proc.stderr).strip()}")
++        diagnostic = proc.stderr or (proc.stdout if args[0] == "merge-tree" else b"")
++        raise ValueError(f"git {args[0]}: {os.fsdecode(diagnostic).strip()}")
+     return proc.stdout
+ 
+ 
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/install.py b/plugins/dvt-phase/skills/commit-checks/scripts/install.py
+index 28fca66..0fa6caa 100644
+--- a/plugins/dvt-phase/skills/commit-checks/scripts/install.py
++++ b/plugins/dvt-phase/skills/commit-checks/scripts/install.py
+@@ -15,7 +15,7 @@ import tomllib
+ UNIT = Path(__file__).resolve().parents[1]
+ DEFAULT = Path(".devtools/commit-checks")
+ ORIGIN = "skills/commit-checks"
+-RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py")
++RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py")
+ 
+ 
+ def git(root, *args, optional=False):
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/reach_changes.py b/plugins/dvt-phase/skills/commit-checks/scripts/reach_changes.py
+new file mode 100644
+index 0000000..368ee3d
+--- /dev/null
++++ b/plugins/dvt-phase/skills/commit-checks/scripts/reach_changes.py
+@@ -0,0 +1,240 @@
++"""Classify immutable Python changes for the reachability evidence gate."""
++import argparse
++import ast
++from collections import Counter, defaultdict
++from fnmatch import fnmatchcase
++import io
++import json
++import os
++from pathlib import Path, PurePosixPath
++import re
++import tokenize
++
++from check import git
++
++
++DEFINITIONS = (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
++FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
++
++
++def local_base(repo, start, original_target, current_base):
++    """Carry the start snapshot forward across an upstream merge or rebase."""
++    for arg in (start, original_target, current_base):
++        if not re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", arg):
++            raise ValueError("phase endpoints require full commit IDs")
++    if git(repo, "merge-base", "--all", original_target, start).decode().split() != [original_target]:
++        raise ValueError("phase start does not descend from recorded upstream base")
++    if original_target == current_base:
++        return start
++    if git(repo, "merge-base", "--all", original_target, current_base).decode().split() != [original_target]:
++        raise ValueError("upstream history changed; re-establish phase attribution")
++    return git(repo, "merge-tree", "--write-tree", "--merge-base=" + original_target,
++               start, current_base).decode().strip()
++
++
++def inventory(repo, revision):
++    tree = git(repo, "rev-parse", "--verify", "--end-of-options", revision + "^{tree}").decode().strip()
++    files = {}
++    for entry in git(repo, "ls-tree", "-rz", tree).split(b"\0"):
++        if entry:
++            header, path = entry.split(b"\t", 1)
++            mode, _, blob = header.split()
++            if mode in (b"100644", b"100755") and path.endswith(b".py"):
++                files[os.fsdecode(path)] = blob.decode()
++    return files
++
++
++def scope(policy):
++    threshold = policy.get("threshold", 30)
++    if type(threshold) is not int or threshold <= 0:
++        raise ValueError("threshold must be a positive integer")
++    include, exclude = policy.get("include", ["."]), policy.get("exclude", [])
++    for field in (include, exclude):
++        if not isinstance(field, list) or any(not isinstance(x, str) or not x
++                or PurePosixPath(x).is_absolute() or ".." in PurePosixPath(x).parts for x in field):
++            raise ValueError("include and exclude must contain repository-relative paths")
++    if not include:
++        raise ValueError("empty source scope")
++    def selected(path):
++        return (any(PurePosixPath(path).is_relative_to(d) for d in include)
++                and not any(fnmatchcase(str(part), g.rstrip("/"))
++                            for g in exclude for part in (PurePosixPath(path), *PurePosixPath(path).parents)))
++    return threshold, selected
++
++
++def changes(repo, old, new):
++    lines = [set(), set()]
++    if old == new:
++        return lines
++    patch = git(repo, "diff", "--no-color", "--text", "--no-ext-diff", "--no-textconv", "--diff-algorithm=myers",
++                "--no-indent-heuristic", "--unified=0", "--inter-hunk-context=0", old, new)
++    for hunk in re.finditer(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", patch, re.M):
++        for side in (0, 1):
++            start, count = hunk.groups()[2 * side:2 * side + 2]
++            lines[side].update(range(int(start), int(start) + int(count or 1)))
++    return lines
++
++
++class Source:
++    def __init__(self, repo, blob, path):
++        data = git(repo, "cat-file", "blob", blob)
++        self.tree = ast.parse(data, filename=path)
++        self.defs = {}
++        self.statements = {}
++        self.signatures = set()
++        self.code = set()
++        self.length = len(data.splitlines())
++        for t in tokenize.tokenize(io.BytesIO(data).readline):
++            if (t.type in (tokenize.NAME, tokenize.NUMBER, tokenize.OP, tokenize.STRING)
++                    or tokenize.tok_name[t.type].startswith(("FSTRING_", "TSTRING_"))):
++                self.code.update(n for n, part in enumerate(t.string.split('\n'), t.start[0]) if part.strip())
++        self.visit(self.tree, "")
++
++    def visit(self, node, owner):
++        if isinstance(node, DEFINITIONS):
++            owner = ".".join(filter(None, (owner, node.name)))
++            if owner in self.defs:
++                raise ValueError(f"ambiguous definition: {owner}")
++            self.defs[owner] = node
++            first = min([node.lineno] + [d.lineno for d in node.decorator_list])
++            self.signatures.update(range(first, node.body[0].lineno))
++        elif isinstance(node, ast.stmt):
++            for n in range(node.lineno, node.end_lineno + 1):
++                self.statements[n] = (owner, node)
++        for child in ast.iter_child_nodes(node):
++            self.visit(child, owner)
++
++    def anchors(self, changed, surviving):
++        by_owner = defaultdict(list)
++        for n in sorted((changed & self.code) - self.signatures):
++            owner, stmt = self.statements.get(n, ("", None))
++            while owner and owner not in surviving:
++                owner = owner.rpartition(".")[0]
++            if owner and isinstance(self.defs[owner], FUNCTIONS):
++                by_owner[owner].append(dict(line=n, span=[stmt.lineno, stmt.end_lineno], construct=type(stmt).__name__))
++        return by_owner
++
++
++def arms(definition):
++    found = defaultdict(list)
++    def visit(node, parent):
++        groups = []
++        if isinstance(node, (ast.If, ast.While, ast.For, ast.AsyncFor)):
++            expr = getattr(node, "test", None) or node.iter
++            key = (type(node).__name__, ast.dump(expr))
++            groups = [(key + (field,), getattr(node, field)) for field in ("body", "orelse")]
++        elif isinstance(node, ast.Match):
++            groups = [(("case", ast.dump(node.subject), ast.dump(c.pattern), ast.dump(c.guard) if c.guard else ""), c.body)
++                      for c in node.cases]
++        elif isinstance(node, (ast.Try, ast.TryStar)):
++            groups = [((type(node).__name__, field), getattr(node, field)) for field in ("body", "orelse", "finalbody")]
++            groups += [(("except", ast.dump(h.type) if h.type else "*"), h.body) for h in node.handlers]
++        if groups:
++            for key, body in groups:
++                if body:
++                    path = parent + (key,)
++                    found[path].append([body[0].lineno, body[-1].end_lineno])
++                    for item in body:
++                        visit(item, path)
++        elif not isinstance(node, DEFINITIONS):
++            for child in ast.iter_child_nodes(node):
++                visit(child, parent)
++    for stmt in definition.body:
++        visit(stmt, ())
++    return found
++
++
++def paired_paths(old, new):
++    """Map old paths to identical paths, unique exact renames or absence."""
++    gone, arrived = old.keys() - new.keys(), new.keys() - old.keys()
++    counts = Counter(old[p] for p in gone)
++    destinations = defaultdict(list)
++    for p in arrived:
++        destinations[new[p]].append(p)
++    paired = {p: p for p in old.keys() & new.keys()}
++    for path in gone:
++        matches = destinations[old[path]]
++        paired[path] = matches[0] if counts[old[path]] == 1 and len(matches) == 1 else None
++    return paired
++
++
++def root_paths(repo, base, head, roots):
++    """Return path-level observations; symbol resolution belongs to the verifier."""
++    old, new = inventory(repo, base), inventory(repo, head)
++    paired = paired_paths(old, new)
++    return [{"root": root, "base_path": path, "base_blob": old.get(path),
++             "head_path": paired.get(path), "head_blob": new.get(paired.get(path))}
++            for root, path in sorted(roots.items())]
++
++
++def classify_changes(repo, base, head, *, policy, declared_removals=()):
++    threshold, selected = scope(policy)
++    old, new = inventory(repo, base), inventory(repo, head)
++    paired = paired_paths(old, new)
++    rows, matched = [], set()
++    declarations = list(declared_removals)
++    for path, blob in sorted(old.items()):
++        if not selected(path):
++            continue
++        after = paired[path]
++        newblob = new.get(after) if after and selected(after) else None
++        if blob == newblob:
++            continue
++        before = Source(repo, blob, path)
++        later = Source(repo, newblob, after) if newblob else None
++        removed, added = changes(repo, blob, newblob) if later else (set(range(1, before.length + 1)), set())
++        def emit(kind, name, span, anchors=(), additions=0, removals=0):
++            growth = kind == "growth"
++            rows.append(dict(kind=kind, side="head" if growth else "base", path=after if growth else path,
++                             name=name, span=span, old_blob=blob, new_blob=newblob,
++                             anchors=list(anchors), added=additions, removed=removals))
++        surviving = {n for n in before.defs if later and n in later.defs
++                     and type(before.defs[n]) is type(later.defs[n])}
++        left = before.anchors(removed, surviving)
++        right = later.anchors(added, surviving) if later else {}
++        if not later:
++            emit("deleted_module", "", [1, max(1, before.length)])
++        for name, node in before.defs.items():
++            span = [node.lineno, node.end_lineno]
++            if name not in surviving:
++                emit("deleted_definition", name, span)
++            elif isinstance(node, FUNCTIONS):
++                additions, removals = right[name], left[name]
++                current = later.defs[name]
++                if len(additions) >= threshold:
++                    emit("growth", name, [current.lineno, current.end_lineno], additions, len(additions), len(removals))
++                if len(removals) >= threshold:
++                    emit("removed_lines", name, span, removals, len(additions), len(removals))
++                if ast.dump(node) == ast.dump(current):
++                    continue
++                old_arms, new_arms = arms(node), arms(current)
++                for key, spans in old_arms.items():
++                    if len(spans) != 1 or len(new_arms[key]) != 1:
++                        for arm in spans:
++                            emit("removed_arm", name, arm)
++        for i, declaration in enumerate(declarations):
++            if declaration["path"] == path:
++                start, end = declaration["span"]
++                if 1 <= start <= end <= before.length and (overlap := sorted(n for n in removed & before.code if start <= n <= end)):
++                    for owner in sorted({max((name for name, node in before.defs.items()
++                                              if node.lineno <= n <= node.end_lineno), key=len, default="")
++                                         for n in overlap}):
++                        emit("declared_removal", owner, [start, end])
++                    matched.add(i)
++    if len(matched) != len(declarations):
++        raise ValueError("declared removal does not overlap removed in-scope base source")
++    return sorted(rows, key=lambda r: (r["side"], r["path"], r["name"], r["span"], r["kind"]))
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("base")
++    parser.add_argument("head")
++    parser.add_argument("--policy", type=json.loads, default={})
++    parser.add_argument("--declared-removals", type=json.loads, default=[])
++    args = parser.parse_args()
++    try:
++        print(json.dumps(classify_changes(Path.cwd(), args.base, args.head, policy=args.policy,
++                                          declared_removals=args.declared_removals), sort_keys=True))
++    except (OSError, SyntaxError, ValueError, KeyError, TypeError, tokenize.TokenError) as exc:
++        parser.exit(2, f"{exc}\n")
+diff --git a/skills/commit-checks/scripts/check.py b/skills/commit-checks/scripts/check.py
+index 05ac4a9..7e8fc9d 100644
+--- a/skills/commit-checks/scripts/check.py
++++ b/skills/commit-checks/scripts/check.py
+@@ -38,7 +38,8 @@ def read_object(path):
+ def git(root, *args, env=None, data=None):
+     proc = subprocess.run(["git", "-C", str(root), *args], env=env, input=data, capture_output=True)
+     if proc.returncode:
+-        raise ValueError(f"git {args[0]}: {os.fsdecode(proc.stderr).strip()}")
++        diagnostic = proc.stderr or (proc.stdout if args[0] == "merge-tree" else b"")
++        raise ValueError(f"git {args[0]}: {os.fsdecode(diagnostic).strip()}")
+     return proc.stdout
+ 
+ 
+diff --git a/skills/commit-checks/scripts/install.py b/skills/commit-checks/scripts/install.py
+index 28fca66..0fa6caa 100644
+--- a/skills/commit-checks/scripts/install.py
++++ b/skills/commit-checks/scripts/install.py
+@@ -15,7 +15,7 @@ import tomllib
+ UNIT = Path(__file__).resolve().parents[1]
+ DEFAULT = Path(".devtools/commit-checks")
+ ORIGIN = "skills/commit-checks"
+-RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py")
++RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py")
+ 
+ 
+ def git(root, *args, optional=False):
+diff --git a/skills/commit-checks/scripts/reach_changes.py b/skills/commit-checks/scripts/reach_changes.py
+new file mode 100644
+index 0000000..368ee3d
+--- /dev/null
++++ b/skills/commit-checks/scripts/reach_changes.py
+@@ -0,0 +1,240 @@
++"""Classify immutable Python changes for the reachability evidence gate."""
++import argparse
++import ast
++from collections import Counter, defaultdict
++from fnmatch import fnmatchcase
++import io
++import json
++import os
++from pathlib import Path, PurePosixPath
++import re
++import tokenize
++
++from check import git
++
++
++DEFINITIONS = (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
++FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
++
++
++def local_base(repo, start, original_target, current_base):
++    """Carry the start snapshot forward across an upstream merge or rebase."""
++    for arg in (start, original_target, current_base):
++        if not re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", arg):
++            raise ValueError("phase endpoints require full commit IDs")
++    if git(repo, "merge-base", "--all", original_target, start).decode().split() != [original_target]:
++        raise ValueError("phase start does not descend from recorded upstream base")
++    if original_target == current_base:
++        return start
++    if git(repo, "merge-base", "--all", original_target, current_base).decode().split() != [original_target]:
++        raise ValueError("upstream history changed; re-establish phase attribution")
++    return git(repo, "merge-tree", "--write-tree", "--merge-base=" + original_target,
++               start, current_base).decode().strip()
++
++
++def inventory(repo, revision):
++    tree = git(repo, "rev-parse", "--verify", "--end-of-options", revision + "^{tree}").decode().strip()
++    files = {}
++    for entry in git(repo, "ls-tree", "-rz", tree).split(b"\0"):
++        if entry:
++            header, path = entry.split(b"\t", 1)
++            mode, _, blob = header.split()
++            if mode in (b"100644", b"100755") and path.endswith(b".py"):
++                files[os.fsdecode(path)] = blob.decode()
++    return files
++
++
++def scope(policy):
++    threshold = policy.get("threshold", 30)
++    if type(threshold) is not int or threshold <= 0:
++        raise ValueError("threshold must be a positive integer")
++    include, exclude = policy.get("include", ["."]), policy.get("exclude", [])
++    for field in (include, exclude):
++        if not isinstance(field, list) or any(not isinstance(x, str) or not x
++                or PurePosixPath(x).is_absolute() or ".." in PurePosixPath(x).parts for x in field):
++            raise ValueError("include and exclude must contain repository-relative paths")
++    if not include:
++        raise ValueError("empty source scope")
++    def selected(path):
++        return (any(PurePosixPath(path).is_relative_to(d) for d in include)
++                and not any(fnmatchcase(str(part), g.rstrip("/"))
++                            for g in exclude for part in (PurePosixPath(path), *PurePosixPath(path).parents)))
++    return threshold, selected
++
++
++def changes(repo, old, new):
++    lines = [set(), set()]
++    if old == new:
++        return lines
++    patch = git(repo, "diff", "--no-color", "--text", "--no-ext-diff", "--no-textconv", "--diff-algorithm=myers",
++                "--no-indent-heuristic", "--unified=0", "--inter-hunk-context=0", old, new)
++    for hunk in re.finditer(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", patch, re.M):
++        for side in (0, 1):
++            start, count = hunk.groups()[2 * side:2 * side + 2]
++            lines[side].update(range(int(start), int(start) + int(count or 1)))
++    return lines
++
++
++class Source:
++    def __init__(self, repo, blob, path):
++        data = git(repo, "cat-file", "blob", blob)
++        self.tree = ast.parse(data, filename=path)
++        self.defs = {}
++        self.statements = {}
++        self.signatures = set()
++        self.code = set()
++        self.length = len(data.splitlines())
++        for t in tokenize.tokenize(io.BytesIO(data).readline):
++            if (t.type in (tokenize.NAME, tokenize.NUMBER, tokenize.OP, tokenize.STRING)
++                    or tokenize.tok_name[t.type].startswith(("FSTRING_", "TSTRING_"))):
++                self.code.update(n for n, part in enumerate(t.string.split('\n'), t.start[0]) if part.strip())
++        self.visit(self.tree, "")
++
++    def visit(self, node, owner):
++        if isinstance(node, DEFINITIONS):
++            owner = ".".join(filter(None, (owner, node.name)))
++            if owner in self.defs:
++                raise ValueError(f"ambiguous definition: {owner}")
++            self.defs[owner] = node
++            first = min([node.lineno] + [d.lineno for d in node.decorator_list])
++            self.signatures.update(range(first, node.body[0].lineno))
++        elif isinstance(node, ast.stmt):
++            for n in range(node.lineno, node.end_lineno + 1):
++                self.statements[n] = (owner, node)
++        for child in ast.iter_child_nodes(node):
++            self.visit(child, owner)
++
++    def anchors(self, changed, surviving):
++        by_owner = defaultdict(list)
++        for n in sorted((changed & self.code) - self.signatures):
++            owner, stmt = self.statements.get(n, ("", None))
++            while owner and owner not in surviving:
++                owner = owner.rpartition(".")[0]
++            if owner and isinstance(self.defs[owner], FUNCTIONS):
++                by_owner[owner].append(dict(line=n, span=[stmt.lineno, stmt.end_lineno], construct=type(stmt).__name__))
++        return by_owner
++
++
++def arms(definition):
++    found = defaultdict(list)
++    def visit(node, parent):
++        groups = []
++        if isinstance(node, (ast.If, ast.While, ast.For, ast.AsyncFor)):
++            expr = getattr(node, "test", None) or node.iter
++            key = (type(node).__name__, ast.dump(expr))
++            groups = [(key + (field,), getattr(node, field)) for field in ("body", "orelse")]
++        elif isinstance(node, ast.Match):
++            groups = [(("case", ast.dump(node.subject), ast.dump(c.pattern), ast.dump(c.guard) if c.guard else ""), c.body)
++                      for c in node.cases]
++        elif isinstance(node, (ast.Try, ast.TryStar)):
++            groups = [((type(node).__name__, field), getattr(node, field)) for field in ("body", "orelse", "finalbody")]
++            groups += [(("except", ast.dump(h.type) if h.type else "*"), h.body) for h in node.handlers]
++        if groups:
++            for key, body in groups:
++                if body:
++                    path = parent + (key,)
++                    found[path].append([body[0].lineno, body[-1].end_lineno])
++                    for item in body:
++                        visit(item, path)
++        elif not isinstance(node, DEFINITIONS):
++            for child in ast.iter_child_nodes(node):
++                visit(child, parent)
++    for stmt in definition.body:
++        visit(stmt, ())
++    return found
++
++
++def paired_paths(old, new):
++    """Map old paths to identical paths, unique exact renames or absence."""
++    gone, arrived = old.keys() - new.keys(), new.keys() - old.keys()
++    counts = Counter(old[p] for p in gone)
++    destinations = defaultdict(list)
++    for p in arrived:
++        destinations[new[p]].append(p)
++    paired = {p: p for p in old.keys() & new.keys()}
++    for path in gone:
++        matches = destinations[old[path]]
++        paired[path] = matches[0] if counts[old[path]] == 1 and len(matches) == 1 else None
++    return paired
++
++
++def root_paths(repo, base, head, roots):
++    """Return path-level observations; symbol resolution belongs to the verifier."""
++    old, new = inventory(repo, base), inventory(repo, head)
++    paired = paired_paths(old, new)
++    return [{"root": root, "base_path": path, "base_blob": old.get(path),
++             "head_path": paired.get(path), "head_blob": new.get(paired.get(path))}
++            for root, path in sorted(roots.items())]
++
++
++def classify_changes(repo, base, head, *, policy, declared_removals=()):
++    threshold, selected = scope(policy)
++    old, new = inventory(repo, base), inventory(repo, head)
++    paired = paired_paths(old, new)
++    rows, matched = [], set()
++    declarations = list(declared_removals)
++    for path, blob in sorted(old.items()):
++        if not selected(path):
++            continue
++        after = paired[path]
++        newblob = new.get(after) if after and selected(after) else None
++        if blob == newblob:
++            continue
++        before = Source(repo, blob, path)
++        later = Source(repo, newblob, after) if newblob else None
++        removed, added = changes(repo, blob, newblob) if later else (set(range(1, before.length + 1)), set())
++        def emit(kind, name, span, anchors=(), additions=0, removals=0):
++            growth = kind == "growth"
++            rows.append(dict(kind=kind, side="head" if growth else "base", path=after if growth else path,
++                             name=name, span=span, old_blob=blob, new_blob=newblob,
++                             anchors=list(anchors), added=additions, removed=removals))
++        surviving = {n for n in before.defs if later and n in later.defs
++                     and type(before.defs[n]) is type(later.defs[n])}
++        left = before.anchors(removed, surviving)
++        right = later.anchors(added, surviving) if later else {}
++        if not later:
++            emit("deleted_module", "", [1, max(1, before.length)])
++        for name, node in before.defs.items():
++            span = [node.lineno, node.end_lineno]
++            if name not in surviving:
++                emit("deleted_definition", name, span)
++            elif isinstance(node, FUNCTIONS):
++                additions, removals = right[name], left[name]
++                current = later.defs[name]
++                if len(additions) >= threshold:
++                    emit("growth", name, [current.lineno, current.end_lineno], additions, len(additions), len(removals))
++                if len(removals) >= threshold:
++                    emit("removed_lines", name, span, removals, len(additions), len(removals))
++                if ast.dump(node) == ast.dump(current):
++                    continue
++                old_arms, new_arms = arms(node), arms(current)
++                for key, spans in old_arms.items():
++                    if len(spans) != 1 or len(new_arms[key]) != 1:
++                        for arm in spans:
++                            emit("removed_arm", name, arm)
++        for i, declaration in enumerate(declarations):
++            if declaration["path"] == path:
++                start, end = declaration["span"]
++                if 1 <= start <= end <= before.length and (overlap := sorted(n for n in removed & before.code if start <= n <= end)):
++                    for owner in sorted({max((name for name, node in before.defs.items()
++                                              if node.lineno <= n <= node.end_lineno), key=len, default="")
++                                         for n in overlap}):
++                        emit("declared_removal", owner, [start, end])
++                    matched.add(i)
++    if len(matched) != len(declarations):
++        raise ValueError("declared removal does not overlap removed in-scope base source")
++    return sorted(rows, key=lambda r: (r["side"], r["path"], r["name"], r["span"], r["kind"]))
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("base")
++    parser.add_argument("head")
++    parser.add_argument("--policy", type=json.loads, default={})
++    parser.add_argument("--declared-removals", type=json.loads, default=[])
++    args = parser.parse_args()
++    try:
++        print(json.dumps(classify_changes(Path.cwd(), args.base, args.head, policy=args.policy,
++                                          declared_removals=args.declared_removals), sort_keys=True))
++    except (OSError, SyntaxError, ValueError, KeyError, TypeError, tokenize.TokenError) as exc:
++        parser.exit(2, f"{exc}\n")
+diff --git a/tests/test_commit_checks.py b/tests/test_commit_checks.py
+index 72bf122..6ec3d27 100644
+--- a/tests/test_commit_checks.py
++++ b/tests/test_commit_checks.py
+@@ -272,6 +272,7 @@ def test_portable_plugin_index_in_staged_and_fresh_clone_range(repo, tmp_path_fa
+     run(repo, sys.executable, external, "--root", repo, "write")
+     run(repo, sys.executable, plugin / "skills/commit-checks/scripts/install.py", "--root", repo)
+     runner = Path(".devtools/commit-checks/scripts/check.py")
++    assert (repo / runner.with_name("reach_changes.py")).read_bytes() == CHECK.with_name("reach_changes.py").read_bytes()
+     base = commit(repo, "plugin equipment", bypass=True)
+     # The original cache disappears before the next real commit or PR checkout.
+     plugin.rename(plugin.with_name(plugin.name + "-moved"))
+diff --git a/tests/test_reach_changes.py b/tests/test_reach_changes.py
+new file mode 100644
+index 0000000..6a38a08
+--- /dev/null
++++ b/tests/test_reach_changes.py
+@@ -0,0 +1,221 @@
++import subprocess
++import sys
++from pathlib import Path
++
++import pytest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/commit-checks/scripts"))
++import reach_changes as rc
++
++
++def git(repo, *args):
++    return subprocess.check_output(["git", "-C", repo, *args], text=True).strip()
++
++
++@pytest.fixture
++def repo(tmp_path):
++    git(tmp_path, "init", "-q", "-b", "main")
++    git(tmp_path, "config", "user.email", "fixture@example.org")
++    git(tmp_path, "config", "user.name", "Fixture")
++    return tmp_path
++
++
++def save(repo, name, content):
++    (repo / name).write_text(content)
++    git(repo, "add", "-A")
++    git(repo, "commit", "-qm", "fixture")
++    return git(repo, "rev-parse", "HEAD")
++
++
++@pytest.mark.parametrize("count", [29, 30, 31])
++def test_growth(repo, count):
++    old = "def run(flag):\n    if flag:\n        pass\n    return 1\n"
++    base = save(repo, "app.py", old)
++    head = save(repo, "app.py", old.replace("        pass", "        value = 1\n" * count + "        pass"))
++    (repo / "app.py").write_text("invalid python!!")
++    rows = rc.classify_changes(repo, base, head, policy={})
++    assert len(rows) == int(count >= 30)
++    if rows:
++        assert rows[0]["added"] == count
++        assert [a["line"] for a in rows[0]["anchors"]] == list(range(3, 3 + count))
++
++
++def test_partial_removal(repo):
++    base = save(repo, "app.py", "def run(x):\n    if x:\n        return 4\n    else:\n        return 2\n")
++    head = save(repo, "app.py", "def run(x):\n    if x:\n        return 4\n")
++    rows = rc.classify_changes(repo, base, head, policy={})
++    assert [(r["side"], r["kind"], r["span"]) for r in rows] == [("base", "removed_arm", [5, 5])]
++
++
++@pytest.mark.parametrize("move", ["merge", "rebase"])
++def test_upstream_attribution(repo, move):
++    save(repo, "upstream.py", "old = 1\n")
++    target = save(repo, "local.py", "def old(): pass\n")
++    git(repo, "switch", "-qc", "phase")
++    start = save(repo, "previous.py", "value = 1\n")
++    (repo / "local.py").unlink()
++    save(repo, "marker", "phase")
++    git(repo, "switch", "-q", "main")
++    (repo / "upstream.py").unlink()
++    upstream = save(repo, "other", "upstream")
++    git(repo, "switch", "-q", "phase")
++    git(repo, move, "main")
++    tree = rc.local_base(repo, start, target, upstream)
++    rows = rc.classify_changes(repo, tree, "HEAD", policy={})
++    assert {r["path"] for r in rows} == {"local.py"}
++
++
++def test_nested_growth_and_counted_literal(repo):
++    old = "class Box:\n    async def run(self):\n        return 1\n"
++    base = save(repo, "box.py", old)
++    new = old.replace("        return 1", '        """summary\n' + "        # text\n" * 29 + '        """\n'
++                      + "        # ignored\n        def nested():\n            return 2\n        return 1")
++    head = save(repo, "box.py", new)
++    row, = rc.classify_changes(repo, base, head, policy={})
++    assert (row["name"], row["added"]) == ("Box.run", 32)
++    assert row["anchors"][5]["span"] == [3, 33]
++
++
++def test_two_sided_and_declaration(repo):
++    old = "def run():\n" + "".join(f"    x = {i}\n" for i in range(30))
++    base = save(repo, "a.py", old)
++    head = save(repo, "a.py", old.replace("x =", "y ="))
++    decl = [{"path": "a.py", "span": [3, 4]}]
++    rows = rc.classify_changes(repo, base, head, policy={}, declared_removals=decl)
++    assert {(r["kind"], r["side"]) for r in rows} == {("growth", "head"), ("removed_lines", "base"), ("declared_removal", "base")}
++    with pytest.raises(ValueError, match="overlap"):
++        rc.classify_changes(repo, base, head, policy={}, declared_removals=[{"path": "a.py", "span": [1, 1]}])
++    for invalid in [False, 0, 1.5, "30"]:
++        with pytest.raises(ValueError, match="threshold"):
++            rc.classify_changes(repo, base, head, policy={"threshold": invalid})
++
++
++def test_split_threshold(repo):
++    base = save(repo, "a.py", "def run():\n    pass\n")
++    mid = save(repo, "a.py", (repo / "a.py").read_text() + "    value = 1\n" * 15)
++    head = save(repo, "a.py", (repo / "a.py").read_text() + "    value = 2\n" * 15)
++    assert not rc.classify_changes(repo, base, mid, policy={})
++    assert not rc.classify_changes(repo, mid, head, policy={})
++    assert rc.classify_changes(repo, base, head, policy={})[0]["added"] == 30
++    assert rc.classify_changes(repo, base, mid, policy={"threshold": 10})[0]["added"] == 15
++
++
++def test_scope_and_exact_rename(repo):
++    (repo / "src").mkdir()
++    base = save(repo, "src/a.py", "def old(): pass\n")
++    git(repo, "mv", "src/a.py", "src/b.py")
++    git(repo, "commit", "-qm", "rename")
++    renamed = git(repo, "rev-parse", "HEAD")
++    assert not rc.classify_changes(repo, base, renamed, policy={})
++    git(repo, "mv", "src/b.py", "outside.py")
++    git(repo, "commit", "-qm", "move")
++    rows = rc.classify_changes(repo, renamed, "HEAD", policy={"include": ["src"]})
++    assert {r["kind"] for r in rows} == {"deleted_definition", "deleted_module"}
++
++
++@pytest.mark.parametrize(("old","new"), [
++    ("while x:\n        pass\n    else:\n        stop()", "while x:\n        pass"),
++    ("match x:\n        case 1: return 1\n        case _: return 2", "match x:\n        case _: return 2"),
++    ("try:\n        go()\n    except ValueError:\n        stop()\n    finally:\n        end()", "try:\n        go()\n    finally:\n        end()"),
++])
++def test_removed_suites(repo, old, new):
++    base = save(repo, "a.py", "def f(x):\n    " + old + "\n")
++    head = save(repo, "a.py", "def f(x):\n    " + new + "\n")
++    row, = rc.classify_changes(repo, base, head, policy={})
++    assert row["kind"] == "removed_arm"
++
++
++def test_root_observations(repo):
++    base = save(repo, "a.py", "def entry(): pass\n")
++    git(repo, "mv", "a.py", "b.py")
++    git(repo, "commit", "-qm", "move")
++    root, = rc.root_paths(repo, base, "HEAD", {"entry": "a.py"})
++    assert root["head_path"] == "b.py" and root["head_blob"] == root["base_blob"]
++    (repo / "b.py").unlink()
++    save(repo, "README", "retired")
++    root, = rc.root_paths(repo, base, "HEAD", {"entry": "a.py"})
++    assert root["head_path"] is None
++
++
++@pytest.mark.parametrize("setting", ["color.ui", "color.diff"])
++def test_growth_ignores_git_color(repo, setting):
++    base = save(repo, "a.py", "def f():\n    pass\n")
++    head = save(repo, "a.py", (repo / "a.py").read_text() + "    x = 1\n" * 30)
++    git(repo, "config", setting, "always")
++    assert rc.classify_changes(repo, base, head, policy={})[0]["added"] == 30
++
++
++def test_multiline_fstring(repo):
++    base = save(repo, "a.py", "def f(x):\n    pass\n")
++    head = save(repo, "a.py", 'def f(x):\n    s = f"""{x}\n' + 'literal\n' * 30 + '"""\n    pass\n')
++    assert rc.classify_changes(repo, base, head, policy={})[0]["added"] == 32
++
++
++def test_declaration_needs_removed_code(repo):
++    base = save(repo, "a.py", "def f():\n    # note\n    x = 1\n    return 2\n")
++    head = save(repo, "a.py", "def f():\n    return 2\n")
++    with pytest.raises(ValueError, match="overlap"):
++        rc.classify_changes(repo, base, head, policy={}, declared_removals=[{"path":"a.py","span":[2,2]}])
++    row, = rc.classify_changes(repo, base, head, policy={}, declared_removals=[{"path":"a.py","span":[2,3]}])
++    assert row["name"] == "f"
++
++
++def test_repeated_arms_in_untouched_function(repo):
++    other = "def g(x):\n" + "    if x: print(x)\n" * 2
++    base = save(repo, "a.py", other + "def f(): return 1\n")
++    head = save(repo, "a.py", other + "def f(): return 2\n")
++    assert rc.classify_changes(repo, base, head, policy={}) == []
++
++
++@pytest.mark.parametrize("exclude", ["plugins", "plugins/", "plugins/*"])
++def test_generated_copy(repo, exclude):
++    (repo / "plugins").mkdir()
++    content = "def f():\n    pass\n"
++    (repo / "plugins/copy.py").write_text(content)
++    base = save(repo, "a.py", content)
++    content += "    x = 1\n" * 30
++    (repo / "plugins/copy.py").write_text(content)
++    head = save(repo, "a.py", content)
++    row, = rc.classify_changes(repo, base, head, policy={"exclude":[exclude]})
++    assert row["path"] == "a.py"
++
++
++def test_cli_exit_and_ambiguous_move(repo):
++    content = "class A: pass\n"
++    (repo / "b.py").write_text(content)
++    base = save(repo, "a.py", content)
++    (repo / "a.py").rename(repo / "c.py")
++    (repo / "b.py").rename(repo / "d.py")
++    head = save(repo, "README", "moved")
++    import json
++    cmd = [sys.executable, rc.__file__, base, head]
++    rows = json.loads(subprocess.check_output(cmd, cwd=repo))
++    assert [(r["path"], r["span"]) for r in rows if r["kind"] == "deleted_definition"] == [
++        ("a.py", [1,1]), ("b.py", [1,1])]
++    assert subprocess.run([*cmd, "--policy", '{"threshold":0}'], cwd=repo).returncode == 2
++
++
++def test_surviving_nested_function_owns_growth(repo):
++    base = save(repo, "a.py", "def f():\n    def inner():\n        pass\n    return inner\n")
++    new = (repo / "a.py").read_text().replace("def f():", "@dec\ndef f(\n    x=1,\n):")
++    head = save(repo, "a.py", new.replace("        pass", "        x = 1\n" * 30 + "        pass"))
++    row, = rc.classify_changes(repo, base, head, policy={"threshold":1})
++    assert (row["name"],row["added"]) == ("f.inner",30)
++
++
++def test_conflict_names_path(repo):
++    target = save(repo, "a.py", "value = 0\n")
++    git(repo, "switch", "-qc", "phase")
++    start = save(repo, "a.py", "value = 1\n")
++    git(repo, "switch", "-q", "main")
++    head = save(repo, "a.py", "value = 2\n")
++    with pytest.raises(ValueError, match="a.py"):
++        rc.local_base(repo, start, target, head)
++
++
++def test_duplicate_identities_refuse_explicitly(repo):
++    source = "class A:\n    @property\n    def x(self): return 1\n    @x.setter\n    def x(self,v): pass\n"
++    base = save(repo, "a.py", source)
++    head = save(repo, "a.py", source + "y = 1\n")
++    with pytest.raises(ValueError, match="ambiguous definition: A.x"):
++        rc.classify_changes(repo, base, head, policy={})

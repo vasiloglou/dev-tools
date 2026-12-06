@@ -43,6 +43,7 @@
 
 <section class="band"><div class="wrap">
   <div class="section-head"><h2>Three steps</h2></div>
+  <p>To inspect Python changes between two Git revisions, run <code>python3 .devtools/commit-checks/scripts/reach_changes.py BASE HEAD</code> in the checkout. It reports growth of 30 or more added code lines in an existing function, deleted definitions or modules, removed control-flow arms, and substantial line removals. Each row identifies the revision side and source span to investigate. Set a positive threshold with <code>--policy '{"threshold": 10}'</code>. These observations help a maintainer investigate changes. Dead-code findings remain advisory.</p>
   <p>Start with a Git checkout. Both example configurations deliver an executable pre-commit hook and the pull-request workflow. Sync installs the hook in the current clone. If the project already uses Git hooks, sync preserves them and finishes. Add the printed command on its own line in the active pre-commit hook, where its exit can stop the commit. In each fresh clone, run <code>python3 .devtools/commit-checks/scripts/install.py</code>. Run <code>python3 .devtools/commit-checks/scripts/install.py --doctor</code> to inspect the wiring. The phase example enables local branch checks, which require GND. The pull-request workflow installs its pinned version. For local setup, run:</p>
   <pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"</pre>
 

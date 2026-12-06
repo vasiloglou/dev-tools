@@ -57,3 +57,9 @@ Planning estimate: 120–220 source lines and 100–180 fixture/test lines. Meas
 ## Approval instrument
 
 The owner rules on this spec after the milestone plan gate. Record the approved digest. Before adding a new module, record the reuse search receipt and decision against its actual path. This draft authorizes no code changes.
+
+## Phase 1 delegated ruling
+
+Delegated approval (auto=true), 2026-12-05, from the owner's invocation of process-milestone reachability-evidence. Receipt f1818a72016f4ddd97b29448149fd298 located commits.check and components.reach. Place the classifier beside commits.check, sharing its immutable Git reader. Retain the proposed budget as an estimate and report measured size. Claude via the released review helper reviews the phase diff. The focused classifier tests, generated plugins and strict index are the phase gates. The broad matrix belongs to milestone close.
+
+Implement the specified function-scope arm boundary and retain smaller module/class removals by declaration. For phase-local attribution compare the saved phase-start tree after integrating the updated upstream base with Git merge-tree, then compare that tree with the phase head. Refuse conflicts and ambiguous merge bases explicitly. Bind old source anchors to the resulting immutable tree, retain the recorded start and upstream SHAs, and use the actual phase-start tree when no upstream update intervened. Test an upstream-only deletion and an independent phase-owned deletion under both merge and rebase. Phase 3 owns the phase caller. The phase 2 replay controls remain assigned to the plan's section 9.

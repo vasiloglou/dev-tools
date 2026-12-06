@@ -71,14 +71,14 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
 | `inside(root, name)` | function | 22 | (no docstring) |
 | `read_object(path)` | function | 29 | (no docstring) |
 | `git(root, *args, env, data)` | function | 38 | (no docstring) |
-| `locations(root)` | function | 45 | Find installed tools from the sync map, plugin settings or conventional destinations. |
-| `requirements(root)` | function | 124 | (no docstring) |
-| `readiness(root, required, command, env, passive)` | function | 138 | (no docstring) |
-| `run_check(root, env, label, argv)` | function | 161 | (no docstring) |
-| `command_overrides(root, paths, phase, planning)` | function | 175 | (no docstring) |
-| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 200 | (no docstring) |
-| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 283 | (no docstring) |
-| `main()` | function | 318 | (no docstring) |
+| `locations(root)` | function | 46 | Find installed tools from the sync map, plugin settings or conventional destinations. |
+| `requirements(root)` | function | 125 | (no docstring) |
+| `readiness(root, required, command, env, passive)` | function | 139 | (no docstring) |
+| `run_check(root, env, label, argv)` | function | 162 | (no docstring) |
+| `command_overrides(root, paths, phase, planning)` | function | 176 | (no docstring) |
+| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 201 | (no docstring) |
+| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 284 | (no docstring) |
+| `main()` | function | 319 | (no docstring) |
 
 ## skills.commit-checks.scripts.install — `skills/commit-checks/scripts/install.py`
 Components: commits.install
@@ -92,6 +92,24 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 | `deliver(unit, adoption)` | function | 62 | (no docstring) |
 | `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 94 | (no docstring) |
 | `main()` | function | 153 | (no docstring) |
+
+## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
+Components: commits.check
+Classify immutable Python changes for the reachability evidence gate.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `local_base(repo, start, original_target, current_base)` | function | 20 | Carry the start snapshot forward across an upstream merge or rebase. |
+| `inventory(repo, revision)` | function | 35 | (no docstring) |
+| `scope(policy)` | function | 47 | (no docstring) |
+| `changes(repo, old, new)` | function | 69 | (no docstring) |
+| `Source` | class | 82 | (no docstring) |
+| `Source.visit(self, node, owner)` | method | 99 | (no docstring) |
+| `Source.anchors(self, changed, surviving)` | method | 113 | (no docstring) |
+| `arms(definition)` | function | 124 | (no docstring) |
+| `paired_paths(old, new)` | function | 153 | Map old paths to identical paths, unique exact renames or absence. |
+| `root_paths(repo, base, head, roots)` | function | 167 | Return path-level observations; symbol resolution belongs to the verifier. |
+| `classify_changes(repo, base, head, *, policy, declared_removals)` | function | 176 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index

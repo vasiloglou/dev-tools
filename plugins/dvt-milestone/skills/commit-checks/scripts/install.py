@@ -15,7 +15,7 @@ import tomllib
 UNIT = Path(__file__).resolve().parents[1]
 DEFAULT = Path(".devtools/commit-checks")
 ORIGIN = "skills/commit-checks"
-RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py")
+RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py")
 
 
 def git(root, *args, optional=False):

@@ -411,10 +411,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The component index
 
 ### commits.check
-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view
+- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py)
 - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
 - status: canonical
-- modules: skills/commit-checks/scripts/check.py
+- modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py
 - uses: (none)
 - used_by: (none)
 - runs: components.index, components.rules, phase.state
@@ -424,7 +424,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-02. The GND readiness diagnostic now prints the install command pinned to 391db8de.
 
 ### commits.install
-- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions and report manual integration during sync
+- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability change classifier, and report manual integration during sync
 - verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness
 - status: canonical
 - modules: skills/commit-checks/scripts/install.py

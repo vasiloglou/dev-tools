@@ -38,7 +38,8 @@ def read_object(path):
 def git(root, *args, env=None, data=None):
     proc = subprocess.run(["git", "-C", str(root), *args], env=env, input=data, capture_output=True)
     if proc.returncode:
-        raise ValueError(f"git {args[0]}: {os.fsdecode(proc.stderr).strip()}")
+        diagnostic = proc.stderr or (proc.stdout if args[0] == "merge-tree" else b"")
+        raise ValueError(f"git {args[0]}: {os.fsdecode(diagnostic).strip()}")
     return proc.stdout
 
 
