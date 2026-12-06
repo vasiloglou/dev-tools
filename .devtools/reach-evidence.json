@@ -51,6 +51,108 @@
         "expect": 0,
         "stdout": ""
       }
+    },
+    "33a9efeed76c7c8e47dd635bea148843c99532efb827ede9cb3c99d05a493809": {
+      "disposition": "The measure span at base lines 413\u2013413 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "62354716d33167394e7384dfd9fbe6c4b4aac9ee990f6c85046c692aad42d6e8": {
+      "disposition": "The measure span at base lines 415\u2013415 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9de072f1ef9c72e6ba6ae36b5014f4a0d5b979b6a544a5093df3ef8cd4b41ea4": {
+      "disposition": "The measure span at base lines 417\u2013418 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "38febe9991d5de19c8ed3959b8d6b0b8944fd67b7e3f732461b82d092ce29123": {
+      "disposition": "The measure span at base lines 440\u2013440 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c1fa8f0b6157831eb78f1ce7c81d2dbb7620f705c4244748c31110db5d69a037": {
+      "disposition": "The measure span at base lines 442\u2013442 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8d0234aee441df8350c7fc396499f892fb93b36200893dafd429a696e1394de6": {
+      "disposition": "The measure span at base lines 444\u2013445 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
     }
   }
 }

@@ -58,7 +58,7 @@ review: 3 rows, 8.0 MB
       <span class="num">Approve</span>
       <h3>One group at a time, then a second look before anything goes</h3>
       <p>The agent shows you the tables and asks about one group at a time: the safe rows of one kind, or one review row with its evidence. A review row is removed only when you also name it with <code>--reviewed</code>. Approving one group does not carry to the next.</p>
-      <p><code>remove</code> does not trust the report. It builds each named row again, with the same code the scan used, and refuses a row whose tier or facts have changed: a process moved in, a file was edited, a commit was made, an entry was replaced. What it runs, and which row an id names, come from that second look, never from the report file. Here a build wrote to <code>~/tmp/run-1842</code> after the scan, so that row is refused.</p>
+      <p><code>remove</code> does not trust the report. It builds each named row again, with the same code the scan used, and refuses a row whose tier or facts have changed: a process moved in, a file was edited, a commit was made, an entry was replaced. The scan includes the filesystem status-change time so it can detect a reused inode with a restored modification time. After upgrading to 0.1.46, run a fresh scan before removal. What it runs, and which row an id names, come from that second look, never from the report file. Here a build wrote to <code>~/tmp/run-1842</code> after the scan, so that row is refused.</p>
       <p>Without <code>--yes</code> it is a dry run: it says what it would do, and the agent shows you before it asks again.</p>
     </div>
     <div>
