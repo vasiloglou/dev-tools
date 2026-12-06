@@ -5,11 +5,13 @@ description: Execute or resume a named development milestone through its phases,
 
 # Process Milestone
 
-At the start of work, when the project takes the `coders` skill, run
+Resolve auto intake before optional coder maintenance. In auto mode, skip the version
+probe unless maintenance was selected. Nested phases reuse the milestone's choice
+and probe result. In manual mode, or for selected maintenance when due, run
+the following if the project takes the `coders` skill:
 `python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
-substituting the current driving tool. Exit 0 continues silently. In auto mode, use the
-intake choice for optional maintenance. If omitted, keep the installed version and
-continue without writing an owner answer stamp. In manual mode, on exit 3 show
+substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
+otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask
 again later. Record the owner's response with `versions --answered update|keep|later`.
 Run an update only with the owner's explicit choice of tool and command. A probe
@@ -136,7 +138,8 @@ required rechecks before dependent execution resumes.
 
 Use topic branches and explicitly staged commits. Push, open or update a PR only
 when the owner authorized that action for this scope. A local-only run ends with
-the local record and commits. Preserve unrelated user changes.
+the local record and commits. In every mode, never push directly to main or merge
+without explicit owner authorization for that action. Preserve unrelated user changes.
 
 ## Close the named milestone
 

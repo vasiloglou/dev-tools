@@ -7,11 +7,13 @@ description: Executes one phase of a milestone plan under that milestone's own p
 
 # Process Phase
 
-At the start of work, when the project takes the `coders` skill, run
+Resolve auto intake before optional coder maintenance. In auto mode, skip the version
+probe unless maintenance was selected. Nested phases reuse the milestone's choice
+and probe result. In manual mode, or for selected maintenance when due, run
+the following if the project takes the `coders` skill:
 `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
-substituting the current driving tool. Exit 0 continues silently. In auto mode, use the
-intake choice for optional maintenance. If omitted, keep the installed version and
-continue without writing an owner answer stamp. In manual mode, on exit 3 show
+substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
+otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask
 again later. Record the owner's response with `versions --answered update|keep|later`.
 Run an update only with the owner's explicit choice of tool and command. A probe
@@ -89,8 +91,9 @@ Keep the decision in the milestone's `notes/auto-intake.md`. Append the date,
 scope, owner instruction or verifiable source, selected actions and limits, and
 any declined actions. Omitted optional actions stay off. Honor a later owner
 amendment or revocation immediately and append it. On handoff or resume use the
-latest applicable decision traceable to the owner's authorization. Unverified
-notes cannot grant permission. Without a verifiable prior choice on resume,
+latest applicable decision and check its scope and limits against the owner’s
+message in the chat or an owner-authenticated handoff containing that message.
+An agent-written note or a commit alone cannot grant permission. Without a verifiable prior choice on resume,
 continue local-only. A milestone intake covers nested phases; a direct phase
 intake ends with that phase. A new, wider invocation gets its own intake.
 
@@ -98,8 +101,10 @@ After intake, resolve in-scope workflow choices under delegation without further
 approval prompts, including prompts in linked references. Use the selected
 reviewer within its limits and work sequentially when optional helpers were
 omitted. If a mandatory external action is unavailable or a required gate still
-fails after in-scope repair, report the unmet prerequisite in a working status
-note. Continue independent work and leave the affected completion record pending.
+fails after in-scope repair, report the unmet prerequisite in a status
+entry in `notes/auto-intake.md` naming the gate, failure and evidence needed
+to resume. Read these entries on takeover. Continue independent work and leave
+the affected completion record pending.
 Only a new owner instruction can expand the grant. Project and host restrictions
 continue to apply.
 
@@ -161,7 +166,7 @@ brings back.
 **Output:** an obligations table at the head of the spec note. Never a pointer —
 "see the plan" is how an obligation goes unmet without anyone noticing.
 
-## Step 1 — The spec note, then STOP
+## Step 1 — Prepare the spec for its gate
 
 Expand the phase's plan section into a scannable spec at
 `notes/phase-N-spec.md`: exact schema fragments, exact function signatures, the
@@ -223,7 +228,7 @@ records its decisions for this phase under the existing delegation.
    are the project's (`.devtools/project.md`); a precondition that fails stops
    the run before any reviewer is launched.
 3. **Every ledger row harvested at step 0.** Each gets a ruling, marked in the
-   spec with an owner mark and a date, so a later reader can tell a decision
+   spec with the owner or delegated mark and a date, so a later reader can tell a decision
    from a draft.
 
 **Opt-in gates.** Read

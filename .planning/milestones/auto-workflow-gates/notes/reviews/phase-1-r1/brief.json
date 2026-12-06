@@ -1,0 +1,60 @@
+{
+  "base": "fb35f01",
+  "claims": [],
+  "created": "2026-12-06T15:22:38.857021+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "6f22ded983a71083c38c9a0b5b08918b5d64414e728594d39bae20ddba093916"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/phase-1-start.json",
+      "sha256": "389c5b6a110cf0943b76d3a4307b5438df8ed7f7d788b836c5d6ec55fda3ae60"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "89712c02fb85b2fb49e2bba3d4cf97a7099c4d13fc73c95d5d4db914dc98cc54"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "fa0b4ce8aa655559b3fa0cf2b0c45438a47b470d25903050657287d3eca25d64"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "63e0180a5548c527a3c0a9335067bcf992a6bfdb87295fd2bf4cfac24264b60d"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/process-milestone/SKILL.md",
+      "sha256": "d04748684f964471188fa580854045446cbdf0d4825143b51c81129165464955"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/process-phase/SKILL.md",
+      "sha256": "8947a8ea67fe4d07144a1e28b91ecfcad0ac3e53b065e0b60732485e74f2c6b2"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "43249141d2039583b1cfeb6879512f082227ef3f0307d286af5e0eeae4642b9e"
+    },
+    {
+      "path": "skills/milestone/process-milestone/SKILL.md",
+      "sha256": "c492dfda9ab868475663258c897fc6b9500261dc663c3d84aa3c5c79f2a27f0e"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "d06d58a8100dbc78a59edfca2b8c3e579ace9e8b6a5cc3d08f2db29da7eaa53d"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/phase-1-spec.md",
+      "sha256": "ec1ff79917461bd625a3229917f36f37401f22d229026a82a5326ad5e8c516a0"
+    }
+  ],
+  "head": "cc6394863e58a6847a7ba247d4756ff37b82ac53",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Check the shipped milestone instructions against each expected scenario, including new/direct/nested/resumed auto, missing reviewer, coder maintenance, manual stops and failure. Inspect for contradiction in both replaced and retained text. Identify actionable blockers. Include a refactoring assessment: can anything be removed or reused without loss? Return a final verdict.",
+  "subject": "phase",
+  "version": 1
+}

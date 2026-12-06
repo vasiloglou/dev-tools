@@ -75,10 +75,10 @@
       <h2>Hands-off, when you say so</h2>
       <p>Add <code>auto=true</code> and the agent records your approvals itself and keeps going through the phases of this one milestone:</p>
       <pre class="code">process-milestone v2-search auto=true</pre>
-      <p>At the start, choose any external actions you want, such as sending a review packet to Claude. You can choose local-only. If you already supplied your choices, the agent uses them.</p>
+      <p>At the start, select which permitted external actions to authorize, such as sending a review packet to Claude. You can choose local-only. If you already supplied your choices, the agent uses them.</p>
       <ul>
         <li>The coordinator and its phases proceed without asking again at workflow gates, including on resume. Each approval is recorded as <strong>delegated</strong>, with the date and a fingerprint of the exact text approved. It is never written up as if you had read it.</li>
-        <li>If a required reviewer is unavailable or outside your selection, the agent reports the blocked gate and continues independent work. Optional actions you omitted stay off.</li>
+        <li>If a required reviewer is unavailable or outside your selection, the agent reports the blocked gate and continues independent work. Optional actions you omitted stay off. Auto mode alone gives no permission to publish or merge.</li>
         <li>It covers this milestone only and ends when you revoke it.</li>
       </ul>
     </div>
