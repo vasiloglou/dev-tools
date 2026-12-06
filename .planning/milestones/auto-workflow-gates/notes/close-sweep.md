@@ -12,3 +12,5 @@
 A fresh chat without verifiable external authorization stays local-only and reports any required reviewer as blocked. The owner can voluntarily restate the selection. Ordinary workflow gates still have no reapproval prompt. The shared agent-delegation reference also serves dvt-phase; the milestone-specific auto intake controls its prompts.
 
 When switching an already-started manual milestone to auto, include any desired external actions in the invocation. The reviewer found the existing prior-work wording could otherwise yield local-only. This is a documented mixed-mode residual. Phase review stopped after two approvals and no new blocking finding.
+
+The first close review found invalid ledger column headers and three missing coder trailers. The corrected review inputs preserve the originally reviewed review.md files and use the helper's required findings format. Historical digest references in record 002 refer to the original ledger at the recorded tree. Attribution corrections and the corresponding verified tree IDs are in notes/attribution.md. Phase review took one extra hardening round beyond the planned budget; its verdict and scope are retained.

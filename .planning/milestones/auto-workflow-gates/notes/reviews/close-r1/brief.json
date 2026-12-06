@@ -1,0 +1,36 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-06T15:33:40.510413+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/auto-workflow-gates/001-plan.md",
+      "sha256": "61b0dd71e53d93772094e7a00824dff9aafd270f2782115056533fd992196940"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/002-phase-1.md",
+      "sha256": "75d715c42a2f44c4b0833bcbabc88cd33f5e53e6568c10ea6470dbd0d86ec407"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/close-sweep.md",
+      "sha256": "8969c1dc13d675ebedb8621106fd1cc3b63d3b343a5def1b88403bd5cb709939"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/process-phase/SKILL.md",
+      "sha256": "ce81f2c7da4e538e0563c6678162962a1d5810ede157f6a674a34bfaaf865197"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/process-milestone/SKILL.md",
+      "sha256": "76c31d8f19963e14057d7f0c7ebc422cd187be301c33bfb53fba8b15a981842e"
+    }
+  ],
+  "head": "e81482ed857007679937e5ec1144996cc17d3c6a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independent milestone close review. Does the installed text and evidence meet the selected workflow-only auto contract within the recorded limits? Phase review is complete. The full clean local suite is actively running on identical product bytes and its observed exit is a separate required final close condition; judge the product and reviewed evidence now, do not claim that pending exit. Verify recoverable issues and distinguish blockers from accepted mixed-mode and cross-session residuals. Return a final review verdict.",
+  "subject": "close",
+  "version": 1
+}
