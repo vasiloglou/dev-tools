@@ -293,6 +293,25 @@ def action(repo, *args, code=0, plugin=PLUGIN, python=sys.executable):
     return done.stdout if code != 2 else done.stderr
 
 
+@pytest.mark.parametrize(("old_name", "new_name"), [("dvt-phase", "dvtp"), ("dvt-milestone", "dvtm")])
+def test_upgrade_from_last_release_before_rename(project, tmp_path, old_name, new_name):
+    repo, _ = project
+    release = tmp_path / "release"
+    git(ROOT, "clone", "-q", "--shared", "--branch", "plugins-v0.1.53", str(ROOT), str(release))
+    installer = release / "plugins" / old_name / "skills/commit-checks/scripts/install.py"
+    subprocess.run([sys.executable, installer, "--root", repo, "--prepare-manual"], check=True)
+    base = save(repo)
+
+    plugin = ROOT / "plugins" / new_name
+    result = json.loads(action(repo, "enable", "--target", base, "--root", "demo", plugin=plugin))
+    assert result["evidence_ok"]
+    assert f"{UNIT}/plugin/.claude-plugin/plugin.json" in result["written"]
+    bundle = repo / UNIT / "plugin"
+    for path in bundle.rglob("*"):
+        if path.is_file():
+            assert path.read_bytes() == (plugin / path.relative_to(bundle)).read_bytes()
+
+
 def test_enable_trial_is_retained_and_preserves_index(project):
     repo, base = project
     put(repo, "unrelated.txt", "keep\n")
