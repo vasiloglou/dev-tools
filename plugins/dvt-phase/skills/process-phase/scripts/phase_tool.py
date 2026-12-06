@@ -3266,6 +3266,8 @@ def advance_locked(pl: Planning, args) -> dict:
                         "produce the artifacts in the right step; missing artifacts (only) may be waived with "
                         "--override DEC-NNN after a human-approved DEC",
                         1, {"phase": nn, "from": current, "to": target, "problems": problems, "hard": hard})
+    if current == "not_started":
+        phase_reach_evidence(pl, nn, state, "begin")
     approved_state = {}
     try:
         if target == "tests_approved":
@@ -3501,6 +3503,52 @@ def cmd_activate(pl: Planning, args) -> dict:
     return {"phase": nn, "dec": dec, "phase_status": "not_started"}
 
 
+def phase_reach_evidence(pl, nn, state, mode):
+    """Capture the reach baseline on entry and verify it before marking completion."""
+    config = ".devtools/reachability.json"
+    branch = state.get("base_branch") or "main"
+    remote = "origin/" + branch
+    target = remote if git(pl.root,"rev-parse","--verify","--quiet",remote+"^{commit}") else branch
+    anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-REACH-START.json")
+    if anchor.is_file() and json.loads(anchor.read_bytes()).get("target") != target:
+        raise ToolError("REACH_EVIDENCE","restore the phase target recorded at entry")
+    bases = (git(pl.root,"merge-base","--all",target,"HEAD") or "").split()
+    enabled = [b for b in bases if git(pl.root,"ls-tree",b,"--",config)]
+    if not (pl.root / config).exists() and not enabled and not anchor.is_file():
+        return
+    candidates = [pl.root / ".devtools/commit-checks/scripts/reach_gate.py",
+                  pl.root / "skills/commit-checks/scripts/reach_gate.py",
+                  Path(__file__).resolve().parents[2] / "commit-checks/scripts/reach_gate.py"]
+    with tempfile.TemporaryDirectory() as temp:
+        tool = next((p for p in candidates if p.is_file()),None)
+        if enabled:
+            base = enabled[0]
+            units = [".devtools/commit-checks", "skills/commit-checks"]
+            config_text = git(pl.root,"show",base+":.devtools.toml")
+            if config_text:
+                import tomllib
+                units[:0] = [Path(u["dest"]).as_posix() for u in tomllib.loads(config_text).get("sync",[])
+                             if u["source"] == "skills/commit-checks"]
+            unit = next((u for u in units if git(pl.root,"ls-tree",base,"--",u+"/scripts/reach_gate.py")),None)
+            if not unit:
+                raise ToolError("REACH_EVIDENCE","install the commit-checks coordinator at the policy base")
+            for name in ("reach_gate.py","reach_changes.py","check.py"):
+                data = subprocess.run(["git","show",base+":"+unit+"/scripts/"+name],cwd=pl.root,capture_output=True)
+                if data.returncode:
+                    raise ToolError("REACH_EVIDENCE","missing trusted base component " + name)
+                (Path(temp)/name).write_bytes(data.stdout)
+            tool = Path(temp)/"reach_gate.py"
+        if tool is None:
+            raise ToolError("REACH_EVIDENCE","enabled reachability policy needs the commit-checks companion")
+        command = [sys.executable,"-I",str(tool),mode,"--repo",str(pl.root),"--target",target,"--state",str(anchor),"--summary"]
+        if mode == "phase":
+            command.extend(["--output",str(anchor.with_name(nn+"-REACH-REPORT.json"))])
+        result = subprocess.run(command,cwd=pl.root,capture_output=True,text=True)
+    if result.returncode:
+        raise ToolError("REACH_EVIDENCE",(result.stderr or result.stdout).strip(),
+                        "resolve the reported refusal and run the phase reach gate again")
+
+
 def cmd_complete(pl: Planning, args) -> dict:
     pl.require()
     state = pl.state()
@@ -3519,6 +3567,7 @@ def cmd_complete(pl: Planning, args) -> dict:
             tables = markdown_tables(ledger.read_text(encoding="utf-8")) if ledger.is_file() else []
             if not any(len(table) > 1 and any(any(c for c in row[1]) for row in table[1:]) for table in tables):
                 raise ToolError("DEFERRALS_UNLEDGERED", "phase %s mentions deferred work without a ledger row" % nn)
+    phase_reach_evidence(pl, nn, state, "phase")
     completed = phase_list(state.get("completed_phases", ""))
     if nn not in completed:
         completed.append(nn)

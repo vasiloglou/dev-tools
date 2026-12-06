@@ -1,0 +1,130 @@
+{
+  "base": "936f859",
+  "claims": [
+    "Git color, f-string contents, generated directory exclusions and comment-only declarations have regression controls."
+  ],
+  "created": "2026-12-06T00:57:46.575818+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "2ab92cb83818741819a16385cec1b907f60ea954333e69cfdaaa736a07538c17"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "a5254572a2a2d95ab8d23caa894bd9cde7c6015eef6a7a525c2cd0df97ca1b67"
+    },
+    {
+      "path": ".devtools/components/decisions/f8666f9c17784ed59c2dc63f01df30b2.json",
+      "sha256": "4ea2049e556a7798489116350870808af73f8b27ed219595237f4aec59980eec"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "79a4e19d7159277774a57eee8f7403445592a7b06219535fc542d24c9195d622"
+    },
+    {
+      "path": ".devtools/components/receipts/f1818a72016f4ddd97b29448149fd298.json",
+      "sha256": "49cd7dcfbf3b4f943459fc394d73ef21bccbb0099c02ce242e44b2cfdf544c2b"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/phase-1-approval.sha256",
+      "sha256": "7fff47d2a06368e18b533bded11a7576f5a8c7a55130b34fcf32b6f9775fb104"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/phase-1-spec.md",
+      "sha256": "31d1e0288b8e4293aba8c333937979777ab03aebce21bd39cb2b389890335af6"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "8914b066c8953c313dc682c657554bcd165bba580ebc796a95b7b3468906579d"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "2f192bac4a914bb60ac9564c175be1253f2b2fb388ba11185e220f9f36d24d6a"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "1c97b8d33dc04bd23d1b568d257e429541fdc660d3620a7057573e68d0326387"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "6adce0a7dc3a439cef2b92e2c2b828bd507876e5cc062a9d737a6578279bf04a"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/review.md",
+      "sha256": "a984988285a6550b562b0ae47f837cdcfc207e78f6d48c1b025aaf0bfb46800c"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-1-r1/run.json",
+      "sha256": "b9657c4e611015b3a60b8dc7a258687adaad4ba97b6647dbdbec18aea7dbd89e"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "a7f94bf3ea19f1e365fe391914734285127f1cd84e2bdfc74c244d81774910b6"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "cc8277cd6c8092973679132e472bc208f7c2fda124ee27ec3a69bad4919a991f"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "7ebe48fa28e673fe0b15f1b3924a7aaeb4d2818ec549de4590a4433534e1c624"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/check.py",
+      "sha256": "7f7d2ad40f308b78658245be0a93381b72f1e609dbe4f7fc6e914db3961021cf"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/install.py",
+      "sha256": "e1472bf7a60fa0cc454d7bd93edcd735c6a113728ed19cd88fe87b3c3c1956b2"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/reach_changes.py",
+      "sha256": "842301a8d1588338c5ff2ea8a9959e7627cb0bd0bba0427e4057a147cbb2448b"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "0b2999e065d989f9aeaf31d14bb8d7ae19dabf38353cb6111e53ec7befb92352"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/check.py",
+      "sha256": "7f7d2ad40f308b78658245be0a93381b72f1e609dbe4f7fc6e914db3961021cf"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/install.py",
+      "sha256": "e1472bf7a60fa0cc454d7bd93edcd735c6a113728ed19cd88fe87b3c3c1956b2"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/reach_changes.py",
+      "sha256": "842301a8d1588338c5ff2ea8a9959e7627cb0bd0bba0427e4057a147cbb2448b"
+    },
+    {
+      "path": "skills/commit-checks/scripts/check.py",
+      "sha256": "7f7d2ad40f308b78658245be0a93381b72f1e609dbe4f7fc6e914db3961021cf"
+    },
+    {
+      "path": "skills/commit-checks/scripts/install.py",
+      "sha256": "e1472bf7a60fa0cc454d7bd93edcd735c6a113728ed19cd88fe87b3c3c1956b2"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_changes.py",
+      "sha256": "842301a8d1588338c5ff2ea8a9959e7627cb0bd0bba0427e4057a147cbb2448b"
+    },
+    {
+      "path": "tests/test_commit_checks.py",
+      "sha256": "481bc9e170c0034c3ae4aa17af861fa131cbee2f59c9983e55f2f86ef84c4988"
+    },
+    {
+      "path": "tests/test_reach_changes.py",
+      "sha256": "a7efcd9a0c8be17e7c968e127a5f053409747e222b13a2c739750e0677445968"
+    }
+  ],
+  "head": "936f859fe56d6d7cc6a82d5797523d489db7fe1f",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Check the round-one repairs for observable gate errors, with attention to growth counts, stale anchors and actual installation. Report blockers separately from future hardening.",
+  "subject": "phase",
+  "version": 1
+}

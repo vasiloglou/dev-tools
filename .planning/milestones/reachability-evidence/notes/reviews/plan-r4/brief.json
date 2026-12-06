@@ -1,0 +1,27 @@
+{
+  "base": null,
+  "claims": [
+    "Per-root controlled observations, changed growth behavior and base/head deletion replays have concrete acceptance criteria.",
+    "Known subject and snapshot limitations have a scoped route while unknown and infrastructure failures refuse."
+  ],
+  "created": "2026-12-06T00:10:17.162791+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reachability-evidence-plan.md",
+      "sha256": "2b8052a948b342d5fc36556bcd0bee00a6b2595192563324e06a76b5ff7bcccb"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/phase-1-spec.md",
+      "sha256": "9ad633fb8c9c4b9d9f903e936866db137919ff27c1cfb134f30531090a8e5144"
+    }
+  ],
+  "head": "c4776d762c34767b5a16cced605ffa731501a1a9",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the owner approve these drafts at the milestone plan gate? Test both round-three amendments, phase boundaries and GND evidence semantics. Separate plan blockers from phase-spec details.",
+  "subject": "plan",
+  "version": 1
+}

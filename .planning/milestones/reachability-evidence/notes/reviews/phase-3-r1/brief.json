@@ -1,0 +1,178 @@
+{
+  "base": "d61c575",
+  "claims": [
+    "Independent installed project fixtures run the normal phase and PR commands and refuse missing evidence. Dev-tools adoption runs build --check on both actual snapshots."
+  ],
+  "created": "2026-12-06T01:33:06.305063+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "510c350483f092cee8b4176d6d0ea3723fa735586074d625fc28054f0bcb4bcc"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "9a87dd3daffdd1499a73be8eb4ed771cba6d53cfe5b2525759e51b70b909a4bb"
+    },
+    {
+      "path": ".devtools/components/decisions/1de9ea68b07b4b949476abc95c6416df.json",
+      "sha256": "be1d9e19e2b2fd532747d0eabd0d0dee6ddcddf282bae28822546eff894985bb"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "8ef1b4954b8e5006d942fc3daf37129f6a86fb7ce2926df2a7daac28ede194ad"
+    },
+    {
+      "path": ".devtools/components/receipts/f5d1a45c9bc04e3b8b69167c245f2c25.json",
+      "sha256": "801f470c8883ed40eed200b393748eac1c43631452c3d608bc499e8ff26a7609"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "11f276269eb2df1fe0c16c7dc308494aa0f0955afb95699155734ec576693da9"
+    },
+    {
+      "path": ".devtools/reachability.json",
+      "sha256": "2c032bf79f4a682a1bec8a06c733a82412640121a52d34b260e853dbb35f97b6"
+    },
+    {
+      "path": ".github/workflows/gates.yml",
+      "sha256": "bd60a4f3dfbd939a6520a37998a71c79b52eb87efbaa947b8015545c39313672"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/phase-3-approval.sha256",
+      "sha256": "c40724ce8dd6f4c58271bdad32fb57f11f682ba4f363311a16786d4b84102d77"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/phase-3-spec.md",
+      "sha256": "77942b5831cd9c2b8698af05cc01dcef451a472fced898c29d9ef955d0f36d57"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "e27ac3672d30adb34fd07260d4336f616a5535cd69b97691abdeaf9c3e4d63e4"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "e305a1cd500d6a729c407b32812ec72c6e095be20a052f7928b11fd546154192"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "ba4a48b906f6beb87d84f4939ea43d9c61f5dd19254cf60d4110e45d76a39d70"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "c26df47838ab6d28fe24d869e77dde804749a030d4fa9e3c8a86037b88b42e51"
+    },
+    {
+      "path": "examples/components-check.yml",
+      "sha256": "d0ede0c38babb4852329351d3487fc6617f33992bd709e0063dec6f0d13a17cf"
+    },
+    {
+      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
+      "sha256": "5dab28712bfe1e52868ae3dad872d39e0864f8e0afed1ba26cdb750cfbb5259a"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/SKILL.md",
+      "sha256": "57add30469ce19a86d4542e013c25ac68ed3aa14b708cc1a14bb88244570a0dc"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/check.py",
+      "sha256": "870703f38119086515c068cbefef4d810ddbd1ed9c10c648d94f293320476f74"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/install.py",
+      "sha256": "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "02d86bfeb2535b737a74371ddd9a97373b9471aaa1cefd7c4ea2d085eafaf975"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/commit-checks/scripts/reach_gate.py",
+      "sha256": "f38114a1754ac7f45beaf1e6da5ff0f69ef86523a4840aa28c8906668c2f2b58"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/process-phase/SKILL.md",
+      "sha256": "a7ab5aac5077fb37585185a08671f46834d7341ab105c82f946a87138881fabd"
+    },
+    {
+      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
+      "sha256": "2e98e30c18d829ff1e1d3d529bd27b36260050c91fa2bc74d5313e233645351a"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/SKILL.md",
+      "sha256": "2b4356f4ff1ede567dc914af5d8f44380b7cc647cdc2d00cfb2dcd1ad438cff5"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/check.py",
+      "sha256": "870703f38119086515c068cbefef4d810ddbd1ed9c10c648d94f293320476f74"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/install.py",
+      "sha256": "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "02d86bfeb2535b737a74371ddd9a97373b9471aaa1cefd7c4ea2d085eafaf975"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/commit-checks/scripts/reach_gate.py",
+      "sha256": "f38114a1754ac7f45beaf1e6da5ff0f69ef86523a4840aa28c8906668c2f2b58"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/SKILL.md",
+      "sha256": "6f7c48a33a971416799445b24d1f98c597b449bde5c08245f1eccb3f44952a57"
+    },
+    {
+      "path": "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "c6dbaa23482ada15cb1359318dfe0ead4efede9b9f55766ccc817700d47479fa"
+    },
+    {
+      "path": "skills/commit-checks/SKILL.md",
+      "sha256": "0c93dc8abf92fd5e81d027d0b21f94d5e8bcaf124373a62b129109dd2d7e5be6"
+    },
+    {
+      "path": "skills/commit-checks/scripts/check.py",
+      "sha256": "870703f38119086515c068cbefef4d810ddbd1ed9c10c648d94f293320476f74"
+    },
+    {
+      "path": "skills/commit-checks/scripts/install.py",
+      "sha256": "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "02d86bfeb2535b737a74371ddd9a97373b9471aaa1cefd7c4ea2d085eafaf975"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_gate.py",
+      "sha256": "f38114a1754ac7f45beaf1e6da5ff0f69ef86523a4840aa28c8906668c2f2b58"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "2d9badc4a47743839e75bb73701bb7ad46944158c0b1f003f085905189c08619"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "0c2d1a86d5752fa4fedf77b1efa232af80ffbc153ad121b94eff35794285c339"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "c6dbaa23482ada15cb1359318dfe0ead4efede9b9f55766ccc817700d47479fa"
+    },
+    {
+      "path": "tests/test_reach_evidence.py",
+      "sha256": "84e163949561c748575b4beed099bc2b4477cd7dcd8aac3578eca3b59b819153"
+    },
+    {
+      "path": "tests/test_reach_gate.py",
+      "sha256": "a251a5d7916c4b4ed2da3c5d2fc2b35fc6b314fae13bb9c67af4911b4b6728fc"
+    }
+  ],
+  "head": "d61c575d3991819a607a394461c867a4d8cacb12",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the workflow integration ship? Verify cumulative and phase-local Git attribution, trusted base execution, behavior at stage and phase-completion boundaries, and first-enablement vs required evidence. Separate reproducible blockers from hardening.",
+  "subject": "phase",
+  "version": 1
+}

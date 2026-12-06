@@ -1649,7 +1649,8 @@ def test_a_dirty_check_that_fails_keeps_the_checkout(behind, monkeypatch):
 
 @pytest.mark.parametrize("workflow", ["phase", "milestone"])
 def test_example_hook_and_delivered_pr_command_judge_each_commit(tmp_path, workflow):
-    import shlex
+    import os
+    import textwrap
 
     root = tmp_path / "adopter"
     (root / "src/myapp").mkdir(parents=True)
@@ -1680,12 +1681,11 @@ def test_example_hook_and_delivered_pr_command_judge_each_commit(tmp_path, workf
 
     job = (root / ".github/workflows/components-check.yml").read_text()
     assert "ref: ${{ github.event.pull_request.head.sha }}" in job
-    calls = [line.removeprefix("run: ") for line in map(str.strip, job.splitlines())
-             if line.startswith("run: ") and "--range" in line]
-    assert len(calls) == 1
+    script = textwrap.dedent(job.split("      - name: Check each pull-request commit", 1)[1].split("        run: |\n", 1)[1])
+
     def pr_check(head):
-        argv = shlex.split(calls[0].replace("$BASE_SHA", base).replace("$HEAD_SHA", head))
-        return subprocess.run(argv, cwd=root, text=True, capture_output=True)
+        env = dict(os.environ, BASE_SHA=base, HEAD_SHA=head, RUNNER_TEMP=str(tmp_path))
+        return subprocess.run(["bash", "-e", "-c", script], cwd=root, env=env, text=True, capture_output=True)
 
     approved = pr_check(good)
     assert approved.returncode == 0, approved.stdout + approved.stderr

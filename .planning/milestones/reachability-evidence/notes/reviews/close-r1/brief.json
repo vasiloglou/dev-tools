@@ -1,0 +1,90 @@
+{
+  "base": null,
+  "claims": [
+    "An enabled phase and a standalone PR independently require revision-bound evidence. A committed forged start after rename cannot drop local obligations. Inconclusive and candidate findings alone never discharge a row."
+  ],
+  "created": "2026-12-06T01:53:14.181202+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reachability-evidence-plan.md",
+      "sha256": "0c756abb4a368ef1f999eaafb21f3d75402abe0153c18a80c0ab835f34d2dabf"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/001-plan.md",
+      "sha256": "15a85a1803712925ae2b774fcc946b8173f15537e9a957758ead1226d39159ec"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/002-phase-1.md",
+      "sha256": "2c67bbbf9063f542f131aeb2cb058783e6cd32f5e8fec4ad1311f4925bda70d4"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/003-phase-2.md",
+      "sha256": "af8308c3a9f210e1fb2fbd66fe99f44213ee5a62bac161aa2981366e096578ff"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/004-phase-3.md",
+      "sha256": "22b10cb091a14f1eeefe2797839f4ba05dade260a73ab0175aae899d5c510584"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/close-sweep.md",
+      "sha256": "b3a027e40901a95072aeda8f22c3a36e0bd6e3ca42006e22ab5e4953de3b3138"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/phase-3-adoption.json",
+      "sha256": "e3296151db318aaad5de4765070df893753ee59bf4a0f5081e53781ad4bd7f2f"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reviews/phase-3-r2/FINDINGS.md",
+      "sha256": "e5211c1bd25955fc838c8d753772052c590bf9c10843852631484aa9cfda878e"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_changes.py",
+      "sha256": "ddf4280e5106e709e051b3119ee51c35600d78d630c41f66b0d6bd22d075aec9"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "02d86bfeb2535b737a74371ddd9a97373b9471aaa1cefd7c4ea2d085eafaf975"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_evidence.orm.json",
+      "sha256": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_probe.py",
+      "sha256": "e31d3505563e06d13c7652390aec6da4a493abfef4dd92c28f2a348453160fe5"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_gate.py",
+      "sha256": "f597549789234be867a970ec66a516a7a0ef6e519ceddd9fc4c379b1a5fb71b6"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "78d203e6ae6752717a5403cc746254e7fab1c1fdd186dfee2836484aa50220ee"
+    },
+    {
+      "path": "tests/test_reach_gate.py",
+      "sha256": "a9c117bd2a2a0bf57214853a55a9fb1dc18e091913f8648f509830053a303b22"
+    },
+    {
+      "path": "tests/test_reach_changes.py",
+      "sha256": "1b2d210a2d3ddf7d8433e6aca8187fd34acb76fa6ad36c6a17ade5c2129c711e"
+    },
+    {
+      "path": "tests/test_reach_evidence.py",
+      "sha256": "84e163949561c748575b4beed099bc2b4477cd7dcd8aac3578eca3b59b819153"
+    },
+    {
+      "path": ".github/workflows/gates.yml",
+      "sha256": "bd60a4f3dfbd939a6520a37998a71c79b52eb87efbaa947b8015545c39313672"
+    }
+  ],
+  "head": "ccb0fd33d3c10efe4f516a4d3a756f628c75ca22",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the integrated milestone at ccb0fd3 meet its owner-approved exit predicates? Check the phase-3 round-two repairs, joint phase and PR evidence, the three real adoption outcomes and the question sweep. Identify any reproducible blocker separately from residuals. Local full suite and main-only CI are independently verified by the driver.",
+  "subject": "close",
+  "version": 1
+}

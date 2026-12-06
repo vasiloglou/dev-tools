@@ -1,0 +1,27 @@
+{
+  "base": null,
+  "claims": [
+    "Both gates require revision-bound evidence for substantial growth and deletions while dead-code results stay advisory.",
+    "The classifier contract supplies a configurable inclusive 30-line threshold, base-revision deletion subjects, and deterministic scope across commits."
+  ],
+  "created": "2026-12-05T22:03:27.005887+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reachability-evidence-plan.md",
+      "sha256": "f3c0eab4bc1110c65e05ea5fcdeda947c37919bce715e3df3061f8671cd1b622"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/phase-1-spec.md",
+      "sha256": "ee3776d46950f58a7213c84342ade926409d1aa409431e8c786bbe0daa21cdd0"
+    }
+  ],
+  "head": "c4776d762c34767b5a16cced605ffa731501a1a9",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the proposed milestone and first phase be implemented and independently tested against the owner's requirements? Identify decisions that would change a gate outcome, verify feasibility against the released checkout, distinguish plan blockers from later spec details, and recommend an owner ruling.",
+  "subject": "plan",
+  "version": 1
+}

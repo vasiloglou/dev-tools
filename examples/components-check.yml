@@ -27,4 +27,11 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: python3 .devtools/commit-checks/scripts/check.py --range "$BASE_SHA..$HEAD_SHA"
+        run: |
+          merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          runner=".devtools/commit-checks/scripts/check.py"
+          if git cat-file -e "$merge_base:.devtools/reachability.json"; then
+            git worktree add --quiet --detach "$RUNNER_TEMP/reach-base" "$merge_base"
+            runner="$RUNNER_TEMP/reach-base/$runner"
+          fi
+          python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"

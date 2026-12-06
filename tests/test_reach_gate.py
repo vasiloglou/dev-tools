@@ -1,0 +1,231 @@
+"""Run the shipped evidence gate in a separate adopting Git project."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "skills/commit-checks/scripts"
+POLICY = ".devtools/reachability.json"
+EVIDENCE = ".devtools/reach-evidence.json"
+
+
+def command(repo, *argv):
+    return subprocess.run(argv,cwd=repo,text=True,capture_output=True)
+
+
+def git(repo,*args):
+    done = command(repo,"git",*args)
+    assert done.returncode == 0, done.stderr
+    return done.stdout.strip()
+
+
+def commit(repo):
+    git(repo,"add","-A")
+    git(repo,"commit","-qm","fixture")
+    return git(repo,"rev-parse","HEAD")
+
+
+def gate(repo,mode,*args):
+    return command(repo,sys.executable,str(SCRIPTS/"reach_gate.py"),mode,*args)
+
+
+@pytest.fixture
+def project(tmp_path):
+    git(tmp_path,"init","-q","-b","main")
+    git(tmp_path,"config","user.name","Fixture")
+    git(tmp_path,"config","user.email","fixture@example.org")
+    (tmp_path/".devtools").mkdir()
+    unit = tmp_path/".devtools/commit-checks"
+    plugin = SCRIPTS.parents[2]/"plugins/dvt-milestone"
+    command(tmp_path,sys.executable,str(plugin/"skills/commit-checks/scripts/install.py"),"--root",str(tmp_path)).check_returncode()
+    (tmp_path/"app.py").write_text("def public(x):\n    return x\n")
+    (tmp_path/POLICY).write_text(json.dumps({"version":1,"roots":{"cli":{"path":"app.py","name":"public"}},
+        "source_dirs":["."],"include":["."],"exclude":[".devtools"],"threshold":1,"runtime":True}))
+    commit(tmp_path)
+    git(tmp_path,"switch","-qc","feature")
+    return tmp_path
+
+
+def test_cumulative_phase_pr(project):
+    repo = project
+    anchor = "phase-start.json"
+    assert gate(repo,"begin","--target","main","--state",anchor).returncode == 0
+    (repo/"app.py").write_text("def public(x):\n    y = x + 1\n    return y\n")
+    commit(repo)
+    missing = gate(repo,"pr","--target","main")
+    assert missing.returncode == 1, missing.stderr
+    report = json.loads(missing.stdout)
+    local = gate(repo,"phase","--target","main","--state",anchor)
+    assert local.returncode == 1
+    assert json.loads(local.stdout)["cumulative"]["missing"] == report["cumulative"]["missing"]
+    doc = {"version":1,"rows":{r["id"]:{"disposition":"Check new result","base":{"args":[1],"expect":1},
+            "head":{"args":[1],"expect":2}} for r in report["cumulative"]["obligations"]}}
+    (repo/EVIDENCE).write_text(json.dumps(doc))
+    commit(repo)
+    for mode,extra in [("pr",[]),("phase",["--state",anchor])]:
+        result = gate(repo,mode,"--target","main",*extra)
+        assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_local_deletion_only(project):
+    repo = project
+    (repo/"new.py").write_text("def previous(): return 1\n")
+    start = commit(repo)
+    anchor = "start.json"
+    assert gate(repo,"begin","--target","main","--state",anchor).returncode == 0
+    (repo/"new.py").unlink()
+    commit(repo)
+    git(repo,"branch","-m","renamed")
+    original = (repo/anchor).read_bytes()
+    (repo/anchor).unlink()
+    rejected = gate(repo,"begin","--target","main","--state",anchor)
+    assert rejected.returncode != 0, rejected.stdout
+    (repo/anchor).write_bytes(original)
+    assert gate(repo,"pr","--target","main").returncode == 0
+    result = gate(repo,"phase","--target","main","--state",anchor)
+    report = json.loads(result.stdout)
+    assert result.returncode == 1 and report["phase_start"] == start and report["cumulative"]["ok"]
+    rows = report["local"]["obligations"]
+    assert {r["subject"]["kind"] for r in rows} == {"deleted_module","deleted_definition"}
+    (repo/EVIDENCE).write_text(json.dumps({"version":1,"rows":{r["id"]:{
+        "disposition":"Public result preserved","base":{"args":[2],"expect":2},"head":{"args":[2],"expect":2}}
+        for r in rows}}))
+    commit(repo)
+    assert gate(repo,"phase","--target","main","--state",anchor).returncode == 0
+
+
+def test_head_relaxation_and_pinned_verifier(project):
+    repo = project
+    (repo/"app.py").write_text("def public(x):\n    y = x + 1\n    return y\n")
+    policy = json.loads((repo/POLICY).read_bytes())
+    policy["threshold"] = 1000
+    (repo/POLICY).write_text(json.dumps(policy))
+    (repo/".devtools/commit-checks/scripts/reach_evidence.py").write_text("raise RuntimeError('head verifier ran')\n")
+    commit(repo)
+    result = gate(repo,"pr","--target","main")
+    assert result.returncode == 1, result.stderr
+    report = json.loads(result.stdout)
+    assert report["policy_change"] and report["cumulative"]["missing"]
+
+
+def test_normal_entry_points_refuse_then_accept(project):
+    repo = project
+    phase = repo/".planning/phases/01-reader"
+    phase.mkdir(parents=True)
+    state = repo/".planning/STATE.md"
+    state.write_text("---\ncurrent_phase: 01\nphase_status: verified\nbase_branch: main\ncompleted_phases: []\n---\n")
+    (repo/".planning/ROADMAP.md").write_text("## Phase 1: Reader\n- **Slug:** reader\n- **Status:** verified\n")
+    anchor = phase/"01-REACH-START.json"
+    assert gate(repo,"begin","--target","main","--state",str(anchor)).returncode == 0
+    (repo/"app.py").write_text("def public(x):\n    y = x + 1\n    return y\n")
+    commit(repo)
+    checks = repo/".devtools/commit-checks/scripts/check.py"
+    phase_tool = SCRIPTS.parents[2]/"plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py"
+    def complete():
+        return command(repo,sys.executable,str(phase_tool),"--root",str(repo),"complete","--phase","01")
+    assert command(repo,sys.executable,str(checks),"--range","main..HEAD").returncode == 1
+    failed = complete()
+    assert failed.returncode and "REACH_EVIDENCE" in (failed.stdout+failed.stderr)
+    assert "verified" in state.read_text()
+    rows = json.loads(gate(repo,"pr","--target","main").stdout)["cumulative"]["obligations"]
+    (repo/EVIDENCE).write_text(json.dumps({"version":1,"rows":{r["id"]:{
+        "disposition":"Exercise new result","base":{"args":[5],"expect":5},"head":{"args":[5],"expect":6}}
+        for r in rows}}))
+    commit(repo)
+    assert command(repo,sys.executable,str(checks),"--range","main..HEAD").returncode == 0
+    result = complete()
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "phase_status: complete" in state.read_text()
+    report = json.loads((phase/"01-REACH-REPORT.json").read_bytes())
+    assert report["cumulative"]["ok"] and report["head"] == git(repo,"rev-parse","HEAD")
+
+
+def test_adoption_without_preexisting_phase_anchor(project):
+    repo = project
+    settings = (repo/POLICY).read_bytes()
+    (repo/POLICY).unlink()
+    commit(repo)
+    git(repo,"branch","prepolicy")
+    (repo/POLICY).write_bytes(settings)
+    (repo/"app.py").write_text("def public(x):\n    y = x + 1\n    return y\n")
+    commit(repo)
+    for mode,args in [("pr",[]),("phase",["--state","never-created.json"])]:
+        result = gate(repo,mode,"--target","prepolicy",*args)
+        assert result.returncode == 0,result.stderr
+        trial = json.loads(result.stdout)
+        assert trial["status"]=="adoption-trial" and not trial["evidence_ok"]
+    result = command(repo,sys.executable,str(repo/".devtools/commit-checks/scripts/check.py"),"--range","prepolicy..HEAD")
+    assert result.returncode == 0 and "adoption-trial" in result.stdout
+
+
+def test_unstaged_runtime_data_and_unrelated_notes(project):
+    repo = project
+    policy = json.loads((repo/POLICY).read_bytes())
+    policy["runtime_inputs"] = ["data"]
+    (repo/POLICY).write_text(json.dumps(policy))
+    (repo/"notes.md").write_text("one")
+    commit(repo)
+    git(repo,"branch","runtime-base")
+    assert gate(repo,"begin","--target","runtime-base","--state","anchor.json").returncode == 0
+    (repo/"data").mkdir()
+    (repo/"data/input.json").write_text("{}")
+    failed = gate(repo,"phase","--target","runtime-base","--state","anchor.json")
+    assert failed.returncode and "data/input.json" in failed.stderr
+    git(repo,"add","data/input.json")
+    (repo/"notes.md").write_text("unrelated")
+    completed = gate(repo,"phase","--target","runtime-base","--state","anchor.json","--output","report.json")
+    assert completed.returncode == 0, completed.stderr
+    report = json.loads((repo/"report.json").read_bytes())
+    assert git(repo,"rev-parse",report["head_ref"]+"^{tree}") == report["head_tree"] == git(repo,"write-tree")
+
+
+def test_automatic_begin_and_trusted_phase_coordinator(project):
+    repo = project
+    moved = repo/"tools/commit-checks"
+    moved.parent.mkdir()
+    (repo/".devtools/commit-checks").rename(moved)
+    (repo/".devtools.toml").write_text('[[sync]]\nsource="skills/commit-checks"\ndest="tools/commit-checks/"\n')
+    base = commit(repo)
+    git(repo,"branch","-f","main",base)
+    phase = repo/".planning/phases/01-reader"
+    phase.mkdir(parents=True)
+    state = repo/".planning/STATE.md"
+    state.write_text("---\ncurrent_phase: 01\nphase_status: not_started\nbase_branch: main\ncompleted_phases: []\n---\n")
+    (repo/".planning/ROADMAP.md").write_text("## Phase 1: Reader\n- **Slug:** reader\n- **Status:** not_started\n")
+    (repo/".planning/DECISIONS.md").write_text("| DEC-001 | Owner |\n")
+    tool = SCRIPTS.parents[2]/"plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py"
+    args = [sys.executable,str(tool),"--root",str(repo)]
+    begin = command(repo,*args,"advance","--to","context_approved","--override","DEC-001")
+    assert begin.returncode == 0, begin.stdout + begin.stderr
+    anchor = json.loads((phase/"01-REACH-START.json").read_bytes())
+    assert anchor["start"] == git(repo,"rev-parse","HEAD")
+    state.write_text(state.read_text().replace("phase_status: context_approved","phase_status: verified"))
+    (moved/"scripts/reach_gate.py").write_text('print("untrusted coordinator")\n')
+    (repo/"app.py").write_text("def public(x):\n    y = x + 1\n    return y\n")
+    commit(repo)
+    result = command(repo,*args,"complete","--phase","01")
+    assert result.returncode and "REACH_EVIDENCE" in result.stdout + result.stderr
+
+
+def test_recorded_start_cannot_be_advanced(project):
+    repo = project
+    anchor = repo/"start.json"
+    assert gate(repo,"begin","--target","main","--state",str(anchor)).returncode == 0
+    (repo/"app.py").write_text("def public(x):\n    return x+1\n")
+    git(repo,"add","app.py")
+    git(repo,"commit","-qm","change before recording anchor")
+    later = git(repo,"rev-parse","HEAD")
+    state = json.loads(anchor.read_bytes())
+    state["start"] = later
+    anchor.write_text(json.dumps(state))
+    result = gate(repo,"phase","--target","main","--state",str(anchor))
+    assert result.returncode == 2 and "restore the original anchor" in result.stderr
+    commit(repo)
+    git(repo,"branch","-m","renamed")
+    result = gate(repo,"phase","--target","main","--state",str(anchor))
+    assert result.returncode == 2 and "restore the original anchor" in result.stderr
+    anchor.unlink()
+    assert gate(repo,"begin","--target","main","--state",str(anchor)).returncode != 0

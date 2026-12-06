@@ -1,0 +1,1766 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 415f554..4f1217c 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -447,10 +447,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The component index
+ 
+ ### commits.check
+-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py)
++- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations (reach_gate.py)
+ - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
+ - status: canonical
+-- modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py
++- modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py
+ - uses: (none)
+ - used_by: (none)
+ - runs: components.index, components.rules, phase.state
+@@ -460,7 +460,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-02. The GND readiness diagnostic now prints the install command pinned to 391db8de.
+ 
+ ### commits.install
+-- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability classifier, verifier, probe and GND models, and report manual integration during sync
++- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync
+ - verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness
+ - status: canonical
+ - modules: skills/commit-checks/scripts/install.py
+@@ -555,7 +555,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The phase workflow
+ 
+ ### phase.state
+-- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete. Admits isolated waves and conditionally fast-forwards the registered branch after individual and combined checks. Inventories product changes for independent duplication reviews and checks their dispositions. Pins the planning base and verifies proposed capabilities against definitions, negative searches or earlier producer declarations. Orders up to four numeric phase segments and locks each phase’s own acceptance files.
++- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete. Admits isolated waves and conditionally fast-forwards the registered branch after individual and combined checks. Inventories product changes for independent duplication reviews and checks their dispositions. Pins the planning base and verifies proposed capabilities against definitions, negative searches or earlier producer declarations. Orders up to four numeric phase segments and locks each phase’s own acceptance files. Capture the phase reachability baseline and require evidence before completing an enabled phase.
+ - verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/phase_tool.py
+diff --git a/.devtools/components/decisions/1de9ea68b07b4b949476abc95c6416df.json b/.devtools/components/decisions/1de9ea68b07b4b949476abc95c6416df.json
+new file mode 100644
+index 0000000..9809daa
+--- /dev/null
++++ b/.devtools/components/decisions/1de9ea68b07b4b949476abc95c6416df.json
+@@ -0,0 +1,12 @@
++{
++  "action": "adapt",
++  "reason": "Reuse commits.check range, phase.state completion, classifier local_base and phase 2 verifier; isolate shared revision/policy/receipt selection.",
++  "files": [
++    "skills/commit-checks/scripts/reach_gate.py"
++  ],
++  "receipts": [
++    "f5d1a45c9bc04e3b8b69167c245f2c25"
++  ],
++  "version": 1,
++  "id": "1de9ea68b07b4b949476abc95c6416df"
++}
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 6f44ce8..9386cdf 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -122,20 +122,36 @@ Collect and verify revision-bound Python reachability evidence.
+ | `worker_path()` | function | 32 | (no docstring) |
+ | `module_name(path, dirs)` | function | 41 | (no docstring) |
+ | `Snapshot` | class | 49 | (no docstring) |
+-| `Snapshot.tree(self, path)` | method | 79 | (no docstring) |
+-| `Snapshot.definition(self, entry)` | method | 84 | (no docstring) |
+-| `Snapshot.resolve(self, entry)` | method | 95 | (no docstring) |
+-| `python_for_gnd()` | function | 99 | (no docstring) |
+-| `execute(python, script, request, cwd, *flags)` | function | 108 | (no docstring) |
+-| `query(worker, snap, entry, target)` | function | 120 | (no docstring) |
+-| `readiness(worker, root)` | function | 137 | (no docstring) |
+-| `changed_calls(row, snap, old)` | function | 150 | Identify calls on added lines absent from the corresponding old function. |
+-| `run_case(snap, entry, case, row)` | function | 213 | (no docstring) |
+-| `judge(req)` | function | 231 | (no docstring) |
+-| `replacement_anchored(old, new, before, after)` | function | 266 | (no docstring) |
+-| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 283 | (no docstring) |
+-| `retired_outcome(snap, entry)` | function | 451 | (no docstring) |
+-| `literal_covers(snap, row, record, run)` | function | 459 | (no docstring) |
++| `Snapshot.runtime_copy(self, dest)` | method | 86 | (no docstring) |
++| `Snapshot.tree(self, path)` | method | 96 | (no docstring) |
++| `Snapshot.definition(self, entry)` | method | 101 | (no docstring) |
++| `Snapshot.resolve(self, entry)` | method | 112 | (no docstring) |
++| `python_for_gnd()` | function | 116 | (no docstring) |
++| `execute(python, script, request, cwd, *flags)` | function | 125 | (no docstring) |
++| `query(worker, snap, entry, target)` | function | 137 | (no docstring) |
++| `readiness(worker, root)` | function | 154 | (no docstring) |
++| `changed_calls(row, snap, old)` | function | 167 | Identify calls on added lines absent from the corresponding old function. |
++| `run_case(snap, entry, case, row)` | function | 230 | (no docstring) |
++| `judge(req)` | function | 248 | (no docstring) |
++| `replacement_anchored(old, new, before, after)` | function | 283 | (no docstring) |
++| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 300 | (no docstring) |
++| `retired_outcome(snap, entry)` | function | 468 | (no docstring) |
++| `literal_covers(snap, row, record, run)` | function | 476 | (no docstring) |
++
++## skills.commit-checks.scripts.reach_gate — `skills/commit-checks/scripts/reach_gate.py`
++Components: commits.check
++Run cumulative PR and phase-local reachability evidence checks.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `commit(repo, ref)` | function | 21 | (no docstring) |
++| `merge_base(repo, left, right)` | function | 25 | (no docstring) |
++| `blob(repo, rev, path, required)` | function | 32 | (no docstring) |
++| `phase_tip(repo)` | function | 47 | Stage all proposed Python changes before freezing an uncommitted phase tip. |
++| `pinned_verifier(repo, revision, temp)` | function | 62 | (no docstring) |
++| `compare(repo, program, base, head, policy, evidence, **options)` | function | 90 | (no docstring) |
++| `run(repo, mode, target, head, state_path)` | function | 99 | (no docstring) |
++| `main()` | function | 157 | (no docstring) |
+ 
+ ## skills.commit-checks.scripts.reach_probe — `skills/commit-checks/scripts/reach_probe.py`
+ Components: commits.check
+@@ -748,37 +764,38 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
+ | `gate_problems(pl, nn, target, accepted) -> list` | function | 3167 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+ | `cmd_advance(pl, args) -> dict` | function | 3232 | (no docstring) |
+ | `advance_locked(pl, args) -> dict` | function | 3239 | (no docstring) |
+-| `phase_registrations(state)` | function | 3304 | Explicit local branches by phase, including the single name in older state files. |
+-| `switched_phase_branches(state, nn)` | function | 3324 | Save the departing phase's primary registration before an enabled project advances. |
+-| `branch_facts(pl, nn, state, trials)` | function | 3333 | Observe local commits relative to the base and the phase's other registered heads. |
+-| `check_phase_branches(pl, nn, state, trials)` | function | 3409 | (no docstring) |
+-| `require_phase_branches(pl, nn, state)` | function | 3415 | (no docstring) |
+-| `cmd_branch(pl, args) -> dict` | function | 3423 | Show the primary branch, set it, or register an existing local branch for the phase. |
+-| `phase_branch_command(pl, args)` | function | 3435 | (no docstring) |
+-| `validate_requirements(pl, completed) -> int` | function | 3470 | (no docstring) |
+-| `cmd_activate(pl, args) -> dict` | function | 3486 | (no docstring) |
+-| `cmd_complete(pl, args) -> dict` | function | 3504 | (no docstring) |
+-| `module_name(token)` | function | 3550 | (no docstring) |
+-| `cmd_migration_check(pl, args) -> dict` | function | 3560 | (no docstring) |
+-| `golden_base(pl, state, explicit)` | function | 3589 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+-| `rehearsal_json(value) -> str` | function | 3603 | (no docstring) |
+-| `rehearsal_store(path, value) -> None` | function | 3607 | Publish a completed receipt or probe result without exposing a partial write. |
+-| `rehearsal_folder(pl, nn) -> Path` | function | 3620 | (no docstring) |
+-| `rehearsal_snapshot(root, paths) -> tuple` | function | 3630 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 3665 | Only committed, unmodified records for this exact launch are potential overrides. |
+-| `cmd_rehearsal(pl, args) -> dict` | function | 3690 | (no docstring) |
+-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 3769 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 3814 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+-| `probe_rehearsals(pl, nn) -> list` | function | 3865 | (no docstring) |
+-| `check_rehearsal_probes(pl, nn) -> list` | function | 3869 | (no docstring) |
+-| `cmd_golden_diff(pl, args) -> dict` | function | 3873 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+-| `cmd_evidence_check(pl, args) -> dict` | function | 3893 | (no docstring) |
+-| `trial_checker(pl) -> Path` | function | 3938 | (no docstring) |
+-| `judge_phase_facts(pl, facts, family) -> list` | function | 3955 | (no docstring) |
+-| `cmd_facts(pl, args) -> dict` | function | 3980 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+-| `build_parser() -> Parser` | function | 4046 | (no docstring) |
+-| `render_md(env) -> str` | function | 4143 | (no docstring) |
+-| `main(argv) -> int` | function | 4163 | (no docstring) |
++| `phase_registrations(state)` | function | 3306 | Explicit local branches by phase, including the single name in older state files. |
++| `switched_phase_branches(state, nn)` | function | 3326 | Save the departing phase's primary registration before an enabled project advances. |
++| `branch_facts(pl, nn, state, trials)` | function | 3335 | Observe local commits relative to the base and the phase's other registered heads. |
++| `check_phase_branches(pl, nn, state, trials)` | function | 3411 | (no docstring) |
++| `require_phase_branches(pl, nn, state)` | function | 3417 | (no docstring) |
++| `cmd_branch(pl, args) -> dict` | function | 3425 | Show the primary branch, set it, or register an existing local branch for the phase. |
++| `phase_branch_command(pl, args)` | function | 3437 | (no docstring) |
++| `validate_requirements(pl, completed) -> int` | function | 3472 | (no docstring) |
++| `cmd_activate(pl, args) -> dict` | function | 3488 | (no docstring) |
++| `phase_reach_evidence(pl, nn, state, mode)` | function | 3506 | Capture the reach baseline on entry and verify it before marking completion. |
++| `cmd_complete(pl, args) -> dict` | function | 3529 | (no docstring) |
++| `module_name(token)` | function | 3576 | (no docstring) |
++| `cmd_migration_check(pl, args) -> dict` | function | 3586 | (no docstring) |
++| `golden_base(pl, state, explicit)` | function | 3615 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
++| `rehearsal_json(value) -> str` | function | 3629 | (no docstring) |
++| `rehearsal_store(path, value) -> None` | function | 3633 | Publish a completed receipt or probe result without exposing a partial write. |
++| `rehearsal_folder(pl, nn) -> Path` | function | 3646 | (no docstring) |
++| `rehearsal_snapshot(root, paths) -> tuple` | function | 3656 | Hash tracked and nonignored untracked files, including Git's executable mode. |
++| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 3691 | Only committed, unmodified records for this exact launch are potential overrides. |
++| `cmd_rehearsal(pl, args) -> dict` | function | 3716 | (no docstring) |
++| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 3795 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
++| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 3840 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
++| `probe_rehearsals(pl, nn) -> list` | function | 3891 | (no docstring) |
++| `check_rehearsal_probes(pl, nn) -> list` | function | 3895 | (no docstring) |
++| `cmd_golden_diff(pl, args) -> dict` | function | 3899 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
++| `cmd_evidence_check(pl, args) -> dict` | function | 3919 | (no docstring) |
++| `trial_checker(pl) -> Path` | function | 3964 | (no docstring) |
++| `judge_phase_facts(pl, facts, family) -> list` | function | 3981 | (no docstring) |
++| `cmd_facts(pl, args) -> dict` | function | 4006 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
++| `build_parser() -> Parser` | function | 4072 | (no docstring) |
++| `render_md(env) -> str` | function | 4169 | (no docstring) |
++| `main(argv) -> int` | function | 4189 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.review_tool — `skills/phase/process-phase/scripts/review_tool.py`
+ Components: review.rounds
+diff --git a/.devtools/components/receipts/f5d1a45c9bc04e3b8b69167c245f2c25.json b/.devtools/components/receipts/f5d1a45c9bc04e3b8b69167c245f2c25.json
+new file mode 100644
+index 0000000..bb8acd9
+--- /dev/null
++++ b/.devtools/components/receipts/f5d1a45c9bc04e3b8b69167c245f2c25.json
+@@ -0,0 +1,73 @@
++{
++  "query": "phase completion commit range evidence",
++  "time": "2026-12-06T01:28:02.730293+00:00",
++  "head": "d61c575d3991819a607a394461c867a4d8cacb12",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "commits.check"
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/components_index.py",
++      "symbols": [
++        "skills.components.scripts.components_index.answered",
++        "skills.components.scripts.components_index.text_imports",
++        "skills.components.scripts.components_index.text_loads",
++        "skills.components.scripts.components_index.component_graph",
++        "skills.components.scripts.components_index.tree_search_settings"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/phase_tool.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.phase_tool.check_rule_decs",
++        "skills.phase.process-phase.scripts.phase_tool.branch_facts",
++        "skills.phase.process-phase.scripts.phase_tool.cmd_facts",
++        "skills.phase.process-phase.scripts.phase_tool.norm_phase",
++        "skills.phase.process-phase.scripts.phase_tool.phase_key"
++      ]
++    },
++    {
++      "kind": "subsystem",
++      "id": "subsystem.phase_status"
++    },
++    {
++      "kind": "module",
++      "id": "skills/disk-cleanup/scripts/disk_cleanup.py",
++      "symbols": [
++        "skills.disk-cleanup.scripts.disk_cleanup.differences",
++        "skills.disk-cleanup.scripts.disk_cleanup.bare_shape",
++        "skills.disk-cleanup.scripts.disk_cleanup.measure",
++        "skills.disk-cleanup.scripts.disk_cleanup.member",
++        "skills.disk-cleanup.scripts.disk_cleanup.main_checkout"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "f5d1a45c9bc04e3b8b69167c245f2c25"
++}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+new file mode 100644
+index 0000000..e74501e
+--- /dev/null
++++ b/.devtools/reach-evidence.json
+@@ -0,0 +1,56 @@
++{
++  "version": 1,
++  "rows": {
++    "19021b578b6c47ae0247c8bdf118656b30b46eaf7f318e080ff062ffff73eda4": {
++      "disposition": "Plugin generation reads the shipped files. The installer copies the classifier and verifier runtime; the installed-project test exercises that path.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "be02e7f64373ae0e0f49c225c57c9473c20d30cc2bebc8bfb44b23bcbf1e5377": {
++      "disposition": "Building plugins copies the analyzer without invoking inference. The pinned analyzer fixtures and published witnesses exercise the changed inference paths.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "279ad7fba2973a478460b181b6d86aa7c82f9ec20182f0d41a62d31de1423da0": {
++      "disposition": "Building plugins copies the analyzer without invoking inference. The pinned analyzer fixtures and published witnesses exercise the changed inference paths.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    }
++  }
++}
+diff --git a/.devtools/reachability.json b/.devtools/reachability.json
+new file mode 100644
+index 0000000..de72b6b
+--- /dev/null
++++ b/.devtools/reachability.json
+@@ -0,0 +1,10 @@
++{
++  "version": 1,
++  "threshold": 30,
++  "include": ["devtools", "skills"],
++  "exclude": ["plugins", ".planning"],
++  "source_dirs": ["devtools", "skills"],
++  "roots": {"build": {"path": "devtools/build_plugins.py", "name": ""}},
++  "runtime": true,
++  "runtime_inputs": ["devtools/PLUGIN_VERSION", "skills", "agents", "plugins", ".claude-plugin"]
++}
+diff --git a/.github/workflows/gates.yml b/.github/workflows/gates.yml
+index 4d1e023..5d5ce02 100644
+--- a/.github/workflows/gates.yml
++++ b/.github/workflows/gates.yml
+@@ -43,7 +43,14 @@ jobs:
+         env:
+           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+-        run: python3 skills/commit-checks/scripts/check.py --range "$BASE_SHA..$HEAD_SHA"
++        run: |
++          merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
++          runner="skills/commit-checks/scripts/check.py"
++          if git cat-file -e "$merge_base:.devtools/reachability.json"; then
++            git worktree add --quiet --detach "$RUNNER_TEMP/reach-base" "$merge_base"
++            runner="$RUNNER_TEMP/reach-base/$runner"
++          fi
++          python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"
+ 
+   gates:
+     if: github.event_name == 'push'
+diff --git a/.planning/milestones/reachability-evidence/notes/phase-3-approval.sha256 b/.planning/milestones/reachability-evidence/notes/phase-3-approval.sha256
+new file mode 100644
+index 0000000..d7686f7
+--- /dev/null
++++ b/.planning/milestones/reachability-evidence/notes/phase-3-approval.sha256
+@@ -0,0 +1 @@
++77942b5831cd9c2b8698af05cc01dcef451a472fced898c29d9ef955d0f36d57  .planning/milestones/reachability-evidence/notes/phase-3-spec.md
+diff --git a/.planning/milestones/reachability-evidence/notes/phase-3-spec.md b/.planning/milestones/reachability-evidence/notes/phase-3-spec.md
+new file mode 100644
+index 0000000..4d8afbb
+--- /dev/null
++++ b/.planning/milestones/reachability-evidence/notes/phase-3-spec.md
+@@ -0,0 +1,15 @@
++# Phase 3 — enforce reachability evidence
++
++| Criterion | Implementation and verification |
++|---|---|
++| P1 cumulative parity | Resolve the unique current target/head merge base, read policy from that revision, and use the same phase 2 verifier in phase close and standalone PR checks. Run enabled decisions with base-revision code. Recompute trigger anchors and replay behavior on every run. Verify missing, stale and valid evidence and an evidence-only commit in an independent repository. |
++| P2 phase history | At phase start record target, SHA, upstream base and phase-start SHA. At close include local deletions against the reconciled start tree and retain the comparison. Refuse missing/conflicting anchors. Phase-local evidence can fail independently of cumulative PR obligations. |
++| P3 workflow delivery | Wire the phase state transition before completion, supply executable begin/phase commands to the milestone phase skill, and enforce the cumulative comparison on the normal PR range without removing per-commit checks. Keep source-only and generated copies synchronized. |
++| P4 adoption and trust | Absence of policy on both sides preserves existing callers. New policy on head runs as an advisory adoption trial; enforcement starts with a merged policy. Refuse malformed enabled policy, missing engine, unavailable endpoints, missing receipts and head-only policy relaxations. Pin verifier components to base bytes in normal enabled gates. |
++| P5 verification | Use focused subprocess fixtures plus the installed plugin, phase and PR gates. Replay the published five witnesses, measure trigger counts and elapsed times, and run the project suite at close. |
++
++Receipt f5d1a45c9bc04e3b8b69167c245f2c25 found commits.check and phase.state. Reuse their normal entry points and phase 1 comparison, phase 2 verification and evidence formats. Add one coordinator to the delivered commit-checks unit. First adoption uses .devtools/reachability.json and a configurable evidence path. The dev-tools example uses the build script root and the canonical devtools/ and skills/ source directories. Dead-code findings remain advisory.
++
++A script change comes with a test; both plugin builds share the updated instructions and are rebuilt under the next patch. The public adoption and phase pages explain the evidence requirement that was missing in the pilot. All shared defaults are repository-neutral. The site documents runnable commands. Full historical CI is reserved for close.
++
++Delegated approval (auto=true), 2026-12-05, under the owner's reachability-evidence invocation. Estimate 180–350 coordinator and integration lines plus tests. Claude via the repository review helper reviews the diff. Budget two rounds, with further repairs for verified blockers. Staged uncommitted phase source must be captured explicitly or refused so a clean HEAD cannot stand in for the proposed phase change.
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 6871b9e..6ee33ba 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.44
++0.1.45
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 46ed600..f66230b 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -47,6 +47,7 @@
+   <p>To inspect Python changes between two Git revisions, run <code>python3 .devtools/commit-checks/scripts/reach_changes.py BASE HEAD</code> in the checkout. It reports growth of 30 or more added code lines in an existing function, deleted definitions or modules, removed control-flow arms, and substantial line removals. Each row identifies the revision side and source span to investigate. Set a positive threshold with <code>--policy '{"threshold": 10}'</code>. These observations help a maintainer investigate changes. Dead-code findings remain advisory.</p>
+   <p>The evidence verifier accepts the same revision pair, a version 1 policy and an optional evidence file. Run <code>python3 .devtools/commit-checks/scripts/reach_evidence.py BASE HEAD --policy policy.json</code> to enumerate required rows. Supply <code>--evidence evidence.json</code> to verify them. Key each disposition and its base or head replay scenarios by the reported obligation ID. A scenario names JSON arguments and an expected public result. Verification replays GND proofs against regenerated source facts and records which changed lines the scenario exercised.</p>
+   <p>When a configured root changes, key a <code>transitions</code> entry by its logical name. A <code>replacement</code> identifies the head path and callable; the verifier checks the source change and replays the public behavior. A <code>retired</code> entry names a reason, an independent head control and the specific missing-entry outcome. Use <code>phase_base</code> for a transition between the cumulative base and the phase start. Those earlier obligations are collected first. The original reach CLI displayed source sites and discarded temporary proof data; the evidence verifier regenerates the population and independently replays each certificate.</p>
++  <p>Enable mandatory checks by committing <code>.devtools/reachability.json</code>. Set <code>version</code> to 1, <code>runtime</code> to true, <code>source_dirs</code> to the module search directories, and <code>roots</code> to logical names mapped to a Python <code>path</code> and function <code>name</code> (an empty name runs a script). Set <code>include</code>, <code>exclude</code> and a positive <code>threshold</code> as needed. Runtime scenarios execute project code with the job’s permissions; enable them in the project’s test environment. Commit receipts at <code>.devtools/reach-evidence.json</code> or set <code>evidence_path</code>. The first PR runs an adoption trial. Subsequent PRs use the merged policy and verifier. Run <code>reach_gate.py pr --target origin/main</code> for full JSON, including the obligation IDs, actual Git revisions and replay results.</p>
+   <p>Start with a Git checkout. Both example configurations deliver an executable pre-commit hook and the pull-request workflow. Sync installs the hook in the current clone. If the project already uses Git hooks, sync preserves them and finishes. Add the printed command on its own line in the active pre-commit hook, where its exit can stop the commit. In each fresh clone, run <code>python3 .devtools/commit-checks/scripts/install.py</code>. Run <code>python3 .devtools/commit-checks/scripts/install.py --doctor</code> to inspect the wiring. The phase example enables local branch checks, which require GND. The pull-request workflow installs its pinned version. For local setup, run:</p>
+   <pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"</pre>
+ 
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 166388a..73db9dc 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -302,6 +302,7 @@ review_tool.py status notes/reviews</pre>
+     <a class="btn" href="phase.html">See the phase workflow</a>
+   </div>
+ </div></section>
++<p>Projects with reachability evidence enabled record the phase start and check the complete proposed source change before closing the phase. Substantial growth uses the configured threshold; deletions are investigated at base. The owner can inspect the witnesses, behavioral replay and remaining uncertainty. <a href="adopt.html">Reachability settings and evidence</a></p>
+ </main>
+ 
+ <footer><div class="wrap">
+diff --git a/docs/phase.html b/docs/phase.html
+index a625498..0d2d96a 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -590,6 +590,7 @@ warnings: []</pre></div>
+     <a class="btn" href="milestone.html">Compare with the milestone workflow</a>
+   </div>
+ </div></section>
++<p>Projects with reachability evidence enabled record the phase start and check the complete proposed source change before closing the phase. Substantial growth uses the configured threshold; deletions are investigated at base. The owner can inspect the witnesses, behavioral replay and remaining uncertainty. <a href="adopt.html">Reachability settings and evidence</a></p>
+ </main>
+ 
+ <footer><div class="wrap">
+diff --git a/examples/components-check.yml b/examples/components-check.yml
+index de7fa50..665d997 100644
+--- a/examples/components-check.yml
++++ b/examples/components-check.yml
+@@ -27,4 +27,11 @@ jobs:
+         env:
+           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+-        run: python3 .devtools/commit-checks/scripts/check.py --range "$BASE_SHA..$HEAD_SHA"
++        run: |
++          merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
++          runner=".devtools/commit-checks/scripts/check.py"
++          if git cat-file -e "$merge_base:.devtools/reachability.json"; then
++            git worktree add --quiet --detach "$RUNNER_TEMP/reach-base" "$merge_base"
++            runner="$RUNNER_TEMP/reach-base/$runner"
++          fi
++          python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"
+diff --git a/plugins/dvt-milestone/.claude-plugin/plugin.json b/plugins/dvt-milestone/.claude-plugin/plugin.json
+index 61779a2..50d3f61 100644
+--- a/plugins/dvt-milestone/.claude-plugin/plugin.json
++++ b/plugins/dvt-milestone/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-milestone",
+-  "version": "0.1.44",
++  "version": "0.1.45",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-milestone/skills/commit-checks/SKILL.md b/plugins/dvt-milestone/skills/commit-checks/SKILL.md
+index a460c5b..a7781f1 100644
+--- a/plugins/dvt-milestone/skills/commit-checks/SKILL.md
++++ b/plugins/dvt-milestone/skills/commit-checks/SKILL.md
+@@ -22,3 +22,7 @@ The examples run the installer during the first sync. A fresh clone needs the in
+ With an installed plugin, run its `skills/commit-checks/scripts/install.py --root PROJECT`. Commit the delivered `.devtools/commit-checks` directory, including its `plugin` folder. This gives fresh clones and the pull-request job the component and phase tools used for the commit. If the project already has hooks, follow the printed `--prepare-manual` command to deliver the tools and add the printed invocation to the executable pre-commit hook. Doctor reports when that exact line is present.
+ 
+ The installer reports GND readiness when a project requirement needs it. An unavailable required check refuses the commit until its equipment is ready.
++
++## Reachability evidence
++
++The range checker also judges cumulative reachability obligations when the merge base has `.devtools/reachability.json`. Projects can set a positive growth threshold, configure logical roots and choose a repository-relative evidence file. The default threshold is 30 added code lines per existing Python function. Deletions require base-revision investigation. The checker reports missing or stale rows and returns nonzero while preserving the existing per-commit checks. GND dead-code reports remain advisory. The first enabling PR runs the proposed policy as an adoption trial.
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/check.py b/plugins/dvt-milestone/skills/commit-checks/scripts/check.py
+index 7e8fc9d..7aa224c 100644
+--- a/plugins/dvt-milestone/skills/commit-checks/scripts/check.py
++++ b/plugins/dvt-milestone/skills/commit-checks/scripts/check.py
+@@ -353,6 +353,16 @@ def main():
+             comparisons = [(row[0], row[1] if len(row) > 1 else "", len(row) > 2) for row in
+                            (line.split() for line in history.decode().splitlines())]
+         status = 0
++        if args.revisions:
++            gate = Path(__file__).with_name("reach_gate.py")
++            common = git(repo,"merge-base","--all",start,stop).decode().split()
++            config = ".devtools/reachability.json"
++            selected = any(git(repo,"ls-tree",ref,"--",config) for ref in [*common,stop])
++            if selected:
++                if not gate.is_file():
++                    raise ValueError("enabled reachability policy requires the commit-checks gate companion")
++                status = run_check(repo,env,"cumulative reachability",
++                                   [sys.executable,"-I",gate,"pr","--target",start,"--head",stop,"--summary"])
+         for sha, parent, merge in comparisons:
+             print("checking", sha or "staged tree", flush=True)
+             with tempfile.TemporaryDirectory(prefix="commit-checks-") as directory:
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/install.py b/plugins/dvt-milestone/skills/commit-checks/scripts/install.py
+index ed8f2e0..7a29e62 100644
+--- a/plugins/dvt-milestone/skills/commit-checks/scripts/install.py
++++ b/plugins/dvt-milestone/skills/commit-checks/scripts/install.py
+@@ -16,7 +16,7 @@ UNIT = Path(__file__).resolve().parents[1]
+ DEFAULT = Path(".devtools/commit-checks")
+ ORIGIN = "skills/commit-checks"
+ RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
+-           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py")
++           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py")
+ 
+ 
+ def git(root, *args, optional=False):
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_evidence.py b/plugins/dvt-milestone/skills/commit-checks/scripts/reach_evidence.py
+index 292624b..1e0dd11 100644
+--- a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_evidence.py
++++ b/plugins/dvt-milestone/skills/commit-checks/scripts/reach_evidence.py
+@@ -51,7 +51,7 @@ class Snapshot:
+         self.root, self.dirs = dest, dirs
+         self._trees = {}
+         dest.mkdir()
+-        files = {}
++        files, modes, links = {}, {}, {}
+         tree = git(repo, "rev-parse", "--verify", "--end-of-options", rev + "^{tree}").decode().strip()
+         for entry in git(repo, "ls-tree", "-rz", tree).split(b"\0"):
+             if entry:
+@@ -59,10 +59,16 @@ class Snapshot:
+                 mode, _, oid = meta.split()
+                 if mode in (b"100644", b"100755"):
+                     files[os.fsdecode(name)] = oid.decode()
++                    modes[os.fsdecode(name)] = int(mode, 8) & 0o777
++                elif mode == b"120000":
++                    links[os.fsdecode(name)] = oid.decode()
+         self.sources = {p:oid for p,oid in files.items() if p.endswith(".py")
+                         and any(Path(p).is_relative_to(d) for d in dirs)}
+-        self.binding = digest([self.sources, {p:files.get(p) for p in ["pyproject.toml", *runtime_inputs]}])
+-        selected = {p:oid for p,oid in files.items() if p in self.sources or p in runtime_inputs or p == "pyproject.toml"}
++        def runtime_path(p):
++            return any(Path(p).is_relative_to(item) for item in runtime_inputs)
++        selected = {p:oid for p,oid in files.items() if p in self.sources or runtime_path(p) or p == "pyproject.toml"}
++        self.links = {p:git(repo,"cat-file","blob",oid).decode() for p,oid in links.items() if runtime_path(p)}
++        self.binding = digest([{p:(oid,modes[p]) for p,oid in selected.items()}, self.links])
+         data = git(repo, "cat-file", "--batch", data="".join(o + "\n" for o in selected.values()).encode())
+         offset = 0
+         for path, oid in selected.items():
+@@ -74,8 +80,19 @@ class Snapshot:
+             item.parent.mkdir(exist_ok=True, parents=True)
+             offset = end + 1
+             item.write_bytes(data[offset:offset + int(size)])
++            item.chmod(modes[path])
+             offset += int(size) + 1
+ 
++    def runtime_copy(self, dest):
++        shutil.copytree(self.root,dest)
++        for path, link in self.links.items():
++            item = dest / safe(path)
++            target = (item.parent / link).resolve()
++            if Path(link).is_absolute() or not target.is_relative_to(dest) or not target.is_file():
++                raise ValueError(f"runtime input link needs a selected in-project file: {path}")
++            item.parent.mkdir(parents=True,exist_ok=True)
++            item.symlink_to(link)
++
+     def tree(self, path):
+         if path not in self._trees:
+             self._trees[path] = ast.parse((self.root / safe(path)).read_bytes(), filename=path)
+@@ -219,7 +236,7 @@ def run_case(snap, entry, case, row):
+                subject_name=row["name"], subject_module=module_name(row["path"],snap.dirs), module=module_name(entry["path"],snap.dirs))
+     with tempfile.TemporaryDirectory() as temporary:
+         runtime = Path(temporary).resolve() / "source"
+-        shutil.copytree(snap.root, runtime)
++        snap.runtime_copy(runtime)
+         result = execute(sys.executable, HERE / "reach_probe.py", req, runtime)
+     observed = result["observation"]
+     if (not result["entered"] or digest(observed["value"]) != digest(case["expect"])
+@@ -452,7 +469,7 @@ def retired_outcome(snap, entry):
+     req = dict(module=module_name(entry["path"],snap.dirs), entry=entry, dirs=snap.dirs)
+     with tempfile.TemporaryDirectory() as temp:
+         runtime = Path(temp).resolve() / "source"
+-        shutil.copytree(snap.root,runtime)
++        snap.runtime_copy(runtime)
+         return execute(sys.executable,HERE/"reach_probe.py",req,runtime,"--retired")["outcome"]
+ 
+ 
+@@ -478,7 +495,14 @@ def literal_covers(snap,row,record,run):
+ 
+ 
+ if __name__ == "__main__":
+-    if sys.argv[1:] == ["--judge"]:
++    if sys.argv[1:] == ["--gate-input"]:
++        try:
++            request = json.load(sys.stdin)
++            request["repo"] = Path(request["repo"])
++            print(json.dumps(verify(**request)))
++        except (OSError,ValueError,KeyError,TypeError,subprocess.TimeoutExpired) as exc:
++            sys.exit(f"evidence input refused: {exc}")
++    elif sys.argv[1:] == ["--judge"]:
+         print(json.dumps(judge(json.load(sys.stdin))))
+     else:
+         parser = argparse.ArgumentParser(description=__doc__)
+diff --git a/plugins/dvt-milestone/skills/commit-checks/scripts/reach_gate.py b/plugins/dvt-milestone/skills/commit-checks/scripts/reach_gate.py
+new file mode 100644
+index 0000000..5303c6c
+--- /dev/null
++++ b/plugins/dvt-milestone/skills/commit-checks/scripts/reach_gate.py
+@@ -0,0 +1,187 @@
++"""Run cumulative PR and phase-local reachability evidence checks."""
++import argparse
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import tomllib
++
++HERE = Path(__file__).resolve().parent
++if str(HERE) not in sys.path:
++    sys.path.insert(0,str(HERE))
++from check import git
++from reach_changes import local_base
++
++POLICY = ".devtools/reachability.json"
++DEFAULT_EVIDENCE = ".devtools/reach-evidence.json"
++
++
++def commit(repo, ref):
++    return git(repo,"rev-parse","--verify","--end-of-options",ref+"^{commit}").decode().strip()
++
++
++def merge_base(repo, left, right):
++    bases = git(repo,"merge-base","--all",left,right).decode().split()
++    if len(bases) != 1:
++        raise ValueError("one merge base is required; reconcile target history and retry")
++    return bases[0]
++
++
++def blob(repo, rev, path, required=False):
++    p = Path(path)
++    if p.is_absolute() or ".." in p.parts or not p.parts:
++        raise ValueError(f"expected repository-relative artifact: {path}")
++    rows = git(repo,"ls-tree","-z",rev,"--",":(literal)"+p.as_posix()).split(b"\0")
++    if not rows[0]:
++        if required:
++            raise ValueError(f"missing required artifact {rev}:{path}")
++        return None
++    mode, kind, oid = rows[0].split(b"\t",1)[0].split()
++    if kind != b"blob" or mode not in (b"100644",b"100755"):
++        raise ValueError(f"expected a tracked regular file at {rev}:{path}")
++    return git(repo,"cat-file","blob",oid.decode())
++
++
++def phase_tip(repo):
++    """Stage all proposed Python changes before freezing an uncommitted phase tip."""
++    dirty = git(repo,"diff","--name-only","-z")
++    untracked = git(repo,"ls-files","--others","--exclude-standard","-z")
++    if dirty or any(n.endswith(b".py") for n in untracked.split(b"\0")):
++        raise ValueError("stage proposed changes before phase completion")
++    parent = commit(repo,"HEAD")
++    tree = git(repo,"write-tree").decode().strip()
++    if tree == git(repo,"rev-parse",parent+"^{tree}").decode().strip():
++        return parent
++    env = dict(os.environ,GIT_AUTHOR_NAME="phase gate",GIT_COMMITTER_NAME="phase gate",
++               GIT_AUTHOR_EMAIL="gate@invalid",GIT_COMMITTER_EMAIL="gate@invalid")
++    return git(repo,"commit-tree",tree,"-p",parent,"-m","staged phase snapshot",env=env).decode().strip()
++
++
++def pinned_verifier(repo, revision, temp):
++    config = tomllib.loads((blob(repo,revision,".devtools.toml") or b"").decode())
++    units = [".devtools/commit-checks", "skills/commit-checks"]
++    workers = ["skills/components/scripts/python_reach.py","scripts/python_reach.py"]
++    for item in config.get("sync",[]):
++        if item["source"] == "skills/commit-checks":
++            units.insert(0,item["dest"])
++        if item["source"] == "skills/components/scripts/python_reach.py":
++            workers.insert(0,item["dest"])
++    unit = next((u for u in units if blob(repo,revision,u+"/scripts/reach_evidence.py") is not None), None)
++    if not unit:
++        raise ValueError("enabled policy needs a trusted verifier committed at its base")
++    workers.insert(0,unit+"/plugin/skills/components/scripts/python_reach.py")
++    worker = next((p for p in workers if blob(repo,revision,p) is not None),None)
++    if not worker:
++        raise ValueError("install the reachability worker at the policy revision")
++    folder = temp/"skills/commit-checks/scripts"
++    folder.mkdir(parents=True)
++    for name in ["check.py","reach_changes.py","reach_evidence.py","reach_probe.py","reach_evidence.orm.json"]:
++        (folder/name).write_bytes(blob(repo,revision,unit+"/scripts/"+name,True))
++    analysis = temp/"skills/components/scripts"
++    analysis.mkdir(parents=True)
++    for ext in [".py",".orm.json"]:
++        filename = str(Path(worker).with_suffix(ext))
++        (analysis/Path(filename).name).write_bytes(blob(repo,revision,filename,True))
++    return folder/"reach_evidence.py"
++
++
++def compare(repo, program, base, head, policy, evidence, **options):
++    payload = dict(repo=str(repo),base=base,head=head,policy=policy,evidence=evidence,**options)
++    done = subprocess.run([sys.executable,"-I",str(program),"--gate-input"],input=json.dumps(payload),
++                          text=True,capture_output=True)
++    if done.returncode:
++        raise ValueError(f"reachability verifier refused: {done.stderr.strip()}")
++    return json.loads(done.stdout)
++
++
++def run(repo, mode, target, head, state_path):
++    target_sha = commit(repo,target)
++    tip = commit(repo,head)
++    base = merge_base(repo,target_sha,tip)
++    raw = blob(repo,base,POLICY)
++    proposed = blob(repo,tip,POLICY)
++    if raw is None and proposed is None and mode != "begin" and not (mode=="phase" and (repo/POLICY).exists()):
++        return {"status":"disabled","ok":True}
++    if mode == "begin":
++        state = {"version":1,"target":target,"target_sha":target_sha,"base":base,"start":tip}
++        if state_path.is_file():
++            recorded = json.loads(state_path.read_bytes())
++            if recorded["target"] != target:
++                raise ValueError("phase already began against a different target")
++            return recorded
++        state_path.parent.mkdir(parents=True,exist_ok=True)
++        with state_path.open("x") as f:
++            json.dump(state,f,sort_keys=True)
++        return state
++    if mode == "phase":
++        tip = phase_tip(repo)
++        proposed = blob(repo,tip,POLICY)
++    if raw is None and proposed is None:
++        return {"ok":True,"status":"disabled"}
++    trial = raw is None
++    cfg = json.loads(proposed if trial else raw)
++    evidence_path = cfg.pop("evidence_path",DEFAULT_EVIDENCE)
++    receipt = blob(repo,tip,evidence_path)
++    evidence = json.loads(receipt) if receipt is not None else None
++    result = dict(merge_base=base,head=tip,target=target_sha,policy_change=raw!=proposed,
++                  status="adoption-trial" if trial else "enforced")
++    with tempfile.TemporaryDirectory() as tmp:
++        # New adopters exercise the proposed installation before the first enforced revision.
++        program = pinned_verifier(repo,tip if trial else base,Path(tmp))
++        cumulative = compare(repo,program,base,tip,cfg,evidence)
++        result["cumulative"] = cumulative
++        ok = cumulative["ok"]
++        if mode == "phase":
++            if not state_path.is_file():
++                raise ValueError("missing phase start; restore the recorded begin artifact")
++            state = json.loads(state_path.read_bytes())
++            if state["target"] != target or state["version"] != 1:
++                raise ValueError("phase target differs from the start record")
++            start = commit(repo,state["start"])
++            if merge_base(repo,start,commit(repo,state["target_sha"])) != state["base"]:
++                raise ValueError("phase start record has an inconsistent upstream base")
++            local = local_base(repo,start,state["base"],base)
++            result["phase_start"], result["local_base"] = start, local
++            if local != base:
++                local_evidence = dict(evidence, removals=evidence.get("local_removals",[])) if evidence else None
++                result["local"] = compare(repo,program,local,tip,cfg,local_evidence,local_only=True,policy_base=base)
++                ok = ok and result["local"]["ok"]
++            else:
++                result["local"] = {"ok":ok,"covered_by":"cumulative"}
++        result.update(ok=True if trial else ok, evidence_ok=ok)
++    return result
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("mode",choices=["begin","phase","pr"])
++    parser.add_argument("--repo",type=Path,default=Path.cwd())
++    parser.add_argument("--target",required=True)
++    parser.add_argument("--head",default="HEAD")
++    parser.add_argument("--summary",action="store_true")
++    parser.add_argument("--state",type=Path)
++    args = parser.parse_args()
++    if args.mode != "pr" and args.state is None:
++        parser.error("phase and begin need --state")
++    try:
++        repo = args.repo.resolve()
++        result = run(repo,args.mode,args.target,args.head,repo/args.state if args.state else None)
++        if args.summary and "cumulative" in result:
++            for key in ("cumulative","local"):
++                if key in result and "obligations" in result[key]:
++                    report = result[key]
++                    print(f"{result['status']} {key}: {len(report['obligations'])} obligations, {len(report['missing'])} missing")
++                    for row in report["errors"]:
++                        print(row["id"],row.get("subject",""),row["reason"])
++        else:
++            print(json.dumps(result,sort_keys=True))
++        return 0 if result.get("ok",True) else 1
++    except (ValueError,KeyError,OSError,TypeError,AttributeError) as err:
++        print(f"reach gate refused: {err}",file=sys.stderr)
++        return 2
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/plugins/dvt-milestone/skills/process-phase/SKILL.md b/plugins/dvt-milestone/skills/process-phase/SKILL.md
+index 702b5cc..5921fd9 100644
+--- a/plugins/dvt-milestone/skills/process-phase/SKILL.md
++++ b/plugins/dvt-milestone/skills/process-phase/SKILL.md
+@@ -27,6 +27,12 @@ searched and reused (step 1), the index changes with the code (step 3), and its
+ check against the phase's changed files is a gate in the record (step 6). A
+ project with no index skips all three; nothing else in this skill depends on it.
+ 
++## Reachability evidence for enabled projects
++
++Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `python3 <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file through merges and rebases. Before recording completion, stage the proposed changes and run `python3 <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
++
++A growing existing function requires head evidence at the configured threshold (30 added code lines by default). Investigate deleted definitions, modules and changed function arms at base. Supply a disposition and behavioral replay for each required relationship. Use the verifier's returned obligation IDs. Missing or stale evidence refuses phase completion. Reachability gaps and dead-code candidates inform the owner's decision. The standalone PR uses the same cumulative obligations; phase-local removals also need the recorded phase-start comparison.
++
+ ## Summary
+ 
+ **What:** one phase of a milestone, executed end to end under the plan's
+diff --git a/plugins/dvt-phase/.claude-plugin/plugin.json b/plugins/dvt-phase/.claude-plugin/plugin.json
+index 12be336..e6bd79b 100644
+--- a/plugins/dvt-phase/.claude-plugin/plugin.json
++++ b/plugins/dvt-phase/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-phase",
+-  "version": "0.1.44",
++  "version": "0.1.45",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-phase/skills/commit-checks/SKILL.md b/plugins/dvt-phase/skills/commit-checks/SKILL.md
+index 13042d7..20ff6c4 100644
+--- a/plugins/dvt-phase/skills/commit-checks/SKILL.md
++++ b/plugins/dvt-phase/skills/commit-checks/SKILL.md
+@@ -22,3 +22,7 @@ The examples run the installer during the first sync. A fresh clone needs the in
+ With an installed plugin, run its `skills/commit-checks/scripts/install.py --root PROJECT`. Commit the delivered `.devtools/commit-checks` directory, including its `plugin` folder. This gives fresh clones and the pull-request job the component and phase tools used for the commit. If the project already has hooks, follow the printed `--prepare-manual` command to deliver the tools and add the printed invocation to the executable pre-commit hook. Doctor reports when that exact line is present.
+ 
+ The installer reports GND readiness when a project requirement needs it. An unavailable required check refuses the commit until its equipment is ready.
++
++## Reachability evidence
++
++The range checker also judges cumulative reachability obligations when the merge base has `.devtools/reachability.json`. Projects can set a positive growth threshold, configure logical roots and choose a repository-relative evidence file. The default threshold is 30 added code lines per existing Python function. Deletions require base-revision investigation. The checker reports missing or stale rows and returns nonzero while preserving the existing per-commit checks. GND dead-code reports remain advisory. The first enabling PR runs the proposed policy as an adoption trial.
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/check.py b/plugins/dvt-phase/skills/commit-checks/scripts/check.py
+index 7e8fc9d..7aa224c 100644
+--- a/plugins/dvt-phase/skills/commit-checks/scripts/check.py
++++ b/plugins/dvt-phase/skills/commit-checks/scripts/check.py
+@@ -353,6 +353,16 @@ def main():
+             comparisons = [(row[0], row[1] if len(row) > 1 else "", len(row) > 2) for row in
+                            (line.split() for line in history.decode().splitlines())]
+         status = 0
++        if args.revisions:
++            gate = Path(__file__).with_name("reach_gate.py")
++            common = git(repo,"merge-base","--all",start,stop).decode().split()
++            config = ".devtools/reachability.json"
++            selected = any(git(repo,"ls-tree",ref,"--",config) for ref in [*common,stop])
++            if selected:
++                if not gate.is_file():
++                    raise ValueError("enabled reachability policy requires the commit-checks gate companion")
++                status = run_check(repo,env,"cumulative reachability",
++                                   [sys.executable,"-I",gate,"pr","--target",start,"--head",stop,"--summary"])
+         for sha, parent, merge in comparisons:
+             print("checking", sha or "staged tree", flush=True)
+             with tempfile.TemporaryDirectory(prefix="commit-checks-") as directory:
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/install.py b/plugins/dvt-phase/skills/commit-checks/scripts/install.py
+index ed8f2e0..7a29e62 100644
+--- a/plugins/dvt-phase/skills/commit-checks/scripts/install.py
++++ b/plugins/dvt-phase/skills/commit-checks/scripts/install.py
+@@ -16,7 +16,7 @@ UNIT = Path(__file__).resolve().parents[1]
+ DEFAULT = Path(".devtools/commit-checks")
+ ORIGIN = "skills/commit-checks"
+ RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
+-           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py")
++           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py")
+ 
+ 
+ def git(root, *args, optional=False):
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/reach_evidence.py b/plugins/dvt-phase/skills/commit-checks/scripts/reach_evidence.py
+index 292624b..1e0dd11 100644
+--- a/plugins/dvt-phase/skills/commit-checks/scripts/reach_evidence.py
++++ b/plugins/dvt-phase/skills/commit-checks/scripts/reach_evidence.py
+@@ -51,7 +51,7 @@ class Snapshot:
+         self.root, self.dirs = dest, dirs
+         self._trees = {}
+         dest.mkdir()
+-        files = {}
++        files, modes, links = {}, {}, {}
+         tree = git(repo, "rev-parse", "--verify", "--end-of-options", rev + "^{tree}").decode().strip()
+         for entry in git(repo, "ls-tree", "-rz", tree).split(b"\0"):
+             if entry:
+@@ -59,10 +59,16 @@ class Snapshot:
+                 mode, _, oid = meta.split()
+                 if mode in (b"100644", b"100755"):
+                     files[os.fsdecode(name)] = oid.decode()
++                    modes[os.fsdecode(name)] = int(mode, 8) & 0o777
++                elif mode == b"120000":
++                    links[os.fsdecode(name)] = oid.decode()
+         self.sources = {p:oid for p,oid in files.items() if p.endswith(".py")
+                         and any(Path(p).is_relative_to(d) for d in dirs)}
+-        self.binding = digest([self.sources, {p:files.get(p) for p in ["pyproject.toml", *runtime_inputs]}])
+-        selected = {p:oid for p,oid in files.items() if p in self.sources or p in runtime_inputs or p == "pyproject.toml"}
++        def runtime_path(p):
++            return any(Path(p).is_relative_to(item) for item in runtime_inputs)
++        selected = {p:oid for p,oid in files.items() if p in self.sources or runtime_path(p) or p == "pyproject.toml"}
++        self.links = {p:git(repo,"cat-file","blob",oid).decode() for p,oid in links.items() if runtime_path(p)}
++        self.binding = digest([{p:(oid,modes[p]) for p,oid in selected.items()}, self.links])
+         data = git(repo, "cat-file", "--batch", data="".join(o + "\n" for o in selected.values()).encode())
+         offset = 0
+         for path, oid in selected.items():
+@@ -74,8 +80,19 @@ class Snapshot:
+             item.parent.mkdir(exist_ok=True, parents=True)
+             offset = end + 1
+             item.write_bytes(data[offset:offset + int(size)])
++            item.chmod(modes[path])
+             offset += int(size) + 1
+ 
++    def runtime_copy(self, dest):
++        shutil.copytree(self.root,dest)
++        for path, link in self.links.items():
++            item = dest / safe(path)
++            target = (item.parent / link).resolve()
++            if Path(link).is_absolute() or not target.is_relative_to(dest) or not target.is_file():
++                raise ValueError(f"runtime input link needs a selected in-project file: {path}")
++            item.parent.mkdir(parents=True,exist_ok=True)
++            item.symlink_to(link)
++
+     def tree(self, path):
+         if path not in self._trees:
+             self._trees[path] = ast.parse((self.root / safe(path)).read_bytes(), filename=path)
+@@ -219,7 +236,7 @@ def run_case(snap, entry, case, row):
+                subject_name=row["name"], subject_module=module_name(row["path"],snap.dirs), module=module_name(entry["path"],snap.dirs))
+     with tempfile.TemporaryDirectory() as temporary:
+         runtime = Path(temporary).resolve() / "source"
+-        shutil.copytree(snap.root, runtime)
++        snap.runtime_copy(runtime)
+         result = execute(sys.executable, HERE / "reach_probe.py", req, runtime)
+     observed = result["observation"]
+     if (not result["entered"] or digest(observed["value"]) != digest(case["expect"])
+@@ -452,7 +469,7 @@ def retired_outcome(snap, entry):
+     req = dict(module=module_name(entry["path"],snap.dirs), entry=entry, dirs=snap.dirs)
+     with tempfile.TemporaryDirectory() as temp:
+         runtime = Path(temp).resolve() / "source"
+-        shutil.copytree(snap.root,runtime)
++        snap.runtime_copy(runtime)
+         return execute(sys.executable,HERE/"reach_probe.py",req,runtime,"--retired")["outcome"]
+ 
+ 
+@@ -478,7 +495,14 @@ def literal_covers(snap,row,record,run):
+ 
+ 
+ if __name__ == "__main__":
+-    if sys.argv[1:] == ["--judge"]:
++    if sys.argv[1:] == ["--gate-input"]:
++        try:
++            request = json.load(sys.stdin)
++            request["repo"] = Path(request["repo"])
++            print(json.dumps(verify(**request)))
++        except (OSError,ValueError,KeyError,TypeError,subprocess.TimeoutExpired) as exc:
++            sys.exit(f"evidence input refused: {exc}")
++    elif sys.argv[1:] == ["--judge"]:
+         print(json.dumps(judge(json.load(sys.stdin))))
+     else:
+         parser = argparse.ArgumentParser(description=__doc__)
+diff --git a/plugins/dvt-phase/skills/commit-checks/scripts/reach_gate.py b/plugins/dvt-phase/skills/commit-checks/scripts/reach_gate.py
+new file mode 100644
+index 0000000..5303c6c
+--- /dev/null
++++ b/plugins/dvt-phase/skills/commit-checks/scripts/reach_gate.py
+@@ -0,0 +1,187 @@
++"""Run cumulative PR and phase-local reachability evidence checks."""
++import argparse
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import tomllib
++
++HERE = Path(__file__).resolve().parent
++if str(HERE) not in sys.path:
++    sys.path.insert(0,str(HERE))
++from check import git
++from reach_changes import local_base
++
++POLICY = ".devtools/reachability.json"
++DEFAULT_EVIDENCE = ".devtools/reach-evidence.json"
++
++
++def commit(repo, ref):
++    return git(repo,"rev-parse","--verify","--end-of-options",ref+"^{commit}").decode().strip()
++
++
++def merge_base(repo, left, right):
++    bases = git(repo,"merge-base","--all",left,right).decode().split()
++    if len(bases) != 1:
++        raise ValueError("one merge base is required; reconcile target history and retry")
++    return bases[0]
++
++
++def blob(repo, rev, path, required=False):
++    p = Path(path)
++    if p.is_absolute() or ".." in p.parts or not p.parts:
++        raise ValueError(f"expected repository-relative artifact: {path}")
++    rows = git(repo,"ls-tree","-z",rev,"--",":(literal)"+p.as_posix()).split(b"\0")
++    if not rows[0]:
++        if required:
++            raise ValueError(f"missing required artifact {rev}:{path}")
++        return None
++    mode, kind, oid = rows[0].split(b"\t",1)[0].split()
++    if kind != b"blob" or mode not in (b"100644",b"100755"):
++        raise ValueError(f"expected a tracked regular file at {rev}:{path}")
++    return git(repo,"cat-file","blob",oid.decode())
++
++
++def phase_tip(repo):
++    """Stage all proposed Python changes before freezing an uncommitted phase tip."""
++    dirty = git(repo,"diff","--name-only","-z")
++    untracked = git(repo,"ls-files","--others","--exclude-standard","-z")
++    if dirty or any(n.endswith(b".py") for n in untracked.split(b"\0")):
++        raise ValueError("stage proposed changes before phase completion")
++    parent = commit(repo,"HEAD")
++    tree = git(repo,"write-tree").decode().strip()
++    if tree == git(repo,"rev-parse",parent+"^{tree}").decode().strip():
++        return parent
++    env = dict(os.environ,GIT_AUTHOR_NAME="phase gate",GIT_COMMITTER_NAME="phase gate",
++               GIT_AUTHOR_EMAIL="gate@invalid",GIT_COMMITTER_EMAIL="gate@invalid")
++    return git(repo,"commit-tree",tree,"-p",parent,"-m","staged phase snapshot",env=env).decode().strip()
++
++
++def pinned_verifier(repo, revision, temp):
++    config = tomllib.loads((blob(repo,revision,".devtools.toml") or b"").decode())
++    units = [".devtools/commit-checks", "skills/commit-checks"]
++    workers = ["skills/components/scripts/python_reach.py","scripts/python_reach.py"]
++    for item in config.get("sync",[]):
++        if item["source"] == "skills/commit-checks":
++            units.insert(0,item["dest"])
++        if item["source"] == "skills/components/scripts/python_reach.py":
++            workers.insert(0,item["dest"])
++    unit = next((u for u in units if blob(repo,revision,u+"/scripts/reach_evidence.py") is not None), None)
++    if not unit:
++        raise ValueError("enabled policy needs a trusted verifier committed at its base")
++    workers.insert(0,unit+"/plugin/skills/components/scripts/python_reach.py")
++    worker = next((p for p in workers if blob(repo,revision,p) is not None),None)
++    if not worker:
++        raise ValueError("install the reachability worker at the policy revision")
++    folder = temp/"skills/commit-checks/scripts"
++    folder.mkdir(parents=True)
++    for name in ["check.py","reach_changes.py","reach_evidence.py","reach_probe.py","reach_evidence.orm.json"]:
++        (folder/name).write_bytes(blob(repo,revision,unit+"/scripts/"+name,True))
++    analysis = temp/"skills/components/scripts"
++    analysis.mkdir(parents=True)
++    for ext in [".py",".orm.json"]:
++        filename = str(Path(worker).with_suffix(ext))
++        (analysis/Path(filename).name).write_bytes(blob(repo,revision,filename,True))
++    return folder/"reach_evidence.py"
++
++
++def compare(repo, program, base, head, policy, evidence, **options):
++    payload = dict(repo=str(repo),base=base,head=head,policy=policy,evidence=evidence,**options)
++    done = subprocess.run([sys.executable,"-I",str(program),"--gate-input"],input=json.dumps(payload),
++                          text=True,capture_output=True)
++    if done.returncode:
++        raise ValueError(f"reachability verifier refused: {done.stderr.strip()}")
++    return json.loads(done.stdout)
++
++
++def run(repo, mode, target, head, state_path):
++    target_sha = commit(repo,target)
++    tip = commit(repo,head)
++    base = merge_base(repo,target_sha,tip)
++    raw = blob(repo,base,POLICY)
++    proposed = blob(repo,tip,POLICY)
++    if raw is None and proposed is None and mode != "begin" and not (mode=="phase" and (repo/POLICY).exists()):
++        return {"status":"disabled","ok":True}
++    if mode == "begin":
++        state = {"version":1,"target":target,"target_sha":target_sha,"base":base,"start":tip}
++        if state_path.is_file():
++            recorded = json.loads(state_path.read_bytes())
++            if recorded["target"] != target:
++                raise ValueError("phase already began against a different target")
++            return recorded
++        state_path.parent.mkdir(parents=True,exist_ok=True)
++        with state_path.open("x") as f:
++            json.dump(state,f,sort_keys=True)
++        return state
++    if mode == "phase":
++        tip = phase_tip(repo)
++        proposed = blob(repo,tip,POLICY)
++    if raw is None and proposed is None:
++        return {"ok":True,"status":"disabled"}
++    trial = raw is None
++    cfg = json.loads(proposed if trial else raw)
++    evidence_path = cfg.pop("evidence_path",DEFAULT_EVIDENCE)
++    receipt = blob(repo,tip,evidence_path)
++    evidence = json.loads(receipt) if receipt is not None else None
++    result = dict(merge_base=base,head=tip,target=target_sha,policy_change=raw!=proposed,
++                  status="adoption-trial" if trial else "enforced")
++    with tempfile.TemporaryDirectory() as tmp:
++        # New adopters exercise the proposed installation before the first enforced revision.
++        program = pinned_verifier(repo,tip if trial else base,Path(tmp))
++        cumulative = compare(repo,program,base,tip,cfg,evidence)
++        result["cumulative"] = cumulative
++        ok = cumulative["ok"]
++        if mode == "phase":
++            if not state_path.is_file():
++                raise ValueError("missing phase start; restore the recorded begin artifact")
++            state = json.loads(state_path.read_bytes())
++            if state["target"] != target or state["version"] != 1:
++                raise ValueError("phase target differs from the start record")
++            start = commit(repo,state["start"])
++            if merge_base(repo,start,commit(repo,state["target_sha"])) != state["base"]:
++                raise ValueError("phase start record has an inconsistent upstream base")
++            local = local_base(repo,start,state["base"],base)
++            result["phase_start"], result["local_base"] = start, local
++            if local != base:
++                local_evidence = dict(evidence, removals=evidence.get("local_removals",[])) if evidence else None
++                result["local"] = compare(repo,program,local,tip,cfg,local_evidence,local_only=True,policy_base=base)
++                ok = ok and result["local"]["ok"]
++            else:
++                result["local"] = {"ok":ok,"covered_by":"cumulative"}
++        result.update(ok=True if trial else ok, evidence_ok=ok)
++    return result
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("mode",choices=["begin","phase","pr"])
++    parser.add_argument("--repo",type=Path,default=Path.cwd())
++    parser.add_argument("--target",required=True)
++    parser.add_argument("--head",default="HEAD")
++    parser.add_argument("--summary",action="store_true")
++    parser.add_argument("--state",type=Path)
++    args = parser.parse_args()
++    if args.mode != "pr" and args.state is None:
++        parser.error("phase and begin need --state")
++    try:
++        repo = args.repo.resolve()
++        result = run(repo,args.mode,args.target,args.head,repo/args.state if args.state else None)
++        if args.summary and "cumulative" in result:
++            for key in ("cumulative","local"):
++                if key in result and "obligations" in result[key]:
++                    report = result[key]
++                    print(f"{result['status']} {key}: {len(report['obligations'])} obligations, {len(report['missing'])} missing")
++                    for row in report["errors"]:
++                        print(row["id"],row.get("subject",""),row["reason"])
++        else:
++            print(json.dumps(result,sort_keys=True))
++        return 0 if result.get("ok",True) else 1
++    except (ValueError,KeyError,OSError,TypeError,AttributeError) as err:
++        print(f"reach gate refused: {err}",file=sys.stderr)
++        return 2
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/plugins/dvt-phase/skills/process-phase/SKILL.md b/plugins/dvt-phase/skills/process-phase/SKILL.md
+index 8cc506b..fccbbd2 100644
+--- a/plugins/dvt-phase/skills/process-phase/SKILL.md
++++ b/plugins/dvt-phase/skills/process-phase/SKILL.md
+@@ -22,6 +22,12 @@ Run one approved roadmap phase through `.planning/`, with tests first. Use
+ `phase_tool.py` for all status transitions; never hand-edit phase status fields.
+ Explicit invocation only; ad-hoc fixes do not start a roadmap phase.
+ 
++## Reachability evidence for enabled projects
++
++Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `python3 <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file through merges and rebases. Before recording completion, stage the proposed changes and run `python3 <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
++
++A growing existing function requires head evidence at the configured threshold (30 added code lines by default). Investigate deleted definitions, modules and changed function arms at base. Supply a disposition and behavioral replay for each required relationship. Use the verifier's returned obligation IDs. Missing or stale evidence refuses phase completion. Reachability gaps and dead-code candidates inform the owner's decision. The standalone PR uses the same cumulative obligations; phase-local removals also need the recorded phase-start comparison.
++
+ ## Validation policy
+ 
+ This policy supersedes older execution requirements for repeated replays,
+diff --git a/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py b/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py
+index a379eb5..6368916 100644
+--- a/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py
+@@ -3266,6 +3266,8 @@ def advance_locked(pl: Planning, args) -> dict:
+                         "produce the artifacts in the right step; missing artifacts (only) may be waived with "
+                         "--override DEC-NNN after a human-approved DEC",
+                         1, {"phase": nn, "from": current, "to": target, "problems": problems, "hard": hard})
++    if current == "not_started":
++        phase_reach_evidence(pl, nn, state, "begin")
+     approved_state = {}
+     try:
+         if target == "tests_approved":
+@@ -3501,6 +3503,29 @@ def cmd_activate(pl: Planning, args) -> dict:
+     return {"phase": nn, "dec": dec, "phase_status": "not_started"}
+ 
+ 
++def phase_reach_evidence(pl, nn, state, mode):
++    """Capture the reach baseline on entry and verify it before marking completion."""
++    config = ".devtools/reachability.json"
++    branch = state.get("base_branch") or "main"
++    remote = "origin/" + branch
++    target = remote if git(pl.root,"rev-parse","--verify","--quiet",remote+"^{commit}") else branch
++    bases = (git(pl.root,"merge-base","--all",target,"HEAD") or "").split()
++    if not (pl.root / config).exists() and not any(git(pl.root,"ls-tree",b,"--",config) for b in bases):
++        return
++    candidates = [pl.root / ".devtools/commit-checks/scripts/reach_gate.py",
++                  pl.root / "skills/commit-checks/scripts/reach_gate.py",
++                  Path(__file__).resolve().parents[2] / "commit-checks/scripts/reach_gate.py"]
++    tool = next((p for p in candidates if p.is_file()),None)
++    if tool is None:
++        raise ToolError("REACH_EVIDENCE","enabled reachability policy needs the commit-checks companion")
++    anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-REACH-START.json")
++    command = [sys.executable,"-I",str(tool),mode,"--repo",str(pl.root),"--target",target,"--state",str(anchor),"--summary"]
++    result = subprocess.run(command,cwd=pl.root,capture_output=True,text=True)
++    if result.returncode:
++        raise ToolError("REACH_EVIDENCE",(result.stderr or result.stdout).strip(),
++                        "supply revision-bound evidence and run the phase reach gate again")
++
++
+ def cmd_complete(pl: Planning, args) -> dict:
+     pl.require()
+     state = pl.state()
+@@ -3519,6 +3544,7 @@ def cmd_complete(pl: Planning, args) -> dict:
+             tables = markdown_tables(ledger.read_text(encoding="utf-8")) if ledger.is_file() else []
+             if not any(len(table) > 1 and any(any(c for c in row[1]) for row in table[1:]) for table in tables):
+                 raise ToolError("DEFERRALS_UNLEDGERED", "phase %s mentions deferred work without a ledger row" % nn)
++    phase_reach_evidence(pl, nn, state, "phase")
+     completed = phase_list(state.get("completed_phases", ""))
+     if nn not in completed:
+         completed.append(nn)
+diff --git a/skills/commit-checks/SKILL.md b/skills/commit-checks/SKILL.md
+index c401e25..3698be7 100644
+--- a/skills/commit-checks/SKILL.md
++++ b/skills/commit-checks/SKILL.md
+@@ -20,3 +20,7 @@ The examples run the installer during the first sync. A fresh clone needs the in
+ With an installed plugin, run its `skills/commit-checks/scripts/install.py --root PROJECT`. Commit the delivered `.devtools/commit-checks` directory, including its `plugin` folder. This gives fresh clones and the pull-request job the component and phase tools used for the commit. If the project already has hooks, follow the printed `--prepare-manual` command to deliver the tools and add the printed invocation to the executable pre-commit hook. Doctor reports when that exact line is present.
+ 
+ The installer reports GND readiness when a project requirement needs it. An unavailable required check refuses the commit until its equipment is ready.
++
++## Reachability evidence
++
++The range checker also judges cumulative reachability obligations when the merge base has `.devtools/reachability.json`. Projects can set a positive growth threshold, configure logical roots and choose a repository-relative evidence file. The default threshold is 30 added code lines per existing Python function. Deletions require base-revision investigation. The checker reports missing or stale rows and returns nonzero while preserving the existing per-commit checks. GND dead-code reports remain advisory. The first enabling PR runs the proposed policy as an adoption trial.
+diff --git a/skills/commit-checks/scripts/check.py b/skills/commit-checks/scripts/check.py
+index 7e8fc9d..7aa224c 100644
+--- a/skills/commit-checks/scripts/check.py
++++ b/skills/commit-checks/scripts/check.py
+@@ -353,6 +353,16 @@ def main():
+             comparisons = [(row[0], row[1] if len(row) > 1 else "", len(row) > 2) for row in
+                            (line.split() for line in history.decode().splitlines())]
+         status = 0
++        if args.revisions:
++            gate = Path(__file__).with_name("reach_gate.py")
++            common = git(repo,"merge-base","--all",start,stop).decode().split()
++            config = ".devtools/reachability.json"
++            selected = any(git(repo,"ls-tree",ref,"--",config) for ref in [*common,stop])
++            if selected:
++                if not gate.is_file():
++                    raise ValueError("enabled reachability policy requires the commit-checks gate companion")
++                status = run_check(repo,env,"cumulative reachability",
++                                   [sys.executable,"-I",gate,"pr","--target",start,"--head",stop,"--summary"])
+         for sha, parent, merge in comparisons:
+             print("checking", sha or "staged tree", flush=True)
+             with tempfile.TemporaryDirectory(prefix="commit-checks-") as directory:
+diff --git a/skills/commit-checks/scripts/install.py b/skills/commit-checks/scripts/install.py
+index ed8f2e0..7a29e62 100644
+--- a/skills/commit-checks/scripts/install.py
++++ b/skills/commit-checks/scripts/install.py
+@@ -16,7 +16,7 @@ UNIT = Path(__file__).resolve().parents[1]
+ DEFAULT = Path(".devtools/commit-checks")
+ ORIGIN = "skills/commit-checks"
+ RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
+-           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py")
++           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py")
+ 
+ 
+ def git(root, *args, optional=False):
+diff --git a/skills/commit-checks/scripts/reach_evidence.py b/skills/commit-checks/scripts/reach_evidence.py
+index 292624b..1e0dd11 100644
+--- a/skills/commit-checks/scripts/reach_evidence.py
++++ b/skills/commit-checks/scripts/reach_evidence.py
+@@ -51,7 +51,7 @@ class Snapshot:
+         self.root, self.dirs = dest, dirs
+         self._trees = {}
+         dest.mkdir()
+-        files = {}
++        files, modes, links = {}, {}, {}
+         tree = git(repo, "rev-parse", "--verify", "--end-of-options", rev + "^{tree}").decode().strip()
+         for entry in git(repo, "ls-tree", "-rz", tree).split(b"\0"):
+             if entry:
+@@ -59,10 +59,16 @@ class Snapshot:
+                 mode, _, oid = meta.split()
+                 if mode in (b"100644", b"100755"):
+                     files[os.fsdecode(name)] = oid.decode()
++                    modes[os.fsdecode(name)] = int(mode, 8) & 0o777
++                elif mode == b"120000":
++                    links[os.fsdecode(name)] = oid.decode()
+         self.sources = {p:oid for p,oid in files.items() if p.endswith(".py")
+                         and any(Path(p).is_relative_to(d) for d in dirs)}
+-        self.binding = digest([self.sources, {p:files.get(p) for p in ["pyproject.toml", *runtime_inputs]}])
+-        selected = {p:oid for p,oid in files.items() if p in self.sources or p in runtime_inputs or p == "pyproject.toml"}
++        def runtime_path(p):
++            return any(Path(p).is_relative_to(item) for item in runtime_inputs)
++        selected = {p:oid for p,oid in files.items() if p in self.sources or runtime_path(p) or p == "pyproject.toml"}
++        self.links = {p:git(repo,"cat-file","blob",oid).decode() for p,oid in links.items() if runtime_path(p)}
++        self.binding = digest([{p:(oid,modes[p]) for p,oid in selected.items()}, self.links])
+         data = git(repo, "cat-file", "--batch", data="".join(o + "\n" for o in selected.values()).encode())
+         offset = 0
+         for path, oid in selected.items():
+@@ -74,8 +80,19 @@ class Snapshot:
+             item.parent.mkdir(exist_ok=True, parents=True)
+             offset = end + 1
+             item.write_bytes(data[offset:offset + int(size)])
++            item.chmod(modes[path])
+             offset += int(size) + 1
+ 
++    def runtime_copy(self, dest):
++        shutil.copytree(self.root,dest)
++        for path, link in self.links.items():
++            item = dest / safe(path)
++            target = (item.parent / link).resolve()
++            if Path(link).is_absolute() or not target.is_relative_to(dest) or not target.is_file():
++                raise ValueError(f"runtime input link needs a selected in-project file: {path}")
++            item.parent.mkdir(parents=True,exist_ok=True)
++            item.symlink_to(link)
++
+     def tree(self, path):
+         if path not in self._trees:
+             self._trees[path] = ast.parse((self.root / safe(path)).read_bytes(), filename=path)
+@@ -219,7 +236,7 @@ def run_case(snap, entry, case, row):
+                subject_name=row["name"], subject_module=module_name(row["path"],snap.dirs), module=module_name(entry["path"],snap.dirs))
+     with tempfile.TemporaryDirectory() as temporary:
+         runtime = Path(temporary).resolve() / "source"
+-        shutil.copytree(snap.root, runtime)
++        snap.runtime_copy(runtime)
+         result = execute(sys.executable, HERE / "reach_probe.py", req, runtime)
+     observed = result["observation"]
+     if (not result["entered"] or digest(observed["value"]) != digest(case["expect"])
+@@ -452,7 +469,7 @@ def retired_outcome(snap, entry):
+     req = dict(module=module_name(entry["path"],snap.dirs), entry=entry, dirs=snap.dirs)
+     with tempfile.TemporaryDirectory() as temp:
+         runtime = Path(temp).resolve() / "source"
+-        shutil.copytree(snap.root,runtime)
++        snap.runtime_copy(runtime)
+         return execute(sys.executable,HERE/"reach_probe.py",req,runtime,"--retired")["outcome"]
+ 
+ 
+@@ -478,7 +495,14 @@ def literal_covers(snap,row,record,run):
+ 
+ 
+ if __name__ == "__main__":
+-    if sys.argv[1:] == ["--judge"]:
++    if sys.argv[1:] == ["--gate-input"]:
++        try:
++            request = json.load(sys.stdin)
++            request["repo"] = Path(request["repo"])
++            print(json.dumps(verify(**request)))
++        except (OSError,ValueError,KeyError,TypeError,subprocess.TimeoutExpired) as exc:
++            sys.exit(f"evidence input refused: {exc}")
++    elif sys.argv[1:] == ["--judge"]:
+         print(json.dumps(judge(json.load(sys.stdin))))
+     else:
+         parser = argparse.ArgumentParser(description=__doc__)
+diff --git a/skills/commit-checks/scripts/reach_gate.py b/skills/commit-checks/scripts/reach_gate.py
+new file mode 100644
+index 0000000..5303c6c
+--- /dev/null
++++ b/skills/commit-checks/scripts/reach_gate.py
+@@ -0,0 +1,187 @@
++"""Run cumulative PR and phase-local reachability evidence checks."""
++import argparse
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import tomllib
++
++HERE = Path(__file__).resolve().parent
++if str(HERE) not in sys.path:
++    sys.path.insert(0,str(HERE))
++from check import git
++from reach_changes import local_base
++
++POLICY = ".devtools/reachability.json"
++DEFAULT_EVIDENCE = ".devtools/reach-evidence.json"
++
++
++def commit(repo, ref):
++    return git(repo,"rev-parse","--verify","--end-of-options",ref+"^{commit}").decode().strip()
++
++
++def merge_base(repo, left, right):
++    bases = git(repo,"merge-base","--all",left,right).decode().split()
++    if len(bases) != 1:
++        raise ValueError("one merge base is required; reconcile target history and retry")
++    return bases[0]
++
++
++def blob(repo, rev, path, required=False):
++    p = Path(path)
++    if p.is_absolute() or ".." in p.parts or not p.parts:
++        raise ValueError(f"expected repository-relative artifact: {path}")
++    rows = git(repo,"ls-tree","-z",rev,"--",":(literal)"+p.as_posix()).split(b"\0")
++    if not rows[0]:
++        if required:
++            raise ValueError(f"missing required artifact {rev}:{path}")
++        return None
++    mode, kind, oid = rows[0].split(b"\t",1)[0].split()
++    if kind != b"blob" or mode not in (b"100644",b"100755"):
++        raise ValueError(f"expected a tracked regular file at {rev}:{path}")
++    return git(repo,"cat-file","blob",oid.decode())
++
++
++def phase_tip(repo):
++    """Stage all proposed Python changes before freezing an uncommitted phase tip."""
++    dirty = git(repo,"diff","--name-only","-z")
++    untracked = git(repo,"ls-files","--others","--exclude-standard","-z")
++    if dirty or any(n.endswith(b".py") for n in untracked.split(b"\0")):
++        raise ValueError("stage proposed changes before phase completion")
++    parent = commit(repo,"HEAD")
++    tree = git(repo,"write-tree").decode().strip()
++    if tree == git(repo,"rev-parse",parent+"^{tree}").decode().strip():
++        return parent
++    env = dict(os.environ,GIT_AUTHOR_NAME="phase gate",GIT_COMMITTER_NAME="phase gate",
++               GIT_AUTHOR_EMAIL="gate@invalid",GIT_COMMITTER_EMAIL="gate@invalid")
++    return git(repo,"commit-tree",tree,"-p",parent,"-m","staged phase snapshot",env=env).decode().strip()
++
++
++def pinned_verifier(repo, revision, temp):
++    config = tomllib.loads((blob(repo,revision,".devtools.toml") or b"").decode())
++    units = [".devtools/commit-checks", "skills/commit-checks"]
++    workers = ["skills/components/scripts/python_reach.py","scripts/python_reach.py"]
++    for item in config.get("sync",[]):
++        if item["source"] == "skills/commit-checks":
++            units.insert(0,item["dest"])
++        if item["source"] == "skills/components/scripts/python_reach.py":
++            workers.insert(0,item["dest"])
++    unit = next((u for u in units if blob(repo,revision,u+"/scripts/reach_evidence.py") is not None), None)
++    if not unit:
++        raise ValueError("enabled policy needs a trusted verifier committed at its base")
++    workers.insert(0,unit+"/plugin/skills/components/scripts/python_reach.py")
++    worker = next((p for p in workers if blob(repo,revision,p) is not None),None)
++    if not worker:
++        raise ValueError("install the reachability worker at the policy revision")
++    folder = temp/"skills/commit-checks/scripts"
++    folder.mkdir(parents=True)
++    for name in ["check.py","reach_changes.py","reach_evidence.py","reach_probe.py","reach_evidence.orm.json"]:
++        (folder/name).write_bytes(blob(repo,revision,unit+"/scripts/"+name,True))
++    analysis = temp/"skills/components/scripts"
++    analysis.mkdir(parents=True)
++    for ext in [".py",".orm.json"]:
++        filename = str(Path(worker).with_suffix(ext))
++        (analysis/Path(filename).name).write_bytes(blob(repo,revision,filename,True))
++    return folder/"reach_evidence.py"
++
++
++def compare(repo, program, base, head, policy, evidence, **options):
++    payload = dict(repo=str(repo),base=base,head=head,policy=policy,evidence=evidence,**options)
++    done = subprocess.run([sys.executable,"-I",str(program),"--gate-input"],input=json.dumps(payload),
++                          text=True,capture_output=True)
++    if done.returncode:
++        raise ValueError(f"reachability verifier refused: {done.stderr.strip()}")
++    return json.loads(done.stdout)
++
++
++def run(repo, mode, target, head, state_path):
++    target_sha = commit(repo,target)
++    tip = commit(repo,head)
++    base = merge_base(repo,target_sha,tip)
++    raw = blob(repo,base,POLICY)
++    proposed = blob(repo,tip,POLICY)
++    if raw is None and proposed is None and mode != "begin" and not (mode=="phase" and (repo/POLICY).exists()):
++        return {"status":"disabled","ok":True}
++    if mode == "begin":
++        state = {"version":1,"target":target,"target_sha":target_sha,"base":base,"start":tip}
++        if state_path.is_file():
++            recorded = json.loads(state_path.read_bytes())
++            if recorded["target"] != target:
++                raise ValueError("phase already began against a different target")
++            return recorded
++        state_path.parent.mkdir(parents=True,exist_ok=True)
++        with state_path.open("x") as f:
++            json.dump(state,f,sort_keys=True)
++        return state
++    if mode == "phase":
++        tip = phase_tip(repo)
++        proposed = blob(repo,tip,POLICY)
++    if raw is None and proposed is None:
++        return {"ok":True,"status":"disabled"}
++    trial = raw is None
++    cfg = json.loads(proposed if trial else raw)
++    evidence_path = cfg.pop("evidence_path",DEFAULT_EVIDENCE)
++    receipt = blob(repo,tip,evidence_path)
++    evidence = json.loads(receipt) if receipt is not None else None
++    result = dict(merge_base=base,head=tip,target=target_sha,policy_change=raw!=proposed,
++                  status="adoption-trial" if trial else "enforced")
++    with tempfile.TemporaryDirectory() as tmp:
++        # New adopters exercise the proposed installation before the first enforced revision.
++        program = pinned_verifier(repo,tip if trial else base,Path(tmp))
++        cumulative = compare(repo,program,base,tip,cfg,evidence)
++        result["cumulative"] = cumulative
++        ok = cumulative["ok"]
++        if mode == "phase":
++            if not state_path.is_file():
++                raise ValueError("missing phase start; restore the recorded begin artifact")
++            state = json.loads(state_path.read_bytes())
++            if state["target"] != target or state["version"] != 1:
++                raise ValueError("phase target differs from the start record")
++            start = commit(repo,state["start"])
++            if merge_base(repo,start,commit(repo,state["target_sha"])) != state["base"]:
++                raise ValueError("phase start record has an inconsistent upstream base")
++            local = local_base(repo,start,state["base"],base)
++            result["phase_start"], result["local_base"] = start, local
++            if local != base:
++                local_evidence = dict(evidence, removals=evidence.get("local_removals",[])) if evidence else None
++                result["local"] = compare(repo,program,local,tip,cfg,local_evidence,local_only=True,policy_base=base)
++                ok = ok and result["local"]["ok"]
++            else:
++                result["local"] = {"ok":ok,"covered_by":"cumulative"}
++        result.update(ok=True if trial else ok, evidence_ok=ok)
++    return result
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("mode",choices=["begin","phase","pr"])
++    parser.add_argument("--repo",type=Path,default=Path.cwd())
++    parser.add_argument("--target",required=True)
++    parser.add_argument("--head",default="HEAD")
++    parser.add_argument("--summary",action="store_true")
++    parser.add_argument("--state",type=Path)
++    args = parser.parse_args()
++    if args.mode != "pr" and args.state is None:
++        parser.error("phase and begin need --state")
++    try:
++        repo = args.repo.resolve()
++        result = run(repo,args.mode,args.target,args.head,repo/args.state if args.state else None)
++        if args.summary and "cumulative" in result:
++            for key in ("cumulative","local"):
++                if key in result and "obligations" in result[key]:
++                    report = result[key]
++                    print(f"{result['status']} {key}: {len(report['obligations'])} obligations, {len(report['missing'])} missing")
++                    for row in report["errors"]:
++                        print(row["id"],row.get("subject",""),row["reason"])
++        else:
++            print(json.dumps(result,sort_keys=True))
++        return 0 if result.get("ok",True) else 1
++    except (ValueError,KeyError,OSError,TypeError,AttributeError) as err:
++        print(f"reach gate refused: {err}",file=sys.stderr)
++        return 2
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index 23dfe71..e30c93c 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -25,6 +25,12 @@ searched and reused (step 1), the index changes with the code (step 3), and its
+ check against the phase's changed files is a gate in the record (step 6). A
+ project with no index skips all three; nothing else in this skill depends on it.
+ 
++## Reachability evidence for enabled projects
++
++Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `python3 <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file through merges and rebases. Before recording completion, stage the proposed changes and run `python3 <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
++
++A growing existing function requires head evidence at the configured threshold (30 added code lines by default). Investigate deleted definitions, modules and changed function arms at base. Supply a disposition and behavioral replay for each required relationship. Use the verifier's returned obligation IDs. Missing or stale evidence refuses phase completion. Reachability gaps and dead-code candidates inform the owner's decision. The standalone PR uses the same cumulative obligations; phase-local removals also need the recorded phase-start comparison.
++
+ ## Summary
+ 
+ **What:** one phase of a milestone, executed end to end under the plan's
+diff --git a/skills/phase/process-phase/SKILL.md b/skills/phase/process-phase/SKILL.md
+index de860ec..4a96942 100644
+--- a/skills/phase/process-phase/SKILL.md
++++ b/skills/phase/process-phase/SKILL.md
+@@ -20,6 +20,12 @@ Run one approved roadmap phase through `.planning/`, with tests first. Use
+ `phase_tool.py` for all status transitions; never hand-edit phase status fields.
+ Explicit invocation only; ad-hoc fixes do not start a roadmap phase.
+ 
++## Reachability evidence for enabled projects
++
++Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `python3 <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file through merges and rebases. Before recording completion, stage the proposed changes and run `python3 <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
++
++A growing existing function requires head evidence at the configured threshold (30 added code lines by default). Investigate deleted definitions, modules and changed function arms at base. Supply a disposition and behavioral replay for each required relationship. Use the verifier's returned obligation IDs. Missing or stale evidence refuses phase completion. Reachability gaps and dead-code candidates inform the owner's decision. The standalone PR uses the same cumulative obligations; phase-local removals also need the recorded phase-start comparison.
++
+ ## Validation policy
+ 
+ This policy supersedes older execution requirements for repeated replays,
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index a379eb5..6368916 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -3266,6 +3266,8 @@ def advance_locked(pl: Planning, args) -> dict:
+                         "produce the artifacts in the right step; missing artifacts (only) may be waived with "
+                         "--override DEC-NNN after a human-approved DEC",
+                         1, {"phase": nn, "from": current, "to": target, "problems": problems, "hard": hard})
++    if current == "not_started":
++        phase_reach_evidence(pl, nn, state, "begin")
+     approved_state = {}
+     try:
+         if target == "tests_approved":
+@@ -3501,6 +3503,29 @@ def cmd_activate(pl: Planning, args) -> dict:
+     return {"phase": nn, "dec": dec, "phase_status": "not_started"}
+ 
+ 
++def phase_reach_evidence(pl, nn, state, mode):
++    """Capture the reach baseline on entry and verify it before marking completion."""
++    config = ".devtools/reachability.json"
++    branch = state.get("base_branch") or "main"
++    remote = "origin/" + branch
++    target = remote if git(pl.root,"rev-parse","--verify","--quiet",remote+"^{commit}") else branch
++    bases = (git(pl.root,"merge-base","--all",target,"HEAD") or "").split()
++    if not (pl.root / config).exists() and not any(git(pl.root,"ls-tree",b,"--",config) for b in bases):
++        return
++    candidates = [pl.root / ".devtools/commit-checks/scripts/reach_gate.py",
++                  pl.root / "skills/commit-checks/scripts/reach_gate.py",
++                  Path(__file__).resolve().parents[2] / "commit-checks/scripts/reach_gate.py"]
++    tool = next((p for p in candidates if p.is_file()),None)
++    if tool is None:
++        raise ToolError("REACH_EVIDENCE","enabled reachability policy needs the commit-checks companion")
++    anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-REACH-START.json")
++    command = [sys.executable,"-I",str(tool),mode,"--repo",str(pl.root),"--target",target,"--state",str(anchor),"--summary"]
++    result = subprocess.run(command,cwd=pl.root,capture_output=True,text=True)
++    if result.returncode:
++        raise ToolError("REACH_EVIDENCE",(result.stderr or result.stdout).strip(),
++                        "supply revision-bound evidence and run the phase reach gate again")
++
++
+ def cmd_complete(pl: Planning, args) -> dict:
+     pl.require()
+     state = pl.state()
+@@ -3519,6 +3544,7 @@ def cmd_complete(pl: Planning, args) -> dict:
+             tables = markdown_tables(ledger.read_text(encoding="utf-8")) if ledger.is_file() else []
+             if not any(len(table) > 1 and any(any(c for c in row[1]) for row in table[1:]) for table in tables):
+                 raise ToolError("DEFERRALS_UNLEDGERED", "phase %s mentions deferred work without a ledger row" % nn)
++    phase_reach_evidence(pl, nn, state, "phase")
+     completed = phase_list(state.get("completed_phases", ""))
+     if nn not in completed:
+         completed.append(nn)
+diff --git a/tests/test_reach_evidence.py b/tests/test_reach_evidence.py
+index 76552d0..4516752 100644
+--- a/tests/test_reach_evidence.py
++++ b/tests/test_reach_evidence.py
+@@ -242,6 +242,8 @@ def test_runtime_side_effect_is_private(tmp_path):
+     class View:
+         root = tmp_path
+         dirs = ["."]
++        links = {}
++        runtime_copy = ev.Snapshot.runtime_copy
+     (tmp_path/"app.py").write_text('from pathlib import Path\nPath("marker").touch()\n')
+     assert ev.retired_outcome(View(),{"path":"app.py","name":"old"}) == "missing callable old"
+     assert not (tmp_path/"marker").exists()
+diff --git a/tests/test_reach_gate.py b/tests/test_reach_gate.py
+new file mode 100644
+index 0000000..738ae6a
+--- /dev/null
++++ b/tests/test_reach_gate.py
+@@ -0,0 +1,135 @@
++"""Run the shipped evidence gate in a separate adopting Git project."""
++import json
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++
++import pytest
++
++SCRIPTS = Path(__file__).resolve().parents[1] / "skills/commit-checks/scripts"
++POLICY = ".devtools/reachability.json"
++EVIDENCE = ".devtools/reach-evidence.json"
++
++
++def command(repo, *argv):
++    return subprocess.run(argv,cwd=repo,text=True,capture_output=True)
++
++
++def git(repo,*args):
++    done = command(repo,"git",*args)
++    assert done.returncode == 0, done.stderr
++    return done.stdout.strip()
++
++
++def commit(repo):
++    git(repo,"add","-A")
++    git(repo,"commit","-qm","fixture")
++    return git(repo,"rev-parse","HEAD")
++
++
++def gate(repo,mode,*args):
++    return command(repo,sys.executable,str(SCRIPTS/"reach_gate.py"),mode,*args)
++
++
++@pytest.fixture
++def project(tmp_path):
++    git(tmp_path,"init","-q","-b","main")
++    git(tmp_path,"config","user.name","Fixture")
++    git(tmp_path,"config","user.email","fixture@example.org")
++    (tmp_path/".devtools").mkdir()
++    unit = tmp_path/".devtools/commit-checks"
++    plugin = SCRIPTS.parents[2]/"plugins/dvt-milestone"
++    command(tmp_path,sys.executable,str(plugin/"skills/commit-checks/scripts/install.py"),"--root",str(tmp_path)).check_returncode()
++    (tmp_path/"app.py").write_text("def public(x):\n    return x\n")
++    (tmp_path/POLICY).write_text(json.dumps({"version":1,"roots":{"cli":{"path":"app.py","name":"public"}},
++        "source_dirs":["."],"include":["."],"exclude":[".devtools"],"threshold":1,"runtime":True}))
++    commit(tmp_path)
++    git(tmp_path,"switch","-qc","feature")
++    return tmp_path
++
++
++def test_cumulative_phase_pr(project):
++    repo = project
++    anchor = "phase-start.json"
++    assert gate(repo,"begin","--target","main","--state",anchor).returncode == 0
++    (repo/"app.py").write_text("def public(x):\n    y = x + 1\n    return y\n")
++    commit(repo)
++    missing = gate(repo,"pr","--target","main")
++    assert missing.returncode == 1, missing.stderr
++    report = json.loads(missing.stdout)
++    local = gate(repo,"phase","--target","main","--state",anchor)
++    assert local.returncode == 1
++    assert json.loads(local.stdout)["cumulative"]["missing"] == report["cumulative"]["missing"]
++    doc = {"version":1,"rows":{r["id"]:{"disposition":"Check new result","base":{"args":[1],"expect":1},
++            "head":{"args":[1],"expect":2}} for r in report["cumulative"]["obligations"]}}
++    (repo/EVIDENCE).write_text(json.dumps(doc))
++    commit(repo)
++    for mode,extra in [("pr",[]),("phase",["--state",anchor])]:
++        result = gate(repo,mode,"--target","main",*extra)
++        assert result.returncode == 0, result.stdout + result.stderr
++
++
++def test_local_deletion_only(project):
++    repo = project
++    (repo/"new.py").write_text("def previous(): return 1\n")
++    start = commit(repo)
++    anchor = "start.json"
++    assert gate(repo,"begin","--target","main","--state",anchor).returncode == 0
++    (repo/"new.py").unlink()
++    commit(repo)
++    assert gate(repo,"pr","--target","main").returncode == 0
++    result = gate(repo,"phase","--target","main","--state",anchor)
++    report = json.loads(result.stdout)
++    assert result.returncode == 1 and report["phase_start"] == start and report["cumulative"]["ok"]
++    rows = report["local"]["obligations"]
++    assert {r["subject"]["kind"] for r in rows} == {"deleted_module","deleted_definition"}
++    (repo/EVIDENCE).write_text(json.dumps({"version":1,"rows":{r["id"]:{
++        "disposition":"Public result preserved","base":{"args":[2],"expect":2},"head":{"args":[2],"expect":2}}
++        for r in rows}}))
++    commit(repo)
++    assert gate(repo,"phase","--target","main","--state",anchor).returncode == 0
++
++
++def test_head_relaxation_and_pinned_verifier(project):
++    repo = project
++    (repo/"app.py").write_text("def public(x):\n    y = x + 1\n    return y\n")
++    policy = json.loads((repo/POLICY).read_bytes())
++    policy["threshold"] = 1000
++    (repo/POLICY).write_text(json.dumps(policy))
++    (repo/".devtools/commit-checks/scripts/reach_evidence.py").write_text("raise RuntimeError('head verifier ran')\n")
++    commit(repo)
++    result = gate(repo,"pr","--target","main")
++    assert result.returncode == 1, result.stderr
++    report = json.loads(result.stdout)
++    assert report["policy_change"] and report["cumulative"]["missing"]
++
++
++def test_normal_entry_points_refuse_then_accept(project):
++    repo = project
++    phase = repo/".planning/phases/01-reader"
++    phase.mkdir(parents=True)
++    state = repo/".planning/STATE.md"
++    state.write_text("---\ncurrent_phase: 01\nphase_status: verified\nbase_branch: main\ncompleted_phases: []\n---\n")
++    (repo/".planning/ROADMAP.md").write_text("## Phase 1: Reader\n- **Slug:** reader\n- **Status:** verified\n")
++    anchor = phase/"01-REACH-START.json"
++    assert gate(repo,"begin","--target","main","--state",str(anchor)).returncode == 0
++    (repo/"app.py").write_text("def public(x):\n    y = x + 1\n    return y\n")
++    commit(repo)
++    checks = repo/".devtools/commit-checks/scripts/check.py"
++    phase_tool = SCRIPTS.parents[2]/"plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py"
++    def complete():
++        return command(repo,sys.executable,str(phase_tool),"--root",str(repo),"complete","--phase","01")
++    assert command(repo,sys.executable,str(checks),"--range","main..HEAD").returncode == 1
++    failed = complete()
++    assert failed.returncode and "REACH_EVIDENCE" in (failed.stdout+failed.stderr)
++    assert "verified" in state.read_text()
++    rows = json.loads(gate(repo,"pr","--target","main").stdout)["cumulative"]["obligations"]
++    (repo/EVIDENCE).write_text(json.dumps({"version":1,"rows":{r["id"]:{
++        "disposition":"Exercise new result","base":{"args":[5],"expect":5},"head":{"args":[5],"expect":6}}
++        for r in rows}}))
++    commit(repo)
++    assert command(repo,sys.executable,str(checks),"--range","main..HEAD").returncode == 0
++    result = complete()
++    assert result.returncode == 0, result.stdout + result.stderr
++    assert "phase_status: complete" in state.read_text()

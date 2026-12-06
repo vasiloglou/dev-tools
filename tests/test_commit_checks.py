@@ -272,6 +272,7 @@ def test_portable_plugin_index_in_staged_and_fresh_clone_range(repo, tmp_path_fa
     run(repo, sys.executable, external, "--root", repo, "write")
     run(repo, sys.executable, plugin / "skills/commit-checks/scripts/install.py", "--root", repo)
     runner = Path(".devtools/commit-checks/scripts/check.py")
+    assert (repo / runner.with_name("reach_changes.py")).read_bytes() == CHECK.with_name("reach_changes.py").read_bytes()
     base = commit(repo, "plugin equipment", bypass=True)
     # The original cache disappears before the next real commit or PR checkout.
     plugin.rename(plugin.with_name(plugin.name + "-moved"))

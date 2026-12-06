@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the commit checker Git reader; the classifier adds immutable Python change obligations and source anchors.",
+  "files": [
+    "skills/commit-checks/scripts/reach_changes.py"
+  ],
+  "receipts": [
+    "f1818a72016f4ddd97b29448149fd298"
+  ],
+  "version": 1,
+  "id": "f8666f9c17784ed59c2dc63f01df30b2"
+}

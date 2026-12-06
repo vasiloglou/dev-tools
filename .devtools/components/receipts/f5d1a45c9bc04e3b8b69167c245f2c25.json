@@ -1,0 +1,73 @@
+{
+  "query": "phase completion commit range evidence",
+  "time": "2026-12-06T01:28:02.730293+00:00",
+  "head": "d61c575d3991819a607a394461c867a4d8cacb12",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "commits.check"
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.answered",
+        "skills.components.scripts.components_index.text_imports",
+        "skills.components.scripts.components_index.text_loads",
+        "skills.components.scripts.components_index.component_graph",
+        "skills.components.scripts.components_index.tree_search_settings"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_rule_decs",
+        "skills.phase.process-phase.scripts.phase_tool.branch_facts",
+        "skills.phase.process-phase.scripts.phase_tool.cmd_facts",
+        "skills.phase.process-phase.scripts.phase_tool.norm_phase",
+        "skills.phase.process-phase.scripts.phase_tool.phase_key"
+      ]
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.phase_status"
+    },
+    {
+      "kind": "module",
+      "id": "skills/disk-cleanup/scripts/disk_cleanup.py",
+      "symbols": [
+        "skills.disk-cleanup.scripts.disk_cleanup.differences",
+        "skills.disk-cleanup.scripts.disk_cleanup.bare_shape",
+        "skills.disk-cleanup.scripts.disk_cleanup.measure",
+        "skills.disk-cleanup.scripts.disk_cleanup.member",
+        "skills.disk-cleanup.scripts.disk_cleanup.main_checkout"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "f5d1a45c9bc04e3b8b69167c245f2c25"
+}

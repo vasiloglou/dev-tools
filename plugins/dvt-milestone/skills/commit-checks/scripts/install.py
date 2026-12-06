@@ -15,7 +15,8 @@ import tomllib
 UNIT = Path(__file__).resolve().parents[1]
 DEFAULT = Path(".devtools/commit-checks")
 ORIGIN = "skills/commit-checks"
-RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py")
+RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
+           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py")
 
 
 def git(root, *args, optional=False):
@@ -69,7 +70,7 @@ def deliver(unit, adoption):
         # These are the plugin tools that the staged and range runners need in
         # the judged tree. Never copy local settings or interpreter caches.
         package = [plugin / manifest]
-        for pattern in ("skills/components/scripts/*.py", "skills/components/references/*-rules.json",
+        for pattern in ("skills/components/scripts/*.py", "skills/components/scripts/*.orm.json", "skills/components/references/*-rules.json",
                         "skills/process-phase/scripts/*.py", "skills/process-phase/scripts/gates.json",
                         "skills/process-phase/references/*.md", "skills/process-phase/templates/**/*.md",
                         "skills/process-phase/templates/**/*.txt"):

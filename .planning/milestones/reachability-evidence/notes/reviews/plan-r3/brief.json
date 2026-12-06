@@ -1,0 +1,27 @@
+{
+  "base": null,
+  "claims": [
+    "Behavioral fallback, root migration and per-root unproved outcomes implement the three owner rulings; dead-code findings remain advisory.",
+    "GND handles program inference, proof replay and declarative evidence satisfaction while Python gathers trusted observations."
+  ],
+  "created": "2026-12-05T22:24:32.174293+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/reachability-evidence-plan.md",
+      "sha256": "c2eec392d97031c06c0974a6593bc591ebaa1be17e2ff59a60b5c40b7269b248"
+    },
+    {
+      "path": ".planning/milestones/reachability-evidence/notes/phase-1-spec.md",
+      "sha256": "17f886c3e2fb833938e02f943bed1f283384764774e6791e591241ae955ff31b"
+    }
+  ],
+  "head": "c4776d762c34767b5a16cced605ffa731501a1a9",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the owner approve this amended milestone plan? Verify the second-round rulings, the proposed GND inference, independent certificate replay and diagnostic boundary against the pinned implementation. Identify any remaining issues that change gate outcomes; distinguish plan blockers from phase-spec issues, and give an owner recommendation.",
+  "subject": "plan",
+  "version": 1
+}

@@ -38,7 +38,8 @@ def read_object(path):
 def git(root, *args, env=None, data=None):
     proc = subprocess.run(["git", "-C", str(root), *args], env=env, input=data, capture_output=True)
     if proc.returncode:
-        raise ValueError(f"git {args[0]}: {os.fsdecode(proc.stderr).strip()}")
+        diagnostic = proc.stderr or (proc.stdout if args[0] == "merge-tree" else b"")
+        raise ValueError(f"git {args[0]}: {os.fsdecode(diagnostic).strip()}")
     return proc.stdout
 
 
@@ -352,6 +353,16 @@ def main():
             comparisons = [(row[0], row[1] if len(row) > 1 else "", len(row) > 2) for row in
                            (line.split() for line in history.decode().splitlines())]
         status = 0
+        if args.revisions:
+            gate = Path(__file__).with_name("reach_gate.py")
+            common = git(repo,"merge-base","--all",start,stop).decode().split()
+            config = ".devtools/reachability.json"
+            selected = any(git(repo,"ls-tree",ref,"--",config) for ref in [*common,stop])
+            if selected:
+                if not gate.is_file():
+                    raise ValueError("enabled reachability policy requires the commit-checks gate companion")
+                status = run_check(repo,env,"cumulative reachability",
+                                   [sys.executable,"-I",gate,"pr","--target",start,"--head",stop,"--summary"])
         for sha, parent, merge in comparisons:
             print("checking", sha or "staged tree", flush=True)
             with tempfile.TemporaryDirectory(prefix="commit-checks-") as directory:
