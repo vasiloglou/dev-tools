@@ -155,7 +155,7 @@ def test_the_index_shows_which_script_runs_which():
     assert "- runs: components.index, components.rules, phase.state\n" in entry("phase.codex_gate")
     review = index(ROOT, "review", "--all").stdout
     assert "## Flow steps that no earlier step imports or runs (wrong order, or reached another way?) (0)\n" in review
-    assert f"## Run-time loads an entry states and the code does not show ({10 + len(coder_targets)})\n" in review
+    assert f"## Run-time loads an entry states and the code does not show ({11 + len(coder_targets)})\n" in review
     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
     rules_script, phase_script = "skills/components/scripts/rules_check.py", "skills/phase/process-phase/scripts/phase_tool.py"
     found = []
@@ -174,6 +174,7 @@ def test_the_index_shows_which_script_runs_which():
                                    + [(phase_script, "(phase.state)", "runs", False, True)] * 3
                                    + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, False)] * 2
                                    + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, True),
+                                      ("skills/commit-checks/scripts/reach_adopt.py", "(commits.install)", "runs", False, True),
                                       ("skills/commit-checks/scripts/reach_evidence.py", "(commits.check)", "loads", True, False),
                                       ("skills/commit-checks/scripts/reach_gate.py", "(commits.check)", "runs", False, True),
                                       ("skills/commit-checks/scripts/reach_probe.py", "(commits.check)", "runs", False, True),
