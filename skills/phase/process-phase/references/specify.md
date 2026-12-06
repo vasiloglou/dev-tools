@@ -75,6 +75,8 @@ Every target in `prove.md` §5 (by goal id) and every retained exit criterion ha
 
 Before locking, apply the vacuity check in `.claude/skills/phase-tests/references/checklist.md`: for each test, name the trivial implementation that would pass it and show that it fails.
 
+Review the traceability table, red summary and section 4 classification before the initial write. Under `auto=true`, record the delegated initial Specify ruling. In manual mode, present the same evidence and record the owner's approval. Then write and check the initial lock.
+
 ```bash
 python3 .claude/skills/process-phase/scripts/phase_tool.py testlock --phase NN --write \
     --fixture tests/fixtures/data --fixture tests/fixtures/golds   # every fixture path the tests read
@@ -93,13 +95,9 @@ python3 .claude/skills/process-phase/scripts/phase_tool.py check --testlock NN
 
 It covers every file in the phase's acceptance directory (data files too, caches excluded) and every declared fixture. A second `--write` refuses (`LOCK_EXISTS`). From now on, `check --testlock NN` (gate PG3) reports any change as rule `testlock`.
 
-## 7. Gate and commit
+## 7. Record the gate and commit
 
-- Show the user:
-  - the NN-TESTS.md table;
-  - the red summary line (for example "12 failed");
-  - the classification from section 4.
-- The user approves, or asks for changes. A change means edit, re-run red, and re-lock.
+Verify that the lock matches the approved contract. Use the ruling recorded in section 6 to advance without a second approval. Changes to already locked bytes follow section 8.
 
 Where the project takes the coders skill, obtain its stamp first for the driving tool and the model that wrote the tests (the test writer’s model when delegated). On success add `--trailer "$line"` to the commit below and immediately run the coder check with `--base HEAD~1`.
 

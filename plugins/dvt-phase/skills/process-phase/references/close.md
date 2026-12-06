@@ -77,7 +77,7 @@ Never propose the release as part of routine closing. Mention it as an option at
 
 ## 6. Offer the next phase
 
-Show `phase_tool.py status` (it now names the phase `complete` selected, with any blockers) and ask whether to start `/process-phase next`. To take a different phase that can start, use `activate --phase NN --dec DEC-NNN`.
+Show `phase_tool.py status` and finish the named phase. Its auto grant ends here. In manual mode ask whether to start `/process-phase next`. To take a different phase that can start, use `activate --phase NN --dec DEC-NNN`.
 
 ## Bootstrap exception
 

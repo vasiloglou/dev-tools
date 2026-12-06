@@ -74,7 +74,7 @@ Plan for parallelism explicitly. A strictly sequential chain is the most expensi
 - **Split to parallelise.** When a plan mixes a critical-path part with a leaf part, such as a skill, docs, a catalog, or a tool that only needs an earlier plan's data format, split the leaf part into its own plan so it can start earlier.
 - **Shared files.** When two tracks must both touch a shared generated file such as a generated index, name the file in both plans and regenerate it after the merge. Do not serialise the tracks for it.
 - **Track cap.** A wave never has more parallel tracks than the developer's `effective_tracks` (`implement.md` §1.1; team default 4). Extra independent work goes to the next wave. Implement re-resolves the pool and never runs more tracks than its own cap, so a plan stays valid for any developer.
-- **Show the waves.** The plan gate shows the waves and tracks, and the cap they were planned for. The user approves the parallel shape together with the plans.
+- **Show the waves.** The plan gate shows the waves and tracks, and the cap they were planned for. Record the owner or delegated ruling on the parallel shape together with the plans. Dispatch still needs the applicable authorization.
 
 ### 3.2 Multiscale MVP
 
@@ -100,7 +100,7 @@ Plan only tasks that serve the MVP direction.
 1. Run `phase_tool.py check --plan <file>` for every plan (deterministic).
 2. Check coverage and scope once in the current session (`phase_tool.py check --plans NN` lists what it can see of this; it is advisory): every test is claimed; no two plans of one wave name the same file; no task contradicts a LOCKED CX; plans list in `files` every existing test file their change affects. If the project keeps rules about plans (`"about": "plans"` in the components skill's `rules.json`) and the user asked for that check, run `python3 .claude/skills/components/scripts/rules_check.py check --phase NN` as well: it is a trial, needs GND, and prints `skip:` without it. A separate reviewer or review round is optional, not a gate. Verification commands must follow focused TDD and one final full regression, with no replay/evidence-review loops.
 3. **Gap closure** (`gap_closure: true`): the plan lists every open G-id from NN-VERIFICATION.md with a disposition `fix | DEC | logged`. No code changes while `phase_status` is `gaps_found` until this plan is approved.
-4. Show the user waves, tasks, `turns_green` coverage and the prototype verdicts per goal. After approval:
+4. Show the user waves, tasks, `turns_green` coverage and the prototype verdicts per goal. In auto mode record the delegated planning decision and continue. In manual mode wait for approval:
 
 ```bash
 python3 .claude/skills/process-phase/scripts/phase_tool.py advance --to plan_approved

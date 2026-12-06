@@ -26,7 +26,7 @@
 <div class="page-head"><div class="wrap">
   <p class="eyebrow">Phase workflow</p>
   <h1>One command runs a phase. Seven steps keep it honest.</h1>
-  <p class="lede">You keep a roadmap of phases. You tell the agent which one to run. It works through the same seven steps every time, stops for your approval at four of them, and cannot move on until the step before is really done.</p>
+  <p class="lede">You keep a roadmap of phases. You tell the agent which one to run. It works through the same seven steps every time, uses human approval gates by default, and cannot move on until the step before is really done.</p>
 </div></div>
 
 <section><div class="wrap">
@@ -50,6 +50,7 @@
         <tr><td><code>/process-phase next</code></td><td>The agent reads the project state and picks up where the last session stopped.</td></tr>
         <tr><td><code>/process-phase 3 --step plan</code></td><td>Jumps to one step of a phase, if the earlier steps are done.</td></tr>
         <tr><td><code>/process-phase 3 --mode fast</code></td><td>Asks all its scope questions in one batch instead of several.</td></tr>
+        <tr><td><code>/process-phase 3 auto=true</code></td><td>Delegates routine approvals for phase 3, including the first test lock. Live services, spending and publication need explicit permission.</td></tr>
         <tr><td><code>/process-phase 2.1</code></td><td>Runs a phase that was inserted between 2 and 3 later on.</td></tr>
       </table></div>
       <p class="caption">The skill only runs when you invoke it. It never starts a phase because a conversation happened to mention one.</p>
@@ -60,7 +61,7 @@
 <section class="band"><div class="wrap">
   <div class="section-head">
     <h2>The seven steps</h2>
-    <p>Each step needs the one before it and leaves a named file behind. A marked step ends with a stop: the agent shows you what it produced and waits.</p>
+    <p>Each step needs the one before it and leaves a named file behind. In manual mode a marked step ends with a stop: the agent shows you what it produced and waits.</p>
   </div>
   <ol class="steps narrow">
     <li>
