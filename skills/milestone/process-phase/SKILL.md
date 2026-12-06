@@ -1,13 +1,17 @@
 ---
 name: process-phase
-description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and stop for its owner gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
+description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and record its owner or delegated gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
 ---
 
 # Process Phase
 
-At the start of work, when the project takes the `coders` skill, run
+Resolve auto intake before optional coder maintenance. In auto mode, skip the version
+probe unless maintenance was selected. Nested phases reuse the milestone's choice
+and probe result. In manual mode, or for selected maintenance when due, run
+the following if the project takes the `coders` skill:
 `python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
-substituting the current driving tool. Exit 0 continues silently. On exit 3 show
+substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
+otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask
 again later. Record the owner's response with `versions --answered update|keep|later`.
 Run an update only with the owner's explicit choice of tool and command. A probe
@@ -43,8 +47,8 @@ names; this table is the contract.
 | # | Step | Produces | Stops? |
 |---|---|---|---|
 | 0 | **Harvest** the phase's obligations from every source that assigns one | the obligations table that opens the spec note | no |
-| 1 | **Spec** | `notes/phase-N-spec.md` | **STOP** |
-| 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | **STOP** |
+| 1 | **Spec** | `notes/phase-N-spec.md` | STOP in manual mode |
+| 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | STOP in manual mode |
 | 3 | **Implement + verify** | code + tests; the plan's section 9 row and the phase's impact-closure gates run | no |
 | 4 | **Adversarial review of the diff** | the review round (`notes/reviews/phase-N-r1/`: brief, review, findings ledger) + one regression test per finding | no |
 | 5 | **Refactoring review** | the record's `Refactoring review` section | no |
@@ -70,6 +74,39 @@ names; this table is the contract.
 - Work that one of the project's own workflow skills owns
   (`references/project.md` names any). A phase record's `skill:` field says so
   explicitly
+
+## Auto intake
+
+Resolve the named milestone or standalone phase and read the owner’s current
+instructions. An existing intake for that scope, or evidence the scoped run already
+started, makes this a resume. Use the resume rule below even in a new chat.
+For a fresh scope, take intake once. List required external actions and genuinely relevant
+optional ones together (for example the review tool, packet, recipients and budget).
+Use choices the owner already made for this scope. If choices remain, offer one
+bundled intake with a local-only option before any external action. A project default
+suggests an instrument; only explicit owner authorization permits its use. An
+unanswered intake grants nothing. Continue independent local work while waiting.
+
+Keep the decision in the milestone's `notes/auto-intake.md`. Append the date,
+scope, owner instruction or verifiable source, selected actions and limits, and
+any declined actions. Omitted optional actions stay off. Honor a later owner
+amendment or revocation immediately and append it. On handoff or resume use the
+latest applicable decision and check its scope and limits against the owner’s
+message in the chat or an owner-authenticated handoff containing that message.
+An agent-written note or a commit alone cannot grant permission. Without a verifiable prior choice on resume,
+continue local-only. A milestone intake covers nested phases; a direct phase
+intake ends with that phase. A new, wider invocation gets its own intake.
+
+After intake, resolve in-scope workflow choices under delegation without further
+approval prompts, including prompts in linked references. Use the selected
+reviewer within its limits and work sequentially when optional helpers were
+omitted. If a mandatory external action is unavailable or a required gate still
+fails after in-scope repair, report the unmet prerequisite in a status
+entry in `notes/auto-intake.md` naming the gate, failure and evidence needed
+to resume. Read these entries on takeover. Continue independent work and leave
+the affected completion record pending.
+Only a new owner instruction can expand the grant. Project and host restrictions
+continue to apply.
 
 ## Invocation and delegated approval
 
@@ -129,7 +166,7 @@ brings back.
 **Output:** an obligations table at the head of the spec note. Never a pointer —
 "see the plan" is how an obligation goes unmet without anyone noticing.
 
-## Step 1 — The spec note, then STOP
+## Step 1 — Prepare the spec for its gate
 
 Expand the phase's plan section into a scannable spec at
 `notes/phase-N-spec.md`: exact schema fragments, exact function signatures, the
@@ -155,20 +192,20 @@ and its named failure shapes are in
 [`references/review-convergence.md`](references/review-convergence.md);
 implementability is a gate precondition, not a review discovery.
 
-**Then stop.** No implementation file is created, edited, or sketched before
+Proceed to the owner or delegated ruling. No implementation file is created, edited, or sketched before
 step 2 clears. This is the protocol's one hard ordering rule.
 
 ## Step 2 — The owner gate
 
-The owner approves or amends. Three things are decided here, and the skill asks
-rather than assumes:
+In manual mode the owner decides the following three items. In auto mode the driver
+records its decisions for this phase under the existing delegation.
 
 1. **The approval instrument.** Either the spec prose, or a committed fixture
    corpus authored first with narrated expected outcomes — the corpus-first
    pattern, where the owner approves by reading the fixture stories and the
    spec stands as the design record. Corpus-first costs an authoring session
    before implementation, and a phase adopts it only if it earns that cost —
-   **so it is asked, never inherited.** The ask is not neutral, though: for the
+   so choose and record the instrument for each phase. For the
    three phase shapes named in
    [`references/review-convergence.md`](references/review-convergence.md) —
    serialized formats, exit-code contracts, validation predicates — that
@@ -191,7 +228,7 @@ rather than assumes:
    are the project's (`references/project.md`); a precondition that fails stops
    the run before any reviewer is launched.
 3. **Every ledger row harvested at step 0.** Each gets a ruling, marked in the
-   spec with an owner mark and a date, so a later reader can tell a decision
+   spec with the owner or delegated mark and a date, so a later reader can tell a decision
    from a draft.
 
 **Opt-in gates.** Read
@@ -202,7 +239,8 @@ a new run. The owner must explicitly request one for a named subject and
 scope. Focused verification still follows the phase's impact boundary; earlier
 evidence never becomes evidence about changed bytes.
 
-**Then stop again.** Implementation begins on explicit go-ahead.
+In manual mode, wait for the owner’s go-ahead. In auto mode, begin implementation
+as soon as the verified spec has its recorded delegated ruling.
 
 ## Step 3 — Implement + verify
 
@@ -390,5 +428,5 @@ each **by name** or argues it inapplicable; silence on one is a review finding.
   back empty. Only the convergence measures in
   [`references/review-convergence.md`](references/review-convergence.md)
   distinguish progress from churn; a finding count alone never does.
-- **This skill never edits the milestone plan**, records owner decisions or explicitly delegated auto rulings, and never
-  proceeds past a STOP on inference.
+- **This skill never edits the milestone plan.** Record the owner decision or delegated
+  ruling before proceeding beyond its gate.

@@ -1,0 +1,1109 @@
+diff --git a/.planning/milestones/auto-workflow-gates/notes/phase-1-start.json b/.planning/milestones/auto-workflow-gates/notes/phase-1-start.json
+new file mode 100644
+index 0000000..2cedc2b
+--- /dev/null
++++ b/.planning/milestones/auto-workflow-gates/notes/phase-1-start.json
+@@ -0,0 +1 @@
++{"base": "2ea1e2fdedb1a2bd3f43163506c2072177856a4a", "start": "fb35f0133c169dfac61e77eaaf615e02005e2f3f", "target": "origin/main", "target_sha": "2ea1e2fdedb1a2bd3f43163506c2072177856a4a", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/BRIEF.md b/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/BRIEF.md
+new file mode 100644
+index 0000000..087af2b
+--- /dev/null
++++ b/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/BRIEF.md
+@@ -0,0 +1,75 @@
++# Review brief: a phase's diff
++
++You are an independent reviewer, working in a different tool from the one that produced
++this work. Nothing here asks you to agree with it. Answer from the files themselves, not
++from any summary of them, including this brief's.
++
++## The question
++
++Check the shipped milestone instructions against each expected scenario, including new/direct/nested/resumed auto, missing reviewer, coder maintenance, manual stops and failure. Inspect for contradiction in both replaced and retained text. Identify actionable blockers. Include a refactoring assessment: can anything be removed or reused without loss? Return a final verdict.
++
++## The change under review
++
++The work from `fb35f01` to the working tree at `cc6394863e58`. Its diff is `.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/diff.patch`.
++
++## What to read
++
++Paths are relative to the repository root, the directory you start in. Before you rely
++on a file, check its SHA-256 (`shasum -a 256 <path>`); if one differs, say so first in
++your answer: you are not reading the bytes this brief names.
++
++| File | SHA-256 |
++|---|---|
++| `.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/diff.patch` | `6f22ded983a71083c38c9a0b5b08918b5d64414e728594d39bae20ddba093916` |
++| `.planning/milestones/auto-workflow-gates/notes/phase-1-start.json` | `389c5b6a110cf0943b76d3a4307b5438df8ed7f7d788b836c5d6ec55fda3ae60` |
++| `devtools/PLUGIN_VERSION` | `89712c02fb85b2fb49e2bba3d4cf97a7099c4d13fc73c95d5d4db914dc98cc54` |
++| `docs/milestone.html` | `fa0b4ce8aa655559b3fa0cf2b0c45438a47b470d25903050657287d3eca25d64` |
++| `plugins/dvt-milestone/.claude-plugin/plugin.json` | `63e0180a5548c527a3c0a9335067bcf992a6bfdb87295fd2bf4cfac24264b60d` |
++| `plugins/dvt-milestone/skills/process-milestone/SKILL.md` | `d04748684f964471188fa580854045446cbdf0d4825143b51c81129165464955` |
++| `plugins/dvt-milestone/skills/process-phase/SKILL.md` | `8947a8ea67fe4d07144a1e28b91ecfcad0ac3e53b065e0b60732485e74f2c6b2` |
++| `plugins/dvt-phase/.claude-plugin/plugin.json` | `43249141d2039583b1cfeb6879512f082227ef3f0307d286af5e0eeae4642b9e` |
++| `skills/milestone/process-milestone/SKILL.md` | `c492dfda9ab868475663258c897fc6b9500261dc663c3d84aa3c5c79f2a27f0e` |
++| `skills/milestone/process-phase/SKILL.md` | `d06d58a8100dbc78a59edfca2b8c3e579ace9e8b6a5cc3d08f2db29da7eaa53d` |
++| `.planning/milestones/auto-workflow-gates/notes/phase-1-spec.md` | `ec1ff79917461bd625a3229917f36f37401f22d229026a82a5326ad5e8c516a0` |
++
++You may read anything else in the repository that helps you answer.
++
++## A standing check: code fitted to its examples
++
++Whatever the question above, also look in the code this change adds or changes for a
++solution that handles the examples in its tests and fixtures, and not the whole class of
++input it is given:
++
++- a regular expression, string split, slice or index over structured text (JSON, YAML,
++  TOML, source code, paths, command lines) that a parser or an existing reader in this
++  repository already reads;
++- a pattern over output this project renders itself (a report, a table, a log line), where
++  the code could have been handed the data instead;
++- a pattern fitted to the fixtures: it matches every committed example and fails on a
++  legal input with other whitespace, quoting, casing, nesting, Unicode or a line break;
++- a branch on one literal name, file or message, added to make one case pass;
++- a second matcher for something an existing helper already does.
++
++A regular expression is not a finding in itself: one that states the whole grammar of a
++flat token (an identifier, a version number, a hex digest) is the right tool. For each
++suspect, build a legal input that the tests and fixtures lack and run the code on it.
++Report a finding only with that input: what the code returned and what it should have
++returned. A suspicion with no breaking input is style: label it so. In your list of what
++you checked, name each matcher you tried and the input you tried it with.
++
++## Rules
++
++- Read only. Do not edit, create, stage, commit, push or post anything.
++- Do not open `.env` files, keys, tokens, `auth.json` or any other credential file, and do
++  not print environment variables. If you need one, name it and go on without it.
++- A finding names its file and line and the consequence someone would observe. Run what
++  you can to show it; where you only read, say so.
++
++## What to return
++
++1. Findings, each with an id (F1, F2, ...), file and line, what is wrong, the observable
++   consequence, and how to reproduce it. A finding with no observable consequence is
++   style: label it so.
++2. What you checked and found true.
++3. What you could not check, and why.
++4. A last line: `VERDICT: APPROVE` or `VERDICT: CHANGES_REQUESTED`.
+diff --git a/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/FINDINGS.md b/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/FINDINGS.md
+new file mode 100644
+index 0000000..fa17b1b
+--- /dev/null
++++ b/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/FINDINGS.md
+@@ -0,0 +1,9 @@
++| ID | Verification and scope | Class | Disposition |
++|---|---|---|---|
++| F1 | Compared coordinator with 2ea1e2f; the explicit manual-mode guard was absent | blocking | restored manual and auto guard |
++| F2 | Resume decision lacked an independent source check | hardening | named chat or owner-authenticated handoff and safe local-only fallback |
++| F3 | Blocked status had no discoverable home | hardening | record in existing intake history |
++| F4 | Version probe could precede intake and repeat absent a stamp | hardening | skip unless selected and reuse result |
++| F5 | Shared delegation reference asks each phase; milestone entry overrides prompts in linked references | completeness | retained shared file, auto selects helpers at intake only |
++| F6 | Public summary omitted the publication boundary | completeness | restored scope on the page |
++| F7 | Standalone heading and owner marks implied manual mode | completeness | qualified; shared record format still requires the failed gate to stop completion |
+diff --git a/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/brief.json b/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/brief.json
+new file mode 100644
+index 0000000..6df59fb
+--- /dev/null
++++ b/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/brief.json
+@@ -0,0 +1,60 @@
++{
++  "base": "fb35f01",
++  "claims": [],
++  "created": "2026-12-06T15:22:38.857021+00:00",
++  "deleted": [],
++  "dirty": false,
++  "files": [
++    {
++      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/diff.patch",
++      "sha256": "6f22ded983a71083c38c9a0b5b08918b5d64414e728594d39bae20ddba093916"
++    },
++    {
++      "path": ".planning/milestones/auto-workflow-gates/notes/phase-1-start.json",
++      "sha256": "389c5b6a110cf0943b76d3a4307b5438df8ed7f7d788b836c5d6ec55fda3ae60"
++    },
++    {
++      "path": "devtools/PLUGIN_VERSION",
++      "sha256": "89712c02fb85b2fb49e2bba3d4cf97a7099c4d13fc73c95d5d4db914dc98cc54"
++    },
++    {
++      "path": "docs/milestone.html",
++      "sha256": "fa0b4ce8aa655559b3fa0cf2b0c45438a47b470d25903050657287d3eca25d64"
++    },
++    {
++      "path": "plugins/dvt-milestone/.claude-plugin/plugin.json",
++      "sha256": "63e0180a5548c527a3c0a9335067bcf992a6bfdb87295fd2bf4cfac24264b60d"
++    },
++    {
++      "path": "plugins/dvt-milestone/skills/process-milestone/SKILL.md",
++      "sha256": "d04748684f964471188fa580854045446cbdf0d4825143b51c81129165464955"
++    },
++    {
++      "path": "plugins/dvt-milestone/skills/process-phase/SKILL.md",
++      "sha256": "8947a8ea67fe4d07144a1e28b91ecfcad0ac3e53b065e0b60732485e74f2c6b2"
++    },
++    {
++      "path": "plugins/dvt-phase/.claude-plugin/plugin.json",
++      "sha256": "43249141d2039583b1cfeb6879512f082227ef3f0307d286af5e0eeae4642b9e"
++    },
++    {
++      "path": "skills/milestone/process-milestone/SKILL.md",
++      "sha256": "c492dfda9ab868475663258c897fc6b9500261dc663c3d84aa3c5c79f2a27f0e"
++    },
++    {
++      "path": "skills/milestone/process-phase/SKILL.md",
++      "sha256": "d06d58a8100dbc78a59edfca2b8c3e579ace9e8b6a5cc3d08f2db29da7eaa53d"
++    },
++    {
++      "path": ".planning/milestones/auto-workflow-gates/notes/phase-1-spec.md",
++      "sha256": "ec1ff79917461bd625a3229917f36f37401f22d229026a82a5326ad5e8c516a0"
++    }
++  ],
++  "head": "cc6394863e58a6847a7ba247d4756ff37b82ac53",
++  "left_out": [],
++  "notes": [],
++  "pr": null,
++  "question": "Check the shipped milestone instructions against each expected scenario, including new/direct/nested/resumed auto, missing reviewer, coder maintenance, manual stops and failure. Inspect for contradiction in both replaced and retained text. Identify actionable blockers. Include a refactoring assessment: can anything be removed or reused without loss? Return a final verdict.",
++  "subject": "phase",
++  "version": 1
++}
+diff --git a/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/diff.patch b/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/diff.patch
+new file mode 100644
+index 0000000..a5884ac
+--- /dev/null
++++ b/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/diff.patch
+@@ -0,0 +1,380 @@
++diff --git a/.planning/milestones/auto-workflow-gates/notes/phase-1-start.json b/.planning/milestones/auto-workflow-gates/notes/phase-1-start.json
++new file mode 100644
++index 0000000..2cedc2b
++--- /dev/null
+++++ b/.planning/milestones/auto-workflow-gates/notes/phase-1-start.json
++@@ -0,0 +1 @@
+++{"base": "2ea1e2fdedb1a2bd3f43163506c2072177856a4a", "start": "fb35f0133c169dfac61e77eaaf615e02005e2f3f", "target": "origin/main", "target_sha": "2ea1e2fdedb1a2bd3f43163506c2072177856a4a", "version": 1}
++\ No newline at end of file
++diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
++index c892edd..9c4d21f 100644
++--- a/devtools/PLUGIN_VERSION
+++++ b/devtools/PLUGIN_VERSION
++@@ -1 +1 @@
++-0.1.51
+++0.1.52
++diff --git a/docs/milestone.html b/docs/milestone.html
++index 73db9dc..e0a5b4c 100644
++--- a/docs/milestone.html
+++++ b/docs/milestone.html
++@@ -75,10 +75,10 @@
++       <h2>Hands-off, when you say so</h2>
++       <p>Add <code>auto=true</code> and the agent records your approvals itself and keeps going through the phases of this one milestone:</p>
++       <pre class="code">process-milestone v2-search auto=true</pre>
++-      <p>That delegation is narrow on purpose.</p>
+++      <p>At the start, choose any external actions you want, such as sending a review packet to Claude. You can choose local-only. If you already supplied your choices, the agent uses them.</p>
++       <ul>
++-        <li>Each approval is recorded as <strong>delegated</strong>, with the date and a fingerprint of the exact text approved. It is never written up as if you had read it.</li>
++-        <li>It does not skip a required review, invent a result, authorize paid calls, publish, or merge.</li>
+++        <li>The coordinator and its phases proceed without asking again at workflow gates, including on resume. Each approval is recorded as <strong>delegated</strong>, with the date and a fingerprint of the exact text approved. It is never written up as if you had read it.</li>
+++        <li>If a required reviewer is unavailable or outside your selection, the agent reports the blocked gate and continues independent work. Optional actions you omitted stay off.</li>
++         <li>It covers this milestone only and ends when you revoke it.</li>
++       </ul>
++     </div>
++diff --git a/plugins/dvt-milestone/.claude-plugin/plugin.json b/plugins/dvt-milestone/.claude-plugin/plugin.json
++index 279d88d..8a11f1c 100644
++--- a/plugins/dvt-milestone/.claude-plugin/plugin.json
+++++ b/plugins/dvt-milestone/.claude-plugin/plugin.json
++@@ -1,6 +1,6 @@
++ {
++   "name": "dvt-milestone",
++-  "version": "0.1.51",
+++  "version": "0.1.52",
++   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
++   "author": {
++     "name": "vasiloglou",
++diff --git a/plugins/dvt-milestone/skills/process-milestone/SKILL.md b/plugins/dvt-milestone/skills/process-milestone/SKILL.md
++index 9a69ab0..2ad8dfa 100644
++--- a/plugins/dvt-milestone/skills/process-milestone/SKILL.md
+++++ b/plugins/dvt-milestone/skills/process-milestone/SKILL.md
++@@ -9,7 +9,9 @@ description: Execute or resume a named development milestone through its phases,
++ 
++ At the start of work, when the project takes the `coders` skill, run
++ `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++-substituting the current driving tool. Exit 0 continues silently. On exit 3 show
+++substituting the current driving tool. Exit 0 continues silently. In auto mode, use the
+++intake choice for optional maintenance. If omitted, keep the installed version and
+++continue without writing an owner answer stamp. In manual mode, on exit 3 show
++ the table and ask the owner whether to update, keep the current agents, or ask
++ again later. Record the owner's response with `versions --answered update|keep|later`.
++ Run an update only with the owner's explicit choice of tool and command. A probe
++@@ -43,7 +45,9 @@ With `auto=false`, prepare concrete artifacts and stop at outstanding owner
++ gates required by the effective plan or process-phase. Honor already recorded
++ approval rather than asking again for the same scope and bytes.
++ 
++-With `auto=true`, explicit owner delegation covers plan/spec/close approval
+++With `auto=true`, complete the [auto intake](../process-phase/SKILL.md#auto-intake)
+++once for the named milestone and pass that decision to each nested phase.
+++Explicit owner delegation covers plan/spec/close approval
++ rulings and amendments within this named milestone. Complete each artifact's
++ implementability/verification sweep before recording a **delegated approval
++ (auto=true)** with date, authorization source, exact SHA-256, scope, decisions,
++@@ -100,8 +104,8 @@ credential contract.
++ Where the project names none, the instrument to offer is process-phase's
++ [review helper](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-tool.md) (`--subject plan`,
++ `phase`, `close` or `pr`).
++-If no instrument is selected, finish reviewable preparation and request that
++-specific missing choice; auto is not a tool selection. Follow the
+++If a required instrument is missing after auto intake, report the affected gate
+++as blocked and continue independent preparation. In manual mode request the missing choice. Follow the
++ [review convergence rules](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-convergence.md)
++ and never relabel one reviewer as a multi-reviewer review.
++ 
++@@ -132,9 +136,9 @@ findings through the phase protocol; do not silently rewrite the accepted plan.
++ Any approved plan repair must identify its new bytes, invalidated claims and
++ required rechecks before dependent execution resumes.
++ 
++-Use topic branches and explicitly staged commits. Submit/attach PRs for changes;
++-never push directly to main or merge without explicit owner authorization. Update
++-the same PR for the named work when appropriate. Preserve unrelated user changes.
+++Use topic branches and explicitly staged commits. Push, open or update a PR only
+++when the owner authorized that action for this scope. A local-only run ends with
+++the local record and commits. Preserve unrelated user changes.
++ 
++ ## Close the named milestone
++ 
++diff --git a/plugins/dvt-milestone/skills/process-phase/SKILL.md b/plugins/dvt-milestone/skills/process-phase/SKILL.md
++index 7f849fa..fc403b3 100644
++--- a/plugins/dvt-milestone/skills/process-phase/SKILL.md
+++++ b/plugins/dvt-milestone/skills/process-phase/SKILL.md
++@@ -1,6 +1,6 @@
++ ---
++ name: process-phase
++-description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and stop for its owner gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
+++description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and record its owner or delegated gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
++ ---
++ 
++ > **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++@@ -9,7 +9,9 @@ description: Executes one phase of a milestone plan under that milestone's own p
++ 
++ At the start of work, when the project takes the `coders` skill, run
++ `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++-substituting the current driving tool. Exit 0 continues silently. On exit 3 show
+++substituting the current driving tool. Exit 0 continues silently. In auto mode, use the
+++intake choice for optional maintenance. If omitted, keep the installed version and
+++continue without writing an owner answer stamp. In manual mode, on exit 3 show
++ the table and ask the owner whether to update, keep the current agents, or ask
++ again later. Record the owner's response with `versions --answered update|keep|later`.
++ Run an update only with the owner's explicit choice of tool and command. A probe
++@@ -45,8 +47,8 @@ names; this table is the contract.
++ | # | Step | Produces | Stops? |
++ |---|---|---|---|
++ | 0 | **Harvest** the phase's obligations from every source that assigns one | the obligations table that opens the spec note | no |
++-| 1 | **Spec** | `notes/phase-N-spec.md` | **STOP** |
++-| 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | **STOP** |
+++| 1 | **Spec** | `notes/phase-N-spec.md` | STOP in manual mode |
+++| 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | STOP in manual mode |
++ | 3 | **Implement + verify** | code + tests; the plan's section 9 row and the phase's impact-closure gates run | no |
++ | 4 | **Adversarial review of the diff** | the review round (`notes/reviews/phase-N-r1/`: brief, review, findings ledger) + one regression test per finding | no |
++ | 5 | **Refactoring review** | the record's `Refactoring review` section | no |
++@@ -73,6 +75,34 @@ names; this table is the contract.
++   (`.devtools/project.md` names any). A phase record's `skill:` field says so
++   explicitly
++ 
+++## Auto intake
+++
+++Before a fresh auto run, resolve the named milestone or standalone phase and read the
+++owner's current instructions. List required external actions and genuinely relevant
+++optional ones together (for example the review tool, packet, recipients and budget).
+++Use choices the owner already made for this scope. If choices remain, offer one
+++bundled intake with a local-only option before any external action. A project default
+++suggests an instrument; only explicit owner authorization permits its use. An
+++unanswered intake grants nothing. Continue independent local work while waiting.
+++
+++Keep the decision in the milestone's `notes/auto-intake.md`. Append the date,
+++scope, owner instruction or verifiable source, selected actions and limits, and
+++any declined actions. Omitted optional actions stay off. Honor a later owner
+++amendment or revocation immediately and append it. On handoff or resume use the
+++latest applicable decision traceable to the owner's authorization. Unverified
+++notes cannot grant permission. Without a verifiable prior choice on resume,
+++continue local-only. A milestone intake covers nested phases; a direct phase
+++intake ends with that phase. A new, wider invocation gets its own intake.
+++
+++After intake, resolve in-scope workflow choices under delegation without further
+++approval prompts, including prompts in linked references. Use the selected
+++reviewer within its limits and work sequentially when optional helpers were
+++omitted. If a mandatory external action is unavailable or a required gate still
+++fails after in-scope repair, report the unmet prerequisite in a working status
+++note. Continue independent work and leave the affected completion record pending.
+++Only a new owner instruction can expand the grant. Project and host restrictions
+++continue to apply.
+++
++ ## Invocation and delegated approval
++ 
++ Invoke as `process-phase PHASE MILESTONE [auto=true|auto=false]`; omission means
++@@ -157,20 +187,20 @@ and its named failure shapes are in
++ [`references/review-convergence.md`](references/review-convergence.md);
++ implementability is a gate precondition, not a review discovery.
++ 
++-**Then stop.** No implementation file is created, edited, or sketched before
+++Proceed to the owner or delegated ruling. No implementation file is created, edited, or sketched before
++ step 2 clears. This is the protocol's one hard ordering rule.
++ 
++ ## Step 2 — The owner gate
++ 
++-The owner approves or amends. Three things are decided here, and the skill asks
++-rather than assumes:
+++In manual mode the owner decides the following three items. In auto mode the driver
+++records its decisions for this phase under the existing delegation.
++ 
++ 1. **The approval instrument.** Either the spec prose, or a committed fixture
++    corpus authored first with narrated expected outcomes — the corpus-first
++    pattern, where the owner approves by reading the fixture stories and the
++    spec stands as the design record. Corpus-first costs an authoring session
++    before implementation, and a phase adopts it only if it earns that cost —
++-   **so it is asked, never inherited.** The ask is not neutral, though: for the
+++   so choose and record the instrument for each phase. For the
++    three phase shapes named in
++    [`references/review-convergence.md`](references/review-convergence.md) —
++    serialized formats, exit-code contracts, validation predicates — that
++@@ -204,7 +234,8 @@ a new run. The owner must explicitly request one for a named subject and
++ scope. Focused verification still follows the phase's impact boundary; earlier
++ evidence never becomes evidence about changed bytes.
++ 
++-**Then stop again.** Implementation begins on explicit go-ahead.
+++In manual mode, wait for the owner’s go-ahead. In auto mode, begin implementation
+++as soon as the verified spec has its recorded delegated ruling.
++ 
++ ## Step 3 — Implement + verify
++ 
++@@ -392,5 +423,5 @@ each **by name** or argues it inapplicable; silence on one is a review finding.
++   back empty. Only the convergence measures in
++   [`references/review-convergence.md`](references/review-convergence.md)
++   distinguish progress from churn; a finding count alone never does.
++-- **This skill never edits the milestone plan**, records owner decisions or explicitly delegated auto rulings, and never
++-  proceeds past a STOP on inference.
+++- **This skill never edits the milestone plan.** Record the owner decision or delegated
+++  ruling before proceeding beyond its gate.
++diff --git a/plugins/dvt-phase/.claude-plugin/plugin.json b/plugins/dvt-phase/.claude-plugin/plugin.json
++index 6401cb8..c128480 100644
++--- a/plugins/dvt-phase/.claude-plugin/plugin.json
+++++ b/plugins/dvt-phase/.claude-plugin/plugin.json
++@@ -1,6 +1,6 @@
++ {
++   "name": "dvt-phase",
++-  "version": "0.1.51",
+++  "version": "0.1.52",
++   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
++   "author": {
++     "name": "vasiloglou",
++diff --git a/skills/milestone/process-milestone/SKILL.md b/skills/milestone/process-milestone/SKILL.md
++index 9be54ad..c2a5c9e 100644
++--- a/skills/milestone/process-milestone/SKILL.md
+++++ b/skills/milestone/process-milestone/SKILL.md
++@@ -7,7 +7,9 @@ description: Execute or resume a named development milestone through its phases,
++ 
++ At the start of work, when the project takes the `coders` skill, run
++ `python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++-substituting the current driving tool. Exit 0 continues silently. On exit 3 show
+++substituting the current driving tool. Exit 0 continues silently. In auto mode, use the
+++intake choice for optional maintenance. If omitted, keep the installed version and
+++continue without writing an owner answer stamp. In manual mode, on exit 3 show
++ the table and ask the owner whether to update, keep the current agents, or ask
++ again later. Record the owner's response with `versions --answered update|keep|later`.
++ Run an update only with the owner's explicit choice of tool and command. A probe
++@@ -41,7 +43,9 @@ With `auto=false`, prepare concrete artifacts and stop at outstanding owner
++ gates required by the effective plan or process-phase. Honor already recorded
++ approval rather than asking again for the same scope and bytes.
++ 
++-With `auto=true`, explicit owner delegation covers plan/spec/close approval
+++With `auto=true`, complete the [auto intake](../process-phase/SKILL.md#auto-intake)
+++once for the named milestone and pass that decision to each nested phase.
+++Explicit owner delegation covers plan/spec/close approval
++ rulings and amendments within this named milestone. Complete each artifact's
++ implementability/verification sweep before recording a **delegated approval
++ (auto=true)** with date, authorization source, exact SHA-256, scope, decisions,
++@@ -98,8 +102,8 @@ credential contract.
++ Where the project names none, the instrument to offer is process-phase's
++ [review helper](../process-phase/references/review-tool.md) (`--subject plan`,
++ `phase`, `close` or `pr`).
++-If no instrument is selected, finish reviewable preparation and request that
++-specific missing choice; auto is not a tool selection. Follow the
+++If a required instrument is missing after auto intake, report the affected gate
+++as blocked and continue independent preparation. In manual mode request the missing choice. Follow the
++ [review convergence rules](../process-phase/references/review-convergence.md)
++ and never relabel one reviewer as a multi-reviewer review.
++ 
++@@ -130,9 +134,9 @@ findings through the phase protocol; do not silently rewrite the accepted plan.
++ Any approved plan repair must identify its new bytes, invalidated claims and
++ required rechecks before dependent execution resumes.
++ 
++-Use topic branches and explicitly staged commits. Submit/attach PRs for changes;
++-never push directly to main or merge without explicit owner authorization. Update
++-the same PR for the named work when appropriate. Preserve unrelated user changes.
+++Use topic branches and explicitly staged commits. Push, open or update a PR only
+++when the owner authorized that action for this scope. A local-only run ends with
+++the local record and commits. Preserve unrelated user changes.
++ 
++ ## Close the named milestone
++ 
++diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
++index aa0544d..0157967 100644
++--- a/skills/milestone/process-phase/SKILL.md
+++++ b/skills/milestone/process-phase/SKILL.md
++@@ -1,13 +1,15 @@
++ ---
++ name: process-phase
++-description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and stop for its owner gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
+++description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and record its owner or delegated gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
++ ---
++ 
++ # Process Phase
++ 
++ At the start of work, when the project takes the `coders` skill, run
++ `python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++-substituting the current driving tool. Exit 0 continues silently. On exit 3 show
+++substituting the current driving tool. Exit 0 continues silently. In auto mode, use the
+++intake choice for optional maintenance. If omitted, keep the installed version and
+++continue without writing an owner answer stamp. In manual mode, on exit 3 show
++ the table and ask the owner whether to update, keep the current agents, or ask
++ again later. Record the owner's response with `versions --answered update|keep|later`.
++ Run an update only with the owner's explicit choice of tool and command. A probe
++@@ -43,8 +45,8 @@ names; this table is the contract.
++ | # | Step | Produces | Stops? |
++ |---|---|---|---|
++ | 0 | **Harvest** the phase's obligations from every source that assigns one | the obligations table that opens the spec note | no |
++-| 1 | **Spec** | `notes/phase-N-spec.md` | **STOP** |
++-| 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | **STOP** |
+++| 1 | **Spec** | `notes/phase-N-spec.md` | STOP in manual mode |
+++| 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | STOP in manual mode |
++ | 3 | **Implement + verify** | code + tests; the plan's section 9 row and the phase's impact-closure gates run | no |
++ | 4 | **Adversarial review of the diff** | the review round (`notes/reviews/phase-N-r1/`: brief, review, findings ledger) + one regression test per finding | no |
++ | 5 | **Refactoring review** | the record's `Refactoring review` section | no |
++@@ -71,6 +73,34 @@ names; this table is the contract.
++   (`references/project.md` names any). A phase record's `skill:` field says so
++   explicitly
++ 
+++## Auto intake
+++
+++Before a fresh auto run, resolve the named milestone or standalone phase and read the
+++owner's current instructions. List required external actions and genuinely relevant
+++optional ones together (for example the review tool, packet, recipients and budget).
+++Use choices the owner already made for this scope. If choices remain, offer one
+++bundled intake with a local-only option before any external action. A project default
+++suggests an instrument; only explicit owner authorization permits its use. An
+++unanswered intake grants nothing. Continue independent local work while waiting.
+++
+++Keep the decision in the milestone's `notes/auto-intake.md`. Append the date,
+++scope, owner instruction or verifiable source, selected actions and limits, and
+++any declined actions. Omitted optional actions stay off. Honor a later owner
+++amendment or revocation immediately and append it. On handoff or resume use the
+++latest applicable decision traceable to the owner's authorization. Unverified
+++notes cannot grant permission. Without a verifiable prior choice on resume,
+++continue local-only. A milestone intake covers nested phases; a direct phase
+++intake ends with that phase. A new, wider invocation gets its own intake.
+++
+++After intake, resolve in-scope workflow choices under delegation without further
+++approval prompts, including prompts in linked references. Use the selected
+++reviewer within its limits and work sequentially when optional helpers were
+++omitted. If a mandatory external action is unavailable or a required gate still
+++fails after in-scope repair, report the unmet prerequisite in a working status
+++note. Continue independent work and leave the affected completion record pending.
+++Only a new owner instruction can expand the grant. Project and host restrictions
+++continue to apply.
+++
++ ## Invocation and delegated approval
++ 
++ Invoke as `process-phase PHASE MILESTONE [auto=true|auto=false]`; omission means
++@@ -155,20 +185,20 @@ and its named failure shapes are in
++ [`references/review-convergence.md`](references/review-convergence.md);
++ implementability is a gate precondition, not a review discovery.
++ 
++-**Then stop.** No implementation file is created, edited, or sketched before
+++Proceed to the owner or delegated ruling. No implementation file is created, edited, or sketched before
++ step 2 clears. This is the protocol's one hard ordering rule.
++ 
++ ## Step 2 — The owner gate
++ 
++-The owner approves or amends. Three things are decided here, and the skill asks
++-rather than assumes:
+++In manual mode the owner decides the following three items. In auto mode the driver
+++records its decisions for this phase under the existing delegation.
++ 
++ 1. **The approval instrument.** Either the spec prose, or a committed fixture
++    corpus authored first with narrated expected outcomes — the corpus-first
++    pattern, where the owner approves by reading the fixture stories and the
++    spec stands as the design record. Corpus-first costs an authoring session
++    before implementation, and a phase adopts it only if it earns that cost —
++-   **so it is asked, never inherited.** The ask is not neutral, though: for the
+++   so choose and record the instrument for each phase. For the
++    three phase shapes named in
++    [`references/review-convergence.md`](references/review-convergence.md) —
++    serialized formats, exit-code contracts, validation predicates — that
++@@ -202,7 +232,8 @@ a new run. The owner must explicitly request one for a named subject and
++ scope. Focused verification still follows the phase's impact boundary; earlier
++ evidence never becomes evidence about changed bytes.
++ 
++-**Then stop again.** Implementation begins on explicit go-ahead.
+++In manual mode, wait for the owner’s go-ahead. In auto mode, begin implementation
+++as soon as the verified spec has its recorded delegated ruling.
++ 
++ ## Step 3 — Implement + verify
++ 
++@@ -390,5 +421,5 @@ each **by name** or argues it inapplicable; silence on one is a review finding.
++   back empty. Only the convergence measures in
++   [`references/review-convergence.md`](references/review-convergence.md)
++   distinguish progress from churn; a finding count alone never does.
++-- **This skill never edits the milestone plan**, records owner decisions or explicitly delegated auto rulings, and never
++-  proceeds past a STOP on inference.
+++- **This skill never edits the milestone plan.** Record the owner decision or delegated
+++  ruling before proceeding beyond its gate.
+diff --git a/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/review.md b/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/review.md
+new file mode 100644
+index 0000000..4886249
+--- /dev/null
++++ b/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/review.md
+@@ -0,0 +1,82 @@
++I've reviewed the phase-1 diff (`fb35f01` → `cc63948`) against the brief. My verdict is **changes requested**: the rewritten PR paragraph drops two safety rules, and the resume rule is ambiguous enough that two agents could act in opposite ways.
++
++All 11 file hashes match the brief, and `git diff fb35f01 cc63948` hashes to the same value as `diff.patch`, so I read the bytes the brief names. This was a read-only review: I edited and created nothing.
++
++## Findings
++
++**F1 — blocking.** `skills/milestone/process-milestone/SKILL.md:137-139` (and the plugin copy at :141-143).
++- **What's wrong:** the old text said "never push directly to main or merge without explicit owner authorization". The new text says only "Push, open or update a PR only when the owner authorized that action for this scope." The words "push directly to main" now appear nowhere under `skills/milestone/` (grep). Merge is still forbidden in auto mode (line 59, "…or PR merge"), but in manual mode the skill no longer says anything about merging.
++- **What someone would see:** in a project that takes this shared skill, a manual run whose owner authorized "push" has nothing telling it not to push to `main`, and nothing in the skill stops a manual merge. The rewrite was meant to make external actions depend on the intake, but it removed a guard that applies in every mode. The spec's case "Manual invocation: preserve existing owner gates" fails for this guard.
++- **Reproduced by reading only.** Fix: keep "never push directly to main or merge without explicit owner authorization" next to the new sentence.
++
++**F2 — hardening.** `skills/milestone/process-phase/SKILL.md:89-92`.
++- **What's wrong:** on resume the agent should "use the latest applicable decision traceable to the owner's authorization", but "Unverified notes cannot grant permission". The only place the decision is stored is `notes/auto-intake.md`, which the agent writes itself. Nothing says what makes that file verified: a commit, a quote of the owner, or something else.
++- **What someone would see:** a reader who treats the file as an unverified note resumes every time with only local actions allowed, and drops reviewers the owner chose. That breaks the spec's case "Direct phase, then nested or resumed phase: reuse…". A reader who trusts the file lets an agent-written note grant permission. Both readings fit the text.
++- **Reproduced by reading only.** Fix: name what counts as verification, for example the file's entry quoting the owner's instruction, committed at or before the delegated ruling.
++
++**F3 — hardening.** `skills/milestone/process-phase/SKILL.md:98-100`.
++- **What's wrong:** an unmet prerequisite or a gate that still fails goes "in a working status note", but no path or format is given anywhere (grep, allowing for the line wrap). Meanwhile `process-milestone` builds its readiness table "from records" (:82-86), and this note is not a record.
++- **What someone would see:** after a hand-off or resume, the blocked-gate report can't be found reliably. The next session may run the failing gate again, or miss that the phase is blocked.
++- **Reproduced by reading only.** Fix: name the file, for example `notes/phase-N-status.md`, or point to the hand-off note.
++
++**F4 — hardening.** The `coders` paragraph at `process-phase/SKILL.md:10-16`, repeated at `process-milestone/SKILL.md:10-16`.
++- **What's wrong:** in auto mode with no maintenance choice, no answer stamp is written. That's correct, but the retained sentence "A nested phase uses the same answer stamp" now points to a stamp that doesn't exist.
++- **What someone would see:** `coders_tool.py:619-655` returns early only when a stamp exists, so every nested phase and every resume runs `<tool> --version` and `npm view …` again and gets exit 3 again. These network probes repeat silently on each phase.
++- **Also:** the probe sits at "start of work", which comes before the intake's "before any external action".
++- **Reproduced by reading the code;** I did not run the probe.
++
++**F5 — hardening.** `skills/milestone/process-phase/references/agent-delegation.md:25-31` (unchanged text).
++- **What's wrong:** it still says the go-ahead for helper agents "is asked once, when the phase is invoked … `auto=true` delegates approval rulings, not this spend." In an auto milestone that means one question per nested phase. The intake's catch-all "including prompts in linked references" (`SKILL.md:96`) overrides it, so the reference and the skill now disagree.
++- **Read only.** Fix: add one clause there pointing to the auto intake.
++
++**F6 — completeness.** `docs/milestone.html:25-31`.
++- **What's wrong:** the bullet "It does not skip a required review, invent a result, authorize paid calls, publish, or merge" was removed. The skill still enforces all of these (`process-milestone:57-59`, `process-phase:124-126`).
++- **What someone would see:** the public page now invites the owner to "choose any external actions you want" and no longer says that merging and publishing stay with them.
++
++**F7 — style (no observable consequence).**
++- The retained heading `## Step 1 — The spec note, then STOP` (`process-phase:162`) still says STOP unconditionally.
++- Step 2 item 3 still requires "an owner mark" (:224), where auto mode needs the delegated mark.
++- `milestone-record-format.md:18` still says "a separate stop is owed" when a gate exits non-zero.
++- Each is covered by line 121 or the intake's override, but a reader landing on that text alone sees an unconditional stop.
++
++## Scenario walkthrough (read against the installed text)
++
++| Scenario | Result |
++|---|---|
++| Fresh auto run, Claude selected | Holds: one intake (`process-milestone:46-47`), phases inherit it, delegated rulings, the chosen reviewer used within its limits, PR only if authorized. |
++| Fresh auto run, local only, reviewer required | Holds: gate reported blocked, independent work continues (`process-milestone:105-106`, `process-phase:98-100`). Where the report goes is F3. |
++| No choices made yet | Holds: at most one bundled intake with a local-only option; nothing granted while unanswered; omitted optional actions stay off. |
++| Direct phase, then nested | Holds: a direct-phase intake ends with that phase; a wider invocation gets its own intake. Matches the spec's final amendments. |
++| Resume, including legacy resume | Ambiguous (F2). |
++| Coder maintenance due, no choice | No fabricated stamp: holds. Repeated probing: F4. |
++| Manual run | Phase gates hold (table rows 1–2, :121, :235). The push and merge guards regress (F1). |
++| Required gate fails | Holds: diagnose, retry in scope, record left pending, no approval prompt. The reference text conflicts (F7). |
++| Owner revokes | Holds: honoured immediately and appended to the intake file (:88-89). |
++
++## Refactoring assessment
++
++- **Good reuse:** the intake has one home (`process-phase#auto-intake`), `process-milestone` links to it, and the plugin builder delivers both copies.
++- **Duplicated now:** the intake's last paragraph (:95-102) repeats :121-127 ("technical refusal… continue independent… report unmet prerequisite"). Merging them into one paragraph loses nothing. `process-milestone:57-59` repeats the same list of things auto does not authorize.
++- **Duplicated before this change:** the `coders` start-of-work paragraph appears word for word in both skills and has now grown by three lines. It could live in one place.
++- **Nothing to remove** beyond these merges.
++
++## What I checked and found true
++
++- The patch and every file in the brief match their hashes.
++- `python3 devtools/build_plugins.py --check` exited 0.
++- `uv run --no-project --with pytest python -m pytest tests/test_plugins.py tests/test_coders.py -q` exited 0 (129 passed).
++- The anchor `#auto-intake` matches the heading `## Auto intake`, and the plugin copy uses the same relative link.
++- The intake text is identical in the source and plugin copies.
++- Both plugin versions are bumped to 0.1.52.
++- **Code fitted to its examples:** the change adds or edits no code, regular expressions, splits or matchers; it is prose, a version string and an HTML paragraph. I tried no matcher because none exists.
++
++## What I could not check
++
++- I did not run the full test suite; the spec schedules it at milestone close.
++- I did not run `reach_gate.py phase` or `check.py --staged`; those are the driver's gates.
++- I did not run the `coders` probe live, because it makes network calls; F4 comes from reading the code.
++- The scenarios were walked by reading only. No agent was run under these skills.
++
++The full review text below ends with the brief's required last line.
++
++VERDICT: CHANGES_REQUESTED
+diff --git a/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/run.json b/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/run.json
+new file mode 100644
+index 0000000..564f702
+--- /dev/null
++++ b/.planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/run.json
+@@ -0,0 +1,26 @@
++{
++  "argv": [
++    "claude",
++    "-p",
++    "--model",
++    "opus",
++    "--permission-mode",
++    "plan",
++    "--add-dir",
++    "{dir}",
++    "--",
++    "Read {dir}/BRIEF.md and follow it."
++  ],
++  "brief_sha256": "045130b9b266db6ec1cc3ecc8b054a0e244b3f13b1e9a72600ac980c37a6680c",
++  "effort": "",
++  "exit": 0,
++  "finished": "2026-12-06T15:27:21+00:00",
++  "model": "opus",
++  "pid": 42345,
++  "review_sha256": "f73232bb41c5987b2cc7839d6224e2b2ea311e9c7124da41a405697fd48ed5d2",
++  "reviewer": "claude",
++  "started": "2026-12-06T15:22:38+00:00",
++  "state": "done",
++  "stdout": "review.md",
++  "timeout_minutes": 60
++}
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index c892edd..9c4d21f 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.51
++0.1.52
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 73db9dc..d7b871f 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -75,10 +75,10 @@
+       <h2>Hands-off, when you say so</h2>
+       <p>Add <code>auto=true</code> and the agent records your approvals itself and keeps going through the phases of this one milestone:</p>
+       <pre class="code">process-milestone v2-search auto=true</pre>
+-      <p>That delegation is narrow on purpose.</p>
++      <p>At the start, select which permitted external actions to authorize, such as sending a review packet to Claude. You can choose local-only. If you already supplied your choices, the agent uses them.</p>
+       <ul>
+-        <li>Each approval is recorded as <strong>delegated</strong>, with the date and a fingerprint of the exact text approved. It is never written up as if you had read it.</li>
+-        <li>It does not skip a required review, invent a result, authorize paid calls, publish, or merge.</li>
++        <li>The coordinator and its phases proceed without asking again at workflow gates, including on resume. Each approval is recorded as <strong>delegated</strong>, with the date and a fingerprint of the exact text approved. It is never written up as if you had read it.</li>
++        <li>If a required reviewer is unavailable or outside your selection, the agent reports the blocked gate and continues independent work. Optional actions you omitted stay off. Auto mode alone gives no permission to publish or merge.</li>
+         <li>It covers this milestone only and ends when you revoke it.</li>
+       </ul>
+     </div>
+diff --git a/plugins/dvt-milestone/.claude-plugin/plugin.json b/plugins/dvt-milestone/.claude-plugin/plugin.json
+index 279d88d..8a11f1c 100644
+--- a/plugins/dvt-milestone/.claude-plugin/plugin.json
++++ b/plugins/dvt-milestone/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-milestone",
+-  "version": "0.1.51",
++  "version": "0.1.52",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvt-milestone/skills/process-milestone/SKILL.md b/plugins/dvt-milestone/skills/process-milestone/SKILL.md
+index 9a69ab0..5f44b64 100644
+--- a/plugins/dvt-milestone/skills/process-milestone/SKILL.md
++++ b/plugins/dvt-milestone/skills/process-milestone/SKILL.md
+@@ -7,9 +7,13 @@ description: Execute or resume a named development milestone through its phases,
+ 
+ # Process Milestone
+ 
+-At the start of work, when the project takes the `coders` skill, run
++Resolve auto intake before optional coder maintenance. In auto mode, skip the version
++probe unless maintenance was selected. Nested phases reuse the milestone's choice
++and probe result. In manual mode, or for selected maintenance when due, run
++the following if the project takes the `coders` skill:
+ `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+-substituting the current driving tool. Exit 0 continues silently. On exit 3 show
++substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
++otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
+ the table and ask the owner whether to update, keep the current agents, or ask
+ again later. Record the owner's response with `versions --answered update|keep|later`.
+ Run an update only with the owner's explicit choice of tool and command. A probe
+@@ -43,7 +47,9 @@ With `auto=false`, prepare concrete artifacts and stop at outstanding owner
+ gates required by the effective plan or process-phase. Honor already recorded
+ approval rather than asking again for the same scope and bytes.
+ 
+-With `auto=true`, explicit owner delegation covers plan/spec/close approval
++With `auto=true`, complete the [auto intake](../process-phase/SKILL.md#auto-intake)
++once for the named milestone and pass that decision to each nested phase.
++Explicit owner delegation covers plan/spec/close approval
+ rulings and amendments within this named milestone. Complete each artifact's
+ implementability/verification sweep before recording a **delegated approval
+ (auto=true)** with date, authorization source, exact SHA-256, scope, decisions,
+@@ -100,8 +106,8 @@ credential contract.
+ Where the project names none, the instrument to offer is process-phase's
+ [review helper](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-tool.md) (`--subject plan`,
+ `phase`, `close` or `pr`).
+-If no instrument is selected, finish reviewable preparation and request that
+-specific missing choice; auto is not a tool selection. Follow the
++If a required instrument is missing after auto intake, report the affected gate
++as blocked and continue independent preparation. In manual mode request the missing choice. Follow the
+ [review convergence rules](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-convergence.md)
+ and never relabel one reviewer as a multi-reviewer review.
+ 
+@@ -132,9 +138,10 @@ findings through the phase protocol; do not silently rewrite the accepted plan.
+ Any approved plan repair must identify its new bytes, invalidated claims and
+ required rechecks before dependent execution resumes.
+ 
+-Use topic branches and explicitly staged commits. Submit/attach PRs for changes;
+-never push directly to main or merge without explicit owner authorization. Update
+-the same PR for the named work when appropriate. Preserve unrelated user changes.
++Use topic branches and explicitly staged commits. Push, open or update a PR only
++when the owner authorized that action for this scope. A local-only run ends with
++the local record and commits. In every mode, never push directly to main or merge
++without explicit owner authorization for that action. Preserve unrelated user changes.
+ 
+ ## Close the named milestone
+ 
+diff --git a/plugins/dvt-milestone/skills/process-phase/SKILL.md b/plugins/dvt-milestone/skills/process-phase/SKILL.md
+index 7f849fa..a29716d 100644
+--- a/plugins/dvt-milestone/skills/process-phase/SKILL.md
++++ b/plugins/dvt-milestone/skills/process-phase/SKILL.md
+@@ -1,15 +1,19 @@
+ ---
+ name: process-phase
+-description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and stop for its owner gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
++description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and record its owner or delegated gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
+ ---
+ 
+ > **Installed from the `dvt-milestone` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
+ 
+ # Process Phase
+ 
+-At the start of work, when the project takes the `coders` skill, run
++Resolve auto intake before optional coder maintenance. In auto mode, skip the version
++probe unless maintenance was selected. Nested phases reuse the milestone's choice
++and probe result. In manual mode, or for selected maintenance when due, run
++the following if the project takes the `coders` skill:
+ `python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+-substituting the current driving tool. Exit 0 continues silently. On exit 3 show
++substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
++otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
+ the table and ask the owner whether to update, keep the current agents, or ask
+ again later. Record the owner's response with `versions --answered update|keep|later`.
+ Run an update only with the owner's explicit choice of tool and command. A probe
+@@ -45,8 +49,8 @@ names; this table is the contract.
+ | # | Step | Produces | Stops? |
+ |---|---|---|---|
+ | 0 | **Harvest** the phase's obligations from every source that assigns one | the obligations table that opens the spec note | no |
+-| 1 | **Spec** | `notes/phase-N-spec.md` | **STOP** |
+-| 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | **STOP** |
++| 1 | **Spec** | `notes/phase-N-spec.md` | STOP in manual mode |
++| 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | STOP in manual mode |
+ | 3 | **Implement + verify** | code + tests; the plan's section 9 row and the phase's impact-closure gates run | no |
+ | 4 | **Adversarial review of the diff** | the review round (`notes/reviews/phase-N-r1/`: brief, review, findings ledger) + one regression test per finding | no |
+ | 5 | **Refactoring review** | the record's `Refactoring review` section | no |
+@@ -73,6 +77,37 @@ names; this table is the contract.
+   (`.devtools/project.md` names any). A phase record's `skill:` field says so
+   explicitly
+ 
++## Auto intake
++
++Before a fresh auto run, resolve the named milestone or standalone phase and read the
++owner's current instructions. List required external actions and genuinely relevant
++optional ones together (for example the review tool, packet, recipients and budget).
++Use choices the owner already made for this scope. If choices remain, offer one
++bundled intake with a local-only option before any external action. A project default
++suggests an instrument; only explicit owner authorization permits its use. An
++unanswered intake grants nothing. Continue independent local work while waiting.
++
++Keep the decision in the milestone's `notes/auto-intake.md`. Append the date,
++scope, owner instruction or verifiable source, selected actions and limits, and
++any declined actions. Omitted optional actions stay off. Honor a later owner
++amendment or revocation immediately and append it. On handoff or resume use the
++latest applicable decision and check its scope and limits against the owner’s
++message in the chat or an owner-authenticated handoff containing that message.
++An agent-written note or a commit alone cannot grant permission. Without a verifiable prior choice on resume,
++continue local-only. A milestone intake covers nested phases; a direct phase
++intake ends with that phase. A new, wider invocation gets its own intake.
++
++After intake, resolve in-scope workflow choices under delegation without further
++approval prompts, including prompts in linked references. Use the selected
++reviewer within its limits and work sequentially when optional helpers were
++omitted. If a mandatory external action is unavailable or a required gate still
++fails after in-scope repair, report the unmet prerequisite in a status
++entry in `notes/auto-intake.md` naming the gate, failure and evidence needed
++to resume. Read these entries on takeover. Continue independent work and leave
++the affected completion record pending.
++Only a new owner instruction can expand the grant. Project and host restrictions
++continue to apply.
++
+ ## Invocation and delegated approval
+ 
+ Invoke as `process-phase PHASE MILESTONE [auto=true|auto=false]`; omission means
+@@ -131,7 +166,7 @@ brings back.
+ **Output:** an obligations table at the head of the spec note. Never a pointer —
+ "see the plan" is how an obligation goes unmet without anyone noticing.
+ 
+-## Step 1 — The spec note, then STOP
++## Step 1 — Prepare the spec for its gate
+ 
+ Expand the phase's plan section into a scannable spec at
+ `notes/phase-N-spec.md`: exact schema fragments, exact function signatures, the
+@@ -157,20 +192,20 @@ and its named failure shapes are in
+ [`references/review-convergence.md`](references/review-convergence.md);
+ implementability is a gate precondition, not a review discovery.
+ 
+-**Then stop.** No implementation file is created, edited, or sketched before
++Proceed to the owner or delegated ruling. No implementation file is created, edited, or sketched before
+ step 2 clears. This is the protocol's one hard ordering rule.
+ 
+ ## Step 2 — The owner gate
+ 
+-The owner approves or amends. Three things are decided here, and the skill asks
+-rather than assumes:
++In manual mode the owner decides the following three items. In auto mode the driver
++records its decisions for this phase under the existing delegation.
+ 
+ 1. **The approval instrument.** Either the spec prose, or a committed fixture
+    corpus authored first with narrated expected outcomes — the corpus-first
+    pattern, where the owner approves by reading the fixture stories and the
+    spec stands as the design record. Corpus-first costs an authoring session
+    before implementation, and a phase adopts it only if it earns that cost —
+-   **so it is asked, never inherited.** The ask is not neutral, though: for the
++   so choose and record the instrument for each phase. For the
+    three phase shapes named in
+    [`references/review-convergence.md`](references/review-convergence.md) —
+    serialized formats, exit-code contracts, validation predicates — that
+@@ -193,7 +228,7 @@ rather than assumes:
+    are the project's (`.devtools/project.md`); a precondition that fails stops
+    the run before any reviewer is launched.
+ 3. **Every ledger row harvested at step 0.** Each gets a ruling, marked in the
+-   spec with an owner mark and a date, so a later reader can tell a decision
++   spec with the owner or delegated mark and a date, so a later reader can tell a decision
+    from a draft.
+ 
+ **Opt-in gates.** Read
+@@ -204,7 +239,8 @@ a new run. The owner must explicitly request one for a named subject and
+ scope. Focused verification still follows the phase's impact boundary; earlier
+ evidence never becomes evidence about changed bytes.
+ 
+-**Then stop again.** Implementation begins on explicit go-ahead.
++In manual mode, wait for the owner’s go-ahead. In auto mode, begin implementation
++as soon as the verified spec has its recorded delegated ruling.
+ 
+ ## Step 3 — Implement + verify
+ 
+@@ -392,5 +428,5 @@ each **by name** or argues it inapplicable; silence on one is a review finding.
+   back empty. Only the convergence measures in
+   [`references/review-convergence.md`](references/review-convergence.md)
+   distinguish progress from churn; a finding count alone never does.
+-- **This skill never edits the milestone plan**, records owner decisions or explicitly delegated auto rulings, and never
+-  proceeds past a STOP on inference.
++- **This skill never edits the milestone plan.** Record the owner decision or delegated
++  ruling before proceeding beyond its gate.
+diff --git a/plugins/dvt-phase/.claude-plugin/plugin.json b/plugins/dvt-phase/.claude-plugin/plugin.json
+index 6401cb8..c128480 100644
+--- a/plugins/dvt-phase/.claude-plugin/plugin.json
++++ b/plugins/dvt-phase/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvt-phase",
+-  "version": "0.1.51",
++  "version": "0.1.52",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/skills/milestone/process-milestone/SKILL.md b/skills/milestone/process-milestone/SKILL.md
+index 9be54ad..1463d53 100644
+--- a/skills/milestone/process-milestone/SKILL.md
++++ b/skills/milestone/process-milestone/SKILL.md
+@@ -5,9 +5,13 @@ description: Execute or resume a named development milestone through its phases,
+ 
+ # Process Milestone
+ 
+-At the start of work, when the project takes the `coders` skill, run
++Resolve auto intake before optional coder maintenance. In auto mode, skip the version
++probe unless maintenance was selected. Nested phases reuse the milestone's choice
++and probe result. In manual mode, or for selected maintenance when due, run
++the following if the project takes the `coders` skill:
+ `python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+-substituting the current driving tool. Exit 0 continues silently. On exit 3 show
++substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
++otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
+ the table and ask the owner whether to update, keep the current agents, or ask
+ again later. Record the owner's response with `versions --answered update|keep|later`.
+ Run an update only with the owner's explicit choice of tool and command. A probe
+@@ -41,7 +45,9 @@ With `auto=false`, prepare concrete artifacts and stop at outstanding owner
+ gates required by the effective plan or process-phase. Honor already recorded
+ approval rather than asking again for the same scope and bytes.
+ 
+-With `auto=true`, explicit owner delegation covers plan/spec/close approval
++With `auto=true`, complete the [auto intake](../process-phase/SKILL.md#auto-intake)
++once for the named milestone and pass that decision to each nested phase.
++Explicit owner delegation covers plan/spec/close approval
+ rulings and amendments within this named milestone. Complete each artifact's
+ implementability/verification sweep before recording a **delegated approval
+ (auto=true)** with date, authorization source, exact SHA-256, scope, decisions,
+@@ -98,8 +104,8 @@ credential contract.
+ Where the project names none, the instrument to offer is process-phase's
+ [review helper](../process-phase/references/review-tool.md) (`--subject plan`,
+ `phase`, `close` or `pr`).
+-If no instrument is selected, finish reviewable preparation and request that
+-specific missing choice; auto is not a tool selection. Follow the
++If a required instrument is missing after auto intake, report the affected gate
++as blocked and continue independent preparation. In manual mode request the missing choice. Follow the
+ [review convergence rules](../process-phase/references/review-convergence.md)
+ and never relabel one reviewer as a multi-reviewer review.
+ 
+@@ -130,9 +136,10 @@ findings through the phase protocol; do not silently rewrite the accepted plan.
+ Any approved plan repair must identify its new bytes, invalidated claims and
+ required rechecks before dependent execution resumes.
+ 
+-Use topic branches and explicitly staged commits. Submit/attach PRs for changes;
+-never push directly to main or merge without explicit owner authorization. Update
+-the same PR for the named work when appropriate. Preserve unrelated user changes.
++Use topic branches and explicitly staged commits. Push, open or update a PR only
++when the owner authorized that action for this scope. A local-only run ends with
++the local record and commits. In every mode, never push directly to main or merge
++without explicit owner authorization for that action. Preserve unrelated user changes.
+ 
+ ## Close the named milestone
+ 
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index aa0544d..1f95286 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -1,13 +1,17 @@
+ ---
+ name: process-phase
+-description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and stop for its owner gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
++description: Executes one phase of a milestone plan under that milestone's own protocol -- harvest obligations, author the spec and record its owner or delegated gate, implement and verify, review the diff and refactoring, then record and commit. Use for requests to run, process, execute, specify, review, or close a numbered or multi-part phase, and for deciding whether another review round is warranted. It accepts auto=true for explicitly delegated approval, otherwise stops at owner gates, writes no code before recorded spec approval, and treats findings as unproved until reproduced. Opt-in gates run only on explicit owner request; earlier evidence remains tied to its original bytes. Not for authoring the milestone plan, work owned by a project's own workflow skills, or the milestone-close record.
+ ---
+ 
+ # Process Phase
+ 
+-At the start of work, when the project takes the `coders` skill, run
++Resolve auto intake before optional coder maintenance. In auto mode, skip the version
++probe unless maintenance was selected. Nested phases reuse the milestone's choice
++and probe result. In manual mode, or for selected maintenance when due, run
++the following if the project takes the `coders` skill:
+ `python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+-substituting the current driving tool. Exit 0 continues silently. On exit 3 show
++substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
++otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
+ the table and ask the owner whether to update, keep the current agents, or ask
+ again later. Record the owner's response with `versions --answered update|keep|later`.
+ Run an update only with the owner's explicit choice of tool and command. A probe
+@@ -43,8 +47,8 @@ names; this table is the contract.
+ | # | Step | Produces | Stops? |
+ |---|---|---|---|
+ | 0 | **Harvest** the phase's obligations from every source that assigns one | the obligations table that opens the spec note | no |
+-| 1 | **Spec** | `notes/phase-N-spec.md` | **STOP** |
+-| 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | **STOP** |
++| 1 | **Spec** | `notes/phase-N-spec.md` | STOP in manual mode |
++| 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | STOP in manual mode |
+ | 3 | **Implement + verify** | code + tests; the plan's section 9 row and the phase's impact-closure gates run | no |
+ | 4 | **Adversarial review of the diff** | the review round (`notes/reviews/phase-N-r1/`: brief, review, findings ledger) + one regression test per finding | no |
+ | 5 | **Refactoring review** | the record's `Refactoring review` section | no |
+@@ -71,6 +75,37 @@ names; this table is the contract.
+   (`references/project.md` names any). A phase record's `skill:` field says so
+   explicitly
+ 
++## Auto intake
++
++Before a fresh auto run, resolve the named milestone or standalone phase and read the
++owner's current instructions. List required external actions and genuinely relevant
++optional ones together (for example the review tool, packet, recipients and budget).
++Use choices the owner already made for this scope. If choices remain, offer one
++bundled intake with a local-only option before any external action. A project default
++suggests an instrument; only explicit owner authorization permits its use. An
++unanswered intake grants nothing. Continue independent local work while waiting.
++
++Keep the decision in the milestone's `notes/auto-intake.md`. Append the date,
++scope, owner instruction or verifiable source, selected actions and limits, and
++any declined actions. Omitted optional actions stay off. Honor a later owner
++amendment or revocation immediately and append it. On handoff or resume use the
++latest applicable decision and check its scope and limits against the owner’s
++message in the chat or an owner-authenticated handoff containing that message.
++An agent-written note or a commit alone cannot grant permission. Without a verifiable prior choice on resume,
++continue local-only. A milestone intake covers nested phases; a direct phase
++intake ends with that phase. A new, wider invocation gets its own intake.
++
++After intake, resolve in-scope workflow choices under delegation without further
++approval prompts, including prompts in linked references. Use the selected
++reviewer within its limits and work sequentially when optional helpers were
++omitted. If a mandatory external action is unavailable or a required gate still
++fails after in-scope repair, report the unmet prerequisite in a status
++entry in `notes/auto-intake.md` naming the gate, failure and evidence needed
++to resume. Read these entries on takeover. Continue independent work and leave
++the affected completion record pending.
++Only a new owner instruction can expand the grant. Project and host restrictions
++continue to apply.
++
+ ## Invocation and delegated approval
+ 
+ Invoke as `process-phase PHASE MILESTONE [auto=true|auto=false]`; omission means
+@@ -129,7 +164,7 @@ brings back.
+ **Output:** an obligations table at the head of the spec note. Never a pointer —
+ "see the plan" is how an obligation goes unmet without anyone noticing.
+ 
+-## Step 1 — The spec note, then STOP
++## Step 1 — Prepare the spec for its gate
+ 
+ Expand the phase's plan section into a scannable spec at
+ `notes/phase-N-spec.md`: exact schema fragments, exact function signatures, the
+@@ -155,20 +190,20 @@ and its named failure shapes are in
+ [`references/review-convergence.md`](references/review-convergence.md);
+ implementability is a gate precondition, not a review discovery.
+ 
+-**Then stop.** No implementation file is created, edited, or sketched before
++Proceed to the owner or delegated ruling. No implementation file is created, edited, or sketched before
+ step 2 clears. This is the protocol's one hard ordering rule.
+ 
+ ## Step 2 — The owner gate
+ 
+-The owner approves or amends. Three things are decided here, and the skill asks
+-rather than assumes:
++In manual mode the owner decides the following three items. In auto mode the driver
++records its decisions for this phase under the existing delegation.
+ 
+ 1. **The approval instrument.** Either the spec prose, or a committed fixture
+    corpus authored first with narrated expected outcomes — the corpus-first
+    pattern, where the owner approves by reading the fixture stories and the
+    spec stands as the design record. Corpus-first costs an authoring session
+    before implementation, and a phase adopts it only if it earns that cost —
+-   **so it is asked, never inherited.** The ask is not neutral, though: for the
++   so choose and record the instrument for each phase. For the
+    three phase shapes named in
+    [`references/review-convergence.md`](references/review-convergence.md) —
+    serialized formats, exit-code contracts, validation predicates — that
+@@ -191,7 +226,7 @@ rather than assumes:
+    are the project's (`references/project.md`); a precondition that fails stops
+    the run before any reviewer is launched.
+ 3. **Every ledger row harvested at step 0.** Each gets a ruling, marked in the
+-   spec with an owner mark and a date, so a later reader can tell a decision
++   spec with the owner or delegated mark and a date, so a later reader can tell a decision
+    from a draft.
+ 
+ **Opt-in gates.** Read
+@@ -202,7 +237,8 @@ a new run. The owner must explicitly request one for a named subject and
+ scope. Focused verification still follows the phase's impact boundary; earlier
+ evidence never becomes evidence about changed bytes.
+ 
+-**Then stop again.** Implementation begins on explicit go-ahead.
++In manual mode, wait for the owner’s go-ahead. In auto mode, begin implementation
++as soon as the verified spec has its recorded delegated ruling.
+ 
+ ## Step 3 — Implement + verify
+ 
+@@ -390,5 +426,5 @@ each **by name** or argues it inapplicable; silence on one is a review finding.
+   back empty. Only the convergence measures in
+   [`references/review-convergence.md`](references/review-convergence.md)
+   distinguish progress from churn; a finding count alone never does.
+-- **This skill never edits the milestone plan**, records owner decisions or explicitly delegated auto rulings, and never
+-  proceeds past a STOP on inference.
++- **This skill never edits the milestone plan.** Record the owner decision or delegated
++  ruling before proceeding beyond its gate.

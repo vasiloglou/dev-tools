@@ -1,0 +1,1 @@
+2026-12-06 — auto-workflow-gates, all phases through local close. Owner instruction in this chat: “Use Claude and run through local milestone close.” Workflow gates delegated. Claude may receive milestone review packets. No publication, remote branch or merge authority for this milestone. No optional parallel helpers selected.

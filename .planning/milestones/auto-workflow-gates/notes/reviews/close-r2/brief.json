@@ -1,0 +1,56 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-06T15:45:34.023525+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/plan-r1/FINDINGS.md",
+      "sha256": "6ca4cde0951a54ff620fb30b9768478d3e5940d27643e61b855909296414a3b5"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/plan-r2/FINDINGS.md",
+      "sha256": "daee06c85dc3cc827da587e52b9e6c063a4d62a1b044526ecee44742f4423f9b"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "091b67d042b3a2189c233fbbb7fabe70b17d504d0176c036e17ab6765ad765f5"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r2/FINDINGS.md",
+      "sha256": "9e201fe6ec8e7857aaffddb5a1fab4ed86c6164b85b89383ee069f0d2a6145d1"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r3/FINDINGS.md",
+      "sha256": "71974d36fdcc25847d1519078bcf4dafc17ae4037b577ab4934a98b9c7738624"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/close-r1/FINDINGS.md",
+      "sha256": "8815dbac4a8f9afdc88328c01c5669b7de56017ce4560ba5ffeb6597db31c3e4"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/attribution.md",
+      "sha256": "804cf90ef2249144366a5f5d0921d57849f70102eede0ea11dbb97e293077fb6"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/close-sweep.md",
+      "sha256": "da645afef14270a482bd426f71cb4398e8794843920fc53d423d18c566d72916"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/close-gates.md",
+      "sha256": "9bd88c4b4ebd9ad51bfe9c42f05a6c996df1ce93d27d3f9a243643f49c6d4d0a"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/002-phase-1.md",
+      "sha256": "75d715c42a2f44c4b0833bcbabc88cd33f5e53e6568c10ea6470dbd0d86ec407"
+    }
+  ],
+  "head": "ea9b21a0658c8b5ca932a0cf577a2c928875437e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Final close review: the previous close found the shipped behavior met its contract and requested fixing review evidence. Verify the supplied normalized finding tables against the helper format and evidence, local commit mapping, 3-of-3 coder attribution, and clean full suite result. The active close-r2 is by definition running during review and its own findings ledger is filled after delivery. All existing ledgers are now parsable, and this packet deliberately binds the changed ledgers and sweep. Do the measured gates and disclosed residuals permit local close? Final read-only verdict.",
+  "subject": "close",
+  "version": 1
+}

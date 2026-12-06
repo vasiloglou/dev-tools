@@ -1,0 +1,60 @@
+{
+  "base": "53bf350",
+  "claims": [],
+  "created": "2026-12-06T15:31:41.096532+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r3/diff.patch",
+      "sha256": "06357254ca87b496bea903acc1111e4ed2b51b31b1404db2bc9f3d099412bbe4"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/close-sweep.md",
+      "sha256": "7e58ba6a61e5cdda320d958ba256f3e8b59de04ebe1202d05371d14ac4bb1da9"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r2/BRIEF.md",
+      "sha256": "a289a9f67b3fc06f140abd8f4373a0d99f6ae6c307461f8321efcff730f1d2cf"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r2/FINDINGS.md",
+      "sha256": "2314f18e8be07085e681caf82273c18f16c4e02c21cebda9a6fb9835fb16554c"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r2/brief.json",
+      "sha256": "4be5cc71cdad5b708f72ddb690a48942884835d78968ba8dce16bf999cab102a"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "4b48a5713c77c03e2ac1c6832cc130e71af35e4b0b80cb6850772f1f9aa34a4c"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r2/review.md",
+      "sha256": "1a7e3ee2eb582b57544bf5e12349ff8fc6c74483f00033c1236ba3449156ce5d"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/reviews/phase-1-r2/run.json",
+      "sha256": "da03b6a1aa77d53a5ff284a28d71f489f5826f08de55582ce74a410f0e0dda05"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "1b678aebb9f4fe82b99d760a14d538c2fb93ebf8681d536dd01294038cf5d84f"
+    },
+    {
+      "path": "plugins/dvt-milestone/skills/process-phase/SKILL.md",
+      "sha256": "ce81f2c7da4e538e0563c6678162962a1d5810ede157f6a674a34bfaaf865197"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "066d291eff5601e7fa7c70402b92662982d72e9d88630738bfb37ca3d458517d"
+    }
+  ],
+  "head": "5460d7b5144115124e8d9aa7780aecf1ec094780",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Final read-only review of the small fresh-versus-resume clarification and matching documentation after round 2 approved the phase. Existing intake or prior activity is scoped to a milestone or direct phase. Is there a concrete blocker introduced by the delta? Return a final verdict.",
+  "subject": "phase",
+  "version": 1
+}

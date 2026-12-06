@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-06T15:16:43.416198+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/auto-workflow-gates-plan.md",
+      "sha256": "c83aba8f65b66662c535ae21033cbe4a9097d68c5a9ecb92d6a5bfe2ef8d8e5f"
+    },
+    {
+      "path": ".planning/milestones/auto-workflow-gates/notes/phase-1-spec.md",
+      "sha256": "0c8f7730df7c8d47312709971f1386d9f13f80ab3879a3ae6e2c783ce11e4c20"
+    }
+  ],
+  "head": "2ea1e2fdedb1a2bd3f43163506c2072177856a4a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Read this local planning packet and return a final verdict. Is the one-intake, workflow-only contract implementable without granting external authority by default? Identify concrete blockers; distinguish hardening. Read-only review.",
+  "subject": "plan",
+  "version": 1
+}
