@@ -42,14 +42,18 @@ def set_declined(project, declined):
     return dict(declined=declined, path=PREFERENCE)
 
 
+class SelectionRequired(ValueError):
+    """An otherwise valid adoption needs an owner choice of entry points."""
+
+
 def select_policy(repo, base, head, choices):
     files = inventory(repo, head)
     cfg = policy_for(repo, files)
     if cfg["roots"] and choices:
         raise ValueError(f"{POLICY} already defines the roots; omit --root to retain them")
-    if not cfg["roots"] and not choices:
-        raise ValueError("select at least one --root command or logical=path.py:callable")
     available, _ = root_report(repo, base, head, cfg, files)
+    if not cfg["roots"] and not choices:
+        raise SelectionRequired([row["command"] for row in available if row["selectable"]])
     for choice in choices:
         if "=" in choice:
             label, value = choice.split("=", 1)
@@ -272,6 +276,7 @@ def enable(project, target, choices, extra, previous=None):
     target = resolve_target(project, target)
     head = git(project, "rev-parse", "HEAD").decode().strip()
     base = merge_base(project, target, head)
+    read_config(project)
     scripts, _, settings = locations(project)
     adjacent = str(scripts[INDEX].relative_to(project).with_suffix(".settings.json"))
     catalog = str(Path(settings[INDEX].get("docs_dir", "docs/components"))/"COMPONENTS.md")

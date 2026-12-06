@@ -281,7 +281,10 @@ def inspect_project(project: Path, target: str) -> dict:
     states = {row["state"] for row in checks}
     state = ("inapplicable" if not files else "ready" if states <= {"present","inapplicable"}
              else "missing" if all(r["state"] == "missing" for r in specific) else "partial")
-    return dict(version=1, state=state, target=tip, base=base, head=head, checks=checks,
+    from reach_adopt import preference
+    next_actions = (["reconsider"] if preference(repo).get("declined") else [] if state == "inapplicable"
+                    else ["run-trial"] if policy["roots"] else ["select-roots","decline"])
+    return dict(version=1, state=state, next_actions=next_actions, target=tip, base=base, head=head, checks=checks,
                 source_dirs=policy["source_dirs"], include=policy.get("include", policy["source_dirs"]),
                 exclude=policy.get("exclude", []), threshold=policy.get("threshold", 30),
                 candidates=candidates, diagnostics=diagnostics, declined=cfg.get("declined", []))
@@ -297,13 +300,18 @@ def main():
     parser.add_argument("--previous-release", type=Path)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    from reach_adopt import enable, preference, set_declined
+    from reach_adopt import SelectionRequired, enable, preference, set_declined
     project = args.project.resolve()
     try:
         if args.command == "advice":
             if preference(project).get("declined"):
+                if args.json:
+                    print(json.dumps(dict(status="declined", next_actions=["reconsider"])))
                 return 0
             report = inspect_project(project, commit(project,"HEAD"))
+            if args.json:
+                print(json.dumps(report))
+                return 0
             needs_setup = any(r["state"] != "present" for r in report["checks"] if r["name"] != "phase")
             if report["state"] != "inapplicable" and needs_setup:
                 print(f"Reachability {report['state']}. Inspect entry points with {sys.executable} {Path(__file__).resolve()} inspect --project {project} --target <remote/branch-or-full-SHA>.")
@@ -319,6 +327,10 @@ def main():
                 raise ValueError("supply --target remote/branch or a full offline commit")
             result = (inspect_project(project,target) if args.command == "inspect" else
                       enable(project,target,args.root,args.include_path,args.previous_release))
+    except SelectionRequired as exc:
+        print(json.dumps(dict(status="action-required", selectable=exc.args[0], next_actions=["select-roots","decline"],
+                              instruction="Supply --root COMMAND or --root logical=path.py:callable.")))
+        return 3
     except (ValueError, KeyError, OSError, TypeError, AttributeError) as exc:
         parser.exit(2, f"upgrade refused: {exc}\n")
     print(json.dumps(result, indent=2))

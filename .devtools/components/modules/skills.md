@@ -103,17 +103,18 @@ Prepare reachability adoption in a disposable checkout before publishing verifie
 | `preference(project)` | function | 18 | (no docstring) |
 | `atomic(path, data, mode)` | function | 26 | (no docstring) |
 | `set_declined(project, declined)` | function | 38 | (no docstring) |
-| `select_policy(repo, base, head, choices)` | function | 45 | (no docstring) |
-| `release_plugin(mapped)` | function | 77 | (no docstring) |
-| `companions(project, mapped, declined, previous)` | function | 87 | (no docstring) |
-| `prepare(project, shadow, base, head, choices, previous)` | function | 130 | Only the disposable checkout receives the policy, managed files and refreshed index. |
-| `publish(project, shadow, names, prepared_from)` | function | 179 | Validate every preimage before the first replace. Completed writes are safe to retry. |
-| `snapshot(shadow, parent, names)` | function | 200 | Create an immutable comparison without touching a ref or the project's index. |
-| `overlay(project, shadow, names)` | function | 216 | (no docstring) |
-| `staged_overlap(project, names)` | function | 227 | (no docstring) |
-| `verify_base_tools(repo, base, previous)` | function | 239 | Check exactly the regular blobs the base resolver would execute. |
-| `enable(project, target, choices, extra, previous)` | function | 264 | (no docstring) |
-| `inspect_proposal(shadow, target, tip)` | function | 316 | (no docstring) |
+| `SelectionRequired` | class(ValueError) | 45 | An otherwise valid adoption needs an owner choice of entry points. |
+| `select_policy(repo, base, head, choices)` | function | 49 | (no docstring) |
+| `release_plugin(mapped)` | function | 81 | (no docstring) |
+| `companions(project, mapped, declined, previous)` | function | 91 | (no docstring) |
+| `prepare(project, shadow, base, head, choices, previous)` | function | 134 | Only the disposable checkout receives the policy, managed files and refreshed index. |
+| `publish(project, shadow, names, prepared_from)` | function | 183 | Validate every preimage before the first replace. Completed writes are safe to retry. |
+| `snapshot(shadow, parent, names)` | function | 204 | Create an immutable comparison without touching a ref or the project's index. |
+| `overlay(project, shadow, names)` | function | 220 | (no docstring) |
+| `staged_overlap(project, names)` | function | 231 | (no docstring) |
+| `verify_base_tools(repo, base, previous)` | function | 243 | Check exactly the regular blobs the base resolver would execute. |
+| `enable(project, target, choices, extra, previous)` | function | 268 | (no docstring) |
+| `inspect_proposal(shadow, target, tip)` | function | 321 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
 Components: commits.check
@@ -201,7 +202,7 @@ Inspect a project's reachability installation using a trusted dev-tools release.
 | `workflows(repo, rev)` | function | 198 | (no docstring) |
 | `check_files(repo, rev, name, pairs)` | function | 204 | (no docstring) |
 | `inspect_project(project, target) -> dict` | function | 223 | (no docstring) |
-| `main()` | function | 290 | (no docstring) |
+| `main()` | function | 293 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index

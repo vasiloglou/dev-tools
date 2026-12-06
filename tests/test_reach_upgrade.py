@@ -271,8 +271,8 @@ def test_review_prior_install_and_unrelated_ci(project, tmp_path, monkeypatch):
 
 
 
-def action(repo, *args, code=0, plugin=PLUGIN):
-    done = subprocess.run([sys.executable, "-I", plugin/"skills/commit-checks/scripts/reach_upgrade.py",
+def action(repo, *args, code=0, plugin=PLUGIN, python=sys.executable):
+    done = subprocess.run([python, "-I", plugin/"skills/commit-checks/scripts/reach_upgrade.py",
                            *args,"--project",repo], text=True, capture_output=True)
     assert done.returncode == code, (done.stdout, done.stderr)
     return done.stdout if code != 2 else done.stderr
@@ -296,22 +296,28 @@ def test_enable_trial_is_retained_and_preserves_index(project):
     assert "mixed staged" in action(repo,"enable","--target",base,"--include-path","src/demo/cli.py",code=2)
 
 
-def test_shipped_pr_job_uses_enabled_base(project, tmp_path):
+def test_shipped_pr_job_uses_enabled_base(project, tmp_path, monkeypatch):
     import textwrap
     repo, _ = project
     source = "src/demo/cli.py"
-    original = "def main():\n    return 0\n"
-    growth = "def main():\n    total = 0\n" + "    total += 1\n"*30 + "    return total\n"
+    env_dir = tmp_path/"replay-env"
+    subprocess.run([sys.executable,"-m","venv","--without-pip",env_dir],check=True)
+    python = env_dir/"bin/python"
+    site = Path(subprocess.check_output([python,"-c","import sysconfig; print(sysconfig.get_path('purelib'))"],text=True).strip())
+    (site/"upgrade_demo_dependency.py").write_text("initial = 0\n")
+    monkeypatch.setenv("PATH", str(python.parent)+os.pathsep+os.environ["PATH"])
+    original = "def main():\n    from upgrade_demo_dependency import initial\n    return initial\n"
+    growth = original.replace("    return initial\n", "    total = initial\n" + "    total += 1\n"*30 + "    return total\n")
     put(repo, source, original)
     put(repo, "docs/components/COMPONENTS.md", "# Components\n\n### demo.cli\n- does: Run demo\n- verbs: run demo\n- status: canonical\n- modules: src/demo/cli.py\n")
     base = save(repo)
     put(repo, source, growth)
-    trial = json.loads(action(repo,"enable","--target",base,"--root","demo","--include-path",source))
+    trial = json.loads(action(repo,"enable","--target",base,"--root","demo","--include-path",source,python=python))
     assert trial["status"] == "adoption-trial" and trial["ok"] and not trial["evidence_ok"] and trial["missing"]
     put(repo, source, original)
     enabled = save(repo)
     put(repo, source, growth)
-    missing = json.loads(action(repo,"enable","--target",enabled,"--include-path",source,code=1))
+    missing = json.loads(action(repo,"enable","--target",enabled,"--include-path",source,code=1,python=python))
     assert missing["status"] == "enforced" and not missing["evidence_ok"] and not missing["written"]
     put(repo, UNIT+"/scripts/check.py", "raise SystemExit('HEAD_SENTINEL')\n")
     catalog = repo/"docs/components/COMPONENTS.md"
@@ -385,3 +391,14 @@ def test_nested_sync_advice(project):
     nested = subprocess.run([sys.executable, ROOT/"devtools/sync.py","apply","--as-is","--project",repo/"sub"],
                             check=True,text=True,capture_output=True)
     assert "Reachability inspection unavailable" not in nested.stdout
+
+
+def test_automation_can_distinguish_a_required_choice(project):
+    repo, base = project
+    state = json.loads(action(repo,"enable","--target",base,"--json",code=3))
+    assert state["status"] == "action-required" and state["selectable"] == ["demo"]
+    assert state["next_actions"] == ["select-roots","decline"]
+    assert json.loads(action(repo,"inspect","--target",base))["next_actions"] == state["next_actions"]
+    assert json.loads(action(repo,"advice","--json"))["next_actions"] == state["next_actions"]
+    put(repo, ".devtools.toml", "[[sync]")
+    assert ".devtools.toml" in action(repo,"enable","--target",base,"--json",code=2)
