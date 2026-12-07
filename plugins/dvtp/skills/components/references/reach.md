@@ -49,7 +49,7 @@ python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py reach
 python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py reach forward --revision REV --scenario scenario.json --gnd-python /path/to/gnd-env/bin/python
 ```
 
-The revision-named form reads regular source files, package metadata and any relative context file from the named commit. Use the same ordered source directories as in the runtime report. The static scenario supplies the console, ordered arguments and target definition identities. Runtime outcome expectations do not change source analysis.
+The revision-named form reads regular source files, package metadata and any relative context file from the named commit. A symlink is outside that regular-file view. Specify a committed source directory directly when comparing against a working tree that uses a source-directory symlink. Use the same ordered source directories as in the runtime report. The static scenario supplies the console, ordered arguments and target definition identities. Runtime outcome expectations do not change source analysis.
 
 A direct equality or inequality test on a known `sys.argv` index or integer slice can select a branch before the worker schedules its calls. A write or escape that makes the argument vector uncertain preserves alternative paths. The worker follows an unambiguous, bound `importlib.import_module` call with a literal absolute module name. A named call on that value cites the import and call spans. An import without a call establishes only initialization. Computed names and shadowed or ambiguous bindings preserve gaps.
 

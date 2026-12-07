@@ -1012,3 +1012,36 @@ def test_pinned_console_default_ignores_a_regular_file_named_src(tmp_path):
     working = run(tmp_path, "forward", "--console", "foo")
     assert pinned["source_dirs"] == working["source_dirs"] == ["."]
     assert pinned["snapshot"] == working["snapshot"]
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("prefix, effect", [
+    ("import driver\n", "driver.run = None"),
+    ("from sys import modules\n", "modules['driver'] = None"),
+    ("", "getattr(sys, 'modules')['driver'] = None"),
+    ("", "vars(sys)['modules']['driver'] = None"),
+    ("", "box = [module]\n    box[0].run = None"),
+    ("def change(*mods): mods[0].run = None\n", "change(module)"),
+])
+def test_literal_import_refuses_indirect_import_state_changes(tmp_path, prefix, effect):
+    (tmp_path / "driver.py").write_text("def run(): pass\n")
+    (tmp_path / "app.py").write_text(
+        "import importlib, sys\n" + prefix + "def main():\n"
+        "    module = importlib.import_module('driver')\n    " + effect + "\n    module.run()\n"
+    )
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "driver:run")
+    assert not report["results"]
+    assert report["gaps"]
+
+
+@requires_dispatch_gnd
+def test_literal_import_invalidates_loader_after_cross_module_patch(tmp_path):
+    (tmp_path / "driver.py").write_text("def run(): pass\n")
+    (tmp_path / "patcher.py").write_text("import app\ndef change():\n    app.importlib = None\n")
+    (tmp_path / "app.py").write_text(
+        "import importlib\nimport patcher\ndef main():\n"
+        "    patcher.change()\n    importlib.import_module('driver').run()\n"
+    )
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "driver:run")
+    assert not report["results"]
+    assert report["gaps"]

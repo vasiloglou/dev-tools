@@ -250,7 +250,7 @@ def shadow_marker(module):
 
 def stale_module_arguments(env, values):
     for value in values:
-        if value == ("module", "importlib"):
+        if value[0] == "module":
             env[IMPORTLIB_STATE] = UNKNOWN
         elif value[0] == "literal-module":
             env[shadow_marker(value[1])] = UNKNOWN
@@ -569,6 +569,8 @@ class Extraction:
                 self.load_indexed(owner, mod, imported, env, loc)
                 if val == ("symbol", "sys:argv"):
                     lose_argv(env)
+                if val[0] == "symbol" and val[1] in {"sys:modules", "sys:path", "sys:meta_path", "sys:path_hooks"}:
+                    env[IMPORTLIB_STATE] = UNKNOWN
                 env[local] = val
             return
         if isinstance(node, (ast.With, ast.AsyncWith)):
@@ -866,114 +868,122 @@ class Extraction:
                     if field == node.attr:
                         return ("field", value, recv[1], declaration)
             if recv[0] == "module":
+                if not isinstance(node.ctx, ast.Load):
+                    env[IMPORTLIB_STATE] = UNKNOWN
                 return self.idx.resolve(("symbol", recv[1] + ":" + node.attr), self.initializing)
             lose_argv(env)
             self.gap(owner, loc, "possible implicit attribute dispatch")
             return path_expr(node, env)
         if isinstance(node, ast.Call):
-            self.evaluated.add((owner, loc))
-            values = tuple(self.expr(owner, mod, arg, env) for arg in node.args)
-            keywords = {kw.arg: self.expr(owner, mod, kw.value, env) for kw in node.keywords}
-            target = self.expr(owner, mod, node.func, env)
-            proof = [loc]
-            field_call = target[0] == "field"
-            if field_call:
-                proof = [*target[2:], loc]
-                target = target[1]
-            if target[0] == "literal-import-member":
-                proof = [target[2], loc]
-                target = target[1]
-            key = target[1] if target[0] in ("definition", "symbol") else None
-            if (key == "importlib:import_module" and "importlib" not in self.idx.modules
-                    and IMPORTLIB_STATE not in env):
-                return self.literal_import(owner, mod, node, env, loc)
-            if key in self.idx.functions:
-                definition = self.idx.functions[key]
-                cache_site = self.idx.cached.get(key)
-                if (definition.decorator_list and not cache_site) or isinstance(definition, ast.AsyncFunctionDef) or any(
-                        isinstance(n, (ast.Yield, ast.YieldFrom)) for n in ast.walk(definition)):
-                    lose_argv(env)
-                    self.deferred_calls[key].add((owner, loc))
-                    self.gap(owner, loc, "decorated or deferred callable")
-                    return UNKNOWN
-                positional = definition.args.posonlyargs + definition.args.args
-                formals = [a.arg for a in positional + definition.args.kwonlyargs]
-                if (any(isinstance(a, ast.Starred) for a in node.args) or len(values) > len(positional)
-                    or any(k not in formals[len(values):] or k in {a.arg for a in definition.args.posonlyargs}
-                           for k in keywords)):
-                    self.gap(owner, loc, "unmodeled argument binding")
-                    arguments = ()
-                else:
-                    arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
-                # During initialization a queued invocation must read the bindings
-                # at this call site, including through calls into another module.
-                dest = self.call(key, env, arguments, self.call_globals(owner, mod, env))
-                if field_call:
-                    creation, declaration, invocation = proof
-                    # Keep a field join specific to its construction and call arguments.
-                    origin = creation, dest
-                    binding = self.field_origins.setdefault(origin, f"@field{len(self.field_origins)}")
-                    self.field_calls.add((owner, invocation, binding, declaration))
-                    self.field_conditions[owner, invocation, binding, declaration] = tuple(self.conditions + ([cache_site] if cache_site else []) + proof)
-                    self.field_bindings.add((binding, declaration, dest))
-                else:
-                    if isinstance(node.func, ast.Name):
-                        name = node.func.id
-                        proof = self.idx.import_chain(mod, name, env.get(name)) + proof
-                    self.edge(owner, dest, ([cache_site] if cache_site else []) + proof)
-            elif key in self.idx.classes:
-                lose_argv(env)
-                fields = self.idx.positional_fields(key)
-                if fields is not None and not node.keywords and len(fields) == len(values):
-                    return ("instance", loc, tuple((name, value, span) for (name, span), value in zip(fields, values)))
-                self.gap(owner, loc, "unmodeled constructor")
-            if key == "runpy:run_path" or key in self.loaders:
-                pos, execute, declaration = self.loaders.get(key, (0, True, None))
-                if len(values) > pos and values[pos][0] == "path":
-                    file = values[pos][1]
-                    self.edge(owner, "file:" + file, [*([declaration] if declaration else []), loc])
-                    self.edge(owner, "load:" + file, [*([declaration] if declaration else []), loc])
-                    if execute and file in self.idx.paths:
-                        dest = self.idx.paths[file] + ":<module>"
-                        self.edge(owner, self.call(dest, env), [*([declaration] if declaration else []), loc])
-                    elif execute:
-                        self.gap(owner, loc, "loader target outside indexed sources")
-                else:
-                    self.gap(owner, loc, "unresolved loader argument")
-            elif key in self.idx.functions or key in self.idx.classes:
-                return UNKNOWN
-            elif isinstance(node.func, ast.Attribute) and node.func.attr == "is_file":
-                base = path_expr(node.func.value, env)
-                if base[0] == "path":
-                    self.edge(owner, "file:" + base[1], [loc])
-                else:
-                    self.gap(owner, loc, "unknown receiver")
-            elif isinstance(node.func, ast.Name) and node.func.id == "str" and node.func.id not in env and len(values) == 1 and values[0][0] == "path":
-                return values[0]
-            elif key == "builtins:getattr" or (isinstance(node.func, ast.Name) and node.func.id == "getattr"
-                                                and "getattr" not in env):
-                lose_argv(env)
-                stale_module_arguments(env, (*values, *keywords.values()))
-                self.gap(owner, loc, "dynamic getattr")
-            else:
-                lose_argv(env)
-                stale_module_arguments(env, (*values, *keywords.values()))
-                self.gap(owner, loc, f"external call {key}" if key else "unresolved call")
-            return path_expr(node, env)
+            return self._call_expr(owner, mod, node, env, loc)
         if not isinstance(node, (ast.Tuple, ast.List, ast.Dict)):
             lose_argv(env)
             self.gap(owner, loc, "possible implicit " + type(node).__name__ + " dispatch")
         for child in ast.iter_child_nodes(node):
             if isinstance(child, ast.expr):
-                self.expr(owner, mod, child, env)
+                value = self.expr(owner, mod, child, env)
+                if isinstance(node, (ast.Tuple, ast.List, ast.Dict, ast.Set)):
+                    stale_module_arguments(env, (value,))
         return path_expr(node, env)
 
+
+    def _call_expr(self, owner, mod, node, env, loc):
+        self.evaluated.add((owner, loc))
+        target = self.expr(owner, mod, node.func, env)
+        values = tuple(self.expr(owner, mod, arg, env) for arg in node.args)
+        keywords = {kw.arg: self.expr(owner, mod, kw.value, env) for kw in node.keywords}
+        proof = [loc]
+        field_call = target[0] == "field"
+        if field_call:
+            proof = [*target[2:], loc]
+            target = target[1]
+        if target[0] == "literal-import-member":
+            proof = [target[2], loc]
+            target = target[1]
+        key = target[1] if target[0] in ("definition", "symbol") else None
+        if (key == "importlib:import_module" and "importlib" not in self.idx.modules
+                and IMPORTLIB_STATE not in env):
+            return self.literal_import(owner, mod, node, env, loc)
+        if key in self.idx.functions:
+            definition = self.idx.functions[key]
+            cache_site = self.idx.cached.get(key)
+            if (definition.decorator_list and not cache_site) or isinstance(definition, ast.AsyncFunctionDef) or any(
+                    isinstance(n, (ast.Yield, ast.YieldFrom)) for n in ast.walk(definition)):
+                lose_argv(env)
+                self.deferred_calls[key].add((owner, loc))
+                self.gap(owner, loc, "decorated or deferred callable")
+                return UNKNOWN
+            positional = definition.args.posonlyargs + definition.args.args
+            formals = [a.arg for a in positional + definition.args.kwonlyargs]
+            if (any(isinstance(a, ast.Starred) for a in node.args) or len(values) > len(positional)
+                or any(k not in formals[len(values):] or k in {a.arg for a in definition.args.posonlyargs}
+                       for k in keywords)):
+                stale_module_arguments(env, (*values, *keywords.values()))
+                self.gap(owner, loc, "unmodeled argument binding")
+                arguments = ()
+            else:
+                arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
+            # During initialization a queued invocation must read the bindings
+            # at this call site, including through calls into another module.
+            dest = self.call(key, env, arguments, self.call_globals(owner, mod, env))
+            if field_call:
+                creation, declaration, invocation = proof
+                # Keep a field join specific to its construction and call arguments.
+                origin = creation, dest
+                binding = self.field_origins.setdefault(origin, f"@field{len(self.field_origins)}")
+                self.field_calls.add((owner, invocation, binding, declaration))
+                self.field_conditions[owner, invocation, binding, declaration] = tuple(self.conditions + ([cache_site] if cache_site else []) + proof)
+                self.field_bindings.add((binding, declaration, dest))
+            else:
+                if isinstance(node.func, ast.Name):
+                    name = node.func.id
+                    proof = self.idx.import_chain(mod, name, env.get(name)) + proof
+                self.edge(owner, dest, ([cache_site] if cache_site else []) + proof)
+        elif key in self.idx.classes:
+            lose_argv(env)
+            fields = self.idx.positional_fields(key)
+            if fields is not None and not node.keywords and len(fields) == len(values):
+                return ("instance", loc, tuple((name, value, span) for (name, span), value in zip(fields, values)))
+            self.gap(owner, loc, "unmodeled constructor")
+        if key == "runpy:run_path" or key in self.loaders:
+            pos, execute, declaration = self.loaders.get(key, (0, True, None))
+            if len(values) > pos and values[pos][0] == "path":
+                file = values[pos][1]
+                self.edge(owner, "file:" + file, [*([declaration] if declaration else []), loc])
+                self.edge(owner, "load:" + file, [*([declaration] if declaration else []), loc])
+                if execute and file in self.idx.paths:
+                    dest = self.idx.paths[file] + ":<module>"
+                    self.edge(owner, self.call(dest, env), [*([declaration] if declaration else []), loc])
+                elif execute:
+                    self.gap(owner, loc, "loader target outside indexed sources")
+            else:
+                self.gap(owner, loc, "unresolved loader argument")
+        elif key in self.idx.functions or key in self.idx.classes:
+            return UNKNOWN
+        elif isinstance(node.func, ast.Attribute) and node.func.attr == "is_file":
+            base = path_expr(node.func.value, env)
+            if base[0] == "path":
+                self.edge(owner, "file:" + base[1], [loc])
+            else:
+                self.gap(owner, loc, "unknown receiver")
+        elif isinstance(node.func, ast.Name) and node.func.id == "str" and node.func.id not in env and len(values) == 1 and values[0][0] == "path":
+            return values[0]
+        elif key == "builtins:getattr" or (isinstance(node.func, ast.Name) and node.func.id == "getattr"
+                                            and "getattr" not in env):
+            lose_argv(env)
+            stale_module_arguments(env, (*values, *keywords.values()))
+            self.gap(owner, loc, "dynamic getattr")
+        else:
+            lose_argv(env)
+            stale_module_arguments(env, (*values, *keywords.values()))
+            self.gap(owner, loc, f"external call {key}" if key else "unresolved call")
+        return path_expr(node, env)
 
     def literal_member(self, module, node, env):
         marker = shadow_marker(module[1])
         if not isinstance(node.ctx, ast.Load) or node.attr == "__dict__":
             env[marker] = UNKNOWN
-        if marker in env:
+        if marker in env or IMPORTLIB_STATE in env:
             return UNKNOWN
         resolved = self.idx.resolve(("symbol", module[1] + ":" + node.attr), self.initializing)
         return ("literal-import-member", resolved, module[2])
