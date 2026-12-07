@@ -200,7 +200,7 @@ def test_receipt_input():
       </ul>
       <p>A helper module or data file under <code>tests/</code> that the case needs and <code>inputs</code> does not list is therefore absent from the replay. List it.</p>
       <p>Version and build metadata edits still select cases, but they do not by themselves change accepted pytest inputs. Explicitly listing a shared configuration file in <code>inputs</code> binds all of its bytes.</p>
-      <p>If a watched Python module resolves to an installed copy outside the snapshot, that case is <code>unverified</code>. Replay derives import names from the snapshot root, <code>src/</code>, <code>lib/</code>, pytest’s configured <code>pythonpath</code>, and regular package boundaries. Declare other flat or namespace source roots in pytest’s <code>pythonpath</code>. Supply a test interpreter with the project’s dependencies and keep any custom project source roots relative to the snapshot.</p>
+      <p>If a watched Python module resolves to an installed copy outside the snapshot, that case is <code>unverified</code>. Replay derives import names from the snapshot root, <code>src/</code>, <code>lib/</code>, pytest’s configured <code>pythonpath</code>, and regular package boundaries. Declare other flat or namespace source roots in pytest’s <code>pythonpath</code>. Replay preserves relative tracked links to regular files inside the snapshot. An unsupported link makes replay unverified. Supply a test interpreter with the project’s dependencies and keep any custom project source roots relative to the snapshot.</p>
       <p>The case then runs alone, in a child of the interpreter you named, with the snapshot root and its conventional <code>src/</code> directory on the import path. The selected interpreter's pytest reads the protected config and resolves relative <code>pythonpath</code> settings from the snapshot. Replay uses an empty home and temporary directory, disables pytest plugin autoloading, and sets a 30-second per-case limit.</p>
     </div>
     <div>
@@ -313,7 +313,7 @@ def test_receipt_input():
       <span class="num">Phase</span>
       <h3>Record the start, then verify the staged change</h3>
       <p><code>begin</code> writes the phase-start file and a Git ref under <code>refs/devtools/reach-start/</code> that holds the same bytes. Commit the file with the phase. The ref does not travel with a clone, so a hand-off transfers it.</p>
-      <p><code>phase</code> judges <strong>what is staged</strong>: it snapshots the index on top of <code>HEAD</code>. An unstaged or untracked Python file stops it with the list of paths to stage.</p>
+      <p><code>phase</code> judges <strong>what is staged</strong>: it snapshots the index on top of <code>HEAD</code>. Unstaged or untracked Python files, policy or configuration files, watched data and registered inputs stop replay with the paths to stage.</p>
       <p><code>phase --inspect</code> uses committed <code>HEAD</code> and can therefore select a different set from a staged replay. Replay makes two comparisons under the one protected policy:</p>
       <ul>
         <li><strong>Cumulative:</strong> the merge base with the target against the snapshot. This is what a pull request will see.</li>
@@ -348,7 +348,7 @@ python3 "$RUNNER" \
       <span class="num">Pull request</span>
       <h3>The cumulative comparison, with no milestone files</h3>
       <p>The range check runs the cumulative comparison once for the whole range whenever the policy exists at the merge base or at either end. It uses the trusted runner and prints the command, the JSON report and a closing line, <code>cumulative Python safety exited N</code>, before its per-commit checks. The range check's own exit is the highest of all of them.</p>
-      <p>A pull request has no phase start, so it makes no phase-local claim. The phase tool and the range check agree on the cumulative obligations: in the repository's test both refuse the same regression and both accept the same repair.</p>
+      <p>If a phase began before the safety runner was installed, identify its actual entry commit from the phase record. On the originating branch run the trusted runner’s <code>begin --target TARGET --head ORIGINAL_ENTRY_COMMIT --state ORIGINAL_STATE_PATH</code>, then retry completion. Use this migration only for a phase that never had an anchor. If an anchor existed, restore its file and ref. A pull request has no phase start, so it makes no phase-local claim. The phase tool and the range check agree on the cumulative obligations: in the repository's test both refuse the same regression and both accept the same repair.</p>
       <p>The staged check that the pre-commit hook runs does not replay contracts. A local commit is not refused by a contract; the phase step and the pull request are.</p>
     </div>
     <div>

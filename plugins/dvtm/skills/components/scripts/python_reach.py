@@ -1205,7 +1205,7 @@ def safety_name(node, names):
         return binding[1] if binding[0] in ("builtin", "module", "symbol") else ""
     if isinstance(node, ast.Attribute):
         qualifier = safety_name(node.value, names)
-        if qualifier.startswith(("json", "os", "pathlib")):
+        if qualifier.split(":")[0].split(".")[0] in {"json", "os", "pathlib", "contextlib"}:
             return f"{qualifier.replace(':', '.')}:{node.attr}"
     return ""
 
@@ -1273,7 +1273,24 @@ def temporary_aliases(handle, parents, acquire, names):
     return aliases
 
 def temporary_cleanup(body, aliases, names):
-    statement = next((item for item in body if not isinstance(item, ast.Pass)), None)
+    # Only skip statements known to fall through without changing a cleanup alias.
+    for statement in body:
+        if isinstance(statement, ast.Pass):
+            continue
+        if (isinstance(statement, ast.Assign) and isinstance(statement.value, ast.Constant)
+                and all(isinstance(t, ast.Name) and t.id not in aliases
+                        and (t.id, "name") not in aliases for t in statement.targets)):
+            continue
+        break
+    else:
+        return False
+    if isinstance(statement, ast.Try):
+        return temporary_cleanup(statement.body, aliases, names)
+    if isinstance(statement, ast.With) and len(statement.items) == 1:
+        context = statement.items[0].context_expr
+        return (isinstance(context, ast.Call) and safety_name(context.func, names) == "contextlib:suppress"
+                and all(isinstance(arg, ast.Name) and arg.id == "FileNotFoundError" for arg in context.args)
+                and temporary_cleanup(statement.body, aliases, names))
     if isinstance(statement, ast.If):
         test = statement.test
         return (
@@ -1384,6 +1401,14 @@ def temporary_effect(function, acquire, parents, external, names):
     broad = {"Exception", "BaseException"}
     for call in replacements:
         if not temporary_protected(call, parents, aliases, names, broad | {"OSError"}):
+            return call, None
+    for call in parents:
+        if not isinstance(call, ast.Call) or (call.lineno, call.col_offset) <= (acquire.lineno, acquire.col_offset):
+            continue
+        method = call.func
+        if (isinstance(method, ast.Attribute) and isinstance(method.value, ast.Name)
+                and method.value.id == handle and method.attr in {"write", "writelines", "flush", "fileno", "close"}
+                and not temporary_protected(call, parents, aliases, names, broad | {"OSError"})):
             return call, None
     for call, name in external.items():
         if name == "json:dump" and len(call.args) >= 2:

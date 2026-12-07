@@ -210,3 +210,35 @@ def test_unmodeled_reraise_is_not_treated_as_handled(tmp_path, expression):
                 raise {expression}
         """)
     test_reproduced_safety_review_findings(tmp_path, source, DECODE, "finding")
+
+
+@pytest.mark.parametrize("operation", ["handle.write(b'abc')", "handle.flush()", "os.fsync(handle.fileno())"])
+def test_unprotected_stream_operation_before_guarded_publish(tmp_path, operation):
+    source = TEMP_IMPORTS + dedent(f"""\
+        def entry(path):
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                {operation}
+            try:
+                os.replace(handle.name, path)
+            finally:
+                os.unlink(handle.name)
+        """)
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "finding")
+
+
+@pytest.mark.parametrize("cleanup", [
+    "marker = True\nos.unlink(handle.name)",
+    "with contextlib.suppress(FileNotFoundError):\n    os.unlink(handle.name)",
+    "try:\n    os.unlink(handle.name)\nexcept FileNotFoundError:\n    pass",
+])
+def test_other_finally_cleanup_forms(tmp_path, cleanup):
+    from textwrap import indent
+    source = TEMP_IMPORTS + "import contextlib\n" + dedent("""\
+        def entry(path):
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                pass
+            try:
+                os.replace(handle.name, path)
+            finally:
+        """) + indent(cleanup, "        ")
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "clear")

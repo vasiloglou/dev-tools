@@ -1877,7 +1877,7 @@ def test_safety_contract_receipt_controls(source, project, capsys):
 @pytest.mark.parametrize("raw", [
     "[]", "null", '\"x\"', "[1]", '{"files":[]}', '{"files":{"x":null}}',
     '{"files":{"x":{}}}', '{"files":{"../outside":{"sha256":"' + "0" * 64 + '","mode":"0o644"}}}',
-    '{"shipped":{}}', '{"source":[]}',
+    '{"shipped":{}}', '{"source":[]}', '{"files":{},"source":null}',
 ])
 def test_check_rejects_receipts_with_the_wrong_json_shape(project, capsys, raw):
     receipt = project / sync.RECEIPT

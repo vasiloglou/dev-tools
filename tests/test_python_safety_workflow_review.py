@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import sys
 
+import pytest
+
 from test_python_safety_workflow import ROOT, SCRIPT, command, git, project, safety, save
 from test_python_contracts import POLICY, policy
 
@@ -117,7 +119,8 @@ def test_phase_completion_uses_a_nondefault_test_interpreter(project):
     assert result["cases"][0]["command"][0] == str(wrapper)
 
 
-def test_phase_started_before_target_adopts_policy_can_finish(project):
+@pytest.mark.parametrize("legacy", [True, False])
+def test_phase_started_before_target_adopts_policy_can_finish(project, legacy):
     import runpy
 
     repo, contract = project
@@ -130,8 +133,9 @@ def test_phase_started_before_target_adopts_policy_can_finish(project):
     git(repo, "branch", "-f", "base", "HEAD")
     tool = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
     driver = runpy.run_path(str(tool))
-    driver["phase_safety_contracts"](driver["Planning"](repo), "01", "base", "begin", sys.executable)
-    start = json.loads((phase / "01-SAFETY-START.json").read_text())["start"]
+    start = git(repo, "rev-parse", "HEAD")
+    if not legacy:
+        driver["phase_safety_contracts"](driver["Planning"](repo), "01", "base", "begin", sys.executable)
     (repo / "app/helper.py").write_text("VALUE = 3  # phase edit\n")
     save(repo)
     git(repo, "checkout", "base")
@@ -139,6 +143,10 @@ def test_phase_started_before_target_adopts_policy_can_finish(project):
     save(repo)
     git(repo, "checkout", "-")
     git(repo, "merge", "--no-edit", "base")
+    if legacy:
+        refused = complete(repo, 1)
+        assert "ORIGINAL_ENTRY_COMMIT" in refused.stdout + refused.stderr
+        safety(repo, "begin", "--state", phase / "01-SAFETY-START.json", "--head", start)
     complete(repo, 0)
     assert json.loads((phase / "01-SAFETY-REPORT.json").read_text())["phase_start"] == start
 
@@ -154,3 +162,19 @@ def test_plugin_without_project_runner_leaves_unconfigured_phase_alone(project):
     driver["phase_safety_contracts"](driver["Planning"](repo), "01", "base", "begin", sys.executable)
     assert not list(repo.rglob("*-SAFETY-START.json"))
     assert not git(repo, "for-each-ref", "refs/devtools/reach-start")
+
+
+def test_phase_refuses_unstaged_watched_data_and_policy(project):
+    repo, _ = project
+    _, phase = installed_phase(repo)
+    state = phase / "01-SAFETY-START.json"
+    safety(repo, "begin", "--state", state)
+    for path in [repo / "app/data.txt", repo / POLICY]:
+        old = path.read_bytes() if path.exists() else None
+        path.write_bytes((old or b"") + b" ")
+        refused = safety(repo, "phase", "--state", state, code=2)
+        assert path.relative_to(repo).as_posix() in refused["reason"]
+        if old is None:
+            path.unlink()
+        else:
+            path.write_bytes(old)

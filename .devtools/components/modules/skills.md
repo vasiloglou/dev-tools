@@ -198,8 +198,8 @@ Select and replay project-owned Python safety contracts on immutable Git input.
 | `within_changes(changed, case)` | function | 482 | (no docstring) |
 | `trustworthy_runner(repo, target, head, directory)` | function | 488 | Materialize the protected commit-checks unit, or use the adoption trial tool. |
 | `phase_compare(repo, target, state, python, prior, inspect)` | function | 503 | (no docstring) |
-| `write_report(path, result)` | function | 526 | (no docstring) |
-| `main(argv)` | function | 535 | (no docstring) |
+| `write_report(path, result)` | function | 542 | (no docstring) |
+| `main(argv)` | function | 551 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_adopt — `skills/commit-checks/scripts/reach_adopt.py`
 Components: commits.install
@@ -278,14 +278,14 @@ Run cumulative PR and phase-local reachability evidence checks.
 | `commit(repo, ref)` | function | 28 | (no docstring) |
 | `merge_base(repo, left, right)` | function | 32 | (no docstring) |
 | `blob(repo, rev, path, required)` | function | 39 | (no docstring) |
-| `phase_tip(repo, raw)` | function | 54 | Freeze staged source, policy, receipts and behavioral inputs. |
-| `pinned_locations(repo, revision)` | function | 75 | Return the actual committed unit and worker used by the verifier. |
-| `pinned_verifier(repo, revision, temp)` | function | 92 | (no docstring) |
-| `compare(repo, program, base, head, policy, evidence, **options)` | function | 110 | (no docstring) |
-| `anchor_ref(repo, path)` | function | 119 | (no docstring) |
-| `checked_anchor(repo, path)` | function | 125 | (no docstring) |
-| `run(repo, mode, target, head, state_path)` | function | 136 | (no docstring) |
-| `main()` | function | 205 | (no docstring) |
+| `phase_tip(repo, raw, additional_inputs)` | function | 54 | Freeze staged source, policy, receipts and behavioral inputs. |
+| `pinned_locations(repo, revision)` | function | 76 | Return the actual committed unit and worker used by the verifier. |
+| `pinned_verifier(repo, revision, temp)` | function | 93 | (no docstring) |
+| `compare(repo, program, base, head, policy, evidence, **options)` | function | 111 | (no docstring) |
+| `anchor_ref(repo, path)` | function | 120 | (no docstring) |
+| `checked_anchor(repo, path)` | function | 126 | (no docstring) |
+| `run(repo, mode, target, head, state_path)` | function | 137 | (no docstring) |
+| `main()` | function | 206 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_probe — `skills/commit-checks/scripts/reach_probe.py`
 Components: commits.check
@@ -508,14 +508,14 @@ Extract bounded Python source facts for a root-local GND reachability query.
 | `matches_temporary_name(node, aliases, names)` | function | 1250 | (no docstring) |
 | `temporary_aliases(handle, parents, acquire, names)` | function | 1262 | (no docstring) |
 | `temporary_cleanup(body, aliases, names)` | function | 1275 | (no docstring) |
-| `temporary_protected(node, parents, aliases, names, types)` | function | 1295 | (no docstring) |
-| `temporary_source(call)` | function | 1317 | (no docstring) |
-| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 1322 | (no docstring) |
-| `temporary_effect(function, acquire, parents, external, names)` | function | 1352 | (no docstring) |
-| `known_builtin_boundary(call, names)` | function | 1396 | (no docstring) |
-| `safety_report(args, root, dirs, revision, idx)` | function | 1402 | (no docstring) |
-| `declarations(context, idx, registrations)` | function | 1470 | (no docstring) |
-| `report(args)` | function | 1533 | (no docstring) |
+| `temporary_protected(node, parents, aliases, names, types)` | function | 1312 | (no docstring) |
+| `temporary_source(call)` | function | 1334 | (no docstring) |
+| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 1339 | (no docstring) |
+| `temporary_effect(function, acquire, parents, external, names)` | function | 1369 | (no docstring) |
+| `known_builtin_boundary(call, names)` | function | 1421 | (no docstring) |
+| `safety_report(args, root, dirs, revision, idx)` | function | 1427 | (no docstring) |
+| `declarations(context, idx, registrations)` | function | 1495 | (no docstring) |
+| `report(args)` | function | 1558 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules

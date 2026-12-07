@@ -51,11 +51,12 @@ def blob(repo, rev, path, required=False):
     return git(repo,"cat-file","blob",oid.decode())
 
 
-def phase_tip(repo, raw):
+def phase_tip(repo, raw, additional_inputs=()):
     """Freeze staged source, policy, receipts and behavioral inputs."""
     staged_tree = git(repo,"write-tree").decode().strip()
     config = json.loads(raw or blob(repo,staged_tree,POLICY) or b"{}")
     inputs = [Path(p) for p in config.get("runtime_inputs",[])]
+    inputs.extend(Path(p) for p in additional_inputs)
     controls = {POLICY,config.get("evidence_path",DEFAULT_EVIDENCE),"pyproject.toml"}
     dirty = git(repo,"diff","--name-only","-z") + git(repo,"ls-files","--others","--exclude-standard","-z")
     affected = sorted({os.fsdecode(n) for n in dirty.split(b"\0") if n and

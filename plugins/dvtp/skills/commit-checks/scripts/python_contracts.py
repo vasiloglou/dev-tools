@@ -315,7 +315,7 @@ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
         runtime = subprocess.run([python, "-I", "--version"], capture_output=True, text=True,
                                  env=environment, timeout=10, check=True).stdout.strip()
         project = area / "project"
-        shutil.copytree(source, project)
+        source.runtime_copy(project)
         for path in product_files:
             if Path(path).parts[0] == "tests":
                 (project / safe(path)).unlink(missing_ok=True)
@@ -453,7 +453,7 @@ def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base
                         roots = watched_source.setdefault(path, [])
                         if package != parent and package.as_posix() not in roots:
                             roots.append(package.as_posix())
-                row.update(replay(repo, snapshot.root, accepted_rev, pinned, control_paths, new_tree,
+                row.update(replay(repo, snapshot, accepted_rev, pinned, control_paths, new_tree,
                                   watched_source, approved_config["selected"], python, directory))
             waiver = waivers.get(name)
             if waiver:
@@ -502,11 +502,27 @@ def trustworthy_runner(repo, target, head, directory):
 
 def phase_compare(repo, target, state, python, prior, inspect):
     base = merge_base(repo, commit(repo, target), commit(repo, "HEAD"))
-    current = commit(repo, "HEAD") if inspect else phase_tip(repo, blob(repo, base, ".devtools/reachability.json"))
+    current = commit(repo, "HEAD")
+    if not inspect:
+        staged = git(repo, "write-tree").decode().strip()
+        inputs = {POLICY, *GLOBAL_INPUTS}
+        for revision in (base, staged, commit(repo, target)):
+            cases, _, _ = policy(blob(repo, revision, POLICY))
+            for case in cases.values():
+                inputs.update(controls(case))
+                inputs.update(case["watch"])
+        current = phase_tip(repo, blob(repo, base, ".devtools/reachability.json"), inputs)
     start = phase_base = None
     if (state.is_file() or blob(repo, base, POLICY) is not None
             or blob(repo, commit(repo, target), POLICY) is not None):
-        anchor = checked_anchor(repo, state)
+        try:
+            anchor = checked_anchor(repo, state)
+        except ValueError as error:
+            if not state.exists():
+                raise ValueError(f"{error}; if this phase predates safety adoption and never had an anchor, "
+                                 "recover with begin --head ORIGINAL_ENTRY_COMMIT using the recorded phase entry, "
+                                 "the same --target and --state") from error
+            raise
         if anchor.get("version") != 1 or anchor.get("target") != target:
             raise ValueError("restore the recorded phase target and begin ref")
         start = commit(repo, anchor["start"])

@@ -85,6 +85,23 @@
         "stdout": ""
       }
     },
+    "0293206f8b13817ba6a6e6d912a0397859130ded018e7209767229580494ab02": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated artifacts at both revisions. It does not exercise commit-checks.scripts.install:unit_location directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "039e26d62908eef6ab8d9baf2c893eb741b49d603bd7aa6b524efe63f76e3a2b": {
       "base": {
         "argv": [
@@ -128,6 +145,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0412ebf733847682da5003ea838f8fa3a233d8380862a5ac6fffde059cee0977": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated artifacts at both revisions. It does not exercise commit-checks.scripts.reach_adopt:prepare directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
       "head": {
         "argv": [
           "--check"
@@ -723,6 +757,23 @@
         "stdout": ""
       },
       "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "15b968d2c49046c9059f1d22a96bcf547cfa7686806bb506306a64858665bf9f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated artifacts at both revisions. It does not exercise commit-checks.scripts.install:unit_location directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
       "head": {
         "argv": [
           "--check"
@@ -1369,6 +1420,23 @@
         "stdout": ""
       },
       "disposition": "Rebind the cumulative comparison after packaging the supported-release compatibility fixtures. The configured build root checks package consistency, with focused sync CLI tests verifying the receipt behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "29aa471d828b5e6eba52894395c2f08e4051f8469f90475ca9f2d918a05ebc35": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated artifacts at both revisions. It does not exercise commit-checks.scripts.reach_adopt:prepare directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
       "head": {
         "argv": [
           "--check"
@@ -3893,6 +3961,23 @@
         "stdout": ""
       }
     },
+    "63cdd31db21c8c9e502af4bfcbae1c041cf877be510d4eec4093a35ec7b9e6ad": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated artifacts at both revisions. It does not exercise commit-checks.scripts.reach_gate:pinned_locations directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "641de3c1e2f7856112db66f4906020dfeaa9aa3f62a6a5fcdf30474f5f495a36": {
       "base": {
         "argv": [
@@ -4590,6 +4675,23 @@
         "stdout": ""
       }
     },
+    "76c6ac7de73e5f443317455aefca34ca4d15920f1d7cc600e487a42092314b06": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated artifacts at both revisions. It does not exercise sync:cmd_apply directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "76fbf1fa4a7fc9943a74f61bdebb919e3069cfacd46b487291b1e770ff5385e4": {
       "base": {
         "argv": [
@@ -4777,6 +4879,23 @@
         "stdout": ""
       }
     },
+    "79600c60ec7373464e09511f91e1febf6a2f257e5e3dca41a9219e287c9c72da": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated artifacts at both revisions. It does not exercise dev-handoff.scripts.handoff:_commit_check_rows directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7a25883eb679645c1422ccd6e11fb6174573938c5d3b9e5c035bc9ac172b9ab4": {
       "base": {
         "argv": [
@@ -4862,6 +4981,23 @@
         "stdout": ""
       }
     },
+    "7bf61bee2136dae22c9c20efbe23ab06ca159753e9bf8fd6ef9e2100d7b03842": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated artifacts at both revisions. It does not exercise dev-handoff.scripts.handoff:_commit_check_rows directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7c1466b76552400c0b452bd5a5e5ec00a96da4daaab418c6aeb4d0a382c54aa7": {
       "base": {
         "argv": [
@@ -4922,6 +5058,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7e78d4eecb8d1a98f1647879bb5a77ec4ff1ecba02caddebff4d0d87f52dac00": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated artifacts at both revisions. It does not exercise dev-handoff.scripts.handoff:_commit_check_rows directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
       "head": {
         "argv": [
           "--check"
@@ -7004,6 +7157,23 @@
         "stdout": ""
       }
     },
+    "bb19dce15ef5cba532c9f6daef7c7b7b8354517ef28a4e075d3bcef5c598702f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated artifacts at both revisions. It does not exercise sync:cmd_apply directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bb4c574c35698370411c425b629bd9de813394dafe2b85f36d6e81cfabba553a": {
       "base": {
         "argv": [
@@ -7497,6 +7667,23 @@
         "stdout": ""
       }
     },
+    "c74edd048fe2bfca0b26d6fe7f9ad21b127156e6bffc5f13dbc16bf9ef61876a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated artifacts at both revisions. It does not exercise dev-handoff.scripts.handoff:_commit_check_rows directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c7526fe2ecbc2b2a111f7be6634aab4b2a69744b273cf78459fea697c6bc915d": {
       "base": {
         "argv": [
@@ -7982,6 +8169,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the generated installer at both snapshots. The installer and hook discovery fixtures exercise the installer behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d4b7ce5e17ed2d53d96a2205b088490c6263509d2f7a7efe3f12afcebd2b259c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated artifacts at both revisions. It does not exercise commit-checks.scripts.reach_adopt:companions directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
       "head": {
         "argv": [
           "--check"
@@ -8594,6 +8798,23 @@
         "stdout": ""
       },
       "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e460359bf8a4f867e106a217ab18f62a11bc82f9635b61936abd84234a5ba00a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated artifacts at both revisions. It does not exercise commit-checks.scripts.reach_gate:pinned_locations directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
       "head": {
         "argv": [
           "--check"

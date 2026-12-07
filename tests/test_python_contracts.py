@@ -598,3 +598,16 @@ def test_read_settings_supports_pytest_8_0_config_locator(tmp_path, monkeypatch)
     )
     assert settings["selected"] == "pytest.ini"
     assert calls == [[tmp_path / "tests/test_contract.py"]]
+
+
+def test_contract_reads_tracked_relative_data_link(project):
+    repo, contract = project
+    (repo / "app/data").write_text("ok")
+    (repo / "app/link").symlink_to("data")
+    (repo / "tests/test_contract.py").write_text(
+        "from pathlib import Path\ndef test_receipt_input():\n    assert Path('app/link').read_text() == 'ok'\n")
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+    (repo / "app/helper.py").write_text("VALUE = 3 # replay\n")
+    save(repo)
+    assert compare(repo)["cases"][0]["result"] == "satisfied"

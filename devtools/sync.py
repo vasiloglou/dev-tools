@@ -269,7 +269,7 @@ def read_receipt(project: Path) -> dict:
                                   or not all(isinstance(item, str) for item in receipt["shipped"])):
         invalid("shipped must be a list of paths")
     source = receipt.get("source")
-    if source is not None and not isinstance(source, dict):
+    if "source" in receipt and not isinstance(source, dict):
         invalid("source must be an object")
     if isinstance(source, dict):
         if "commit" in source and source["commit"] is not None and not isinstance(source["commit"], str):
