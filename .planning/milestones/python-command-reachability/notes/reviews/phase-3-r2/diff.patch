@@ -1,0 +1,3609 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index af722e1..84f96a1 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -528,7 +528,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ 
+ ### components.reach
+ - does: Extract Python source facts for selected entry points and use GND to explain possible call paths, file dependencies, conditional retention and gaps in removal evidence. Track callback reassignments across conditional branches and literal-loop iterations, and qualify global bindings that module-level control flow may change. Track module globals separately from class locals and retain suspended namespaces across circular imports. Reuse completed module initializers across imports and calls on each modeled path. Reconstruct and replay finite certificates and report typed limitations. Reports advisory JSON decode escape paths and temporary report ownership failures rooted at explicitly selected Python entries. Track direct stream failures and identify indirect stream use as unresolved before publication and recognize guarded cleanup, including qualified suppress arguments and local annotations. Resolve names at cleanup entry across imports, reexports, conditional assignment and deletion, and bind function parameters in their declaring scope. Visit guarded cleanup inside loops, match arms and exception groups. Check explicit star exports including dynamic attribute lookup, cached submodule attributes, assignment expressions in evaluated headers, failed match guards and captured writes from functions or classes. Evaluate bindings at suppress entry and retain an independent leak finding when another operation has uncertain cleanup.
+-- reread: Narrow known console arguments and invalidate literal import dispatch on escaped or changed module bindings.
++- reread: Trace supported local forwarding wrappers with application, guard, invocation, and forwarding source spans.
+ - verbs: Python reachability, call graph, callback target, dependency paths, dead code candidates, file dependency, registry declaration
+ - status: experimental
+ - modules: skills/components/scripts/python_reach.py
+diff --git a/.devtools/components/decisions/e958c1020d7c411b843b591d139ab236.json b/.devtools/components/decisions/e958c1020d7c411b843b591d139ab236.json
+new file mode 100644
+index 0000000..a1b3b0f
+--- /dev/null
++++ b/.devtools/components/decisions/e958c1020d7c411b843b591d139ab236.json
+@@ -0,0 +1,13 @@
++{
++  "action": "adapt",
++  "reason": "Reuse the extraction call binder, module definitions and guard-aware witness sites for a source-visible wrapper.",
++  "files": [
++    "skills/components/scripts/python_reach.py"
++  ],
++  "receipts": [
++    "2f5973e5483b49a0b34f290bae68eb7c",
++    "25854bebf47b49f88bab8110d626ea73"
++  ],
++  "version": 1,
++  "id": "e958c1020d7c411b843b591d139ab236"
++}
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 7c4f766..3997961 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -466,93 +466,103 @@ Extract bounded Python source facts for a root-local GND reachability query.
+ | `path_expr(node, env)` | function | 61 | (no docstring) |
+ | `writes(suite)` | function | 82 | (no docstring) |
+ | `Index` | class | 98 | (no docstring) |
+-| `Index.bind_import(self, mod, node, env)` | method | 155 | (no docstring) |
+-| `Index.import_chain(self, mod, name, value)` | method | 166 | (no docstring) |
+-| `Index.positional_fields(self, key)` | method | 178 | Recognize the generated positional initializer when field order is unambiguous. |
+-| `Index.resolve(self, val, initializing)` | method | 221 | (no docstring) |
+-| `lose_argv(env)` | function | 242 | (no docstring) |
+-| `shadow_marker(module)` | function | 247 | (no docstring) |
+-| `stale_module_arguments(env, values)` | function | 251 | (no docstring) |
+-| `frame_bindings(body, env)` | function | 259 | Invalidate special facts affected by visible writes to global aliases. |
+-| `integer_literal(node)` | function | 276 | (no docstring) |
+-| `argv_test(test, env)` | function | 285 | Evaluate only direct literal comparisons of a known argument vector. |
+-| `import_state(env)` | function | 318 | (no docstring) |
+-| `PendingCall` | class(Exception) | 322 | Suspend this analysis until the callee's import effects are available. |
+-| `Extraction` | class | 326 | (no docstring) |
+-| `Extraction.edge(self, owner, target, locations)` | method | 343 | (no docstring) |
+-| `Extraction.gap(self, owner, location, reason)` | method | 346 | (no docstring) |
+-| `Extraction.context(self, binding)` | method | 349 | (no docstring) |
+-| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 363 | (no docstring) |
+-| `Extraction.execute(self, owner, env)` | method | 374 | (no docstring) |
+-| `Extraction.call_globals(self, owner, mod, env)` | method | 393 | (no docstring) |
+-| `Extraction.load_indexed(self, owner, mod, imported, env, loc)` | method | 401 | Schedule the initializers for an import in package order. |
+-| `Extraction.analyze(self, root, argv)` | method | 420 | (no docstring) |
+-| `Extraction.visit(self, binding)` | method | 454 | (no docstring) |
+-| `Extraction.statement(self, owner, mod, node, env)` | method | 518 | (no docstring) |
+-| `Extraction.merge_exits(env, exits)` | method | 678 | (no docstring) |
+-| `Extraction.for_statement(self, owner, mod, node, env)` | method | 683 | (no docstring) |
+-| `Extraction.literal_loop(node)` | method | 724 | (no docstring) |
+-| `Extraction.suite(self, owner, mod, stmts, local)` | method | 728 | (no docstring) |
+-| `Extraction.try_statement(self, owner, mod, node, env)` | method | 756 | (no docstring) |
+-| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 806 | (no docstring) |
+-| `Extraction.expr(self, owner, mod, node, env)` | method | 819 | (no docstring) |
+-| `Extraction.literal_member(self, module, node, env)` | method | 982 | (no docstring) |
+-| `Extraction.literal_import(self, owner, mod, node, env, loc)` | method | 991 | (no docstring) |
+-| `AnalysisLimit` | class(ValueError) | 1003 | (no docstring) |
+-| `certify(api, model, population, targets, directory)` | function | 1009 | Recompute and kernel-replay positive rows against this exact population. |
+-| `proof_target(relation, values)` | function | 1035 | (no docstring) |
+-| `infer(extraction, registries, reverse_target, audit)` | function | 1039 | (no docstring) |
+-| `direct_body(fn)` | function | 1121 | (no docstring) |
+-| `sole_parameter(fn)` | function | 1125 | (no docstring) |
+-| `registry_subscript(node)` | function | 1133 | (no docstring) |
+-| `decorator_store(factory)` | function | 1139 | Recognize a simple named decorator factory that stores and returns its handler. |
+-| `assigned_tables(tree, bindings)` | function | 1164 | (no docstring) |
+-| `imported_modules(expression, bindings)` | function | 1179 | Module qualifiers written in source, including dotted and renamed imports. |
+-| `exported_registry_names(idx)` | function | 1188 | References through other modules that may expose a registry or its factory. |
+-| `other_table_writes(tree, supported)` | function | 1218 | Treat table escapes and writes beyond the recognized subscript stores as ambiguous. |
+-| `decorator_registrations(direct, factories)` | function | 1230 | Recognize the module-level decorator uses whose factory call is declared. |
+-| `module_registrations(idx)` | function | 1245 | Source-validated literal table cells and decorator applications in module initialization. |
+-| `unambiguous_registrations(idx)` | function | 1275 | (no docstring) |
+-| `table_reads(idx, fn)` | function | 1281 | Exact direct subscript calls on a module-level name, with the literal key if available. |
+-| `dispatch_gap_groups(gaps)` | function | 1301 | Count distinct root, owner, site and reason rows, ordered by frequency. |
+-| `dispatch_context(idx, registrations, gaps)` | function | 1314 | Suggest v1 context only when a reachable lookup has a matching static registration. |
+-| `safety_nodes(function)` | function | 1342 | Index lexical parents without crossing into a nested definition. |
+-| `protected_tries(node, parents)` | function | 1355 | Yield handlers covering this site, from the innermost out. |
+-| `safety_name(node, names)` | function | 1363 | (no docstring) |
+-| `matches_handler(handler, names, types)` | function | 1373 | (no docstring) |
+-| `possibly_reraises_json(statement, names, classes)` | function | 1379 | (no docstring) |
+-| `decode_handled(node, parents, names, classes)` | function | 1399 | (no docstring) |
+-| `matches_temporary_name(node, aliases, names)` | function | 1411 | (no docstring) |
+-| `temporary_aliases(handle, parents, acquire, names)` | function | 1423 | (no docstring) |
+-| `UnresolvedCleanup` | class(ValueError) | 1436 | The suppress arguments may fail before cleanup starts. |
+-| `merge_bindings(paths)` | function | 1443 | A name must exist on every path. Its value may differ across paths. |
+-| `assigned_names(target)` | function | 1452 | (no docstring) |
+-| `interrupted_bindings(env, statements)` | function | 1462 | A failed reassignment can change identity, but deletion can unbind a name. |
+-| `expression_writes(node)` | function | 1475 | Walrus targets in the evaluated header, stopping at separately evaluated suites. |
+-| `possible_module_bindings(tree, name, package)` | function | 1490 | Collect lexical module writes, including conditional ones, without entering inner scopes. |
+-| `forget_assignment_expressions(env, node)` | function | 1524 | Evaluation may replace an existing binding, including on a short-circuited path. |
+-| `CleanupBindings` | class | 1534 | Definite bindings on completion and at entry to each suppress call. |
+-| `CleanupBindings.namespace(self, name)` | method | 1544 | (no docstring) |
+-| `CleanupBindings.read_namespace(self, name)` | method | 1557 | (no docstring) |
+-| `CleanupBindings.suite(self, body, initial, package, observe)` | method | 1591 | (no docstring) |
+-| `CleanupBindings.possible_attribute(self, owner, member, seen, *, via_star)` | method | 1709 | (no docstring) |
+-| `CleanupBindings.package_attribute(self, owner, member, allow_submodule)` | method | 1739 | (no docstring) |
+-| `CleanupBindings.ready(self, arg, env)` | method | 1751 | (no docstring) |
+-| `native_stdlib_exports(name)` | function | 1779 | (no docstring) |
+-| `temporary_cleanup(body, aliases, names, bindings)` | function | 1797 | (no docstring) |
+-| `temporary_protected(node, parents, aliases, names, types, bindings)` | function | 1842 | (no docstring) |
+-| `temporary_source(call)` | function | 1864 | (no docstring) |
+-| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 1869 | (no docstring) |
+-| `temporary_effect(function, acquire, parents, external, names, bindings)` | function | 1903 | (no docstring) |
+-| `known_builtin_boundary(call, names)` | function | 1962 | (no docstring) |
+-| `safety_report(args, root, dirs, revision, idx)` | function | 1968 | (no docstring) |
+-| `declarations(context, idx, registrations)` | function | 2055 | (no docstring) |
+-| `console_argv(argv)` | function | 2118 | (no docstring) |
+-| `console_scenario(scenario)` | function | 2124 | Validate the shared console observation scenario. |
+-| `console_definition(index, target)` | function | 2147 | Describe a synchronous definition and its corresponding trace identity. |
+-| `console_entries(root)` | function | 2159 | Read the project script mapping and the bytes that define it. |
+-| `console_target(name, entries)` | function | 2166 | Resolve a console script to an indexed module-level function. |
+-| `report(args)` | function | 2174 | (no docstring) |
++| `Index.bind_import(self, mod, node, env)` | method | 156 | (no docstring) |
++| `Index.import_chain(self, mod, name, value)` | method | 167 | (no docstring) |
++| `Index.positional_fields(self, key)` | method | 179 | Recognize the generated positional initializer when field order is unambiguous. |
++| `Index.resolve(self, val, initializing)` | method | 222 | (no docstring) |
++| `suite_without_docstring(body)` | function | 239 | (no docstring) |
++| `wrapper_guard(test, keywords_name, supplied)` | function | 246 | (no docstring) |
++| `forwarding_paths(body, captured, args_name, kwargs_name, supplied, *, validate, guards)` | function | 262 | Collect the guarded calls made by a small, side-effect-free wrapper suite. |
++| `stable_binding(tree, name)` | function | 287 | Return the single module-level statement that can bind a name. |
++| `wraps_metadata(index, mod, tree, expression, captured, before)` | function | 301 | (no docstring) |
++| `wrapper_shape(index, mod, tree, factory, application)` | function | 318 | (no docstring) |
++| `forwarding_wrappers(index)` | function | 352 | (no docstring) |
++| `missing_forwarded_arguments(definition, positional_count, provided_keywords)` | function | 371 | (no docstring) |
++| `forwarding_sites(wrapper, supplied)` | function | 380 | (no docstring) |
++| `lose_argv(env)` | function | 392 | (no docstring) |
++| `shadow_marker(module)` | function | 397 | (no docstring) |
++| `stale_module_arguments(env, values)` | function | 401 | (no docstring) |
++| `frame_bindings(body, env)` | function | 409 | Invalidate special facts affected by visible writes to global aliases. |
++| `integer_literal(node)` | function | 426 | (no docstring) |
++| `argv_test(test, env)` | function | 435 | Evaluate only direct literal comparisons of a known argument vector. |
++| `import_state(env)` | function | 468 | (no docstring) |
++| `PendingCall` | class(Exception) | 472 | Suspend this analysis until the callee's import effects are available. |
++| `Extraction` | class | 476 | (no docstring) |
++| `Extraction.edge(self, owner, target, locations)` | method | 493 | (no docstring) |
++| `Extraction.gap(self, owner, location, reason)` | method | 496 | (no docstring) |
++| `Extraction.context(self, binding)` | method | 499 | (no docstring) |
++| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 513 | (no docstring) |
++| `Extraction.execute(self, owner, env)` | method | 524 | (no docstring) |
++| `Extraction.call_globals(self, owner, mod, env)` | method | 543 | (no docstring) |
++| `Extraction.load_indexed(self, owner, mod, imported, env, loc)` | method | 551 | Schedule the initializers for an import in package order. |
++| `Extraction.console_entry(self, root, loaded)` | method | 570 | Give a wrapped entry its own invocation node before following its body. |
++| `Extraction.analyze(self, root, argv, console)` | method | 586 | (no docstring) |
++| `Extraction.visit(self, binding)` | method | 620 | (no docstring) |
++| `Extraction.statement(self, owner, mod, node, env)` | method | 684 | (no docstring) |
++| `Extraction.merge_exits(env, exits)` | method | 849 | (no docstring) |
++| `Extraction.for_statement(self, owner, mod, node, env)` | method | 854 | (no docstring) |
++| `Extraction.literal_loop(node)` | method | 895 | (no docstring) |
++| `Extraction.suite(self, owner, mod, stmts, local)` | method | 899 | (no docstring) |
++| `Extraction.try_statement(self, owner, mod, node, env)` | method | 927 | (no docstring) |
++| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 977 | (no docstring) |
++| `Extraction.expr(self, owner, mod, node, env)` | method | 990 | (no docstring) |
++| `Extraction.literal_member(self, module, node, env)` | method | 1167 | (no docstring) |
++| `Extraction.literal_import(self, owner, mod, node, env, loc)` | method | 1176 | (no docstring) |
++| `AnalysisLimit` | class(ValueError) | 1188 | (no docstring) |
++| `certify(api, model, population, targets, directory)` | function | 1194 | Recompute and kernel-replay positive rows against this exact population. |
++| `proof_target(relation, values)` | function | 1220 | (no docstring) |
++| `infer(extraction, registries, reverse_target, audit)` | function | 1224 | (no docstring) |
++| `direct_body(fn)` | function | 1306 | (no docstring) |
++| `sole_parameter(fn)` | function | 1310 | (no docstring) |
++| `registry_subscript(node)` | function | 1318 | (no docstring) |
++| `decorator_store(factory)` | function | 1324 | Recognize a simple named decorator factory that stores and returns its handler. |
++| `assigned_tables(tree, bindings)` | function | 1349 | (no docstring) |
++| `imported_modules(expression, bindings)` | function | 1364 | Module qualifiers written in source, including dotted and renamed imports. |
++| `exported_registry_names(idx)` | function | 1373 | References through other modules that may expose a registry or its factory. |
++| `other_table_writes(tree, supported)` | function | 1403 | Treat table escapes and writes beyond the recognized subscript stores as ambiguous. |
++| `decorator_registrations(direct, factories)` | function | 1415 | Recognize the module-level decorator uses whose factory call is declared. |
++| `module_registrations(idx)` | function | 1430 | Source-validated literal table cells and decorator applications in module initialization. |
++| `unambiguous_registrations(idx)` | function | 1460 | (no docstring) |
++| `table_reads(idx, fn)` | function | 1466 | Exact direct subscript calls on a module-level name, with the literal key if available. |
++| `dispatch_gap_groups(gaps)` | function | 1486 | Count distinct root, owner, site and reason rows, ordered by frequency. |
++| `dispatch_context(idx, registrations, gaps)` | function | 1499 | Suggest v1 context only when a reachable lookup has a matching static registration. |
++| `safety_nodes(function)` | function | 1527 | Index lexical parents without crossing into a nested definition. |
++| `protected_tries(node, parents)` | function | 1540 | Yield handlers covering this site, from the innermost out. |
++| `safety_name(node, names)` | function | 1548 | (no docstring) |
++| `matches_handler(handler, names, types)` | function | 1558 | (no docstring) |
++| `possibly_reraises_json(statement, names, classes)` | function | 1564 | (no docstring) |
++| `decode_handled(node, parents, names, classes)` | function | 1584 | (no docstring) |
++| `matches_temporary_name(node, aliases, names)` | function | 1596 | (no docstring) |
++| `temporary_aliases(handle, parents, acquire, names)` | function | 1608 | (no docstring) |
++| `UnresolvedCleanup` | class(ValueError) | 1621 | The suppress arguments may fail before cleanup starts. |
++| `merge_bindings(paths)` | function | 1628 | A name must exist on every path. Its value may differ across paths. |
++| `assigned_names(target)` | function | 1637 | (no docstring) |
++| `interrupted_bindings(env, statements)` | function | 1647 | A failed reassignment can change identity, but deletion can unbind a name. |
++| `expression_writes(node)` | function | 1660 | Walrus targets in the evaluated header, stopping at separately evaluated suites. |
++| `possible_module_bindings(tree, name, package)` | function | 1675 | Collect lexical module writes, including conditional ones, without entering inner scopes. |
++| `forget_assignment_expressions(env, node)` | function | 1709 | Evaluation may replace an existing binding, including on a short-circuited path. |
++| `CleanupBindings` | class | 1719 | Definite bindings on completion and at entry to each suppress call. |
++| `CleanupBindings.namespace(self, name)` | method | 1729 | (no docstring) |
++| `CleanupBindings.read_namespace(self, name)` | method | 1742 | (no docstring) |
++| `CleanupBindings.suite(self, body, initial, package, observe)` | method | 1776 | (no docstring) |
++| `CleanupBindings.possible_attribute(self, owner, member, seen, *, via_star)` | method | 1894 | (no docstring) |
++| `CleanupBindings.package_attribute(self, owner, member, allow_submodule)` | method | 1924 | (no docstring) |
++| `CleanupBindings.ready(self, arg, env)` | method | 1936 | (no docstring) |
++| `native_stdlib_exports(name)` | function | 1964 | (no docstring) |
++| `temporary_cleanup(body, aliases, names, bindings)` | function | 1982 | (no docstring) |
++| `temporary_protected(node, parents, aliases, names, types, bindings)` | function | 2027 | (no docstring) |
++| `temporary_source(call)` | function | 2049 | (no docstring) |
++| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 2054 | (no docstring) |
++| `temporary_effect(function, acquire, parents, external, names, bindings)` | function | 2088 | (no docstring) |
++| `known_builtin_boundary(call, names)` | function | 2147 | (no docstring) |
++| `safety_report(args, root, dirs, revision, idx)` | function | 2153 | (no docstring) |
++| `declarations(context, idx, registrations)` | function | 2240 | (no docstring) |
++| `console_argv(argv)` | function | 2303 | (no docstring) |
++| `console_scenario(scenario)` | function | 2309 | Validate the shared console observation scenario. |
++| `console_definition(index, target)` | function | 2332 | Describe a synchronous definition and its corresponding trace identity. |
++| `console_entries(root)` | function | 2344 | Read the project script mapping and the bytes that define it. |
++| `console_target(name, entries)` | function | 2351 | Resolve a console script to an indexed module-level function. |
++| `report(args)` | function | 2359 | (no docstring) |
+ 
+ ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
+ Components: components.rules
+diff --git a/.devtools/components/receipts/25854bebf47b49f88bab8110d626ea73.json b/.devtools/components/receipts/25854bebf47b49f88bab8110d626ea73.json
+new file mode 100644
+index 0000000..5d09970
+--- /dev/null
++++ b/.devtools/components/receipts/25854bebf47b49f88bab8110d626ea73.json
+@@ -0,0 +1,61 @@
++{
++  "query": "call binding proof witness guard",
++  "time": "2026-12-07T21:18:49.063561+00:00",
++  "head": "a6d85a0ae68492be7b5cd7bd0f8dc7ab84d86c70",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "components.reach"
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/python_reach.py",
++      "symbols": [
++        "skills.components.scripts.python_reach.CleanupBindings",
++        "skills.components.scripts.python_reach.frame_bindings",
++        "skills.components.scripts.python_reach.Extraction.context",
++        "skills.components.scripts.python_reach.Extraction.call",
++        "skills.components.scripts.python_reach.Extraction.call_globals"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/phase_tool.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.phase_tool.traceability",
++        "skills.phase.process-phase.scripts.phase_tool.experiment_call"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "25854bebf47b49f88bab8110d626ea73"
++}
+diff --git a/.devtools/components/receipts/2f5973e5483b49a0b34f290bae68eb7c.json b/.devtools/components/receipts/2f5973e5483b49a0b34f290bae68eb7c.json
+new file mode 100644
+index 0000000..448c131
+--- /dev/null
++++ b/.devtools/components/receipts/2f5973e5483b49a0b34f290bae68eb7c.json
+@@ -0,0 +1,51 @@
++{
++  "query": "decorator wrapper forwarding",
++  "time": "2026-12-07T21:18:48.878902+00:00",
++  "head": "a6d85a0ae68492be7b5cd7bd0f8dc7ab84d86c70",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "components.index"
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/python_reach.py",
++      "symbols": [
++        "skills.components.scripts.python_reach.decorator_store",
++        "skills.components.scripts.python_reach.decorator_registrations",
++        "skills.components.scripts.python_reach.module_registrations"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "2f5973e5483b49a0b34f290bae68eb7c"
++}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index dd2648d..c9a93df 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -1,5 +1,2011 @@
+ {
+   "rows": {
++    "033389013bd69698cd1dfbfec36d4183525f9e1bd6b03111ed4df683577ab4c7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "046c1a9b21471bbb9bd9c52eb9ce9256d9d5423e1b82d740a1c9e9be4843814c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "06a581c6093fd853b76109c8fd8dfc58f0318ed6c70bfac6dfd013652beaae4f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "088308b253e4ddfd763f0750825647ea6538a99ea6a42fd489d21f2f9b635d75": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "108bd92b51c220d67c05cae43561b9d599bd34509ae1f731e02a3746c4415887": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "128f4f47cfb6dedbb4c3124ad35a683b10f6bbad37709aa1586ad15fbeb0c869": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "1796da72ec7256d53f29770dcce7ef9f6fe9bae00f4b96daba95724173df30e9": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "1d55025494319147a9de05b8f23660455b5c2d2904905798350acb9d3d299b20": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "30fa9416d0d2f21236d909c1e00e37c9152470f65894c89db96836bd09bfc1d5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "3cb9e3fece836c9c1d8705623894a71ea994489d30783005e8b35f4e43b88235": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "3df34e6d69d8ccf7bc0568a39cdefd5daa9700d8312ee9e4428865dd9e06fe95": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "3e8e604c504657338ca3461cd26b4f9ba8c0a4228e27debcc23a67ba83eda547": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "401bb1dfd2ef01c52e9e34bb2e4fadb11435db50311e3b12dad183378b522464": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "4258b761d08176b7e23f5e050315ec95ab5e14039b6f604e5ebc594ed26f3234": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "441cf096d4872b2ecf447f96ed2afcc062d00cf64b715ad6ec24f01c5dac6e4d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "4e624dd28ac9c4d2e9e6f5ecd58f9aa1cd6920e8e19f65ab8e2de6af56aa5a25": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "523dc129c48bf775d0ea71c0b4d7d16c8c7412a7afda132e2e005b828faca7fd": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "5614b98bbd692cfedb5609a2d7059149280a9f9cde54ff7aa41e1e36250ea01d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "5732353f913c9421b5f3021bd07f64201fbc48d0ee9c09dc185918837be7fab8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "5e80d5c5f93486695b03e616f8855704d4a7b9149dea09ee0704899806cfe3c4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "5fac72e7fd42c6417c1038c8f99eb9fc399f92dc274873bd69e84287974b9432": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "6003ba60a20154122b082766830de835f4ddcb4cc923e27e2fb4514d38802d22": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "62919342513925fc03027da624dfe29ed2b58b02c18a5ee281e1e549df74a0d9": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "67fd9a0fa3ca95b4f958b9eba8d098c739163555098aa0d94232c6e9f17d9fc4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "6e4afc729d209f30f9cf083ad83944dc5b010509265b9d6b961c50b26102a10b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "720957a2060130f1d6fa85d6cbe44422a1ef55014859ab592c33f20bb19782ef": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "737c2c209e7e3c6d93e930b6457708e638c584657ba0d2796866014d246694e7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "77b9e232656d54e2e6bfa9858cc26cd071c2fb0bb00ccf17a497f6e5eff6adc1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "784f938ff6b93057bbe64b4ec20b47a37470a0e6b856f8081077adb62563454d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "796a86f722d160b4ada0502eab98a2c88ea2715c2d4ae237db18c30240e1ae9b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "7f165acc75ffcb7ce1f803bf5a702f04423b91bf00c859b7731bc7f290530bf1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "833c7cb00e7f0342adcfe0ce1fc536eec080282e1e5e35f3d6a7ade831ae261b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "83bd52939dff39bd12ba1bf670756615050527eaf0c672c124c7bf8b35d61ae2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "84e8f3e1ba785337ffd866af0c3608bfa96017859423a8913b87393713b2fedf": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "85259fe7583934e45a1be6dcc18065e04cf942ac98c92bf7f66a14a62bf19e4c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "860b62cf0cf8018107df3152610df710b92aba291f6b58628cddb3a2fdcddcdd": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction._call_expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "8a4beb8e2edffdb4370f772d7261d612851d5355546891b530f8eb8124137268": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "8a828188d86daf08937c5f70fba9576d0cd5ef72921dda390d2bcf0c98537c9d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "8d015023829adbae934004564f7f90d4f2fefe217a91954a14c5078a5723e82c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "93b1f843bcd6533e9b3597fb11d436e32cbc0fe75fdb1f67fe519e9fbc667428": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "95411cb996c8c4665d26d147f12b502c1909d2270b531dcc890b2a7eceb68024": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "97f863ad4d435dbb895aa6f278c19507a78c6097b9ffa8c784358bcf7b7c584b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "a87accda50e583cf7ffedd5d93acf6f785d3eecea7142cad1ad24e9e2aacb274": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "a9089a469fb5b0bb9a07f05af8c3f1fd3cf81e232fe59d377fb234613e8a26d0": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "b162901f1d7ac542beb02f46d5b8a7c8b6540db19e37c40df288cfdc97d72022": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "b6f26efac4fc191de5c8951ae802c4ebc72467f447ec45cb12ca4065aa5e19c6": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c00c235ea4ca8a0269d44f0a750765ee44cc6b70a36a1a464072519002ef785b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c1fa8a0c0c1c3f84b6782238e4147e3515fa97fa7fb3727e50df12d60105b608": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c68e6b8f67b9ed06c2e6b25d68fb19c54decf45e43f9a96dcad2612b3f95e738": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "cd45cf0602ba53677dc646f55b46ea99ff7860eb2fad1fd6cedf070273fca2fa": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed lines obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "cf3182c6606a6354e1803002b04127d1336fa477ff9fc4996e5b12817bf929ab": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "e6e5e6b00196e36bbfe758f1b210c4f7fe706ad2b78fd555523fd1c6a3f1ef7b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "e915baf8b86f5a9e4fe0db4154d405f8f4d142c5508fac46999667941ae0d344": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "ec5f043240865d82b558b2124a57ddb3c822b86340b1ce44dd7dc60fddd6b432": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "f0808084742700448715bff6cbcb5bcf65a0791d048c577f08c4745b523175a5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "f55ca36826147eef2bc7cf9dd4867bb1cdc3095a8137fdb6eb65094b41191dce": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "f7cf377f6de70bbdf3557901ecb459b5b4380fc39a6f74826f125723ecde978f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "f881bc33cf31e015f6b0e6b5fad335584b4f53d39ca09845d2659ebd70d904a1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "fca2cf01656616787cd5da199a93254f318851667eb4a9fdb1c5e3becc4b5f50": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "00e77546760525d412520a5d2fcc10faefe98669a6162a28d4ead4637183b4f0": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "010713875bfeef5236f37adbf4f6adee30017f5359259ce8b6c92e46b731676b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "0197e4eae91c3567d3c6ff50b743669b09fc6506f6f15a012139c28193f802a0": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "05aa9e0e288baec48134ef5d999bfdf9a17e1233ef3f688fc57132c52b286a45": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "077b7ec880f377fa6f9c919215032d1c9fef4f5fb5c7c43dedc9c97841f90596": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "0b155d6394679edc840db1e13339969c0880865a685ce8adc9ae9835d45f24c4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "136804e3d6edd50f36e38487c298a79f9635529af786fea16d2b0895ee908a1a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "13ec9faedcc17b480d2731eb86b4b3ec1ea799d9c61a04a36a98895594907f44": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "1773999ae3e53fd13b1b8af847eec1d70a5c400933e8cac9c6b2e702c68401f3": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "18d43c7bf50a621f131710f65c1bdf709e130476d264cf1833473aab6054f83d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "1cedf0ea10412868046495baaa8a0fde0553778a58c1b943b40f96415edc0761": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "227a7f129da0c3672d98f9ce76aa47ccbf4a62d212f016f39e6e7009d2519573": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "249e9b056a650613cc492275b608fdd378a7fb86044843d92fe7f0e560ceea36": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "2adb5f655ef23a788ad2167d76bd2e0a234ceb7c18ec5a61364872fa622c334f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "2d1c4f84491f123a84e09786c320db9c084f7ef1266895632c61017664298cf7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "314e4b06a56150ba9038178f93aa1b4e06f244328c179af5984157eaec5e1c78": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "36cb61ecc1a81af5d4264724f25a090d65c54da488ad94a7c66884d64bde611f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "3a440a681369442b387fb8a300c20f40475a5567289f90efb3c21fbf150d2140": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "3bb878ac61af1c4618a2447e964486e5168f3d890f3bdcb3aacef963cbe08a03": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "3d417ebeb58f3043247f24afc436d672e1d0b046ca3a8c9104e0b478194e760f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "4362ef9a582b688800a2328fc3baa2205e8e6516da6cd8448435cbaf91fc7c89": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "43d302c091072a82353b296f86f05d04c9e229b1ec2f769b87479c95a63354cd": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "44a97abb2f9a77f81c85f92dd62841d4b9aaf9e2cd9a30ce6ca70c386a4f4fe5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "45c2c19a3638a5d60a6654c2edd7dfa6194b8cf379e707554262e9fcfd355c1f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "481376db4d3e4307b511ab47ad6102abf29743436c28f4cacf32ae5bb8b5e83e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "48958f64071e2a876f8c2380248b28682e42e2711cd742ea4955220e351ef90b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "4b70b6583cd6221fdbe8a1120ad785080d25ca78231e8291205006ff378c367d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "52dd3f3b92928ca20e39493016bffb2d9462c8eccb2994388d1cbd1197002fcd": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "5679bdd06c90cc34e0373399fd8a3ffd81023120a332a5ffafc5412ba4a53550": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "5f1c590a86ab9ab386dafe3b517834478d194dbd4209a30ed0e0c3bbd72a9376": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "5f6a64d16e34660118bfeed57acbd7b6a0dece0a45df34b6878e4edc188927b0": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "6242bcce7232072c4933fd0fc62b36835d3eae5184ddfd4979682e2b83aa230e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "63d76b3126906ab11dd128a6ad6da0388a8a142eff824634d8e857c5f97156e4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "655a5744af91fc0b6df8195ee4fa5e6bcce00eeb517f5bc7df9c740539a06cda": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "69b29682e2463671ad3b7f61b890225f87abe0f4e9d2becdf63e9cc27fff3c82": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "733918596e6f0a238b38bc4e7663bb9e9ec1fc7d2449f528ab1b0a54a7376541": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "7de8494d99f52767b9a532e907f247c35f106a37d7b5c8ef27dfda48594cc27d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "81c358c1adb6010b2fc13cddbcc6598e7caae8b91e16cf62491c5850fd112914": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "8dbc8919dfc0996ef5eaa925972cef93d6531adc85bf2facab445378aecf70b4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "937be965aae7b561c1d2fbe2eacc53b66f4e25a63964f2ca1cbf610438c4e00a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction._call_expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "9d746b6721cb8c68e6869e6529bf8574ffbce283f3d0a5f3730409896bf233a1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "9f7681c9f5b2602cbfc5334bb4176b9854c7a6bf204ce384e96b80df4bf6fc26": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "a47bf2d5689fb369c3230a35ebc46f9eeaf49419a300c2a692298b818c704af6": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "abaccb06fa7ba23611b5205b51bbc666a164535077b7b9f4871188c1a669f490": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "abdbaac6dc5066e78b20d410c297beebc017836219dbc518a7d14c6a8334532f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "b3ba24a8cd735d1fbec5e74a215079407c7dd2daec2689ed909e77a28a7b5840": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "bda031f553c1b31980acaa7149be6aef5e2c36bbb3f84910f4fce0b45468b9c9": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c2bb8c867ac834317ad35a219aca29e04eaa0ab3b78b0850376f5cf9a047ef45": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c4198e070160ab5fdd946a455c16c219fb8666a5837738cf07f13ac8315dbd8b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c5689dd5ac2969167029fe157bcd0c43fc92ab2e1a88d7ae150a6caecb877214": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c6f61eba277b107be3f2387ba77ed0f8c9e020356f5d1bf8e498b935e4d8dc85": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c8f1f7012b54b3afc045b1370330c85137af52f971e9e8646bba757f9687d940": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed lines obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "cd72426d00bd256dcf7a94fcb7fd7294fe98d6c948c2a0d1060d479221150752": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "d5744b290511a5c4b2544d1768e51c3af31a29b13e728c08f700e68f17525b19": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "d852aa43f5a402e88f190791cd832fb0ffd151bb18fb4967932821f21f0acda7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "e47c3a5981a4f56fd63b455503a0a5e793f6157a32550bb2fc61e6e397772153": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "ead98d94017de2549dab88ba8735b4d95b8583ab23bb12e1a59e4c780237c856": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "f418a8babdb6a26647832f91efc482d73baf4f1ee8d260608e3af35382744341": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "f48207de03f6b7643233673e33824ee3c6a9027bd7be924d7a24889732bb89bb": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "0146bffe1a3473da28c0ce06dedc15fff22501aa03530878d839fa49d5bca093": {
+       "base": {
+         "argv": [
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/answers.json b/.planning/milestones/python-command-reachability/notes/command-corpus/answers.json
+index e68d3a5..02280b9 100644
+--- a/.planning/milestones/python-command-reachability/notes/command-corpus/answers.json
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/answers.json
+@@ -13,5 +13,8 @@
+     "unseen",
+     "unseen",
+     "unseen"
++  ],
++  "wrapped": [
++    "entered"
+   ]
+ }
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/cli.py b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/cli.py
+index 4e10e56..7dcc5da 100644
+--- a/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/cli.py
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/cli.py
+@@ -12,5 +12,7 @@ def main():
+         return import_module("paper.render").run(Path(sys.argv[2]))
+     if sys.argv[1:2] == ["scan"]:
+         return import_module("paper.scan").run(Path(sys.argv[2]))
++    if sys.argv[1:2] == ["wrapped"]:
++        return import_module("paper.wrapping").wrapped_route()
+     print(f"{sys.argv[0]} expects render or scan")
+     raise SystemExit(7)
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py
+new file mode 100644
+index 0000000..e61f8d6
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py
+@@ -0,0 +1,45 @@
++"""Forwarding decorator acceptance controls."""
++
++from functools import wraps
++
++
++def handler():
++    pass
++
++
++def relay(captured):
++    @wraps(captured)
++    def wrapper(*args, **kwargs):
++        return captured(*args, **kwargs)
++    return wrapper
++
++
++def guarded(captured):
++    def wrapper(*args, **kwargs):
++        if not kwargs.get("done", False):
++            return None
++        return captured(*args, **kwargs)
++    return wrapper
++
++
++def never(captured):
++    @wraps(captured)
++    def wrapper(*args, **kwargs):
++        return None
++    return wrapper
++
++
++def rebound(captured):
++    def wrapper(*args, **kwargs):
++        captured = None
++        return captured(*args, **kwargs)
++    return wrapper
++
++
++@relay
++def packaged(value, *, done=False):
++    handler()
++
++
++def wrapped_route():
++    return packaged("sample", done=True)
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/wrapped.json b/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/wrapped.json
+new file mode 100644
+index 0000000..150d207
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/wrapped.json
+@@ -0,0 +1,12 @@
++{
++  "version": 1,
++  "console": "paper",
++  "argv": [
++    "wrapped"
++  ],
++  "targets": [
++    "paper.wrapping:handler"
++  ],
++  "expect_exit": 0,
++  "expect_stdout": ""
++}
+diff --git a/.planning/milestones/python-command-reachability/notes/phase-3-owner-ruling.md b/.planning/milestones/python-command-reachability/notes/phase-3-owner-ruling.md
+new file mode 100644
+index 0000000..8fef813
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/phase-3-owner-ruling.md
+@@ -0,0 +1,3 @@
++# Phase 3 owner gate
++
++Delegated approval (auto=true), December 7, 2026, over [the spec](phase-3-spec.md) SHA-256 `5814ac00dfbd2e67ced7a5a5f0f39654b5c4f0d4de580531f5f2909b17fa5ca8`. The milestone intake authorizes this corpus-first ruling and the review budget.
+diff --git a/.planning/milestones/python-command-reachability/notes/phase-3-reach-start.json b/.planning/milestones/python-command-reachability/notes/phase-3-reach-start.json
+new file mode 100644
+index 0000000..7baaad4
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/phase-3-reach-start.json
+@@ -0,0 +1 @@
++{"base": "2259ecb99216901a1c59ac84271693e300780ce7", "start": "a6d85a0ae68492be7b5cd7bd0f8dc7ab84d86c70", "target": "origin/main", "target_sha": "2259ecb99216901a1c59ac84271693e300780ce7", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/python-command-reachability/notes/phase-3-spec.md b/.planning/milestones/python-command-reachability/notes/phase-3-spec.md
+new file mode 100644
+index 0000000..f437efb
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/phase-3-spec.md
+@@ -0,0 +1,41 @@
++# Phase 3 · Follow source-visible forwarding decorators
++
++**Delegated approval (auto=true), December 7, 2026.** The reviewed milestone plan §4 P3, §9 and [verification selections](plan-gate-checks.md) govern this phase. Reuse Phase 2’s pinned console query and witness model. The new fixture is part of the same console package.
++
++## Criteria and boundaries
++
++| Requirement | Control |
++|---|---|
++| **A source-visible wrapper forwards ordinary arguments.** | A local decorator defines and returns a synchronous variadic wrapper. The wrapper calls the captured input through its own positional and keyword arguments. Ordinary caller keyword binding is checked at the receiving function. |
++| **The witness explains the call.** | Check source spans for application, wrapper invocation, the call to the captured definition, and any forwarding guard. |
++| **Metadata alone adds no call.** | A recognized `functools.wraps` around a forwarding wrapper retains its witness. The metadata-only wrapper never reaches the captured handler. |
++| **Early return and rebinding stay sound.** | An early return yields no handler call. A captured name rebound before forwarding and a decorator stack remain gaps. A known guard selects the appropriate path before scheduling. |
++| **Advisory behavior remains qualified.** | Unsupported decorators keep both a source gap and the associated reverse/candidate qualification. Legacy cache and registry cases remain covered. |
++
++Reuse the existing `Index` bindings, extractor context allocation, call binding and proof sites. The supported grammar is one module-local, undecorated factory function, one captured positional input and one nested synchronous variadic wrapper returned by name. The wrapper may use recognized `wraps(captured)` metadata. Its bounded suite consists of pass, string docstrings, returns and small conditionals on simple boolean literals or a literal-key lookup on the keyword arguments. The only supported forwarding expression calls the unchanged captured input with exactly the wrapper’s positional and keyword collections. Unsupported effects, rebindings, and wrapper stacks preserve a gap. Existing static query and evidence formats carry the new spans without a schema change.
++
++Ordinary positional and named keyword call sites bind arguments through the existing extractor. A proven false guard or unconditional early return excludes the forwarding edge. A supported unknown boolean preserves the conditional path and cites the guard. The model neither executes decorators nor derives reachability from metadata. Decorated entry roots must preserve unsupported gaps and stop claiming a body that never forwards when the supported wrapper rules establish that outcome.
++
++## Standing rules and gates
++
++- **A script change comes with a test.** The worker and public CLI are exercised through the expanded console fixture and wrapper controls.
++- **The plugins are rebuilt, and released under a new version.** Bump once and produce both packaged copies and the refreshed index.
++- **A wording change says what prompted it.** Describe when the previously opaque decorator has source evidence and where the qualified gap remains.
++- **Shared skills stay general.** The wrapper grammar uses ordinary Python bindings.
++- **Both agents read the same file.** Verify the worker and reference in both plugins and the supported sync layout.
++- **Captures on the site are real output.** Run the supported and unsupported wrapper cases through the shipped command.
++- **The page that describes it is updated too.** Update the adoption guide and reach reference.
++
++Use the corpus-first approval gate and keep the literal argument and decorator registry controls. Run the four selected compatibility suites, component and build checks, staged and committed-range checks, and phase reachability. The close owns the full repository suite. One initial Claude Opus diff review and a bounded repair round are authorized by the milestone intake.
++
++## Delegated ruling
++
++The milestone intake supplies the delegated spec approval and the one-initial and one-repair Claude Opus review budget. Adopt the guarded variadic wrapper grammar above. The approval instrument is the shared fixture with separately checked route expectations and eleven executable selectors. The predecessor corpus exited 1 with six failures and five matching controls. The missing cases cover actual forwarding and misattributed decorated roots.
++
++The reuse decision is `e958c1020d7c411b843b591d139ab236` from receipts `2f5973e5483b49a0b34f290bae68eb7c` and `25854bebf47b49f88bab8110d626ea73`. The implementability sweep verified that the existing call binder can receive original arguments and that the witness can carry decorator, guard and invocation spans without admitting a new public definition type. A console entry supplies no Python positional or keyword arguments.
++
++## Implementation findings
++
++The shared wrapped route now produces a handler witness in the shipped CLI. Known early returns and metadata-only wrappers produce no captured handler witness, including at selected console roots. Rebinding and stacked decorators retain named gaps. Original positional and keyword callbacks enter only through supported binding. Both delivered plugins and sync reproduce the route. The selected suite exited 0 with 239 passed. The staged replay gate covered all 49 cumulative and 10 phase-local obligations.
++
++The first review oracles reproduced four failures. A supported factory now has an explicit definition-time witness. Wildcard imports make the factory and wraps bindings uncertain. A console entry with an unsupported wrapper retains the legacy body query with a definition-time gap. These repairs keep the declared Phase 3 source grammar and legacy boundaries.
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 9adbab1..f0768f0 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.69
++0.1.70
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 8bf6138..4db3c74 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -572,6 +572,17 @@ paper.idle:run  unseen</pre>
+   src/paper/cli.py:12:15-12:44
+   src/paper/cli.py:12:15-12:67
+ unresolved literal importlib.import_module target at src/paper/cli.py:12:15-12:52</pre>
++    <h3 id="forwarding-wrapper">Read a forwarding-wrapper witness</h3>
++    <p>A supported wrapper’s evidence includes the decorator application and the captured function call. A separate query through a stacked decorator keeps its unresolved call gap.</p>
++    <pre>paper.wrapping:handler
++  src/paper/cli.py:15:7-15:35
++  src/paper/cli.py:16:15-16:46
++  src/paper/cli.py:16:15-16:62
++  src/paper/wrapping.py:39:1-39:6
++  src/paper/wrapping.py:13:15-13:40
++  src/paper/wrapping.py:45:11-45:40
++  src/paper/wrapping.py:41:4-41:13
++decorated or deferred callable at src/paper/unsupported.py:5:13-5:22</pre>
+     <h3>Review dispatch gaps for a selected root</h3>
+     <p>Add <code>--dispatch-root COMMAND</code> to the inspector to analyze the committed project at the selected root. The report counts distinct gaps and offers source-spanned declarations for matching stage tables and decorator registries. Reuse the suggested context in the same reachability query to check its conditional relationship.</p>
+     <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --dispatch-root COMMAND --json</pre>
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index ff6524b..5f476aa 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.69",
++  "version": "0.1.70",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/components/references/reach.md b/plugins/dvtm/skills/components/references/reach.md
+index 6ce1819..2f7baf8 100644
+--- a/plugins/dvtm/skills/components/references/reach.md
++++ b/plugins/dvtm/skills/components/references/reach.md
+@@ -53,6 +53,12 @@ The revision-named form reads regular source files, package metadata and any rel
+ 
+ A direct equality or inequality test on a known `sys.argv` index or integer slice can select a branch before the worker schedules its calls. A write or escape that makes the argument vector uncertain preserves alternative paths. The worker follows an unambiguous, bound `importlib.import_module` call with a literal absolute module name. A named call on that value cites the import and call spans. An import without a call establishes only initialization. Computed names and shadowed or ambiguous bindings preserve gaps.
+ 
++## Follow a source-visible forwarding wrapper
++
++The query recognizes a small synchronous decorator shape. A module-local factory accepts a function, defines a variadic wrapper and returns it. A supported wrapper forwards its positional and keyword arguments to the unchanged captured function. The witness identifies the decorator application, the call of the wrapper and the call of the captured function. If forwarding is guarded, the guard span stays in the witness. An ordinary argument mismatch remains unresolved.
++
++The standard-library `functools.wraps` pattern can preserve metadata on a supported wrapper. The call witness comes from the forwarding statement. A wrapper can return early without a handler witness. Rebinding, wildcard imports, unsupported effects and decorator stacks retain a dispatch gap. A selected console root with an unsupported wrapper retains its legacy body query and that gap. When the console entry itself is wrapped, the selected invocation supplies no Python call arguments.
++
+ ## Dispatch context suggestions
+ 
+ Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
+diff --git a/plugins/dvtm/skills/components/scripts/python_reach.py b/plugins/dvtm/skills/components/scripts/python_reach.py
+index 5f25872..cd13843 100644
+--- a/plugins/dvtm/skills/components/scripts/python_reach.py
++++ b/plugins/dvtm/skills/components/scripts/python_reach.py
+@@ -151,6 +151,7 @@ class Index:
+ 
+         if "functools" in self.modules:
+             self.cached.clear()  # A checkout-local module can shadow the standard library.
++        self.forwarders = forwarding_wrappers(self)
+ 
+     def bind_import(self, mod, node, env):
+         package = mod if self.modules[mod][0].stem == "__init__" else mod.rpartition(".")[0]
+@@ -235,6 +236,155 @@ class Index:
+         return val
+ 
+ 
++def suite_without_docstring(body):
++    if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
++        if isinstance(body[0].value.value, str):
++            return body[1:]
++    return body
++
++
++def wrapper_guard(test, keywords_name, supplied):
++    if isinstance(test, ast.Constant) and (test.value is None or type(test.value) is bool):
++        return bool(test.value)
++    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
++        answer = wrapper_guard(test.operand, keywords_name, supplied)
++        return None if answer is None else not answer
++    if (isinstance(test, ast.Call) and isinstance(test.func, ast.Attribute)
++            and isinstance(test.func.value, ast.Name) and test.func.value.id == keywords_name
++            and test.func.attr == "get" and not test.keywords and len(test.args) in (1, 2)
++            and isinstance(test.args[0], ast.Constant) and isinstance(test.args[0].value, str)):
++        default = test.args[1] if len(test.args) == 2 else ast.Constant(None)
++        if isinstance(default, ast.Constant) and (default.value is None or type(default.value) is bool):
++            return None if supplied is None else supplied.get(test.args[0].value, bool(default.value))
++    raise ValueError("unmodeled wrapper guard")
++
++
++def forwarding_paths(body, captured, args_name, kwargs_name, supplied, *, validate=False, guards=()):
++    """Collect the guarded calls made by a small, side-effect-free wrapper suite."""
++    for position, stmt in enumerate(body):
++        if isinstance(stmt, ast.Pass):
++            continue
++        if isinstance(stmt, ast.If):
++            guard = wrapper_guard(stmt.test, kwargs_name, supplied)
++            branches = (stmt.body, stmt.orelse) if validate or guard is None else (stmt.body if guard else stmt.orelse,)
++            return [edge for branch in branches
++                    for edge in forwarding_paths(branch + body[position + 1:], captured, args_name, kwargs_name,
++                                                 supplied, validate=validate, guards=(*guards, stmt.test))]
++        if isinstance(stmt, ast.Return):
++            node = stmt.value
++            if node is None or isinstance(node, ast.Constant):
++                return []
++            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == captured
++                    and len(node.args) == len(node.keywords) == 1 and isinstance(node.args[0], ast.Starred)
++                    and isinstance(node.args[0].value, ast.Name) and node.args[0].value.id == args_name
++                    and node.keywords[0].arg is None and isinstance(node.keywords[0].value, ast.Name)
++                    and node.keywords[0].value.id == kwargs_name):
++                return [(*guards, node)]
++        raise ValueError("unmodeled forwarding wrapper")
++    return []
++
++
++def stable_binding(tree, name):
++    """Return the single module-level statement that can bind a name."""
++    match = None
++    for stmt in tree.body:
++        names = writes([stmt])
++        if "*" in names:
++            return None
++        if name in names:
++            if match is not None:
++                return None
++            match = stmt
++    return match
++
++
++def wraps_metadata(index, mod, tree, expression, captured, before):
++    if ("functools" in index.modules or not isinstance(expression, ast.Call)
++            or expression.keywords or len(expression.args) != 1 or not isinstance(expression.args[0], ast.Name)
++            or expression.args[0].id != captured):
++        return False
++    callee = expression.func
++    if isinstance(callee, ast.Name):
++        name, expected = callee.id, ("symbol", "functools:wraps")
++    elif isinstance(callee, ast.Attribute) and callee.attr == "wraps" and isinstance(callee.value, ast.Name):
++        name, expected = callee.value.id, ("module", "functools")
++    else:
++        return False
++    binding = stable_binding(tree, name)
++    return (isinstance(binding, (ast.Import, ast.ImportFrom)) and binding.lineno < before
++            and name != captured and index.names[mod].get(name) == expected)
++
++
++def wrapper_shape(index, mod, tree, factory, application):
++    names = factory.args
++    parameters = names.posonlyargs + names.args
++    if (factory.decorator_list or len(parameters) != 1 or names.vararg or names.kwarg or names.kwonlyargs
++            or names.defaults or factory.returns or parameters[0].annotation):
++        return None
++    captured = parameters[0].arg
++    body = suite_without_docstring(factory.body)
++    if (len(body) != 2 or not isinstance(body[0], ast.FunctionDef) or not isinstance(body[1], ast.Return)
++            or not isinstance(body[1].value, ast.Name) or body[1].value.id != body[0].name):
++        return None
++    wrapper = body[0]
++    formals = wrapper.args
++    if (wrapper.name == captured or wrapper.returns or not formals.vararg or not formals.kwarg
++            or formals.posonlyargs or formals.args or formals.kwonlyargs
++            or formals.vararg.annotation or formals.kwarg.annotation
++            or captured in {formals.vararg.arg, formals.kwarg.arg}):
++        return None
++    decorators = wrapper.decorator_list
++    if decorators and (len(decorators) != 1
++                       or not wraps_metadata(index, mod, tree, decorators[0], captured, application.lineno)
++                       or any(isinstance(part, ast.Name) and part.id == wrapper.name for part in ast.walk(decorators[0]))):
++        return None
++    body = suite_without_docstring(wrapper.body)
++    if sum(isinstance(part, ast.If) for stmt in body for part in ast.walk(stmt)) > 4:
++        return None
++    params = captured, formals.vararg.arg, formals.kwarg.arg
++    try:
++        forwarding_paths(body, *params, None, validate=True)
++    except ValueError:
++        return None
++    return body, params
++
++
++def forwarding_wrappers(index):
++    wrappers = {}
++    for key, definition in index.functions.items():
++        if not isinstance(definition, ast.FunctionDef) or len(definition.decorator_list) != 1:
++            continue
++        application = definition.decorator_list[0]
++        if not isinstance(application, ast.Name):
++            continue
++        mod = key.split(":", 1)[0]
++        path, tree = index.modules[mod]
++        factory = stable_binding(tree, application.id)
++        if not isinstance(factory, ast.FunctionDef) or factory.lineno >= definition.lineno:
++            continue
++        shape = wrapper_shape(index, mod, tree, factory, application)
++        if shape is not None:
++            wrappers[key] = path, application, *shape
++    return wrappers
++
++
++def missing_forwarded_arguments(definition, positional_count, provided_keywords):
++    formals = definition.args
++    positional = formals.posonlyargs + formals.args
++    required = {param.arg for param in positional[:len(positional) - len(formals.defaults)]}
++    required.update(param.arg for param, default in zip(formals.kwonlyargs, formals.kw_defaults) if default is None)
++    received = {param.arg for param in positional[:positional_count]} | set(provided_keywords)
++    return bool(required - received)
++
++
++def forwarding_sites(wrapper, supplied):
++    path, application, body, params = wrapper
++    choices = forwarding_paths(body, *params, supplied)
++    if not choices:
++        return []
++    return [site(path, part) for part in (application, *choices[0])]
++
++
+ ARGV_STATE = "<console argv>"
+ IMPORTLIB_STATE = "<literal import loader>"
+ 
+@@ -417,7 +567,23 @@ class Extraction:
+                 self.gap(owner, loc, "conditional import cache state")
+             env[marker] = ("loaded",)
+ 
+-    def analyze(self, root, argv=None):
++    def console_entry(self, root, loaded):
++        """Give a wrapped entry its own invocation node before following its body."""
++        definition = self.idx.functions[root]
++        wrapper = self.idx.forwarders.get(root)
++        if wrapper is None:
++            return self.execute(root, loaded)
++        entry = self.context((root, ("<decorated console>",), (), ()))
++        self.edges.pop((entry, "", root))
++        locations = forwarding_sites(wrapper, {})
++        if locations:
++            if missing_forwarded_arguments(definition, 0, ()):
++                self.gap(entry, locations[-1], "unmodeled argument binding")
++            else:
++                self.edge(entry, self.execute(root, loaded), locations)
++        return entry
++
++    def analyze(self, root, argv=None, console=False):
+         loaded = {} if argv is None else {ARGV_STATE: ("argv", tuple(argv))}
+         initializers = []
+         # A function entry presupposes import-time execution of its package and module.
+@@ -434,7 +600,7 @@ class Extraction:
+                 if marker not in loaded:
+                     initializers.append((self.execute(initial, loaded), anchor))
+                     loaded[marker] = ("loaded",)
+-        self.entry = self.execute(root, loaded)
++        self.entry = self.console_entry(root, loaded) if console else self.execute(root, loaded)
+         for initial, anchor in initializers:
+             self.edge(self.entry, initial, [anchor])
+         # The worklist explores alternative import paths without a process-wide
+@@ -542,7 +708,12 @@ class Extraction:
+                 for annotation in [node.returns, *(a.annotation for a in ast.walk(node.args) if isinstance(a, ast.arg))]:
+                     if annotation is not None:
+                         self.expr(owner, mod, annotation, env)
+-            if node.decorator_list:
++            key = f"{mod}:{node.name}"
++            modeled_wrapper = key in self.idx.forwarders and self.idx.functions.get(key) is node
++            if modeled_wrapper:
++                application = node.decorator_list[0]
++                self.edge(owner, f"{mod}:{application.id}", [site(path, application)])
++            elif node.decorator_list:
+                 lose_argv(env)
+                 self.gap(owner, loc, "definition-time decorator dispatch")
+             if isinstance(node, ast.ClassDef) and (node.bases or node.keywords):
+@@ -907,12 +1078,21 @@ class Extraction:
+         if key in self.idx.functions:
+             definition = self.idx.functions[key]
+             cache_site = self.idx.cached.get(key)
+-            if (definition.decorator_list and not cache_site) or isinstance(definition, ast.AsyncFunctionDef) or any(
++            wrapper = self.idx.forwarders.get(key)
++            if (definition.decorator_list and not cache_site and wrapper is None) or isinstance(definition, ast.AsyncFunctionDef) or any(
+                     isinstance(n, (ast.Yield, ast.YieldFrom)) for n in ast.walk(definition)):
+                 lose_argv(env)
+                 self.deferred_calls[key].add((owner, loc))
+                 self.gap(owner, loc, "decorated or deferred callable")
+                 return UNKNOWN
++            forwarded = []
++            if wrapper is not None:
++                supplied = {kw.arg: bool(kw.value.value) if isinstance(kw.value, ast.Constant)
++                            and (kw.value.value is None or type(kw.value.value) is bool) else None
++                            for kw in node.keywords}
++                forwarded = forwarding_sites(wrapper, None if None in supplied else supplied)
++                if not forwarded:
++                    return UNKNOWN
+             positional = definition.args.posonlyargs + definition.args.args
+             formals = [a.arg for a in positional + definition.args.kwonlyargs]
+             if (any(isinstance(a, ast.Starred) for a in node.args) or len(values) > len(positional)
+@@ -920,8 +1100,13 @@ class Extraction:
+                        for k in keywords)):
+                 stale_module_arguments(env, (*values, *keywords.values()))
+                 self.gap(owner, loc, "unmodeled argument binding")
++                if wrapper is not None:
++                    return UNKNOWN
+                 arguments = ()
+             else:
++                if wrapper is not None and missing_forwarded_arguments(definition, len(values), keywords):
++                    self.gap(owner, loc, "unmodeled argument binding")
++                    return UNKNOWN
+                 arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
+             # During initialization a queued invocation must read the bindings
+             # at this call site, including through calls into another module.
+@@ -932,13 +1117,13 @@ class Extraction:
+                 origin = creation, dest
+                 binding = self.field_origins.setdefault(origin, f"@field{len(self.field_origins)}")
+                 self.field_calls.add((owner, invocation, binding, declaration))
+-                self.field_conditions[owner, invocation, binding, declaration] = tuple(self.conditions + ([cache_site] if cache_site else []) + proof)
++                self.field_conditions[owner, invocation, binding, declaration] = tuple(self.conditions + forwarded + ([cache_site] if cache_site else []) + proof)
+                 self.field_bindings.add((binding, declaration, dest))
+             else:
+                 if isinstance(node.func, ast.Name):
+                     name = node.func.id
+                     proof = self.idx.import_chain(mod, name, env.get(name)) + proof
+-                self.edge(owner, dest, ([cache_site] if cache_site else []) + proof)
++                self.edge(owner, dest, forwarded + ([cache_site] if cache_site else []) + proof)
+         elif key in self.idx.classes:
+             lose_argv(env)
+             fields = self.idx.positional_fields(key)
+@@ -2234,7 +2419,7 @@ def report(args):
+                 raise ValueError(f"unknown root: {entry}")
+             extraction = Extraction(idx, loaders)
+             invocation = [label.removeprefix("console:"), *argv] if argv is not None and label.startswith("console:") else None
+-            extraction.analyze(entry, argv=invocation)
++            extraction.analyze(entry, argv=invocation, console=label.startswith("console:"))
+             paths, unresolved, retained = infer(
+                 extraction, registries, target if args["mode"] == "reverse" else None, audit)
+             reached_gap_sites = {(extraction.owners.get(node, node), loc) for node, loc in unresolved}
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index f5f1dc7..d7bf746 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.69",
++  "version": "0.1.70",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/components/references/reach.md b/plugins/dvtp/skills/components/references/reach.md
+index 6ce1819..2f7baf8 100644
+--- a/plugins/dvtp/skills/components/references/reach.md
++++ b/plugins/dvtp/skills/components/references/reach.md
+@@ -53,6 +53,12 @@ The revision-named form reads regular source files, package metadata and any rel
+ 
+ A direct equality or inequality test on a known `sys.argv` index or integer slice can select a branch before the worker schedules its calls. A write or escape that makes the argument vector uncertain preserves alternative paths. The worker follows an unambiguous, bound `importlib.import_module` call with a literal absolute module name. A named call on that value cites the import and call spans. An import without a call establishes only initialization. Computed names and shadowed or ambiguous bindings preserve gaps.
+ 
++## Follow a source-visible forwarding wrapper
++
++The query recognizes a small synchronous decorator shape. A module-local factory accepts a function, defines a variadic wrapper and returns it. A supported wrapper forwards its positional and keyword arguments to the unchanged captured function. The witness identifies the decorator application, the call of the wrapper and the call of the captured function. If forwarding is guarded, the guard span stays in the witness. An ordinary argument mismatch remains unresolved.
++
++The standard-library `functools.wraps` pattern can preserve metadata on a supported wrapper. The call witness comes from the forwarding statement. A wrapper can return early without a handler witness. Rebinding, wildcard imports, unsupported effects and decorator stacks retain a dispatch gap. A selected console root with an unsupported wrapper retains its legacy body query and that gap. When the console entry itself is wrapped, the selected invocation supplies no Python call arguments.
++
+ ## Dispatch context suggestions
+ 
+ Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
+diff --git a/plugins/dvtp/skills/components/scripts/python_reach.py b/plugins/dvtp/skills/components/scripts/python_reach.py
+index 5f25872..cd13843 100644
+--- a/plugins/dvtp/skills/components/scripts/python_reach.py
++++ b/plugins/dvtp/skills/components/scripts/python_reach.py
+@@ -151,6 +151,7 @@ class Index:
+ 
+         if "functools" in self.modules:
+             self.cached.clear()  # A checkout-local module can shadow the standard library.
++        self.forwarders = forwarding_wrappers(self)
+ 
+     def bind_import(self, mod, node, env):
+         package = mod if self.modules[mod][0].stem == "__init__" else mod.rpartition(".")[0]
+@@ -235,6 +236,155 @@ class Index:
+         return val
+ 
+ 
++def suite_without_docstring(body):
++    if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
++        if isinstance(body[0].value.value, str):
++            return body[1:]
++    return body
++
++
++def wrapper_guard(test, keywords_name, supplied):
++    if isinstance(test, ast.Constant) and (test.value is None or type(test.value) is bool):
++        return bool(test.value)
++    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
++        answer = wrapper_guard(test.operand, keywords_name, supplied)
++        return None if answer is None else not answer
++    if (isinstance(test, ast.Call) and isinstance(test.func, ast.Attribute)
++            and isinstance(test.func.value, ast.Name) and test.func.value.id == keywords_name
++            and test.func.attr == "get" and not test.keywords and len(test.args) in (1, 2)
++            and isinstance(test.args[0], ast.Constant) and isinstance(test.args[0].value, str)):
++        default = test.args[1] if len(test.args) == 2 else ast.Constant(None)
++        if isinstance(default, ast.Constant) and (default.value is None or type(default.value) is bool):
++            return None if supplied is None else supplied.get(test.args[0].value, bool(default.value))
++    raise ValueError("unmodeled wrapper guard")
++
++
++def forwarding_paths(body, captured, args_name, kwargs_name, supplied, *, validate=False, guards=()):
++    """Collect the guarded calls made by a small, side-effect-free wrapper suite."""
++    for position, stmt in enumerate(body):
++        if isinstance(stmt, ast.Pass):
++            continue
++        if isinstance(stmt, ast.If):
++            guard = wrapper_guard(stmt.test, kwargs_name, supplied)
++            branches = (stmt.body, stmt.orelse) if validate or guard is None else (stmt.body if guard else stmt.orelse,)
++            return [edge for branch in branches
++                    for edge in forwarding_paths(branch + body[position + 1:], captured, args_name, kwargs_name,
++                                                 supplied, validate=validate, guards=(*guards, stmt.test))]
++        if isinstance(stmt, ast.Return):
++            node = stmt.value
++            if node is None or isinstance(node, ast.Constant):
++                return []
++            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == captured
++                    and len(node.args) == len(node.keywords) == 1 and isinstance(node.args[0], ast.Starred)
++                    and isinstance(node.args[0].value, ast.Name) and node.args[0].value.id == args_name
++                    and node.keywords[0].arg is None and isinstance(node.keywords[0].value, ast.Name)
++                    and node.keywords[0].value.id == kwargs_name):
++                return [(*guards, node)]
++        raise ValueError("unmodeled forwarding wrapper")
++    return []
++
++
++def stable_binding(tree, name):
++    """Return the single module-level statement that can bind a name."""
++    match = None
++    for stmt in tree.body:
++        names = writes([stmt])
++        if "*" in names:
++            return None
++        if name in names:
++            if match is not None:
++                return None
++            match = stmt
++    return match
++
++
++def wraps_metadata(index, mod, tree, expression, captured, before):
++    if ("functools" in index.modules or not isinstance(expression, ast.Call)
++            or expression.keywords or len(expression.args) != 1 or not isinstance(expression.args[0], ast.Name)
++            or expression.args[0].id != captured):
++        return False
++    callee = expression.func
++    if isinstance(callee, ast.Name):
++        name, expected = callee.id, ("symbol", "functools:wraps")
++    elif isinstance(callee, ast.Attribute) and callee.attr == "wraps" and isinstance(callee.value, ast.Name):
++        name, expected = callee.value.id, ("module", "functools")
++    else:
++        return False
++    binding = stable_binding(tree, name)
++    return (isinstance(binding, (ast.Import, ast.ImportFrom)) and binding.lineno < before
++            and name != captured and index.names[mod].get(name) == expected)
++
++
++def wrapper_shape(index, mod, tree, factory, application):
++    names = factory.args
++    parameters = names.posonlyargs + names.args
++    if (factory.decorator_list or len(parameters) != 1 or names.vararg or names.kwarg or names.kwonlyargs
++            or names.defaults or factory.returns or parameters[0].annotation):
++        return None
++    captured = parameters[0].arg
++    body = suite_without_docstring(factory.body)
++    if (len(body) != 2 or not isinstance(body[0], ast.FunctionDef) or not isinstance(body[1], ast.Return)
++            or not isinstance(body[1].value, ast.Name) or body[1].value.id != body[0].name):
++        return None
++    wrapper = body[0]
++    formals = wrapper.args
++    if (wrapper.name == captured or wrapper.returns or not formals.vararg or not formals.kwarg
++            or formals.posonlyargs or formals.args or formals.kwonlyargs
++            or formals.vararg.annotation or formals.kwarg.annotation
++            or captured in {formals.vararg.arg, formals.kwarg.arg}):
++        return None
++    decorators = wrapper.decorator_list
++    if decorators and (len(decorators) != 1
++                       or not wraps_metadata(index, mod, tree, decorators[0], captured, application.lineno)
++                       or any(isinstance(part, ast.Name) and part.id == wrapper.name for part in ast.walk(decorators[0]))):
++        return None
++    body = suite_without_docstring(wrapper.body)
++    if sum(isinstance(part, ast.If) for stmt in body for part in ast.walk(stmt)) > 4:
++        return None
++    params = captured, formals.vararg.arg, formals.kwarg.arg
++    try:
++        forwarding_paths(body, *params, None, validate=True)
++    except ValueError:
++        return None
++    return body, params
++
++
++def forwarding_wrappers(index):
++    wrappers = {}
++    for key, definition in index.functions.items():
++        if not isinstance(definition, ast.FunctionDef) or len(definition.decorator_list) != 1:
++            continue
++        application = definition.decorator_list[0]
++        if not isinstance(application, ast.Name):
++            continue
++        mod = key.split(":", 1)[0]
++        path, tree = index.modules[mod]
++        factory = stable_binding(tree, application.id)
++        if not isinstance(factory, ast.FunctionDef) or factory.lineno >= definition.lineno:
++            continue
++        shape = wrapper_shape(index, mod, tree, factory, application)
++        if shape is not None:
++            wrappers[key] = path, application, *shape
++    return wrappers
++
++
++def missing_forwarded_arguments(definition, positional_count, provided_keywords):
++    formals = definition.args
++    positional = formals.posonlyargs + formals.args
++    required = {param.arg for param in positional[:len(positional) - len(formals.defaults)]}
++    required.update(param.arg for param, default in zip(formals.kwonlyargs, formals.kw_defaults) if default is None)
++    received = {param.arg for param in positional[:positional_count]} | set(provided_keywords)
++    return bool(required - received)
++
++
++def forwarding_sites(wrapper, supplied):
++    path, application, body, params = wrapper
++    choices = forwarding_paths(body, *params, supplied)
++    if not choices:
++        return []
++    return [site(path, part) for part in (application, *choices[0])]
++
++
+ ARGV_STATE = "<console argv>"
+ IMPORTLIB_STATE = "<literal import loader>"
+ 
+@@ -417,7 +567,23 @@ class Extraction:
+                 self.gap(owner, loc, "conditional import cache state")
+             env[marker] = ("loaded",)
+ 
+-    def analyze(self, root, argv=None):
++    def console_entry(self, root, loaded):
++        """Give a wrapped entry its own invocation node before following its body."""
++        definition = self.idx.functions[root]
++        wrapper = self.idx.forwarders.get(root)
++        if wrapper is None:
++            return self.execute(root, loaded)
++        entry = self.context((root, ("<decorated console>",), (), ()))
++        self.edges.pop((entry, "", root))
++        locations = forwarding_sites(wrapper, {})
++        if locations:
++            if missing_forwarded_arguments(definition, 0, ()):
++                self.gap(entry, locations[-1], "unmodeled argument binding")
++            else:
++                self.edge(entry, self.execute(root, loaded), locations)
++        return entry
++
++    def analyze(self, root, argv=None, console=False):
+         loaded = {} if argv is None else {ARGV_STATE: ("argv", tuple(argv))}
+         initializers = []
+         # A function entry presupposes import-time execution of its package and module.
+@@ -434,7 +600,7 @@ class Extraction:
+                 if marker not in loaded:
+                     initializers.append((self.execute(initial, loaded), anchor))
+                     loaded[marker] = ("loaded",)
+-        self.entry = self.execute(root, loaded)
++        self.entry = self.console_entry(root, loaded) if console else self.execute(root, loaded)
+         for initial, anchor in initializers:
+             self.edge(self.entry, initial, [anchor])
+         # The worklist explores alternative import paths without a process-wide
+@@ -542,7 +708,12 @@ class Extraction:
+                 for annotation in [node.returns, *(a.annotation for a in ast.walk(node.args) if isinstance(a, ast.arg))]:
+                     if annotation is not None:
+                         self.expr(owner, mod, annotation, env)
+-            if node.decorator_list:
++            key = f"{mod}:{node.name}"
++            modeled_wrapper = key in self.idx.forwarders and self.idx.functions.get(key) is node
++            if modeled_wrapper:
++                application = node.decorator_list[0]
++                self.edge(owner, f"{mod}:{application.id}", [site(path, application)])
++            elif node.decorator_list:
+                 lose_argv(env)
+                 self.gap(owner, loc, "definition-time decorator dispatch")
+             if isinstance(node, ast.ClassDef) and (node.bases or node.keywords):
+@@ -907,12 +1078,21 @@ class Extraction:
+         if key in self.idx.functions:
+             definition = self.idx.functions[key]
+             cache_site = self.idx.cached.get(key)
+-            if (definition.decorator_list and not cache_site) or isinstance(definition, ast.AsyncFunctionDef) or any(
++            wrapper = self.idx.forwarders.get(key)
++            if (definition.decorator_list and not cache_site and wrapper is None) or isinstance(definition, ast.AsyncFunctionDef) or any(
+                     isinstance(n, (ast.Yield, ast.YieldFrom)) for n in ast.walk(definition)):
+                 lose_argv(env)
+                 self.deferred_calls[key].add((owner, loc))
+                 self.gap(owner, loc, "decorated or deferred callable")
+                 return UNKNOWN
++            forwarded = []
++            if wrapper is not None:
++                supplied = {kw.arg: bool(kw.value.value) if isinstance(kw.value, ast.Constant)
++                            and (kw.value.value is None or type(kw.value.value) is bool) else None
++                            for kw in node.keywords}
++                forwarded = forwarding_sites(wrapper, None if None in supplied else supplied)
++                if not forwarded:
++                    return UNKNOWN
+             positional = definition.args.posonlyargs + definition.args.args
+             formals = [a.arg for a in positional + definition.args.kwonlyargs]
+             if (any(isinstance(a, ast.Starred) for a in node.args) or len(values) > len(positional)
+@@ -920,8 +1100,13 @@ class Extraction:
+                        for k in keywords)):
+                 stale_module_arguments(env, (*values, *keywords.values()))
+                 self.gap(owner, loc, "unmodeled argument binding")
++                if wrapper is not None:
++                    return UNKNOWN
+                 arguments = ()
+             else:
++                if wrapper is not None and missing_forwarded_arguments(definition, len(values), keywords):
++                    self.gap(owner, loc, "unmodeled argument binding")
++                    return UNKNOWN
+                 arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
+             # During initialization a queued invocation must read the bindings
+             # at this call site, including through calls into another module.
+@@ -932,13 +1117,13 @@ class Extraction:
+                 origin = creation, dest
+                 binding = self.field_origins.setdefault(origin, f"@field{len(self.field_origins)}")
+                 self.field_calls.add((owner, invocation, binding, declaration))
+-                self.field_conditions[owner, invocation, binding, declaration] = tuple(self.conditions + ([cache_site] if cache_site else []) + proof)
++                self.field_conditions[owner, invocation, binding, declaration] = tuple(self.conditions + forwarded + ([cache_site] if cache_site else []) + proof)
+                 self.field_bindings.add((binding, declaration, dest))
+             else:
+                 if isinstance(node.func, ast.Name):
+                     name = node.func.id
+                     proof = self.idx.import_chain(mod, name, env.get(name)) + proof
+-                self.edge(owner, dest, ([cache_site] if cache_site else []) + proof)
++                self.edge(owner, dest, forwarded + ([cache_site] if cache_site else []) + proof)
+         elif key in self.idx.classes:
+             lose_argv(env)
+             fields = self.idx.positional_fields(key)
+@@ -2234,7 +2419,7 @@ def report(args):
+                 raise ValueError(f"unknown root: {entry}")
+             extraction = Extraction(idx, loaders)
+             invocation = [label.removeprefix("console:"), *argv] if argv is not None and label.startswith("console:") else None
+-            extraction.analyze(entry, argv=invocation)
++            extraction.analyze(entry, argv=invocation, console=label.startswith("console:"))
+             paths, unresolved, retained = infer(
+                 extraction, registries, target if args["mode"] == "reverse" else None, audit)
+             reached_gap_sites = {(extraction.owners.get(node, node), loc) for node, loc in unresolved}
+diff --git a/skills/components/references/reach.md b/skills/components/references/reach.md
+index 2282891..121d62a 100644
+--- a/skills/components/references/reach.md
++++ b/skills/components/references/reach.md
+@@ -53,6 +53,12 @@ The revision-named form reads regular source files, package metadata and any rel
+ 
+ A direct equality or inequality test on a known `sys.argv` index or integer slice can select a branch before the worker schedules its calls. A write or escape that makes the argument vector uncertain preserves alternative paths. The worker follows an unambiguous, bound `importlib.import_module` call with a literal absolute module name. A named call on that value cites the import and call spans. An import without a call establishes only initialization. Computed names and shadowed or ambiguous bindings preserve gaps.
+ 
++## Follow a source-visible forwarding wrapper
++
++The query recognizes a small synchronous decorator shape. A module-local factory accepts a function, defines a variadic wrapper and returns it. A supported wrapper forwards its positional and keyword arguments to the unchanged captured function. The witness identifies the decorator application, the call of the wrapper and the call of the captured function. If forwarding is guarded, the guard span stays in the witness. An ordinary argument mismatch remains unresolved.
++
++The standard-library `functools.wraps` pattern can preserve metadata on a supported wrapper. The call witness comes from the forwarding statement. A wrapper can return early without a handler witness. Rebinding, wildcard imports, unsupported effects and decorator stacks retain a dispatch gap. A selected console root with an unsupported wrapper retains its legacy body query and that gap. When the console entry itself is wrapped, the selected invocation supplies no Python call arguments.
++
+ ## Dispatch context suggestions
+ 
+ Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
+diff --git a/skills/components/scripts/python_reach.py b/skills/components/scripts/python_reach.py
+index 5f25872..cd13843 100644
+--- a/skills/components/scripts/python_reach.py
++++ b/skills/components/scripts/python_reach.py
+@@ -151,6 +151,7 @@ class Index:
+ 
+         if "functools" in self.modules:
+             self.cached.clear()  # A checkout-local module can shadow the standard library.
++        self.forwarders = forwarding_wrappers(self)
+ 
+     def bind_import(self, mod, node, env):
+         package = mod if self.modules[mod][0].stem == "__init__" else mod.rpartition(".")[0]
+@@ -235,6 +236,155 @@ class Index:
+         return val
+ 
+ 
++def suite_without_docstring(body):
++    if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
++        if isinstance(body[0].value.value, str):
++            return body[1:]
++    return body
++
++
++def wrapper_guard(test, keywords_name, supplied):
++    if isinstance(test, ast.Constant) and (test.value is None or type(test.value) is bool):
++        return bool(test.value)
++    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
++        answer = wrapper_guard(test.operand, keywords_name, supplied)
++        return None if answer is None else not answer
++    if (isinstance(test, ast.Call) and isinstance(test.func, ast.Attribute)
++            and isinstance(test.func.value, ast.Name) and test.func.value.id == keywords_name
++            and test.func.attr == "get" and not test.keywords and len(test.args) in (1, 2)
++            and isinstance(test.args[0], ast.Constant) and isinstance(test.args[0].value, str)):
++        default = test.args[1] if len(test.args) == 2 else ast.Constant(None)
++        if isinstance(default, ast.Constant) and (default.value is None or type(default.value) is bool):
++            return None if supplied is None else supplied.get(test.args[0].value, bool(default.value))
++    raise ValueError("unmodeled wrapper guard")
++
++
++def forwarding_paths(body, captured, args_name, kwargs_name, supplied, *, validate=False, guards=()):
++    """Collect the guarded calls made by a small, side-effect-free wrapper suite."""
++    for position, stmt in enumerate(body):
++        if isinstance(stmt, ast.Pass):
++            continue
++        if isinstance(stmt, ast.If):
++            guard = wrapper_guard(stmt.test, kwargs_name, supplied)
++            branches = (stmt.body, stmt.orelse) if validate or guard is None else (stmt.body if guard else stmt.orelse,)
++            return [edge for branch in branches
++                    for edge in forwarding_paths(branch + body[position + 1:], captured, args_name, kwargs_name,
++                                                 supplied, validate=validate, guards=(*guards, stmt.test))]
++        if isinstance(stmt, ast.Return):
++            node = stmt.value
++            if node is None or isinstance(node, ast.Constant):
++                return []
++            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == captured
++                    and len(node.args) == len(node.keywords) == 1 and isinstance(node.args[0], ast.Starred)
++                    and isinstance(node.args[0].value, ast.Name) and node.args[0].value.id == args_name
++                    and node.keywords[0].arg is None and isinstance(node.keywords[0].value, ast.Name)
++                    and node.keywords[0].value.id == kwargs_name):
++                return [(*guards, node)]
++        raise ValueError("unmodeled forwarding wrapper")
++    return []
++
++
++def stable_binding(tree, name):
++    """Return the single module-level statement that can bind a name."""
++    match = None
++    for stmt in tree.body:
++        names = writes([stmt])
++        if "*" in names:
++            return None
++        if name in names:
++            if match is not None:
++                return None
++            match = stmt
++    return match
++
++
++def wraps_metadata(index, mod, tree, expression, captured, before):
++    if ("functools" in index.modules or not isinstance(expression, ast.Call)
++            or expression.keywords or len(expression.args) != 1 or not isinstance(expression.args[0], ast.Name)
++            or expression.args[0].id != captured):
++        return False
++    callee = expression.func
++    if isinstance(callee, ast.Name):
++        name, expected = callee.id, ("symbol", "functools:wraps")
++    elif isinstance(callee, ast.Attribute) and callee.attr == "wraps" and isinstance(callee.value, ast.Name):
++        name, expected = callee.value.id, ("module", "functools")
++    else:
++        return False
++    binding = stable_binding(tree, name)
++    return (isinstance(binding, (ast.Import, ast.ImportFrom)) and binding.lineno < before
++            and name != captured and index.names[mod].get(name) == expected)
++
++
++def wrapper_shape(index, mod, tree, factory, application):
++    names = factory.args
++    parameters = names.posonlyargs + names.args
++    if (factory.decorator_list or len(parameters) != 1 or names.vararg or names.kwarg or names.kwonlyargs
++            or names.defaults or factory.returns or parameters[0].annotation):
++        return None
++    captured = parameters[0].arg
++    body = suite_without_docstring(factory.body)
++    if (len(body) != 2 or not isinstance(body[0], ast.FunctionDef) or not isinstance(body[1], ast.Return)
++            or not isinstance(body[1].value, ast.Name) or body[1].value.id != body[0].name):
++        return None
++    wrapper = body[0]
++    formals = wrapper.args
++    if (wrapper.name == captured or wrapper.returns or not formals.vararg or not formals.kwarg
++            or formals.posonlyargs or formals.args or formals.kwonlyargs
++            or formals.vararg.annotation or formals.kwarg.annotation
++            or captured in {formals.vararg.arg, formals.kwarg.arg}):
++        return None
++    decorators = wrapper.decorator_list
++    if decorators and (len(decorators) != 1
++                       or not wraps_metadata(index, mod, tree, decorators[0], captured, application.lineno)
++                       or any(isinstance(part, ast.Name) and part.id == wrapper.name for part in ast.walk(decorators[0]))):
++        return None
++    body = suite_without_docstring(wrapper.body)
++    if sum(isinstance(part, ast.If) for stmt in body for part in ast.walk(stmt)) > 4:
++        return None
++    params = captured, formals.vararg.arg, formals.kwarg.arg
++    try:
++        forwarding_paths(body, *params, None, validate=True)
++    except ValueError:
++        return None
++    return body, params
++
++
++def forwarding_wrappers(index):
++    wrappers = {}
++    for key, definition in index.functions.items():
++        if not isinstance(definition, ast.FunctionDef) or len(definition.decorator_list) != 1:
++            continue
++        application = definition.decorator_list[0]
++        if not isinstance(application, ast.Name):
++            continue
++        mod = key.split(":", 1)[0]
++        path, tree = index.modules[mod]
++        factory = stable_binding(tree, application.id)
++        if not isinstance(factory, ast.FunctionDef) or factory.lineno >= definition.lineno:
++            continue
++        shape = wrapper_shape(index, mod, tree, factory, application)
++        if shape is not None:
++            wrappers[key] = path, application, *shape
++    return wrappers
++
++
++def missing_forwarded_arguments(definition, positional_count, provided_keywords):
++    formals = definition.args
++    positional = formals.posonlyargs + formals.args
++    required = {param.arg for param in positional[:len(positional) - len(formals.defaults)]}
++    required.update(param.arg for param, default in zip(formals.kwonlyargs, formals.kw_defaults) if default is None)
++    received = {param.arg for param in positional[:positional_count]} | set(provided_keywords)
++    return bool(required - received)
++
++
++def forwarding_sites(wrapper, supplied):
++    path, application, body, params = wrapper
++    choices = forwarding_paths(body, *params, supplied)
++    if not choices:
++        return []
++    return [site(path, part) for part in (application, *choices[0])]
++
++
+ ARGV_STATE = "<console argv>"
+ IMPORTLIB_STATE = "<literal import loader>"
+ 
+@@ -417,7 +567,23 @@ class Extraction:
+                 self.gap(owner, loc, "conditional import cache state")
+             env[marker] = ("loaded",)
+ 
+-    def analyze(self, root, argv=None):
++    def console_entry(self, root, loaded):
++        """Give a wrapped entry its own invocation node before following its body."""
++        definition = self.idx.functions[root]
++        wrapper = self.idx.forwarders.get(root)
++        if wrapper is None:
++            return self.execute(root, loaded)
++        entry = self.context((root, ("<decorated console>",), (), ()))
++        self.edges.pop((entry, "", root))
++        locations = forwarding_sites(wrapper, {})
++        if locations:
++            if missing_forwarded_arguments(definition, 0, ()):
++                self.gap(entry, locations[-1], "unmodeled argument binding")
++            else:
++                self.edge(entry, self.execute(root, loaded), locations)
++        return entry
++
++    def analyze(self, root, argv=None, console=False):
+         loaded = {} if argv is None else {ARGV_STATE: ("argv", tuple(argv))}
+         initializers = []
+         # A function entry presupposes import-time execution of its package and module.
+@@ -434,7 +600,7 @@ class Extraction:
+                 if marker not in loaded:
+                     initializers.append((self.execute(initial, loaded), anchor))
+                     loaded[marker] = ("loaded",)
+-        self.entry = self.execute(root, loaded)
++        self.entry = self.console_entry(root, loaded) if console else self.execute(root, loaded)
+         for initial, anchor in initializers:
+             self.edge(self.entry, initial, [anchor])
+         # The worklist explores alternative import paths without a process-wide
+@@ -542,7 +708,12 @@ class Extraction:
+                 for annotation in [node.returns, *(a.annotation for a in ast.walk(node.args) if isinstance(a, ast.arg))]:
+                     if annotation is not None:
+                         self.expr(owner, mod, annotation, env)
+-            if node.decorator_list:
++            key = f"{mod}:{node.name}"
++            modeled_wrapper = key in self.idx.forwarders and self.idx.functions.get(key) is node
++            if modeled_wrapper:
++                application = node.decorator_list[0]
++                self.edge(owner, f"{mod}:{application.id}", [site(path, application)])
++            elif node.decorator_list:
+                 lose_argv(env)
+                 self.gap(owner, loc, "definition-time decorator dispatch")
+             if isinstance(node, ast.ClassDef) and (node.bases or node.keywords):
+@@ -907,12 +1078,21 @@ class Extraction:
+         if key in self.idx.functions:
+             definition = self.idx.functions[key]
+             cache_site = self.idx.cached.get(key)
+-            if (definition.decorator_list and not cache_site) or isinstance(definition, ast.AsyncFunctionDef) or any(
++            wrapper = self.idx.forwarders.get(key)
++            if (definition.decorator_list and not cache_site and wrapper is None) or isinstance(definition, ast.AsyncFunctionDef) or any(
+                     isinstance(n, (ast.Yield, ast.YieldFrom)) for n in ast.walk(definition)):
+                 lose_argv(env)
+                 self.deferred_calls[key].add((owner, loc))
+                 self.gap(owner, loc, "decorated or deferred callable")
+                 return UNKNOWN
++            forwarded = []
++            if wrapper is not None:
++                supplied = {kw.arg: bool(kw.value.value) if isinstance(kw.value, ast.Constant)
++                            and (kw.value.value is None or type(kw.value.value) is bool) else None
++                            for kw in node.keywords}
++                forwarded = forwarding_sites(wrapper, None if None in supplied else supplied)
++                if not forwarded:
++                    return UNKNOWN
+             positional = definition.args.posonlyargs + definition.args.args
+             formals = [a.arg for a in positional + definition.args.kwonlyargs]
+             if (any(isinstance(a, ast.Starred) for a in node.args) or len(values) > len(positional)
+@@ -920,8 +1100,13 @@ class Extraction:
+                        for k in keywords)):
+                 stale_module_arguments(env, (*values, *keywords.values()))
+                 self.gap(owner, loc, "unmodeled argument binding")
++                if wrapper is not None:
++                    return UNKNOWN
+                 arguments = ()
+             else:
++                if wrapper is not None and missing_forwarded_arguments(definition, len(values), keywords):
++                    self.gap(owner, loc, "unmodeled argument binding")
++                    return UNKNOWN
+                 arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
+             # During initialization a queued invocation must read the bindings
+             # at this call site, including through calls into another module.
+@@ -932,13 +1117,13 @@ class Extraction:
+                 origin = creation, dest
+                 binding = self.field_origins.setdefault(origin, f"@field{len(self.field_origins)}")
+                 self.field_calls.add((owner, invocation, binding, declaration))
+-                self.field_conditions[owner, invocation, binding, declaration] = tuple(self.conditions + ([cache_site] if cache_site else []) + proof)
++                self.field_conditions[owner, invocation, binding, declaration] = tuple(self.conditions + forwarded + ([cache_site] if cache_site else []) + proof)
+                 self.field_bindings.add((binding, declaration, dest))
+             else:
+                 if isinstance(node.func, ast.Name):
+                     name = node.func.id
+                     proof = self.idx.import_chain(mod, name, env.get(name)) + proof
+-                self.edge(owner, dest, ([cache_site] if cache_site else []) + proof)
++                self.edge(owner, dest, forwarded + ([cache_site] if cache_site else []) + proof)
+         elif key in self.idx.classes:
+             lose_argv(env)
+             fields = self.idx.positional_fields(key)
+@@ -2234,7 +2419,7 @@ def report(args):
+                 raise ValueError(f"unknown root: {entry}")
+             extraction = Extraction(idx, loaders)
+             invocation = [label.removeprefix("console:"), *argv] if argv is not None and label.startswith("console:") else None
+-            extraction.analyze(entry, argv=invocation)
++            extraction.analyze(entry, argv=invocation, console=label.startswith("console:"))
+             paths, unresolved, retained = infer(
+                 extraction, registries, target if args["mode"] == "reverse" else None, audit)
+             reached_gap_sites = {(extraction.owners.get(node, node), loc) for node, loc in unresolved}
+diff --git a/tests/test_reachability.py b/tests/test_reachability.py
+index a42652b..220ec43 100644
+--- a/tests/test_reachability.py
++++ b/tests/test_reachability.py
+@@ -927,7 +927,8 @@ def test_console_locally_bound_alias_negative_index_and_inequality(console_sourc
+ 
+ @requires_dispatch_gnd
+ @pytest.mark.parametrize("layout", ["dvtm", "dvtp", "sync"])
+-def test_pinned_static_scenario_through_delivery(console_source, layout):
++@pytest.mark.parametrize("case, target", [("render", "paper.render:run"), ("wrapped", "paper.wrapping:handler")])
++def test_pinned_static_scenario_through_delivery(console_source, layout, case, target):
+     repo, revision, scenarios = console_source
+     if layout == "sync":
+         (repo / ".devtools.toml").write_text("""
+@@ -949,9 +950,9 @@ dest = "scripts/python_reach.orm.json"
+         cli = repo / "scripts/components_index.py"
+     else:
+         cli = ROOT / "plugins" / layout / "skills/components/scripts/components_index.py"
+-    report = run(repo, "forward", "--revision", revision, "--scenario", str(scenarios / "render.json"), cli=cli)
++    report = run(repo, "forward", "--revision", revision, "--scenario", str(scenarios / f"{case}.json"), cli=cli)
+     assert report["revision"] == revision
+-    assert "paper.render:run" in {row["target"] for row in report["results"]}
++    assert target in {row["target"] for row in report["results"]}
+ 
+ 
+ @requires_dispatch_gnd
+@@ -1045,3 +1046,119 @@ def test_literal_import_invalidates_loader_after_cross_module_patch(tmp_path):
+     report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "driver:run")
+     assert not report["results"]
+     assert report["gaps"]
++
++
++@requires_dispatch_gnd
++@pytest.mark.parametrize("factory, call, expects_handler, expects_gap", [
++    ("relay", "routed('input', done=True)", True, False),
++    ("guarded", "routed('input', done=True)", True, False),
++    ("guarded", "routed('input', done=False)", False, False),
++    ("never", "routed('input', done=True)", False, False),
++    ("rebound", "routed('input', done=True)", False, True),
++    ("relay\n@relay", "routed('input', done=True)", False, True),
++])
++def test_forwarding_decorator_witness_and_gaps(tmp_path, factory, call, expects_handler, expects_gap):
++    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
++    sample = source.read_text() + (
++        f"\n@{factory}\ndef routed(message, *, done=False):\n    handler()\n"
++        f"\ndef main():\n    {call}\n"
++    )
++    (tmp_path / "app.py").write_text(sample)
++    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "app:handler")
++    assert bool(report["results"]) is expects_handler
++    if expects_handler:
++        spans = report["results"][0]["sites"]
++        marks = {line_number for line_number, line in enumerate(sample.splitlines(), 1)
++                 if "return captured(" in line or line == "@" + factory or line.strip() == call}
++        actual = {int(span.split(":")[1]) for span in spans if span.startswith("app.py:")}
++        assert len(marks & actual) >= 3
++    if expects_gap:
++        assert any("decorat" in row["reason"] for row in report["gaps"])
++        advisory = run(tmp_path, "candidates", "--entry", "app:main")
++        assert advisory["candidates"]["app:handler"] == "gap-qualified"
++
++
++@requires_dispatch_gnd
++def test_forwarded_handler_from_shared_console_fixture(console_source):
++    repo, revision, scenarios = console_source
++    report = run(repo, "forward", "--revision", revision, "--scenario", str(scenarios / "wrapped.json"))
++    row, = [item for item in report["results"] if item["target"] == "paper.wrapping:handler"]
++    assert any(span.startswith("src/paper/wrapping.py:") for span in row["sites"])
++    assert any(span.startswith("src/paper/cli.py:") for span in row["sites"])
++
++
++@requires_dispatch_gnd
++def test_forwarding_decorator_passes_positional_and_keyword_bindings(tmp_path):
++    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
++    (tmp_path / "app.py").write_text(source.read_text() + """
++def first(): pass
++def second(): pass
++
++@relay
++def consume(callback, *, alternate):
++    callback()
++    alternate()
++
++def main():
++    consume(first, alternate=second)
++""")
++    report = run(tmp_path, "forward", "--entry", "app:main")
++    assert {"app:first", "app:second"} <= {row["target"] for row in report["results"]}
++
++
++@requires_dispatch_gnd
++@pytest.mark.parametrize("factory, reaches", [("relay", True), ("never", False), ("guarded", False)])
++def test_selected_decorated_console_root_respects_wrapper(tmp_path, factory, reaches):
++    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
++    (tmp_path / "app.py").write_text(source.read_text() + f"\n@{factory}\ndef main():\n    handler()\n")
++    (tmp_path / "pyproject.toml").write_text('[project.scripts]\nexample = "app:main"\n')
++    report = run(tmp_path, "reverse", "--console", "example", "--target", "app:handler")
++    assert bool(report["results"]) is reaches
++
++
++@requires_dispatch_gnd
++def test_forwarding_wrong_arity_does_not_cite_body(tmp_path):
++    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
++    (tmp_path / "app.py").write_text(source.read_text() + """
++@relay
++def consume(required):
++    handler()
++
++def main():
++    consume()
++""")
++    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "app:handler")
++    assert not report["results"]
++    assert any("argument binding" in row["reason"] for row in report["gaps"])
++
++
++@requires_dispatch_gnd
++def test_forwarding_factory_has_definition_time_witness(tmp_path):
++    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
++    (tmp_path / "app.py").write_text(source.read_text() + "\ndef main():\n    packaged('x')\n")
++    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "app:relay")
++    witness, = report["results"]
++    line = (tmp_path / "app.py").read_text().splitlines().index("@relay") + 1
++    assert any(span.startswith(f"app.py:{line}:") for span in witness["sites"])
++
++
++@requires_dispatch_gnd
++@pytest.mark.parametrize("binding", ["relay", "wraps"])
++def test_forwarder_binding_after_star_import_stays_unknown(tmp_path, binding):
++    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
++    (tmp_path / "other.py").write_text(f"def {binding}(fn): return lambda *args, **kwargs: None\n")
++    (tmp_path / "app.py").write_text(source.read_text().replace("@relay\ndef packaged",
++        "from other import *\n\n@relay\ndef packaged") + "\ndef main(): packaged('x')\n")
++    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "app:handler")
++    assert not report["results"]
++    assert any("decorat" in row["reason"] for row in report["gaps"])
++
++
++@requires_dispatch_gnd
++def test_unsupported_console_wrapper_keeps_legacy_body_and_gap(tmp_path):
++    (tmp_path / "app.py").write_text(
++        "import click\ndef handler(): pass\n@click.command()\ndef main(): handler()\n")
++    (tmp_path / "pyproject.toml").write_text('[project.scripts]\nexample = "app:main"\n')
++    report = run(tmp_path, "reverse", "--console", "example", "--target", "app:handler")
++    assert report["results"]
++    assert any("decorat" in row["reason"] for row in report["gaps"])
