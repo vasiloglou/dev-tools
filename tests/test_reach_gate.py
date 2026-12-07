@@ -229,3 +229,85 @@ def test_recorded_start_cannot_be_advanced(project):
     assert result.returncode == 2 and "restore the original anchor" in result.stderr
     anchor.unlink()
     assert gate(repo,"begin","--target","main","--state",str(anchor)).returncode != 0
+
+
+@pytest.fixture
+def safety_report_repo(tmp_path):
+    git(tmp_path, "init", "-q", "-b", "main")
+    git(tmp_path, "config", "user.name", "Fixture")
+    git(tmp_path, "config", "user.email", "fixture@example.org")
+    git(tmp_path, "commit", "--allow-empty", "-qm", "No reachability policy")
+    return tmp_path
+
+
+def test_safety_contract_report_directory(safety_report_repo):
+    parent = safety_report_repo / "reports"
+    destination = parent / "report.json"
+    destination.mkdir(parents=True)
+    sentinel = destination / "keep"
+    sentinel.write_bytes(b"original")
+    result = gate(safety_report_repo, "pr", "--target", "HEAD", "--output", destination)
+    assert result.returncode == 2, result.stderr
+    assert "reach gate refused" in result.stderr
+    assert sentinel.read_bytes() == b"original"
+    assert list(parent.iterdir()) == [destination]
+
+
+@pytest.mark.parametrize("stage", ["serialize", "replace"])
+def test_safety_contract_report_injected_failure(tmp_path, monkeypatch, stage, capsys):
+    import importlib.util
+
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    spec = importlib.util.spec_from_file_location("isolated_reach_gate", SCRIPTS / "reach_gate.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    destination = tmp_path / "report.json"
+    destination.write_bytes(b"previous")
+    monkeypatch.setattr(module, "run", lambda *args: {"ok": True})
+    monkeypatch.setattr(sys, "argv", ["reach_gate", "pr", "--target", "HEAD", "--output", str(destination)])
+    reached = []
+
+    def fail(*args, **kwargs):
+        reached.append(stage)
+        raise OSError("injected report failure")
+
+    if stage == "serialize":
+        monkeypatch.setattr(module.json, "dump", fail)
+    else:
+        monkeypatch.setattr(module.os, "replace", fail)
+    assert module.main() == 2
+    assert reached == [stage]
+    assert "injected report failure" in capsys.readouterr().err
+    assert destination.read_bytes() == b"previous"
+    assert list(tmp_path.iterdir()) == [destination]
+
+
+@pytest.mark.parametrize("layout", ["source", "dvtm", "dvtp"])
+def test_safety_contract_report_success_and_delivery(safety_report_repo, layout):
+    import stat
+
+    if layout == "source":
+        script = SCRIPTS / "reach_gate.py"
+    else:
+        plugin = SCRIPTS.parents[2] / "plugins" / layout
+        command(safety_report_repo, sys.executable,
+                plugin / "skills/commit-checks/scripts/install.py",
+                "--root", str(safety_report_repo)).check_returncode()
+        script = safety_report_repo / ".devtools/commit-checks/scripts/reach_gate.py"
+    out = safety_report_repo / "reports"
+    out.mkdir()
+    path = out / "report.json"
+    for _ in range(2):
+        result = command(safety_report_repo, sys.executable, script, "pr",
+                         "--target", "HEAD", "--output", path)
+        assert result.returncode == 0, result.stderr
+        assert json.loads(path.read_text()) == {"ok": True, "status": "disabled"}
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+        assert list(out.iterdir()) == [path]
+    if layout != "source":
+        folder = out / "blocked"
+        folder.mkdir()
+        result = command(safety_report_repo, sys.executable, script, "pr",
+                         "--target", "HEAD", "--output", folder)
+        assert result.returncode == 2
+        assert set(out.iterdir()) == {path, folder}

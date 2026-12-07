@@ -1,0 +1,28 @@
+# Python safety contracts across phases
+
+Proposed on 2026-12-06. Claude Code recommends approval of the plan at SHA-256 `85cd7e9d16919ba826f74f2b74ebbca3e05d521af60dc8447231ef06ccbbba8f`. The owner approved that exact draft on 2026-12-06. [Plan gate record](001-plan.md)
+
+- [Milestone plan with the Phase 6 amendment](notes/python-safety-contracts-plan.md) · [Owner amendment](002-plan.md)
+- [Catalogue of checks for Python and coding-assistant workflows](notes/check-catalog.md)
+- [Phase 1 draft spec and reproduced failures](notes/phase-1-spec.md)
+
+## Roadmap status
+
+| Phase | Deliverable | Status |
+|---|---|---|
+| 1 | Fix and preserve two public failure paths | Prepare the corpus and submit it with the draft spec at the Phase 1 owner gate |
+| 2 | Find related exception and cleanup paths | Follows Phase 1 |
+| 3 | Register and replay safety contracts | Follows Phase 2 |
+| 4 | Carry decisions through phases, takeover and PR | Follows Phase 3 |
+| 5 | Measure adoption, liveness and memory | Follows Phase 4 |
+| 6 | Write the GitHub Pages guide with Claude Code Fable 5.2 | Follows Phase 5 |
+
+The milestone close follows Phase 6 and uses the close review, question sweep and owner ruling in the plan.
+
+## Independent review
+
+- [Initial completed review](notes/reviews/plan-r2/review.md) and [12 dispositions](notes/reviews/plan-r2/FINDINGS.md).
+- [Review of the repairs](notes/reviews/plan-r3/review.md) and [three follow-up corrections](notes/reviews/plan-r3/FINDINGS.md).
+- [Final focused review](notes/reviews/plan-r4/review.md) and [remaining phase-spec decisions](notes/reviews/plan-r4/FINDINGS.md).
+
+The first launch attempt stopped at login. The three completed reviews used the released process-phase review helper with Claude Code Opus. The reviewed drafts remain local. The earlier ledgers identify local repairs by digest pending publication in Git.

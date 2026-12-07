@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -1745,3 +1746,45 @@ def test_example_sync_preserves_existing_hooks_and_accepts_manual_wiring(tmp_pat
                               "commit", "-qm", "unassigned module"], cwd=repo, capture_output=True, text=True)
     assert attempt.returncode == 1 and module in attempt.stdout + attempt.stderr
     assert git(repo, "rev-parse", "HEAD") == base
+
+
+@pytest.mark.parametrize(
+    ("data", "diagnostic"),
+    [(b'{"files":', "invalid JSON"), (b"\xff", "invalid UTF-8")],
+    ids=["truncated", "utf8"],
+)
+def test_safety_contract_bad_receipt_cli(project, data, diagnostic):
+    receipt = project / sync.RECEIPT
+    receipt.write_bytes(data)
+    result = subprocess.run(
+        [sys.executable, sync.__file__, "check", "--project", str(project), "--receipt-only"],
+        capture_output=True, text=True, timeout=10,
+    )
+    assert result.returncode == 2, result.stderr
+    assert str(receipt) in result.stderr and diagnostic + " in sync receipt" in result.stderr
+    assert "Traceback" not in result.stderr
+    assert receipt.read_bytes() == data
+
+
+@pytest.mark.parametrize("verb", ["apply", "survey", "compare"])
+def test_safety_contract_bad_receipt_consumers(source, project, capsys, verb):
+    receipt = project / sync.RECEIPT
+    receipt.write_bytes(b'{"files":')
+    before = {path.relative_to(project): path.read_bytes()
+              for path in project.rglob("*") if path.is_file()}
+    args = ["--dry-run"] if verb == "apply" else []
+    assert run(verb, "--project", project, "--source", source, "--as-is", *args) == 2
+    assert "invalid JSON in sync receipt" in capsys.readouterr().err
+    assert {path.relative_to(project): path.read_bytes()
+            for path in project.rglob("*") if path.is_file()} == before
+
+
+def test_safety_contract_receipt_controls(source, project, capsys):
+    assert run("check", "--project", project, "--receipt-only") == 2
+    receipt = project / sync.RECEIPT
+    receipt.write_text('{"files":{}}')
+    assert run("check", "--project", project, "--receipt-only") == 0
+    assert apply(source, project) == 0
+    (project / "tools/one.py").write_text("changed")
+    assert run("check", "--project", project, "--receipt-only") == 1
+    assert "tools/one.py: differs from the receipt" in capsys.readouterr().out
