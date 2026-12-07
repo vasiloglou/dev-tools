@@ -1,0 +1,30 @@
+{
+  "base": null,
+  "claims": [
+    "The proposed acceptance corpus and sequencing cover P1 through P4 and preserve the predecessor behavior."
+  ],
+  "created": "2026-12-07T07:55:46.325506+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/python-command-reachability-plan.md",
+      "sha256": "d1493be9d040b0f3ecc55d729ab6bf1ae171c47339097957cd65f74e66053c3e"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-1-spec.md",
+      "sha256": "de4a9ac7f288458f19c772be0ac7e0a298f1117101feafdc3b94cf0857401e63"
+    },
+    {
+      "path": ".devtools/project.md",
+      "sha256": "1baf8f838709778157f77476b3608a4d8d0a99cc34bab8e03a5f7c78f933f455"
+    }
+  ],
+  "head": "20e2451d767c5b5f36214ca2cc01367ba5c1016d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the four phases be implemented and independently verified in the stated order, and do the acceptance criteria distinguish the promised behavior from incomplete or misleading evidence?",
+  "subject": "plan",
+  "version": 1
+}
