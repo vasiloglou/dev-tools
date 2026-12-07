@@ -19,6 +19,8 @@ import shutil
 import subprocess
 import tempfile
 
+CONSOLE_WINDOW = "project-import-call-and-registered-shutdown-callbacks"
+
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
@@ -548,7 +550,8 @@ def observe_console(repo, *, trusted_base, revision, scenario):
     """Observe one explicitly authorized console invocation at a pinned revision."""
     from reach_gate import POLICY, blob, commit
 
-    report = dict(version=1, status="incomplete", scope="main-process-main-thread", targets=[])
+    report = dict(version=1, status="incomplete", scope="main-process-main-thread",
+                  trace_window=CONSOLE_WINDOW, targets=[])
     try:
         case = console_scenario(scenario)
         report["targets"] = [dict(target=target, observation="unknown") for target in case["targets"]]
@@ -637,7 +640,7 @@ def console_cli(argv):
         case = json.loads(args.scenario.read_bytes())
     except (ValueError, OSError) as error:
         report, code = dict(version=1, status="incomplete", scope="main-process-main-thread",
-                            reason=str(error), targets=[]), 2
+                            trace_window=CONSOLE_WINDOW, reason=str(error), targets=[]), 2
     else:
         report, code = observe_console(Path.cwd(), trusted_base=args.trusted_base, revision=args.revision,
                                        scenario=case)

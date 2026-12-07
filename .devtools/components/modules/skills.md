@@ -249,31 +249,31 @@ Collect and verify revision-bound Python reachability evidence.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `digest(value)` | function | 29 | (no docstring) |
-| `safe(path)` | function | 33 | (no docstring) |
-| `worker_path()` | function | 39 | (no docstring) |
-| `module_name(path, dirs)` | function | 48 | (no docstring) |
-| `Snapshot` | class | 56 | (no docstring) |
-| `Snapshot.runtime_copy(self, dest)` | method | 93 | (no docstring) |
-| `Snapshot.tree(self, path)` | method | 103 | (no docstring) |
-| `Snapshot.definition(self, entry)` | method | 108 | (no docstring) |
-| `Snapshot.resolve(self, entry)` | method | 119 | (no docstring) |
-| `python_for_gnd()` | function | 123 | (no docstring) |
-| `execute(python, script, request, cwd, *flags)` | function | 132 | (no docstring) |
-| `query(worker, snap, entry, target)` | function | 144 | (no docstring) |
-| `readiness(worker, root)` | function | 161 | (no docstring) |
-| `changed_calls(row, snap, old)` | function | 174 | Identify calls on added lines absent from the corresponding old function. |
-| `run_case(snap, entry, case, row)` | function | 237 | (no docstring) |
-| `load_worker(path)` | function | 255 | Load the trusted source worker without importing GND. |
-| `judge(req)` | function | 263 | (no docstring) |
-| `replacement_anchored(old, new, before, after)` | function | 296 | (no docstring) |
-| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 313 | (no docstring) |
-| `retired_outcome(snap, entry)` | function | 481 | (no docstring) |
-| `literal_covers(snap, row, record, run)` | function | 489 | (no docstring) |
-| `console_scenario(scenario)` | function | 510 | Validate the shared console observation scenario. |
-| `console_definition(index, target)` | function | 535 | Describe a synchronous definition and its corresponding trace identity. |
-| `observe_console(repo, *, trusted_base, revision, scenario)` | function | 547 | Observe one explicitly authorized console invocation at a pinned revision. |
-| `console_cli(argv)` | function | 629 | Run the opt-in observation command without changing the gate CLI. |
+| `digest(value)` | function | 31 | (no docstring) |
+| `safe(path)` | function | 35 | (no docstring) |
+| `worker_path()` | function | 41 | (no docstring) |
+| `module_name(path, dirs)` | function | 50 | (no docstring) |
+| `Snapshot` | class | 58 | (no docstring) |
+| `Snapshot.runtime_copy(self, dest)` | method | 95 | (no docstring) |
+| `Snapshot.tree(self, path)` | method | 105 | (no docstring) |
+| `Snapshot.definition(self, entry)` | method | 110 | (no docstring) |
+| `Snapshot.resolve(self, entry)` | method | 121 | (no docstring) |
+| `python_for_gnd()` | function | 125 | (no docstring) |
+| `execute(python, script, request, cwd, *flags)` | function | 134 | (no docstring) |
+| `query(worker, snap, entry, target)` | function | 146 | (no docstring) |
+| `readiness(worker, root)` | function | 163 | (no docstring) |
+| `changed_calls(row, snap, old)` | function | 176 | Identify calls on added lines absent from the corresponding old function. |
+| `run_case(snap, entry, case, row)` | function | 239 | (no docstring) |
+| `load_worker(path)` | function | 257 | Load the trusted source worker without importing GND. |
+| `judge(req)` | function | 265 | (no docstring) |
+| `replacement_anchored(old, new, before, after)` | function | 298 | (no docstring) |
+| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 315 | (no docstring) |
+| `retired_outcome(snap, entry)` | function | 483 | (no docstring) |
+| `literal_covers(snap, row, record, run)` | function | 491 | (no docstring) |
+| `console_scenario(scenario)` | function | 512 | Validate the shared console observation scenario. |
+| `console_definition(index, target)` | function | 537 | Describe a synchronous definition and its corresponding trace identity. |
+| `observe_console(repo, *, trusted_base, revision, scenario)` | function | 549 | Observe one explicitly authorized console invocation at a pinned revision. |
+| `console_cli(argv)` | function | 632 | Run the opt-in observation command without changing the gate CLI. |
 
 ## skills.commit-checks.scripts.reach_gate — `skills/commit-checks/scripts/reach_gate.py`
 Components: commits.check

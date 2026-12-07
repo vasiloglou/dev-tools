@@ -643,3 +643,22 @@ def test_console_keeps_binary_stdout_as_observation(console_fixture, tmp_path):
     assert report["status"] == "complete"
     assert report["stdout"] is None and report["stdout_base64"] == "6XJlbmRlcmVkIG9uZSB0d28K"
     assert report["targets"][0]["observation"] == "entered"
+
+
+def test_console_report_distinguishes_trace_window_from_process_stdout(console_fixture, tmp_path):
+    repo, revision = console_fixture
+    original = (repo / "src/paper/cli.py").read_text()
+    updated = commit_file(repo, "src/paper/cli.py", original + (
+        "\nfrom paper.scan import run as scan\n"
+        "class Closer:\n"
+        "    def __del__(self, run=scan, path=Path('inputs/sample.txt')):\n"
+        "        run(path)\n"
+        "KEEP = Closer()\n"
+    ))
+    case = scenario(tmp_path, expect_stdout="rendered one two\nscanned 2 words\n")
+    result = observe(repo, updated, case, base=revision)
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["trace_window"] == "project-import-call-and-registered-shutdown-callbacks"
+    assert report["targets"][1]["observation"] == "unseen"
+    assert "scanned 2 words" in report["stdout"]
