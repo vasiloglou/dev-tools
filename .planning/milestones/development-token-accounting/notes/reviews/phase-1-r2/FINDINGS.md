@@ -15,8 +15,8 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Claude conflicting phase or price silently depends on input order | yes | blocking | fixed | phase 1 record | Compare material terminal metadata and check opposite input orders. |
-| F2 | Conflicted Codex segments hide dropped events and fork gaps | yes | blocking | fixed | phase 1 record | Emit quarantine issues and refuse lineage from quarantined origins. |
-| F3 | Missing terminal values are labeled full observations | yes | hardening | fixed | phase 1 record | Report unavailable and partial evidence separately. |
-| F4 | Declared model can be priced | yes | hardening | fixed | phase 1 record | Model declaration stays unpriced. |
-| F5 | Resolved worktree and aliased cwd can disagree | yes | hardening | fixed | phase 1 record | Reproduced with a disposable alias and resolved both sides. |
+| F1 | Claude conflicting phase or price silently depends on input order | yes | blocking | fixed | 8db9645 | Compare material terminal metadata and check opposite input orders. |
+| F2 | Conflicted Codex segments hide dropped events and fork gaps | yes | blocking | fixed | 8db9645 | Emit quarantine issues and refuse lineage from quarantined origins. |
+| F3 | Missing terminal values are labeled full observations | yes | hardening | fixed | 8db9645 | Report unavailable and partial evidence separately. |
+| F4 | Declared model can be priced | yes | hardening | fixed | 8db9645 | Model declaration stays unpriced. |
+| F5 | Resolved worktree and aliased cwd can disagree | yes | hardening | fixed | 8db9645 | Reproduced with a disposable alias and resolved both sides. |

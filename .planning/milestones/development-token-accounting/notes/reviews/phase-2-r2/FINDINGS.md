@@ -15,5 +15,5 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Deleted subdirectory silently hides scope gaps and later valid rows | yes | blocking | fixed | phase 2 record | Preserve valid per-row scope and surface unresolved file and row counts. The deleted-directory fixture failed against the reviewed bytes and exits 0 after the correction. |
-| F2 | Routed public model labels are fitted to initial examples | yes | hardening | fixed | phase 2 record | Extend documented public model families and add an independent route-prefix fixture. Opaque aliases stay pseudonymous. |
+| F1 | Deleted subdirectory silently hides scope gaps and later valid rows | yes | blocking | fixed | 1610c63 | Preserve valid per-row scope and surface unresolved file and row counts. The deleted-directory fixture failed against the reviewed bytes and exits 0 after the correction. |
+| F2 | Routed public model labels are fitted to initial examples | yes | hardening | fixed | 1610c63 | Extend documented public model families and add an independent route-prefix fixture. Opaque aliases stay pseudonymous. |

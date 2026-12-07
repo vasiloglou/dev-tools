@@ -15,6 +15,6 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Failed summary duplicates native usage | yes | blocking | fixed | phase 3 record | Verified session summary overlaps inside the run's interval independent of process exit. The failed review regression checks totals. |
-| F2 | Parent's native response can be relabeled as child | yes | hardening | fixed | phase 3 record | Reject equal parent and child identities before ingestion. |
-| F3 | Late child and unmatched lifecycle events are silent | yes | hardening | fixed | phase 3 record | Retain safe run-level or worktree-level reasons without inventing usage. |
+| F1 | Failed summary duplicates native usage | yes | blocking | fixed | b954d41 | Verified session summary overlaps inside the run's interval independent of process exit. The failed review regression checks totals. |
+| F2 | Parent's native response can be relabeled as child | yes | hardening | fixed | b954d41 | Reject equal parent and child identities before ingestion. |
+| F3 | Late child and unmatched lifecycle events are silent | yes | hardening | fixed | b954d41 | Retain safe run-level or worktree-level reasons without inventing usage. |
