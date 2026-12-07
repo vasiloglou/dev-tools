@@ -2837,7 +2837,7 @@ APPROVAL_BOUNDARY = "\0"
 APPROVAL_TAG_NAME = r"[A-Za-z][A-Za-z0-9-]*"
 APPROVAL_ATTR = (
     r"""[ \t]+[A-Za-z_:][A-Za-z0-9_.:-]*"""
-    r"""(?:[ \t]*=[ \t]*(?:[^\s"'=<>`]+|"[^"]*"|'[^']*'))?"""
+    r"""(?:[ \t]*=[ \t]*(?:[^ \t\r\n"'=<>`]+|"[^"]*"|'[^']*'))?"""
 )
 APPROVAL_SPANS = re.compile(
     r"(?P<escaped>\\[\\<`~!\[\]])"
@@ -2850,12 +2850,16 @@ APPROVAL_SPANS = re.compile(
 APPROVAL_ANGLE_DESTINATION = re.compile(r"<(?:\\.|[^<>\\])*>")
 APPROVAL_DESTINATION_PART = re.compile(r"\\[!-/:-@\[-`{-~]|[^()\\\x00-\x20]+|\\")
 APPROVAL_TITLE = re.compile(r"""[ \t]+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\))""")
+APPROVAL_REFERENCE = re.compile(r"\[(?:\\[\[\]\\]|[^\[\]\\]|\\(?![\[\]\\])){0,999}\]")
 APPROVAL_SPACES = re.compile(r"[ \t]*")
 APPROVAL_STRIKE = re.compile(r"(?<![\\~])(?P<strike>~~?)(?![\s~]).*?(?<![\s\\~])(?P=strike)(?!~)")
 
 
 class ApprovalText(HTMLParser):
     """Keep visible text and omit the contents of HTML strikethrough elements."""
+
+    # GitHub escapes script and style tags and still renders markup between them.
+    CDATA_CONTENT_ELEMENTS = ()
 
     def __init__(self):
         super().__init__(convert_charrefs=False)
@@ -2918,7 +2922,7 @@ def approval_link_end(cell, start):
     return cursor + 1 if cell.startswith(")", cursor) else None
 
 
-def approval_inline_text(cell):
+def approval_inline_text(cell, marker):
     """Protect literal code and omit Markdown link metadata before parsing HTML."""
     parts = []
     labels = []
@@ -2939,6 +2943,13 @@ def approval_inline_text(cell):
         elif span["label"] == "]" and labels:
             begin, image, active = labels.pop()
             end = approval_link_end(cell, cursor) if active else None
+            if active and end is None:
+                # A reference label can resolve elsewhere in the register. A
+                # marker there or in a potential image description is ambiguous.
+                reference = APPROVAL_REFERENCE.match(cell, cursor)
+                if ((reference and marker.search(reference[0]))
+                        or (image and marker.search("".join(parts[begin:])))):
+                    return None
             if end is not None:
                 cursor = end
                 if image:
@@ -2954,14 +2965,18 @@ def approval_inline_text(cell):
 
 def approval_markers(cell, pattern):
     """Recognize complete markers in visible, uncrossed text."""
+    marker = re.compile(rf"(?<![\w-])_*({pattern})_*(?![\w-]|\.[\w-])")
+    inline = approval_inline_text(cell, marker)
+    if inline is None:
+        return []
     parser = ApprovalText()
     try:
-        parser.feed(approval_inline_text(cell))
+        parser.feed(inline)
         parser.close()
     except AssertionError:
         return []
     visible = APPROVAL_STRIKE.sub(APPROVAL_BOUNDARY, "".join(parser.parts))
-    return re.findall(rf"(?<![\w-])_*({pattern})_*(?![\w-]|\.[\w-])", visible)
+    return marker.findall(visible)
 
 
 def wave_override_result(pl, nn, w, base, tip, findings, decision, row):

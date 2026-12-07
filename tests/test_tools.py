@@ -3258,6 +3258,8 @@ VISIBLE_APPROVAL_FORMATS = (
     '[details](docs/page "{}" unfinished)',
     '`[details](docs/page "{}")`',
     r'\[details](docs/page "{}")',
+    "<script>{}</script>",
+    "[{}][details]",
 )
 HIDDEN_APPROVAL_FORMATS = (
     r"\`<!-- {} `-->",
@@ -3269,6 +3271,12 @@ HIDDEN_APPROVAL_FORMATS = (
     '[details](docs/page(v2) ({}))',
     '![details](diagram.png "{}")',
     '![{}](diagram.png)',
+    '<script><del>{}</del></script>',
+    '<style><s>{}</s></style>',
+    '<del data-note=a\u00a0b>{}</del>',
+    '<a href="docs/page" data-note=a\u00a0b title="{}">Details</a>',
+    "[details][{}]",
+    "![{}][diagram]",
 )
 
 
