@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Recognize the complete GFM filtered HTML tag set in the existing scanner before passing decision rows to HTMLParser.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "6d5998c041ff40dab5ed77bebf1142f3",
+    "d03f4120fc8c446a8ab6fae3f57ade46"
+  ],
+  "version": 1,
+  "id": "39d9c776d5a74fb58b29aa4c9dd4f8fd"
+}

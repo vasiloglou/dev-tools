@@ -1,0 +1,2176 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 9e39a07..0365e60 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -451,7 +451,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The component index
+ 
+ ### commits.check
+-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points (reach_upgrade.py) gnd_revision and public_gnd_source compare the configured local GND command with the tested commit using verified distribution metadata when available. reachability_status explains which revision enables the gate and reports disabled or declined policy.
++- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points (reach_upgrade.py) gnd_revision and public_gnd_source compare the configured local GND command with the tested commit using verified distribution metadata when available. reachability_status explains which revision enables the gate and reports disabled or declined policy. inspect_dispatch runs the shared analyzer on a selected committed root and reports source-bound context suggestions.
+ - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
+ - status: canonical
+ - modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py, skills/commit-checks/scripts/reach_upgrade.py
+@@ -477,7 +477,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-06. Adoption from a release checkout selects plugins/dvtp or plugins/dvtm for companion delivery.
+ 
+ ### components.index
+-- does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.; --index-only permits a supervisor to judge the search separately on its immutable Git view. Dispatches reachability queries to the isolated Python worker. Reports advisory base-index capability matches for changed public callables and writes direct attribute stores as module facts.
++- does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.; --index-only permits a supervisor to judge the search separately on its immutable Git view. Dispatches reachability queries to the isolated Python worker. Reports advisory base-index capability matches for changed public callables and writes direct attribute stores as module facts. The reach query can request dispatch context suggestions from the worker.
+ - verbs: component index, component catalog, search components, find existing code, does the project already have, generate index, check index stale, strict check, validate catalog, starter catalog, list components by area, unassigned modules, coverage, unassigned baseline, refuse a baseline, allow baseline, count extra dirs, draft entries, changed since base, base behind its upstream, stale local main, new caller of deprecated component, entries to reread, mark an entry reread, unanswered reread line, fail on a reread line, strict changed, module removed from a component, module moved to another component, deleted reread line, new public names not in verbs, removed names still described, edited line that is no field, where an entry ends, field under a later heading, path spelling, folder moved to another component, ignored file moved to another component, file name git quotes, file name with a line break, file name not UTF-8, link without its target, project folder with a line break, project folder not UTF-8, escape a name in output, source encoding, sha256 repository, review the index, duplicate names, import loops, show component, import graph, facts for rules, external libraries, parse cache, run-time loads, one script runs another, runs and run_by lines, also_runs, stated load, loads the script cannot read, subprocess call to a sibling script, runpy run_path, spec_from_file_location, component_runs fact, module_runs fact
+ - status: canonical
+ - modules: skills/components/scripts/components_index.py
+@@ -492,7 +492,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration. Previous note: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
+ 
+ ### components.reach
+-- does: Extract Python source facts for selected entry points and use GND to explain possible call paths, file dependencies, conditional retention and gaps in removal evidence. Track callback reassignments across conditional branches and literal-loop iterations, and qualify global bindings that module-level control flow may change. Track module globals separately from class locals and retain suspended namespaces across circular imports. Reuse completed module initializers across imports and calls on each modeled path. Reconstruct and replay finite certificates and report typed limitations.
++- does: Extract Python source facts for selected entry points and use GND to explain possible call paths, file dependencies, conditional retention and gaps in removal evidence. Track callback reassignments across conditional branches and literal-loop iterations, and qualify global bindings that module-level control flow may change. Track module globals separately from class locals and retain suspended namespaces across circular imports. Reuse completed module initializers across imports and calls on each modeled path. Reconstruct and replay finite certificates and report typed limitations. Groups distinct dispatch gap rows and validates source-spanned module table and decorator context.
+ - verbs: Python reachability, call graph, callback target, dependency paths, dead code candidates, file dependency, registry declaration
+ - status: experimental
+ - modules: skills/components/scripts/python_reach.py
+diff --git a/.devtools/components/decisions/b2599e4439f24284a2317f1a94b69d88.json b/.devtools/components/decisions/b2599e4439f24284a2317f1a94b69d88.json
+new file mode 100644
+index 0000000..95f5441
+--- /dev/null
++++ b/.devtools/components/decisions/b2599e4439f24284a2317f1a94b69d88.json
+@@ -0,0 +1,12 @@
++{
++  "action": "adapt",
++  "reason": "Use the existing immutable Git snapshot and selected-root inventory to run an opt-in worker diagnostic.",
++  "files": [
++    "skills/commit-checks/scripts/reach_upgrade.py"
++  ],
++  "receipts": [
++    "aabfba3490604d30bab40c4d43f822b0"
++  ],
++  "version": 1,
++  "id": "b2599e4439f24284a2317f1a94b69d88"
++}
+diff --git a/.devtools/components/decisions/e769bb36d6914c46a8557c0f1eefe698.json b/.devtools/components/decisions/e769bb36d6914c46a8557c0f1eefe698.json
+new file mode 100644
+index 0000000..3e1ca81
+--- /dev/null
++++ b/.devtools/components/decisions/e769bb36d6914c46a8557c0f1eefe698.json
+@@ -0,0 +1,12 @@
++{
++  "action": "adapt",
++  "reason": "Extend the existing dispatch gap and source-span reporting while retaining the GND registry condition and legacy declaration behavior.",
++  "files": [
++    "skills/components/scripts/python_reach.py"
++  ],
++  "receipts": [
++    "635d9e86091740e188789b611ceac2b9"
++  ],
++  "version": 1,
++  "id": "e769bb36d6914c46a8557c0f1eefe698"
++}
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 66e50a2..e776ec1 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -200,16 +200,18 @@ Inspect a project's reachability installation using a trusted dev-tools release.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `local(repo, name)` | function | 34 | (no docstring) |
+-| `resolve_target(repo, target)` | function | 41 | (no docstring) |
+-| `read_config(repo)` | function | 55 | (no docstring) |
+-| `policy_for(repo, files)` | function | 75 | (no docstring) |
+-| `root_report(repo, base, head, policy, files, *, retain_roots)` | function | 104 | (no docstring) |
+-| `python_invocations(body)` | function | 177 | Literal one-command YAML run steps, including indented script blocks. |
+-| `workflows(repo, rev)` | function | 204 | (no docstring) |
+-| `check_files(repo, rev, name, pairs)` | function | 210 | (no docstring) |
+-| `inspect_project(project, target, release) -> dict` | function | 229 | (no docstring) |
+-| `main()` | function | 301 | (no docstring) |
++| `local(repo, name)` | function | 36 | (no docstring) |
++| `resolve_target(repo, target)` | function | 43 | (no docstring) |
++| `read_config(repo)` | function | 57 | (no docstring) |
++| `policy_for(repo, files)` | function | 77 | (no docstring) |
++| `root_report(repo, base, head, policy, files, *, retain_roots)` | function | 106 | (no docstring) |
++| `python_invocations(body)` | function | 179 | Literal one-command YAML run steps, including indented script blocks. |
++| `workflows(repo, rev)` | function | 206 | (no docstring) |
++| `check_files(repo, rev, name, pairs)` | function | 212 | (no docstring) |
++| `inspect_project(project, target, release) -> dict` | function | 231 | (no docstring) |
++| `inspect_dispatch(project, inspection, command, python)` | function | 303 | Use the existing worker on a disposable snapshot of the inspected Git tree. |
++| `inspect_with_dispatch(project, target, command, python)` | function | 326 | (no docstring) |
++| `main()` | function | 335 | (no docstring) |
+ 
+ ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
+ Components: components.index
+@@ -361,28 +363,39 @@ Extract bounded Python source facts for a root-local GND reachability query.
+ | `import_state(env)` | function | 235 | (no docstring) |
+ | `PendingCall` | class(Exception) | 239 | Suspend this analysis until the callee's import effects are available. |
+ | `Extraction` | class | 243 | (no docstring) |
+-| `Extraction.edge(self, owner, target, locations)` | method | 259 | (no docstring) |
+-| `Extraction.gap(self, owner, location, reason)` | method | 262 | (no docstring) |
+-| `Extraction.context(self, binding)` | method | 265 | (no docstring) |
+-| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 279 | (no docstring) |
+-| `Extraction.execute(self, owner, env)` | method | 290 | (no docstring) |
+-| `Extraction.call_globals(self, owner, mod, env)` | method | 309 | (no docstring) |
+-| `Extraction.analyze(self, root)` | method | 316 | (no docstring) |
+-| `Extraction.visit(self, binding)` | method | 350 | (no docstring) |
+-| `Extraction.statement(self, owner, mod, node, env)` | method | 412 | (no docstring) |
+-| `Extraction.merge_exits(env, exits)` | method | 570 | (no docstring) |
+-| `Extraction.for_statement(self, owner, mod, node, env)` | method | 575 | (no docstring) |
+-| `Extraction.literal_loop(node)` | method | 616 | (no docstring) |
+-| `Extraction.suite(self, owner, mod, stmts, local)` | method | 620 | (no docstring) |
+-| `Extraction.try_statement(self, owner, mod, node, env)` | method | 648 | (no docstring) |
+-| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 698 | (no docstring) |
+-| `Extraction.expr(self, owner, mod, node, env)` | method | 711 | (no docstring) |
+-| `AnalysisLimit` | class(ValueError) | 837 | (no docstring) |
+-| `certify(api, model, population, targets, directory)` | function | 843 | Recompute and kernel-replay positive rows against this exact population. |
+-| `proof_target(relation, values)` | function | 869 | (no docstring) |
+-| `infer(extraction, registries, reverse_target, audit)` | function | 873 | (no docstring) |
+-| `declarations(context, idx)` | function | 955 | (no docstring) |
+-| `report(args)` | function | 1000 | (no docstring) |
++| `Extraction.edge(self, owner, target, locations)` | method | 260 | (no docstring) |
++| `Extraction.gap(self, owner, location, reason)` | method | 263 | (no docstring) |
++| `Extraction.context(self, binding)` | method | 266 | (no docstring) |
++| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 280 | (no docstring) |
++| `Extraction.execute(self, owner, env)` | method | 291 | (no docstring) |
++| `Extraction.call_globals(self, owner, mod, env)` | method | 310 | (no docstring) |
++| `Extraction.analyze(self, root)` | method | 317 | (no docstring) |
++| `Extraction.visit(self, binding)` | method | 351 | (no docstring) |
++| `Extraction.statement(self, owner, mod, node, env)` | method | 413 | (no docstring) |
++| `Extraction.merge_exits(env, exits)` | method | 571 | (no docstring) |
++| `Extraction.for_statement(self, owner, mod, node, env)` | method | 576 | (no docstring) |
++| `Extraction.literal_loop(node)` | method | 617 | (no docstring) |
++| `Extraction.suite(self, owner, mod, stmts, local)` | method | 621 | (no docstring) |
++| `Extraction.try_statement(self, owner, mod, node, env)` | method | 649 | (no docstring) |
++| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 699 | (no docstring) |
++| `Extraction.expr(self, owner, mod, node, env)` | method | 712 | (no docstring) |
++| `AnalysisLimit` | class(ValueError) | 841 | (no docstring) |
++| `certify(api, model, population, targets, directory)` | function | 847 | Recompute and kernel-replay positive rows against this exact population. |
++| `proof_target(relation, values)` | function | 873 | (no docstring) |
++| `infer(extraction, registries, reverse_target, audit)` | function | 877 | (no docstring) |
++| `direct_body(fn)` | function | 959 | (no docstring) |
++| `sole_parameter(fn)` | function | 963 | (no docstring) |
++| `registry_subscript(node)` | function | 971 | (no docstring) |
++| `decorator_store(factory)` | function | 977 | Recognize a simple named decorator factory that stores and returns its handler. |
++| `assigned_tables(tree, bindings)` | function | 1002 | (no docstring) |
++| `other_table_writes(tree, supported)` | function | 1017 | Detect direct modifications outside the registration forms recognized here. |
++| `module_registrations(idx)` | function | 1032 | Source-validated literal table cells and decorator applications in module initialization. |
++| `unambiguous_registrations(idx)` | function | 1061 | (no docstring) |
++| `table_reads(idx, fn)` | function | 1067 | Exact direct subscript calls on a module-level name, with the literal key if available. |
++| `dispatch_gap_groups(gaps)` | function | 1087 | Count distinct root, owner, site and reason rows, ordered by frequency. |
++| `dispatch_context(idx, registrations, gaps)` | function | 1100 | Suggest v1 context only when a reachable lookup has a matching static registration. |
++| `declarations(context, idx, registrations)` | function | 1124 | (no docstring) |
++| `report(args)` | function | 1184 | (no docstring) |
+ 
+ ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
+ Components: components.rules
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 0cce47e..a32ec19 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -1,6 +1,431 @@
+ {
+   "version": 1,
+   "rows": {
++    "df1a2aaa49152b613efebb44f48b91e3e879a0a4bbe8e23cb369e23c5bba4c75": {
++      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "d5b8386a205468c3c2683fb253c97e00ca93ea06b29e3641d39790dc798cf360": {
++      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "800142e682e60777d77b5ef5c387a1089a1d7f8278d6e0ae202ef7a03ecc288d": {
++      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "770c8f33cbb926dd9b21cb12e71177e74cb2a5a37d4808282d4fdfbdb382a63e": {
++      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "00dbdc5a2f3872b48c13658a9df089cb882955e13996ea4e43171814d7e0eebf": {
++      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "4aedea1e4e25772ed46ea04fa16beddbd7d0596cf2975b7e207970a29fe3ee63": {
++      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "4ee757d84c14621052cc467d71342e122692144905b2fd9d09e111c5fab3eb3f": {
++      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "e3511db0e06eb8aecaf2aef123a82895b44f544c516dba5ca26f7c64fbe2a63b": {
++      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "0b6925d2e14cc5412d49aa53dfc0afac45088d7728b5643fe00943cf26c6a911": {
++      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "8abddbe95b90bbcb86699b9a598a77b377db54587ebb60d67f48cd1dc74fa151": {
++      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "6287e50a4571d4fdd9b2e4636f7e44157a0808133393db9fdac4359851455420": {
++      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "422d0b30ca2c51f1ff4ff6f71a162683b0c95f205f55b2e3abe8ce3f62cf9af5": {
++      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "94193d66cd4d9b81db72f0e59d29e96cff12d9f8f79d2d83ed18def05273ffd5": {
++      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "e4875ee119dc2da36ab0f02a60a274d11fdb2096dc9ccef0bb71a501159590eb": {
++      "disposition": "The builder packages the upgrade inspector. The selected upgrade test uses a real project and checks the reported states and existing wiring.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "b032757ee59e85aa7b75fb85ddb30a081713520fcebc9beca60d31ce488122a0": {
++      "disposition": "The builder packages the index. The component search fixtures cover the actual staged and historical operands and reporting rules.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "104d727cefea473fa86a17a29e6d5c211f7cdd0fba6ccc75810a0fede1a12903": {
++      "disposition": "The builder packages the index. The component search fixtures cover the actual staged and historical operands and reporting rules.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "7ea55e75a13f234929c4c88d5cb78dbf04969f5e636e579f42f37829f434f77e": {
++      "disposition": "The builder packages the index. The component search fixtures cover the actual staged and historical operands and reporting rules.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "d00884aa9f6f8093937231842b2c2dba1ca99f71fd03af0b858d2c6f44982566": {
++      "disposition": "The builder copies the inspector. The temporary custom sync path fixture exercises managed and manually chained hooks without invoking a receipt-selected program.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "3791c73e525537f5dda237e6d9180541eac6211fa88dc80689315918c19cbf0b": {
++      "disposition": "The builder copies the inspector. The temporary custom sync path fixture exercises managed and manually chained hooks without invoking a receipt-selected program.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "48fe34fc48fff03fa3a6ffe3f21a63a15e31e8755d0ce620791d224f717622bd": {
++      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "64a749c699899311ea06ab48ed277220d2208e8a44d6a6d4cd3dc4496d92763e": {
++      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c6bef171be34f1455e529f0715dcf885098410b12fe0c499178f53812d96eaca": {
++      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "365a450abbc6b49e9327ead971d1b1603b6e42c8875ecbf5d180b25802b28bd4": {
++      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c04cc090a2a56b87316157d28a62bc8ade2c4998667a5cbd9b11e9f80bbc7f10": {
++      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "55b25b6690d02f705b25d30a1bd1961c0244ecc952f1486c5ee05277a8bfb706": {
++      "disposition": "The builder packages the upgrade inspector. The selected upgrade test uses a real project and checks the reported states and existing wiring.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "449222c67d63f05d751e98cd24377dd47e0a74e7a9dc53d45bb6505007851a59": {
+       "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+       "base": {
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 6167106..09d8256 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.58
++0.1.59
+diff --git a/docs/adopt.html b/docs/adopt.html
+index ae468f6..3d16f2f 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -537,6 +537,10 @@ next_step: discuss</pre></div>
+ <p>Review the listed paths before committing. An adoption trial reports missing evidence separately. Future pull requests enforce the policy once the base contains it. Run <code>decline --project .</code> to defer reminders and <code>reconsider --project .</code> to resume them.</p></section>
+ <p>Use Python 3.11 or newer for dev-tools and set <code>DVT_PYTHON</code> when <code>python3</code> selects an older runtime. For existing CI copies, see the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-gnd-pin-in-copied-ci-workflows">copied-workflow pin check</a>.</p>
+ <p>Phase entry checks the local commit hook with <code>install.py --phase-readiness --root . --target origin/main</code>. A missing hook requires installation or a recorded phase exception. Reachability status reports whether the gate is enabled or declined.</p>
++<section class="wrap"><h2>Review dispatch gaps for a selected root</h2>
++<p>Add <code>--dispatch-root COMMAND</code> to the inspector to analyze the committed project at the selected root. The report counts distinct gaps and offers source-spanned declarations for matching stage tables and decorator registries. Reuse the suggested context in the same reachability query to check its conditional relationship.</p>
++<pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --dispatch-root COMMAND --json</pre>
++</section>
+ </main>
+ 
+ <footer><div class="wrap">
+diff --git a/examples/dispatch-context/README.md b/examples/dispatch-context/README.md
+new file mode 100644
+index 0000000..a14a44e
+--- /dev/null
++++ b/examples/dispatch-context/README.md
+@@ -0,0 +1,21 @@
++# Dispatch context examples
++
++Run these from the repository root with a Python environment that has the tested GND installed.
++
++```sh
++root=examples/dispatch-context
++index=skills/components/scripts/components_index.py
++
++python "$index" --root "$root" reach reverse --entry stage_table:run --target stage_table:trim --suggest-context
++python "$index" --root "$root" reach reverse --entry stage_table:run --target stage_table:trim --suggest-context --context stage_table.context.json
++
++python "$index" --root "$root" reach reverse --entry decorator_registry:run --target decorator_registry:double --suggest-context
++python "$index" --root "$root" reach reverse --entry decorator_registry:run --target decorator_registry:double --suggest-context --context decorator_registry.context.json
++```
++
++| Example | Without context | With context | Distinct gaps in both runs |
++|---|---|---|---:|
++| Stage table | No result for `stage_table:trim` | `conditionally-retained` | 4 |
++| Decorator registry | No result for `decorator_registry:double` | `conditionally-retained` | 6 |
++
++The worker suggests the registration and lookup spans. The supplied context retains the handler when the root reaches the initializer and the lookup. The dynamic `getattr` call in each example remains unresolved. The raw gaps stay visible with the context applied.
+diff --git a/examples/dispatch-context/decorator_registry.context.json b/examples/dispatch-context/decorator_registry.context.json
+new file mode 100644
+index 0000000..87967fc
+--- /dev/null
++++ b/examples/dispatch-context/decorator_registry.context.json
+@@ -0,0 +1,18 @@
++{
++  "declarations": [
++    {
++      "callable": "decorator_registry:<module>",
++      "handler": "decorator_registry:double",
++      "operation": "register",
++      "registry": "decorator_registry:HANDLERS",
++      "site": "decorator_registry.py:9:1-9:19"
++    },
++    {
++      "callable": "decorator_registry:run",
++      "operation": "read",
++      "registry": "decorator_registry:HANDLERS",
++      "site": "decorator_registry.py:18:4-18:25"
++    }
++  ],
++  "version": 1
++}
+diff --git a/examples/dispatch-context/stage_table.context.json b/examples/dispatch-context/stage_table.context.json
+new file mode 100644
+index 0000000..f0cdd83
+--- /dev/null
++++ b/examples/dispatch-context/stage_table.context.json
+@@ -0,0 +1,18 @@
++{
++  "declarations": [
++    {
++      "callable": "stage_table:<module>",
++      "handler": "stage_table:trim",
++      "operation": "register",
++      "registry": "stage_table:STAGES",
++      "site": "stage_table.py:7:18-7:22"
++    },
++    {
++      "callable": "stage_table:dispatch",
++      "operation": "read",
++      "registry": "stage_table:STAGES",
++      "site": "stage_table.py:10:11-10:30"
++    }
++  ],
++  "version": 1
++}
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 515a68b..5a837cb 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.58",
++  "version": "0.1.59",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json b/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json
+index 4dbc202..4aca70d 100644
+--- a/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json
++++ b/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json
+@@ -20,7 +20,9 @@
+     "11775edb9a32affe3b3e8a84da74b3389c69e3155f6e911f97d06cfe0169843b",
+     "b09470bb3343eaf6fa100e31ae1cf0f0818ceab33d8039ce8dc03c422f02758a",
+     "531af99937496d55d495767f80cb376b843d91c9189584abc1dc5915cbcee70d",
+-    "861e3caf850f1040eb2c649e787480ae663d33a118194157582ada9a9d88d4ce"
++    "861e3caf850f1040eb2c649e787480ae663d33a118194157582ada9a9d88d4ce",
++    "c92f8d8bad96abbe370f8e513b43a60157cfa7e277757437ebe741a5929eb5ab",
++    "c96f9ea9b0c577f90a5635c0658f1d91c252ba5d2990aa160b2107c54e757b69"
+   ],
+   "skills/process-phase/references/implement.md": [
+     "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83",
+@@ -72,7 +74,8 @@
+   ],
+   "skills/commit-checks/scripts/reach_upgrade.py": [
+     "f858acd78a9875ea7fed56f7b38b89af339fae1e842866ad9215c3b154667b71",
+-    "1833f8cf91ac727206cef844d0b6a10ae2bdf005de8064a670f7bc150293e3cc"
++    "1833f8cf91ac727206cef844d0b6a10ae2bdf005de8064a670f7bc150293e3cc",
++    "3f20a1bbb9a0e9160e01e3240ba2dc99b53f77235ef6f736c91c037cd1c3d722"
+   ],
+   "skills/components/SKILL.md": [
+     "2e4f98710e134aca9967792958cc22fba151476dacabb9fe97549250d6f56713",
+@@ -94,10 +97,12 @@
+   ],
+   "skills/components/scripts/components_index.py": [
+     "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7",
+-    "0a22dca1072538b8a196979bd8bdb5d67ba41f8b35f1fa12914921997198a64b"
++    "0a22dca1072538b8a196979bd8bdb5d67ba41f8b35f1fa12914921997198a64b",
++    "ff94f515f7390659a18e1cfa7cafd09b7ae203c3f803a0d7464e91acb67236e9"
+   ],
+   "skills/components/scripts/python_reach.py": [
+-    "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa"
++    "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa",
++    "16cbe4b75f50ba31e57e9173279fe51156481ec85a2b21d8026cc088223c2b1e"
+   ],
+   "skills/components/scripts/rules_check.py": [
+     "6aa2d0e91d72bbc1fd6d7f086bbf38efdd36d8584816adf56264b8254126f4f6"
+@@ -144,7 +149,8 @@
+     "8fadb677c20a882cfa134f697797d8d8ad6be7bca76201aaf54827405b83942c"
+   ],
+   "skills/components/references/reach.md": [
+-    "c571a3f676dac665dfc01a831085ad81c8eb94c10291af7ac820b7350a5607f4"
++    "c571a3f676dac665dfc01a831085ad81c8eb94c10291af7ac820b7350a5607f4",
++    "50b734e1903d057967bab1f28d59f95c4f894146c58acbec8f669623af57dca9"
+   ],
+   "skills/process-phase/scripts/gates.json": [
+     "6f6a2605da2440dfc6f1fcf06c3202df1cb3123755fcfb5a0202de915639bab0"
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/reach_upgrade.py b/plugins/dvtm/skills/commit-checks/scripts/reach_upgrade.py
+index 7b7781c..c9ccb73 100644
+--- a/plugins/dvtm/skills/commit-checks/scripts/reach_upgrade.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/reach_upgrade.py
+@@ -14,6 +14,8 @@ import os
+ from pathlib import Path
+ import re
+ import shlex
++import subprocess
++import tempfile
+ import tomllib
+ 
+ sys.dont_write_bytecode = True
+@@ -21,7 +23,7 @@ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE))
+ from check import INDEX, PHASE, git, locations
+ from reach_changes import inventory, scope
+-from reach_evidence import module_name, safe
++from reach_evidence import Snapshot, execute, module_name, python_for_gnd, safe, worker_path
+ from reach_gate import POLICY, blob, commit, merge_base, pinned_locations
+ 
+ UNIT = HERE.parent
+@@ -298,17 +300,55 @@ def inspect_project(project: Path, target: str, release=RELEASE) -> dict:
+                 candidates=candidates, diagnostics=diagnostics, declined=cfg.get("declined", []))
+ 
+ 
++def inspect_dispatch(project, inspection, command, python):
++    """Use the existing worker on a disposable snapshot of the inspected Git tree."""
++    candidates = [row for row in inspection["candidates"] if row["selectable"] and row["command"] == command]
++    if len(candidates) != 1:
++        raise ValueError("choose one unambiguous command from the selectable roots")
++    candidate = candidates[0]
++    dirs = inspection["source_dirs"]
++    path, name = candidate["path"], candidate["name"]
++    head = inspection["head"]
++    with tempfile.TemporaryDirectory(prefix="dvt-dispatch-") as directory:
++        root = Path(directory).resolve() / "sources"
++        snap = Snapshot(project, head, root, dirs, [])
++        for source_dir in dirs:
++            (root / safe(source_dir)).mkdir(parents=True, exist_ok=True)
++        request = dict(root=str(snap.root), source_dir=snap.dirs, mode="candidates", profile="selected",
++                       context=None, target=None, console=[], suggest_context=True,
++                       entry=[module_name(path, dirs) + ":" + name] if name else [], script=[] if name else [path])
++        result = execute(python or python_for_gnd(), worker_path(), request, snap.root)
++    if result["status"] != "complete":
++        raise ValueError(result["reason"])
++    return dict(revision=head, command=command, query=result)
++
++
++def inspect_with_dispatch(project, target, command, python):
++    report = inspect_project(project, target)
++    commands = sorted({row["command"] for row in report["candidates"] if row["selectable"]})
++    report["dispatch_context_help"] = dict(roots=commands, option="--dispatch-root COMMAND")
++    if command is not None:
++        report["dispatch"] = inspect_dispatch(project, report, command, python)
++    return report
++
++
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("command", choices=["inspect","enable","decline","reconsider","advice"])
+     parser.add_argument("--project", type=Path, default=Path.cwd())
+     parser.add_argument("--target")
++    parser.add_argument("--dispatch-root", metavar="COMMAND", help="suggest dispatch context for a selected committed root")
++    parser.add_argument("--gnd-python", help="Python with GND installed for --dispatch-root")
+     parser.add_argument("--root", action="append", default=[], help="command, or logical=path.py:callable")
+     parser.add_argument("--include-path", action="append", default=[], help="additional proposed file")
+     parser.add_argument("--previous-release", type=Path)
+     parser.add_argument("--reference-release", type=Path, help="release files to compare during sync advice")
+     parser.add_argument("--json", action="store_true")
+     args = parser.parse_args()
++    if args.dispatch_root is not None and args.command != "inspect":
++        parser.error("--dispatch-root applies only to inspect")
++    if args.gnd_python and args.dispatch_root is None:
++        parser.error("--gnd-python requires --dispatch-root")
+     if args.reference_release and args.command != "advice":
+         parser.error("--reference-release applies only to advice")
+     from reach_adopt import SelectionRequired, enable, preference, set_declined
+@@ -340,13 +380,13 @@ def main():
+                 target = event["pull_request"]["base"]["sha"]
+             if not target:
+                 raise ValueError("supply --target remote/branch or a full offline commit")
+-            result = (inspect_project(project,target) if args.command == "inspect" else
++            result = (inspect_with_dispatch(project, target, args.dispatch_root, args.gnd_python) if args.command == "inspect" else
+                       enable(project,target,args.root,args.include_path,args.previous_release))
+     except SelectionRequired as exc:
+         print(json.dumps(dict(status="action-required", selectable=exc.args[0], next_actions=["select-roots","decline"],
+                               instruction="Supply --root COMMAND or --root logical=path.py:callable.")))
+         return 3
+-    except (ValueError, KeyError, OSError, TypeError, AttributeError) as exc:
++    except (ValueError, KeyError, OSError, TypeError, AttributeError, subprocess.TimeoutExpired) as exc:
+         parser.exit(2, f"upgrade refused: {exc}\n")
+     print(json.dumps(result, indent=2))
+     return 0 if result.get("ok", True) else 1
+diff --git a/plugins/dvtm/skills/components/references/reach.md b/plugins/dvtm/skills/components/references/reach.md
+index 5532ae8..81c854a 100644
+--- a/plugins/dvtm/skills/components/references/reach.md
++++ b/plugins/dvtm/skills/components/references/reach.md
+@@ -16,6 +16,23 @@ Candidate reports include `"advisory": true`. Review the source and the reported
+ 
+ Supply --context FILE for project-specific declarations. The JSON object has version 1 and optional arrays. A profile has name and entries (module:function identifiers). An observation has definition and snapshot (the exact source digest from a report). Each declaration identifies a callable and site inside it in the report's source-span format. Register and read declarations have operation and registry, and register also names handler. A loader declaration has operation equal to loader, a zero-based integer path_parameter and a boolean executes_python.
+ 
++## Dispatch context suggestions
++
++Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
++row is distinguished by its root, owner, site and reason. Two reasons at the same span stay
++visible. In a committed project, `reach_upgrade.py inspect --project . --target REF` lists
++selectable commands. Add `--dispatch-root COMMAND` to analyze that root in the inspected
++commit. Use `--gnd-python` to select the Python environment with GND.
++
++Suggestions identify a literal module table entry or a recognized decorator application and a
++matching direct lookup call. The context contains register and read declarations with exact
++source spans. A register declaration may use `module:<module>` for module initialization.
++Use the proposed object as a `--context` file to run the same query. When the initializer
++and lookup are reached, the analysis can show `conditionally-retained`. Duplicate keys and
++unmodeled writes leave the lookup unresolved. Dynamic `getattr` and other unresolved calls
++remain in the gap report. See the repository’s `examples/dispatch-context` for both forms.
++
++
+ Console entry points may include packaging extras. This inventory covers module-level callables. Selecting a class-method entry reports incomplete. A package initialization implied by a selected entry cites the entry location. Conditional call paths cite the controlling test. Registry declarations require a source site referring to the named handler.
+ 
+ The extractor follows explicit calls in synchronous and asynchronous `with` items in source order. Implicit context manager entry and exit contribute a gap, and the value bound by `as` is unknown.
+diff --git a/plugins/dvtm/skills/components/scripts/components_index.py b/plugins/dvtm/skills/components/scripts/components_index.py
+index f3808be..ba915d0 100644
+--- a/plugins/dvtm/skills/components/scripts/components_index.py
++++ b/plugins/dvtm/skills/components/scripts/components_index.py
+@@ -2831,6 +2831,7 @@ def main(argv: list[str] | None = None) -> int:
+         reach.add_argument('--' + flag, action='append', default=[])
+     reach.add_argument('--profile', default='selected')
+     reach.add_argument('--context', type=Path)
++    reach.add_argument('--suggest-context', action='store_true', help='group dispatch gaps and suggest validated context spans')
+     reach.add_argument('--target')
+     reach.add_argument('--gnd-python', default=sys.executable)
+     commands.add_parser('write')
+diff --git a/plugins/dvtm/skills/components/scripts/python_reach.py b/plugins/dvtm/skills/components/scripts/python_reach.py
+index cb157c6..bff937c 100644
+--- a/plugins/dvtm/skills/components/scripts/python_reach.py
++++ b/plugins/dvtm/skills/components/scripts/python_reach.py
+@@ -7,7 +7,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
+     raise SystemExit(2)
+ 
+ import ast
+-from collections import defaultdict
++from collections import Counter, defaultdict
+ import hashlib
+ from importlib.metadata import EntryPoint
+ import importlib.util
+@@ -248,7 +248,8 @@ class Extraction:
+         self.contexts, self.owners = {}, {}
+         self.circular = set()
+         self.field_origins = {}
+-        self.edges, self.gaps = {}, {}
++        self.edges = {}
++        self.gaps = defaultdict(set)
+         self.deferred_calls = defaultdict(set)
+         self.evaluated = set()
+         self.skipped = set()
+@@ -260,7 +261,7 @@ class Extraction:
+         self.edges[owner, locations[-1], target] = tuple(dict.fromkeys(self.conditions + locations))
+ 
+     def gap(self, owner, location, reason):
+-        self.gaps[owner, location] = reason
++        self.gaps[owner, location].add(reason)
+ 
+     def context(self, binding):
+         owner = binding[0]
+@@ -823,6 +824,9 @@ class Extraction:
+                     self.gap(owner, loc, "unknown receiver")
+             elif isinstance(node.func, ast.Name) and node.func.id == "str" and node.func.id not in env and len(values) == 1 and values[0][0] == "path":
+                 return values[0]
++            elif key == "builtins:getattr" or (isinstance(node.func, ast.Name) and node.func.id == "getattr"
++                                                and "getattr" not in env):
++                self.gap(owner, loc, "dynamic getattr")
+             else:
+                 self.gap(owner, loc, f"external call {key}" if key else "unresolved call")
+             return path_expr(node, env)
+@@ -952,7 +956,172 @@ def infer(extraction, registries, reverse_target=None, audit=None):
+         return paths, gaps, retained
+ 
+ 
+-def declarations(context, idx):
++def direct_body(fn):
++    return fn.body[1:] if ast.get_docstring(fn) is not None else fn.body
++
++
++def sole_parameter(fn):
++    args = fn.args
++    positional = args.posonlyargs + args.args
++    if len(positional) == 1 and not (args.kwonlyargs or args.vararg or args.kwarg or args.defaults):
++        return positional[0].arg
++    return None
++
++
++def registry_subscript(node):
++    if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
++        return node.value.id, node.slice
++    return None
++
++
++def decorator_store(factory):
++    """Recognize a simple named decorator factory that stores and returns its handler."""
++    if factory.decorator_list or not sole_parameter(factory):
++        return None
++    body = direct_body(factory)
++    if len(body) != 2 or not isinstance(body[0], ast.FunctionDef) or not isinstance(body[1], ast.Return):
++        return None
++    decorate, result = body
++    if decorate.decorator_list or not isinstance(result.value, ast.Name) or result.value.id != decorate.name:
++        return None
++    handler = sole_parameter(decorate)
++    inner = direct_body(decorate)
++    if not handler or len(inner) != 2 or not isinstance(inner[0], ast.Assign) or not isinstance(inner[1], ast.Return):
++        return None
++    write, returned = inner
++    if len(write.targets) != 1 or not all(isinstance(n, ast.Name) and n.id == handler
++                                         for n in (write.value, returned.value)):
++        return None
++    target = registry_subscript(write.targets[0])
++    if (target and target[0] not in (sole_parameter(factory), handler)
++            and isinstance(target[1], ast.Name) and target[1].id == sole_parameter(factory)):
++        return target[0], write.targets[0]
++    return None
++
++
++def assigned_tables(tree, bindings):
++    for node in tree.body:
++        if isinstance(node, ast.Assign) and len(node.targets) == 1:
++            target, value = node.targets[0], node.value
++        elif isinstance(node, ast.AnnAssign):
++            target, value = node.target, node.value
++        else:
++            continue
++        if not isinstance(target, ast.Name) or bindings[target.id] != 1 or not isinstance(value, ast.Dict):
++            continue
++        keys = [key.value for key in value.keys if isinstance(key, ast.Constant) and isinstance(key.value, str)]
++        if len(keys) == len(value.keys) == len(set(keys)):
++            yield target.id, value, keys
++
++
++def other_table_writes(tree, supported):
++    """Detect direct modifications outside the registration forms recognized here."""
++    mutators = {"clear", "pop", "popitem", "setdefault", "update", "__setitem__", "__delitem__", "__ior__"}
++    for node in ast.walk(tree):
++        if isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del)) and node not in supported:
++            item = registry_subscript(node)
++            if item:
++                yield item[0]
++        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in mutators:
++            if isinstance(node.func.value, ast.Name):
++                yield node.func.value.id
++        if isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name):
++            yield node.target.id
++
++
++def module_registrations(idx):
++    """Source-validated literal table cells and decorator applications in module initialization."""
++    for mod, (path, tree) in idx.modules.items():
++        bindings = Counter(name for stmt in tree.body for name in writes([stmt]))
++        direct = {node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
++                  and bindings[node.name] == 1}
++        factories = {name: match for name, node in direct.items() if isinstance(node, ast.FunctionDef)
++                     and (match := decorator_store(node))}
++        mutations = set(other_table_writes(tree, {store for _, store in factories.values()}))
++        tables = {name: (node, keys) for name, node, keys in assigned_tables(tree, bindings) if name not in mutations}
++        for table, (values, keys) in tables.items():
++            for key, value in zip(keys, values.values):
++                fn = direct.get(value.id) if isinstance(value, ast.Name) else None
++                if fn and fn.lineno < values.lineno and not fn.decorator_list:
++                    yield (f"{mod}:<module>", site(path, value), f"{mod}:{table}", f"{mod}:{fn.name}"), key
++        for name, fn in direct.items():
++            if len(fn.decorator_list) != 1:
++                continue
++            dec = fn.decorator_list[0]
++            if (not isinstance(dec, ast.Call) or not isinstance(dec.func, ast.Name) or dec.keywords
++                    or len(dec.args) != 1 or not isinstance(dec.args[0], ast.Constant)
++                    or not isinstance(dec.args[0].value, str)):
++                continue
++            factory = factories.get(dec.func.id)
++            table = factory[0] if factory and direct[dec.func.id].lineno < dec.lineno else None
++            if table in tables and tables[table][0].lineno < dec.lineno:
++                yield (f"{mod}:<module>", site(path, dec), f"{mod}:{table}", f"{mod}:{name}"), dec.args[0].value
++
++
++def unambiguous_registrations(idx):
++    rows = list(module_registrations(idx))
++    counts = Counter((record[2], key) for record, key in rows)
++    return {record: key for record, key in rows if counts[record[2], key] == 1}
++
++
++def table_reads(idx, fn):
++    """Exact direct subscript calls on a module-level name, with the literal key if available."""
++    definition = idx.functions.get(fn)
++    if definition is None:
++        return
++    mod = fn.split(":")[0]
++    path = idx.modules[mod][0]
++    local = writes(definition.body) | {arg.arg for arg in ast.walk(definition.args) if isinstance(arg, ast.arg)}
++    for node in ast.walk(definition):
++        if not isinstance(node, ast.Call):
++            continue
++        table = registry_subscript(node.func)
++        if table is None or table[0] in local:
++            continue
++        name, subscript = table
++        if isinstance(subscript, ast.Constant) and not isinstance(subscript.value, str):
++            continue
++        yield f"{mod}:{name}", site(path, node), subscript.value if isinstance(subscript, ast.Constant) else None
++
++
++def dispatch_gap_groups(gaps):
++    """Count distinct root, owner, site and reason rows, ordered by frequency."""
++    rows = {(row["root"], row["owner"], row["site"], row["reason"]) for row in gaps}
++    grouped = defaultdict(Counter)
++    for _, _, location, reason in rows:
++        kind = "external call" if reason.startswith("external call ") else reason
++        grouped[kind][location] += 1
++    return sorted((dict(kind=kind, count=sum(sites.values()),
++                        sites=[dict(site=location, count=count) for location, count in
++                               sorted(sites.items(), key=lambda row: (-row[1], row[0]))])
++                   for kind, sites in grouped.items()), key=lambda row: (-row["count"], row["kind"]))
++
++
++def dispatch_context(idx, registrations, gaps):
++    """Suggest v1 context only when a reachable lookup has a matching static registration."""
++    groups = dispatch_gap_groups(gaps)
++    by_registry = defaultdict(list)
++    for (fn, location, registry, handler), key in registrations.items():
++        by_registry[registry].append((fn, location, handler, key))
++    reads = {(owner, loc): (registry, key) for owner in {row["owner"] for row in gaps}
++             for registry, loc, key in table_reads(idx, owner) if registry in by_registry}
++    suggestions = []
++    for root, owner, location in sorted({(row["root"], row["owner"], row["site"]) for row in gaps}):
++        if (owner, location) not in reads:
++            continue
++        registry, selected = reads[owner, location]
++        for registration, span, handler, key in by_registry[registry]:
++            if selected is not None and selected != key:
++                continue
++            context = dict(version=1, declarations=[
++                dict(operation="register", callable=registration, site=span, registry=registry, handler=handler),
++                dict(operation="read", callable=owner, site=location, registry=registry),
++            ])
++            suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
++    return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
++
++
++def declarations(context, idx, registrations=()):
+     grouped = defaultdict(lambda: defaultdict(list))
+     loaders = {}
+     for d in context.get("declarations", []):
+@@ -962,6 +1131,11 @@ def declarations(context, idx):
+                     else {"registry", "handler"} if op == "register" else {"registry"})
+         if set(d) != expected:
+             raise ValueError(f"invalid fields for {op} declaration")
++        if op == "register" and fn.endswith(":<module>"):
++            if (fn, location, d["registry"], d["handler"]) not in registrations:
++                raise ValueError(f"unsupported module registration for {fn} at {location}")
++            grouped[d["registry"]][op].append(d)
++            continue
+         if fn not in idx.functions or location not in {
+             site(idx.modules[fn.split(":")[0]][0], n) for n in ast.walk(idx.functions[fn]) if getattr(n, "end_lineno", None)
+         }:
+@@ -992,8 +1166,18 @@ def declarations(context, idx):
+             grouped[d["registry"]][op].append(d)
+         else:
+             raise ValueError(f"unknown declaration operation: {op}")
+-    pairs = {(r["callable"], q["callable"], r["handler"]): [r["site"], q["site"]]
+-             for group in grouped.values() for r in group["register"] for q in group["read"]}
++    pairs = {}
++    for registry, group in grouped.items():
++        for register in group["register"]:
++            source, handler, span = register["callable"], register["handler"], register["site"]
++            for read in group["read"]:
++                target, read_span = read["callable"], read["site"]
++                if source.endswith(":<module>"):
++                    key = registrations[source, span, registry, handler]
++                    if not any(loc == read_span and table == registry and selected in (None, key)
++                               for table, loc, selected in table_reads(idx, target)):
++                        raise ValueError(f"unsupported read of {registry} at {read_span}")
++                pairs[source, target, handler] = [span, read_span]
+     return pairs, loaders
+ 
+ 
+@@ -1012,7 +1196,10 @@ def report(args):
+         raise ValueError("invalid context structure")
+     if ctx.get("version") != 1 or set(ctx) - {"version", "profiles", "declarations", "observations"}:
+         raise ValueError("unsupported context")
+-    registries, loaders = declarations(ctx, idx)
++    suggest = args.get("suggest_context", False)
++    needs_module_spans = any(row["callable"].endswith(":<module>") for row in ctx.get("declarations", []))
++    registrations = unambiguous_registrations(idx) if suggest or needs_module_spans else {}
++    registries, loaders = declarations(ctx, idx, registrations)
+     selected = [(fn, fn) for fn in args["entry"]]
+     for path in args["script"]:
+         name = str(relative(path))
+@@ -1056,6 +1243,9 @@ def report(args):
+             extraction.analyze(entry)
+             paths, unresolved, retained = infer(
+                 extraction, registries, target if args["mode"] == "reverse" else None, audit)
++            reached_gap_sites = {(extraction.owners.get(node, node), loc) for node, loc in unresolved}
++            retained = [row for row in retained if not row["register"].endswith(":<module>")
++                        or (row["read"], registries[row["register"], row["read"], row["handler"]][1]) in reached_gap_sites]
+             selected_profile = profile == args["profile"]
+             (primary if selected_profile else other).update(paths)
+             if not selected_profile:
+@@ -1063,8 +1253,8 @@ def report(args):
+                 continue
+             origin = "pyproject.toml" if label.startswith("console:") else label.removeprefix("script:") if label.startswith("script:") else "explicit"
+             roots.append({"root": label, "entry": entry, "profile": profile, "origin": origin})
+-            visible_gaps = {(extraction.owners.get(node, node), loc, extraction.gaps[node, loc])
+-                            for node, loc in unresolved}
++            visible_gaps = {(extraction.owners.get(node, node), loc, reason)
++                            for node, loc in unresolved for reason in extraction.gaps[node, loc]}
+             for owner, loc, reason in sorted(visible_gaps):
+                 gaps.append(dict(root=label, owner=owner, site=loc, reason=reason))
+             initial_results = len(results)
+@@ -1097,6 +1287,8 @@ def report(args):
+     out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+                extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
+                source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
++    if suggest:
++        out["dispatch_context"] = dispatch_context(idx, registrations, gaps)
+     if audit is not None:
+         out["proofs"] = audit
+     if args["mode"] == "reverse":
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 9e69193..4d8648e 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.58",
++  "version": "0.1.59",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json b/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json
+index 4dbc202..4aca70d 100644
+--- a/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json
++++ b/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json
+@@ -20,7 +20,9 @@
+     "11775edb9a32affe3b3e8a84da74b3389c69e3155f6e911f97d06cfe0169843b",
+     "b09470bb3343eaf6fa100e31ae1cf0f0818ceab33d8039ce8dc03c422f02758a",
+     "531af99937496d55d495767f80cb376b843d91c9189584abc1dc5915cbcee70d",
+-    "861e3caf850f1040eb2c649e787480ae663d33a118194157582ada9a9d88d4ce"
++    "861e3caf850f1040eb2c649e787480ae663d33a118194157582ada9a9d88d4ce",
++    "c92f8d8bad96abbe370f8e513b43a60157cfa7e277757437ebe741a5929eb5ab",
++    "c96f9ea9b0c577f90a5635c0658f1d91c252ba5d2990aa160b2107c54e757b69"
+   ],
+   "skills/process-phase/references/implement.md": [
+     "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83",
+@@ -72,7 +74,8 @@
+   ],
+   "skills/commit-checks/scripts/reach_upgrade.py": [
+     "f858acd78a9875ea7fed56f7b38b89af339fae1e842866ad9215c3b154667b71",
+-    "1833f8cf91ac727206cef844d0b6a10ae2bdf005de8064a670f7bc150293e3cc"
++    "1833f8cf91ac727206cef844d0b6a10ae2bdf005de8064a670f7bc150293e3cc",
++    "3f20a1bbb9a0e9160e01e3240ba2dc99b53f77235ef6f736c91c037cd1c3d722"
+   ],
+   "skills/components/SKILL.md": [
+     "2e4f98710e134aca9967792958cc22fba151476dacabb9fe97549250d6f56713",
+@@ -94,10 +97,12 @@
+   ],
+   "skills/components/scripts/components_index.py": [
+     "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7",
+-    "0a22dca1072538b8a196979bd8bdb5d67ba41f8b35f1fa12914921997198a64b"
++    "0a22dca1072538b8a196979bd8bdb5d67ba41f8b35f1fa12914921997198a64b",
++    "ff94f515f7390659a18e1cfa7cafd09b7ae203c3f803a0d7464e91acb67236e9"
+   ],
+   "skills/components/scripts/python_reach.py": [
+-    "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa"
++    "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa",
++    "16cbe4b75f50ba31e57e9173279fe51156481ec85a2b21d8026cc088223c2b1e"
+   ],
+   "skills/components/scripts/rules_check.py": [
+     "6aa2d0e91d72bbc1fd6d7f086bbf38efdd36d8584816adf56264b8254126f4f6"
+@@ -144,7 +149,8 @@
+     "8fadb677c20a882cfa134f697797d8d8ad6be7bca76201aaf54827405b83942c"
+   ],
+   "skills/components/references/reach.md": [
+-    "c571a3f676dac665dfc01a831085ad81c8eb94c10291af7ac820b7350a5607f4"
++    "c571a3f676dac665dfc01a831085ad81c8eb94c10291af7ac820b7350a5607f4",
++    "50b734e1903d057967bab1f28d59f95c4f894146c58acbec8f669623af57dca9"
+   ],
+   "skills/process-phase/scripts/gates.json": [
+     "6f6a2605da2440dfc6f1fcf06c3202df1cb3123755fcfb5a0202de915639bab0"
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/reach_upgrade.py b/plugins/dvtp/skills/commit-checks/scripts/reach_upgrade.py
+index 7b7781c..c9ccb73 100644
+--- a/plugins/dvtp/skills/commit-checks/scripts/reach_upgrade.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/reach_upgrade.py
+@@ -14,6 +14,8 @@ import os
+ from pathlib import Path
+ import re
+ import shlex
++import subprocess
++import tempfile
+ import tomllib
+ 
+ sys.dont_write_bytecode = True
+@@ -21,7 +23,7 @@ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE))
+ from check import INDEX, PHASE, git, locations
+ from reach_changes import inventory, scope
+-from reach_evidence import module_name, safe
++from reach_evidence import Snapshot, execute, module_name, python_for_gnd, safe, worker_path
+ from reach_gate import POLICY, blob, commit, merge_base, pinned_locations
+ 
+ UNIT = HERE.parent
+@@ -298,17 +300,55 @@ def inspect_project(project: Path, target: str, release=RELEASE) -> dict:
+                 candidates=candidates, diagnostics=diagnostics, declined=cfg.get("declined", []))
+ 
+ 
++def inspect_dispatch(project, inspection, command, python):
++    """Use the existing worker on a disposable snapshot of the inspected Git tree."""
++    candidates = [row for row in inspection["candidates"] if row["selectable"] and row["command"] == command]
++    if len(candidates) != 1:
++        raise ValueError("choose one unambiguous command from the selectable roots")
++    candidate = candidates[0]
++    dirs = inspection["source_dirs"]
++    path, name = candidate["path"], candidate["name"]
++    head = inspection["head"]
++    with tempfile.TemporaryDirectory(prefix="dvt-dispatch-") as directory:
++        root = Path(directory).resolve() / "sources"
++        snap = Snapshot(project, head, root, dirs, [])
++        for source_dir in dirs:
++            (root / safe(source_dir)).mkdir(parents=True, exist_ok=True)
++        request = dict(root=str(snap.root), source_dir=snap.dirs, mode="candidates", profile="selected",
++                       context=None, target=None, console=[], suggest_context=True,
++                       entry=[module_name(path, dirs) + ":" + name] if name else [], script=[] if name else [path])
++        result = execute(python or python_for_gnd(), worker_path(), request, snap.root)
++    if result["status"] != "complete":
++        raise ValueError(result["reason"])
++    return dict(revision=head, command=command, query=result)
++
++
++def inspect_with_dispatch(project, target, command, python):
++    report = inspect_project(project, target)
++    commands = sorted({row["command"] for row in report["candidates"] if row["selectable"]})
++    report["dispatch_context_help"] = dict(roots=commands, option="--dispatch-root COMMAND")
++    if command is not None:
++        report["dispatch"] = inspect_dispatch(project, report, command, python)
++    return report
++
++
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("command", choices=["inspect","enable","decline","reconsider","advice"])
+     parser.add_argument("--project", type=Path, default=Path.cwd())
+     parser.add_argument("--target")
++    parser.add_argument("--dispatch-root", metavar="COMMAND", help="suggest dispatch context for a selected committed root")
++    parser.add_argument("--gnd-python", help="Python with GND installed for --dispatch-root")
+     parser.add_argument("--root", action="append", default=[], help="command, or logical=path.py:callable")
+     parser.add_argument("--include-path", action="append", default=[], help="additional proposed file")
+     parser.add_argument("--previous-release", type=Path)
+     parser.add_argument("--reference-release", type=Path, help="release files to compare during sync advice")
+     parser.add_argument("--json", action="store_true")
+     args = parser.parse_args()
++    if args.dispatch_root is not None and args.command != "inspect":
++        parser.error("--dispatch-root applies only to inspect")
++    if args.gnd_python and args.dispatch_root is None:
++        parser.error("--gnd-python requires --dispatch-root")
+     if args.reference_release and args.command != "advice":
+         parser.error("--reference-release applies only to advice")
+     from reach_adopt import SelectionRequired, enable, preference, set_declined
+@@ -340,13 +380,13 @@ def main():
+                 target = event["pull_request"]["base"]["sha"]
+             if not target:
+                 raise ValueError("supply --target remote/branch or a full offline commit")
+-            result = (inspect_project(project,target) if args.command == "inspect" else
++            result = (inspect_with_dispatch(project, target, args.dispatch_root, args.gnd_python) if args.command == "inspect" else
+                       enable(project,target,args.root,args.include_path,args.previous_release))
+     except SelectionRequired as exc:
+         print(json.dumps(dict(status="action-required", selectable=exc.args[0], next_actions=["select-roots","decline"],
+                               instruction="Supply --root COMMAND or --root logical=path.py:callable.")))
+         return 3
+-    except (ValueError, KeyError, OSError, TypeError, AttributeError) as exc:
++    except (ValueError, KeyError, OSError, TypeError, AttributeError, subprocess.TimeoutExpired) as exc:
+         parser.exit(2, f"upgrade refused: {exc}\n")
+     print(json.dumps(result, indent=2))
+     return 0 if result.get("ok", True) else 1
+diff --git a/plugins/dvtp/skills/components/references/reach.md b/plugins/dvtp/skills/components/references/reach.md
+index 5532ae8..81c854a 100644
+--- a/plugins/dvtp/skills/components/references/reach.md
++++ b/plugins/dvtp/skills/components/references/reach.md
+@@ -16,6 +16,23 @@ Candidate reports include `"advisory": true`. Review the source and the reported
+ 
+ Supply --context FILE for project-specific declarations. The JSON object has version 1 and optional arrays. A profile has name and entries (module:function identifiers). An observation has definition and snapshot (the exact source digest from a report). Each declaration identifies a callable and site inside it in the report's source-span format. Register and read declarations have operation and registry, and register also names handler. A loader declaration has operation equal to loader, a zero-based integer path_parameter and a boolean executes_python.
+ 
++## Dispatch context suggestions
++
++Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
++row is distinguished by its root, owner, site and reason. Two reasons at the same span stay
++visible. In a committed project, `reach_upgrade.py inspect --project . --target REF` lists
++selectable commands. Add `--dispatch-root COMMAND` to analyze that root in the inspected
++commit. Use `--gnd-python` to select the Python environment with GND.
++
++Suggestions identify a literal module table entry or a recognized decorator application and a
++matching direct lookup call. The context contains register and read declarations with exact
++source spans. A register declaration may use `module:<module>` for module initialization.
++Use the proposed object as a `--context` file to run the same query. When the initializer
++and lookup are reached, the analysis can show `conditionally-retained`. Duplicate keys and
++unmodeled writes leave the lookup unresolved. Dynamic `getattr` and other unresolved calls
++remain in the gap report. See the repository’s `examples/dispatch-context` for both forms.
++
++
+ Console entry points may include packaging extras. This inventory covers module-level callables. Selecting a class-method entry reports incomplete. A package initialization implied by a selected entry cites the entry location. Conditional call paths cite the controlling test. Registry declarations require a source site referring to the named handler.
+ 
+ The extractor follows explicit calls in synchronous and asynchronous `with` items in source order. Implicit context manager entry and exit contribute a gap, and the value bound by `as` is unknown.
+diff --git a/plugins/dvtp/skills/components/scripts/components_index.py b/plugins/dvtp/skills/components/scripts/components_index.py
+index f3808be..ba915d0 100644
+--- a/plugins/dvtp/skills/components/scripts/components_index.py
++++ b/plugins/dvtp/skills/components/scripts/components_index.py
+@@ -2831,6 +2831,7 @@ def main(argv: list[str] | None = None) -> int:
+         reach.add_argument('--' + flag, action='append', default=[])
+     reach.add_argument('--profile', default='selected')
+     reach.add_argument('--context', type=Path)
++    reach.add_argument('--suggest-context', action='store_true', help='group dispatch gaps and suggest validated context spans')
+     reach.add_argument('--target')
+     reach.add_argument('--gnd-python', default=sys.executable)
+     commands.add_parser('write')
+diff --git a/plugins/dvtp/skills/components/scripts/python_reach.py b/plugins/dvtp/skills/components/scripts/python_reach.py
+index cb157c6..bff937c 100644
+--- a/plugins/dvtp/skills/components/scripts/python_reach.py
++++ b/plugins/dvtp/skills/components/scripts/python_reach.py
+@@ -7,7 +7,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
+     raise SystemExit(2)
+ 
+ import ast
+-from collections import defaultdict
++from collections import Counter, defaultdict
+ import hashlib
+ from importlib.metadata import EntryPoint
+ import importlib.util
+@@ -248,7 +248,8 @@ class Extraction:
+         self.contexts, self.owners = {}, {}
+         self.circular = set()
+         self.field_origins = {}
+-        self.edges, self.gaps = {}, {}
++        self.edges = {}
++        self.gaps = defaultdict(set)
+         self.deferred_calls = defaultdict(set)
+         self.evaluated = set()
+         self.skipped = set()
+@@ -260,7 +261,7 @@ class Extraction:
+         self.edges[owner, locations[-1], target] = tuple(dict.fromkeys(self.conditions + locations))
+ 
+     def gap(self, owner, location, reason):
+-        self.gaps[owner, location] = reason
++        self.gaps[owner, location].add(reason)
+ 
+     def context(self, binding):
+         owner = binding[0]
+@@ -823,6 +824,9 @@ class Extraction:
+                     self.gap(owner, loc, "unknown receiver")
+             elif isinstance(node.func, ast.Name) and node.func.id == "str" and node.func.id not in env and len(values) == 1 and values[0][0] == "path":
+                 return values[0]
++            elif key == "builtins:getattr" or (isinstance(node.func, ast.Name) and node.func.id == "getattr"
++                                                and "getattr" not in env):
++                self.gap(owner, loc, "dynamic getattr")
+             else:
+                 self.gap(owner, loc, f"external call {key}" if key else "unresolved call")
+             return path_expr(node, env)
+@@ -952,7 +956,172 @@ def infer(extraction, registries, reverse_target=None, audit=None):
+         return paths, gaps, retained
+ 
+ 
+-def declarations(context, idx):
++def direct_body(fn):
++    return fn.body[1:] if ast.get_docstring(fn) is not None else fn.body
++
++
++def sole_parameter(fn):
++    args = fn.args
++    positional = args.posonlyargs + args.args
++    if len(positional) == 1 and not (args.kwonlyargs or args.vararg or args.kwarg or args.defaults):
++        return positional[0].arg
++    return None
++
++
++def registry_subscript(node):
++    if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
++        return node.value.id, node.slice
++    return None
++
++
++def decorator_store(factory):
++    """Recognize a simple named decorator factory that stores and returns its handler."""
++    if factory.decorator_list or not sole_parameter(factory):
++        return None
++    body = direct_body(factory)
++    if len(body) != 2 or not isinstance(body[0], ast.FunctionDef) or not isinstance(body[1], ast.Return):
++        return None
++    decorate, result = body
++    if decorate.decorator_list or not isinstance(result.value, ast.Name) or result.value.id != decorate.name:
++        return None
++    handler = sole_parameter(decorate)
++    inner = direct_body(decorate)
++    if not handler or len(inner) != 2 or not isinstance(inner[0], ast.Assign) or not isinstance(inner[1], ast.Return):
++        return None
++    write, returned = inner
++    if len(write.targets) != 1 or not all(isinstance(n, ast.Name) and n.id == handler
++                                         for n in (write.value, returned.value)):
++        return None
++    target = registry_subscript(write.targets[0])
++    if (target and target[0] not in (sole_parameter(factory), handler)
++            and isinstance(target[1], ast.Name) and target[1].id == sole_parameter(factory)):
++        return target[0], write.targets[0]
++    return None
++
++
++def assigned_tables(tree, bindings):
++    for node in tree.body:
++        if isinstance(node, ast.Assign) and len(node.targets) == 1:
++            target, value = node.targets[0], node.value
++        elif isinstance(node, ast.AnnAssign):
++            target, value = node.target, node.value
++        else:
++            continue
++        if not isinstance(target, ast.Name) or bindings[target.id] != 1 or not isinstance(value, ast.Dict):
++            continue
++        keys = [key.value for key in value.keys if isinstance(key, ast.Constant) and isinstance(key.value, str)]
++        if len(keys) == len(value.keys) == len(set(keys)):
++            yield target.id, value, keys
++
++
++def other_table_writes(tree, supported):
++    """Detect direct modifications outside the registration forms recognized here."""
++    mutators = {"clear", "pop", "popitem", "setdefault", "update", "__setitem__", "__delitem__", "__ior__"}
++    for node in ast.walk(tree):
++        if isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del)) and node not in supported:
++            item = registry_subscript(node)
++            if item:
++                yield item[0]
++        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in mutators:
++            if isinstance(node.func.value, ast.Name):
++                yield node.func.value.id
++        if isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name):
++            yield node.target.id
++
++
++def module_registrations(idx):
++    """Source-validated literal table cells and decorator applications in module initialization."""
++    for mod, (path, tree) in idx.modules.items():
++        bindings = Counter(name for stmt in tree.body for name in writes([stmt]))
++        direct = {node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
++                  and bindings[node.name] == 1}
++        factories = {name: match for name, node in direct.items() if isinstance(node, ast.FunctionDef)
++                     and (match := decorator_store(node))}
++        mutations = set(other_table_writes(tree, {store for _, store in factories.values()}))
++        tables = {name: (node, keys) for name, node, keys in assigned_tables(tree, bindings) if name not in mutations}
++        for table, (values, keys) in tables.items():
++            for key, value in zip(keys, values.values):
++                fn = direct.get(value.id) if isinstance(value, ast.Name) else None
++                if fn and fn.lineno < values.lineno and not fn.decorator_list:
++                    yield (f"{mod}:<module>", site(path, value), f"{mod}:{table}", f"{mod}:{fn.name}"), key
++        for name, fn in direct.items():
++            if len(fn.decorator_list) != 1:
++                continue
++            dec = fn.decorator_list[0]
++            if (not isinstance(dec, ast.Call) or not isinstance(dec.func, ast.Name) or dec.keywords
++                    or len(dec.args) != 1 or not isinstance(dec.args[0], ast.Constant)
++                    or not isinstance(dec.args[0].value, str)):
++                continue
++            factory = factories.get(dec.func.id)
++            table = factory[0] if factory and direct[dec.func.id].lineno < dec.lineno else None
++            if table in tables and tables[table][0].lineno < dec.lineno:
++                yield (f"{mod}:<module>", site(path, dec), f"{mod}:{table}", f"{mod}:{name}"), dec.args[0].value
++
++
++def unambiguous_registrations(idx):
++    rows = list(module_registrations(idx))
++    counts = Counter((record[2], key) for record, key in rows)
++    return {record: key for record, key in rows if counts[record[2], key] == 1}
++
++
++def table_reads(idx, fn):
++    """Exact direct subscript calls on a module-level name, with the literal key if available."""
++    definition = idx.functions.get(fn)
++    if definition is None:
++        return
++    mod = fn.split(":")[0]
++    path = idx.modules[mod][0]
++    local = writes(definition.body) | {arg.arg for arg in ast.walk(definition.args) if isinstance(arg, ast.arg)}
++    for node in ast.walk(definition):
++        if not isinstance(node, ast.Call):
++            continue
++        table = registry_subscript(node.func)
++        if table is None or table[0] in local:
++            continue
++        name, subscript = table
++        if isinstance(subscript, ast.Constant) and not isinstance(subscript.value, str):
++            continue
++        yield f"{mod}:{name}", site(path, node), subscript.value if isinstance(subscript, ast.Constant) else None
++
++
++def dispatch_gap_groups(gaps):
++    """Count distinct root, owner, site and reason rows, ordered by frequency."""
++    rows = {(row["root"], row["owner"], row["site"], row["reason"]) for row in gaps}
++    grouped = defaultdict(Counter)
++    for _, _, location, reason in rows:
++        kind = "external call" if reason.startswith("external call ") else reason
++        grouped[kind][location] += 1
++    return sorted((dict(kind=kind, count=sum(sites.values()),
++                        sites=[dict(site=location, count=count) for location, count in
++                               sorted(sites.items(), key=lambda row: (-row[1], row[0]))])
++                   for kind, sites in grouped.items()), key=lambda row: (-row["count"], row["kind"]))
++
++
++def dispatch_context(idx, registrations, gaps):
++    """Suggest v1 context only when a reachable lookup has a matching static registration."""
++    groups = dispatch_gap_groups(gaps)
++    by_registry = defaultdict(list)
++    for (fn, location, registry, handler), key in registrations.items():
++        by_registry[registry].append((fn, location, handler, key))
++    reads = {(owner, loc): (registry, key) for owner in {row["owner"] for row in gaps}
++             for registry, loc, key in table_reads(idx, owner) if registry in by_registry}
++    suggestions = []
++    for root, owner, location in sorted({(row["root"], row["owner"], row["site"]) for row in gaps}):
++        if (owner, location) not in reads:
++            continue
++        registry, selected = reads[owner, location]
++        for registration, span, handler, key in by_registry[registry]:
++            if selected is not None and selected != key:
++                continue
++            context = dict(version=1, declarations=[
++                dict(operation="register", callable=registration, site=span, registry=registry, handler=handler),
++                dict(operation="read", callable=owner, site=location, registry=registry),
++            ])
++            suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
++    return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
++
++
++def declarations(context, idx, registrations=()):
+     grouped = defaultdict(lambda: defaultdict(list))
+     loaders = {}
+     for d in context.get("declarations", []):
+@@ -962,6 +1131,11 @@ def declarations(context, idx):
+                     else {"registry", "handler"} if op == "register" else {"registry"})
+         if set(d) != expected:
+             raise ValueError(f"invalid fields for {op} declaration")
++        if op == "register" and fn.endswith(":<module>"):
++            if (fn, location, d["registry"], d["handler"]) not in registrations:
++                raise ValueError(f"unsupported module registration for {fn} at {location}")
++            grouped[d["registry"]][op].append(d)
++            continue
+         if fn not in idx.functions or location not in {
+             site(idx.modules[fn.split(":")[0]][0], n) for n in ast.walk(idx.functions[fn]) if getattr(n, "end_lineno", None)
+         }:
+@@ -992,8 +1166,18 @@ def declarations(context, idx):
+             grouped[d["registry"]][op].append(d)
+         else:
+             raise ValueError(f"unknown declaration operation: {op}")
+-    pairs = {(r["callable"], q["callable"], r["handler"]): [r["site"], q["site"]]
+-             for group in grouped.values() for r in group["register"] for q in group["read"]}
++    pairs = {}
++    for registry, group in grouped.items():
++        for register in group["register"]:
++            source, handler, span = register["callable"], register["handler"], register["site"]
++            for read in group["read"]:
++                target, read_span = read["callable"], read["site"]
++                if source.endswith(":<module>"):
++                    key = registrations[source, span, registry, handler]
++                    if not any(loc == read_span and table == registry and selected in (None, key)
++                               for table, loc, selected in table_reads(idx, target)):
++                        raise ValueError(f"unsupported read of {registry} at {read_span}")
++                pairs[source, target, handler] = [span, read_span]
+     return pairs, loaders
+ 
+ 
+@@ -1012,7 +1196,10 @@ def report(args):
+         raise ValueError("invalid context structure")
+     if ctx.get("version") != 1 or set(ctx) - {"version", "profiles", "declarations", "observations"}:
+         raise ValueError("unsupported context")
+-    registries, loaders = declarations(ctx, idx)
++    suggest = args.get("suggest_context", False)
++    needs_module_spans = any(row["callable"].endswith(":<module>") for row in ctx.get("declarations", []))
++    registrations = unambiguous_registrations(idx) if suggest or needs_module_spans else {}
++    registries, loaders = declarations(ctx, idx, registrations)
+     selected = [(fn, fn) for fn in args["entry"]]
+     for path in args["script"]:
+         name = str(relative(path))
+@@ -1056,6 +1243,9 @@ def report(args):
+             extraction.analyze(entry)
+             paths, unresolved, retained = infer(
+                 extraction, registries, target if args["mode"] == "reverse" else None, audit)
++            reached_gap_sites = {(extraction.owners.get(node, node), loc) for node, loc in unresolved}
++            retained = [row for row in retained if not row["register"].endswith(":<module>")
++                        or (row["read"], registries[row["register"], row["read"], row["handler"]][1]) in reached_gap_sites]
+             selected_profile = profile == args["profile"]
+             (primary if selected_profile else other).update(paths)
+             if not selected_profile:
+@@ -1063,8 +1253,8 @@ def report(args):
+                 continue
+             origin = "pyproject.toml" if label.startswith("console:") else label.removeprefix("script:") if label.startswith("script:") else "explicit"
+             roots.append({"root": label, "entry": entry, "profile": profile, "origin": origin})
+-            visible_gaps = {(extraction.owners.get(node, node), loc, extraction.gaps[node, loc])
+-                            for node, loc in unresolved}
++            visible_gaps = {(extraction.owners.get(node, node), loc, reason)
++                            for node, loc in unresolved for reason in extraction.gaps[node, loc]}
+             for owner, loc, reason in sorted(visible_gaps):
+                 gaps.append(dict(root=label, owner=owner, site=loc, reason=reason))
+             initial_results = len(results)
+@@ -1097,6 +1287,8 @@ def report(args):
+     out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+                extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
+                source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
++    if suggest:
++        out["dispatch_context"] = dispatch_context(idx, registrations, gaps)
+     if audit is not None:
+         out["proofs"] = audit
+     if args["mode"] == "reverse":
+diff --git a/skills/commit-checks/references/upgrade-prior.json b/skills/commit-checks/references/upgrade-prior.json
+index 4dbc202..4aca70d 100644
+--- a/skills/commit-checks/references/upgrade-prior.json
++++ b/skills/commit-checks/references/upgrade-prior.json
+@@ -20,7 +20,9 @@
+     "11775edb9a32affe3b3e8a84da74b3389c69e3155f6e911f97d06cfe0169843b",
+     "b09470bb3343eaf6fa100e31ae1cf0f0818ceab33d8039ce8dc03c422f02758a",
+     "531af99937496d55d495767f80cb376b843d91c9189584abc1dc5915cbcee70d",
+-    "861e3caf850f1040eb2c649e787480ae663d33a118194157582ada9a9d88d4ce"
++    "861e3caf850f1040eb2c649e787480ae663d33a118194157582ada9a9d88d4ce",
++    "c92f8d8bad96abbe370f8e513b43a60157cfa7e277757437ebe741a5929eb5ab",
++    "c96f9ea9b0c577f90a5635c0658f1d91c252ba5d2990aa160b2107c54e757b69"
+   ],
+   "skills/process-phase/references/implement.md": [
+     "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83",
+@@ -72,7 +74,8 @@
+   ],
+   "skills/commit-checks/scripts/reach_upgrade.py": [
+     "f858acd78a9875ea7fed56f7b38b89af339fae1e842866ad9215c3b154667b71",
+-    "1833f8cf91ac727206cef844d0b6a10ae2bdf005de8064a670f7bc150293e3cc"
++    "1833f8cf91ac727206cef844d0b6a10ae2bdf005de8064a670f7bc150293e3cc",
++    "3f20a1bbb9a0e9160e01e3240ba2dc99b53f77235ef6f736c91c037cd1c3d722"
+   ],
+   "skills/components/SKILL.md": [
+     "2e4f98710e134aca9967792958cc22fba151476dacabb9fe97549250d6f56713",
+@@ -94,10 +97,12 @@
+   ],
+   "skills/components/scripts/components_index.py": [
+     "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7",
+-    "0a22dca1072538b8a196979bd8bdb5d67ba41f8b35f1fa12914921997198a64b"
++    "0a22dca1072538b8a196979bd8bdb5d67ba41f8b35f1fa12914921997198a64b",
++    "ff94f515f7390659a18e1cfa7cafd09b7ae203c3f803a0d7464e91acb67236e9"
+   ],
+   "skills/components/scripts/python_reach.py": [
+-    "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa"
++    "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa",
++    "16cbe4b75f50ba31e57e9173279fe51156481ec85a2b21d8026cc088223c2b1e"
+   ],
+   "skills/components/scripts/rules_check.py": [
+     "6aa2d0e91d72bbc1fd6d7f086bbf38efdd36d8584816adf56264b8254126f4f6"
+@@ -144,7 +149,8 @@
+     "8fadb677c20a882cfa134f697797d8d8ad6be7bca76201aaf54827405b83942c"
+   ],
+   "skills/components/references/reach.md": [
+-    "c571a3f676dac665dfc01a831085ad81c8eb94c10291af7ac820b7350a5607f4"
++    "c571a3f676dac665dfc01a831085ad81c8eb94c10291af7ac820b7350a5607f4",
++    "50b734e1903d057967bab1f28d59f95c4f894146c58acbec8f669623af57dca9"
+   ],
+   "skills/process-phase/scripts/gates.json": [
+     "6f6a2605da2440dfc6f1fcf06c3202df1cb3123755fcfb5a0202de915639bab0"
+diff --git a/skills/commit-checks/scripts/reach_upgrade.py b/skills/commit-checks/scripts/reach_upgrade.py
+index 7b7781c..c9ccb73 100644
+--- a/skills/commit-checks/scripts/reach_upgrade.py
++++ b/skills/commit-checks/scripts/reach_upgrade.py
+@@ -14,6 +14,8 @@ import os
+ from pathlib import Path
+ import re
+ import shlex
++import subprocess
++import tempfile
+ import tomllib
+ 
+ sys.dont_write_bytecode = True
+@@ -21,7 +23,7 @@ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE))
+ from check import INDEX, PHASE, git, locations
+ from reach_changes import inventory, scope
+-from reach_evidence import module_name, safe
++from reach_evidence import Snapshot, execute, module_name, python_for_gnd, safe, worker_path
+ from reach_gate import POLICY, blob, commit, merge_base, pinned_locations
+ 
+ UNIT = HERE.parent
+@@ -298,17 +300,55 @@ def inspect_project(project: Path, target: str, release=RELEASE) -> dict:
+                 candidates=candidates, diagnostics=diagnostics, declined=cfg.get("declined", []))
+ 
+ 
++def inspect_dispatch(project, inspection, command, python):
++    """Use the existing worker on a disposable snapshot of the inspected Git tree."""
++    candidates = [row for row in inspection["candidates"] if row["selectable"] and row["command"] == command]
++    if len(candidates) != 1:
++        raise ValueError("choose one unambiguous command from the selectable roots")
++    candidate = candidates[0]
++    dirs = inspection["source_dirs"]
++    path, name = candidate["path"], candidate["name"]
++    head = inspection["head"]
++    with tempfile.TemporaryDirectory(prefix="dvt-dispatch-") as directory:
++        root = Path(directory).resolve() / "sources"
++        snap = Snapshot(project, head, root, dirs, [])
++        for source_dir in dirs:
++            (root / safe(source_dir)).mkdir(parents=True, exist_ok=True)
++        request = dict(root=str(snap.root), source_dir=snap.dirs, mode="candidates", profile="selected",
++                       context=None, target=None, console=[], suggest_context=True,
++                       entry=[module_name(path, dirs) + ":" + name] if name else [], script=[] if name else [path])
++        result = execute(python or python_for_gnd(), worker_path(), request, snap.root)
++    if result["status"] != "complete":
++        raise ValueError(result["reason"])
++    return dict(revision=head, command=command, query=result)
++
++
++def inspect_with_dispatch(project, target, command, python):
++    report = inspect_project(project, target)
++    commands = sorted({row["command"] for row in report["candidates"] if row["selectable"]})
++    report["dispatch_context_help"] = dict(roots=commands, option="--dispatch-root COMMAND")
++    if command is not None:
++        report["dispatch"] = inspect_dispatch(project, report, command, python)
++    return report
++
++
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("command", choices=["inspect","enable","decline","reconsider","advice"])
+     parser.add_argument("--project", type=Path, default=Path.cwd())
+     parser.add_argument("--target")
++    parser.add_argument("--dispatch-root", metavar="COMMAND", help="suggest dispatch context for a selected committed root")
++    parser.add_argument("--gnd-python", help="Python with GND installed for --dispatch-root")
+     parser.add_argument("--root", action="append", default=[], help="command, or logical=path.py:callable")
+     parser.add_argument("--include-path", action="append", default=[], help="additional proposed file")
+     parser.add_argument("--previous-release", type=Path)
+     parser.add_argument("--reference-release", type=Path, help="release files to compare during sync advice")
+     parser.add_argument("--json", action="store_true")
+     args = parser.parse_args()
++    if args.dispatch_root is not None and args.command != "inspect":
++        parser.error("--dispatch-root applies only to inspect")
++    if args.gnd_python and args.dispatch_root is None:
++        parser.error("--gnd-python requires --dispatch-root")
+     if args.reference_release and args.command != "advice":
+         parser.error("--reference-release applies only to advice")
+     from reach_adopt import SelectionRequired, enable, preference, set_declined
+@@ -340,13 +380,13 @@ def main():
+                 target = event["pull_request"]["base"]["sha"]
+             if not target:
+                 raise ValueError("supply --target remote/branch or a full offline commit")
+-            result = (inspect_project(project,target) if args.command == "inspect" else
++            result = (inspect_with_dispatch(project, target, args.dispatch_root, args.gnd_python) if args.command == "inspect" else
+                       enable(project,target,args.root,args.include_path,args.previous_release))
+     except SelectionRequired as exc:
+         print(json.dumps(dict(status="action-required", selectable=exc.args[0], next_actions=["select-roots","decline"],
+                               instruction="Supply --root COMMAND or --root logical=path.py:callable.")))
+         return 3
+-    except (ValueError, KeyError, OSError, TypeError, AttributeError) as exc:
++    except (ValueError, KeyError, OSError, TypeError, AttributeError, subprocess.TimeoutExpired) as exc:
+         parser.exit(2, f"upgrade refused: {exc}\n")
+     print(json.dumps(result, indent=2))
+     return 0 if result.get("ok", True) else 1
+diff --git a/skills/components/references/reach.md b/skills/components/references/reach.md
+index b9236ff..a36337b 100644
+--- a/skills/components/references/reach.md
++++ b/skills/components/references/reach.md
+@@ -16,6 +16,23 @@ Candidate reports include `"advisory": true`. Review the source and the reported
+ 
+ Supply --context FILE for project-specific declarations. The JSON object has version 1 and optional arrays. A profile has name and entries (module:function identifiers). An observation has definition and snapshot (the exact source digest from a report). Each declaration identifies a callable and site inside it in the report's source-span format. Register and read declarations have operation and registry, and register also names handler. A loader declaration has operation equal to loader, a zero-based integer path_parameter and a boolean executes_python.
+ 
++## Dispatch context suggestions
++
++Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
++row is distinguished by its root, owner, site and reason. Two reasons at the same span stay
++visible. In a committed project, `reach_upgrade.py inspect --project . --target REF` lists
++selectable commands. Add `--dispatch-root COMMAND` to analyze that root in the inspected
++commit. Use `--gnd-python` to select the Python environment with GND.
++
++Suggestions identify a literal module table entry or a recognized decorator application and a
++matching direct lookup call. The context contains register and read declarations with exact
++source spans. A register declaration may use `module:<module>` for module initialization.
++Use the proposed object as a `--context` file to run the same query. When the initializer
++and lookup are reached, the analysis can show `conditionally-retained`. Duplicate keys and
++unmodeled writes leave the lookup unresolved. Dynamic `getattr` and other unresolved calls
++remain in the gap report. See the repository’s `examples/dispatch-context` for both forms.
++
++
+ Console entry points may include packaging extras. This inventory covers module-level callables. Selecting a class-method entry reports incomplete. A package initialization implied by a selected entry cites the entry location. Conditional call paths cite the controlling test. Registry declarations require a source site referring to the named handler.
+ 
+ The extractor follows explicit calls in synchronous and asynchronous `with` items in source order. Implicit context manager entry and exit contribute a gap, and the value bound by `as` is unknown.
+diff --git a/skills/components/scripts/components_index.py b/skills/components/scripts/components_index.py
+index f3808be..ba915d0 100644
+--- a/skills/components/scripts/components_index.py
++++ b/skills/components/scripts/components_index.py
+@@ -2831,6 +2831,7 @@ def main(argv: list[str] | None = None) -> int:
+         reach.add_argument('--' + flag, action='append', default=[])
+     reach.add_argument('--profile', default='selected')
+     reach.add_argument('--context', type=Path)
++    reach.add_argument('--suggest-context', action='store_true', help='group dispatch gaps and suggest validated context spans')
+     reach.add_argument('--target')
+     reach.add_argument('--gnd-python', default=sys.executable)
+     commands.add_parser('write')
+diff --git a/skills/components/scripts/python_reach.py b/skills/components/scripts/python_reach.py
+index cb157c6..bff937c 100644
+--- a/skills/components/scripts/python_reach.py
++++ b/skills/components/scripts/python_reach.py
+@@ -7,7 +7,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
+     raise SystemExit(2)
+ 
+ import ast
+-from collections import defaultdict
++from collections import Counter, defaultdict
+ import hashlib
+ from importlib.metadata import EntryPoint
+ import importlib.util
+@@ -248,7 +248,8 @@ class Extraction:
+         self.contexts, self.owners = {}, {}
+         self.circular = set()
+         self.field_origins = {}
+-        self.edges, self.gaps = {}, {}
++        self.edges = {}
++        self.gaps = defaultdict(set)
+         self.deferred_calls = defaultdict(set)
+         self.evaluated = set()
+         self.skipped = set()
+@@ -260,7 +261,7 @@ class Extraction:
+         self.edges[owner, locations[-1], target] = tuple(dict.fromkeys(self.conditions + locations))
+ 
+     def gap(self, owner, location, reason):
+-        self.gaps[owner, location] = reason
++        self.gaps[owner, location].add(reason)
+ 
+     def context(self, binding):
+         owner = binding[0]
+@@ -823,6 +824,9 @@ class Extraction:
+                     self.gap(owner, loc, "unknown receiver")
+             elif isinstance(node.func, ast.Name) and node.func.id == "str" and node.func.id not in env and len(values) == 1 and values[0][0] == "path":
+                 return values[0]
++            elif key == "builtins:getattr" or (isinstance(node.func, ast.Name) and node.func.id == "getattr"
++                                                and "getattr" not in env):
++                self.gap(owner, loc, "dynamic getattr")
+             else:
+                 self.gap(owner, loc, f"external call {key}" if key else "unresolved call")
+             return path_expr(node, env)
+@@ -952,7 +956,172 @@ def infer(extraction, registries, reverse_target=None, audit=None):
+         return paths, gaps, retained
+ 
+ 
+-def declarations(context, idx):
++def direct_body(fn):
++    return fn.body[1:] if ast.get_docstring(fn) is not None else fn.body
++
++
++def sole_parameter(fn):
++    args = fn.args
++    positional = args.posonlyargs + args.args
++    if len(positional) == 1 and not (args.kwonlyargs or args.vararg or args.kwarg or args.defaults):
++        return positional[0].arg
++    return None
++
++
++def registry_subscript(node):
++    if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
++        return node.value.id, node.slice
++    return None
++
++
++def decorator_store(factory):
++    """Recognize a simple named decorator factory that stores and returns its handler."""
++    if factory.decorator_list or not sole_parameter(factory):
++        return None
++    body = direct_body(factory)
++    if len(body) != 2 or not isinstance(body[0], ast.FunctionDef) or not isinstance(body[1], ast.Return):
++        return None
++    decorate, result = body
++    if decorate.decorator_list or not isinstance(result.value, ast.Name) or result.value.id != decorate.name:
++        return None
++    handler = sole_parameter(decorate)
++    inner = direct_body(decorate)
++    if not handler or len(inner) != 2 or not isinstance(inner[0], ast.Assign) or not isinstance(inner[1], ast.Return):
++        return None
++    write, returned = inner
++    if len(write.targets) != 1 or not all(isinstance(n, ast.Name) and n.id == handler
++                                         for n in (write.value, returned.value)):
++        return None
++    target = registry_subscript(write.targets[0])
++    if (target and target[0] not in (sole_parameter(factory), handler)
++            and isinstance(target[1], ast.Name) and target[1].id == sole_parameter(factory)):
++        return target[0], write.targets[0]
++    return None
++
++
++def assigned_tables(tree, bindings):
++    for node in tree.body:
++        if isinstance(node, ast.Assign) and len(node.targets) == 1:
++            target, value = node.targets[0], node.value
++        elif isinstance(node, ast.AnnAssign):
++            target, value = node.target, node.value
++        else:
++            continue
++        if not isinstance(target, ast.Name) or bindings[target.id] != 1 or not isinstance(value, ast.Dict):
++            continue
++        keys = [key.value for key in value.keys if isinstance(key, ast.Constant) and isinstance(key.value, str)]
++        if len(keys) == len(value.keys) == len(set(keys)):
++            yield target.id, value, keys
++
++
++def other_table_writes(tree, supported):
++    """Detect direct modifications outside the registration forms recognized here."""
++    mutators = {"clear", "pop", "popitem", "setdefault", "update", "__setitem__", "__delitem__", "__ior__"}
++    for node in ast.walk(tree):
++        if isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del)) and node not in supported:
++            item = registry_subscript(node)
++            if item:
++                yield item[0]
++        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in mutators:
++            if isinstance(node.func.value, ast.Name):
++                yield node.func.value.id
++        if isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name):
++            yield node.target.id
++
++
++def module_registrations(idx):
++    """Source-validated literal table cells and decorator applications in module initialization."""
++    for mod, (path, tree) in idx.modules.items():
++        bindings = Counter(name for stmt in tree.body for name in writes([stmt]))
++        direct = {node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
++                  and bindings[node.name] == 1}
++        factories = {name: match for name, node in direct.items() if isinstance(node, ast.FunctionDef)
++                     and (match := decorator_store(node))}
++        mutations = set(other_table_writes(tree, {store for _, store in factories.values()}))
++        tables = {name: (node, keys) for name, node, keys in assigned_tables(tree, bindings) if name not in mutations}
++        for table, (values, keys) in tables.items():
++            for key, value in zip(keys, values.values):
++                fn = direct.get(value.id) if isinstance(value, ast.Name) else None
++                if fn and fn.lineno < values.lineno and not fn.decorator_list:
++                    yield (f"{mod}:<module>", site(path, value), f"{mod}:{table}", f"{mod}:{fn.name}"), key
++        for name, fn in direct.items():
++            if len(fn.decorator_list) != 1:
++                continue
++            dec = fn.decorator_list[0]
++            if (not isinstance(dec, ast.Call) or not isinstance(dec.func, ast.Name) or dec.keywords
++                    or len(dec.args) != 1 or not isinstance(dec.args[0], ast.Constant)
++                    or not isinstance(dec.args[0].value, str)):
++                continue
++            factory = factories.get(dec.func.id)
++            table = factory[0] if factory and direct[dec.func.id].lineno < dec.lineno else None
++            if table in tables and tables[table][0].lineno < dec.lineno:
++                yield (f"{mod}:<module>", site(path, dec), f"{mod}:{table}", f"{mod}:{name}"), dec.args[0].value
++
++
++def unambiguous_registrations(idx):
++    rows = list(module_registrations(idx))
++    counts = Counter((record[2], key) for record, key in rows)
++    return {record: key for record, key in rows if counts[record[2], key] == 1}
++
++
++def table_reads(idx, fn):
++    """Exact direct subscript calls on a module-level name, with the literal key if available."""
++    definition = idx.functions.get(fn)
++    if definition is None:
++        return
++    mod = fn.split(":")[0]
++    path = idx.modules[mod][0]
++    local = writes(definition.body) | {arg.arg for arg in ast.walk(definition.args) if isinstance(arg, ast.arg)}
++    for node in ast.walk(definition):
++        if not isinstance(node, ast.Call):
++            continue
++        table = registry_subscript(node.func)
++        if table is None or table[0] in local:
++            continue
++        name, subscript = table
++        if isinstance(subscript, ast.Constant) and not isinstance(subscript.value, str):
++            continue
++        yield f"{mod}:{name}", site(path, node), subscript.value if isinstance(subscript, ast.Constant) else None
++
++
++def dispatch_gap_groups(gaps):
++    """Count distinct root, owner, site and reason rows, ordered by frequency."""
++    rows = {(row["root"], row["owner"], row["site"], row["reason"]) for row in gaps}
++    grouped = defaultdict(Counter)
++    for _, _, location, reason in rows:
++        kind = "external call" if reason.startswith("external call ") else reason
++        grouped[kind][location] += 1
++    return sorted((dict(kind=kind, count=sum(sites.values()),
++                        sites=[dict(site=location, count=count) for location, count in
++                               sorted(sites.items(), key=lambda row: (-row[1], row[0]))])
++                   for kind, sites in grouped.items()), key=lambda row: (-row["count"], row["kind"]))
++
++
++def dispatch_context(idx, registrations, gaps):
++    """Suggest v1 context only when a reachable lookup has a matching static registration."""
++    groups = dispatch_gap_groups(gaps)
++    by_registry = defaultdict(list)
++    for (fn, location, registry, handler), key in registrations.items():
++        by_registry[registry].append((fn, location, handler, key))
++    reads = {(owner, loc): (registry, key) for owner in {row["owner"] for row in gaps}
++             for registry, loc, key in table_reads(idx, owner) if registry in by_registry}
++    suggestions = []
++    for root, owner, location in sorted({(row["root"], row["owner"], row["site"]) for row in gaps}):
++        if (owner, location) not in reads:
++            continue
++        registry, selected = reads[owner, location]
++        for registration, span, handler, key in by_registry[registry]:
++            if selected is not None and selected != key:
++                continue
++            context = dict(version=1, declarations=[
++                dict(operation="register", callable=registration, site=span, registry=registry, handler=handler),
++                dict(operation="read", callable=owner, site=location, registry=registry),
++            ])
++            suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
++    return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
++
++
++def declarations(context, idx, registrations=()):
+     grouped = defaultdict(lambda: defaultdict(list))
+     loaders = {}
+     for d in context.get("declarations", []):
+@@ -962,6 +1131,11 @@ def declarations(context, idx):
+                     else {"registry", "handler"} if op == "register" else {"registry"})
+         if set(d) != expected:
+             raise ValueError(f"invalid fields for {op} declaration")
++        if op == "register" and fn.endswith(":<module>"):
++            if (fn, location, d["registry"], d["handler"]) not in registrations:
++                raise ValueError(f"unsupported module registration for {fn} at {location}")
++            grouped[d["registry"]][op].append(d)
++            continue
+         if fn not in idx.functions or location not in {
+             site(idx.modules[fn.split(":")[0]][0], n) for n in ast.walk(idx.functions[fn]) if getattr(n, "end_lineno", None)
+         }:
+@@ -992,8 +1166,18 @@ def declarations(context, idx):
+             grouped[d["registry"]][op].append(d)
+         else:
+             raise ValueError(f"unknown declaration operation: {op}")
+-    pairs = {(r["callable"], q["callable"], r["handler"]): [r["site"], q["site"]]
+-             for group in grouped.values() for r in group["register"] for q in group["read"]}
++    pairs = {}
++    for registry, group in grouped.items():
++        for register in group["register"]:
++            source, handler, span = register["callable"], register["handler"], register["site"]
++            for read in group["read"]:
++                target, read_span = read["callable"], read["site"]
++                if source.endswith(":<module>"):
++                    key = registrations[source, span, registry, handler]
++                    if not any(loc == read_span and table == registry and selected in (None, key)
++                               for table, loc, selected in table_reads(idx, target)):
++                        raise ValueError(f"unsupported read of {registry} at {read_span}")
++                pairs[source, target, handler] = [span, read_span]
+     return pairs, loaders
+ 
+ 
+@@ -1012,7 +1196,10 @@ def report(args):
+         raise ValueError("invalid context structure")
+     if ctx.get("version") != 1 or set(ctx) - {"version", "profiles", "declarations", "observations"}:
+         raise ValueError("unsupported context")
+-    registries, loaders = declarations(ctx, idx)
++    suggest = args.get("suggest_context", False)
++    needs_module_spans = any(row["callable"].endswith(":<module>") for row in ctx.get("declarations", []))
++    registrations = unambiguous_registrations(idx) if suggest or needs_module_spans else {}
++    registries, loaders = declarations(ctx, idx, registrations)
+     selected = [(fn, fn) for fn in args["entry"]]
+     for path in args["script"]:
+         name = str(relative(path))
+@@ -1056,6 +1243,9 @@ def report(args):
+             extraction.analyze(entry)
+             paths, unresolved, retained = infer(
+                 extraction, registries, target if args["mode"] == "reverse" else None, audit)
++            reached_gap_sites = {(extraction.owners.get(node, node), loc) for node, loc in unresolved}
++            retained = [row for row in retained if not row["register"].endswith(":<module>")
++                        or (row["read"], registries[row["register"], row["read"], row["handler"]][1]) in reached_gap_sites]
+             selected_profile = profile == args["profile"]
+             (primary if selected_profile else other).update(paths)
+             if not selected_profile:
+@@ -1063,8 +1253,8 @@ def report(args):
+                 continue
+             origin = "pyproject.toml" if label.startswith("console:") else label.removeprefix("script:") if label.startswith("script:") else "explicit"
+             roots.append({"root": label, "entry": entry, "profile": profile, "origin": origin})
+-            visible_gaps = {(extraction.owners.get(node, node), loc, extraction.gaps[node, loc])
+-                            for node, loc in unresolved}
++            visible_gaps = {(extraction.owners.get(node, node), loc, reason)
++                            for node, loc in unresolved for reason in extraction.gaps[node, loc]}
+             for owner, loc, reason in sorted(visible_gaps):
+                 gaps.append(dict(root=label, owner=owner, site=loc, reason=reason))
+             initial_results = len(results)
+@@ -1097,6 +1287,8 @@ def report(args):
+     out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+                extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
+                source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
++    if suggest:
++        out["dispatch_context"] = dispatch_context(idx, registrations, gaps)
+     if audit is not None:
+         out["proofs"] = audit
+     if args["mode"] == "reverse":
+diff --git a/tests/test_reachability.py b/tests/test_reachability.py
+index f331945..617de87 100644
+--- a/tests/test_reachability.py
++++ b/tests/test_reachability.py
+@@ -623,6 +623,7 @@ def test_dispatch_context_examples_validate_same_reverse_query(tmp_path, name, h
+     })
+     assert sum(group["count"] for group in context["groups"]) == context["unique_gaps"]
+     suggestion, = [row for row in context["suggestions"] if row["handler"] == target and row["root"] == entry]
++    assert suggestion["context"] == json.loads(example.with_suffix(".context.json").read_bytes())
+     registrations, reads = suggestion["context"]["declarations"]
+     assert registrations["callable"] == f"{name}:<module>"
+     assert reads["callable"] == f"{name}:{read_owner}"
+@@ -650,3 +651,19 @@ def test_dispatch_gap_counts_keep_distinct_reasons_at_one_span():
+     groups = worker["dispatch_gap_groups"]([first, first, second, third])
+     assert sum(row["count"] for row in groups) == 3
+     assert {row["kind"]: row["count"] for row in groups} == {"unresolved call": 2, "dynamic getattr": 1}
++
++
++
++@pytest.mark.parametrize(
++    ("name", "original", "replacement"),
++    [
++        ("stage_table", "def dispatch(name, value):",
++         'STAGES["trim"] = uppercase\n\ndef dispatch(name, value):'),
++        ("decorator_registry", '@register("increment")', '@register("double")'),
++    ],
++)
++def test_dispatch_suggestions_withhold_ambiguous_registration(tmp_path, name, original, replacement):
++    example = (ROOT / "examples/dispatch-context" / f"{name}.py").read_text()
++    (tmp_path / f"{name}.py").write_text(example.replace(original, replacement))
++    report = run(tmp_path, "candidates", "--entry", f"{name}:run", "--suggest-context")
++    assert report["gaps"] and report["dispatch_context"]["suggestions"] == []

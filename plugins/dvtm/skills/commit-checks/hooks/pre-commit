@@ -1,11 +1,18 @@
-#!/usr/bin/env python3
-"""Run the delivered checker in the project whose hook Git selected."""
-import os
-from pathlib import Path
-import sys
-
-unit = Path(__file__).resolve().parents[1]
-project = next((p for p in unit.parents if (p / ".devtools.toml").is_file() or (p / ".git").exists()), Path.cwd())
-if unit.parent.name == ".devtools":
-    project = unit.parent.parent
-os.execv(sys.executable, [sys.executable, unit / "scripts/check.py", "--root", project, "--staged"])
+#!/bin/sh
+# Git runs this hook from the working tree root.
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P) || exit 2
+unit=$(dirname -- "$here")
+parent=$(dirname -- "$unit")
+project=$PWD
+if [ "$(basename -- "$parent")" = .devtools ]; then
+    project=$(dirname -- "$parent")
+else
+    while [ "$parent" != / ] && [ "$parent" != . ]; do
+        if [ -f "$parent/.devtools.toml" ] || [ -e "$parent/.git" ]; then
+            project=$parent
+            break
+        fi
+        parent=$(dirname -- "$parent")
+    done
+fi
+exec "$here/dvt-python" "$unit/scripts/check.py" --root "$project" --staged

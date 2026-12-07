@@ -77,6 +77,40 @@ def test_apply_twice_changes_nothing(source, project, capsys):
     assert '"keep": 4' in capsys.readouterr().out
 
 
+def test_old_sync_config_gets_the_launcher_when_a_gate_starts_using_it(source, project, capsys):
+    config = (project / ".devtools.toml").read_bytes()
+    assert apply(source, project) == 0
+    launcher = project / ".devtools/bin/dvt-python"
+    assert not launcher.exists()
+
+    shipped = source / "devtools/dvt-python"
+    shipped.parent.mkdir()
+    shipped.write_bytes((Path(SPEC.origin).parent / "dvt-python").read_bytes())
+    shipped.chmod(0o755)
+    (source / "skills/demo/scripts/gates.json").write_text(
+        json.dumps({"check": ".devtools/bin/dvt-python .claude/skills/demo/scripts/tool.py"}))
+    assert run("check", "--project", project, "--source", source, "--strict") == 5
+    assert apply(source, project, "--dry-run") == 0
+    assert "create: .devtools/bin/dvt-python" in capsys.readouterr().out
+    assert not launcher.exists()
+
+    launcher.parent.mkdir(parents=True)
+    launcher.write_text("a project-owned launcher")
+    assert apply(source, project) == 3
+    assert launcher.read_text() == "a project-owned launcher"
+    assert not (project / ".claude/skills/demo/scripts/gates.json").exists()
+    assert apply(source, project, "--adopt") == 0
+    assert launcher.read_bytes() == shipped.read_bytes()
+    assert launcher.stat().st_mode & 0o777 == 0o755
+    assert (project / ".devtools.toml").read_bytes() == config
+    assert run("check", "--project", project, "--source", source, "--strict") == 0
+
+    launcher.unlink()
+    assert run("check", "--project", project, "--receipt-only") == 1
+    assert apply(source, project) == 0
+    assert launcher.is_file()
+
+
 def test_upstream_change_updates_an_untouched_copy(source, project):
     apply(source, project)
     (source / "scripts/one.py").write_text("ONE = 2\n")
@@ -1719,7 +1753,7 @@ def test_example_sync_preserves_existing_hooks_and_accepts_manual_wiring(tmp_pat
     output = capfd.readouterr().out
     assert result == 0, output
     assert other.read_bytes() == original and not (hooks / "pre-commit").exists()
-    manual, = [line for line in output.splitlines() if line.startswith("python3 ") and "--staged" in line]
+    manual, = [line for line in output.splitlines() if line.startswith("./.devtools/commit-checks/hooks/dvt-python ") and "--staged" in line]
     assert " || exit $?" in manual
     installer = [sys.executable, ".devtools/commit-checks/scripts/install.py"]
     direct = subprocess.run(installer, cwd=repo, capture_output=True, text=True)
@@ -1745,3 +1779,58 @@ def test_example_sync_preserves_existing_hooks_and_accepts_manual_wiring(tmp_pat
                               "commit", "-qm", "unassigned module"], cwd=repo, capture_output=True, text=True)
     assert attempt.returncode == 1 and module in attempt.stdout + attempt.stderr
     assert git(repo, "rev-parse", "HEAD") == base
+
+
+
+@pytest.mark.parametrize("custom", [False, True])
+def test_upgrade_preserves_custom_copied_gnd_pin_workflow(tmp_path, custom):
+    source = tmp_path / "release"
+    project = tmp_path / "adopter"
+    source_workflow = source / "examples/components-check.yml"
+    source_workflow.parent.mkdir(parents=True)
+    project.mkdir()
+    git(project, "init", "-qb", "main")
+    rel = ".github/workflows/components-check.yml"
+    (project / ".devtools.toml").write_text(
+        f'[[sync]]\nsource = "examples/components-check.yml"\ndest = "{rel}"\n'
+    )
+    tested = (sync.SOURCE_ROOT / "examples/components-check.yml").read_text()
+    pin = re.search(r"gnd-public@([0-9a-f]{40})", tested)[1]
+    old = "b" * 40
+    source_workflow.write_text(tested.replace(pin, old))
+    assert apply(source, project) == 0
+    workflow = project / rel
+    original = workflow.read_text()
+    if custom:
+        original += '      - run: echo "project-specific check"\n'
+        workflow.write_text(original)
+    commit(project, "copy project workflow")
+    assert re.search(r"gnd-public@([0-9a-f]{40})", workflow.read_text())[1] == old
+    source_workflow.write_text(tested)
+    if custom:
+        assert apply(source, project) == 3
+        assert workflow.read_text() == original
+        workflow.write_text(original.replace(old, pin))
+    else:
+        assert apply(source, project) == 0
+    assert workflow.read_text() == original.replace(old, pin)
+    assert 'runner="$RUNNER_TEMP/reach-base/$runner"' in workflow.read_text()
+
+
+
+def test_behind_checkout_delivers_the_launcher_from_its_upstream(behind, capsys):
+    import shutil
+    upstream, clone, project = (behind[k] for k in ("upstream", "clone", "project"))
+    files = ("devtools/dvt-python", "devtools/toolchain.json",
+             "skills/commit-checks/hooks/dvt-python", "skills/commit-checks/references/toolchain.json")
+    for name in files:
+        dest = upstream / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(sync.SOURCE_ROOT / name, dest, follow_symlinks=False)
+    revision = commit(upstream, "ship Python runtime")
+    with (project / ".devtools.toml").open("a") as f:
+        f.write('\n[[sync]]\nsource = "devtools/dvt-python"\ndest = ".devtools/bin/dvt-python"\n')
+    code, _, err = out_of(capsys, "apply", "--project", project, "--source", clone)
+    assert code == 0 and revision[:7] in err
+    assert json.loads((project / ".devtools-receipt.json").read_text())["source"]["commit"] == revision
+    assert (project / ".devtools/bin/dvt-python").stat().st_mode & 0o111

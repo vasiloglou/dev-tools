@@ -1,0 +1,67 @@
+{
+  "query": "approval markers markup",
+  "time": "2026-12-07T06:47:04.488914+00:00",
+  "head": "8da93e7b04015fba4cda8b82c94786cfe399cc20",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.approval_markers"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff._one_line",
+        "skills.dev-handoff.scripts.handoff.write_note",
+        "skills.dev-handoff.scripts.handoff._split_end"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+      "symbols": []
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/review_tool.py",
+      "symbols": []
+    }
+  ],
+  "version": 1,
+  "id": "5ffc5e07d8844906a4424d685e18164b"
+}

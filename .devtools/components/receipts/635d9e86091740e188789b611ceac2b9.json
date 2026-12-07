@@ -1,0 +1,64 @@
+{
+  "query": "python reachability unresolved dispatch registry declaration site",
+  "time": "2026-12-07T04:09:19.227372+00:00",
+  "head": "71073770b481262d8900a775f3a39da6e50558ad",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/python_reach.py",
+      "symbols": [
+        "skills.components.scripts.python_reach.site",
+        "skills.components.scripts.python_reach.infer",
+        "skills.components.scripts.python_reach.declarations"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "components.reach"
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.dedup_declarations",
+        "skills.phase.process-phase.scripts.phase_tool.audit_verdict"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "commits.check"
+    },
+    {
+      "kind": "component",
+      "id": "commits.install"
+    }
+  ],
+  "version": 1,
+  "id": "635d9e86091740e188789b611ceac2b9"
+}

@@ -20,6 +20,13 @@ change anything: every git command it runs only reads.
 """
 from __future__ import annotations
 
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
+
 import argparse
 import datetime
 import importlib.util
@@ -27,7 +34,6 @@ import json
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1]

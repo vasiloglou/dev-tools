@@ -1,0 +1,111 @@
+{
+  "base": "0b08a4b",
+  "claims": [
+    "The normal staged and committed checks rank a prior counterpart in the same component and leave an unrelated edit below threshold without adding a blocking verdict.",
+    "The configured GND example accepts a direct write from its owning component and rejects the same write from another component."
+  ],
+  "created": "2026-12-07T04:01:05.156793+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "fcf616e237885d7024639cb4a9f6c9557ca51920d553c8ff761b7fb8294bfcd9"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "8076cec19b9218d6b0ea7d2be4bf49dbd717dc188cb23e241dbf2d00eb784c0a"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "edce4cdc9a261c8f3e909e75b7f17d42e9c461316d7e9067379ebace3c1ea35e"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "4a3727e1ff9966e829efa4f3f4d8e24cc7bcafbe6c1faf91aa86335764c21015"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "021a2d1e81aaab7dc8ba6a28db5f8398971078647e3869defe45ab6d628f8d22"
+    },
+    {
+      "path": "docs/components.html",
+      "sha256": "c03c5fffccdf1877f3adc5873c5fcc86d4b74395ceb65bbe99f4a67bcf550d46"
+    },
+    {
+      "path": "examples/ledger-ownership.rules.json",
+      "sha256": "853fd7c161eb7890ffc7a310d11a6562ec008f8cfb3a36049ce6693080dc7faa"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "c92f8d8bad96abbe370f8e513b43a60157cfa7e277757437ebe741a5929eb5ab"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "3f12dae3f5bffbcfd38cf9a27e421a0dc5897bddb4e96ecfecf52d74bb127954"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/SKILL.md",
+      "sha256": "f3719affaa1fa4d74caec88d56d89356e8019ac451f8a3ac69b4e9b8811117b5"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/references/rules.md",
+      "sha256": "ddabb6fdf4b0ed277d11ee93e928264b89b512f4fe1d61b064e184cd10f527c6"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/components_index.py",
+      "sha256": "74622cbf8e41976b64a9c43d4b866bb07ae4504afca29adb85017bb5fe5a8991"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "c96f9ea9b0c577f90a5635c0658f1d91c252ba5d2990aa160b2107c54e757b69"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "3f12dae3f5bffbcfd38cf9a27e421a0dc5897bddb4e96ecfecf52d74bb127954"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/SKILL.md",
+      "sha256": "8cc717a61ecd3d26523007e8c408faf4b12f7fd8753f1ef642a6bcd2c6632af9"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/references/rules.md",
+      "sha256": "ddabb6fdf4b0ed277d11ee93e928264b89b512f4fe1d61b064e184cd10f527c6"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/components_index.py",
+      "sha256": "74622cbf8e41976b64a9c43d4b866bb07ae4504afca29adb85017bb5fe5a8991"
+    },
+    {
+      "path": "skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "3f12dae3f5bffbcfd38cf9a27e421a0dc5897bddb4e96ecfecf52d74bb127954"
+    },
+    {
+      "path": "skills/components/SKILL.md",
+      "sha256": "b73a829e22515dfb3849878add8d3b378399d7d5b2864505a1a8d2f126fd3f1d"
+    },
+    {
+      "path": "skills/components/references/rules.md",
+      "sha256": "96868052ffd826a6866efffaac39af4f1c99a43b6345505fbe0c43c542ff3977"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "74622cbf8e41976b64a9c43d4b866bb07ae4504afca29adb85017bb5fe5a8991"
+    },
+    {
+      "path": "tests/test_commit_checks.py",
+      "sha256": "e73a143cac23554ab3375e23013688b53cfc480bbc0ea7ed743cda8d5820c8a7"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/phase-4-spec.md",
+      "sha256": "2f65f12f8d897ea8097463d3537515a4debc9201601e35a8c6718857fa0ef953"
+    }
+  ],
+  "head": "0b08a4b69e8fa28d4a0be6798a190508d440c5a2",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Which valid commit or module-fact cases, if any, fail the approved capability and ownership outcomes?",
+  "subject": "phase",
+  "version": 1
+}

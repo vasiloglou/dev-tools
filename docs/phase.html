@@ -276,6 +276,7 @@ shelf: not a folder: no-such-folder
   <div class="section-head">
     <h2>What stops an agent from cutting corners</h2>
     <p>The steps are enforced by a small state tool that ships with the skill. The agent calls it for every transition; it refuses when the work is not there. These are captures from the demo project.</p>
+    <p>See <a href="adopt.html#what-the-checks-protect">what the checks protect</a> at phase entry and when a wave is refused.</p>
   </div>
 
   <div class="feature">
@@ -591,7 +592,13 @@ warnings: []</pre></div>
     <a class="btn" href="milestone.html">Compare with the milestone workflow</a>
   </div>
 </div></section>
-<p>Projects with reachability evidence enabled record the phase start and check the complete proposed source change before closing the phase. Substantial growth uses the configured threshold; deletions are investigated at base. The owner can inspect the witnesses, behavioral replay and remaining uncertainty. <a href="adopt.html">Reachability settings and evidence</a></p>
+<section aria-label="Phase checks"><div class="wrap">
+  <div class="prose">
+    <p>Projects with reachability evidence enabled record the phase start and check the complete proposed source change before closing the phase. Substantial growth uses the configured threshold; deletions are investigated at base. The owner can inspect the witnesses, behavioral replay and remaining uncertainty. <a href="adopt.html#reachability-settings">Reachability settings and evidence</a></p>
+    <p>Phase entry checks the local commit hook with <code>install.py --phase-readiness --root . --target origin/main</code>. For an owner-approved exception, put <code>hook-exception NN</code> in the Decision cell for the exact phase ID and pass <code>--allow-missing-hook DEC-NNN</code>. Reachability status reports whether the gate is enabled or declined.</p>
+    <p>Use <code>wave-accept --propose-override</code> to obtain the exact marker for the owner’s decision. Use an uncrossed marker in visible prose, inline code, or emphasis. Keep approval markers out of Markdown reference identifiers and image descriptions. Retry with <code>--override --dec DEC-NNN</code> for an exact other-phase planning rename or a named duplicate finding. The receipt retains the original candidate, decision and audited findings. Each later wave supplies its own audits.</p>
+  </div>
+</div></section>
 </main>
 
 <footer><div class="wrap">

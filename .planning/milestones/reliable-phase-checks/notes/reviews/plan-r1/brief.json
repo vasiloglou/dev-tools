@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [
+    "Each of issues #87 through #93 has an accountable phase and a falsifiable completion criterion.",
+    "The phase dependencies supply the prerequisites for the advertised independent work.",
+    "The verification and owner-gate contracts cover the supported delivery paths, existing installations and evidence replay."
+  ],
+  "created": "2026-12-07T02:46:06.150484+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/reliable-phase-checks-plan.md",
+      "sha256": "e3b0da992d2d046d26393d94821f1df60dc1f7bf3f2ab1327e3b3fddbe45e3eb"
+    }
+  ],
+  "head": "7a3b194a9386903ecfbd4d3e97ba9d4b29da4c15",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the five phases deliver the seven issue outcomes in their stated dependency order, with the compatibility and owner decisions the plan describes? Judge the milestone plan. Identify any observable gap, its consequence, and the earliest gate at which it matters. Distinguish a decision needed before phase 1 from a detail a later phase spec can settle. Use the named plan as the review input. Return findings and a verdict for the owner.",
+  "subject": "plan",
+  "version": 1
+}

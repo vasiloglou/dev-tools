@@ -1,0 +1,61 @@
+{
+  "query": "gnd command version requirements",
+  "time": "2026-12-07T02:38:36.019302+00:00",
+  "head": "7a3b194a9386903ecfbd4d3e97ba9d4b29da4c15",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/rules_check.py",
+      "symbols": [
+        "skills.components.scripts.rules_check.features",
+        "skills.components.scripts.rules_check.trial_gnd_command",
+        "skills.components.scripts.rules_check.SearchFinding",
+        "skills.components.scripts.rules_check.settings_error",
+        "skills.components.scripts.rules_check.domains"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.parse_plan",
+        "skills.phase.process-phase.scripts.phase_tool.check_plans",
+        "skills.phase.process-phase.scripts.phase_tool.trial_gnd",
+        "skills.phase.process-phase.scripts.phase_tool.parse_requirements",
+        "skills.phase.process-phase.scripts.phase_tool.check_requirements"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "commits.check"
+    }
+  ],
+  "version": 1,
+  "id": "ba7d7859d6a64988a1dc849ea665bc0d"
+}

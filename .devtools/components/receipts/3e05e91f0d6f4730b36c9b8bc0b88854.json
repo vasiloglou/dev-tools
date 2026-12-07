@@ -1,0 +1,56 @@
+{
+  "query": "inspect install commit hook",
+  "time": "2026-12-07T03:27:56.472455+00:00",
+  "head": "749a9718341065e5e7418a83bfce390bec29097e",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "commits.install"
+    },
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/install.py",
+      "symbols": [
+        "skills.commit-checks.scripts.install.install"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff._commit_check_rows",
+        "skills.dev-handoff.scripts.handoff.plugin_root",
+        "skills.dev-handoff.scripts.handoff.branch_start",
+        "skills.dev-handoff.scripts.handoff.read_inventory"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "3e05e91f0d6f4730b36c9b8bc0b88854"
+}

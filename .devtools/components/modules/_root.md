@@ -8,14 +8,15 @@ Build the Claude Code plugins in plugins/ from the skills in this repository.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `version() -> str` | function | 45 | (no docstring) |
-| `note(plugin) -> str` | function | 145 | What a skill installed from the plugin reads first: where the project's own files are. |
-| `rewrite(text, plugin, origin, hits) -> str` | function | 157 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
-| `shipped(folder)` | function | 171 | (no docstring) |
-| `build_plugin(name, spec, hits) -> dict[str, bytes]` | function | 178 | (no docstring) |
-| `build() -> dict[Path, bytes]` | function | 209 | (no docstring) |
-| `stale(wanted) -> list[str]` | function | 230 | (no docstring) |
-| `main(argv) -> int` | function | 237 | (no docstring) |
+| `version() -> str` | function | 51 | (no docstring) |
+| `note(plugin) -> str` | function | 152 | What a skill installed from the plugin reads first: where the project's own files are. |
+| `rewrite(text, plugin, origin, hits) -> str` | function | 164 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
+| `shipped(folder)` | function | 178 | (no docstring) |
+| `build_plugin(name, spec, hits, toolchain_files) -> dict[str, bytes]` | function | 185 | (no docstring) |
+| `toolchain_outputs() -> dict[Path, bytes]` | function | 229 | (no docstring) |
+| `build() -> dict[Path, bytes]` | function | 263 | (no docstring) |
+| `stale(wanted) -> list[str]` | function | 284 | (no docstring) |
+| `main(argv) -> int` | function | 291 | (no docstring) |
 
 ## devtools.from_gsd — `devtools/from_gsd.py`
 Components: migrate.from_gsd
@@ -23,54 +24,54 @@ Move a project's planning folder from GSD to the dev-tools phase workflow.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Stop` | class(Exception) | 74 | The project cannot be converted as it stands; the message says what to do. |
-| `norm(value) -> str` | function | 78 | (no docstring) |
-| `key(nn) -> tuple` | function | 85 | (no docstring) |
-| `shown(nn) -> str` | function | 89 | The id as a roadmap heading writes it: 7, 7.1. |
-| `read(path) -> str` | function | 95 | (no docstring) |
-| `frontmatter(text) -> dict` | function | 99 | (no docstring) |
-| `plain(text) -> str` | function | 111 | (no docstring) |
-| `slugify(text) -> str` | function | 116 | (no docstring) |
-| `cell(text) -> str` | function | 120 | Text that is safe inside one table cell: the phase tool splits a row on every '\|'. |
-| `sections(text, level) -> dict` | function | 125 | {heading: body} for the headings of one level, in order. |
-| `parked(text, section) -> str` | function | 140 | The word by which a line says its phase is put off, or ''. |
-| `phase_numbers(text) -> list` | function | 151 | Every phase number named after "Phase" or "Phases": lists ("1, 2 and 3", "7/07.1/8") |
-| `dependencies(text) -> tuple` | function | 167 | (phases a GSD "Depends on" line depends on, phases it names without depending on them). |
-| `same_phase(one, other) -> bool` | function | 183 | Two titles of one phase number name the same phase: equal, or sharing half their words. |
-| `runs(found) -> list` | function | 192 | Split phases in file order into numbering runs: a run ends where a number comes back |
-| `one_run(groups) -> dict` | function | 205 | Every run read as one: the owner said the repeated numbers are the same phases. |
-| `read_roadmap(text) -> tuple` | function | 216 | (runs of checklist entries, runs of detail sections). Each says if GSD put the phase off. |
-| `read_folders(planning) -> tuple` | function | 265 | (no docstring) |
-| `left_by_gsd(folder) -> str` | function | 291 | What GSD had done on a phase it did not finish, in words. |
-| `read_requirements(planning) -> dict` | function | 302 | Requirements GSD tracks now, those it put off, and every definition in the archives. |
-| `out_of_scope(text) -> list` | function | 334 | What GSD's REQUIREMENTS.md rules out: the rows or bullets of its "Out of Scope" section. |
-| `named_ids(text, defined) -> list` | function | 348 | The requirement ids a roadmap line names. An id is one GSD defines somewhere, or one |
-| `row_cells(line) -> list` | function | 370 | The cells of one table row. A "\|" inside backticks, or after a backslash, is text. |
-| `read_decisions(section) -> list` | function | 390 | The rows of GSD's "Key Decisions" table, with each column found by its heading. |
-| `read_project(planning, fallback) -> dict` | function | 413 | GSD's PROJECT.md. A workstream has none of its own: the project's is in the root folder. |
-| `git(project, *args) -> str` | function | 432 | (no docstring) |
-| `tool_folders(project) -> list` | function | 440 | The folders a coding tool may keep at the top of the project: the ones the skills go to, |
-| `gsd_entries(text) -> tuple` | function | 454 | (calls, permissions) in a settings file: the strings that name GSD outside its |
-| `hook_files(project) -> list` | function | 477 | Settings files that still name GSD: its hooks and status line are wired there, and the |
-| `other_plans(project) -> list` | function | 493 | Other planning tools whose files are in the project. The move does not read them. |
-| `gsd_pointer(state, text) -> str` | function | 498 | The phase GSD's STATE.md names as the current one, or ''. |
-| `installed(project) -> list` | function | 505 | GSD's own files inside the project, one entry per tool folder that has any. |
-| `default_branch(project) -> tuple` | function | 530 | (the branch the project's work starts from, how it was found); ("", "") when it cannot be told. |
-| `plan_ignored(project, planning_dir)` | function | 546 | True when git would ignore a file the move writes; None outside a git work tree. |
-| `read_workstreams(root) -> dict` | function | 558 | GSD's other plans: every folder under workstreams/ is a planning tree of its own, and |
-| `code_summary(project, planning_dir)` | function | 576 | What the project is written in, from the files git tracks; None outside a git work tree. |
-| `map_ids(names) -> dict` | function | 597 | GSD requirement id -> an id the phase tool reads (REQ-<LETTERS>-<digits>). |
-| `build(project, planning_dir, numbering, complete, keep_open) -> dict` | function | 620 | (no docstring) |
-| `roadmap_text(model) -> str` | function | 931 | (no docstring) |
-| `requirements_text(model) -> str` | function | 985 | (no docstring) |
-| `state_text(model, base, release, today) -> str` | function | 1026 | (no docstring) |
-| `decisions_text(model, owner, today) -> str` | function | 1063 | (no docstring) |
-| `manifesto_text(model, template) -> str` | function | 1085 | (no docstring) |
-| `readme_text(model, template) -> str` | function | 1097 | (no docstring) |
-| `record_text(model, written, kept, merged, today) -> str` | function | 1114 | (no docstring) |
-| `convert(model, owner, base, release, tool, dry_run, root_plan, ignored_plan) -> dict` | function | 1164 | (no docstring) |
-| `survey_lines(model) -> list` | function | 1253 | (no docstring) |
-| `main(argv) -> int` | function | 1350 | (no docstring) |
+| `Stop` | class(Exception) | 80 | The project cannot be converted as it stands; the message says what to do. |
+| `norm(value) -> str` | function | 84 | (no docstring) |
+| `key(nn) -> tuple` | function | 91 | (no docstring) |
+| `shown(nn) -> str` | function | 95 | The id as a roadmap heading writes it: 7, 7.1. |
+| `read(path) -> str` | function | 101 | (no docstring) |
+| `frontmatter(text) -> dict` | function | 105 | (no docstring) |
+| `plain(text) -> str` | function | 117 | (no docstring) |
+| `slugify(text) -> str` | function | 122 | (no docstring) |
+| `cell(text) -> str` | function | 126 | Text that is safe inside one table cell: the phase tool splits a row on every '\|'. |
+| `sections(text, level) -> dict` | function | 131 | {heading: body} for the headings of one level, in order. |
+| `parked(text, section) -> str` | function | 146 | The word by which a line says its phase is put off, or ''. |
+| `phase_numbers(text) -> list` | function | 157 | Every phase number named after "Phase" or "Phases": lists ("1, 2 and 3", "7/07.1/8") |
+| `dependencies(text) -> tuple` | function | 173 | (phases a GSD "Depends on" line depends on, phases it names without depending on them). |
+| `same_phase(one, other) -> bool` | function | 189 | Two titles of one phase number name the same phase: equal, or sharing half their words. |
+| `runs(found) -> list` | function | 198 | Split phases in file order into numbering runs: a run ends where a number comes back |
+| `one_run(groups) -> dict` | function | 211 | Every run read as one: the owner said the repeated numbers are the same phases. |
+| `read_roadmap(text) -> tuple` | function | 222 | (runs of checklist entries, runs of detail sections). Each says if GSD put the phase off. |
+| `read_folders(planning) -> tuple` | function | 271 | (no docstring) |
+| `left_by_gsd(folder) -> str` | function | 297 | What GSD had done on a phase it did not finish, in words. |
+| `read_requirements(planning) -> dict` | function | 308 | Requirements GSD tracks now, those it put off, and every definition in the archives. |
+| `out_of_scope(text) -> list` | function | 340 | What GSD's REQUIREMENTS.md rules out: the rows or bullets of its "Out of Scope" section. |
+| `named_ids(text, defined) -> list` | function | 354 | The requirement ids a roadmap line names. An id is one GSD defines somewhere, or one |
+| `row_cells(line) -> list` | function | 376 | The cells of one table row. A "\|" inside backticks, or after a backslash, is text. |
+| `read_decisions(section) -> list` | function | 396 | The rows of GSD's "Key Decisions" table, with each column found by its heading. |
+| `read_project(planning, fallback) -> dict` | function | 419 | GSD's PROJECT.md. A workstream has none of its own: the project's is in the root folder. |
+| `git(project, *args) -> str` | function | 438 | (no docstring) |
+| `tool_folders(project) -> list` | function | 446 | The folders a coding tool may keep at the top of the project: the ones the skills go to, |
+| `gsd_entries(text) -> tuple` | function | 460 | (calls, permissions) in a settings file: the strings that name GSD outside its |
+| `hook_files(project) -> list` | function | 483 | Settings files that still name GSD: its hooks and status line are wired there, and the |
+| `other_plans(project) -> list` | function | 499 | Other planning tools whose files are in the project. The move does not read them. |
+| `gsd_pointer(state, text) -> str` | function | 504 | The phase GSD's STATE.md names as the current one, or ''. |
+| `installed(project) -> list` | function | 511 | GSD's own files inside the project, one entry per tool folder that has any. |
+| `default_branch(project) -> tuple` | function | 536 | (the branch the project's work starts from, how it was found); ("", "") when it cannot be told. |
+| `plan_ignored(project, planning_dir)` | function | 552 | True when git would ignore a file the move writes; None outside a git work tree. |
+| `read_workstreams(root) -> dict` | function | 564 | GSD's other plans: every folder under workstreams/ is a planning tree of its own, and |
+| `code_summary(project, planning_dir)` | function | 582 | What the project is written in, from the files git tracks; None outside a git work tree. |
+| `map_ids(names) -> dict` | function | 603 | GSD requirement id -> an id the phase tool reads (REQ-<LETTERS>-<digits>). |
+| `build(project, planning_dir, numbering, complete, keep_open) -> dict` | function | 626 | (no docstring) |
+| `roadmap_text(model) -> str` | function | 937 | (no docstring) |
+| `requirements_text(model) -> str` | function | 991 | (no docstring) |
+| `state_text(model, base, release, today) -> str` | function | 1032 | (no docstring) |
+| `decisions_text(model, owner, today) -> str` | function | 1069 | (no docstring) |
+| `manifesto_text(model, template) -> str` | function | 1091 | (no docstring) |
+| `readme_text(model, template) -> str` | function | 1103 | (no docstring) |
+| `record_text(model, written, kept, merged, today) -> str` | function | 1120 | (no docstring) |
+| `convert(model, owner, base, release, tool, dry_run, root_plan, ignored_plan) -> dict` | function | 1170 | (no docstring) |
+| `survey_lines(model) -> list` | function | 1259 | (no docstring) |
+| `main(argv) -> int` | function | 1356 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release
@@ -78,18 +79,18 @@ Release the Claude Code plugins in plugins/ (dvtp, dvtm).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Stop` | class(Exception) | 44 | The step cannot run; exit 2 with this message. |
-| `git(*args, check) -> str` | function | 48 | (no docstring) |
-| `released() -> list[tuple[tuple[int, int, int], str]]` | function | 55 | Every release tag, oldest first, as (version, tag). |
-| `parse(version) -> tuple[int, int, int]` | function | 65 | (no docstring) |
-| `next_version(current, part) -> str` | function | 72 | (no docstring) |
-| `only_version(tag, path) -> bool` | function | 87 | True when a plugin manifest differs from the tag's in its version alone. |
-| `changed_since(tag) -> list[str]` | function | 103 | Files under plugins/ that differ between the tag and the working tree. A manifest whose |
-| `cmd_status(args) -> int` | function | 110 | (no docstring) |
-| `cmd_bump(args) -> int` | function | 135 | (no docstring) |
-| `notes(previous, version) -> str` | function | 146 | The commits since the last release that touched what the plugins are built from. The first |
-| `cmd_tag(args) -> int` | function | 155 | (no docstring) |
-| `main(argv) -> int` | function | 196 | (no docstring) |
+| `Stop` | class(Exception) | 51 | The step cannot run; exit 2 with this message. |
+| `git(*args, check) -> str` | function | 55 | (no docstring) |
+| `released() -> list[tuple[tuple[int, int, int], str]]` | function | 62 | Every release tag, oldest first, as (version, tag). |
+| `parse(version) -> tuple[int, int, int]` | function | 72 | (no docstring) |
+| `next_version(current, part) -> str` | function | 79 | (no docstring) |
+| `only_version(tag, path) -> bool` | function | 94 | True when a plugin manifest differs from the tag's in its version alone. |
+| `changed_since(tag) -> list[str]` | function | 110 | Files under plugins/ that differ between the tag and the working tree. A manifest whose |
+| `cmd_status(args) -> int` | function | 117 | (no docstring) |
+| `cmd_bump(args) -> int` | function | 142 | (no docstring) |
+| `notes(previous, version) -> str` | function | 153 | The commits since the last release that touched what the plugins are built from. The first |
+| `cmd_tag(args) -> int` | function | 162 | (no docstring) |
+| `main(argv) -> int` | function | 203 | (no docstring) |
 
 ## devtools.sync — `devtools/sync.py`
 Components: sync.copies
@@ -97,62 +98,62 @@ Copy dev-tools skills and scripts into a project and keep the copies honest.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `SyncError` | class(Exception) | 83 | (no docstring) |
-| `digest(data) -> str` | function | 89 | (no docstring) |
-| `inside(root, relative) -> Path` | function | 93 | Resolve a configured relative path, refusing anything that leaves ``root``. |
-| `fill_tokens(data, values, origin, used) -> bytes` | function | 100 | Replace ``{{devtools:<key>}}`` in text files with the project's value; a missing value is an error. |
-| `read_config(project) -> dict` | function | 114 | (no docstring) |
-| `desired_files(source_root, config, project) -> dict[str, dict]` | function | 144 | Project-relative path -> {data, mode, origin} for everything the config asks for. |
-| `read_json(path) -> dict` | function | 205 | (no docstring) |
-| `source_identity(source_root, config) -> dict` | function | 209 | The dev-tools commit, and whether what the config takes from it has uncommitted changes. |
-| `warn_if_dirty(source_root, config) -> None` | function | 221 | (no docstring) |
-| `plan(project, wanted) -> tuple[list[dict], list[str]]` | function | 227 | Classify every wanted or previously managed file. Returns (actions, refusals). |
-| `write_atomic(path, data, mode) -> None` | function | 264 | (no docstring) |
-| `ignored_by_git(project, paths) -> list[str]` | function | 277 | The paths git would leave out of the repository: ignored and not tracked. Empty outside git. |
-| `entry_paths(entry, wanted) -> list[str]` | function | 293 | The delivered paths that come from one [[sync]] entry: under its dest, or the dest itself, |
-| `warn_if_ignored(project, config, wanted) -> None` | function | 301 | Say, per entry, when git ignores files the sync delivers: they would stay out of the repository. |
-| `git_line(text) -> str` | function | 321 | Git's answer without its one line terminator: a path may end in a space or a newline. |
-| `resolve_source(path, *, as_is, sources) -> dict` | function | 326 | Which files a run reads for the dev-tools source at ``path``. |
-| `read_commit(checkout, commit, folder) -> None` | function | 423 | Write every file of ``commit`` under ``folder`` with the mode git records for it (0755 or 0644). |
-| `open_source(args, path) -> Path` | function | 456 | Resolve the source a command reads, print what was decided, and remember how to clean up. |
-| `identity(args, source_root, config) -> dict` | function | 475 | The receipt's source: the upstream commit read, or what the checkout says of itself. |
-| `advise_reachability(project, source_root) -> None` | function | 483 | Offer a project upgrade after a successful sync, including a no-op. |
-| `cmd_apply(args) -> int` | function | 502 | (no docstring) |
-| `cmd_check(args) -> int` | function | 568 | (no docstring) |
-| `kept_lines(data) -> list[tuple[int, str]]` | function | 615 | (line number, stripped text) for the lines that say something; nothing for a binary file. |
-| `squeeze(text) -> str` | function | 625 | The text with every run of spaces and line breaks as one space, so a re-wrapped sentence still matches. |
-| `shared(shipped, local) -> float` | function | 630 | The share of the shipped file's lines that the local file also has (lines with a token left out). |
-| `shipped_files(directory) -> list[Path]` | function | 636 | (no docstring) |
-| `shipped_units(source_root) -> list[dict]` | function | 640 | What a project can take: each skill directory, the agents directory, and the scripts that stand alone. |
-| `covers(path, unit) -> bool` | function | 659 | ``path`` is the unit's source or a folder above it, compared by whole path segments. |
-| `takes(path, unit) -> bool` | function | 665 | A config path and a unit's source meet: equal, or either lies under the other. |
-| `declined_paths(config, units) -> tuple[list[str], list[str]]` | function | 670 | (the paths ``declined`` lists, those among them that cover no shipped unit). A value that is |
-| `unit_names(source_root, unit) -> set[str]` | function | 690 | What a file can call the unit: a skill's folder name; for `agents`, each file's name without |
-| `workflow_folder(unit) -> str \| None` | function | 699 | ``skills/<folder>`` for a unit deeper than one level under ``skills/``; else None. |
-| `names_in(text, name) -> bool` | function | 705 | The text names ``name`` alone between backticks, or as the folder a relative path climbs into. |
-| `unit_report(source_root, config, wanted, receipt) -> dict` | function | 710 | What to say about the units the config does not take. Reads only. |
-| `pending(project, wanted, receipt, source) -> dict \| None` | function | 749 | The files an apply would create, update and delete because the source differs from what the |
-| `short(commit) -> str` | function | 768 | (no docstring) |
-| `report_lines(report, behind) -> list[str]` | function | 772 | The lines to print about the units and about being current, in order; empty when there is |
-| `print_report(report, behind) -> None` | function | 804 | (no docstring) |
-| `default_source(root) -> Path \| None` | function | 811 | The folder that holds this file, when it is a dev-tools source (every example config is |
-| `walk(top)` | function | 817 | (regular files, symlinked directories) under a folder, skipping caches and nested checkouts. |
-| `walk_project(project)` | function | 829 | (regular files, symlinked directories), skipping caches and checkouts nested in the project. |
-| `other_plans(project, planning) -> list[tuple[str, str]]` | function | 870 | (path, tool) for each other planning tool whose files are here, and for a planning |
-| `related(name, shipped) -> bool` | function | 892 | `acme-components` and `components-acme` are other names for `components`. |
-| `literals(script) -> dict` | function | 897 | The top-level `NAME = <literal>` assignments of a script, read without running it. |
-| `survey(source_root, project) -> dict` | function | 913 | Match what the project has against what dev-tools ships. Reads only. |
-| `covered(project) -> tuple[set[str], set[str], set[str]]` | function | 977 | (paths the config delivers to, paths in the receipt, old copies it names); empty without a config. |
-| `tracked(project, path) -> bool` | function | 987 | False only when git answers and knows no file at or under the path. |
-| `survey_text(source_root, project, result) -> list[str]` | function | 993 | (no docstring) |
-| `unit_marks(source_root, project) -> dict[str, str]` | function | 1099 | Unit -> the mark survey adds to it: declined in the config, or named by a file the config |
-| `by_folder(paths) -> list[str]` | function | 1116 | One line per parent folder, with the names inside it. |
-| `toml_value(value) -> str` | function | 1124 | (no docstring) |
-| `token_values(source, copy) -> dict[str, tuple[str, str]]` | function | 1128 | Token -> (value, where it was read), for the tokens whose value the project's copy shows. |
-| `starter_config(source_root, project, result) -> list[str]` | function | 1156 | A .devtools.toml that puts each shipped unit where the project keeps its own copy. |
-| `cmd_survey(args) -> int` | function | 1270 | (no docstring) |
-| `headings(text) -> dict[int, str]` | function | 1281 | Line number -> the Markdown heading it sits under (its own text for a heading); code fences are skipped. |
-| `compare_rows(project, source_root, config, wanted) -> tuple[list[dict], list[str]]` | function | 1293 | One row per file an apply would touch, per file of an old copy, and per excluded file the project keeps. |
-| `row_note(row) -> str` | function | 1372 | (no docstring) |
-| `cmd_compare(args) -> int` | function | 1389 | (no docstring) |
-| `main(argv) -> int` | function | 1493 | (no docstring) |
+| `SyncError` | class(Exception) | 92 | (no docstring) |
+| `digest(data) -> str` | function | 98 | (no docstring) |
+| `inside(root, relative) -> Path` | function | 102 | Resolve a configured relative path, refusing anything that leaves ``root``. |
+| `fill_tokens(data, values, origin, used) -> bytes` | function | 109 | Replace ``{{devtools:<key>}}`` in text files with the project's value; a missing value is an error. |
+| `read_config(project) -> dict` | function | 123 | (no docstring) |
+| `desired_files(source_root, config, project) -> dict[str, dict]` | function | 153 | Project-relative path -> {data, mode, origin} for everything the config asks for. |
+| `read_json(path) -> dict` | function | 222 | (no docstring) |
+| `source_identity(source_root, config, wanted) -> dict` | function | 226 | The dev-tools commit, and whether what the config takes from it has uncommitted changes. |
+| `warn_if_dirty(source_root, config, wanted) -> None` | function | 240 | (no docstring) |
+| `plan(project, wanted) -> tuple[list[dict], list[str]]` | function | 246 | Classify every wanted or previously managed file. Returns (actions, refusals). |
+| `write_atomic(path, data, mode) -> None` | function | 283 | (no docstring) |
+| `ignored_by_git(project, paths) -> list[str]` | function | 296 | The paths git would leave out of the repository: ignored and not tracked. Empty outside git. |
+| `entry_paths(entry, wanted) -> list[str]` | function | 312 | The delivered paths that come from one [[sync]] entry: under its dest, or the dest itself, |
+| `warn_if_ignored(project, config, wanted) -> None` | function | 320 | Say, per entry, when git ignores files the sync delivers: they would stay out of the repository. |
+| `git_line(text) -> str` | function | 340 | Git's answer without its one line terminator: a path may end in a space or a newline. |
+| `resolve_source(path, *, as_is, sources) -> dict` | function | 345 | Which files a run reads for the dev-tools source at ``path``. |
+| `read_commit(checkout, commit, folder) -> None` | function | 442 | Write every file of ``commit`` under ``folder`` with the mode git records for it (0755 or 0644). |
+| `open_source(args, path) -> Path` | function | 475 | Resolve the source a command reads, print what was decided, and remember how to clean up. |
+| `identity(args, source_root, config, wanted) -> dict` | function | 494 | The receipt's source: the upstream commit read, or what the checkout says of itself. |
+| `advise_reachability(project, source_root) -> None` | function | 502 | Offer a project upgrade after a successful sync, including a no-op. |
+| `cmd_apply(args) -> int` | function | 521 | (no docstring) |
+| `cmd_check(args) -> int` | function | 587 | (no docstring) |
+| `kept_lines(data) -> list[tuple[int, str]]` | function | 634 | (line number, stripped text) for the lines that say something; nothing for a binary file. |
+| `squeeze(text) -> str` | function | 644 | The text with every run of spaces and line breaks as one space, so a re-wrapped sentence still matches. |
+| `shared(shipped, local) -> float` | function | 649 | The share of the shipped file's lines that the local file also has (lines with a token left out). |
+| `shipped_files(directory) -> list[Path]` | function | 655 | (no docstring) |
+| `shipped_units(source_root) -> list[dict]` | function | 659 | What a project can take: each skill directory, the agents directory, and the scripts that stand alone. |
+| `covers(path, unit) -> bool` | function | 678 | ``path`` is the unit's source or a folder above it, compared by whole path segments. |
+| `takes(path, unit) -> bool` | function | 684 | A config path and a unit's source meet: equal, or either lies under the other. |
+| `declined_paths(config, units) -> tuple[list[str], list[str]]` | function | 689 | (the paths ``declined`` lists, those among them that cover no shipped unit). A value that is |
+| `unit_names(source_root, unit) -> set[str]` | function | 709 | What a file can call the unit: a skill's folder name; for `agents`, each file's name without |
+| `workflow_folder(unit) -> str \| None` | function | 718 | ``skills/<folder>`` for a unit deeper than one level under ``skills/``; else None. |
+| `names_in(text, name) -> bool` | function | 724 | The text names ``name`` alone between backticks, or as the folder a relative path climbs into. |
+| `unit_report(source_root, config, wanted, receipt) -> dict` | function | 729 | What to say about the units the config does not take. Reads only. |
+| `pending(project, wanted, receipt, source) -> dict \| None` | function | 768 | The files an apply would create, update and delete because the source differs from what the |
+| `short(commit) -> str` | function | 787 | (no docstring) |
+| `report_lines(report, behind) -> list[str]` | function | 791 | The lines to print about the units and about being current, in order; empty when there is |
+| `print_report(report, behind) -> None` | function | 823 | (no docstring) |
+| `default_source(root) -> Path \| None` | function | 830 | The folder that holds this file, when it is a dev-tools source (every example config is |
+| `walk(top)` | function | 836 | (regular files, symlinked directories) under a folder, skipping caches and nested checkouts. |
+| `walk_project(project)` | function | 848 | (regular files, symlinked directories), skipping caches and checkouts nested in the project. |
+| `other_plans(project, planning) -> list[tuple[str, str]]` | function | 889 | (path, tool) for each other planning tool whose files are here, and for a planning |
+| `related(name, shipped) -> bool` | function | 911 | `acme-components` and `components-acme` are other names for `components`. |
+| `literals(script) -> dict` | function | 916 | The top-level `NAME = <literal>` assignments of a script, read without running it. |
+| `survey(source_root, project) -> dict` | function | 932 | Match what the project has against what dev-tools ships. Reads only. |
+| `covered(project) -> tuple[set[str], set[str], set[str]]` | function | 996 | (paths the config delivers to, paths in the receipt, old copies it names); empty without a config. |
+| `tracked(project, path) -> bool` | function | 1006 | False only when git answers and knows no file at or under the path. |
+| `survey_text(source_root, project, result) -> list[str]` | function | 1012 | (no docstring) |
+| `unit_marks(source_root, project) -> dict[str, str]` | function | 1118 | Unit -> the mark survey adds to it: declined in the config, or named by a file the config |
+| `by_folder(paths) -> list[str]` | function | 1135 | One line per parent folder, with the names inside it. |
+| `toml_value(value) -> str` | function | 1143 | (no docstring) |
+| `token_values(source, copy) -> dict[str, tuple[str, str]]` | function | 1147 | Token -> (value, where it was read), for the tokens whose value the project's copy shows. |
+| `starter_config(source_root, project, result) -> list[str]` | function | 1175 | A .devtools.toml that puts each shipped unit where the project keeps its own copy. |
+| `cmd_survey(args) -> int` | function | 1291 | (no docstring) |
+| `headings(text) -> dict[int, str]` | function | 1302 | Line number -> the Markdown heading it sits under (its own text for a heading); code fences are skipped. |
+| `compare_rows(project, source_root, config, wanted) -> tuple[list[dict], list[str]]` | function | 1314 | One row per file an apply would touch, per file of an old copy, and per excluded file the project keeps. |
+| `row_note(row) -> str` | function | 1393 | (no docstring) |
+| `cmd_compare(args) -> int` | function | 1410 | (no docstring) |
+| `main(argv) -> int` | function | 1514 | (no docstring) |

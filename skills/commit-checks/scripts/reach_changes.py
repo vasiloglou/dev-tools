@@ -1,4 +1,11 @@
 """Classify immutable Python changes for the reachability evidence gate."""
+
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
 import argparse
 import ast
 from collections import Counter, defaultdict

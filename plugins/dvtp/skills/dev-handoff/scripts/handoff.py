@@ -18,13 +18,20 @@ leaving fills (goal, done, next step, decisions, standing instructions, what liv
     handoff.py doctor                     the machine checks alone
 
 Common options: --base REF, --repo DIR, --json, --max-mb N.
-Stdlib only; runs on the system python3 (3.9) with git. Nothing is committed, pushed or deleted,
+Stdlib only; requires Python 3.11 or newer and Git. Nothing is committed, pushed or deleted,
 and no key is read or printed. ``carry`` and ``pull`` are dry runs until ``--yes``.
 Exit codes: 0; ``check`` exits 1 while a critical or major finding stands, and ``write`` when the
 file in the note's place is not a note; 2 usage error or a settings file it cannot use.
 """
 
 from __future__ import annotations
+
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
 
 import argparse
 import datetime
@@ -36,7 +43,6 @@ import re
 import shlex
 import shutil
 import subprocess
-import sys
 import tempfile
 from urllib.parse import quote_from_bytes, unquote_to_bytes
 from pathlib import Path, PurePosixPath
@@ -626,7 +632,8 @@ def _remote_inventory(root: Path, host: str, path: str, base: str, max_mb: float
     if SCRIPT is None:
         return "pull from another host needs this script as a file"
     limit = SETTINGS["max_mb"] if max_mb is None else max_mb
-    command = f"python3 - --repo {path} --base {shlex.quote(base)} --max-mb {limit} ignored --json" \
+    # Expand a selector from the receiving host, where the script runs.
+    command = f'"${{DVT_PYTHON-python3}}" - --repo {path} --base {shlex.quote(base)} --max-mb {limit} ignored --json' \
         + (" --all" if all_ages else "") + "".join(f" --include {shlex.quote(g)}" for g in include or [])
     listed = subprocess.run([*SSH, host, command], input=SCRIPT.read_text(encoding="utf-8"),
                             capture_output=True, text=True, check=False)
@@ -998,7 +1005,7 @@ def _commit_check_rows(root: Path, passive: bool) -> list[dict]:
                 if installer != nominated:
                     # Inspect the active Git path without launching a project-selected
                     # inspector. Keep its explicit invocation available for equipment.
-                    inspect = shlex.join(["python3", str(nominated), "--doctor", "--root", str(root)])
+                    inspect = shlex.join([sys.executable, str(nominated), "--doctor", "--root", str(root)])
                     checker = nominated.with_name("check.py")
                     if ancestor != root or not checker.is_file():
                         return [{"name": "commit checks", "ok": False,
@@ -1007,10 +1014,20 @@ def _commit_check_rows(root: Path, passive: bool) -> list[dict]:
                     active = Path(_git(root, "rev-parse", "--path-format=absolute", "--git-path", "hooks")) / "pre-commit"
                     expected = nominated.parents[1] / "hooks/pre-commit"
                     available = active.is_file() and os.access(active, os.X_OK)
-                    line = shlex.join(["python3", str(checker.relative_to(top)), "--root", str(root.relative_to(top)),
-                                       "--staged"]) + " || exit $?"
+                    tail = [str(checker.relative_to(top)), "--root", str(root.relative_to(top)), "--staged"]
+                    launcher = expected.with_name("dvt-python")
+                    line = shlex.join(["./" + launcher.relative_to(top).as_posix(), *tail]) + " || exit $?"
+                    legacy = shlex.join(["python3", *tail]) + " || exit $?"
                     direct = available and active.resolve() == expected
-                    manual = available and not direct and not active.is_symlink() and os.fsencode(line) in active.read_bytes().splitlines()
+                    manual = False
+                    if available and not direct and not active.is_symlink():
+                        lines = active.read_bytes().splitlines()
+                        manual = os.fsencode(line) in lines and os.access(launcher, os.X_OK)
+                        python = shutil.which("python3")
+                        if os.fsencode(legacy) in lines:
+                            manual = bool(python and subprocess.run(
+                                [python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0)
                     detail = "active" if direct else "manual invocation present" if manual else "not installed in this clone"
                     return [{"name": "commit hook", "ok": direct or manual,
                              "detail": f"{detail}. Inspect equipment with {inspect}", "fix": "" if direct or manual else inspect}]

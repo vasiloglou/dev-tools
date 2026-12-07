@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Use the existing committed catalog, symbol traversal and lexical ranking for a staged or historical capability lead.",
+  "files": [
+    "skills/components/scripts/components_index.py"
+  ],
+  "receipts": [
+    "3ad0762e0b734ea59a3ec3ec367fcbc9"
+  ],
+  "version": 1,
+  "id": "9bd180b9b3964751ba9fe48372e30903"
+}

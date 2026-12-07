@@ -8,7 +8,7 @@ description: Prepare or resume a development milestone plan, turning requirement
 # Start Milestone
 
 At the start of work, when the project takes the `coders` skill, run
-`python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+`${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
 substituting the current driving tool. Exit 0 continues silently. On exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask
 again later. Record the owner's response with `versions --answered update|keep|later`.

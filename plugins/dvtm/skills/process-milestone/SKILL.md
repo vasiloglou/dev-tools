@@ -11,7 +11,7 @@ Resolve auto intake before optional coder maintenance. In auto mode, skip the ve
 probe unless maintenance was selected. Nested phases reuse the milestone's choice
 and probe result. In manual mode, or for selected maintenance when due, run
 the following if the project takes the `coders` skill:
-`python3 ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+`${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
 substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
 otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask

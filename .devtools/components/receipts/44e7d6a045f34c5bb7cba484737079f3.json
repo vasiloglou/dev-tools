@@ -1,0 +1,69 @@
+{
+  "query": "wave accept audit replay override",
+  "time": "2026-12-07T03:44:13.729867+00:00",
+  "head": "f1cda1e668ce11779cefeeb6f7bcd58adb802dfe",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.audit_product",
+        "skills.phase.process-phase.scripts.phase_tool.wave_audits",
+        "skills.phase.process-phase.scripts.phase_tool.parse_plan",
+        "skills.phase.process-phase.scripts.phase_tool.wave_shared_paths",
+        "skills.phase.process-phase.scripts.phase_tool.check_plan_order"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/check.py",
+      "symbols": [
+        "skills.commit-checks.scripts.check.command_overrides"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/python_reach.py",
+      "symbols": [
+        "skills.components.scripts.python_reach.certify",
+        "skills.components.scripts.python_reach.infer"
+      ]
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.phase_status"
+    },
+    {
+      "kind": "component",
+      "id": "commits.check"
+    }
+  ],
+  "version": 1,
+  "id": "44e7d6a045f34c5bb7cba484737079f3"
+}

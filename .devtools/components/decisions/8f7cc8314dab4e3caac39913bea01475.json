@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Reuse phase.state decision rows and exact comparison scopes. Adapt the current row and marker matching for the two approvals without adding a Markdown dependency.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "11ae985ec0f04470a49339e5de8784d8",
+    "f9f67384431a4596a9abfbda369dfa4d"
+  ],
+  "version": 1,
+  "id": "8f7cc8314dab4e3caac39913bea01475"
+}

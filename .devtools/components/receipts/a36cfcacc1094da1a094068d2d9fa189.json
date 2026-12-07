@@ -1,0 +1,85 @@
+{
+  "query": "Markdown decision marker visible text",
+  "time": "2026-12-07T07:29:22.191295+00:00",
+  "head": "55db6201f118bd5dcf4b549d5dd28be88457ec85",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.approval_markers",
+        "skills.phase.process-phase.scripts.phase_tool.dedup_plan",
+        "skills.phase.process-phase.scripts.phase_tool.check_rule_decs",
+        "skills.phase.process-phase.scripts.phase_tool.markdown_tables",
+        "skills.phase.process-phase.scripts.phase_tool.ApprovalText"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff._one_line",
+        "skills.dev-handoff.scripts.handoff._split_end",
+        "skills.dev-handoff.scripts.handoff._frontmatter",
+        "skills.dev-handoff.scripts.handoff._receiver_text",
+        "skills.dev-handoff.scripts.handoff._snapshot_text"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "devtools/from_gsd.py",
+      "symbols": [
+        "devtools.from_gsd.decisions_text",
+        "devtools.from_gsd.frontmatter",
+        "devtools.from_gsd.plain",
+        "devtools.from_gsd.slugify",
+        "devtools.from_gsd.cell"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "devtools/sync.py",
+      "symbols": [
+        "devtools.sync.headings",
+        "devtools.sync.fill_tokens",
+        "devtools.sync.git_line",
+        "devtools.sync.kept_lines",
+        "devtools.sync.squeeze"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "a36cfcacc1094da1a094068d2d9fa189"
+}

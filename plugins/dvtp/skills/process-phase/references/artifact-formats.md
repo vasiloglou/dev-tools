@@ -91,7 +91,7 @@ The last column is `Planned` or `Validated`. `req-coverage` checks both directio
 ## Starting a new project
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
 ```
 
 `setup` writes the eleven top-level files from `templates/planning/` with one placeholder phase, one requirement and a `DEC-001` row for adopting the workflow. It never overwrites a file that exists. Fill in the first phase, commit, and `check --all` is clean.

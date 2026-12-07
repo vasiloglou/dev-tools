@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Keep the shared phase.state approval and exact-scope checks. Extend their inline tokenization so escaped punctuation and malformed tags follow Markdown visibility.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "f880e4c316554630a718f7f7a3539a88",
+    "d52e51dd95064570b029833e3c127729"
+  ],
+  "version": 1,
+  "id": "9697fe1805594b25b8a40ca90f230a39"
+}

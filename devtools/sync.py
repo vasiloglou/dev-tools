@@ -45,6 +45,13 @@ Needs Python 3.11 or newer.
 """
 from __future__ import annotations
 
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
+
 import argparse
 import ast
 import difflib
@@ -56,7 +63,6 @@ import shlex
 import shutil
 import stat
 import subprocess
-import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 
@@ -69,6 +75,9 @@ SOURCE_ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ".devtools.toml"
 RECEIPT = ".devtools-receipt.json"
 JOURNAL = ".devtools-sync.journal"
+LAUNCHER_SOURCE = "devtools/dvt-python"
+LAUNCHER_DEST = ".devtools/bin/dvt-python"
+LAUNCHER_REFERENCE = re.compile(rb'(?<![\w./-])(?:\./)?' + re.escape(LAUNCHER_DEST.encode()) + rb'(?![\w./-])')
 SKIP_DIRS = {"__pycache__"}
 TOKEN = re.compile(r"\{\{devtools:([a-z_]+)\}\}")
 TODO = "TODO"  # a value the starter config could not know; apply and compare refuse it
@@ -188,6 +197,14 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
         for name, values in entry.get("settings", {}).items():
             data = (json.dumps(values, indent=2, sort_keys=True) + "\n").encode("utf-8")
             add((settings_base / name).as_posix(), data, 0o644, "settings")
+    if LAUNCHER_DEST not in files and (
+        any(LAUNCHER_REFERENCE.search(item["data"]) for item in files.values())
+        or any(LAUNCHER_REFERENCE.search(command.encode()) for command in config.get("after_apply", []))
+    ):
+        launcher = source_root / LAUNCHER_SOURCE
+        if not launcher.is_file():
+            raise SyncError(f"{LAUNCHER_DEST} is referenced, but the dev-tools source lacks {LAUNCHER_SOURCE}")
+        add(LAUNCHER_DEST, launcher.read_bytes(), stat.S_IMODE(launcher.stat().st_mode), LAUNCHER_SOURCE)
     # A folder on the way may be a link: to somewhere outside the project, or to another folder the
     # config also delivers to (one runtime's skills folder linked to another's).
     root, real = project.resolve(), {}
@@ -206,7 +223,7 @@ def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
-def source_identity(source_root: Path, config: dict | None = None) -> dict:
+def source_identity(source_root: Path, config: dict, wanted: dict) -> dict:
     """The dev-tools commit, and whether what the config takes from it has uncommitted changes."""
     def git(*args: str) -> str:
         try:
@@ -214,12 +231,14 @@ def source_identity(source_root: Path, config: dict | None = None) -> dict:
         except OSError:  # no git on this machine: the commit is unknown
             return ""
         return done.stdout.strip() if done.returncode == 0 else ""
-    taken = [entry["source"] for entry in (config or {}).get("sync", []) if "source" in entry]
+    taken = [entry["source"] for entry in config.get("sync", []) if "source" in entry]
+    if wanted.get(LAUNCHER_DEST, {}).get("origin") == LAUNCHER_SOURCE and LAUNCHER_SOURCE not in taken:
+        taken.append(LAUNCHER_SOURCE)
     return {"commit": git("rev-parse", "HEAD") or None, "dirty": bool(git("status", "--porcelain", "--", *taken))}
 
 
-def warn_if_dirty(source_root: Path, config: dict) -> None:
-    if source_identity(source_root, config)["dirty"]:
+def warn_if_dirty(source_root: Path, config: dict, wanted: dict) -> None:
+    if source_identity(source_root, config, wanted)["dirty"]:
         print("warning: the dev-tools files this project takes have uncommitted changes; "
               "the dev-tools commit does not identify what is delivered", file=sys.stderr)
 
@@ -472,12 +491,12 @@ def open_source(args, path: Path) -> Path:
     return resolved["root"]
 
 
-def identity(args, source_root: Path, config: dict) -> dict:
+def identity(args, source_root: Path, config: dict, wanted: dict) -> dict:
     """The receipt's source: the upstream commit read, or what the checkout says of itself."""
     resolved = getattr(args, "resolved", None)
     if resolved and resolved["state"] == "upstream":
         return {"commit": resolved["commit"], "dirty": False}
-    return source_identity(source_root, config)
+    return source_identity(source_root, config, wanted)
 
 
 def advise_reachability(project: Path, source_root: Path) -> None:
@@ -506,7 +525,7 @@ def cmd_apply(args) -> int:
     wanted = desired_files(source_root, config, project)
     receipt_before = read_json(project / RECEIPT)
     report = unit_report(source_root, config, wanted, receipt_before)
-    warn_if_dirty(source_root, config)
+    warn_if_dirty(source_root, config, wanted)
     actions, _ = plan(project, wanted)
     allowed = {"force"} if args.force else set()
     allowed |= {"adopt"} if args.adopt else set()
@@ -537,7 +556,7 @@ def cmd_apply(args) -> int:
         elif action["do"] == "delete":
             path.unlink()
     receipt = {
-        "source": identity(args, source_root, config),
+        "source": identity(args, source_root, config, wanted),
         "files": {dest: {"sha256": digest(item["data"]), "mode": oct(item["mode"]), "origin": item["origin"]}
                   for dest, item in sorted(wanted.items())},
         "shipped": sorted(unit["source"] for unit in shipped_units(source_root)),
@@ -594,7 +613,7 @@ def cmd_check(args) -> int:
             config = read_config(project)
             wanted = desired_files(source_root, config, project)
             report = unit_report(source_root, config, wanted, receipt)
-            behind = pending(project, wanted, receipt, identity(args, source_root, config))
+            behind = pending(project, wanted, receipt, identity(args, source_root, config, wanted))
         except SyncError as error:
             print(f"warning: not compared with dev-tools: {error}", file=sys.stderr)
             noted = True
@@ -1161,6 +1180,8 @@ def starter_config(source_root: Path, project: Path, result: dict) -> list[str]:
     skill_roots = sorted({str(Path(hit["path"]).parent) for unit in result["units"] if unit["kind"] == "skill"
                           for hit in result["found"][unit["source"]]})
     agents = [hit["path"] for hit in result["found"].get("agents", [])]
+    if skill_roots and (source_root / LAUNCHER_SOURCE).is_file():
+        lines += ["[[sync]]", f'source = "{LAUNCHER_SOURCE}"', f'dest = "{LAUNCHER_DEST}"', ""]
     delivered: set[str] = set()
     # A token's value read in one of the project's copies serves the copies that do not show it.
     readings = {(unit["source"], hit["path"]): token_values(source_root / unit["source"], project / hit["path"])
@@ -1396,7 +1417,7 @@ def cmd_compare(args) -> int:
                         f"copies of the skills; a project without any starts from an example ({', '.join(EXAMPLES)})")
     config = read_config(project)
     wanted = desired_files(source_root, config, project)
-    warn_if_dirty(source_root, config)
+    warn_if_dirty(source_root, config, wanted)
     rows, beside = compare_rows(project, source_root, config, wanted)
     counted = [row for row in rows if row["label"] in ("replace", "edited", "old copy") and not row["twin"]]
     chosen = [p.rstrip("/") for p in args.paths]

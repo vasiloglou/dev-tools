@@ -1,0 +1,18 @@
+{
+  "declarations": [
+    {
+      "callable": "decorator_registry:<module>",
+      "handler": "decorator_registry:double",
+      "operation": "register",
+      "registry": "decorator_registry:HANDLERS",
+      "site": "decorator_registry.py:9:1-9:19"
+    },
+    {
+      "callable": "decorator_registry:run",
+      "operation": "read",
+      "registry": "decorator_registry:HANDLERS",
+      "site": "decorator_registry.py:18:4-18:25"
+    }
+  ],
+  "version": 1
+}

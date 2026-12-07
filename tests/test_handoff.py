@@ -304,7 +304,7 @@ def test_pull_from_another_host_sends_the_program_and_copies_with_rsync(repo, tm
     assert plan["paths"] == ["runs/"] and plan["skipped"]["key"] == [".env"] and plan["copied"] is False
     ssh, program = calls[0]
     assert ssh[:3] == ["ssh", "-o", "BatchMode=yes"] and ssh[-2] == "oldbox"
-    assert ssh[-1] == "python3 - --repo ~/work/repo --base base --max-mb 200 ignored --json"
+    assert ssh[-1] == '"${DVT_PYTHON-python3}" - --repo ~/work/repo --base base --max-mb 200 ignored --json'
     assert program == SCRIPT.read_text()
     done = handoff.pull(dest, "oldbox:~/work/repo", base="base", yes=True)
     rsync, files = calls[-1]
@@ -439,7 +439,8 @@ def test_commit_doctor_and_passive_takeover(repo, tmp_path):
     missing = {r["name"]: r for r in report("doctor")}
     assert not missing["GND"]["ok"] and "install" in missing["GND"]["fix"]
     write(repo, ".devtools/components_index.settings.json", "{}")
-    assert "GND" not in {r["name"] for r in report("doctor")}
+    configured = {r["name"]: r for r in report("doctor")}
+    assert "revision unknown" in configured["GND"]["detail"]
 
 
 def test_synced_takeover_cannot_select_a_different_inspector_from_its_receipt(repo):
@@ -461,7 +462,8 @@ def test_synced_takeover_cannot_select_a_different_inspector_from_its_receipt(re
     assert not row["ok"] and custom in row["fix"] and "--doctor" in row["fix"]
 
 
-def test_synced_takeover_observes_the_active_hook_at_a_custom_destination(repo):
+@pytest.mark.parametrize("manual", [False, True])
+def test_synced_takeover_observes_the_active_hook_at_a_custom_destination(repo, manual):
     name = ".claude/skills/dev-handoff/scripts/handoff.py"
     dest = "automation/commit checks"
     copy = repo / name
@@ -473,7 +475,14 @@ def test_synced_takeover_observes_the_active_hook_at_a_custom_destination(repo):
         name: {"origin": "skills/dev-handoff/scripts/handoff.py"},
         custom: {"origin": "skills/commit-checks/scripts/install.py"},
     }}))
-    subprocess.run([sys.executable, repo / custom], cwd=repo, check=True)
+    command = [sys.executable, repo / custom]
+    if manual:
+        line = subprocess.check_output([*command, "--prepare-manual"], cwd=repo, text=True)
+        hook = repo / ".git/hooks/pre-commit"
+        hook.write_text("#!/bin/sh\n" + line)
+        hook.chmod(0o755)
+    else:
+        subprocess.run(command, cwd=repo, check=True)
     done = run(repo, "takeover", "--json", script=copy)
     assert done.returncode == 0, done.stderr
     rows = {r["name"]: r for r in json.loads(done.stdout)["doctor"]}
@@ -940,7 +949,7 @@ def test_show_prints_one_json_document_when_asked(repo):
 
 def test_the_leaving_skill_checks_the_filled_note_before_it_is_committed_or_pushed():
     skill = (ROOT / "skills/dev-handoff/SKILL.md").read_text()
-    filled, checked = skill.index("2. **Write the note.**"), skill.index("python3 <tool> check")
+    filled, checked = skill.index("2. **Write the note.**"), skill.index(".devtools/bin/dvt-python <tool> check")
     assert filled < checked < skill.index("git push -u origin")
     assert checked < skill.index("Commit the note")
 

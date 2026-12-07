@@ -5,7 +5,7 @@ description: Record who wrote a change, check commit attribution and show which 
 
 # Name the coder
 
-Use `python3 .claude/skills/coders/scripts/coders_tool.py` from the project root. The examples below abbreviate that command as `coders`.
+Use `.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py` from the project root. The examples below abbreviate that command as `coders`.
 
 Before committing counted files, take the trailer from `coders stamp`. The driving agent names the tool and model of its own session. Read the session model identifier in either harness. Ask the owner if it is unavailable. For acceptance tests from a delegated writer, name that writer's model. For work from the coder pool the supervisor uses the entry that wrote it.
 

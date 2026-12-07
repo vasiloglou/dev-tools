@@ -9,7 +9,7 @@ Resolve auto intake before optional coder maintenance. In auto mode, skip the ve
 probe unless maintenance was selected. Nested phases reuse the milestone's choice
 and probe result. In manual mode, or for selected maintenance when due, run
 the following if the project takes the `coders` skill:
-`python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+`.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
 substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
 otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask
@@ -31,7 +31,7 @@ project with no index skips all three; nothing else in this skill depends on it.
 
 ## Reachability evidence for enabled projects
 
-Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `python3 <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file and its phase-specific Git ref under `refs/devtools/reach-start/` through merges and rebases. The ref follows the phase path across branch renames. On hand-off transfer the original ref from the originating checkout. Each independent phase uses its own state path. Before recording completion, stage the proposed changes and run `python3 <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
+Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `.devtools/bin/dvt-python <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file and its phase-specific Git ref under `refs/devtools/reach-start/` through merges and rebases. The ref follows the phase path across branch renames. On hand-off transfer the original ref from the originating checkout. Each independent phase uses its own state path. Before recording completion, stage the proposed changes and run `.devtools/bin/dvt-python <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
 
 A growing existing function requires head evidence at the configured threshold (30 added code lines by default). Investigate deleted definitions, modules and changed function arms at base. Supply a disposition and behavioral replay for each required relationship. Use the verifier's returned obligation IDs. Missing or stale evidence refuses phase completion. Reachability gaps and dead-code candidates inform the owner's decision. The standalone PR uses the same cumulative obligations; phase-local removals also need the recorded phase-start comparison.
 
@@ -138,6 +138,14 @@ Required plan and close reviews still run under their own protocol. Record their
 delegated owner dispositions separately; this skill remains a phase workflow.
 
 ## Step 0 — Harvest the obligations
+
+Before phase work, run the delivered commit-checks inspector with
+`.devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --phase-readiness --root . --target <target-ref>`.
+Use the configured sync destination if it differs. In a plugin installation use
+`.devtools/bin/dvt-python <release>/skills/commit-checks/scripts/install.py` with the same arguments.
+Record its JSON and exit in the phase evidence. Exit 0 permits entry. Exit 1 requires installation
+or a phase-scoped owner exception. Exit 2 requires fixing the inspection error. Record an exception
+beside the original exit. Before completion, report reachability readiness and retain any required gate result.
 
 **A phase's obligations are not in one place, and the plan is deliberate about
 that.** A spec that reads only the phase's own bullets in section 4 will ship
@@ -343,7 +351,7 @@ before writing the record, and list it among the record's gates with its
 command and exit verbatim:
 
 ```bash
-python scripts/components_index.py changed --base <the phase's base commit> --strict
+.devtools/bin/dvt-python scripts/components_index.py changed --base <the phase's base commit> --strict
 ```
 
 Fix every `fail:`. For each `reread:` line, read the entry beside the diff; the
@@ -359,7 +367,7 @@ caller of a retired component), call the replacement, or record the reason in
 the boundary section and, once no component's `reread:` line is left, rerun
 without `--strict`, saying so. In a
 project with rules of its own (`docs/components/rules.json`), also run
-`python .claude/skills/components/scripts/rules_check.py check --base <the phase's base commit>`
+`.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --base <the phase's base commit>`
 and list it the same way: fix every `fail:`, record the reason for a `warn:`
 that stays, and record a `skip:` (the checker is not installed) or an exit 2
 (the check did not run) as not run, never as passed. Duplicates

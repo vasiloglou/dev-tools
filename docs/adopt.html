@@ -42,6 +42,17 @@
   </div>
 </div></section>
 
+<section id="what-the-checks-protect"><div class="wrap">
+  <div class="prose">
+    <h2>What the checks protect</h2>
+    <ul>
+      <li><strong>Commit checks.</strong> A local Git hook checks staged files against the project's enabled rules. The pull request workflow checks each commit against its parent. In the phase workflow, the first advance requires an effective hook. If the hook is missing, install it or record the owner's approval to proceed without it for that phase.</li>
+      <li><strong>Owner decisions.</strong> A wave is a batch of plans within a phase. When a wave is refused for an eligible reason such as an exact planning rename, the owner can accept it with a recorded decision. The receipt ties the ruling to the candidate and its audit findings. Later waves supply their own audits.</li>
+      <li><strong>Reachability evidence.</strong> When a project enables reachability evidence, checks ask for evidence about substantial additions to existing Python functions and about deletions. Suppose a handler is registered through a decorator and the analyzer cannot trace it from an entry point. The gap marks a path the analyzer could not establish. The handler may still be in use. Review any context the report suggests before drawing a conclusion.</li>
+    </ul>
+  </div>
+</div></section>
+
 <section class="band"><div class="wrap">
   <div class="section-head"><h2>Three steps</h2></div>
   <p>To inspect Python changes between two Git revisions, run <code>python3 .devtools/commit-checks/scripts/reach_changes.py BASE HEAD</code> in the checkout. It reports growth of 30 or more added code lines in an existing function, deleted definitions or modules, removed control-flow arms, and substantial line removals. Each row identifies the revision side and source span to investigate. Set a positive threshold with <code>--policy '{"threshold": 10}'</code>. These observations help a maintainer investigate changes. Dead-code findings remain advisory.</p>
@@ -533,14 +544,29 @@ next_step: discuss</pre></div>
     <a class="btn" href="milestone.html">See the milestone workflow</a>
   </div>
 </div></section>
-<section class="wrap"><h2>Inspect Python reachability after upgrading</h2><p>Run the inspector from the trusted dev-tools checkout or installed plugin. Supply a full commit ID for offline comparison, or a current remote-tracking branch. Existing policy roots and thresholds survive adoption. The upgrade prepares companion files and the component index in a disposable checkout before publishing them. The report lists committed prerequisites, local edits and entry points that resolve at both revisions.</p><pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --json</pre>
-<p>Choose a reported entry point. Use the Python interpreter from the project’s test environment to run the trial with the same target. A missing first-time selection exits 3 and returns the available choices as JSON.</p><pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND</pre>
-<p>Review the listed paths before committing. An adoption trial reports missing evidence separately. Future pull requests enforce the policy once the base contains it. Run <code>decline --project .</code> to defer reminders and <code>reconsider --project .</code> to resume them.</p></section>
+<section><div class="wrap">
+  <div class="prose">
+    <p>When a synced file or an <code>after_apply</code> command uses <code>.devtools/bin/dvt-python</code>, sync also manages the launcher. Existing configurations pick it up on their next <code>apply</code>. An explicit mapping for the launcher destination takes precedence.</p>
+    <h2 id="reachability-settings">Inspect Python reachability after upgrading</h2>
+    <p>Run the inspector from the trusted dev-tools checkout or installed plugin. Supply a full commit ID for offline comparison, or a current remote-tracking branch. Existing policy roots and thresholds survive adoption. The upgrade prepares companion files and the component index in a disposable checkout before publishing them. The report lists committed prerequisites, local edits and entry points that resolve at both revisions.</p>
+    <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --json</pre>
+    <p>Choose a reported entry point. Use the Python interpreter from the project’s test environment to run the trial with the same target. A missing first-time selection exits 3 and returns the available choices as JSON.</p>
+    <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND</pre>
+    <p>Review the listed paths before committing. An adoption trial reports missing evidence separately. Future pull requests enforce the policy once the base contains it. Run <code>decline --project .</code> to defer reminders and <code>reconsider --project .</code> to resume them.</p>
+    <p>Use Python 3.11 or newer for dev-tools and set <code>DVT_PYTHON</code> when <code>python3</code> selects an older runtime. For existing CI copies, see the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-gnd-pin-in-copied-ci-workflows">copied-workflow pin check</a>.</p>
+    <p>Phase entry checks the local commit hook with <code>install.py --phase-readiness --root . --target origin/main</code>. A missing hook requires installation or a recorded phase exception. Reachability status reports whether the gate is enabled or declined.</p>
+    <h3>Review dispatch gaps for a selected root</h3>
+    <p>Add <code>--dispatch-root COMMAND</code> to the inspector to analyze the committed project at the selected root. The report counts distinct gaps and offers source-spanned declarations for matching stage tables and decorator registries. Reuse the suggested context in the same reachability query to check its conditional relationship.</p>
+    <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --dispatch-root COMMAND --json</pre>
+  </div>
+</div></section>
 </main>
 
 <footer><div class="wrap">
   <span>dev-tools · development-process skills for Claude Code and Codex</span>
   <span><a href="why.html">Why it exists</a> · <a href="contribute.html">Contribute</a> · <a href="https://github.com/vasiloglou/dev-tools">Source on GitHub</a></span>
 </div></footer>
+
+
 </body>
 </html>

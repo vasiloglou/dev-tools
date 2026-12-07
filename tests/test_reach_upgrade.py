@@ -1,4 +1,5 @@
 """Exercise the shipped project upgrade inspector in real Git projects."""
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -497,7 +498,7 @@ def test_sync_noop_reports_upgrade_and_decline(project):
 def test_synced_mapped_index_trial(project):
     repo, _ = project
     cfg = (ROOT/"examples/milestone-project.devtools.toml").read_text().replace(
-        'after_apply = ["python3 scripts/components_index.py write", "python3 .devtools/commit-checks/scripts/install.py --after-sync"]',
+        'after_apply = [".devtools/bin/dvt-python scripts/components_index.py write", ".devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync"]',
         "after_apply = []").replace("scripts/components_index.py\"", "tools/index.py\"")
     cfg = cfg.replace('source = "skills/components/tools/index.py"', 'source = "skills/components/scripts/components_index.py"')
     cfg = cfg.replace('exclude = ["tools/index.py"', 'exclude = ["scripts/components_index.py"')
@@ -583,3 +584,28 @@ def test_sync_advice_checks_delivered_release(project, tmp_path):
     assert '"keep": 1' in again.stdout
     assert "Reachability" not in again.stdout
     assert "Reachability partial" in action(repo, "advice")
+
+
+@pytest.mark.skipif(
+    shutil.which("gnd") is None and importlib.util.find_spec("gnd") is None,
+    reason="dispatch inspection requires GND",
+)
+def test_dispatch_inspection_queries_only_the_selected_committed_root(project):
+    repo, base = project
+    sample = (ROOT / "examples/dispatch-context/stage_table.py").read_bytes()
+    put(repo, "src/demo/cli.py", sample)
+    put(repo, "pyproject.toml", '[project.scripts]\ndemo = "demo.cli:run"\n')
+    head = save(repo)
+    put(repo, "src/demo/cli.py", "def this working copy does not parse\n")
+    index = git(repo, "write-tree")
+    assert "demo" in inspect(repo, head)["dispatch_context_help"]["roots"]
+    plugin_script = PLUGIN / "skills/commit-checks/scripts/reach_upgrade.py"
+    result = subprocess.run([sys.executable, "-I", plugin_script, "inspect", "--project", repo, "--target", head,
+                             "--dispatch-root", "demo", "--json"], capture_output=True, text=True)
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    report = json.loads(result.stdout)["dispatch"]
+    assert report["revision"] == head and report["command"] == "demo"
+    assert {row["root"] for row in report["query"]["roots"]} == {"demo.cli:run"}
+    assert report["query"]["dispatch_context"]["suggestions"]
+    assert git(repo, "write-tree") == index
+    assert (repo / "src/demo/cli.py").read_text().startswith("def this working copy")

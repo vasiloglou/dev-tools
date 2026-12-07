@@ -44,7 +44,10 @@ class Project:
         put(self.root, ".devtools/phase_tool.settings.json", json.dumps({"phase_branch_check": True, "gated_from": "plan_approved"}))
         put(self.root, ".planning/STATE.md", "---\ncurrent_phase: 01\nphase_status: not_started\nphase_branch: main\nbase_branch: main\ncompleted_phases: []\n---\nOwner note.\n")
         put(self.root, ".planning/ROADMAP.md", "## Phase 1: Reader\n- **Slug:** reader\n- **Status:** not_started\n\n## Phase 2: Writer\n- **Slug:** writer\n")
-        put(self.root, ".planning/DECISIONS.md", "| DEC-001 | Owner |\n")
+        put(self.root, ".planning/DECISIONS.md",
+            "| DEC-001 | Owner approves fixture setup |\n"
+            "| DEC-002 | 2026-01-01 | hook-exception 01 | Fixture | Owner |\n"
+            "| DEC-003 | 2026-01-01 | hook-exception 02 | Fixture | Owner |\n")
         put(self.root, self.phase + "/01-CONTEXT.md", "---\nphase: 01\n---\n")
         put(self.root, self.phase + "/01-01-PLAN.md", "---\nphase: 01\n---\n<tasks>\n### 01-01-A\n- **files:** `src/reader.py`, `modules/[literal].py`, `docs/*.rst`\n- **unit_tests:** `tests/units/`\n</tasks>\n")
         git(self.repo, "init", "-qb", "main")
@@ -146,7 +149,7 @@ def test_real_gate_refuses_before_writes_and_names_the_remedy(tmp_path):
         p.state.write_text(original)
     p.command("branch", "--register", "topic/reader", "--phase", "01")
     assert p.command("status")["data"]["phase_branches"] == [{"branch": "topic/reader", "registered": True}]
-    assert p.command("advance", "--to", "context_approved")["data"]["to"] == "context_approved"
+    assert p.command("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-002")["data"]["to"] == "context_approved"
 
 
 def test_enabled_missing_base_or_judge_refuses_and_off_mode_never_needs_gnd(tmp_path):
@@ -171,7 +174,7 @@ def test_enabled_missing_base_or_judge_refuses_and_off_mode_never_needs_gnd(tmp_
     p.state.write_text(original)
     p.settings.write_text(json.dumps({"gated_from": "plan_approved"}))
     assert "phase_branches" not in p.command("status")["data"]
-    assert p.command("advance", "--to", "context_approved")["data"]["to"] == "context_approved"
+    assert p.command("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-002")["data"]["to"] == "context_approved"
 
 
 def test_failed_judge_preserves_both_phase_transitions(tmp_path):
@@ -265,7 +268,7 @@ def test_inferred_next_phase_persists_old_registration_on_first_advance(tmp_path
     assert "old-primary" not in p.names("phase_registered_branch", nn="02")
     if not GND:
         pytest.skip("advance requires real GND")
-    p.command("advance", "--to", "context_approved")
+    p.command("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-003")
     assert "old-primary" not in p.names("phase_registered_branch", nn="02")
     assert "old-primary" in p.names("phase_registered_branch", nn="01")
 

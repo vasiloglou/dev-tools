@@ -53,14 +53,17 @@ ROADMAP = """# Roadmap
 """
 
 
-def new_project(tmp_path, *init):
+def new_project(tmp_path, *init, commit_checks_dest=None):
     """A project that took the skills, in a new repository made with `git init` and the arguments `init`."""
     root = tmp_path / "widget"
     (root / "src/widget").mkdir(parents=True)
     (root / "src/widget/__init__.py").write_text('"""widget."""\n')
     config = (ROOT / "examples/phase-project.devtools.toml").read_text().replace("myapp", "widget")
     # These fixtures commit deliberately invalid inputs to individual checkers.
-    config = config.replace(', "python3 .devtools/commit-checks/scripts/install.py --after-sync"', "")
+    config = config.replace(', ".devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync"', "")
+    if commit_checks_dest:
+        config = config.replace('dest = ".devtools/commit-checks"', f'dest = "{commit_checks_dest}"')
+        config = config.replace("phase_branch_check = true", "phase_branch_check = false")
     (root / ".devtools.toml").write_text(config)
     subprocess.run(["git", "init", "-q", "-b", "main", *init, str(root)], check=True)
     assert sync.main(["apply", "--project", str(root)]) == 0
@@ -117,7 +120,9 @@ def test_a_step_cannot_be_approved_without_its_file(project):
     assert code == 1 and env["error"]["code"] == "GATE_BLOCKED"
     assert env["data"]["problems"] == ["missing artifact: 01-CONTEXT.md"]
     phase(project, "init", "--phase", "1")
-    code, env = phase(project, "advance", "--to", "context_approved")
+    with (project / ".planning/DECISIONS.md").open("a") as log:
+        log.write("| DEC-099 | 2026-01-01 | Proceed without a hook (`hook-exception 01`). | Fixture | Owner |\n")
+    code, env = phase(project, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
     assert code == 0, env
     code, env = phase(project, "advance", "--to", "tests_approved")
     assert code == 1 and "missing artifact: 01-TESTLOCK.json" in env["data"]["problems"]
@@ -127,7 +132,9 @@ def test_gated_from_plan_approved_only_warns_for_the_first_two_steps(project):
     settings = project / ".claude/skills/process-phase/scripts/phase_tool.settings.json"
     settings.write_text(json.dumps(dict(json.loads(settings.read_text()), gated_from="plan_approved")))
     phase(project, "setup")
-    code, env = phase(project, "advance", "--to", "context_approved")
+    with (project / ".planning/DECISIONS.md").open("a") as log:
+        log.write("| DEC-099 | 2026-01-01 | Proceed without a hook (`hook-exception 01`). | Fixture | Owner |\n")
+    code, env = phase(project, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
     assert code == 0 and env["data"]["warnings"] == ["missing artifact: 01-CONTEXT.md"]
 
 
@@ -192,7 +199,9 @@ def test_a_phase_added_after_the_roadmap_was_finished_becomes_the_current_one(pr
     assert env["data"]["next_step"] == "discuss"
     assert phase(project, "check", "--roadmap", "--state")[0] == 0
     phase(project, "init", "--phase", "5")
-    code, env = phase(project, "advance", "--to", "context_approved")
+    with (project / ".planning/DECISIONS.md").open("a") as log:
+        log.write("| DEC-099 | 2026-01-01 | Proceed without a hook (`hook-exception 05`). | Fixture | Owner |\n")
+    code, env = phase(project, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
     assert code == 0 and env["data"]["phase"] == "05", env
     text = (project / ".planning/STATE.md").read_text()
     assert 'current_phase: "05"' in text and "phase_status: context_approved" in text
@@ -3243,7 +3252,53 @@ def old_script(name):
                           capture_output=True, text=True).stdout
 
 
-def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, monkeypatch, capsys):
+VISIBLE_APPROVAL_FORMATS = (
+    "Proceed (`{}`).", "a<b; {}", "<!-->{}", r"\\`{}`",
+    '[{}](docs/page "Read more")',
+    '[details](docs/page "{}" unfinished)',
+    '`[details](docs/page "{}")`',
+    r'\[details](docs/page "{}")',
+    "<script>{}</script>",
+    "[{}][details]",
+)
+HIDDEN_APPROVAL_FORMATS = (
+    r"\`<!-- {} `-->",
+    r"\`<del>{}</del>`",
+    r"~~{} \`~~`",
+    r"\`x <s>{}</s> `",
+    '[details](docs/page "{}")',
+    "[details](<docs/page> '{}')",
+    '[details](docs/page(v2) ({}))',
+    '![details](diagram.png "{}")',
+    '![{}](diagram.png)',
+    '<script><del>{}</del></script>',
+    '<style><s>{}</s></style>',
+    '<del data-note=a\u00a0b>{}</del>',
+    '<a href="docs/page" data-note=a\u00a0b title="{}">Details</a>',
+    "[details][{}]",
+    "![{}][diagram]",
+    "<title><del>{}</del></title>",
+    "<plaintext><s>{}</s>",
+)
+
+
+def test_approval_markers_respect_strike_inside_filtered_html_tags():
+    spec = importlib.util.spec_from_file_location("phase_tool", ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
+    phase_tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(phase_tool)
+    marker = "hook-exception 01"
+    pattern = r"hook-exception \d+"
+    for tag in ("iframe", "noembed", "noframes", "plaintext", "script", "style", "textarea", "title", "xmp"):
+        opening = f'<{tag.upper()} data-note="fixture">'
+        closing = "" if tag == "plaintext" else f"</{tag}>"
+        assert phase_tool.approval_markers(opening + marker + closing, pattern) == [marker], tag
+        assert phase_tool.approval_markers(opening + f"<del>{marker}</del>" + closing, pattern) == [], tag
+    assert phase_tool.approval_markers(f"<del\x0cdata-note>{marker}</del>", pattern) == []
+    assert phase_tool.approval_markers(f"<del\x0bdata-note>{marker}</del>", pattern) == [marker]
+
+
+@pytest.mark.parametrize("approval_format", VISIBLE_APPROVAL_FORMATS)
+def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, monkeypatch, capsys, approval_format):
     old = tmp_path / "dev-tools-0.1.9"
     subprocess.run([GIT, "clone", "-q", "--local", "--branch", OLD_TAG, str(ROOT), str(old)], check=True)
     project = tmp_path / "upgrade"
@@ -3315,8 +3370,41 @@ def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, mo
             sample, "| " + " | ".join(method) + " |", 1))
         code, proved = phase(root, "check", "--prove", "1")
         assert code == 0 and proved["data"]["issues"] == [], proved
-        advances.append([phase(root, "advance", "--to", status)
-                         for status in ("context_approved", "tests_approved")])
+        if root == project:
+            before = (root / ".planning/STATE.md").read_bytes()
+            code, refused = phase(root, "advance", "--to", "context_approved")
+            assert code == 1 and refused["error"]["code"] == "HOOK_REQUIRED", refused
+            assert (root / ".planning/STATE.md").read_bytes() == before
+            decisions = root / ".planning/DECISIONS.md"
+            approval = approval_format.format("hook-exception 01")
+            hidden = {f"DEC-{num:03d}": fmt.format("hook-exception 01")
+                      for num, fmt in enumerate(HIDDEN_APPROVAL_FORMATS, 11)}
+            decisions.write_text(
+                "| DEC-001 | 2026-01-01 | Approve logo change | Fixture | Owner |\n"
+                "| DEC-002 | 2026-01-01 | Proceed (hook-exception 10) | Fixture | Owner |\n"
+                f"| DEC-003 | 2026-01-01 | {approval} | Fixture | Owner |\n"
+                "| DEC-004 | 2026-01-01 | Approve logo change | hook-exception 01 | Owner |\n"
+                "| DEC-005 | 2026-01-01 | ~~hook-exception 01~~ | Fixture | Owner |\n"
+                "| DEC-006 | 2026-01-01 | hook-exception 01 and hook-exception 10 | Fixture | Owner |\n"
+                "| DEC-007 | 2026-01-01 | Proceed. <!-- hook-exception 01 --> | Fixture | Owner |\n"
+                "| DEC-008 | 2026-01-01 | <del><em>hook-exception 01</em></del> | Fixture | Owner |\n"
+                "| DEC-009 | 2026-01-01 | <s>hook-exception 01</s> | Fixture | Owner |\n"
+                "| DEC-010 | 2026-01-01 | ~~`a~~` hook-exception 01~~ | Fixture | Owner |\n"
+                + "".join(f"| {decision} | 2026-01-01 | {value} | Fixture | Owner |\n"
+                          for decision, value in hidden.items())
+            )
+            for unrelated in ("DEC-001", "DEC-002", "DEC-004", "DEC-005", "DEC-006",
+                              "DEC-007", "DEC-008", "DEC-009", "DEC-010", *hidden):
+                code, refused = phase(root, "advance", "--to", "context_approved", "--allow-missing-hook", unrelated)
+                assert code == 1 and refused["error"]["code"] == "HOOK_EXCEPTION_SCOPE", refused
+                assert (root / ".planning/STATE.md").read_bytes() == before
+            code, admitted = phase(root, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-003")
+            assert code == 0 and admitted["data"].pop("hook_exception") == "DEC-003", admitted
+            assert admitted["data"].pop("readiness")["hook"]["state"] == "missing", admitted
+            assert "phase_hook_exception: DEC-003" in (root / ".planning/STATE.md").read_text()
+        else:
+            code, admitted = phase(root, "advance", "--to", "context_approved")
+        advances.append([(code, admitted), phase(root, "advance", "--to", "tests_approved")])
     assert advances[0] == advances[1]
     assert [code for code, _ in advances[1]] == [0, 1]
 
@@ -3623,10 +3711,13 @@ def test_a_project_with_no_load_gets_the_files_the_last_release_wrote(project):
         old = {name: facts(project, *args) for name, args in (("plain", ()), ("modules", ("--modules",)))}
     finally:
         script.write_text(kept)
-    for name, added in (("plain", ["component_runs"]), ("modules", ["component_runs", "module_runs"])):  # T12b
+    expected = {"plain": ["component_runs"], "modules": ["component_runs", "module_runs", "module_stores_attribute"]}
+    for name, added in expected.items():  # T12b
         document = new[name]
         for fact in added:
             assert document["facts"].pop(fact) == [] and document["types"]["facts"].pop(fact)["roles"]
+        if name == "modules":
+            assert document["types"]["values"].pop("attribute") == "String"
         assert document == old[name], f"facts ({name}): nothing but the declared types differs"
 
 
@@ -3913,7 +4004,16 @@ def test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch(tmp_pa
             state_file.write_text(state_text)
             result = subprocess.run([sys.executable, script, "--root", checkout, "--format", "json", *args],
                                     cwd=checkout, capture_output=True)
-            outcomes.append((result.returncode, result.stdout, result.stderr, state_file.read_bytes(),
+            envelope = json.loads(result.stdout)
+            if checkout == updated:
+                data = envelope["data"]
+                readiness = data.pop("readiness", None)
+                if readiness is not None:
+                    assert readiness["hook"]["state"] == "missing", envelope
+                assert data.pop("hook_exception", None) is None, envelope
+                if args == ("status",):
+                    assert readiness is not None, envelope
+            outcomes.append((result.returncode, envelope, result.stderr, state_file.read_bytes(),
                              (checkout / ".planning/ROADMAP.md").read_bytes()))
         assert outcomes[0] == outcomes[1], args
 
@@ -4327,6 +4427,7 @@ def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(proj
     assert phase(project,"wave-start","01","2")[0] == 1
     code, env = phase(project,"wave-start","01","1")
     assert code == 0, env
+    assert env["data"]["readiness"]["hook"]["state"] == "missing"
     assert phase(project,"wave-start","01","1")[0] == 0
     g("switch","-q",env["data"]["integration_branch"])
     module.write_text("def run():\n    return 2\n")
@@ -4360,7 +4461,16 @@ def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(proj
     assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 1
 
 
-def test_parallel_wave_needs_individual_and_combined_evidence(project):
+@pytest.mark.parametrize(
+    ("marker_format", "accepted"),
+    [(None, True), ("{}", True), ("`{}`", True), ("Confirm ({}).", True),
+     ("_{}_", True), ("~~{}~~", False), ("<!-- {} -->", False),
+     ("<del><em>{}</em></del>", False), ("<s>{}</s>", False), ("~~`a~~` {}~~", False),
+     *((fmt, True) for fmt in VISIBLE_APPROVAL_FORMATS[1:]),
+     *((fmt, False) for fmt in HIDDEN_APPROVAL_FORMATS)],
+)
+def test_parallel_wave_needs_individual_and_combined_evidence(project, marker_format, accepted):
+    owner_override = marker_format is not None
     first, module = admitted_project(project, parallel=True)
     def g(*a):
         return subprocess.check_output(["git","-c","user.name=t","-c","user.email=t@e",*a],cwd=project,text=True).strip()
@@ -4376,15 +4486,16 @@ def test_parallel_wave_needs_individual_and_combined_evidence(project):
     other.write_text(other.read_text()+"\ndef dispatch(queue, item):\n    queue.append(item)\n")
     g("add",str(other)); g("commit","-qm","track2"); b = g("rev-parse","HEAD")
     g("switch","-q",branch); g("cherry-pick",a,b); tip=g("rev-parse","HEAD"); g("switch","-q","main")
-    def audit(scope,target, conflict=False):
+    def audit(scope,target, conflict=False, round=1):
         import hashlib
-        code, env = phase(project,"dedup-audit",scope,"--base",base,"--candidate",target,"--driver","codex")
+        code, env = phase(project,"dedup-audit",scope,"--base",base,"--candidate",target,"--driver","codex","--round",str(round))
         assert code == 0,env
         data=env["data"];rows=[]; dup=None
         for unit in data["inventory"]:
             row=dict(id=unit["id"],verdict="ok",counterpart=None,search="queue",reason="no other submit loop on this track")
             if conflict and unit["symbol"]=="dispatch":
-                row.update(verdict="parallel path",counterpart={"path":"src/widget/jobs.py","line":4},reason="another queue submission")
+                row.update(verdict="parallel path",counterpart={"path":"src/widget/jobs.py","line":4},
+                           reason="another queue submission" if round == 1 else "both paths submit to the same queue")
                 dup=row["id"]
             rows.append(row)
         review=project/data["folder"]/"review"
@@ -4398,12 +4509,39 @@ def test_parallel_wave_needs_individual_and_combined_evidence(project):
         assert phase(project,"branch","--register",track,"--phase","01")[0] == 0
     args=("wave-accept","01","1","--candidate",tip,"--track","01-01="+a,"--track","01-02="+b)
     assert phase(project,*args)[0] == 1 and g("rev-parse","main") == base
+    optional = ("--override", "--dec", "DEC-001")
+    if owner_override:
+        code, env = phase(project, *args, *optional)
+        assert code == 1 and g("rev-parse", "main") == base, env
     finding=audit("01-wave-1",tip,True)
     assert phase(project,*args)[0] == 1 and g("rev-parse","main") == base
     assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 1
-    first.with_name("01-02-SUMMARY.md").write_text("dedup-retain: "+finding+" Retain this synthetic compatibility route.\n")
-    code,env=phase(project,*args)
-    assert code == 0,env
+    if owner_override:
+        code, refused = phase(project, *args, *optional)
+        assert code == 1 and "does not approve this exact refusal" in refused["error"]["message"], refused
+        code, proposal = phase(project, *args, "--propose-override")
+        assert code == 0 and g("rev-parse", "main") == base, proposal
+        marker = proposal["data"]["proposal"]["scope"]
+        g("switch", "-q", branch)
+        register = project / ".planning/DECISIONS.md"
+        register.write_text(register.read_text() + f"| DEC-002 | Owner approves the duplicate finding | {marker_format.format(marker)} |\n")
+        g("add", str(register)); g("commit", "-qm", "scope the wave decision")
+        tip = g("rev-parse", "HEAD")
+        g("switch", "-q", "main")
+        args = ("wave-accept", "01", "1", "--candidate", tip, "--track", "01-01=" + a, "--track", "01-02=" + b)
+        audit("01-wave-1", tip, True, round=2)
+        code, env = phase(project, *args, "--override", "--dec", "DEC-002")
+        if not accepted:
+            assert code == 1 and "does not approve this exact refusal" in env["error"]["message"], env
+            assert g("rev-parse", "main") == base
+            return
+        assert code == 0, env
+        finding_rows = env["data"]["override"]["findings"]
+        assert any(row["scope"] == "01-wave-1" and finding.split("/")[-1] in row["id"] for row in finding_rows)
+    else:
+        first.with_name("01-02-SUMMARY.md").write_text("dedup-retain: "+finding+" Retain this synthetic compatibility route.\n")
+        code,env=phase(project,*args)
+        assert code == 0,env
     assert g("rev-parse","main") == tip
     g("add",".planning/STATE.md");g("commit","-qm","retain track registrations")
     assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 0
@@ -4698,3 +4836,183 @@ def test_audit_inventories_deep_python_expression(project):
     code, env = phase(project,"dedup-audit","01-01","--base",base,"--candidate",head(),"--driver","codex")
     assert code == 0, env
     assert {i["symbol"] for i in env["data"]["inventory"]} == {"<module>","outer","outer.inner"}
+
+
+@pytest.mark.parametrize("with_receipt", [True, False])
+def test_phase_entry_uses_custom_commit_checks_destination(tmp_path, with_receipt):
+    dest = "automation/commit checks"
+    root = new_project(tmp_path, commit_checks_dest=dest)
+    if not with_receipt:
+        (root / ".devtools-receipt.json").unlink()
+    script = root / dest / "scripts/install.py"
+    assert tool(root, script=script)[0] == 0
+    assert phase(root, "setup")[0] == 0
+    assert phase(root, "init", "--phase", "1")[0] == 0
+    code, status = phase(root, "status")
+    assert code == 0 and status["data"]["readiness"]["hook"]["state"] == "managed", status
+    code, advanced = phase(root, "advance", "--to", "context_approved")
+    assert code == 0, advanced
+
+
+
+@pytest.mark.parametrize("stale_decision", [False, True])
+def test_recorded_owner_override_replays_cross_phase_rename(project, stale_decision):
+    first, module = admitted_project(project)
+
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@e", *args], cwd=project, text=True
+        ).strip()
+
+    foreign = project / ".planning/phases/02-dupes"
+    foreign.mkdir()
+    before, after = foreign / "02-OLD-NOTES.md", foreign / "02-NOTES.md"
+    protected = foreign / "02-TESTLOCK.json"
+    locked_plan = foreign / "02-01-PLAN.md"
+    locked_plan.write_text("# Another phase's approved plan\n")
+    before.write_text("# Existing planning notes\n")
+    protected.write_text("{}\n")
+    commit(project)
+    base = git("rev-parse", "HEAD")
+    start = ("wave-start", "01", "1")
+    code, admitted = phase(project, *start)
+    assert code == 0, admitted
+    integration = admitted["data"]["integration_branch"]
+    git("switch", "-q", integration)
+    git("mv", str(before), str(after))
+    register = project / ".planning/DECISIONS.md"
+    dec = "DEC-002"
+    module.write_text("def run():\n    return 2\n")
+    git("add", str(module))
+    git("commit", "-qm", "candidate with cross-phase rename")
+    tip = git("rev-parse", "HEAD")
+    git("switch", "-q", "main")
+    args = ("wave-accept", "01", "1", "--candidate", tip)
+    override = ("--override", "--dec", dec)
+    accept_path = first.parent / "01-EVIDENCE/dedup/waves/1"
+    code, default = phase(project, *args)
+    assert code == 1 and "supervisor-owned planning input" in default["error"]["message"], default
+    assert git("rev-parse", "main") == base and not list(accept_path.glob("*/accepted.json"))
+    propose = ("--propose-override",)
+    code, absent = phase(project, *args, *propose)
+    assert code == 1 and any(reason in absent["error"]["message"]
+                             for reason in ("missing packet", "no audit exists")), absent
+    audit = ("dedup-audit", "01-01", "--base", base, "--driver", "codex")
+    assert phase(project, *audit, "--candidate", tip)[0] == 0
+    code, missing_scope = phase(project, *args, "--override", "--dec", "DEC-001")
+    assert code == 1 and "does not approve this exact refusal" in missing_scope["error"]["message"], missing_scope
+    code, proposal = phase(project, *args, *propose)
+    assert code == 0 and git("rev-parse", "main") == base, proposal
+    marker = proposal["data"]["proposal"]["scope"]
+    assert phase(project, *args, "--override")[0] == 1
+    assert phase(project, *args, "--override", "--dec", "DEC-999")[0] == 1
+    assert phase(project, "wave-accept", "01", "1", "--candidate", base, *override)[0] == 1
+    git("switch", "-q", integration)
+    register.write_text(register.read_text() + f"| {dec} | Owner approves this planning-file rename | {marker} |\n")
+    git("add", str(register))
+    git("commit", "-qm", "record the decision scope")
+    tip = git("rev-parse", "HEAD")
+    git("switch", "-q", "main")
+    args = ("wave-accept", "01", "1", "--candidate", tip)
+    assert phase(project, *audit, "--candidate", tip, "--round", "2")[0] == 0
+    git("switch", "-q", integration)
+    if stale_decision:
+        module.write_text("def run():\n    return 33\n")
+        git("add", str(module))
+        git("commit", "-qm", "change product after the scoped decision")
+        moved = git("rev-parse", "HEAD")
+        git("switch", "-q", "main")
+        assert phase(project, *audit, "--candidate", moved, "--round", "3")[0] == 0
+        on_moved = ("wave-accept", "01", "1", "--candidate", moved)
+        code, stale = phase(project, *on_moved, *override)
+        assert code == 1 and "does not approve this exact refusal" in stale["error"]["message"], stale
+        assert git("rev-parse", "main") == base
+        return
+    protected.write_text('{"phase":"02"}\n')
+    git("add", str(protected))
+    git("commit", "-qm", "change protected test lock")
+    unsafe = git("rev-parse", "HEAD")
+    git("switch", "-q", "main")
+    code, rejected = phase(project, "wave-accept", "01", "1", "--candidate", unsafe, *override)
+    assert code == 1 and "02-TESTLOCK.json" in rejected["error"]["message"], rejected
+    assert git("rev-parse", "main") == base
+    git("update-ref", "refs/heads/" + integration, tip, unsafe)
+    git("switch", "-q", integration)
+    git("mv", str(locked_plan), str(foreign / "retired.md"))
+    git("commit", "-qm", "rename a protected plan")
+    unsafe = git("rev-parse", "HEAD")
+    git("switch", "-q", "main")
+    code, rejected = phase(project, "wave-accept", "01", "1", "--candidate", unsafe, *override)
+    assert code == 1 and "02-01-PLAN.md" in rejected["error"]["message"], rejected
+    git("update-ref", "refs/heads/" + integration, tip, unsafe)
+    code, accepted = phase(project, *args, *override)
+    assert code == 0, accepted
+    assert git("rev-parse", "main") == tip
+    data = accepted["data"]
+    retained = data["override"]
+    assert retained["decision"] == dec and len(retained["decision_sha256"]) == 64
+    assert retained["scope"] == marker
+    finding, = retained["findings"]
+    assert finding["from"] == before.relative_to(project).as_posix()
+    assert finding["to"] == after.relative_to(project).as_posix()
+    assert data["tracks"] == {"01-01": tip} and set(data["audits"]) == {"01-01"}
+    receipt, = accept_path.glob("*/accepted.json")
+    raw = receipt.read_bytes()
+    receipt.unlink()
+    assert phase(project, *args, *override)[0] == 0 and receipt.read_bytes() == raw
+    data["override"]["decision_sha256"] = "0" * 64
+    receipt.write_text(json.dumps(data))
+    code, stale = phase(project, "wave-start", "01", "2")
+    assert code == 1 and "override evidence changed" in stale["error"]["message"], stale
+    receipt.write_bytes(raw)
+    code, next_wave = phase(project, "wave-start", "01", "2")
+    assert code == 0, next_wave
+    git("switch", "-q", next_wave["data"]["integration_branch"])
+    module.write_text("def run():\n    return 3\n")
+    git("add", str(module))
+    git("commit", "-qm", "successor candidate")
+    successor = git("rev-parse", "HEAD")
+    git("switch", "-q", "main")
+    successor_args = ("wave-accept", "01", "2", "--candidate", successor)
+    code, missing = phase(project, *successor_args)
+    assert code == 1 and any(reason in missing["error"]["message"]
+                             for reason in ("missing packet", "no audit exists")), missing
+    assert phase(project, "dedup-audit", "01-02", "--base", tip, "--candidate", successor, "--driver", "codex")[0] == 0
+    assert phase(project, *successor_args)[0] == 0
+    assert git("rev-parse", "main") == successor
+
+
+
+def test_wave_replays_a_legacy_planning_rename_receipt(project):
+    first, _ = admitted_project(project)
+
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@e", *args], cwd=project, text=True
+        ).strip()
+
+    note = first.parent / "01-ROOT-NOTE.md"
+    note.write_text("# Older planning material\n")
+    git("add", str(note))
+    git("commit", "-qm", "old planning note")
+    base = git("rev-parse", "HEAD")
+    code, admitted = phase(project, "wave-start", "01", "1")
+    assert code == 0, admitted
+    git("switch", "-q", admitted["data"]["integration_branch"])
+    evidence = first.parent / "01-EVIDENCE"
+    git("mv", str(note), str(evidence / note.name))
+    git("commit", "-qm", "rename accepted by the previous planning check")
+    tip = git("rev-parse", "HEAD")
+    git("switch", "-q", "main")
+    code, audit = phase(project, "dedup-audit", "01-01", "--base", base, "--candidate", tip, "--driver", "codex")
+    assert code == 0 and not audit["data"]["inventory"], audit
+    code, refused = phase(project, "wave-accept", "01", "1", "--candidate", tip)
+    assert code == 1 and "01-ROOT-NOTE.md" in refused["error"]["message"], refused
+    # A previous version stored a successful acceptance after checking only the rename destination.
+    folder, = (evidence / "dedup/waves/1").glob("*/admitted.json")
+    (folder.parent / "accepted.json").write_text(json.dumps(
+        dict(version=1, phase="01", wave=1, ref=admitted["data"]["ref"], base=base,
+             candidate=tip, tracks={"01-01": tip}, audits={"01-01": audit["data"]["packet_sha256"]})))
+    git("merge", "--ff-only", tip)
+    code, successor = phase(project, "wave-start", "01", "2")
+    assert code == 0, successor

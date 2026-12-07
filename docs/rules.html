@@ -340,11 +340,14 @@ python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
   <p>Enable <code>require_search</code> in the component index settings to judge new modules, grown modules and coder briefs. <code>changed --staged</code> reads the Git index. <code>changed --range BASE..TIP</code> judges each commit against its parent. A finding that was already present in the parent is standing.</p>
   <p>The search rules allow a decision that cites a search or a recorded override scoped to the file. Both a new and a grown module need a component. Projects can change remedies and warning levels in their own <code>search-rules.json</code>. The examples run with <code>rules_check.py test --search --require</code>.</p>
 </div></section>
+<p>Use Python 3.11 or newer for dev-tools and set <code>DVT_PYTHON</code> when <code>python3</code> selects an older runtime. For existing CI copies, see the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-gnd-pin-in-copied-ci-workflows">copied-workflow pin check</a>.</p>
 </main>
 
 <footer><div class="wrap">
   <span>dev-tools · development-process skills for Claude Code and Codex</span>
   <span><a href="why.html">Why it exists</a> · <a href="contribute.html">Contribute</a> · <a href="https://github.com/vasiloglou/dev-tools">Source on GitHub</a></span>
 </div></footer>
+
+
 </body>
 </html>

@@ -1,6 +1,13 @@
 """Name the coder on a commit and count the lines attributed to each coder."""
 from __future__ import annotations
 
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
+
 import argparse
 from collections import Counter, defaultdict
 from contextlib import closing
@@ -15,7 +22,6 @@ import signal
 import shutil
 import sqlite3
 import subprocess
-import sys
 import tempfile
 import time
 

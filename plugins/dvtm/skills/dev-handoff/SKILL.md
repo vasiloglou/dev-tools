@@ -70,7 +70,7 @@ Do the whole procedure; do not stop at the note.
 2. **Write the note.**
 
    ```bash
-   python3 <tool> write --from <you> --to <who> --machine <same|new>
+   ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> write --from <you> --to <who> --machine <same|new>
    ```
 
    It creates the note, or refreshes its snapshot and keeps what was filled, and
@@ -100,7 +100,7 @@ Do the whole procedure; do not stop at the note.
    The hand-off reference gives the filenames, model directory and commands.
 
    ```bash
-   python3 <tool> check
+   ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> check
    ```
 
    Run it before the commit, so that a key pasted into the note never reaches
@@ -113,9 +113,9 @@ Do the whole procedure; do not stop at the note.
 4. **Send the ignored files the next step needs.**
 
    ```bash
-   python3 <tool> ignored
-   python3 <tool> carry --dest <path or host:path>
-   python3 <tool> carry --dest <path or host:path> --yes
+   ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> ignored
+   ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> carry --dest <path or host:path>
+   ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> carry --dest <path or host:path> --yes
    ```
 
    `ignored` lists what git does not hold here, by kind, and names the paths it
@@ -130,12 +130,12 @@ Do the whole procedure; do not stop at the note.
    receiver can fetch the files later with `pull`.
 5. **Prepare the other side, when the user wants it ready** and it is reachable
    over ssh: clone or fetch there, switch to the branch, run the project's setup
-   command, then `carry`, then `python3 <tool> takeover` on that host, and report
+   command, then `carry`, then `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> takeover` on that host, and report
    what it prints.
 6. **Check again**, now that everything is committed and sent.
 
    ```bash
-   python3 <tool> check
+   ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> check
    ```
 
    It exits 1 while a critical or major finding stands: a required section

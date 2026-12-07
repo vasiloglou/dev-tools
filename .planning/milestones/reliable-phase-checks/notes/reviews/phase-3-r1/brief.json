@@ -1,0 +1,91 @@
+{
+  "base": "6227ec0",
+  "claims": [
+    "An exact other-phase rename and a verified duplicate finding remain refused by default. The scoped decision preserves protection for refs, audits, evidence and protected paths.",
+    "Both the original and an interrupted acceptance bind the same candidate and decision. Frozen replay retains its refusal and the successor still requires its own audits."
+  ],
+  "created": "2026-12-07T03:47:40.512534+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "88ea0fa4a245f75c0b01edd88b3c20278463acb255fc9c60d3c538a031a2b86d"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "c5aad79fb16a89441af7b7fb15ec54b6ac5f3105bce4223b685322905a932265"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "20bc4ca0dd04d8d54f687d85f57e03fc3888efd99b7f1bfc0cd2e79d2d8bcbb1"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "92addb0172cbbadaa618881ef23553ee7cac076aa5b2ba769c24bb5cf2a71223"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "ccb09fa5c8658c6e6fdfef90e7baea1ca7a38c53d0e83c1da4666c4ad51a06ea"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "f6ef4109b60555abd03e5d8255cd6f72e8e10a777bf8d7cf733061e8cb0bff0c"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "531af99937496d55d495767f80cb376b843d91c9189584abc1dc5915cbcee70d"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "d9434114a6fa030fc1b16331f176e74e3d57e296fa6fa962309aaea3e19c9bda"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "b856489ebef2b395391a3d10d2a12acd3989b693bd457672b28465b5fc66e01d"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "861e3caf850f1040eb2c649e787480ae663d33a118194157582ada9a9d88d4ce"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "d9434114a6fa030fc1b16331f176e74e3d57e296fa6fa962309aaea3e19c9bda"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "b856489ebef2b395391a3d10d2a12acd3989b693bd457672b28465b5fc66e01d"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/implement.md",
+      "sha256": "d90de3f7e2f7efabcaad7d96db450c4463d14d4963fa5d6d0241a513181fb389"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "99d6d79164e2c9d5f836da5f7a092f814fb2f574b2b7221283183d6c00fce258"
+    },
+    {
+      "path": "skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "b856489ebef2b395391a3d10d2a12acd3989b693bd457672b28465b5fc66e01d"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "0ce0bbd3e12b2d1f6d00874a99df6598d076070386071d9eff1a19b5fb1ec32a"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "99d6d79164e2c9d5f836da5f7a092f814fb2f574b2b7221283183d6c00fce258"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/phase-3-spec.md",
+      "sha256": "e4f0312bb715dbdacd9bfb50fa31f8ca180fee322f5661b5dbf08ef41dc454fe"
+    }
+  ],
+  "head": "6227ec09687fe249850377379d14cb90e1b71298",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Under what concrete audited wave histories can the stated Phase 3 behavior fail?",
+  "subject": "phase",
+  "version": 1
+}

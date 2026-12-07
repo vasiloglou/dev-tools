@@ -1,35 +1,167 @@
 {
-  "skills/commit-checks/scripts/install.py": [
-    "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9"
-  ],
-  "skills/commit-checks/scripts/reach_gate.py": [
-    "31242b7e1d54426bbd044a1c1af286276dbaffb299a09b12af99b76c6289521f"
-  ],
   ".claude-plugin/plugin.json": [
     "2227148db676f427d85facc759ec9094b399c037e914ab31e9e323a7c582f070",
     "3dec4a647e2aee11230c28b4763bc97b3bc87393b81e9f3bd8b11a34168634d7",
     "1f8290254e159aac4063866751856ad92796b3a46a450aa73a3ed7c2ed2997e7",
     "7741168cc2306c12a688d6d8c88f0d48d3d0bd7a053a5efc51679818ba97f7c1",
-    "1957040abfb4c6b698ae4ca01942c280591392fb078a0d01368f1d8a09e3983d",
     "63440cc9d12c2e000e41a362150007a95a7065bb889ed697d89cb6a72e6877f3",
-    "c96f9ea9b0c577f90a5635c0658f1d91c252ba5d2990aa160b2107c54e757b69",
+    "1957040abfb4c6b698ae4ca01942c280591392fb078a0d01368f1d8a09e3983d",
+    "3889a0d6186f969d61f14d47469a771f81bccc830d1db2dd689802930bc3ef7b",
+    "0ea5f011575f6dd64d1e5165b123fe17182a887b89280aa2a04625e2f94e8bcc",
+    "11775edb9a32affe3b3e8a84da74b3389c69e3155f6e911f97d06cfe0169843b",
+    "b09470bb3343eaf6fa100e31ae1cf0f0818ceab33d8039ce8dc03c422f02758a",
+    "531af99937496d55d495767f80cb376b843d91c9189584abc1dc5915cbcee70d",
+    "861e3caf850f1040eb2c649e787480ae663d33a118194157582ada9a9d88d4ce",
     "c92f8d8bad96abbe370f8e513b43a60157cfa7e277757437ebe741a5929eb5ab",
+    "c96f9ea9b0c577f90a5635c0658f1d91c252ba5d2990aa160b2107c54e757b69",
+    "98fe84ca20ed9113c06e613dae7eab2cfc75836baea9c74c34a408905580359a",
+    "b386081e37f192e69407569c19968d4a96df2b4e613700e57c87f3ed2d7d5f08",
     "c0cd708d622a8ade6e194146c0da143b55ca6f5f7534d355628583669fc7d5a4",
     "fabea4fce7286c571fc4c1cc6d8ad528927c514265282ac4f9eff8763f9cf729"
   ],
+  "skills/commit-checks/SKILL.md": [
+    "c6f9e6fccbfaa095681c8914b203f82d09961b305c8e6b59499f39dd874953c8",
+    "5f1b564e0802c6adfca2a98cc9872cd36d9b4365ecd7d8b170b6cc6d94eb1663",
+    "1e4d151f2b177c05f3411768f0d78b1fdc7c15669ac76a0dc04222dab823366a",
+    "1bd6df1640dbc5357781e42b6c94ad7cbaed66fabcbb2d2238f85ca8b641d660"
+  ],
+  "skills/commit-checks/hooks/pre-commit": [
+    "1c2310bf4d5c43c9afde6e976269c9fe00a4f8ae53b845b20add413aa8023049"
+  ],
+  "skills/commit-checks/references/phase_tool.sha256": [
+    "313e3a22dc43fa64a8867224e74cb91b9891ba50a6534d6c515c5483b655d2ce",
+    "f828b0b82c6997c1425b029691630d658be0cb3046a956dea1fa428b39b0cdd9"
+  ],
+  "skills/commit-checks/references/upgrade-prior.json": [
+    "79c5659a4f77cab3ae515d980726e53314033bcd77f5b5850e920fd27be03e8a",
+    "4809fa852f2264cb0932cc11c268571d2e34565257cbe8122afca1760e486bce"
+  ],
+  "skills/commit-checks/scripts/check.py": [
+    "870703f38119086515c068cbefef4d810ddbd1ed9c10c648d94f293320476f74",
+    "1bacd31478a13aa8a8f4e019cbbe09e2ea64ed12fec53db4f91fb44ef1fd311b"
+  ],
+  "skills/commit-checks/scripts/install.py": [
+    "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9",
+    "d4550a62295b2d4ac1fba859ea269fdcbcf86add496aefbb92080061715f26b1",
+    "7c0a022aee2ea8d670df4bcce4c1df3fa239285605820a6da2297e1d798ef005"
+  ],
+  "skills/commit-checks/scripts/reach_adopt.py": [
+    "48958d66d81b6618a6d449a3113f729b8537d66cd9706e5e469ea8b0b43b4b10"
+  ],
+  "skills/commit-checks/scripts/reach_changes.py": [
+    "ddf4280e5106e709e051b3119ee51c35600d78d630c41f66b0d6bd22d075aec9"
+  ],
+  "skills/commit-checks/scripts/reach_evidence.py": [
+    "02d86bfeb2535b737a74371ddd9a97373b9471aaa1cefd7c4ea2d085eafaf975"
+  ],
+  "skills/commit-checks/scripts/reach_gate.py": [
+    "31242b7e1d54426bbd044a1c1af286276dbaffb299a09b12af99b76c6289521f",
+    "99c46e6261833853edb84d1b21c245307f828154457e8f20e4b9a194b374df14"
+  ],
+  "skills/commit-checks/scripts/reach_probe.py": [
+    "e31d3505563e06d13c7652390aec6da4a493abfef4dd92c28f2a348453160fe5"
+  ],
+  "skills/commit-checks/scripts/reach_upgrade.py": [
+    "f858acd78a9875ea7fed56f7b38b89af339fae1e842866ad9215c3b154667b71",
+    "1833f8cf91ac727206cef844d0b6a10ae2bdf005de8064a670f7bc150293e3cc",
+    "3f20a1bbb9a0e9160e01e3240ba2dc99b53f77235ef6f736c91c037cd1c3d722"
+  ],
+  "skills/components/SKILL.md": [
+    "2e4f98710e134aca9967792958cc22fba151476dacabb9fe97549250d6f56713",
+    "7b4bc95b0e18f88238fe0a329cb9c80fea742c68375d01c328d0660784b59e46",
+    "ca06b60e5117a970bc15b660372ae7aebf3fa4b51eb9db706cd4d0ba2f707d24",
+    "f9a94143d1a69f87e439450bf7a75291cf94f97be586e7118ac3f09af9a1be7c",
+    "b04754ae3e445f29cc85105d681aaa6e93cd7506e454e3d61cd0a4cc8326b3cf",
+    "8b30db2da2c5f86c0a8aed9e556f18df495048ed753bd1465d0ab6b0b3eb263d"
+  ],
+  "skills/components/references/build.md": [
+    "d082a2763b650040f33d0015855dd2fc91c09e953214d1a2ae3c3db037d731a6"
+  ],
+  "skills/components/references/reach.md": [
+    "c571a3f676dac665dfc01a831085ad81c8eb94c10291af7ac820b7350a5607f4",
+    "50b734e1903d057967bab1f28d59f95c4f894146c58acbec8f669623af57dca9"
+  ],
+  "skills/components/references/review.md": [
+    "1452655f60221ada0bfc9b22e1d8dcc02f781075391c77d80f9e7bb8a5d3d49c"
+  ],
+  "skills/components/references/rules.md": [
+    "1869be660ed0f7391e4fc7ce15a4a3d344f6977c842a38be83e61f761bd284b3",
+    "f948ec8b2954bb49ff9abef51c43ae2a190b30b27d36f4bfd569dd15d83638db"
+  ],
+  "skills/components/scripts/components_index.py": [
+    "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7",
+    "0a22dca1072538b8a196979bd8bdb5d67ba41f8b35f1fa12914921997198a64b",
+    "ff94f515f7390659a18e1cfa7cafd09b7ae203c3f803a0d7464e91acb67236e9",
+    "2dc3ba36d8a95d60f7744b50dfe431951a10352a2b96f9bae2c500500ee3ffda"
+  ],
+  "skills/components/scripts/python_reach.py": [
+    "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa",
+    "16cbe4b75f50ba31e57e9173279fe51156481ec85a2b21d8026cc088223c2b1e"
+  ],
+  "skills/components/scripts/rules_check.py": [
+    "6aa2d0e91d72bbc1fd6d7f086bbf38efdd36d8584816adf56264b8254126f4f6"
+  ],
+  "skills/process-phase/SKILL.md": [
+    "4e40fa5da7932968c4ec54f912cc6e864f2adefaaf89970b742a43a64badc8a1",
+    "ce81f2c7da4e538e0563c6678162962a1d5810ede157f6a674a34bfaaf865197",
+    "e74e62295362dd647844b6a9c65f8d5df3dc6f0d6ea1115e27e4307424a17765",
+    "876d3f6f8e5c9641d9f4323525d198bd73e638356c99858b73f4dbd32b56368a"
+  ],
+  "skills/process-phase/references/artifact-formats.md": [
+    "53a31852817574f423c8c4452b6343f66179f9618352035d403513afdf593da7"
+  ],
+  "skills/process-phase/references/close.md": [
+    "a228f4365092f34c5891533b533c30e187d9258e37d9315d5b0b8df1931164af"
+  ],
+  "skills/process-phase/references/discuss.md": [
+    "9c83863a404bdb9a1b2e489deba3a18d704e42018e0d4649a886598ad93aa41e"
+  ],
   "skills/process-phase/references/implement.md": [
-    "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83"
+    "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83",
+    "05600842f44ed535e60c117c586d099c46b79cae5105ce6c30e9d4160fdb8d5d"
+  ],
+  "skills/process-phase/references/orient.md": [
+    "fd9cbc5f3ad9dd509255173ae4789ebf2c64435c34f5e9b0e2b897cf91164cf8"
+  ],
+  "skills/process-phase/references/plan.md": [
+    "8052a95fadcdabf8cb308551fa7914d3d700d5e02e4a964585c12114b3c77584",
+    "9ad4b981ff7f5c82b9c58b0238b73cc9b35f459eba45a72e2233aee1c6792e41"
+  ],
+  "skills/process-phase/references/review-tool.md": [
+    "8043cad7dc687c3b1baade0a061f8b56c303a5fa7fa46c8ada47ca0e83e31072"
+  ],
+  "skills/process-phase/references/specify.md": [
+    "7d55692146fba95b9e36fd6969c0d5a8395b5621f7e4e0cae2fc049acff32c66",
+    "61d1465a7ec8c6db64949c727af3b92a0a58cd2af56c284ecfb5492f429e1115"
+  ],
+  "skills/process-phase/references/trials.md": [
+    "abb0574010a80a9145758155605aac21e5521e2319e34bf776eba7a6664eb72d"
   ],
   "skills/process-phase/references/verify.md": [
     "065ce70fa17d226311512199fa326fb8fe4364d07a47102a7165131a33d5027d"
   ],
-  "skills/process-phase/references/plan.md": [
-    "8052a95fadcdabf8cb308551fa7914d3d700d5e02e4a964585c12114b3c77584"
+  "skills/process-phase/scripts/coder_pool.py": [
+    "7d22c78fb0d6c9ff4d876efb07ba8d8752d8ebcf50b505610e13ec393a6f678d"
   ],
-  "skills/process-phase/references/specify.md": [
-    "7d55692146fba95b9e36fd6969c0d5a8395b5621f7e4e0cae2fc049acff32c66"
+  "skills/process-phase/scripts/codex_gate.py": [
+    "b76100bba5d96943fbb8df8f8437914a449bfc0a825c1790c928ccfca516faf9"
+  ],
+  "skills/process-phase/scripts/gates.json": [
+    "6f6a2605da2440dfc6f1fcf06c3202df1cb3123755fcfb5a0202de915639bab0"
+  ],
+  "skills/process-phase/scripts/phase_tool.py": [
+    "78d203e6ae6752717a5403cc746254e7fab1c1fdd186dfee2836484aa50220ee",
+    "a4cf51d49231db781694561e120893221c50a9b0772a459d4f893df2eb896562",
+    "34fe475ed97d6a06d91f814f3d81a9a1a3e4312bea55683c7e16695ba17d34a4"
   ],
   "skills/process-phase/scripts/review_tool.py": [
-    "674070ebc9a8b5437520dfc047ebd69d61a4310a0a56a0d4dab749ba9ef299d6"
+    "674070ebc9a8b5437520dfc047ebd69d61a4310a0a56a0d4dab749ba9ef299d6",
+    "50c179d592013bc66bbe7c553b6d6f74ab7a64853567e85af5ebe67c8775b8cf"
+  ],
+  "skills/process-phase/templates/continue-here.md": [
+    "8fadb677c20a882cfa134f697797d8d8ad6be7bca76201aaf54827405b83942c"
+  ],
+  "skills/process-phase/templates/planning/README.md": [
+    "fdd8ac677ff02c90bcd5c3f3d5cbde874418008f814bc81b02c6a28a3c8f3a9c"
   ]
 }

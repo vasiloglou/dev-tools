@@ -16,7 +16,7 @@ This skill is how you write those tests. `/process-phase` Step 2 calls it, and t
 ## Inputs
 
 0. `NN-EVIDENCE/prove.md` §5, the smallest outcome contract and its method record: one test per row asserting its metric on the real-shaped asset or the pinned prove fixture, failing when a previously passing item is lost.
-1. The phase block: `python3 .claude/skills/process-phase/scripts/phase_tool.py roadmap get NN`. Use its **Acceptance tests (written first)** bullets and **Exit criteria**.
+1. The phase block: `.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py roadmap get NN`. Use its **Acceptance tests (written first)** bullets and **Exit criteria**.
 2. The `LOCKED` CX rows in `.planning/phases/NN-<slug>/NN-CONTEXT.md`.
 3. The normative doc for the phase's topic in `.planning/docs/`.
 4. Current code, so that tests pin the target API and do not accidentally depend on internals.
@@ -99,8 +99,8 @@ lock the tests. Otherwise obtain the owner's approval. Then write and check
 the lock. Rule 8 still applies to every subsequent change.
 
 ```bash
-python3 .claude/skills/process-phase/scripts/phase_tool.py testlock --phase NN --write --fixture <each fixture path the tests read>
-python3 .claude/skills/process-phase/scripts/phase_tool.py check --testlock NN
+.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py testlock --phase NN --write --fixture <each fixture path the tests read>
+.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py check --testlock NN
 ```
 
 - `NN-TESTLOCK.json` has the shape `{"phase": "NN", "created": "YYYY-MM-DD", "files": {…}, "fixtures": {…}}`. It covers every file in the phase's acceptance directory (tests, `pNN_helpers.py`, `conftest.py`, data files) and every declared fixture (data, golds, replay cassettes, goldens), so a fixture cannot be edited to turn a test green.
