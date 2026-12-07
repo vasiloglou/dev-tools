@@ -153,6 +153,23 @@
         "stdout": ""
       }
     },
+    "1d496d821bbf0d793906f2d728fb9dc5ec453c6a0f31cc1f42b631b36ddba66d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the cumulative comparison after packaging the supported-release compatibility fixtures. The configured build root checks package consistency, with focused sync CLI tests verifying the receipt behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1e017f49b9895d0a613fe4fef94da9dc62aea0f07c107182085fb3916a4402e2": {
       "base": {
         "argv": [
@@ -230,6 +247,23 @@
         "stdout": ""
       },
       "disposition": "Recomputed cumulative receipts after the advisory repair changed the analyzer snapshot. The build root verifies packaged artifacts at both ends; focused Phase 1 sync tests exercise the marked arms.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "299a6c1a5cda0f0290a64bbff1f22ec86aeefc71f37e929d8592a30022239b42": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the cumulative comparison after packaging the supported-release compatibility fixtures. The configured build root checks package consistency, with focused sync CLI tests verifying the receipt behavior.",
       "head": {
         "argv": [
           "--check"
