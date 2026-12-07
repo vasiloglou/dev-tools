@@ -1666,3 +1666,12 @@ def test_synced_takeover_verifies_default_unit_with_relative_origin(repo):
     assert done.returncode == 0, done.stderr
     rows = {row["name"]: row for row in json.loads(done.stdout)["doctor"]}
     assert "commit hook" in rows, rows
+
+    canonical = f"{dest}/scripts/install.py"
+    files[canonical] = files["./" + canonical]
+    write(repo, ".devtools-receipt.json", json.dumps({"files": files}))
+    done = run(repo, "takeover", "--json", script=copy)
+    assert done.returncode == 0, done.stderr
+    rows = {row["name"]: row for row in json.loads(done.stdout)["doctor"]}
+    assert not rows["commit checks"]["ok"]
+    assert "ambiguous" in rows["commit checks"]["detail"]
