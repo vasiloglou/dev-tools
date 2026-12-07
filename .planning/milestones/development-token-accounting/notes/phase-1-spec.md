@@ -1,16 +1,17 @@
 # Phase 1 specification — Establish evidence contracts
 
-**Status:** Awaiting owner review. The milestone plan gate precedes this spec's owner gate.
+**Status:** Planning draft. After the milestone plan ruling, pin exact commands, expected results, pilot bounds and evidence witnesses before submitting this spec to the phase 1 owner gate.
 
 ## Provenance
 
-Drafted 2026-12-06 from the [milestone plan](development-token-accounting-plan.md), sections 0–4, 6 and 9, the [research and local pilot](research.md), and [agent-quality close Q6](../../agent-quality/008-close.md). Claude Opus reviewed the prior draft alongside the plan. This draft incorporates its findings and is submitted with the revised plan for Claude Fable review.
+Drafted 2026-12-06 from the [milestone plan](development-token-accounting-plan.md), sections 0–4, 6 and 9, the [research and local pilot](research.md), and [agent-quality close Q6](../../agent-quality/008-close.md). Claude Opus reviewed the prior draft alongside the plan. This draft incorporates its findings and was reviewed with the revised plan by Claude Fable 5.2. This amendment addresses [the Fable findings](reviews/plan-r3/FINDINGS.md) and has no independent review opinion.
 
 ## Obligations
 
 | Source | Obligation | Discharge |
 |---|---|---|
 | Plan C1 and section 9 | Identify source/version semantics for both assistants and prove feasibility with evidence | Design source matrix and checks F1–F5 |
+| Plan C1 and C3 dependency | Verify interactive and automated capture candidates on both assistants, including request/model identity, phase crossing, failure and resume | F9 and the source matrix |
 | Plan section 0 | Preserve source identity, normalized buckets, evidence grades and privacy | Design fixture record, F1–F8 |
 | Plan section 6 | Expose malformed, interrupted, copied and missing evidence | F2–F5 and F7 |
 | Agent-quality close Q6 | Establish defensible measurement and price bases | Source matrix, F6 |
@@ -35,7 +36,7 @@ Drafted 2026-12-06 from the [milestone plan](development-token-accounting-plan.m
 
 ## Goal
 
-Publish a two-harness source matrix, an independently keyed synthetic fixture corpus and a bounded local feasibility report. Each required case F1–F8 must have recorded evidence and the proposed result. Verify F1–F4 with an evidence-only runner and demonstrate its negative control. The phase can complete with quantified unsupported surfaces and explicit conditions on later adapters.
+Publish a two-harness source matrix, an independently keyed synthetic fixture corpus and a bounded local feasibility report. Each required case F1–F9 must have recorded evidence and the proposed result. Verify F1–F4 with an evidence-only runner and demonstrate its negative control. The phase can complete with quantified unsupported surfaces and explicit conditions on later adapters.
 
 ## Design
 
@@ -55,6 +56,14 @@ Put synthetic inputs under `notes/phase-1-corpus/inputs/` and expected results i
   "case": "codex-repeated-snapshot",
   "harness": "codex",
   "provider": "openai",
+  "source_version": "synthetic-v1",
+  "timestamp": "2026-12-06T00:00:00Z",
+  "run_id": "run-a",
+  "session_id": "session-a",
+  "event_id": "event-1",
+  "phase_id": "phase-1",
+  "evidence_grade": "verified_fixture",
+  "issues": [],
   "model": "example-model",
   "model_basis": "reported",
   "scope": "phase",
@@ -70,11 +79,11 @@ Put synthetic inputs under `notes/phase-1-corpus/inputs/` and expected results i
 }
 ```
 
-`model_basis` is `reported`, `declared` or `unknown` for these fixtures. `scope` is `phase`, `project` or `unknown`. `scope_basis` is `explicit`, `corroborated` or `unknown`. `usage_basis` is `observed`, `partial` or `unavailable`. Null represents unavailable detail. Where input is an inclusive total, derive fresh input only from documented bucket coverage or a source-version rule that entails the value. Where reasoning is included in output it adds zero to the sum. Each control says which fields overlap and which are independently measured.
+`model_basis` is `reported`, `declared` or `unknown` for these fixtures. `scope` is `phase`, `project` or `unknown`. `scope_basis` is `explicit`, `corroborated` or `unknown`. `usage_basis` is `observed`, `partial` or `unavailable`. Null represents unavailable detail. Issue entries identify rejected or unallocated events and their reason, including synthetic events, unreconciled resets and conflicting bindings. Key expected rows by fixture identity so swapping equal-sized observations across runs fails. Where input is an inclusive total, derive fresh input only from documented bucket coverage or a source-version rule that entails the value. Where reasoning is included in output it adds zero to the sum. Each control says which fields overlap and which are independently measured.
 
-Add `notes/phase-1-corpus/verify.py` as an evidence-only runner. It consumes the supplied synthetic inputs, compares generated rows with the independently written answer key, exits 0 for a match and exits 1 for an intentional mismatch. Exercise F1–F4 against that entry point. Phase 2 owns the production importer.
+Add `notes/phase-1-corpus/verify.py` as an evidence-only runner. It consumes the supplied synthetic inputs, compares generated rows with the independently written answer key, exits 0 for a match and exits 1 for an intentional mismatch. Exercise F1–F4 and F6 against that entry point. Calculate the key by hand before writing the runner. The negative control keeps the key fixed and mutates input usage and attribution independently. Phase 2 owns the production importer.
 
-Put the pilot's fixed selection rules and aggregate observations in `notes/phase-1-pilot.md`. Treat the December exploratory results in the research note as prior evidence. Before examining the formal sample, pin a separate holdout or a future bounded observation window and its rules. Record a safe manifest with scope and content fingerprints. Begin with authorized read-only dev-tools metadata and synthetic controls, with no new paid model run required for acceptance. Include attempted sources, distinct observed identities, identities with usable counters, known runs with missing traces, model provenance and phase attribution coverage. Codex and Claude Code each need one real schema witness or a documented local access limitation plus a versioned public witness. A control requiring authorized live spend is recorded as an optional experiment.
+Put the pilot's fixed selection rules and aggregate observations in `notes/phase-1-pilot.md`. Treat the December exploratory results in the research note as prior evidence. Before examining the formal sample, pin a separate holdout or a future bounded observation window and its rules. Record a safe manifest with scope and content fingerprints. Begin with authorized read-only dev-tools metadata and synthetic controls, with no new paid model run required for acceptance. Include attempted sources, distinct observed identities, identities with usable counters, known runs with missing traces, model provenance and phase attribution coverage. Codex and Claude Code each need one real schema witness or a documented local access limitation plus a versioned public witness. Use retained versioned evidence for F9 where available. Otherwise run a bounded live witness only if authorized at the phase 1 owner gate. Record missing evidence as a block on the affected C3 path unless the owner amends the requirement.
 
 ## Decisions
 
@@ -95,9 +104,10 @@ The phase records these checks against the evidence runner, corpus, source matri
 | F3 | Corpus, Codex repeated snapshots, imported synthetic counts, copied prefixes, counter resets, and active/archive duplicate | Each eligible increment contributes once. Synthetic and unreconciled jumps are flagged. |
 | F4 | Corpus, two simultaneous runs and a model switch, plus missing/conflicting phase and model evidence | Explicit phase/model binding is local to the matching event. Unknown model is preserved and ambiguous phase stays unassigned. |
 | F5 | Pilot, sampled recent Codex records, Claude project records and retained review metadata | Repeatable in-scope coverage counts for the same source snapshot. Ephemeral or missing evidence has a named status. |
-| F6 | Source contract and corpus, applicable rate and missing model, tier or cache-write TTL | Show the cost basis and verified formula. Where the missing detail changes price, show a documented range or leave the amount unpriced. |
-| F8 | Corpus runner with a deliberately altered expected output | Runner exits 1 and identifies the mismatched case. |
-| F7 | Pilot, corpus and reports, allowed metadata versus private content sentinel | Shared evidence includes only allowed fields and synthetic data. The sentinel is absent from outputs. |
+| F6 | Source contract and corpus, applicable rate and missing model, tier or cache-write TTL | Assert that program output matches hand-calculated values and reports the cost basis. Where the missing detail changes price, show a documented range or leave the amount unpriced. |
+| F7 | Actual pilot output field allowlist and synthetic content sentinel | Real output contains only schema-approved aggregate fields and values. Synthetic sentinel is absent. |
+| F8 | Runner with mutated input and fixed answer key | Runner output changes, exits 1 and identifies the mismatch. |
+| F9 | Source matrix and retained or authorized live witnesses for both assistants | Name supported candidates and capabilities for interactive and automated usage. Record any missing witness and name the affected C3 requirement. |
 
 ## Out of scope for this phase
 
