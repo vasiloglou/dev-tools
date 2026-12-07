@@ -1,0 +1,68 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T06:28:58.779467+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/close-sweep.md",
+      "sha256": "a9ca282ba8297531f939a706f4174722e193504d892abf77eb1cba47b4f9afd7"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/close-integration.md",
+      "sha256": "33fa43a2acbbfb638cd338dad977fcda47f86569872e44499f45478c1265047a"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/close-final-reach-report.json",
+      "sha256": "3fe8ec731ec7bed295359f9d42da826c225d219c22a95ea4d3127fbff6b378ba"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/verification/README.md",
+      "sha256": "cd0ab527535107907384aba3d8f027241aeb65ee0817c1491343c04d546b8405"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/verification/python-safety-guide-adopter.py",
+      "sha256": "fc75a51ae1170c98381820b0d7f8c7616b3281f90df4e9895608214be7bc5e91"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/python-safety-contracts-plan.md",
+      "sha256": "5ee74dcf3b63e064792b92d0254dc52b81d7ae1a12681ed701873fae75478192"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/close-r1/review.md",
+      "sha256": "861d185cce0f15443d9a586fe88aca5590e22107b5100df9cfe6c10ac6722c70"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/close-r1/FINDINGS.md",
+      "sha256": "ca51498d0909b8442c6c9476c642f8e70c33524fd770f68bbb815d8562300984"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "99522848ba64265f03d1016c92b153a26d43ed8248ae4fe1a41971f91b87df70"
+    },
+    {
+      "path": "skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "0019e00d64ac94e3d5ca191f4ce4071d2029fddf7e0136d9b044295098aa9d70"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "0019e00d64ac94e3d5ca191f4ce4071d2029fddf7e0136d9b044295098aa9d70"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "0019e00d64ac94e3d5ca191f4ce4071d2029fddf7e0136d9b044295098aa9d70"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "9c240ccb4b2e4dc6acde612c354703f16592e4d9a3c984c5170f9ec369703f91"
+    }
+  ],
+  "head": "6a44943684dbd32df5a07a32807d3a7d594592b3",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Focused close re-review after the final reconciliation and supported-release compatibility repair. Verify that round 1 findings are resolved, the final two reachability rows bind an ancestor of this immutable subject, the preserved source can repeat the C6 demonstration, and the only substantive new acceptance is six exact prior payload digests supported by the three tagged releases. Packaging and final reachability exited 0. The 6 targeted upgrades and control exited 0 before the final metadata bump. The final affected regression selection and branch range are running. Decide whether the local close can proceed once both exit 0. Use disclosed files and local evidence.",
+  "subject": "close",
+  "version": 1
+}

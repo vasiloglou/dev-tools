@@ -17,7 +17,7 @@ Proposed on 2026-12-06. Claude Code recommends approval of the plan at SHA-256 `
 | 5 | Measure adoption, liveness and memory | Complete locally. See [Phase 5 record](013-phase-5.md) |
 | 6 | Write the GitHub Pages guide with Claude Code Fable 5.2 | Complete locally. See [Phase 6 record](015-phase-6.md) |
 
-The milestone close follows Phase 6 and uses the close review, question sweep and owner ruling in the plan.
+All six phases are complete locally. See the [delegated milestone close](016-close.md) and [question sweep](notes/close-sweep.md). The GitHub Pages source is ready. Publication and the full CI matrix follow an owner-authorized merge.
 
 ## Independent review
 
