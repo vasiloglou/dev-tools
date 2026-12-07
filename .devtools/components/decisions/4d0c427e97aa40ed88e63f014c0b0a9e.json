@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend sync.copies desired-file planning so the existing collision checks, journal, receipt, and drift checks also cover the required launcher.",
+  "files": [
+    "devtools/sync.py"
+  ],
+  "receipts": [
+    "b90e552cff694e5b9d8eba00d10fad08",
+    "3f29cc176ae649b6999bdda52fd537cc"
+  ],
+  "version": 1,
+  "id": "4d0c427e97aa40ed88e63f014c0b0a9e"
+}

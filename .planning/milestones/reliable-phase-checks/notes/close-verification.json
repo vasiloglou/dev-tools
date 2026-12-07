@@ -1,0 +1,102 @@
+{
+  "head": "d3f4fe6277d3e65912f9f3dabaadabf69c17d249",
+  "target": "6849821501549c992e404a3fc274e65e6176fcce",
+  "common_base": "7a3b194a9386903ecfbd4d3e97ba9d4b29da4c15",
+  "approved_plan_sha256": "ef19d83baefbe1ff72572a322f6b3037d6e2c7cddf31f087a14f03b603c6cf23",
+  "record_hashes": {
+    ".planning/milestones/reliable-phase-checks/001-plan.md": "00d12218c437b1eb7fdb3502cab9e9d9782694c64741cce9a24c67a4a60056d9",
+    ".planning/milestones/reliable-phase-checks/002-phase-1.md": "a856341f1201b189e2ea0c52b31c706591abd9028ae31244dfc6c615e675a7c4",
+    ".planning/milestones/reliable-phase-checks/003-phase-2.md": "f7e764a02935600fb459273a0d42f326c3f0e32884e4889b023848e57843e73a",
+    ".planning/milestones/reliable-phase-checks/004-phase-3.md": "593b4b03faae4dd3b554c37c0674f1b33a8b490a601f4dc7b1e55eef8d50d17e",
+    ".planning/milestones/reliable-phase-checks/005-phase-4.md": "e5a9a0429cb2ae897b00aef1492188854d72f018cd39cb7800c0e34245644e71",
+    ".planning/milestones/reliable-phase-checks/006-phase-5.md": "78916113b0a90eb353b2efbf87e0789d2e16ab64970b40813c503eb9db4e537d",
+    ".planning/milestones/reliable-phase-checks/007-close-repair.md": "510e2d4f9ad12c21d1361a88658530c1228bb06957b9bebfbd98311183dfa390"
+  },
+  "test_command": "uv run --offline --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest -n 12 --dist load -p no:cacheprovider tests -q -rs --tb=short",
+  "test_exit": 0,
+  "test_summary": "1281 passed, 3 skipped in 176.95s (0:02:56)",
+  "test_log_sha256": "0a062db21d8cb97f45ba1b57a3e0fb4b40ccac543ba9200275be9b483b57ebf3",
+  "original_test_log_sha256": "935a9899c537d34cc1406a950c4078784b19df6d6d6a23197de1a3d1a9e9cbd5",
+  "review_status": [
+    {
+      "round": ".planning/milestones/reliable-phase-checks/notes/reviews/plan-r1",
+      "subject": "plan",
+      "state": "done",
+      "reviewer": "claude",
+      "model": "opus",
+      "findings": 5,
+      "problems": []
+    },
+    {
+      "round": ".planning/milestones/reliable-phase-checks/notes/reviews/phase-1-r1",
+      "subject": "phase",
+      "state": "done",
+      "reviewer": "claude",
+      "model": "opus",
+      "findings": 12,
+      "problems": []
+    },
+    {
+      "round": ".planning/milestones/reliable-phase-checks/notes/reviews/phase-2-r1",
+      "subject": "phase",
+      "state": "done",
+      "reviewer": "claude",
+      "model": "opus",
+      "findings": 3,
+      "problems": []
+    },
+    {
+      "round": ".planning/milestones/reliable-phase-checks/notes/reviews/phase-3-r1",
+      "subject": "phase",
+      "state": "done",
+      "reviewer": "claude",
+      "model": "opus",
+      "findings": 3,
+      "problems": []
+    },
+    {
+      "round": ".planning/milestones/reliable-phase-checks/notes/reviews/phase-4-r1",
+      "subject": "phase",
+      "state": "done",
+      "reviewer": "claude",
+      "model": "opus",
+      "findings": 3,
+      "problems": []
+    },
+    {
+      "round": ".planning/milestones/reliable-phase-checks/notes/reviews/phase-5-r1",
+      "subject": "phase",
+      "state": "done",
+      "reviewer": "claude",
+      "model": "opus",
+      "findings": 4,
+      "problems": []
+    }
+  ],
+  "review_file_coverage_at_close": {
+    "unreviewed": 65,
+    "reviewed": 122
+  },
+  "project_gates": [
+    {
+      "command": "python3.12 devtools/build_plugins.py --check",
+      "exit": 0
+    },
+    {
+      "command": "python3.12 plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0
+    },
+    {
+      "command": "python3.12 plugins/dvtm/skills/components/scripts/components_index.py changed --base 6849821501549c992e404a3fc274e65e6176fcce --strict",
+      "exit": 0
+    },
+    {
+      "command": "python3.12 skills/commit-checks/scripts/check.py --range 6849821501549c992e404a3fc274e65e6176fcce..d3f4fe6277d3e65912f9f3dabaadabf69c17d249",
+      "exit": 0
+    },
+    {
+      "command": "python3.12 coders_tool.py check --base 7a3b194a9386903ecfbd4d3e97ba9d4b29da4c15",
+      "exit": 0
+    }
+  ]
+}

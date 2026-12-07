@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend the shared visible marker scanner used by phase entry and wave admission to skip link and image metadata.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "a36cfcacc1094da1a094068d2d9fa189",
+    "79db1f31b9f84ade9718f499c1f231f6"
+  ],
+  "version": 1,
+  "id": "ec17a512b6124de395d1009a1f112fed"
+}

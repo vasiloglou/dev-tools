@@ -195,11 +195,20 @@ def test_automatic_begin_and_trusted_phase_coordinator(project):
     state = repo/".planning/STATE.md"
     state.write_text("---\ncurrent_phase: 01\nphase_status: not_started\nbase_branch: main\ncompleted_phases: []\n---\n")
     (repo/".planning/ROADMAP.md").write_text("## Phase 1: Reader\n- **Slug:** reader\n- **Status:** not_started\n")
-    (repo/".planning/DECISIONS.md").write_text("| DEC-001 | Owner |\n")
+    (repo/".planning/DECISIONS.md").write_text(
+        "| DEC-001 | Owner approves the missing fixture artifact |\n"
+        "| DEC-002 | 2026-01-01 | hook-exception 01 | Fixture | Owner |\n"
+    )
     tool = SCRIPTS.parents[2]/"plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
     args = [sys.executable,str(tool),"--root",str(repo)]
-    begin = command(repo,*args,"advance","--to","context_approved","--override","DEC-001")
+    initial = state.read_bytes()
+    refused = command(repo,*args,"advance","--to","context_approved","--override","DEC-001")
+    assert refused.returncode == 1 and "HOOK_REQUIRED" in refused.stdout, refused.stdout + refused.stderr
+    assert state.read_bytes() == initial and not (phase/"01-REACH-START.json").exists()
+    begin = command(repo,*args,"advance","--to","context_approved","--override","DEC-001",
+                    "--allow-missing-hook","DEC-002")
     assert begin.returncode == 0, begin.stdout + begin.stderr
+    assert "DEC-002" in begin.stdout
     anchor = json.loads((phase/"01-REACH-START.json").read_bytes())
     assert anchor["start"] == git(repo,"rev-parse","HEAD")
     state.write_text(state.read_text().replace("phase_status: context_approved","phase_status: verified"))

@@ -1,4 +1,11 @@
 """Execute one policy-approved Python scenario and collect file/line observations."""
+
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
 from contextlib import redirect_stdout
 import importlib
 import inspect
@@ -6,7 +13,6 @@ import io
 import json
 from pathlib import Path
 import runpy
-import sys
 
 
 def run(request):

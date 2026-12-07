@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Keep the shared marker scanner and align raw HTML attribute whitespace and GitHub-filtered tag content with rendered decision cells.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "eb4779ae157f413697a82588b29d3d09",
+    "20caa0890cd940238dd979c43b19f4bb"
+  ],
+  "version": 1,
+  "id": "e7754b99f54741d1bf07415baf763335"
+}

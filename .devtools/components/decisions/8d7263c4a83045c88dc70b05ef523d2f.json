@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use phase.state owner decision rows and existing wave scope checks to bind hook exceptions to one phase and accept presentation around an exact wave marker.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "4a9bbfdaea1c445ebc1b1a3ca2164e86",
+    "20c217bbd02c4f3b8e6332d62365a7bb"
+  ],
+  "version": 1,
+  "id": "8d7263c4a83045c88dc70b05ef523d2f"
+}

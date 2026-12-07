@@ -10,14 +10,14 @@ Install the commit hook once in your clone. Use the GND version used by CI so
 the search requirement can be judged locally.
 
 ```bash
-uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
-python3 skills/commit-checks/scripts/install.py
+uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+uv run --no-project --python 3.11 python skills/commit-checks/scripts/install.py
 ```
 
 For a new module, run the component index's `search --record` before creating it,
 then record the reuse decision and stage both records with the change. The hook
 checks staged bytes. To reproduce the PR check locally after fetching `origin/main`,
-run `python3 skills/commit-checks/scripts/check.py --range origin/main..HEAD`. A
+run `uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD`. A
 later fix leaves an earlier failing commit visible in that range.
 
 1. **Open an issue for anything larger than a fix.** Say what went wrong or what is
@@ -27,7 +27,7 @@ later fix leaves an earlier failing commit visible in that range.
 3. **Make the change and run the tests** (Python 3.11 or newer), choosing the affected test file. For a change to CI routing, run:
 
    ```bash
-   uv run --no-project --with pytest python -m pytest tests/test_ci_local.py -q
+   uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_ci_local.py -q
    ```
 
    One test fails while dev-tools' index of its own code (`.devtools/components/`) is out
@@ -39,7 +39,7 @@ later fix leaves an earlier failing commit visible in that range.
    `dvtm` plugin (`/dvtm:review-pr`, `/dvtm:handle-issue` and the
    rest). Claude Code offers to add the `dvt` marketplace and install it the first time you
    trust the folder. It is the released version, not your branch: to try a changed skill,
-   run `claude --plugin-dir plugins/dvtm` after `python3 devtools/build_plugins.py`.
+   run `claude --plugin-dir plugins/dvtm` after `uv run --no-project --python 3.11 python devtools/build_plugins.py`.
 
 4. **Open a pull request against `main`.** Say what changed and why, and link the issue
    if there is one. One purpose per pull request. The phase PR runs one Linux job that checks the generated plugins, component index and commit range. Run the tests for your changes locally. When a numbered milestone close record reaches `main`, GitHub runs the full suite on Linux 3.11, Linux 3.14 and macOS 3.14. Use `devtools/ci_local.sh` to reproduce a milestone-close failure locally.
@@ -64,7 +64,7 @@ project that takes the next update. The bar is the same for prose as for code.
 - **A script change comes with a test.** `devtools/sync.py` and the scripts under
   `skills/` are tested in `tests/`. A fix arrives with a test that fails without it.
 - **The plugins are rebuilt, and released under a new version.** `plugins/` is generated:
-  after changing a skill or an agent, run `python3 devtools/release_plugins.py bump`, which
+  after changing a skill or an agent, run `uv run --no-project --python 3.11 python devtools/release_plugins.py bump`, which
   raises the plugin version and rebuilds `plugins/`, and commit both with the change. The
   tests fail while `plugins/` is stale. The maintainer tags the release after the merge
   (`release_plugins.py tag --github`).

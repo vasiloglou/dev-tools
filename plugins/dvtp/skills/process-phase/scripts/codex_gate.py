@@ -5,6 +5,13 @@
 they are neither checked against the allowlist nor counted.
 """
 
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
+
 import argparse
 import fnmatch
 import json
@@ -12,7 +19,6 @@ import os
 import runpy
 import stat
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 

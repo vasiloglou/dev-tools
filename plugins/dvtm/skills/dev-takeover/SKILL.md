@@ -34,7 +34,7 @@ Both can be said in plain words ("take over the cache work from the build machin
 2. **Choose the branch.** If the user named one, use it. If not:
 
    ```bash
-   python3 <tool> list
+   ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> list
    ```
 
    Show the user every hand-off it prints (branch, date, from and to, goal, next
@@ -48,7 +48,7 @@ Both can be said in plain words ("take over the cache work from the build machin
 4. **Run the takeover report.**
 
    ```bash
-   python3 <tool> takeover
+   ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> takeover
    ```
 
    In one pass it reports the note and its level, whether this checkout contains
@@ -69,8 +69,8 @@ Both can be said in plain words ("take over the cache work from the build machin
    - Ignored paths are missing and the next step needs them:
 
      ```bash
-     python3 <tool> pull --from-checkout <path or host:path>
-     python3 <tool> pull --from-checkout <path or host:path> --yes
+     ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> pull --from-checkout <path or host:path>
+     ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> pull --from-checkout <path or host:path> --yes
      ```
 
      The first prints the plan, the second copies. For another machine it needs
@@ -84,7 +84,7 @@ Both can be said in plain words ("take over the cache work from the build machin
 6. **Read the whole note.**
 
    ```bash
-   python3 <tool> show
+   ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> show
    ```
 
    Then read the project's instruction files it names, and the planning state

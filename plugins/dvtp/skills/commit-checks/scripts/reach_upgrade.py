@@ -1,4 +1,11 @@
 """Inspect a project's reachability installation using a trusted dev-tools release."""
+
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
 import argparse
 import hashlib
 import ast
@@ -8,7 +15,7 @@ from pathlib import Path
 import re
 import shlex
 import subprocess
-import sys
+import tempfile
 import tomllib
 
 sys.dont_write_bytecode = True
@@ -16,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from check import INDEX, PHASE, git, locations
 from reach_changes import inventory, scope
-from reach_evidence import module_name, safe
+from reach_evidence import Snapshot, execute, module_name, python_for_gnd, safe, worker_path
 from reach_gate import POLICY, blob, commit, merge_base, pinned_locations
 
 UNIT = HERE.parent
@@ -293,6 +300,38 @@ def inspect_project(project: Path, target: str, release=RELEASE) -> dict:
                 candidates=candidates, diagnostics=diagnostics, declined=cfg.get("declined", []))
 
 
+def inspect_dispatch(project, inspection, command, python):
+    """Use the existing worker on a disposable snapshot of the inspected Git tree."""
+    candidates = [row for row in inspection["candidates"] if row["selectable"] and row["command"] == command]
+    if len(candidates) != 1:
+        raise ValueError("choose one unambiguous command from the selectable roots")
+    candidate = candidates[0]
+    dirs = inspection["source_dirs"]
+    path, name = candidate["path"], candidate["name"]
+    head = inspection["head"]
+    with tempfile.TemporaryDirectory(prefix="dvt-dispatch-") as directory:
+        root = Path(directory).resolve() / "sources"
+        snap = Snapshot(project, head, root, dirs, [])
+        for source_dir in dirs:
+            (root / safe(source_dir)).mkdir(parents=True, exist_ok=True)
+        request = dict(root=str(snap.root), source_dir=snap.dirs, mode="candidates", profile="selected",
+                       context=None, target=None, console=[], suggest_context=True,
+                       entry=[module_name(path, dirs) + ":" + name] if name else [], script=[] if name else [path])
+        result = execute(python or python_for_gnd(), worker_path(), request, snap.root)
+    if result["status"] != "complete":
+        raise ValueError(result["reason"])
+    return dict(revision=head, command=command, query=result)
+
+
+def inspect_with_dispatch(project, target, command, python):
+    report = inspect_project(project, target)
+    commands = sorted({row["command"] for row in report["candidates"] if row["selectable"]})
+    report["dispatch_context_help"] = dict(roots=commands, option="--dispatch-root COMMAND")
+    if command is not None:
+        report["dispatch"] = inspect_dispatch(project, report, command, python)
+    return report
+
+
 def token_backfill(project):
     """Require verified usage replay when the local owner opted in."""
     selected = subprocess.run(
@@ -325,12 +364,18 @@ def main():
     parser.add_argument("command", choices=["inspect","enable","decline","reconsider","advice","post-upgrade"])
     parser.add_argument("--project", type=Path, default=Path.cwd())
     parser.add_argument("--target")
+    parser.add_argument("--dispatch-root", metavar="COMMAND", help="suggest dispatch context for a selected committed root")
+    parser.add_argument("--gnd-python", help="Python with GND installed for --dispatch-root")
     parser.add_argument("--root", action="append", default=[], help="command, or logical=path.py:callable")
     parser.add_argument("--include-path", action="append", default=[], help="additional proposed file")
     parser.add_argument("--previous-release", type=Path)
     parser.add_argument("--reference-release", type=Path, help="release files to compare during sync advice")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
+    if args.dispatch_root is not None and args.command != "inspect":
+        parser.error("--dispatch-root applies only to inspect")
+    if args.gnd_python and args.dispatch_root is None:
+        parser.error("--gnd-python requires --dispatch-root")
     if args.reference_release and args.command != "advice":
         parser.error("--reference-release applies only to advice")
     from reach_adopt import SelectionRequired, enable, preference, set_declined
@@ -364,13 +409,13 @@ def main():
                 target = event["pull_request"]["base"]["sha"]
             if not target:
                 raise ValueError("supply --target remote/branch or a full offline commit")
-            result = (inspect_project(project,target) if args.command == "inspect" else
+            result = (inspect_with_dispatch(project, target, args.dispatch_root, args.gnd_python) if args.command == "inspect" else
                       enable(project,target,args.root,args.include_path,args.previous_release))
     except SelectionRequired as exc:
         print(json.dumps(dict(status="action-required", selectable=exc.args[0], next_actions=["select-roots","decline"],
                               instruction="Supply --root COMMAND or --root logical=path.py:callable.")))
         return 3
-    except (ValueError, KeyError, OSError, TypeError, AttributeError) as exc:
+    except (ValueError, KeyError, OSError, TypeError, AttributeError, subprocess.TimeoutExpired) as exc:
         parser.exit(2, f"upgrade refused: {exc}\n")
     print(json.dumps(result, indent=2))
     return 0 if result.get("ok", True) else 1

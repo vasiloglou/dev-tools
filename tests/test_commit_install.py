@@ -163,3 +163,120 @@ def test_plugin_install_delivers_the_component_and_phase_equipment(repo, tmp_pat
     assert install(owner, script=script).returncode == 0
     assert git(owner, "config", "--get", "core.hooksPath") == "skills/commit-checks/hooks"
     assert not (owner / "skills/commit-checks/plugin").exists()
+
+
+
+def test_old_legacy_manual_invocation_is_replaced_not_appended(repo, tmp_path, monkeypatch):
+    prepared = install(repo, "--prepare-manual")
+    assert prepared.returncode == 0, prepared.stderr
+    hook = repo / ".git/hooks/pre-commit"
+    old = "python3 .devtools/commit-checks/scripts/check.py --root . --staged || exit $?"
+    hook.write_text("#!/bin/sh\n" + old + "\n")
+    hook.chmod(0o755)
+    bin_dir = tmp_path / "old-bin"
+    bin_dir.mkdir()
+    old_python = bin_dir / "python3"
+    old_python.write_text("#!/bin/sh\nexit 2\n")
+    old_python.chmod(0o755)
+    monkeypatch.setenv("PATH", os.pathsep.join([str(bin_dir), os.environ["PATH"]]))
+    result = install(repo, "--doctor")
+    row = json.loads(result.stdout)[0]
+    assert not row["ok"] and "replace" in row["fix"].lower()
+    assert "dvt-python" in row["fix"] and old in hook.read_text()
+
+
+def test_phase_readiness_names_missing_and_managed_hooks(repo):
+    git(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+        "commit", "--allow-empty", "-qm", "baseline")
+    args = ("--phase-readiness", "--target", "HEAD")
+    config = repo / ".git/config"
+    initial = config.read_bytes()
+    missing = install(repo, *args)
+    assert missing.returncode == 1, missing.stderr
+    report = json.loads(missing.stdout)
+    assert report["hook"]["state"] == "missing"
+    assert "install.py" in report["hook"]["fix"]
+    assert report["reachability"]["state"] == "not_enabled"
+    assert config.read_bytes() == initial
+    assert install(repo, "--phase-readiness", "--target", "not-a-target").returncode == 2
+    assert install(repo).returncode == 0
+    after_install = config.read_bytes()
+    ready = install(repo, *args)
+    assert ready.returncode == 0, ready.stdout + ready.stderr
+    report = json.loads(ready.stdout)
+    assert report["hook"]["state"] == "managed"
+    assert report["checks"]["project_rules"]["configured"] is False
+    assert config.read_bytes() == after_install
+
+
+def test_phase_readiness_recognizes_decline_and_manual_hook(repo):
+    git(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+        "commit", "--allow-empty", "-qm", "baseline")
+    hook = repo / ".git/hooks/pre-commit"
+    hook.write_text("#!/bin/sh\n")
+    hook.chmod(0o755)
+    preparation = install(repo, "--prepare-manual")
+    assert preparation.returncode == 0, preparation.stderr
+    hook.write_text("#!/bin/sh\n" + preparation.stdout.splitlines()[-1] + "\n")
+    pref = repo / ".devtools/reach-upgrade.json"
+    pref.write_text('{"declined":true}')
+    result = install(repo, "--phase-readiness", "--target", "HEAD")
+    assert result.returncode == 0, result.stdout + result.stderr
+    report = json.loads(result.stdout)
+    assert report["hook"]["state"] == "manual"
+    assert report["reachability"]["state"] == "declined"
+
+
+
+def test_phase_readiness_preserves_an_enabled_base_and_reports_a_broken_policy(repo):
+    git(repo, "config", "user.name", "Fixture")
+    git(repo, "config", "user.email", "fixture@example.invalid")
+    git(repo, "commit", "--allow-empty", "-qm", "baseline")
+    git(repo, "branch", "before-policy")
+    assert install(repo).returncode == 0
+    policy = repo / ".devtools/reachability.json"
+    policy.write_text('{"version":1}')
+    git(repo, "add", str(policy))
+    git(repo, "commit", "--no-verify", "-qm", "enable")
+    git(repo, "branch", "enabled")
+    policy.unlink()
+    git(repo, "commit", "--no-verify", "-qam", "remove at head")
+    report = install(repo, "--phase-readiness", "--target", "enabled")
+    assert report.returncode == 0 and json.loads(report.stdout)["reachability"]["state"] == "enabled"
+    policy.write_text("{broken")
+    report = install(repo, "--phase-readiness", "--target", "before-policy")
+    assert report.returncode == 2 and "commit checks:" in report.stderr
+
+
+def test_phase_readiness_preserves_a_working_older_managed_hook(repo, tmp_path, monkeypatch):
+    plugin = ROOT / "plugins/dvtp/skills/commit-checks/scripts/install.py"
+    assert install(repo, script=plugin).returncode == 0
+    hook = repo / DEST / "hooks/pre-commit"
+    hook.write_text('''#!/usr/bin/env python3
+"""Run the delivered checker in the project whose hook Git selected."""
+import os
+from pathlib import Path
+import sys
+
+unit = Path(__file__).resolve().parents[1]
+project = next((p for p in unit.parents if (p / ".devtools.toml").is_file() or (p / ".git").exists()), Path.cwd())
+if unit.parent.name == ".devtools":
+    project = unit.parent.parent
+os.execv(sys.executable, [sys.executable, unit / "scripts/check.py", "--root", project, "--staged"])
+''')
+    python_bin = tmp_path / "fixture-bin"
+    python_bin.mkdir()
+    (python_bin / "python3").symlink_to(sys.executable)
+    monkeypatch.setenv("PATH", os.pathsep.join([str(python_bin), os.environ["PATH"]]))
+    result = install(repo, "--phase-readiness", "--target", "main", script=plugin)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert json.loads(result.stdout)["hook"]["state"] == "managed"
+    assert git(repo, "hook", "run", "pre-commit") == ""
+    (python_bin / "python3").unlink()
+    old_python = python_bin / "python3"
+    old_python.write_text("#!/bin/sh\nexit 2\n")
+    old_python.chmod(0o755)
+    result = install(repo, "--phase-readiness", "--target", "main", script=plugin)
+    assert result.returncode == 1, result.stdout + result.stderr
+    hook_report = json.loads(result.stdout)["hook"]
+    assert hook_report["state"] == "outdated" and "reach_upgrade.py inspect" in hook_report["fix"]

@@ -3,7 +3,7 @@ name: process-phase
 description: Runs one roadmap phase through the .planning/ contract, test first. Steps are Orient, Discuss, Specify, Plan, Implement with focused red/green tests, Verify with one final full regression run, and Close. Explicit auto=true delegates routine approvals for the named phase. Manual runs use the human gates. Reuse valid test results; no repeated replay or evidence-review loops. phase_tool.py owns every status transition. Use when the user explicitly invokes /process-phase to start, resume or advance a phase, or asks what comes next on the roadmap. Explicit invocation only. Not for ad-hoc fixes outside the roadmap or for amending MANIFESTO.md outside a phase close.
 argument-hint: "[NN|next] [--step discuss|specify|plan|implement|verify|close] [--mode guided|fast] [auto=true|auto=false]"
 disable-model-invocation: true
-allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Bash(git commit *) Bash(git switch *) Bash(git merge *) Bash(git stash *) Bash(git worktree *) Bash(python3 .claude/skills/process-phase/scripts/phase_tool.py *) Bash(python3 .claude/skills/process-phase/scripts/codex_gate.py *) Bash(python3 .claude/skills/process-phase/scripts/coder_pool.py *) Bash(python3 scripts/components_index.py *) Bash(python3 .claude/skills/components/scripts/rules_check.py *) Bash(.venv/bin/pytest *) Bash(.venv/bin/python -m pytest *) Bash(codex exec *) Bash(codex --version) Bash(gemini *) Bash(claude -p *) Bash(claude --version) Bash(git checkout -- *)
+allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Bash(git commit *) Bash(git switch *) Bash(git merge *) Bash(git stash *) Bash(git worktree *) Bash(.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py *) Bash(.devtools/bin/dvt-python .claude/skills/process-phase/scripts/codex_gate.py *) Bash(.devtools/bin/dvt-python .claude/skills/process-phase/scripts/coder_pool.py *) Bash(.devtools/bin/dvt-python scripts/components_index.py *) Bash(.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py *) Bash(.venv/bin/pytest *) Bash(.venv/bin/python -m pytest *) Bash(codex exec *) Bash(codex --version) Bash(gemini *) Bash(claude -p *) Bash(claude --version) Bash(git checkout -- *)
 ---
 
 # process-phase
@@ -38,7 +38,7 @@ bookkeeping; merge, push, PR and release each require their own authorization.
 In auto mode skip optional coder maintenance unless it was selected. If it was
 selected, follow the agreed limits without asking again; an unselected update
 stays pending. In manual mode, when the project takes the `coders` skill, run
-`python3 .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+`.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
 substituting the current driving tool. Exit 0 continues silently. On exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask
 again later. Record the owner's response with `versions --answered update|keep|later`.
@@ -51,7 +51,7 @@ Explicit invocation only; ad-hoc fixes do not start a roadmap phase.
 
 ## Reachability evidence for enabled projects
 
-Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `python3 <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file and its phase-specific Git ref under `refs/devtools/reach-start/` through merges and rebases. The ref follows the phase path across branch renames. On hand-off transfer the original ref from the originating checkout. Each independent phase uses its own state path. Before recording completion, stage the proposed changes and run `python3 <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
+Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `.devtools/bin/dvt-python <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file and its phase-specific Git ref under `refs/devtools/reach-start/` through merges and rebases. The ref follows the phase path across branch renames. On hand-off transfer the original ref from the originating checkout. Each independent phase uses its own state path. Before recording completion, stage the proposed changes and run `.devtools/bin/dvt-python <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
 
 A growing existing function requires head evidence at the configured threshold (30 added code lines by default). Investigate deleted definitions, modules and changed function arms at base. Supply a disposition and behavioral replay for each required relationship. Use the verifier's returned obligation IDs. Missing or stale evidence refuses phase completion. Reachability gaps and dead-code candidates inform the owner's decision. The standalone PR uses the same cumulative obligations; phase-local removals also need the recorded phase-start comparison.
 
@@ -123,6 +123,14 @@ Acceptance packages use underscores, for example `tests/acceptance/p12_5_5_<slug
 Test selection and locks belong to the exact phase ID.
 
 ## Step 0 — Orient
+
+Phase status and wave admission report the active hook and configured checks.
+The first advance requires an effective hook or an owner decision for this phase.
+For an exception, put a visible, uncrossed `hook-exception NN` in the Decision cell of the owner-approved
+row in `DECISIONS.md`, using the exact phase ID, and pass `--allow-missing-hook DEC-NNN`.
+For example, write “Proceed without a hook (`hook-exception 01`).” in the Decision cell.
+An existing phase can continue to its next wave with this diagnostic and still
+supplies its ordinary wave evidence.
 
 - Read status, the ROADMAP block, STATE lessons and only relevant requirements,
   decisions, risks and prior results. Honor prerequisites and explicit blockers.

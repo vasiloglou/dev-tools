@@ -3,8 +3,8 @@
 This folder is the project's plan of record. `phase_tool.py` reads and updates it:
 
 ```bash
-python3 {{TOOL}} status
-python3 {{TOOL}} check --all
+.devtools/bin/dvt-python {{TOOL}} status
+.devtools/bin/dvt-python {{TOOL}} check --all
 ```
 
 | File | What it holds |

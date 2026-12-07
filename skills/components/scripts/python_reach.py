@@ -1,14 +1,20 @@
 """Extract bounded Python source facts for a root-local GND reachability query."""
+
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
 import ast
 import builtins
-from collections import defaultdict
+from collections import Counter, defaultdict
 import hashlib
 from importlib.metadata import EntryPoint
 import importlib.util
 import posixpath
 import json
 from pathlib import Path
-import sys
 import tempfile
 import tomllib
 
@@ -243,7 +249,8 @@ class Extraction:
         self.contexts, self.owners = {}, {}
         self.circular = set()
         self.field_origins = {}
-        self.edges, self.gaps = {}, {}
+        self.edges = {}
+        self.gaps = defaultdict(set)
         self.deferred_calls = defaultdict(set)
         self.evaluated = set()
         self.skipped = set()
@@ -255,7 +262,7 @@ class Extraction:
         self.edges[owner, locations[-1], target] = tuple(dict.fromkeys(self.conditions + locations))
 
     def gap(self, owner, location, reason):
-        self.gaps[owner, location] = reason
+        self.gaps[owner, location].add(reason)
 
     def context(self, binding):
         owner = binding[0]
@@ -818,6 +825,9 @@ class Extraction:
                     self.gap(owner, loc, "unknown receiver")
             elif isinstance(node.func, ast.Name) and node.func.id == "str" and node.func.id not in env and len(values) == 1 and values[0][0] == "path":
                 return values[0]
+            elif key == "builtins:getattr" or (isinstance(node.func, ast.Name) and node.func.id == "getattr"
+                                                and "getattr" not in env):
+                self.gap(owner, loc, "dynamic getattr")
             else:
                 self.gap(owner, loc, f"external call {key}" if key else "unresolved call")
             return path_expr(node, env)
@@ -947,54 +957,226 @@ def infer(extraction, registries, reverse_target=None, audit=None):
         return paths, gaps, retained
 
 
-def declarations(context, idx):
-    grouped = defaultdict(lambda: defaultdict(list))
-    loaders = {}
-    for d in context.get("declarations", []):
-        op, fn, location = d["operation"], d["callable"], d["site"]
-        # A declaration must identify a real source span in this checkout.
-        expected = {"operation", "callable", "site"} | ({"path_parameter", "executes_python"} if op == "loader"
-                    else {"registry", "handler"} if op == "register" else {"registry"})
-        if set(d) != expected:
-            raise ValueError(f"invalid fields for {op} declaration")
-        if fn not in idx.functions or location not in {
-            site(idx.modules[fn.split(":")[0]][0], n) for n in ast.walk(idx.functions[fn]) if getattr(n, "end_lineno", None)
-        }:
-            raise ValueError(f"invalid declaration for {fn} at {location}")
-        if op == "loader":
-            pos, executes = d["path_parameter"], d["executes_python"]
-            if type(pos) != int or pos < 0 or type(executes) != bool or fn in loaders:
-                raise ValueError(f"invalid loader declaration for {fn}")
-            loaders[fn] = pos, executes, location
-        elif op in ("register", "read"):
-            if op == "register":
-                mod = fn.split(":")[0]
-                nodes = [n for n in ast.walk(idx.functions[fn]) if getattr(n, "end_lineno", None)
-                         and site(idx.modules[mod][0], n) == location]
-                local = {n.arg for n in ast.walk(idx.functions[fn].args) if isinstance(n, ast.arg)}
-                local.update(n.id for n in ast.walk(idx.functions[fn]) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store))
-                values = []
-                for expr in nodes:
-                    if isinstance(expr, (ast.Assign, ast.AnnAssign)):
-                        values.append(expr.value)
-                    call = expr.value if isinstance(expr, ast.Expr) else expr
-                    if isinstance(call, ast.Call):
-                        values.extend(call.args + [kw.value for kw in call.keywords])
-                references = {idx.resolve(idx.names[mod].get(n.id, UNKNOWN)) for n in values
-                              if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id not in local}
-                if d["handler"] not in idx.functions or ("symbol", d["handler"]) not in references:
-                    raise ValueError(f"declared handler is unsupported at {location}")
-            grouped[d["registry"]][op].append(d)
+def direct_body(fn):
+    return fn.body[1:] if ast.get_docstring(fn) is not None else fn.body
+
+
+def sole_parameter(fn):
+    args = fn.args
+    positional = args.posonlyargs + args.args
+    if len(positional) == 1 and not (args.kwonlyargs or args.vararg or args.kwarg or args.defaults):
+        return positional[0].arg
+    return None
+
+
+def registry_subscript(node):
+    if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
+        return node.value.id, node.slice
+    return None
+
+
+def decorator_store(factory):
+    """Recognize a simple named decorator factory that stores and returns its handler."""
+    if factory.decorator_list or not sole_parameter(factory):
+        return None
+    body = direct_body(factory)
+    if len(body) != 2 or not isinstance(body[0], ast.FunctionDef) or not isinstance(body[1], ast.Return):
+        return None
+    decorate, result = body
+    if decorate.decorator_list or not isinstance(result.value, ast.Name) or result.value.id != decorate.name:
+        return None
+    handler = sole_parameter(decorate)
+    inner = direct_body(decorate)
+    if not handler or len(inner) != 2 or not isinstance(inner[0], ast.Assign) or not isinstance(inner[1], ast.Return):
+        return None
+    write, returned = inner
+    if len(write.targets) != 1 or not all(isinstance(n, ast.Name) and n.id == handler
+                                         for n in (write.value, returned.value)):
+        return None
+    target = registry_subscript(write.targets[0])
+    if (target and target[0] not in (sole_parameter(factory), handler)
+            and isinstance(target[1], ast.Name) and target[1].id == sole_parameter(factory)):
+        return target[0], write.targets[0]
+    return None
+
+
+def assigned_tables(tree, bindings):
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target, value = node.targets[0], node.value
+        elif isinstance(node, ast.AnnAssign):
+            target, value = node.target, node.value
         else:
-            raise ValueError(f"unknown declaration operation: {op}")
-    pairs = {(r["callable"], q["callable"], r["handler"]): [r["site"], q["site"]]
-             for group in grouped.values() for r in group["register"] for q in group["read"]}
-    return pairs, loaders
+            continue
+        if not isinstance(target, ast.Name) or bindings[target.id] != 1 or not isinstance(value, ast.Dict):
+            continue
+        keys = [key.value for key in value.keys if isinstance(key, ast.Constant) and isinstance(key.value, str)]
+        if len(keys) == len(value.keys) == len(set(keys)):
+            yield target.id, value, keys
 
 
-SAFETY_DECODE = "escaping-json-decode"
+def imported_modules(expression, bindings):
+    """Module qualifiers written in source, including dotted and renamed imports."""
+    if isinstance(expression, ast.Name):
+        return bindings.get(expression.id, ())
+    if isinstance(expression, ast.Attribute):
+        return tuple(f"{module}.{expression.attr}" for module in imported_modules(expression.value, bindings))
+    return ()
+
+
+def exported_registry_names(idx):
+    """References through other modules that may expose a registry or its factory."""
+    exposed = defaultdict(set)
+    for mod, (_, tree) in idx.modules.items():
+        bindings = defaultdict(set)
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.Import, ast.ImportFrom)):
+                continue
+            aliases = {}
+            idx.bind_import(mod, node, aliases)
+            for alias, (kind, identifier) in aliases.items():
+                if kind == "module":
+                    bindings[alias].add(identifier)
+                else:
+                    namespace, name = identifier.split(":", 1)
+                    exposed[namespace].add(name)
+                    if f"{namespace}.{name}" in idx.modules:
+                        bindings[alias].add(f"{namespace}.{name}")
+        qualifiers = {node.value for node in ast.walk(tree) if isinstance(node, ast.Attribute)}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Attribute):
+                for namespace in imported_modules(node.value, bindings):
+                    exposed[namespace].add("*" if node.attr == "__dict__" else node.attr)
+            if isinstance(node, (ast.Name, ast.Attribute)) and node not in qualifiers:
+                for namespace in imported_modules(node, bindings):
+                    if namespace in idx.modules:
+                        exposed[namespace].add("*")
+    return exposed
+
+
+def other_table_writes(tree, supported):
+    """Treat table escapes and writes beyond the recognized subscript stores as ambiguous."""
+    accesses = {node.value for node in ast.walk(tree) if registry_subscript(node)}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node not in accesses:
+            yield node.id
+        if isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del)) and node not in supported:
+            target = registry_subscript(node)
+            if target:
+                yield target[0]
+
+
+def decorator_registrations(direct, factories):
+    """Recognize the module-level decorator uses whose factory call is declared."""
+    for name, fn in direct.items():
+        if len(fn.decorator_list) != 1:
+            continue
+        dec = fn.decorator_list[0]
+        if (not isinstance(dec, ast.Call) or not isinstance(dec.func, ast.Name) or dec.keywords
+                or len(dec.args) != 1 or not isinstance(dec.args[0], ast.Constant)
+                or not isinstance(dec.args[0].value, str)):
+            continue
+        factory = factories.get(dec.func.id)
+        if factory and direct[dec.func.id].lineno < dec.lineno:
+            yield name, dec, factory[0], dec.args[0].value
+
+
+def module_registrations(idx):
+    """Source-validated literal table cells and decorator applications in module initialization."""
+    exposed = exported_registry_names(idx)
+    for mod, (path, tree) in idx.modules.items():
+        bindings = Counter(name for stmt in tree.body for name in writes([stmt]))
+        direct = {node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                  and bindings[node.name] == 1}
+        factories = {name: match for name, node in direct.items() if isinstance(node, ast.FunctionDef)
+                     and (match := decorator_store(node))}
+        uses = list(decorator_registrations(direct, factories))
+        supported_calls = {dec.func for _, dec, _, _ in uses}
+        mutations = set(other_table_writes(tree, {store for _, store in factories.values()})) | exposed[mod]
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in factories:
+                if node not in supported_calls:
+                    mutations.add(factories[node.id][0])
+        mutations.update(table for name, (table, _) in factories.items() if name in exposed[mod])
+        if "*" in exposed[mod]:
+            continue
+        tables = {name: (node, keys) for name, node, keys in assigned_tables(tree, bindings) if name not in mutations}
+        for table, (values, keys) in tables.items():
+            for key, value in zip(keys, values.values):
+                fn = direct.get(value.id) if isinstance(value, ast.Name) else None
+                if fn and fn.lineno < values.lineno and not fn.decorator_list:
+                    yield (f"{mod}:<module>", site(path, value), f"{mod}:{table}", f"{mod}:{fn.name}"), key
+        for name, dec, table, key in uses:
+            if table in tables and tables[table][0].lineno < dec.lineno:
+                yield (f"{mod}:<module>", site(path, dec), f"{mod}:{table}", f"{mod}:{name}"), key
+
+
+def unambiguous_registrations(idx):
+    rows = list(module_registrations(idx))
+    counts = Counter((record[2], key) for record, key in rows)
+    return {record: key for record, key in rows if counts[record[2], key] == 1}
+
+
+def table_reads(idx, fn):
+    """Exact direct subscript calls on a module-level name, with the literal key if available."""
+    definition = idx.functions.get(fn)
+    if definition is None:
+        return
+    mod = fn.split(":")[0]
+    path = idx.modules[mod][0]
+    local = writes(definition.body) | {arg.arg for arg in ast.walk(definition.args) if isinstance(arg, ast.arg)}
+    for node in ast.walk(definition):
+        if not isinstance(node, ast.Call):
+            continue
+        table = registry_subscript(node.func)
+        if table is None or table[0] in local:
+            continue
+        name, subscript = table
+        if isinstance(subscript, ast.Constant) and not isinstance(subscript.value, str):
+            continue
+        yield f"{mod}:{name}", site(path, node), subscript.value if isinstance(subscript, ast.Constant) else None
+
+
+def dispatch_gap_groups(gaps):
+    """Count distinct root, owner, site and reason rows, ordered by frequency."""
+    rows = {(row["root"], row["owner"], row["site"], row["reason"]) for row in gaps}
+    grouped = defaultdict(Counter)
+    for _, _, location, reason in rows:
+        kind = "external call" if reason.startswith("external call ") else reason
+        grouped[kind][location] += 1
+    return sorted((dict(kind=kind, count=sum(sites.values()),
+                        sites=[dict(site=location, count=count) for location, count in
+                               sorted(sites.items(), key=lambda row: (-row[1], row[0]))])
+                   for kind, sites in grouped.items()), key=lambda row: (-row["count"], row["kind"]))
+
+
+def dispatch_context(idx, registrations, gaps):
+    """Suggest v1 context only when a reachable lookup has a matching static registration."""
+    groups = dispatch_gap_groups(gaps)
+    by_registry = defaultdict(list)
+    for (fn, location, registry, handler), key in registrations.items():
+        by_registry[registry].append((fn, location, handler, key))
+    reads = {(owner, loc): (registry, key) for owner in {row["owner"] for row in gaps}
+             for registry, loc, key in table_reads(idx, owner) if registry in by_registry}
+    suggestions = []
+    for root, owner, location in sorted({(row["root"], row["owner"], row["site"]) for row in gaps}):
+        if (owner, location) not in reads:
+            continue
+        registry, selected = reads[owner, location]
+        for registration, span, handler, key in by_registry[registry]:
+            if selected is not None and selected != key:
+                continue
+            context = dict(version=1, declarations=[
+                dict(operation="register", callable=registration, site=span, registry=registry, handler=handler),
+                dict(operation="read", callable=owner, site=location, registry=registry),
+            ])
+            suggestions.append(dict(root=root, owner=owner, site=location, handler=handler, key=key, context=context))
+    return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
+
+
 SAFETY_TEMPORARY = "temporary-publication-leak"
 
+SAFETY_DECODE = "escaping-json-decode"
 
 def safety_nodes(function):
     """Index lexical parents without crossing into a nested definition."""
@@ -1009,7 +1191,6 @@ def safety_nodes(function):
             pending.append(child)
     return parents
 
-
 def protected_tries(node, parents):
     """Yield handlers covering this site, from the innermost out."""
     while node in parents:
@@ -1017,7 +1198,6 @@ def protected_tries(node, parents):
         if isinstance(parent, ast.Try) and node in parent.body:
             yield parent
         node = parent
-
 
 def safety_name(node, names):
     if isinstance(node, ast.Name):
@@ -1029,13 +1209,11 @@ def safety_name(node, names):
             return f"{qualifier.replace(':', '.')}:{node.attr}"
     return ""
 
-
 def matches_handler(handler, names, types):
     if handler.type is None:
         return True
     alternatives = handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type]
     return any(safety_name(item, names) in types for item in alternatives)
-
 
 def possibly_reraises_json(statement, names, classes):
     if not isinstance(statement, ast.Raise):
@@ -1056,7 +1234,6 @@ def possibly_reraises_json(statement, names, classes):
                 if isinstance(ancestor, type) and issubclass(ancestor, BaseException):
                     return False
     return True
-
 
 def decode_handled(node, parents, names, classes):
     types = {"json:JSONDecodeError", "json.decoder:JSONDecodeError", "ValueError", "Exception", "BaseException"}
@@ -1082,7 +1259,6 @@ def matches_temporary_name(node, aliases, names):
         and matches_temporary_name(node.args[0], aliases, names)
     )
 
-
 def temporary_aliases(handle, parents, acquire, names):
     aliases = {(handle, "name")}
     assignments = sorted(
@@ -1095,7 +1271,6 @@ def temporary_aliases(handle, parents, acquire, names):
             targets = node.targets if isinstance(node, ast.Assign) else [node.target]
             aliases.update(target.id for target in targets if isinstance(target, ast.Name))
     return aliases
-
 
 def temporary_cleanup(body, aliases, names):
     statement = next((item for item in body if not isinstance(item, ast.Pass)), None)
@@ -1116,7 +1291,6 @@ def temporary_cleanup(body, aliases, names):
         return matches_temporary_name(call.args[0], aliases, names)
     return (isinstance(call.func, ast.Attribute) and call.func.attr == "unlink"
             and matches_temporary_name(call.func.value, aliases, names))
-
 
 def temporary_protected(node, parents, aliases, names, types):
     exception_reaches_parent = True
@@ -1144,7 +1318,6 @@ def temporary_source(call):
     if call.args:
         return call.args[0]
     return next((kw.value for kw in call.keywords if kw.arg == "src"), None)
-
 
 def unmodeled_temporary_use(function, acquire, parents, handle, aliases, names):
     for node in ast.walk(function):
@@ -1175,7 +1348,6 @@ def unmodeled_temporary_use(function, acquire, parents, handle, aliases, names):
             continue
         return True
     return False
-
 
 def temporary_effect(function, acquire, parents, external, names):
     if any(kw.arg is None for kw in acquire.keywords) or any(isinstance(arg, ast.Starred) for arg in acquire.args):
@@ -1221,13 +1393,11 @@ def temporary_effect(function, acquire, parents, external, names):
                 return call, None
     return None, None
 
-
 def known_builtin_boundary(call, names):
     if not isinstance(call.func, ast.Name) or call.func.id in names:
         return False
     target = getattr(builtins, call.func.id, None)
     return target is print or isinstance(target, type) and issubclass(target, BaseException)
-
 
 def safety_report(args, root, dirs, revision, idx):
     if (not args["entry"] or any(args[key] for key in ("script", "console", "context", "target"))
@@ -1261,13 +1431,18 @@ def safety_report(args, root, dirs, revision, idx):
             calls = {site(path, node): node for node in parents if isinstance(node, ast.Call)}
             external = {}
             for loc, call in calls.items():
-                reason = extraction.gaps.get((context, loc), "")
-                if reason.startswith("external call "):
-                    external[call] = reason.removeprefix("external call ")
-                elif reason and not known_builtin_boundary(call, names):
+                reasons = extraction.gaps.get((context, loc), set())
+                if isinstance(reasons, str):
+                    reasons = {reasons}
+                external_reasons = sorted(reason.removeprefix("external call ")
+                                          for reason in reasons if reason.startswith("external call "))
+                if external_reasons:
+                    external[call] = external_reasons[0]
+                elif reasons and not known_builtin_boundary(call, names):
                     external[call] = "<dynamic>"
                     if not handled and not decode_handled(call, parents, names, idx.classes):
-                        unresolved.append(dict(rules=[SAFETY_DECODE], root=entry, site=loc, reason=reason))
+                        unresolved.append(dict(rules=[SAFETY_DECODE], root=entry, site=loc,
+                                               reason="; ".join(sorted(reasons))))
             for loc, _ in edges[context]:
                 if loc in calls and calls[loc] not in external:
                     external[calls[loc]] = "<local>"
@@ -1292,6 +1467,69 @@ def safety_report(args, root, dirs, revision, idx):
                 findings=findings, unresolved=unresolved)
 
 
+def declarations(context, idx, registrations=()):
+    grouped = defaultdict(lambda: defaultdict(list))
+    loaders = {}
+    for d in context.get("declarations", []):
+        if not isinstance(d, dict):
+            raise ValueError("each declaration must be an object")
+        op = d.get("operation")
+        # A declaration must identify a real source span in this checkout.
+        expected = {"operation", "callable", "site"} | ({"path_parameter", "executes_python"} if op == "loader"
+                    else {"registry", "handler"} if op == "register" else {"registry"})
+        if set(d) != expected or not all(isinstance(d[key], str) for key in ("operation", "callable", "site")):
+            raise ValueError(f"invalid fields for {op} declaration")
+        fn, location = d["callable"], d["site"]
+        if op == "register" and fn.endswith(":<module>"):
+            if (fn, location, d["registry"], d["handler"]) not in registrations:
+                raise ValueError(f"unsupported module registration for {fn} at {location}")
+            grouped[d["registry"]][op].append(d)
+            continue
+        if fn not in idx.functions or location not in {
+            site(idx.modules[fn.split(":")[0]][0], n) for n in ast.walk(idx.functions[fn]) if getattr(n, "end_lineno", None)
+        }:
+            raise ValueError(f"invalid declaration for {fn} at {location}")
+        if op == "loader":
+            pos, executes = d["path_parameter"], d["executes_python"]
+            if type(pos) != int or pos < 0 or type(executes) != bool or fn in loaders:
+                raise ValueError(f"invalid loader declaration for {fn}")
+            loaders[fn] = pos, executes, location
+        elif op in ("register", "read"):
+            if op == "register":
+                mod = fn.split(":")[0]
+                nodes = [n for n in ast.walk(idx.functions[fn]) if getattr(n, "end_lineno", None)
+                         and site(idx.modules[mod][0], n) == location]
+                local = {n.arg for n in ast.walk(idx.functions[fn].args) if isinstance(n, ast.arg)}
+                local.update(n.id for n in ast.walk(idx.functions[fn]) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store))
+                values = []
+                for expr in nodes:
+                    if isinstance(expr, (ast.Assign, ast.AnnAssign)):
+                        values.append(expr.value)
+                    call = expr.value if isinstance(expr, ast.Expr) else expr
+                    if isinstance(call, ast.Call):
+                        values.extend(call.args + [kw.value for kw in call.keywords])
+                references = {idx.resolve(idx.names[mod].get(n.id, UNKNOWN)) for n in values
+                              if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id not in local}
+                if d["handler"] not in idx.functions or ("symbol", d["handler"]) not in references:
+                    raise ValueError(f"declared handler is unsupported at {location}")
+            grouped[d["registry"]][op].append(d)
+        else:
+            raise ValueError(f"unknown declaration operation: {op}")
+    pairs = {}
+    for registry, group in grouped.items():
+        for register in group["register"]:
+            source, handler, span = register["callable"], register["handler"], register["site"]
+            for read in group["read"]:
+                target, read_span = read["callable"], read["site"]
+                if source.endswith(":<module>"):
+                    key = registrations[source, span, registry, handler]
+                    if not any(loc == read_span and table == registry and selected in (None, key)
+                               for table, loc, selected in table_reads(idx, target)):
+                        raise ValueError(f"unsupported read of {registry} at {read_span}")
+                pairs[source, target, handler] = [span, read_span]
+    return pairs, loaders
+
+
 def report(args):
     root = Path(args["root"])
     dirs = [relative(d) for d in args["source_dir"]] or [Path("src") if (root / "src").is_dir() else Path(".")]
@@ -1309,7 +1547,11 @@ def report(args):
         raise ValueError("invalid context structure")
     if ctx.get("version") != 1 or set(ctx) - {"version", "profiles", "declarations", "observations"}:
         raise ValueError("unsupported context")
-    registries, loaders = declarations(ctx, idx)
+    suggest = args.get("suggest_context", False)
+    needs_module_spans = any(isinstance(row, dict) and str(row.get("callable", "")).endswith(":<module>")
+                             for row in ctx.get("declarations", []))
+    registrations = unambiguous_registrations(idx) if suggest or needs_module_spans else {}
+    registries, loaders = declarations(ctx, idx, registrations)
     selected = [(fn, fn) for fn in args["entry"]]
     for path in args["script"]:
         name = str(relative(path))
@@ -1353,6 +1595,9 @@ def report(args):
             extraction.analyze(entry)
             paths, unresolved, retained = infer(
                 extraction, registries, target if args["mode"] == "reverse" else None, audit)
+            reached_gap_sites = {(extraction.owners.get(node, node), loc) for node, loc in unresolved}
+            retained = [row for row in retained if not row["register"].endswith(":<module>")
+                        or (row["read"], registries[row["register"], row["read"], row["handler"]][1]) in reached_gap_sites]
             selected_profile = profile == args["profile"]
             (primary if selected_profile else other).update(paths)
             if not selected_profile:
@@ -1360,8 +1605,8 @@ def report(args):
                 continue
             origin = "pyproject.toml" if label.startswith("console:") else label.removeprefix("script:") if label.startswith("script:") else "explicit"
             roots.append({"root": label, "entry": entry, "profile": profile, "origin": origin})
-            visible_gaps = {(extraction.owners.get(node, node), loc, extraction.gaps[node, loc])
-                            for node, loc in unresolved}
+            visible_gaps = {(extraction.owners.get(node, node), loc, reason)
+                            for node, loc in unresolved for reason in extraction.gaps[node, loc]}
             for owner, loc, reason in sorted(visible_gaps):
                 gaps.append(dict(root=label, owner=owner, site=loc, reason=reason))
             initial_results = len(results)
@@ -1394,6 +1639,8 @@ def report(args):
     out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
                extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
                source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
+    if suggest:
+        out["dispatch_context"] = dispatch_context(idx, registrations, gaps)
     if audit is not None:
         out["proofs"] = audit
     if args["mode"] == "reverse":

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """phase_tool.py: owns phase state and the planning checks (process-phase skill).
 
-Stdlib only; runs on the system python3 (3.9). Every command prints exactly one JSON
+Stdlib only; requires Python 3.11 or newer. Every command prints exactly one JSON
 envelope with ``--format json`` or a short human summary with ``--format md`` (default).
 
     phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
@@ -27,6 +27,13 @@ Exit codes: 0 ok, 1 domain failure, 2 usage error or a settings file it cannot u
 
 from __future__ import annotations
 
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
+
 import ast
 import argparse
 import datetime
@@ -40,12 +47,14 @@ import shutil
 import re
 import runpy
 import subprocess
+import tomllib
 import os
 import shlex
-import sys
 import tempfile
 import uuid
 from contextlib import contextmanager
+from html import escape
+from html.parser import HTMLParser
 from pathlib import Path
 
 VERSION = "1.0.0"
@@ -544,6 +553,58 @@ def next_phase(pl: Planning, state: dict) -> str:
     return todo[0] if todo else norm_phase(state.get("current_phase", "00"))
 
 
+def synced_commit_inspector(root: Path) -> Path | None:
+    """Find the installer in the same delivered unit that manages the Git hook."""
+    origin = "skills/commit-checks"
+    script = "scripts/install.py"
+    receipt = root / RECEIPT
+    if receipt.is_file():
+        files = json.loads(receipt.read_bytes())["files"]
+        delivered = next((root / name for name, row in files.items()
+                          if row.get("origin") == f"{origin}/{script}"), None)
+        if delivered is not None:
+            return delivered
+    config = root / ".devtools.toml"
+    if config.is_file():
+        units = tomllib.loads(config.read_text(encoding="utf-8")).get("sync", [])
+        return next((root / row["dest"] / script for row in units if row.get("source") == origin), None)
+    return None
+
+
+def phase_readiness(pl, state):
+    """Observe project checks from the live checkout, using the delivered inspector."""
+    source = Path(__file__).resolve()
+    candidates = [p / "commit-checks/scripts/install.py" for p in source.parents[2:4]]
+    try:
+        synced = synced_commit_inspector(pl.root)
+        if synced is not None:
+            if synced.resolve() != synced or not synced.is_relative_to(pl.root):
+                return 2, {"error": "the synced commit-checks inspector must be inside the project without symbolic links"}
+            candidates.append(synced)
+    except (OSError, ValueError, KeyError, AttributeError, TypeError) as exc:
+        return 2, {"error": f"cannot locate synced commit checks: {exc}"}
+    candidates += [pl.root / ".devtools/commit-checks/scripts/install.py",
+                   pl.root / "skills/commit-checks/scripts/install.py"]
+    tool = next((path for path in candidates if path.is_file()), None)
+    if tool is None:
+        return 1, {"hook": {"state": "missing", "detail": "commit-checks inspector not installed",
+                            "fix": "install the commit-checks skill and run its installer"}}
+    branch = state.get("base_branch") or "main"
+    remote = "origin/" + branch
+    target = remote if git(pl.root, "rev-parse", "--verify", "--quiet", remote+"^{commit}") else branch
+    try:
+        proc = subprocess.run([sys.executable, "-I", tool, "--phase-readiness", "--root", pl.root, "--target", target],
+                              capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return 2, {"error": f"cannot run phase readiness inspector: {exc}"}
+    if proc.returncode in (0, 1) and proc.stdout:
+        try:
+            return proc.returncode, json.loads(proc.stdout)
+        except ValueError:
+            pass
+    return 2, {"error": proc.stderr.strip() or "phase readiness inspector returned no report"}
+
+
 def cmd_status(pl: Planning, args) -> dict:
     pl.require()
     state = pl.state()
@@ -584,6 +645,7 @@ def cmd_status(pl: Planning, args) -> dict:
     })
     trials = trial_status(pl, nn)
     data.update(trials)
+    data["readiness"] = phase_readiness(pl, state)[1]
     if SETTINGS["phase_branch_check"]:
         try:
             facts, findings = check_phase_branches(pl, nn, state, trials)
@@ -1793,19 +1855,21 @@ def merge_base(pl: Planning):
     return base, None
 
 
-def changed_paths(name_status: str):
-    """Paths in ``git diff --name-status -z`` output; a rename or copy yields both its old and new path."""
-    fields = [f for f in name_status.split("\0")]
+def diff_entries(name_status: str):
+    """Read NUL-delimited name-status records, preserving paired rename and copy paths."""
+    fields = name_status.split("\0")
     i = 0
     while i + 1 < len(fields):
         status = fields[i]
-        if status[:1] in "RC" and i + 2 < len(fields):
-            yield fields[i + 1]
-            yield fields[i + 2]
-            i += 3
-        else:
-            yield fields[i + 1]
-            i += 2
+        count = 2 if status[:1] in ("R", "C") else 1
+        yield status, fields[i + 1:i + 1 + count]
+        i += count + 1
+
+
+def changed_paths(name_status: str):
+    """Paths in a name-status diff, including each endpoint of a rename or copy."""
+    for _, paths in diff_entries(name_status):
+        yield from paths
 
 
 def check_rule_decs(pl: Planning) -> list:
@@ -2526,7 +2590,7 @@ def cmd_dedup_audit(pl, args):
         raise ToolError("AUDIT_FAILED", f"dedup: {exc}", exit_code=1) from exc
 
 
-def audit_verdict(pl, packet, unit, row, key, plans, unresolved):
+def audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain=()):
     verdict = row.get("verdict")
     dedup_require(verdict in ("ok", "move", "reuses", "duplicate", "parallel path"), f"invalid verdict for {key}")
     dedup_require(isinstance(row.get("reason"), str) and row["reason"].strip(), f"missing reason for {key}")
@@ -2544,8 +2608,9 @@ def audit_verdict(pl, packet, unit, row, key, plans, unresolved):
         for owner in owners:
             summary = pl.phase_dir(packet["scope"].split("-")[0]) / (owner + "-SUMMARY.md")
             pattern = r"^[ \t]*(?:[-*] )?dedup-retain: " + re.escape(packet["packet_sha256"] + "/" + key) + r" [^\s].*$"
-            if not summary.is_file() or not re.search(pattern, summary.read_text(), re.M):
-                unresolved.append(owner + ": " + key)
+            finding = owner + ": " + key
+            if finding in retain or not summary.is_file() or not re.search(pattern, summary.read_text(), re.M):
+                unresolved.append(dict(id=finding, verdict=verdict, counterpart=counterpart, reason=row["reason"]))
 
 
 def audit_answer(raw):
@@ -2556,7 +2621,7 @@ def audit_answer(raw):
     return answer
 
 
-def audit_check(pl, scope, base=None, candidate=None, frozen=False):
+def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=None, retain=()):
     nn, plans, home = audit_scope(pl, scope)
     folder = audit_round(home)
     path = folder / "packet.json"
@@ -2601,7 +2666,7 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False):
     for unit in packet["inventory"]:
         key = unit["id"]
         row = by_id[key]
-        audit_verdict(pl, packet, unit, row, key, plans, unresolved)
+        audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)
         if unit["symbol"] == "<file>":
             definitions = row.get("definitions")
             dedup_require(isinstance(definitions, list), "non-Python file needs explicit definitions")
@@ -2610,8 +2675,12 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False):
                 n = entry["line"]
                 dedup_require(isinstance(entry["symbol"], str) and entry["symbol"].strip() and type(n) is int and
                               src and 0 < n <= len(src[1].splitlines()), "invalid non-Python definition")
-                audit_verdict(pl, packet, dict(unit,line=n), entry, key + "." + str(pos+1), plans, unresolved)
-    dedup_require(not unresolved, f"unresolved duplicate or parallel path: {', '.join(unresolved)}")
+                audit_verdict(pl, packet, dict(unit,line=n), entry, key + "." + str(pos+1), plans, unresolved, retain)
+    refusal = "unresolved duplicate or parallel path: " + ", ".join(row["id"] for row in unresolved)
+    if findings is None:
+        dedup_require(not unresolved, refusal)
+    else:
+        findings.extend(dict(kind="audit", scope=scope, refusal=refusal, **row) for row in unresolved)
     return dict(scope=scope, base=packet["base"], candidate=packet["candidate"], rows=len(rows),
                 audit=dedup_digest((ident + run["review_sha256"]).encode()))
 
@@ -2681,17 +2750,265 @@ def wave_record(pl, folder, name):
     return result
 
 
-def wave_audits(pl, nn, w, names, base, tip, tracks, frozen=False):
-    audit_commit(pl.root,tip)
+def wave_decision(pl, nn, base, tip, dec):
+    """Verify the decision at the reviewed revision and permit only its own addition."""
+    dedup_require(DEC_ID.fullmatch(dec), "supply a DEC-NNN decision for the override")
+    register = rel(pl.root, pl.dir / "DECISIONS.md")
+    initial = dedup_source(pl.root, base, register)
+    proposed = dedup_source(pl.root, tip, register)
+    old = initial[1].decode() if initial else ""
+    new = proposed[1].decode() if proposed else ""
+    rows = [line for line in new.splitlines() if DEC_ROW.findall(line) == [dec]]
+    dedup_require(len(rows) == 1, f"{dec} must identify one decision in the candidate")
+    changed = old != new
+    if changed:
+        dedup_require(dec not in DEC_ROW.findall(old) and len(new.splitlines()) == len(old.splitlines()) + 1
+                      and register in wave_supervisor_paths(pl, nn, base, tip, {register}),
+                      f"candidate may only add the nominated decision: {register}")
+    return rows[0], register if changed else None
+
+
+def wave_planning_rename(pl, nn, pdir, base, tip, paths):
+    """Allow an exact Markdown rename inside one other phase, away from evidence."""
+    left, right = (pl.root / path for path in paths)
+    phases = pdir.parent
+    if not all(path.is_relative_to(phases) and not path.is_relative_to(pdir) and path.suffix == ".md"
+               for path in (left, right)):
+        return False
+    first, second = (path.relative_to(phases).parts for path in (left, right))
+    phase_pattern = re.fullmatch(r"(\d+(?:\.\d+){0,3})-.+", first[0])
+    reserved = re.compile(r"-((?:PLAN|SUMMARY|CONTEXT|TESTS|SPEC|VERIFICATION|DEFERRED|DISCUSSION-LOG)\.md)$",
+                          re.IGNORECASE)
+    if (len(first) < 2 or len(second) < 2 or first[0] != second[0] or not phase_pattern
+            or norm_phase(phase_pattern[1]) == nn
+            or any(part.casefold().endswith("-evidence") for path in (first, second) for part in path)
+            or any(reserved.search(path[-1]) for path in (first, second))):
+        return False
+    old, new = dedup_entry(pl.root, base, paths[0]), dedup_entry(pl.root, tip, paths[1])
+    return old == new and old is not None and old[:2] in (("100644", "blob"), ("100755", "blob"))
+
+
+def wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy=False):
     pdir = pl.phase_dir(nn)
-    changed = git(pl.root,"diff","--name-only","-z",base,tip,"--",rel(pl.root,pl.dir))
-    dedup_require(changed is not None, "cannot inspect candidate planning changes")
-    for filename in filter(None,changed.split("\0")):
-        path = pl.root / filename
-        dedup_require(path.is_relative_to(pdir/(nn+"-EVIDENCE")) and
-                      not path.is_relative_to(pdir/(nn+"-EVIDENCE/dedup")) or
-                      path.parent == pdir and re.fullmatch(re.escape(nn)+r"-\d+-SUMMARY\.md",path.name),
-                      f"candidate modifies supervisor-owned planning input: {filename}")
+    if legacy:
+        changed = git(pl.root, "diff", "--name-only", "-z", base, tip, "--", rel(pl.root, pl.dir))
+        dedup_require(changed is not None, "cannot inspect candidate planning changes")
+        records = (("", [path]) for path in changed.split("\0") if path)
+    else:
+        changed = git(pl.root, "diff", "--name-status", "-z", "--find-renames=100%", "-l0",
+                      base, tip, "--", rel(pl.root, pl.dir))
+        dedup_require(changed is not None, "cannot inspect candidate planning changes")
+        records = diff_entries(changed)
+    for status, paths in records:
+        if findings is not None and status == "R100" and wave_planning_rename(pl, nn, pdir, base, tip, paths):
+            findings.append(dict(kind="planning_rename", **{"from": paths[0], "to": paths[1]},
+                                 refusal=f"candidate modifies supervisor-owned planning input: {', '.join(paths)}"))
+            continue
+        for filename in paths:
+            path = pl.root / filename
+            dedup_require(filename == decision_path or
+                          path.is_relative_to(pdir / (nn + "-EVIDENCE")) and
+                          not path.is_relative_to(pdir / (nn + "-EVIDENCE/dedup")) or
+                          path.parent == pdir and re.fullmatch(re.escape(nn) + r"-\d+-SUMMARY\.md", path.name),
+                          f"candidate modifies supervisor-owned planning input: {filename}")
+
+
+def wave_override_scope(pl, nn, w, base, tip, findings):
+    """Bind the ruling to the admitted base and exact changed tree apart from the ruling row."""
+    register = rel(pl.root, pl.dir / "DECISIONS.md")
+    changed = git(pl.root, "diff", "--raw", "--no-abbrev", "--no-renames", "-z", base, tip, "--", ".",
+                  ":(exclude,literal)" + register)
+    tree = git(pl.root, "ls-tree", "-rz", "--full-tree", base)
+    dedup_require(changed is not None and tree is not None, "cannot fingerprint the admitted and candidate trees")
+    admitted = [entry for entry in tree.split("\0") if entry and entry.split("\t", 1)[1] != register]
+    identities = [{key: value for key, value in row.items() if key not in {"refusal", "reason"}} for row in findings]
+    value = json.dumps(dict(admitted=admitted, changes=changed, findings=identities), sort_keys=True)
+    return f"wave-override {nn} {w} {dedup_digest(value.encode())}"
+
+
+def decision_cells(row):
+    """Read the cells of a decision row, preserving escaped pipes inside cells."""
+    return re.split(r"(?<!\\)\|", row)[1:]
+
+
+# A non-whitespace boundary keeps removed markup from joining tokens or changing
+# the opening and closing rules for an adjacent Markdown strike delimiter.
+APPROVAL_BOUNDARY = "\0"
+APPROVAL_TAG_NAME = r"[A-Za-z][A-Za-z0-9-]*"
+APPROVAL_HTML_SPACE = r"[ \t\r\n\f]"
+APPROVAL_ATTR = (
+    rf"{APPROVAL_HTML_SPACE}+[A-Za-z_:][A-Za-z0-9_.:-]*"
+    rf"""(?:{APPROVAL_HTML_SPACE}*={APPROVAL_HTML_SPACE}*(?:[^ \t\r\n\f"'=<>`]+|"[^"]*"|'[^']*'))?"""
+)
+# GitHub escapes these GFM tags but still renders markup between them.
+APPROVAL_FILTERED_TAG = re.compile(
+    rf"</?(?:iframe|noembed|noframes|plaintext|script|style|textarea|title|xmp)(?={APPROVAL_HTML_SPACE}|/?>)",
+    re.IGNORECASE,
+)
+APPROVAL_SPANS = re.compile(
+    r"(?P<escaped>\\[\\<`~!\[\]])"
+    r"|(?P<invisible><!--(?:>|->|.*?(?:--!?>|$))|<\?.*?\?>|<![A-Z]+[ \t]+[^>]*>|<!\[CDATA\[.*?\]\]>)"
+    rf"|(?P<html_tag></{APPROVAL_TAG_NAME}{APPROVAL_HTML_SPACE}*>"
+    rf"|<{APPROVAL_TAG_NAME}(?:{APPROVAL_ATTR})*{APPROVAL_HTML_SPACE}*/?>)"
+    r"|(?P<ticks>`+)(?!`)(?P<code>.*?(?<!`)(?P=ticks)(?!`))?"
+    r"|(?P<literal_lt><)"
+    r"|(?P<label>!?\[|\])"
+)
+APPROVAL_ANGLE_DESTINATION = re.compile(r"<(?:\\.|[^<>\\])*>")
+APPROVAL_DESTINATION_PART = re.compile(r"\\[!-/:-@\[-`{-~]|[^()\\\x00-\x20]+|\\")
+APPROVAL_TITLE = re.compile(r"""[ \t]+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\))""")
+APPROVAL_REFERENCE = re.compile(r"\[(?:\\[\[\]\\]|[^\[\]\\]|\\(?![\[\]\\])){0,999}\]")
+APPROVAL_SPACES = re.compile(r"[ \t]*")
+APPROVAL_STRIKE = re.compile(r"(?<![\\~])(?P<strike>~~?)(?![\s~]).*?(?<![\s\\~])(?P=strike)(?!~)")
+
+
+class ApprovalText(HTMLParser):
+    """Keep visible text and omit the contents of HTML strikethrough elements."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.parts = []
+        self.deleted = []
+
+    def handle_starttag(self, tag, attrs):
+        self.parts.append(APPROVAL_BOUNDARY)
+        if tag in {"del", "s", "strike"}:
+            self.deleted.append(tag)
+
+    handle_startendtag = handle_starttag
+
+    def handle_endtag(self, tag):
+        self.parts.append(APPROVAL_BOUNDARY)
+        if self.deleted and tag == self.deleted[-1]:
+            self.deleted.pop()
+
+    def handle_data(self, data):
+        if not self.deleted:
+            self.parts.append(data)
+
+    def handle_comment(self, data):
+        self.parts.append(APPROVAL_BOUNDARY)
+
+    handle_entityref = handle_charref = handle_comment
+
+
+def approval_link_end(cell, start):
+    """Return the end of a complete inline link target, including its optional title."""
+    if not cell.startswith("(", start):
+        return None
+    cursor = APPROVAL_SPACES.match(cell, start + 1).end()
+    if cell.startswith("<", cursor):
+        destination = APPROVAL_ANGLE_DESTINATION.match(cell, cursor)
+        if not destination:
+            return None
+        cursor = destination.end()
+    else:
+        depth = 0
+        while cursor < len(cell):
+            part = APPROVAL_DESTINATION_PART.match(cell, cursor)
+            if part:
+                cursor = part.end()
+                continue
+            char = cell[cursor]
+            if char == "(":
+                depth += 1
+            elif char == ")" and depth:
+                depth -= 1
+            else:
+                break
+            cursor += 1
+        if depth:
+            return None
+    title = APPROVAL_TITLE.match(cell, cursor)
+    if title:
+        cursor = title.end()
+    cursor = APPROVAL_SPACES.match(cell, cursor).end()
+    return cursor + 1 if cell.startswith(")", cursor) else None
+
+
+def approval_inline_text(cell, marker):
+    """Protect literal code and omit Markdown link metadata before parsing HTML."""
+    parts = []
+    labels = []
+    cursor = 0
+    while span := APPROVAL_SPANS.search(cell, cursor):
+        parts.append(cell[cursor:span.start()])
+        cursor = span.end()
+        value = span[0]
+        # Consume backslashes in pairs before considering code or link openers.
+        if (span["escaped"] or span["invisible"]
+                or (span["html_tag"] and APPROVAL_FILTERED_TAG.match(value))):
+            value = APPROVAL_BOUNDARY
+        elif span["code"] is not None:
+            value = escape(value, quote=False).replace("~", APPROVAL_BOUNDARY)
+        elif span["literal_lt"]:
+            value = "&lt;"
+        elif span["label"] in {"[", "!["}:
+            labels.append((len(parts), value == "![", True))
+        elif span["label"] == "]" and labels:
+            begin, image, active = labels.pop()
+            end = approval_link_end(cell, cursor) if active else None
+            if active and end is None:
+                # A reference label can resolve elsewhere in the register. A
+                # marker there or in a potential image description is ambiguous.
+                reference = APPROVAL_REFERENCE.match(cell, cursor)
+                if ((reference and marker.search(reference[0]))
+                        or (image and marker.search("".join(parts[begin:])))):
+                    return None
+            if end is not None:
+                cursor = end
+                if image:
+                    del parts[begin:]
+                else:
+                    # Markdown cannot render an anchor inside another anchor.
+                    labels = [(index, is_image, is_image) for index, is_image, _ in labels]
+                value = APPROVAL_BOUNDARY
+        parts.append(value)
+    parts.append(cell[cursor:])
+    return "".join(parts)
+
+
+def approval_markers(cell, pattern):
+    """Recognize complete markers in visible, uncrossed text."""
+    marker = re.compile(rf"(?<![\w-])_*({pattern})_*(?![\w-]|\.[\w-])")
+    inline = approval_inline_text(cell, marker)
+    if inline is None:
+        return []
+    parser = ApprovalText()
+    try:
+        parser.feed(inline)
+        parser.close()
+    except AssertionError:
+        return []
+    visible = APPROVAL_STRIKE.sub(APPROVAL_BOUNDARY, "".join(parser.parts))
+    return marker.findall(visible)
+
+
+def wave_override_result(pl, nn, w, base, tip, findings, decision, row):
+    if findings is None:
+        return None
+    dedup_require(findings, "there is no eligible refusal to override")
+    scope = wave_override_scope(pl, nn, w, base, tip, findings)
+    result = dict(scope=scope, findings=findings)
+    if decision:
+        pattern = rf"wave-override {PHASE_ID} \d+ [0-9a-f]{{64}}"
+        markers = [marker for cell in decision_cells(row) for marker in approval_markers(cell, pattern)]
+        dedup_require(markers == [scope], f"{decision} does not approve this exact refusal; required marker: {scope}")
+        result.update(decision=decision, decision_sha256=dedup_digest(row.encode()))
+    return result
+
+
+def wave_audits(pl, nn, w, names, base, tip, tracks, frozen=False, *,
+                decision=None, retained=(), propose=False, legacy=False):
+    audit_commit(pl.root,tip)
+    row, register = wave_decision(pl, nn, base, tip, decision) if decision else (None, None)
+    findings = [] if decision or propose else None
+    wave_planning_changes(pl, nn, base, tip, register, findings, legacy=legacy)
+
+    def checked(scope, candidate):
+        keep = {row["id"] for row in retained if row["kind"] == "audit" and row["scope"] == scope}
+        return audit_check(pl, scope, base, candidate, frozen, findings=findings, retain=keep)["audit"]
+
     expected = set(names)
     if len(names) == 1:
         dedup_require(not tracks or tracks == {names[0]:tip}, "solo wave requires exactly its candidate")
@@ -2711,11 +3028,11 @@ def wave_audits(pl, nn, w, names, base, tip, tracks, frozen=False):
             own = [f for plan in phase_plans(pl,nn).values() if plan["id"] == name for task in plan["tasks"] for f in task["files"]]
             dedup_require(packet and all(inside(f["path"],own + list(SETTINGS["shared_files"])) for f in packet["files"]),
                           f"track {name} contains another plan's product changes")
-        audits[name] = audit_check(pl,name,base,track,frozen)["audit"]
+        audits[name] = checked(name, track)
     if len(names) > 1:
         scope = nn + "-wave-" + str(w)
-        audits[scope] = audit_check(pl,scope,base,tip,frozen)["audit"]
-    return tracks, audits
+        audits[scope] = checked(scope, tip)
+    return tracks, audits, wave_override_result(pl, nn, w, base, tip, findings, decision, row)
 
 
 def wave_registration_only(before, after):
@@ -2825,6 +3142,18 @@ def wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later):
     return wave_unchanged(pl,nn,old,head,permitted)
 
 
+def wave_replay(pl, nn, w, names, accepted, folder):
+    """Re-derive waived findings and bind them to the integration's original result."""
+    saved = accepted.get("override")
+    tip = audit_commit(pl.root, accepted["candidate"])
+    original = dedup_read(pl.root, folder / "integrations" / (tip + ".json"))
+    if saved is not None or original and original.get("override") is not None:
+        dedup_require(original == accepted, "accepted override evidence changed")
+    return wave_audits(pl, nn, w, names, accepted["base"], tip, accepted["tracks"], True,
+                       decision=saved["decision"] if saved else None, retained=saved["findings"] if saved else (),
+                       legacy="planning_policy" not in accepted and saved is None)
+
+
 def wave_previous(pl, nn, plans, waves, home, until, head):
     ids = []
     last, previous_wave = None, 0
@@ -2836,8 +3165,9 @@ def wave_previous(pl, nn, plans, waves, home, until, head):
                       (last is None or wave_boundary(pl,nn,plans,waves,home,last,admission["base"],previous_wave,w)), "broken wave admission sequence")
         dedup_require(accepted["base"] == admission["base"] and accepted["ref"] == admission["ref"],
                       "accepted wave is not the admitted wave")
-        _, audits = wave_audits(pl,nn,w,waves[w],accepted["base"],accepted["candidate"],accepted["tracks"],True)
+        _, audits, override = wave_replay(pl, nn, w, waves[w], accepted, folder)
         dedup_require(accepted["audits"] == audits, "accepted audit evidence changed")
+        dedup_require(accepted.get("override") == override, "accepted override evidence changed")
         last, previous_wave = accepted["candidate"], w
         ids.append(dedup_digest(json.dumps(accepted,sort_keys=True).encode()))
     if last is not None:
@@ -2936,7 +3266,7 @@ def cmd_wave(pl, args):
                 if any(i < w for i in waves):
                     dedup_publish(pl.root,wave_home(home,plans,waves,w)/"legacy.json",
                                   dict(version=1, phase=nn,wave=w,plans=names,base=head,ref=ref))
-                return dict(phase=nn,wave=w,legacy=True,plans=names)
+                return dict(phase=nn,wave=w,legacy=True,plans=names,readiness=phase_readiness(pl, pl.state())[1])
             dedup_require(w in waves, "unknown or unapproved wave")
             original = wave_home(home,plans,waves,w)
             folder = wave_attempt(original)
@@ -2971,7 +3301,7 @@ def cmd_wave(pl, args):
                 row = dict(version=1, phase=nn, wave=w, base=head, ref=ref, plans=names, integration_branch=integration, sources=locations,
                            digests={n:plans[n]["sha"] for n in names}, prerequisites=ids)
                 dedup_publish(pl.root,folder/"admitted.json",row)
-                return row
+                return {**row, "readiness": phase_readiness(pl, pl.state())[1]}
             row = wave_record(pl,folder,"admitted")
             dedup_require(row["ref"] == ref and row["plans"] == names, "admission no longer matches the phase")
             tip, base = args.candidate, row["base"]
@@ -2983,11 +3313,24 @@ def cmd_wave(pl, args):
                 name, sep, sha = item.partition("=")
                 dedup_require(sep and name not in tracks,"use one --track PLAN=COMMIT for each parallel plan")
                 tracks[name] = sha
-            tracks, audits = wave_audits(pl,nn,w,names,base,tip,tracks)
-            result = dict(version=1, phase=nn,wave=w,ref=ref,base=base,candidate=tip,tracks=tracks,audits=audits)
+            dedup_require(args.override == bool(args.dec), "use --override together with --dec DEC-NNN")
+            dedup_require(not (args.propose_override and args.override), "choose proposal or acceptance")
             pending_path = folder/"integrations"/(tip+".json")
             pending = dedup_read(pl.root,pending_path)
             done = dedup_read(pl.root,folder/"accepted.json")
+            prior = done or (pending if head != base else None) or {}
+            earlier = prior.get("override")
+            legacy = bool(prior) and "planning_policy" not in prior and earlier is None and not args.propose_override
+            retained = earlier["findings"] if earlier and earlier["decision"] == args.dec else ()
+            tracks, audits, override = wave_audits(pl, nn, w, names, base, tip, tracks, decision=args.dec,
+                                                  retained=retained, propose=args.propose_override, legacy=legacy)
+            result = dict(version=1, phase=nn, wave=w, ref=ref, base=base, candidate=tip, tracks=tracks, audits=audits)
+            if not legacy:
+                result["planning_policy"] = "both_endpoints"
+            if args.propose_override:
+                return {**result, "proposal": override}
+            if override is not None:
+                result["override"] = override
             if done:
                 dedup_require(done == result and wave_unchanged(pl,nn,tip,head), "accepted wave changed")
                 return result
@@ -3090,16 +3433,23 @@ def cmd_req_coverage(pl: Planning, args) -> dict:
 # --------------------------------------------------------------------------- testlock / advance / complete
 
 
-def require_dec(pl: Planning, dec) -> str:
-    """A DEC id that exists as a row in DECISIONS.md (used by re-locks and gate overrides)."""
+def require_dec(pl: Planning, dec, *, hook_phase=None) -> str:
+    """Resolve a decision row, enforcing phase scope for a missing-hook exception."""
     dec = (dec or "").strip()
     if not DEC_ID.match(dec):
         raise ToolError("NEEDS_DEC", "a DEC-NNN id is required", "add the DEC row to DECISIONS.md first", 2)
     path = pl.dir / "DECISIONS.md"
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    if not re.search(r"^\|\s*%s\s*\|" % re.escape(dec), text, re.M):
+    rows = [line for line in text.splitlines() if DEC_ROW.findall(line) == [dec]]
+    if not rows:
         raise ToolError("UNKNOWN_DEC", "%s is not a row in %s/DECISIONS.md" % (dec, PLANNING),
                         "write the DEC row (reason, human approval) before using it")
+    if hook_phase is not None:
+        cells = decision_cells(rows[0]) if len(rows) == 1 else []
+        marker = f"hook-exception {hook_phase}"
+        if len(cells) < 3 or approval_markers(cells[2], rf"hook-exception {PHASE_ID}") != [marker]:
+            raise ToolError("HOOK_EXCEPTION_SCOPE", f"{dec} does not authorize a missing hook for phase {hook_phase}",
+                            f"put {marker} in the Decision cell of a single owner-approved row", 1)
     return dec
 
 
@@ -3266,9 +3616,21 @@ def advance_locked(pl: Planning, args) -> dict:
                         "produce the artifacts in the right step; missing artifacts (only) may be waived with "
                         "--override DEC-NNN after a human-approved DEC",
                         1, {"phase": nn, "from": current, "to": target, "problems": problems, "hard": hard})
+    readiness_exit, readiness = phase_readiness(pl, state)
+    exception = None
+    if args.allow_missing_hook and current != "not_started":
+        raise ToolError("HOOK_EXCEPTION_SCOPE", "a hook exception applies only at new phase entry", exit_code=2)
     if current == "not_started":
-        phase_reach_evidence(pl, nn, state, "begin", getattr(args, "safety_python", None))
-    approved_state = {}
+        if readiness_exit == 2:
+            raise ToolError("READINESS_ERROR", readiness["error"], exit_code=2)
+        if readiness_exit == 1:
+            if not args.allow_missing_hook:
+                raise ToolError("HOOK_REQUIRED", "commit hook is missing or ineffective",
+                                f"install it or record hook-exception {nn} and pass --allow-missing-hook DEC-NNN",
+                                1, {"readiness": readiness})
+            exception = require_dec(pl, args.allow_missing_hook, hook_phase=nn)
+        phase_reach_evidence(pl, nn, state, "begin")
+    approved_state = {"phase_hook_exception": exception or "null"} if current == "not_started" else {}
     try:
         if target == "tests_approved":
             dedup_init(pl, nn)
@@ -3297,7 +3659,7 @@ def advance_locked(pl: Planning, args) -> dict:
     if not set_roadmap_status(pl, nn, target):
         warnings.append("ROADMAP.md has no Status line for phase %s" % nn)
     return {"phase": nn, "from": current, "to": target, "active_step": NEXT_STEP[target],
-            "warnings": warnings, "override": override}
+            "warnings": warnings, "override": override, "readiness": readiness, "hook_exception": exception}
 
 
 BRANCH_NAME = re.compile("^" + re.escape(SETTINGS["branch_prefix"]) + r"(\d{2,}(?:\.\d+){0,3})-[a-z0-9-]+$")
@@ -3503,61 +3865,12 @@ def cmd_activate(pl: Planning, args) -> dict:
     return {"phase": nn, "dec": dec, "phase_status": "not_started"}
 
 
-def protected_safety_tool(root, revision, directory):
-    """Copy committed verifier modules before trusting code selected by a phase."""
-    units = [".devtools/commit-checks", "skills/commit-checks"]
-    config = git(root, "show", revision + ":.devtools.toml")
-    if config:
-        import tomllib
-        units[:0] = [u["dest"] for u in tomllib.loads(config).get("sync", [])
-                     if u["source"] == "skills/commit-checks"]
-    for unit in units:
-        path = unit + "/scripts/python_contracts.py"
-        if git(root, "ls-tree", revision, "--", path).startswith(("100644 blob ", "100755 blob ")):
-            for name in ("python_contracts.py", "check.py", "reach_gate.py", "reach_changes.py", "reach_evidence.py"):
-                path = unit + "/scripts/" + name
-                if not git(root, "ls-tree", revision, "--", path).startswith(("100644 blob ", "100755 blob ")):
-                    raise ToolError("PYTHON_SAFETY", "missing protected Python safety dependency " + name)
-                data = subprocess.run(["git", "show", revision + ":" + path], cwd=root,
-                                      capture_output=True, check=True).stdout
-                (directory / name).write_bytes(data)
-            return directory / "python_contracts.py"
-    raise ToolError("PYTHON_SAFETY", "install the Python safety runner at the protected base")
-
-
-def phase_safety_contracts(pl, nn, target, mode, python):
-    """Use the shared comparison at regular phase entry and completion."""
-    name = ".devtools/python-safety.json"
-    base = (git(pl.root, "merge-base", target, "HEAD") or "").strip()
-    protected = next((rev for rev in (base, target) if rev and git(pl.root,"ls-tree",rev,"--",name)), None)
-    if not protected and not (pl.root / name).is_file() and not git(pl.root,"ls-tree","HEAD","--",name):
-        return
-    candidates = [Path(__file__).resolve().parents[2] / "commit-checks/scripts/python_contracts.py",
-                  pl.root / ".devtools/commit-checks/scripts/python_contracts.py",
-                  pl.root / "skills/commit-checks/scripts/python_contracts.py"]
-    anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-SAFETY-START.json")
-    with tempfile.TemporaryDirectory() as temp:
-        tool = (protected_safety_tool(pl.root, protected, Path(temp)) if protected
-                else next((path for path in candidates if path.is_file()), None))
-        if tool is None:
-            raise ToolError("PYTHON_SAFETY", "install the Python safety commit-checks runner")
-        command = [sys.executable, "-I", str(tool), mode, "--repo", str(pl.root),
-                   "--target", target, "--state", str(anchor), "--python", python or sys.executable]
-        if mode == "phase":
-            command.extend(("--output", str(anchor.with_name(nn + "-SAFETY-REPORT.json"))))
-        result = subprocess.run(command, cwd=pl.root, capture_output=True, text=True, timeout=200)
-    if result.returncode:
-        raise ToolError("PYTHON_SAFETY", (result.stderr or result.stdout).strip(),
-                        "resolve the selected Python safety case and replay the phase")
-
-
-def phase_reach_evidence(pl, nn, state, mode, python=None):
+def phase_reach_evidence(pl, nn, state, mode):
     """Capture the reach baseline on entry and verify it before marking completion."""
     config = ".devtools/reachability.json"
     branch = state.get("base_branch") or "main"
     remote = "origin/" + branch
     target = remote if git(pl.root,"rev-parse","--verify","--quiet",remote+"^{commit}") else branch
-    phase_safety_contracts(pl, nn, target, mode, python)
     anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-REACH-START.json")
     if anchor.is_file() and json.loads(anchor.read_bytes()).get("target") != target:
         raise ToolError("REACH_EVIDENCE","restore the phase target recorded at entry")
@@ -3616,7 +3929,7 @@ def cmd_complete(pl: Planning, args) -> dict:
             tables = markdown_tables(ledger.read_text(encoding="utf-8")) if ledger.is_file() else []
             if not any(len(table) > 1 and any(any(c for c in row[1]) for row in table[1:]) for table in tables):
                 raise ToolError("DEFERRALS_UNLEDGERED", "phase %s mentions deferred work without a ledger row" % nn)
-    phase_reach_evidence(pl, nn, state, "phase", getattr(args, "safety_python", None))
+    phase_reach_evidence(pl, nn, state, "phase")
     completed = phase_list(state.get("completed_phases", ""))
     if nn not in completed:
         completed.append(nn)
@@ -3634,7 +3947,8 @@ def cmd_complete(pl: Planning, args) -> dict:
     if validated:
         updated.append(PLANNING + "/REQUIREMENTS.md")
     data = {"phase": nn, "completed_phases": completed,
-            "current_phase": later[0] if later else nn, "validated_reqs": validated, "updated": updated}
+            "current_phase": later[0] if later else nn, "validated_reqs": validated, "updated": updated,
+            "readiness": phase_readiness(pl, state)[1]}
     if later:
         waiting = [d for d in (pl.phase(later[0]) or {}).get("depends_on", []) if d not in completed]
         if waiting:
@@ -4207,6 +4521,10 @@ def build_parser() -> Parser:
         if name == "wave-accept":
             p.add_argument("--candidate", required=True)
             p.add_argument("--track", action="append", default=[])
+            p.add_argument("--override", action="store_true")
+            p.add_argument("--dec")
+            p.add_argument("--propose-override", action="store_true",
+                           help="return the exact decision marker for verified refusals without accepting")
     p = sub.add_parser("dedup-audit", parents=[common])
     p.add_argument("scope")
     p.add_argument("--base", required=True)
@@ -4219,12 +4537,10 @@ def build_parser() -> Parser:
     p.add_argument("--gap-plan")
     p.add_argument("--base")
     p = sub.add_parser("advance", parents=[common])
-    p.add_argument("--safety-python", help="project test interpreter for Python safety replay")
     p.add_argument("--to", required=True, choices=STATUSES)
     p.add_argument("--override")
-    p = sub.add_parser("complete", parents=[common])
-    p.add_argument("--phase", required=True)
-    p.add_argument("--safety-python", help="project test interpreter for Python safety replay")
+    p.add_argument("--allow-missing-hook", metavar="DEC-NNN")
+    sub.add_parser("complete", parents=[common]).add_argument("--phase", required=True)
     p = sub.add_parser("branch", parents=[common])
     group = p.add_mutually_exclusive_group()
     group.add_argument("--set")

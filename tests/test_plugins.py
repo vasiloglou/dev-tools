@@ -101,7 +101,7 @@ def test_phase_tool_in_a_plugin_reads_the_projects_settings(installed):
     assert done.returncode == 0, done.stdout + done.stderr
     assert (project / "plan/STATE.md").is_file() and not (project / ".planning").exists()
     readme = (project / "plan/README.md").read_text()
-    assert "python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py status" in readme
+    assert "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py status" in readme
     status = run(project, plugin / "skills/process-phase/scripts/phase_tool.py", "status", "--format", "json")
     assert json.loads(status.stdout)["ok"], status.stdout
 

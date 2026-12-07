@@ -171,7 +171,7 @@ def test_the_index_shows_which_script_runs_which():
                                     ("skills/phase/process-phase/scripts/codex_gate.py", "(phase.codex_gate)", "runs", False, True),
                                     (rules_script, "(components.rules)", "loads", True, False)]
                                    + [(rules_script, "(components.rules)", "runs", False, True)] * 2
-                                   + [(phase_script, "(phase.state)", "runs", False, True)] * 3
+                                   + [(phase_script, "(phase.state)", "runs", False, True)] * 4
                                    + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, False)] * 2
                                    + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, True),
                                       ("skills/commit-checks/scripts/reach_adopt.py", "(commits.install)", "runs", False, True),

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Use the existing immutable Git snapshot and selected-root inventory to run an opt-in worker diagnostic.",
+  "files": [
+    "skills/commit-checks/scripts/reach_upgrade.py"
+  ],
+  "receipts": [
+    "aabfba3490604d30bab40c4d43f822b0"
+  ],
+  "version": 1,
+  "id": "b2599e4439f24284a2317f1a94b69d88"
+}

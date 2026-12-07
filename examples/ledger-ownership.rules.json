@@ -1,0 +1,28 @@
+{
+  "rules": [
+    {
+      "id": "ledger_allocation_owned",
+      "level": "must",
+      "remedy": "Put direct allocation counter writes in app.ledger.",
+      "type": "guarded",
+      "antecedent": [
+        {
+          "fact_type": "module_stores_attribute",
+          "bind": {
+            "path": "$writer",
+            "attribute": "allocation_counter"
+          }
+        }
+      ],
+      "consequent": {
+        "atom": {
+          "fact_type": "component_has_module",
+          "bind": {
+            "component": "app.ledger",
+            "path": "$writer"
+          }
+        }
+      }
+    }
+  ]
+}

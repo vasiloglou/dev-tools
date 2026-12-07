@@ -6,9 +6,9 @@ to the project root. Register a trial with the phase tool from the project
 root. The response gives the experiment id.
 
 ```sh
-python3 .claude/skills/process-phase/scripts/phase_tool.py trial --new --phase 04 \
+.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py trial --new --phase 04 \
   --question "Does the replay produce the expected report?" --asset data/sample.json \
-  --rerun "python3 scripts/replay.py"
+  --rerun ".devtools/bin/dvt-python scripts/replay.py"
 ```
 
 Add `--branch` when the trial needs its own branch. A paid trial needs
@@ -50,10 +50,10 @@ must invalidate a receipt. Nonignored, untracked files in a declared
 directory make it dirty. Git-ignored, untracked files are outside the digest.
 
 ```sh
-python3 .claude/skills/process-phase/scripts/phase_tool.py rehearsal --record \
+.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py rehearsal --record \
   --phase 04 --entry report --request '{"report":"sample"}' --asset data/sample.json \
   --mode start --mode resume --trial EXP-ID
-python3 .claude/skills/process-phase/scripts/phase_tool.py rehearsal --check \
+.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py rehearsal --check \
   --phase 04 --entry report --request '{"report":"sample"}' --mode start
 ```
 

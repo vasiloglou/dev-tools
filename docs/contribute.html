@@ -45,8 +45,8 @@
     </li>
     <li>
       <h3>Make the change and run the tests</h3>
-      <p>The tests cover the sync command and the scripts a project runs after a sync. They need Python 3.11 or newer.</p>
-<pre class="code">uv run --no-project --with pytest python -m pytest tests -q</pre>
+      <p>The tests cover the sync command and the scripts a project runs after a sync. For the full suite, use Python 3.11 or newer and install the pinned GND executable on <code>PATH</code> using the command in <a href="https://github.com/vasiloglou/dev-tools/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+<pre class="code">uv run --no-project --python 3.11 --with pytest python -m pytest tests -q</pre>
       <p>One test fails while dev-tools' index of its own code (<code>.devtools/components/</code>) is out of date, which a change to a script under <code>skills/</code> or <code>devtools/</code> usually makes it. The failure names the command that regenerates the index; commit the result with the change.</p>
     </li>
     <li>
@@ -108,7 +108,7 @@
     <tr><td><code>skills/adopt-devtools/</code></td><td>How an agent moves an existing project to the shared skills.</td></tr>
     <tr><td><code>agents/</code></td><td>Helper agents the phase steps hand work to.</td></tr>
     <tr><td><code>devtools/sync.py</code></td><td>The sync command.</td></tr>
-    <tr><td><code>plugins/</code></td><td>The Claude Code plugins <code>dvtp</code> and <code>dvtm</code>, generated from the skills by <code>devtools/build_plugins.py</code>. After changing a skill or an agent, run <code>python3 devtools/release_plugins.py bump</code>, which raises the plugin version and rebuilds them, and commit the result with the change.</td></tr>
+    <tr><td><code>plugins/</code></td><td>The Claude Code plugins <code>dvtp</code> and <code>dvtm</code>, generated from the skills by <code>devtools/build_plugins.py</code>. After changing a skill or an agent, run <code>uv run --no-project --python 3.11 python devtools/release_plugins.py bump</code>, which raises the plugin version and rebuilds them, and commit the result with the change.</td></tr>
     <tr><td><code>examples/</code></td><td>A complete project file, and a GitHub Actions job that checks the index.</td></tr>
     <tr><td><code>docs/</code></td><td>This site.</td></tr>
     <tr><td><code>tests/</code></td><td>Tests for the sync command, the plugin build and release, and the scripts. One test fails while dev-tools' own component index is out of date.</td></tr>

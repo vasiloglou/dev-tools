@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend the existing dispatch gap and source-span reporting while retaining the GND registry condition and legacy declaration behavior.",
+  "files": [
+    "skills/components/scripts/python_reach.py"
+  ],
+  "receipts": [
+    "635d9e86091740e188789b611ceac2b9"
+  ],
+  "version": 1,
+  "id": "e769bb36d6914c46a8557c0f1eefe698"
+}

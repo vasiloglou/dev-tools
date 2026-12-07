@@ -44,6 +44,8 @@ jobs:
              git cat-file -e "$HEAD_SHA:.devtools/python-safety.json" 2>/dev/null; then
             python3 -m pip install pytest
           fi
+      - name: Smoke the dev-tools entry points on Python 3.11
+        run: uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_toolchain.py -q -k shipped_entry_inventory
       - name: Check generated plugins
         run: python3 devtools/build_plugins.py --check
       - name: Check the component index
@@ -55,10 +57,7 @@ jobs:
         run: |
           merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
           runner="skills/commit-checks/scripts/check.py"
-          if git cat-file -e "$BASE_SHA:.devtools/python-safety.json" && ! git cat-file -e "$merge_base:.devtools/python-safety.json"; then
-            git worktree add --quiet --detach "$RUNNER_TEMP/safety-target" "$BASE_SHA"
-            runner="$RUNNER_TEMP/safety-target/$runner"
-          elif git cat-file -e "$merge_base:.devtools/reachability.json" || git cat-file -e "$merge_base:.devtools/python-safety.json"; then
+          if git cat-file -e "$merge_base:.devtools/reachability.json"; then
             git worktree add --quiet --detach "$RUNNER_TEMP/reach-base" "$merge_base"
             runner="$RUNNER_TEMP/reach-base/$runner"
           fi

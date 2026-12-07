@@ -1,0 +1,83 @@
+{
+  "query": "planning decision register changed paths Git",
+  "time": "2026-12-07T03:44:13.840334+00:00",
+  "head": "f1cda1e668ce11779cefeeb6f7bcd58adb802dfe",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_scope",
+        "skills.phase.process-phase.scripts.phase_tool.changed_paths",
+        "skills.phase.process-phase.scripts.phase_tool.checkout_root",
+        "skills.phase.process-phase.scripts.phase_tool.Planning.ensure_phase_dir",
+        "skills.phase.process-phase.scripts.phase_tool.synced_commit_inspector"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.ignored_inventory",
+        "skills.dev-handoff.scripts.handoff.carry",
+        "skills.dev-handoff.scripts.handoff.checkout_root",
+        "skills.dev-handoff.scripts.handoff._planning",
+        "skills.dev-handoff.scripts.handoff.snapshot"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "components.index"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/from_gsd.py",
+      "symbols": [
+        "devtools.from_gsd.plan_ignored",
+        "devtools.from_gsd.code_summary",
+        "devtools.from_gsd.read",
+        "devtools.from_gsd.read_folders",
+        "devtools.from_gsd.read_requirements"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "devtools/sync.py",
+      "symbols": [
+        "devtools.sync.ignored_by_git",
+        "devtools.sync.git_line",
+        "devtools.sync.resolve_source",
+        "devtools.sync.read_commit",
+        "devtools.sync.other_plans"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "a945122ceb0a47368f0c02863675be59"
+}

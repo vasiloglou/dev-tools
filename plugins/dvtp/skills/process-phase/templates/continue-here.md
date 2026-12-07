@@ -28,6 +28,6 @@ Delete this file when the named plan completes.
 ## Resume commands
 ```bash
 git switch phase/{{PHASE}}-{{SLUG}}
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py status --phase {{PHASE}}
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py status --phase {{PHASE}}
 .venv/bin/pytest --phase {{PHASE}} -q
 ```

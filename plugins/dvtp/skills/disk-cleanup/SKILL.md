@@ -45,7 +45,7 @@ All of it can be said in plain words ("just the worktrees", "also look in
 1. **Scan.**
 
    ```bash
-   python3 <tool> scan --json "$SCRATCH/disk-scan.json"
+   ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> scan --json "$SCRATCH/disk-scan.json"
    ```
 
    `$SCRATCH` is a temp folder of your own, not the project. The scan prints the
@@ -82,7 +82,7 @@ All of it can be said in plain words ("just the worktrees", "also look in
 5. **Remove the group the user approved**, first as a dry run:
 
    ```bash
-   python3 <tool> remove --plan "$SCRATCH/disk-scan.json" --ids <the group's ids> --reviewed <its review ids>
+   ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> remove --plan "$SCRATCH/disk-scan.json" --ids <the group's ids> --reviewed <its review ids>
    ```
 
    Leave `--reviewed` off when the group has no `review` row. Show the user what it

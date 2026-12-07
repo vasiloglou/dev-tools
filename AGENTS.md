@@ -61,24 +61,25 @@ ruling), "another pass" (a review round), "the fix list" (the findings ledger).
 
 ## Commands
 
-Run focused tests during a phase. Full CI runs once at milestone close, when the numbered close record reaches main. The full-suite command is below.
+Run focused tests during a phase. Full CI runs once at milestone close, when the numbered close record reaches main. Run the full local suite with Python 3.11 or newer and the pinned GND executable on `PATH`. [CONTRIBUTING.md](CONTRIBUTING.md) gives the GND install command.
 
 ```bash
-uv run --no-project --with pytest python -m pytest tests -q
+uv run --no-project --python 3.11 --with pytest python -m pytest tests -q
 ```
 
 ```bash
-python3 devtools/build_plugins.py --check
+uv run --no-project --python 3.11 python devtools/build_plugins.py --check
 ```
 
-After changing a skill or an agent, `python3 devtools/release_plugins.py bump` raises the
-plugin version and rebuilds `plugins/`; commit both with the change.
+After changing a skill or an agent, run
+`uv run --no-project --python 3.11 python devtools/release_plugins.py bump`.
+Commit the version bump and regenerated plugins with the change.
 
 Before writing a module or a function, search the component index
 (`.devtools/components/`) for what already exists:
 
 ```bash
-python3 plugins/dvtm/skills/components/scripts/components_index.py search <words>
+uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py search <words>
 ```
 
 ## Before you finish

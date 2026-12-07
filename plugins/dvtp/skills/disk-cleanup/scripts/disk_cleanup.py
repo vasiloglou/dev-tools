@@ -31,7 +31,7 @@ only says what it would do.
 ``--repos DIR``: the direct children of DIR that are repositories are scanned too, as are those
 under the ``repo_dirs`` setting.
 
-Stdlib only; runs on the system python3 (3.9) with git.
+Stdlib only; requires Python 3.11 or newer with git.
 Settings: disk_cleanup.settings.json beside this script, or .devtools/disk_cleanup.settings.json
 in the project when the script is in a plugin. DISK_CLEANUP_TEMP names the temp folder in place
 of /tmp: it is for tests, and only ``real_machine`` reads it.
@@ -40,6 +40,13 @@ error, a settings file or plan it cannot use, or a --json file it cannot write.
 """
 
 from __future__ import annotations
+
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
 
 import argparse
 import dataclasses
@@ -51,7 +58,6 @@ import shutil
 import signal
 import stat
 import subprocess
-import sys
 import time
 import uuid
 from pathlib import Path

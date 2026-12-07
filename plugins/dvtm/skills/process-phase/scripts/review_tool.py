@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """review_tool.py: the independent review of the milestone workflow (process-phase skill).
 
-Stdlib only; runs on the system python3 (3.9).
+Stdlib only; requires Python 3.11 or newer.
 
     review_tool.py brief DIR --subject plan|spec|phase|close|pr --question TEXT
                        [--file PATH ...] [--claim TEXT ...] [--base REF] [--pr N]
@@ -50,6 +50,13 @@ plugin install, in the project's .devtools/review_tool.settings.json.
 """
 from __future__ import annotations
 
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
+
 import argparse
 import contextlib
 import datetime
@@ -60,7 +67,6 @@ import re
 import shlex
 import shutil
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
@@ -171,7 +177,6 @@ def load_settings(path: Path = SETTINGS_FILE) -> dict:
 
 
 def now(precise: bool = False) -> str:
-    # datetime.UTC is new in 3.11; this script runs on 3.9 (README).
     stamp = datetime.datetime.now(datetime.timezone.utc)  # noqa: UP017
     return (stamp if precise else stamp.replace(microsecond=0)).isoformat()
 

@@ -14,7 +14,7 @@ shipped text adds has been read against how the project works.
 
 It is read from the dev-tools checkout, not copied into the project. Below, `<dev-tools>`
 is the checkout that holds this file, commands run from the project's root, and `sync`
-stands for `python3 <dev-tools>/devtools/sync.py` (Python 3.11 or newer).
+stands for `<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py` (Python 3.11 or newer).
 
 | Command | What it does | Writes? |
 |---|---|---|
@@ -58,7 +58,7 @@ stands for `python3 <dev-tools>/devtools/sync.py` (Python 3.11 or newer).
 ## 1. Survey
 
 ```bash
-python3 <dev-tools>/devtools/sync.py survey --project .
+<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py survey --project .
 ```
 
 | Section | Meaning | What to do |
@@ -137,7 +137,7 @@ A project with no copies of the skills (step 1) already has its `.devtools.toml`
 from an example: set its values, skip the starter below and step 4, and go on with step 5.
 
 ```bash
-python3 <dev-tools>/devtools/sync.py survey --project . --toml > .devtools.toml
+<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py survey --project . --toml > .devtools.toml
 ```
 
 The starter keeps the project's paths. The sync refuses to run while a `"TODO"` is
@@ -186,7 +186,7 @@ own copies had written into them, so every setting is a decision about this proj
 ## 4. Compare, and decide what happens to every line the project has
 
 ```bash
-python3 <dev-tools>/devtools/sync.py compare --project .
+<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py compare --project .
 ```
 
 Each `replace` row is a file of the project's that would be overwritten; each `old copy`
@@ -196,7 +196,7 @@ what the project can lose. A copy in a second runtime folder that is byte for by
 same is counted once ("same as …"). For each file with a number:
 
 ```bash
-python3 <dev-tools>/devtools/sync.py compare --project . <path>
+<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py compare --project . <path>
 ```
 
 A line followed by `~ shipped:` has a close relative in the shipped file: read the two
@@ -344,22 +344,22 @@ nothing reads it afterwards.
 
 ## 7. Apply, and remove what is left over
 
-Keep `python3 .devtools/commit-checks/scripts/install.py --after-sync` in `after_apply`
-after the index writer. Run `python3 .devtools/commit-checks/scripts/install.py`
+Keep `.devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync` in `after_apply`
+after the index writer. Run `.devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py`
 directly in each fresh clone. With existing hooks, sync preserves the hooks and
 finishes. Add the printed command as its own line in the active pre-commit hook
 where a nonzero exit will stop the commit. Run the hand-off doctor to check the wiring.
 
 ```bash
-python3 <dev-tools>/devtools/sync.py apply --project . --adopt --dry-run
+<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py apply --project . --adopt --dry-run
 ```
 
 ```bash
-python3 <dev-tools>/devtools/sync.py apply --project . --adopt
+<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py apply --project . --adopt
 ```
 
 ```bash
-python3 <dev-tools>/devtools/sync.py check --project .
+<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py check --project .
 ```
 
 If apply warns that git ignores files it delivered, change `.gitignore` before `git add`,

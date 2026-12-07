@@ -11,7 +11,7 @@
   },
   "PG3": {
     "name": "Acceptance test lock unchanged",
-    "check": "python3 .claude/skills/process-phase/scripts/phase_tool.py check --testlock {NN} --format json",
+    "check": "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py check --testlock {NN} --format json",
     "from_phase": 0
   },
   "PG5": {
@@ -22,7 +22,7 @@
   },
   "PG6": {
     "name": "Architecture and layering coverage",
-    "check": "Reuse final PG1 architecture results; preserve explicit baseline exceptions. Where docs/components/rules.json exists: python3 .claude/skills/components/scripts/rules_check.py check --base <base_branch>; exit 0, and a skip: line means not run.",
+    "check": "Reuse final PG1 architecture results; preserve explicit baseline exceptions. Where docs/components/rules.json exists: ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/rules_check.py check --base <base_branch>; exit 0, and a skip: line means not run.",
     "from_phase": 0,
     "reuse_from": "PG1"
   },
@@ -33,12 +33,12 @@
   },
   "PG9": {
     "name": "Requirement coverage",
-    "check": "python3 .claude/skills/process-phase/scripts/phase_tool.py req-coverage --format json",
+    "check": "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py req-coverage --format json",
     "from_phase": 0
   },
   "PG10": {
     "name": "Migration ledger consistent",
-    "check": "python3 .claude/skills/process-phase/scripts/phase_tool.py migration-check --format json",
+    "check": "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py migration-check --format json",
     "from_phase": 1
   },
   "PG11": {
