@@ -1348,7 +1348,8 @@ class CleanupBindings:
                 import multiprocessing
             loaded = sys.modules.get(name)
             if loaded is not None:
-                members = {key: BOUND for key in vars(loaded)}
+                members = {key: (("module", value.__name__) if isinstance(value, type(sys)) else BOUND)
+                           for key, value in vars(loaded).items()}
                 public = vars(loaded).get("__all__", [k for k in members if not k.startswith("_")])
                 return members, set(public)
             base = Path(sysconfig.get_path("stdlib")).joinpath(*name.split("."))
@@ -1422,12 +1423,29 @@ class CleanupBindings:
             elif isinstance(node, ast.If):
                 paths = [self.suite(branch, env, package, observe) for branch in (node.body, node.orelse)]
                 env = merge_bindings(paths)
-            elif isinstance(node, ast.Try):
+            elif isinstance(node, (ast.For, ast.AsyncFor, ast.While)):
+                # At a later iteration any earlier body write may have occurred.
+                repeated = interrupted_bindings(env, node.body)
+                if isinstance(node, (ast.For, ast.AsyncFor)):
+                    repeated.update(dict.fromkeys(assigned_names(node.target), BOUND))
+                self.suite(node.body, repeated, package, observe)
+                exit_state = interrupted_bindings(env, [node])
+                self.suite(node.orelse, exit_state, package, observe)
+                env = exit_state
+            elif isinstance(node, ast.Match):
+                paths = [env]
+                for case in node.cases:
+                    matched = env.copy()
+                    matched.update(dict.fromkeys(writes([case.pattern]), BOUND))
+                    paths.append(self.suite(case.body, matched, package, observe))
+                env = merge_bindings(paths)
+            elif isinstance(node, (ast.Try, ast.TryStar)):
                 interrupted = interrupted_bindings(env, node.body)
                 normal = self.suite(node.body, env, package, observe)
                 exits = [self.suite(node.orelse, normal, package, observe)]
                 for handler in node.handlers:
-                    start = interrupted.copy()
+                    start = (interrupted_bindings(interrupted, node.handlers) if isinstance(node, ast.TryStar)
+                             else interrupted.copy())
                     if handler.name:
                         start[handler.name] = BOUND
                     end = self.suite(handler.body, start, package, observe)
@@ -1457,7 +1475,8 @@ class CleanupBindings:
 
     def ready(self, arg, env):
         if isinstance(arg, ast.Name):
-            return arg.id in env or (arg.id not in self.locals and hasattr(builtins, arg.id))
+            return (arg.id not in self.captured_writes and
+                    (arg.id in env or (arg.id not in self.locals and hasattr(builtins, arg.id))))
         if isinstance(arg, ast.Tuple):
             return all(self.ready(item, env) for item in arg.elts)
         if isinstance(arg, ast.Attribute):
@@ -1465,10 +1484,18 @@ class CleanupBindings:
             while isinstance(arg, ast.Attribute):
                 parts.append(arg.attr)
                 arg = arg.value
-            binding = env.get(arg.id, UNKNOWN) if isinstance(arg, ast.Name) else UNKNOWN
+            binding = (env.get(arg.id, UNKNOWN) if isinstance(arg, ast.Name)
+                       and arg.id not in self.captured_writes else UNKNOWN)
             for attr in reversed(parts):
-                if binding[0] == "symbol":
-                    binding = ("module", binding[1].replace(":", "."))
+                seen = set()
+                while binding[0] == "symbol" and binding not in seen:
+                    seen.add(binding)
+                    owner, member = binding[1].split(":")
+                    exported = self.namespace(owner)[0].get(member)
+                    # from pkg import name prefers an existing package attribute.
+                    # Python tries a submodule only if the package lacks that name.
+                    binding = (("module", owner + "." + member) if exported is None or exported == binding
+                               else exported)
                 if binding[0] != "module":
                     return False
                 module = binding[1]
@@ -1700,6 +1727,14 @@ def safety_report(args, root, dirs, revision, idx):
             argspec = function.args
             parameters = [*argspec.posonlyargs, *argspec.args, *argspec.kwonlyargs, argspec.vararg, argspec.kwarg]
             bindings.locals = writes(function.body) | {p.arg for p in parameters if p is not None}
+            # Nested functions can change a captured binding between two observed statements.
+            bindings.captured_writes = set()
+            for scope in ast.walk(function):
+                if scope is function or not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    continue
+                captured = {key for decl in ast.walk(scope) if isinstance(decl, (ast.Nonlocal, ast.Global))
+                            for key in decl.names}
+                bindings.captured_writes.update(captured.intersection(writes(scope.body)))
             local = {k:v for k,v in globals_at_entry.items() if k not in bindings.locals}
             local.update({p.arg: BOUND for p in parameters if p is not None})
             bindings.suite(function.body, local, mod if path.stem == "__init__" else mod.rpartition(".")[0], True)

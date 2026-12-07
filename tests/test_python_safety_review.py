@@ -360,3 +360,36 @@ def test_checkout_relative_star_reexport(tmp_path, argument, expected):
     (package / "errors.py").write_text(
         "__all__ = ['Kept']\nclass Kept(Exception): pass\nclass Hidden(Exception): pass\n")
     test_cleanup_binding_paths(tmp_path, "import exports", "pass", argument, expected)
+
+
+@pytest.mark.parametrize("outer", ["for _ in paths:", "while paths:", "match paths:\n        case _:",
+                                   "try:\n        pass\n    except* ValueError:"])
+def test_guarded_publish_in_compound_body(tmp_path, outer):
+    from textwrap import indent
+    body = """with tempfile.NamedTemporaryFile(delete=False) as handle:
+    pass
+try:
+    os.replace(handle.name, path)
+finally:
+    with suppress(OSError):
+        os.unlink(handle.name)
+"""
+    source = TEMP_IMPORTS + "from contextlib import suppress\ndef entry(path, paths):\n    " + outer + "\n"
+    source += indent(body, "            " if outer.startswith("match") else "        ")
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "clear")
+
+
+def test_export_with_submodule_name_is_not_always_a_module(tmp_path):
+    test_cleanup_binding_paths(tmp_path, "from unittest import main", "pass", "main.TestProgram", "unresolved")
+
+
+def test_nested_function_deletes_cleanup_binding(tmp_path):
+    test_cleanup_binding_paths(tmp_path, "", "E = OSError\n    def kill():\n        nonlocal E\n        del E\n    kill()", "E", "unresolved")
+
+
+def test_package_attribute_shadows_existing_submodule(tmp_path):
+    package = tmp_path / "exports"
+    package.mkdir()
+    (package / "__init__.py").write_text("from . import errors as _e\nerrors = None\n")
+    (package / "errors.py").write_text("class Hidden(Exception): pass\n")
+    test_cleanup_binding_paths(tmp_path, "from exports import errors", "pass", "errors.Hidden", "unresolved")

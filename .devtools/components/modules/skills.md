@@ -515,18 +515,18 @@ Extract bounded Python source facts for a root-local GND reachability query.
 | `CleanupBindings` | class | 1316 | Definite bindings on completion and at entry to each suppress call. |
 | `CleanupBindings.namespace(self, name)` | method | 1325 | (no docstring) |
 | `CleanupBindings.read_namespace(self, name)` | method | 1338 | (no docstring) |
-| `CleanupBindings.suite(self, body, initial, package, observe)` | method | 1370 | (no docstring) |
-| `CleanupBindings.ready(self, arg, env)` | method | 1458 | (no docstring) |
-| `native_stdlib_exports(name)` | function | 1482 | (no docstring) |
-| `temporary_cleanup(body, aliases, names, bindings)` | function | 1500 | (no docstring) |
-| `temporary_protected(node, parents, aliases, names, types, bindings)` | function | 1545 | (no docstring) |
-| `temporary_source(call)` | function | 1567 | (no docstring) |
-| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 1572 | (no docstring) |
-| `temporary_effect(function, acquire, parents, external, names, bindings)` | function | 1606 | (no docstring) |
-| `known_builtin_boundary(call, names)` | function | 1665 | (no docstring) |
-| `safety_report(args, root, dirs, revision, idx)` | function | 1671 | (no docstring) |
-| `declarations(context, idx, registrations)` | function | 1750 | (no docstring) |
-| `report(args)` | function | 1813 | (no docstring) |
+| `CleanupBindings.suite(self, body, initial, package, observe)` | method | 1371 | (no docstring) |
+| `CleanupBindings.ready(self, arg, env)` | method | 1476 | (no docstring) |
+| `native_stdlib_exports(name)` | function | 1509 | (no docstring) |
+| `temporary_cleanup(body, aliases, names, bindings)` | function | 1527 | (no docstring) |
+| `temporary_protected(node, parents, aliases, names, types, bindings)` | function | 1572 | (no docstring) |
+| `temporary_source(call)` | function | 1594 | (no docstring) |
+| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 1599 | (no docstring) |
+| `temporary_effect(function, acquire, parents, external, names, bindings)` | function | 1633 | (no docstring) |
+| `known_builtin_boundary(call, names)` | function | 1692 | (no docstring) |
+| `safety_report(args, root, dirs, revision, idx)` | function | 1698 | (no docstring) |
+| `declarations(context, idx, registrations)` | function | 1785 | (no docstring) |
+| `report(args)` | function | 1848 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules
