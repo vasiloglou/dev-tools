@@ -466,67 +466,68 @@ Extract bounded Python source facts for a root-local GND reachability query.
 | `import_state(env)` | function | 238 | (no docstring) |
 | `PendingCall` | class(Exception) | 242 | Suspend this analysis until the callee's import effects are available. |
 | `Extraction` | class | 246 | (no docstring) |
-| `Extraction.edge(self, owner, target, locations)` | method | 263 | (no docstring) |
-| `Extraction.gap(self, owner, location, reason)` | method | 266 | (no docstring) |
-| `Extraction.context(self, binding)` | method | 269 | (no docstring) |
-| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 283 | (no docstring) |
-| `Extraction.execute(self, owner, env)` | method | 294 | (no docstring) |
-| `Extraction.call_globals(self, owner, mod, env)` | method | 313 | (no docstring) |
-| `Extraction.analyze(self, root)` | method | 320 | (no docstring) |
-| `Extraction.visit(self, binding)` | method | 354 | (no docstring) |
-| `Extraction.statement(self, owner, mod, node, env)` | method | 416 | (no docstring) |
-| `Extraction.merge_exits(env, exits)` | method | 574 | (no docstring) |
-| `Extraction.for_statement(self, owner, mod, node, env)` | method | 579 | (no docstring) |
-| `Extraction.literal_loop(node)` | method | 620 | (no docstring) |
-| `Extraction.suite(self, owner, mod, stmts, local)` | method | 624 | (no docstring) |
-| `Extraction.try_statement(self, owner, mod, node, env)` | method | 652 | (no docstring) |
-| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 702 | (no docstring) |
-| `Extraction.expr(self, owner, mod, node, env)` | method | 715 | (no docstring) |
-| `AnalysisLimit` | class(ValueError) | 844 | (no docstring) |
-| `certify(api, model, population, targets, directory)` | function | 850 | Recompute and kernel-replay positive rows against this exact population. |
-| `proof_target(relation, values)` | function | 876 | (no docstring) |
-| `infer(extraction, registries, reverse_target, audit)` | function | 880 | (no docstring) |
-| `direct_body(fn)` | function | 962 | (no docstring) |
-| `sole_parameter(fn)` | function | 966 | (no docstring) |
-| `registry_subscript(node)` | function | 974 | (no docstring) |
-| `decorator_store(factory)` | function | 980 | Recognize a simple named decorator factory that stores and returns its handler. |
-| `assigned_tables(tree, bindings)` | function | 1005 | (no docstring) |
-| `imported_modules(expression, bindings)` | function | 1020 | Module qualifiers written in source, including dotted and renamed imports. |
-| `exported_registry_names(idx)` | function | 1029 | References through other modules that may expose a registry or its factory. |
-| `other_table_writes(tree, supported)` | function | 1059 | Treat table escapes and writes beyond the recognized subscript stores as ambiguous. |
-| `decorator_registrations(direct, factories)` | function | 1071 | Recognize the module-level decorator uses whose factory call is declared. |
-| `module_registrations(idx)` | function | 1086 | Source-validated literal table cells and decorator applications in module initialization. |
-| `unambiguous_registrations(idx)` | function | 1116 | (no docstring) |
-| `table_reads(idx, fn)` | function | 1122 | Exact direct subscript calls on a module-level name, with the literal key if available. |
-| `dispatch_gap_groups(gaps)` | function | 1142 | Count distinct root, owner, site and reason rows, ordered by frequency. |
-| `dispatch_context(idx, registrations, gaps)` | function | 1155 | Suggest v1 context only when a reachable lookup has a matching static registration. |
-| `safety_nodes(function)` | function | 1183 | Index lexical parents without crossing into a nested definition. |
-| `protected_tries(node, parents)` | function | 1196 | Yield handlers covering this site, from the innermost out. |
-| `safety_name(node, names)` | function | 1204 | (no docstring) |
-| `matches_handler(handler, names, types)` | function | 1214 | (no docstring) |
-| `possibly_reraises_json(statement, names, classes)` | function | 1220 | (no docstring) |
-| `decode_handled(node, parents, names, classes)` | function | 1240 | (no docstring) |
-| `matches_temporary_name(node, aliases, names)` | function | 1252 | (no docstring) |
-| `temporary_aliases(handle, parents, acquire, names)` | function | 1264 | (no docstring) |
-| `UnresolvedCleanup` | class(ValueError) | 1277 | The suppress arguments may fail before cleanup starts. |
-| `merge_bindings(paths)` | function | 1284 | A name must exist on every path. Its value may differ across paths. |
-| `assigned_names(target)` | function | 1293 | (no docstring) |
-| `interrupted_bindings(env, statements)` | function | 1303 | A failed reassignment can change identity, but deletion can unbind a name. |
-| `CleanupBindings` | class | 1316 | Definite bindings on completion and at entry to each suppress call. |
-| `CleanupBindings.namespace(self, name)` | method | 1325 | (no docstring) |
-| `CleanupBindings.read_namespace(self, name)` | method | 1338 | (no docstring) |
-| `CleanupBindings.suite(self, body, initial, package, observe)` | method | 1371 | (no docstring) |
-| `CleanupBindings.ready(self, arg, env)` | method | 1476 | (no docstring) |
-| `native_stdlib_exports(name)` | function | 1509 | (no docstring) |
-| `temporary_cleanup(body, aliases, names, bindings)` | function | 1527 | (no docstring) |
-| `temporary_protected(node, parents, aliases, names, types, bindings)` | function | 1572 | (no docstring) |
-| `temporary_source(call)` | function | 1594 | (no docstring) |
-| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 1599 | (no docstring) |
-| `temporary_effect(function, acquire, parents, external, names, bindings)` | function | 1633 | (no docstring) |
-| `known_builtin_boundary(call, names)` | function | 1692 | (no docstring) |
-| `safety_report(args, root, dirs, revision, idx)` | function | 1698 | (no docstring) |
-| `declarations(context, idx, registrations)` | function | 1785 | (no docstring) |
-| `report(args)` | function | 1848 | (no docstring) |
+| `Extraction.edge(self, owner, target, locations)` | method | 264 | (no docstring) |
+| `Extraction.gap(self, owner, location, reason)` | method | 267 | (no docstring) |
+| `Extraction.context(self, binding)` | method | 270 | (no docstring) |
+| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 284 | (no docstring) |
+| `Extraction.execute(self, owner, env)` | method | 295 | (no docstring) |
+| `Extraction.call_globals(self, owner, mod, env)` | method | 314 | (no docstring) |
+| `Extraction.analyze(self, root)` | method | 321 | (no docstring) |
+| `Extraction.visit(self, binding)` | method | 355 | (no docstring) |
+| `Extraction.statement(self, owner, mod, node, env)` | method | 417 | (no docstring) |
+| `Extraction.merge_exits(env, exits)` | method | 575 | (no docstring) |
+| `Extraction.for_statement(self, owner, mod, node, env)` | method | 580 | (no docstring) |
+| `Extraction.literal_loop(node)` | method | 621 | (no docstring) |
+| `Extraction.suite(self, owner, mod, stmts, local)` | method | 625 | (no docstring) |
+| `Extraction.try_statement(self, owner, mod, node, env)` | method | 653 | (no docstring) |
+| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 703 | (no docstring) |
+| `Extraction.expr(self, owner, mod, node, env)` | method | 716 | (no docstring) |
+| `AnalysisLimit` | class(ValueError) | 845 | (no docstring) |
+| `certify(api, model, population, targets, directory)` | function | 851 | Recompute and kernel-replay positive rows against this exact population. |
+| `proof_target(relation, values)` | function | 877 | (no docstring) |
+| `infer(extraction, registries, reverse_target, audit)` | function | 881 | (no docstring) |
+| `direct_body(fn)` | function | 963 | (no docstring) |
+| `sole_parameter(fn)` | function | 967 | (no docstring) |
+| `registry_subscript(node)` | function | 975 | (no docstring) |
+| `decorator_store(factory)` | function | 981 | Recognize a simple named decorator factory that stores and returns its handler. |
+| `assigned_tables(tree, bindings)` | function | 1006 | (no docstring) |
+| `imported_modules(expression, bindings)` | function | 1021 | Module qualifiers written in source, including dotted and renamed imports. |
+| `exported_registry_names(idx)` | function | 1030 | References through other modules that may expose a registry or its factory. |
+| `other_table_writes(tree, supported)` | function | 1060 | Treat table escapes and writes beyond the recognized subscript stores as ambiguous. |
+| `decorator_registrations(direct, factories)` | function | 1072 | Recognize the module-level decorator uses whose factory call is declared. |
+| `module_registrations(idx)` | function | 1087 | Source-validated literal table cells and decorator applications in module initialization. |
+| `unambiguous_registrations(idx)` | function | 1117 | (no docstring) |
+| `table_reads(idx, fn)` | function | 1123 | Exact direct subscript calls on a module-level name, with the literal key if available. |
+| `dispatch_gap_groups(gaps)` | function | 1143 | Count distinct root, owner, site and reason rows, ordered by frequency. |
+| `dispatch_context(idx, registrations, gaps)` | function | 1156 | Suggest v1 context only when a reachable lookup has a matching static registration. |
+| `safety_nodes(function)` | function | 1184 | Index lexical parents without crossing into a nested definition. |
+| `protected_tries(node, parents)` | function | 1197 | Yield handlers covering this site, from the innermost out. |
+| `safety_name(node, names)` | function | 1205 | (no docstring) |
+| `matches_handler(handler, names, types)` | function | 1215 | (no docstring) |
+| `possibly_reraises_json(statement, names, classes)` | function | 1221 | (no docstring) |
+| `decode_handled(node, parents, names, classes)` | function | 1241 | (no docstring) |
+| `matches_temporary_name(node, aliases, names)` | function | 1253 | (no docstring) |
+| `temporary_aliases(handle, parents, acquire, names)` | function | 1265 | (no docstring) |
+| `UnresolvedCleanup` | class(ValueError) | 1278 | The suppress arguments may fail before cleanup starts. |
+| `merge_bindings(paths)` | function | 1285 | A name must exist on every path. Its value may differ across paths. |
+| `assigned_names(target)` | function | 1294 | (no docstring) |
+| `interrupted_bindings(env, statements)` | function | 1304 | A failed reassignment can change identity, but deletion can unbind a name. |
+| `possible_module_bindings(tree)` | function | 1317 | Collect lexical module writes, including conditional ones, without entering inner scopes. |
+| `CleanupBindings` | class | 1338 | Definite bindings on completion and at entry to each suppress call. |
+| `CleanupBindings.namespace(self, name)` | method | 1348 | (no docstring) |
+| `CleanupBindings.read_namespace(self, name)` | method | 1361 | (no docstring) |
+| `CleanupBindings.suite(self, body, initial, package, observe)` | method | 1395 | (no docstring) |
+| `CleanupBindings.ready(self, arg, env)` | method | 1504 | (no docstring) |
+| `native_stdlib_exports(name)` | function | 1540 | (no docstring) |
+| `temporary_cleanup(body, aliases, names, bindings)` | function | 1558 | (no docstring) |
+| `temporary_protected(node, parents, aliases, names, types, bindings)` | function | 1603 | (no docstring) |
+| `temporary_source(call)` | function | 1625 | (no docstring) |
+| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 1630 | (no docstring) |
+| `temporary_effect(function, acquire, parents, external, names, bindings)` | function | 1664 | (no docstring) |
+| `known_builtin_boundary(call, names)` | function | 1723 | (no docstring) |
+| `safety_report(args, root, dirs, revision, idx)` | function | 1729 | (no docstring) |
+| `declarations(context, idx, registrations)` | function | 1816 | (no docstring) |
+| `report(args)` | function | 1879 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules

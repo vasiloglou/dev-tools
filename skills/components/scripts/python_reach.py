@@ -248,6 +248,7 @@ class Extraction:
         self.idx, self.loaders = index, loaders
         self.completed = {}
         self.active = set()
+        self.possible = {}
         self.contexts, self.owners = {}, {}
         self.circular = set()
         self.field_origins = {}
@@ -1313,6 +1314,27 @@ def interrupted_bindings(env, statements):
     return {key: BOUND if key in affected else value for key, value in env.items() if key not in removed}
 
 
+def possible_module_bindings(tree):
+    """Collect lexical module writes, including conditional ones, without entering inner scopes."""
+    possible = set()
+    pending = list(tree.body)
+    while pending:
+        node = pending.pop()
+        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            possible.add(node.name)
+            continue
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            possible.add(node.id)
+        elif isinstance(node, ast.alias):
+            possible.add(node.asname or node.name.split(".")[0])
+        elif isinstance(node, (ast.MatchAs, ast.MatchStar, ast.ExceptHandler)) and node.name:
+            possible.add(node.name)
+        elif isinstance(node, ast.MatchMapping) and node.rest:
+            possible.add(node.rest)
+        pending.extend(ast.iter_child_nodes(node))
+    return possible
+
+
 class CleanupBindings:
     """Definite bindings on completion and at entry to each suppress call."""
 
@@ -1320,6 +1342,7 @@ class CleanupBindings:
         self.index = index
         self.cache = {}
         self.active = set()
+        self.possible = {}
         self.at = {}
 
     def namespace(self, name):
@@ -1361,6 +1384,7 @@ class CleanupBindings:
                 return dict.fromkeys(exports, BOUND), exports
             tree = ast.parse(path.read_bytes())
         package = name if path.stem == "__init__" else name.rpartition(".")[0]
+        self.possible[name] = possible_module_bindings(tree)
         members = self.suite(tree.body, {}, package)
         public = {k for k in members if isinstance(k, str) and not k.startswith("_")}
         if "__all__" in members:
@@ -1433,12 +1457,16 @@ class CleanupBindings:
                 self.suite(node.orelse, exit_state, package, observe)
                 env = exit_state
             elif isinstance(node, ast.Match):
-                paths = [env]
+                unmatched = env.copy()
+                paths = []
                 for case in node.cases:
-                    matched = env.copy()
+                    matched = unmatched.copy()
                     matched.update(dict.fromkeys(writes([case.pattern]), BOUND))
                     paths.append(self.suite(case.body, matched, package, observe))
-                env = merge_bindings(paths)
+                    # Captures may already have run when a pattern or its guard fails.
+                    changes = [case.pattern] + ([case.guard] if case.guard is not None else [])
+                    unmatched = interrupted_bindings(unmatched, changes)
+                env = merge_bindings([unmatched, *paths])
             elif isinstance(node, (ast.Try, ast.TryStar)):
                 interrupted = interrupted_bindings(env, node.body)
                 normal = self.suite(node.body, env, package, observe)
@@ -1494,6 +1522,9 @@ class CleanupBindings:
                     exported = self.namespace(owner)[0].get(member)
                     # from pkg import name prefers an existing package attribute.
                     # Python tries a submodule only if the package lacks that name.
+                    possible = self.possible.get(owner, ())
+                    if exported is None and (member in possible or "*" in possible or "__getattr__" in possible):
+                        return False
                     binding = (("module", owner + "." + member) if exported is None or exported == binding
                                else exported)
                 if binding[0] != "module":
@@ -1730,7 +1761,7 @@ def safety_report(args, root, dirs, revision, idx):
             # Nested functions can change a captured binding between two observed statements.
             bindings.captured_writes = set()
             for scope in ast.walk(function):
-                if scope is function or not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if scope is function or not isinstance(scope, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
                     continue
                 captured = {key for decl in ast.walk(scope) if isinstance(decl, (ast.Nonlocal, ast.Global))
                             for key in decl.names}

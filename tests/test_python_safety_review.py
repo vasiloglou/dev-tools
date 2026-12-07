@@ -393,3 +393,36 @@ def test_package_attribute_shadows_existing_submodule(tmp_path):
     (package / "__init__.py").write_text("from . import errors as _e\nerrors = None\n")
     (package / "errors.py").write_text("class Hidden(Exception): pass\n")
     test_cleanup_binding_paths(tmp_path, "from exports import errors", "pass", "errors.Hidden", "unresolved")
+
+
+@pytest.mark.parametrize("setup", ["if flag: errors = None", "try: from ._fast import errors\nexcept ImportError: pass",
+                                   "for errors in (None,): pass"])
+def test_possible_export_blocks_submodule_fallback(tmp_path, setup):
+    package = tmp_path / "exports"
+    package.mkdir()
+    (package / "__init__.py").write_text(setup + "\n")
+    (package / "errors.py").write_text("class Hidden(Exception): pass\n")
+    test_cleanup_binding_paths(tmp_path, "from exports import errors", "pass", "errors.Hidden", "unresolved")
+
+
+def test_class_can_delete_captured_cleanup_name(tmp_path):
+    test_cleanup_binding_paths(tmp_path, "", "E = OSError\n    class K:\n        nonlocal E\n        del E", "E", "unresolved")
+
+
+def test_failed_match_guard_can_replace_module_before_cleanup(tmp_path):
+    source = TEMP_IMPORTS + """from contextlib import suppress
+def entry(path):
+    import socket
+    match path:
+        case socket if False:
+            pass
+        case _:
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                pass
+            try:
+                os.replace(handle.name, path)
+            finally:
+                with suppress(socket.timeout):
+                    os.unlink(handle.name)
+"""
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "unresolved")
