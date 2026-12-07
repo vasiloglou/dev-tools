@@ -25,6 +25,12 @@ The installer reports GND readiness when a project requirement needs it. An unav
 
 The range checker also judges cumulative reachability obligations when the merge base has `.devtools/reachability.json`. Projects can set a positive growth threshold, configure logical roots and choose a repository-relative evidence file. The default threshold is 30 added code lines per existing Python function. Deletions require base-revision investigation. The checker reports missing or stale rows and returns nonzero while preserving the existing per-commit checks. GND dead-code reports remain advisory. The first enabling PR runs the proposed policy as an adoption trial.
 
+### Complete a plugin update for each project
+
+After updating `dvtm` or `dvtp` in the harness, run `python3 <release>/skills/commit-checks/scripts/reach_upgrade.py post-upgrade --project .` from each project using the updated plugin. For a Python project running `enable` below, that command includes the same gate before it writes the upgrade.
+
+The gate skips projects without the Git-local `devtools.usageBackfill` setting. When the owner opts in, require a verified private snapshot and replay before reporting the project upgrade complete. Report missing sources, unsupported or unavailable rows, unknown counters and unassigned phases from the replay. A verified snapshot may still have incomplete coverage. [Opt-in settings and coverage](https://vasiloglou.github.io/dev-tools/token-accounting.html#post-upgrade).
+
 ### Upgrade an existing Python project
 
 After updating the plugin, run its trusted `skills/commit-checks/scripts/reach_upgrade.py` from the project. In a sync installation use the script in the updated dev-tools checkout. A successful sync reports missing wiring even on a no-op. A shared plugin update takes effect for each repository when its project upgrade is invoked.

@@ -1,5 +1,22 @@
 {
   "rows": {
+    "02609e0c76e3a60994930e16ef3bc1a4a7243983e0165cc3f0f64eab8f059359": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "067cf9a8827eaa4a2c3a64abea960435b56101ca23b8c1d9714a5b0f50d5ad7a": {
       "base": {
         "argv": [
@@ -476,6 +493,23 @@
         "stdout": ""
       }
     },
+    "6a9b86da5424a27c0bd08d2996d58045b6ddbe1773be069440cb6a60082e1f69": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6d7c0e39c2531516da6e4ba753b86d055f76f5b52dd969b9f5d76a993eb2d475": {
       "base": {
         "argv": [
@@ -672,6 +706,23 @@
         "stdout": ""
       },
       "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic watcher tests verify both journal capture on supported Python and fallback to the plain reviewer on older Python.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "95dec9d1b3643f71ae27d7ed2de954b61ef5794e8b1424e67388f5e0a27214cd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
       "head": {
         "argv": [
           "--check"
@@ -978,6 +1029,23 @@
         "stdout": ""
       },
       "disposition": "The build root copies the affected script into both plugins. Its artifact check replays the packaging invocation. The focused review and capture fixtures exercise default and opted-in stream handling.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c0cc93080672b2d3ee217e8d730b2cfe34a3fee9019a514fb50c514aa68bcf23": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
       "head": {
         "argv": [
           "--check"

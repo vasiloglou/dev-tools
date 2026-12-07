@@ -194,6 +194,9 @@ When upgrading from `dvt-phase` or `dvt-milestone`, uninstall the old plugin, re
 `dvt` marketplace and install `dvtp@dvt` or `dvtm@dvt`, respectively. Update project
 settings and any saved commands that use the old namespace.
 
+After updating dvtm or dvtp, complete the per-project upgrade with the
+[required historical backfill and replay check for opted-in projects](https://vasiloglou.github.io/dev-tools/token-accounting.html#post-upgrade).
+
 A plugin is one copy that every project shares, so what a synced copy keeps beside the skill
 lives in the project instead:
 

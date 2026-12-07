@@ -829,6 +829,68 @@ def replay(args):
     return 0
 
 
+def backfill_settings(repo, path):
+    """Read the owner's bounded settings outside every project worktree."""
+    if not path.is_absolute() or path.resolve() != path:
+        raise ValueError("backfill settings must be an absolute path without symlinks")
+    roots = worktree_roots(repo)
+    if any(path.is_relative_to(root) for root in roots):
+        raise ValueError("backfill settings must be outside the project's worktrees")
+    directory = path.parent.stat()
+    if directory.st_uid != os.getuid() or directory.st_mode & 0o077:
+        raise ValueError("backfill settings directory must be private and owned by the current user")
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+        metadata = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(metadata.st_mode) or metadata.st_mode & 0o077
+                or metadata.st_uid != os.getuid()):
+            raise ValueError("backfill settings must be a private file owned by the current user")
+        settings = decode(stream.read())
+    required = ("start", "end", "snapshot")
+    trace_keys = ("codex_root", "claude_root")
+    shape(settings, required, trace_keys)
+    if any(not isinstance(value, str) for value in settings.values()):
+        raise ValueError("backfill settings values must be strings")
+    start, end = (date.fromisoformat(settings[key]) for key in ("start", "end"))
+    locations = {key: Path(settings[key]) if key in settings else None for key in ("snapshot", *trace_keys)}
+    if any(path is not None and not path.is_absolute() for path in locations.values()):
+        raise ValueError("backfill settings require absolute snapshot and trace paths")
+    if (start >= end or start.isoformat() != settings["start"] or end.isoformat() != settings["end"]
+            or not any(locations[key] for key in trace_keys)):
+        raise ValueError("backfill needs an increasing YYYY-MM-DD UTC window and at least one trace root")
+    return argparse.Namespace(repo=repo, start=start, end=end, historical_map=None, journal=None, **locations)
+
+
+def backfill_coverage(settings, verified_report):
+    observed = {row["harness"] for row in verified_report["by_model"]}
+    sources = verified_report["coverage"]["sources"]
+    result = {}
+    for harness in HARNESSES:
+        root = getattr(settings, f"{harness}_root")
+        if root is None:
+            status = "not-configured"
+        elif harness in observed:
+            status = "observed"
+        elif not os.access(root, os.R_OK | os.X_OK) or not root.is_dir():
+            status = "unavailable"
+        elif sources[harness]["matched_files"]:
+            status = "no-observations"
+        else:
+            status = "no-matching-files"
+        result[harness] = status
+    return result
+
+
+def verified_backfill(settings):
+    """Write the bounded snapshot, verify its bytes and replay its report."""
+    expected = report(write_private(settings.snapshot, build_snapshot(settings)))
+    replayed = read_snapshot(settings.snapshot, expected["snapshot_sha256"])
+    result = report(replayed)
+    if result != expected:
+        raise ValueError("snapshot replay differs from the imported report")
+    result["rollups"] = rollup(replayed["observations"], None)
+    return {"status": "verified", "sources": backfill_coverage(settings, result), "report": result}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -841,6 +903,9 @@ def main(argv: list[str] | None = None) -> int:
     importer.add_argument("--claude-root", type=Path)
     importer.add_argument("--historical-map", type=Path)
     importer.add_argument("--journal", type=Path, help="merge opt-in phase capture from a private journal")
+    backfill = commands.add_parser("backfill", help="import and verify an owner-configured historical window")
+    backfill.add_argument("--repo", type=Path, default=Path.cwd())
+    backfill.add_argument("--config", type=Path, required=True)
     reader = commands.add_parser("report", help="replay a private usage snapshot")
     reader.add_argument("--snapshot", type=Path, required=True)
     reader.add_argument("--sha256", help="require the original snapshot digest")
@@ -849,6 +914,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "report":
         return replay(args)
+    if args.command == "backfill":
+        try:
+            result = verified_backfill(backfill_settings(args.repo, args.config))
+        except (ValueError, KeyError, OSError, TypeError, OverflowError, RuntimeError,
+                subprocess.CalledProcessError) as error:
+            print(f"usage accounting backfill: {error}", file=sys.stderr)
+            return 1
+        sys.stdout.buffer.write(serialize(result))
+        return 0
     if args.start >= args.end or not (args.codex_root or args.claude_root or args.journal):
         parser.error("specify an increasing UTC date window and at least one source root")
     try:

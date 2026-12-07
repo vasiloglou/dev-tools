@@ -77,6 +77,24 @@
   </div>
 </div></section>
 
+<section id="post-upgrade"><div class="wrap narrow">
+  <h2>Backfill after an opted-in plugin update</h2>
+  <p>After the harness updates dvtm or dvtp, complete the upgrade in each opted-in Git project. The shared plugin update and the per-project backfill are separate commands. Run the one that applies from the updated plugin, even for projects without Python source.</p>
+  <p>To opt in, create an owner-only JSON file in a private directory outside every worktree of the project. Set the directory to mode 700 and the file to 600. Name an inclusive UTC start date, exclusive end date, absolute snapshot path and at least one absolute trace root you authorize. This example authorizes Codex traces only.</p>
+<pre class="code">{
+  "start": "2026-12-05",
+  "end": "2026-12-07",
+  "snapshot": "/absolute/private/project-2026-12-05.json",
+  "codex_root": "/absolute/authorized/codex"
+}</pre>
+  <p>Add <code>claude_root</code> to authorize a Claude Code trace root. Keep the configuration and snapshot private. Register the config in each checkout family's local Git metadata.</p>
+<pre class="code">git config --local devtools.usageBackfill /absolute/private/backfill.json
+python3 /updated/plugin/skills/commit-checks/scripts/reach_upgrade.py post-upgrade --project .</pre>
+  <p>If you are running the Python project upgrade with <code>reach_upgrade.py enable</code>, it runs the same backfill before writing the upgraded project files. With no local opt-in setting, the command skips collection. Remove the setting with <code>git config --local --unset devtools.usageBackfill</code> to stop future upgrade backfills.</p>
+  <p>The gate imports the window, verifies the stored SHA-256 digest, and replays the snapshot. It exits nonzero if verification fails. Its <code>token_backfill</code> report lists missing trace roots, roots with no matching files or usable observations, unknown token counters, and unassigned phases. An exit of zero verifies the replay. Historical coverage can still be partial.</p>
+  <p>An unchanged import can reuse the same snapshot. For a different window or changed evidence, select a new snapshot path to preserve the previous receipt.</p>
+</div></section>
+
 <section class="band"><div class="wrap narrow">
   <h2>Reading the numbers</h2>
   <p>This table typesets the rollups of a synthetic fixture report with seven observations. The fixture uses simulated observations.</p>

@@ -3,11 +3,13 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/coders/scripts/usage_accounting.py"
@@ -109,6 +111,30 @@ class HistoricalUsageTest(unittest.TestCase):
         self.assertNotIn("response-1", first.decode())
         self.assertNotIn(SECRET, json.dumps(report))
         self.assertEqual(self.snapshot.stat().st_mode & 0o777, 0o600)
+
+    def test_backfill_refuses_snapshot_tampered_before_replay(self):
+        self.seed()
+        command = runpy.run_path(str(SCRIPT))["main"]
+        namespace = command.__globals__
+        original = namespace["write_private"]
+
+        def corrupt_after_write(path, snapshot):
+            imported = original(path, snapshot)
+            path.write_bytes(path.read_bytes() + b" ")
+            return imported
+
+        config = self.base / "backfill.json"
+        config.write_text(json.dumps({
+            "start": "2026-12-06", "end": "2026-12-07",
+            "snapshot": str(self.snapshot), "codex_root": str(self.codex),
+        }))
+        self.base.chmod(0o700)
+        config.chmod(0o600)
+        with mock.patch.dict(namespace, {"write_private": corrupt_after_write}), \
+                mock.patch("sys.stdout") as stdout, mock.patch("sys.stderr") as stderr:
+            self.assertEqual(command(["backfill", "--repo", str(self.repo), "--config", str(config)]), 1)
+        stdout.buffer.write.assert_not_called()
+        self.assertIn("snapshot digest mismatch", stderr.write.call_args_list[0].args[0])
 
     def test_unknown_model_alias_does_not_publish_raw_value(self):
         opaque = "private-account-token-sentinel"
