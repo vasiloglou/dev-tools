@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T04:50:56.398856+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-spec.md",
+      "sha256": "8141cc547ea16505ac2a7ec1db9dc2d2909937cd271ca1e14e97b1c8471fe47c"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-corpus/tuning.json",
+      "sha256": "491a3041173b5dbc15ef898344411291b03dcffe9250025e2514257899e44d81"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-corpus/held-back.json",
+      "sha256": "4b4ba392cb95b93b46751b1a800463bae8a64fbdef20a4f2df1b7ec8eaa67fe2"
+    }
+  ],
+  "head": "ccfb31defb19b6ab5235ca8f0015d1d237e599e0",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Check the independently graded corpus before tuning. Does each case's expected finding, clear result, or unresolved outcome follow from public Python semantics and the declared pilot scope? Identify impossible or vacuous controls. Also check the original and repaired Phase 1 examples as positive and negative history.",
+  "subject": "spec",
+  "version": 1
+}

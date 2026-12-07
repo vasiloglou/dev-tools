@@ -163,17 +163,44 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `git(root, *args, optional)` | function | 32 | (no docstring) |
-| `unit_location(root)` | function | 41 | The unit location and how the project acquired it. |
-| `gnd_rows(root, passive)` | function | 60 | (no docstring) |
-| `delivery_sources(origin, adoption)` | function | 79 | (no docstring) |
-| `deliver(unit, adoption)` | function | 97 | (no docstring) |
-| `readiness_report(root, target, hook_state, detail, fix)` | function | 116 | Inspect a working clone without running its checks or changing Git configuration. |
-| `managed_hook_readiness(hook, legacy_works)` | function | 145 | Only acknowledge a known launcher or legacy hook that can dispatch its checker. |
-| `update_hint(root, target, adoption)` | function | 154 | (no docstring) |
-| `report_hook(root, hook, checker, *, target, passive, adoption, managed, manual, conflict, legacy_wo…` | function | 165 | Report the observed hook using the doctor or phase-entry result contract. |
-| `install(root, *, doctor, passive, after_sync, prepare_manual, target)` | function | 193 | (no docstring) |
-| `main()` | function | 258 | (no docstring) |
+| `git(root, *args, optional)` | function | 33 | (no docstring) |
+| `unit_location(root)` | function | 42 | The unit location and how the project acquired it. |
+| `gnd_rows(root, passive)` | function | 61 | (no docstring) |
+| `delivery_sources(origin, adoption)` | function | 80 | (no docstring) |
+| `deliver(unit, adoption)` | function | 98 | (no docstring) |
+| `readiness_report(root, target, hook_state, detail, fix)` | function | 117 | Inspect a working clone without running its checks or changing Git configuration. |
+| `managed_hook_readiness(hook, legacy_works)` | function | 146 | Only acknowledge a known launcher or legacy hook that can dispatch its checker. |
+| `update_hint(root, target, adoption)` | function | 155 | (no docstring) |
+| `report_hook(root, hook, checker, *, target, passive, adoption, managed, manual, conflict, legacy_wo…` | function | 166 | Report the observed hook using the doctor or phase-entry result contract. |
+| `install(root, *, doctor, passive, after_sync, prepare_manual, target)` | function | 194 | (no docstring) |
+| `main()` | function | 259 | (no docstring) |
+
+## skills.commit-checks.scripts.python_contracts — `skills/commit-checks/scripts/python_contracts.py`
+Components: commits.check
+Select and replay project-owned Python safety contracts on immutable Git input.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `policy(raw)` | function | 158 | Validate the entire policy before treating a missing case as a retirement. |
+| `tree_files(repo, rev)` | function | 209 | (no docstring) |
+| `within(name, roots)` | function | 219 | (no docstring) |
+| `case_config_paths(case)` | function | 223 | (no docstring) |
+| `controls(case)` | function | 229 | (no docstring) |
+| `pytest_environment(home, scratch)` | function | 235 | (no docstring) |
+| `pytest_worker(directory)` | function | 240 | (no docstring) |
+| `pytest_configuration(repo, tree, python, case)` | function | 246 | Ask the selected pytest to choose and parse config for this protected test. |
+| `case_digest(case, tree, config)` | function | 273 | (no docstring) |
+| `replay_config(repo, revision, area, name)` | function | 285 | (no docstring) |
+| `optional_prior(path)` | function | 294 | (no docstring) |
+| `restore_replay_links(project, links, case, protected)` | function | 304 | Restore relative links after pinned controls are in place, before running pytest. |
+| `replay(repo, source, accepted_rev, case, controls_to_replace, product_files, watched_source, config…` | function | 333 | Use base-pinned test files and configuration with candidate product bytes. |
+| `compare(repo, target, head, python, prior, inspect, *, phase_base)` | function | 396 | (no docstring) |
+| `changed_files(before, after)` | function | 508 | (no docstring) |
+| `within_changes(changed, case)` | function | 512 | (no docstring) |
+| `trustworthy_runner(repo, target, head, directory)` | function | 518 | Materialize the protected commit-checks unit, or use the adoption trial tool. |
+| `phase_compare(repo, target, state, python, prior, inspect)` | function | 533 | (no docstring) |
+| `write_report(path, result)` | function | 574 | (no docstring) |
+| `main(argv)` | function | 583 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_adopt — `skills/commit-checks/scripts/reach_adopt.py`
 Components: commits.install
@@ -187,15 +214,16 @@ Prepare reachability adoption in a disposable checkout before publishing verifie
 | `SelectionRequired` | class(ValueError) | 45 | An otherwise valid adoption needs an owner choice of entry points. |
 | `select_policy(repo, base, head, choices)` | function | 49 | (no docstring) |
 | `release_plugin(mapped)` | function | 81 | (no docstring) |
-| `companions(project, mapped, declined, previous)` | function | 91 | (no docstring) |
-| `prepare(project, shadow, base, head, choices, previous)` | function | 134 | Only the disposable checkout receives the policy, managed files and refreshed index. |
-| `publish(project, shadow, names, prepared_from)` | function | 183 | Validate every preimage before the first replace. Completed writes are safe to retry. |
-| `snapshot(shadow, parent, names)` | function | 204 | Create an immutable comparison without touching a ref or the project's index. |
-| `overlay(project, shadow, names)` | function | 220 | (no docstring) |
-| `staged_overlap(project, names)` | function | 231 | (no docstring) |
-| `verify_base_tools(repo, base, previous)` | function | 243 | Check exactly the regular blobs the base resolver would execute. |
-| `enable(project, target, choices, extra, previous)` | function | 268 | (no docstring) |
-| `inspect_proposal(shadow, target, tip)` | function | 323 | (no docstring) |
+| `matches_release(data, source, previous, digests)` | function | 91 | (no docstring) |
+| `companions(project, mapped, declined, previous, plugin, historic)` | function | 96 | (no docstring) |
+| `prepare(project, shadow, base, head, choices, previous)` | function | 141 | Only the disposable checkout receives the policy, managed files and refreshed index. |
+| `publish(project, shadow, names, prepared_from)` | function | 188 | Validate every preimage before the first replace. Completed writes are safe to retry. |
+| `snapshot(shadow, parent, names)` | function | 209 | Create an immutable comparison without touching a ref or the project's index. |
+| `overlay(project, shadow, names)` | function | 225 | (no docstring) |
+| `staged_overlap(project, names)` | function | 236 | (no docstring) |
+| `verify_base_tools(repo, base, previous)` | function | 248 | Check exactly the regular blobs the base resolver would execute. |
+| `enable(project, target, choices, extra, previous)` | function | 273 | (no docstring) |
+| `inspect_proposal(shadow, target, tip)` | function | 328 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
 Components: commits.check
@@ -251,14 +279,14 @@ Run cumulative PR and phase-local reachability evidence checks.
 | `commit(repo, ref)` | function | 28 | (no docstring) |
 | `merge_base(repo, left, right)` | function | 32 | (no docstring) |
 | `blob(repo, rev, path, required)` | function | 39 | (no docstring) |
-| `phase_tip(repo, raw)` | function | 54 | Freeze staged source, policy, receipts and behavioral inputs. |
-| `pinned_locations(repo, revision)` | function | 75 | Return the actual committed unit and worker used by the verifier. |
-| `pinned_verifier(repo, revision, temp)` | function | 92 | (no docstring) |
-| `compare(repo, program, base, head, policy, evidence, **options)` | function | 110 | (no docstring) |
-| `anchor_ref(repo, path)` | function | 119 | (no docstring) |
-| `checked_anchor(repo, path)` | function | 125 | (no docstring) |
-| `run(repo, mode, target, head, state_path)` | function | 136 | (no docstring) |
-| `main()` | function | 205 | (no docstring) |
+| `phase_tip(repo, raw, additional_inputs)` | function | 54 | Freeze staged source, policy, receipts and behavioral inputs. |
+| `pinned_locations(repo, revision)` | function | 76 | Return the actual committed unit and worker used by the verifier. |
+| `pinned_verifier(repo, revision, temp)` | function | 93 | (no docstring) |
+| `compare(repo, program, base, head, policy, evidence, **options)` | function | 111 | (no docstring) |
+| `anchor_ref(repo, path)` | function | 120 | (no docstring) |
+| `checked_anchor(repo, path)` | function | 126 | (no docstring) |
+| `run(repo, mode, target, head, state_path)` | function | 137 | (no docstring) |
+| `main()` | function | 206 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_probe — `skills/commit-checks/scripts/reach_probe.py`
 Components: commits.check
@@ -423,57 +451,87 @@ Extract bounded Python source facts for a root-local GND reachability query.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `digest(raw)` | function | 25 | (no docstring) |
-| `site(path, node)` | function | 29 | (no docstring) |
-| `relative(path)` | function | 33 | (no docstring) |
-| `sources(root, dirs)` | function | 40 | (no docstring) |
-| `snapshot(data)` | function | 53 | (no docstring) |
-| `path_expr(node, env)` | function | 58 | (no docstring) |
-| `writes(suite)` | function | 79 | (no docstring) |
-| `Index` | class | 95 | (no docstring) |
-| `Index.bind_import(self, mod, node, env)` | method | 152 | (no docstring) |
-| `Index.import_chain(self, mod, name, value)` | method | 163 | (no docstring) |
-| `Index.positional_fields(self, key)` | method | 175 | Recognize the generated positional initializer when field order is unambiguous. |
-| `Index.resolve(self, val, initializing)` | method | 218 | (no docstring) |
-| `import_state(env)` | function | 235 | (no docstring) |
-| `PendingCall` | class(Exception) | 239 | Suspend this analysis until the callee's import effects are available. |
-| `Extraction` | class | 243 | (no docstring) |
-| `Extraction.edge(self, owner, target, locations)` | method | 260 | (no docstring) |
-| `Extraction.gap(self, owner, location, reason)` | method | 263 | (no docstring) |
-| `Extraction.context(self, binding)` | method | 266 | (no docstring) |
-| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 280 | (no docstring) |
-| `Extraction.execute(self, owner, env)` | method | 291 | (no docstring) |
-| `Extraction.call_globals(self, owner, mod, env)` | method | 310 | (no docstring) |
-| `Extraction.analyze(self, root)` | method | 317 | (no docstring) |
-| `Extraction.visit(self, binding)` | method | 351 | (no docstring) |
-| `Extraction.statement(self, owner, mod, node, env)` | method | 413 | (no docstring) |
-| `Extraction.merge_exits(env, exits)` | method | 571 | (no docstring) |
-| `Extraction.for_statement(self, owner, mod, node, env)` | method | 576 | (no docstring) |
-| `Extraction.literal_loop(node)` | method | 617 | (no docstring) |
-| `Extraction.suite(self, owner, mod, stmts, local)` | method | 621 | (no docstring) |
-| `Extraction.try_statement(self, owner, mod, node, env)` | method | 649 | (no docstring) |
-| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 699 | (no docstring) |
-| `Extraction.expr(self, owner, mod, node, env)` | method | 712 | (no docstring) |
-| `AnalysisLimit` | class(ValueError) | 841 | (no docstring) |
-| `certify(api, model, population, targets, directory)` | function | 847 | Recompute and kernel-replay positive rows against this exact population. |
-| `proof_target(relation, values)` | function | 873 | (no docstring) |
-| `infer(extraction, registries, reverse_target, audit)` | function | 877 | (no docstring) |
-| `direct_body(fn)` | function | 959 | (no docstring) |
-| `sole_parameter(fn)` | function | 963 | (no docstring) |
-| `registry_subscript(node)` | function | 971 | (no docstring) |
-| `decorator_store(factory)` | function | 977 | Recognize a simple named decorator factory that stores and returns its handler. |
-| `assigned_tables(tree, bindings)` | function | 1002 | (no docstring) |
-| `imported_modules(expression, bindings)` | function | 1017 | Module qualifiers written in source, including dotted and renamed imports. |
-| `exported_registry_names(idx)` | function | 1026 | References through other modules that may expose a registry or its factory. |
-| `other_table_writes(tree, supported)` | function | 1056 | Treat table escapes and writes beyond the recognized subscript stores as ambiguous. |
-| `decorator_registrations(direct, factories)` | function | 1068 | Recognize the module-level decorator uses whose factory call is declared. |
-| `module_registrations(idx)` | function | 1083 | Source-validated literal table cells and decorator applications in module initialization. |
-| `unambiguous_registrations(idx)` | function | 1113 | (no docstring) |
-| `table_reads(idx, fn)` | function | 1119 | Exact direct subscript calls on a module-level name, with the literal key if available. |
-| `dispatch_gap_groups(gaps)` | function | 1139 | Count distinct root, owner, site and reason rows, ordered by frequency. |
-| `dispatch_context(idx, registrations, gaps)` | function | 1152 | Suggest v1 context only when a reachable lookup has a matching static registration. |
-| `declarations(context, idx, registrations)` | function | 1176 | (no docstring) |
-| `report(args)` | function | 1239 | (no docstring) |
+| `digest(raw)` | function | 28 | (no docstring) |
+| `site(path, node)` | function | 32 | (no docstring) |
+| `relative(path)` | function | 36 | (no docstring) |
+| `sources(root, dirs)` | function | 43 | (no docstring) |
+| `snapshot(data)` | function | 56 | (no docstring) |
+| `path_expr(node, env)` | function | 61 | (no docstring) |
+| `writes(suite)` | function | 82 | (no docstring) |
+| `Index` | class | 98 | (no docstring) |
+| `Index.bind_import(self, mod, node, env)` | method | 155 | (no docstring) |
+| `Index.import_chain(self, mod, name, value)` | method | 166 | (no docstring) |
+| `Index.positional_fields(self, key)` | method | 178 | Recognize the generated positional initializer when field order is unambiguous. |
+| `Index.resolve(self, val, initializing)` | method | 221 | (no docstring) |
+| `import_state(env)` | function | 238 | (no docstring) |
+| `PendingCall` | class(Exception) | 242 | Suspend this analysis until the callee's import effects are available. |
+| `Extraction` | class | 246 | (no docstring) |
+| `Extraction.edge(self, owner, target, locations)` | method | 263 | (no docstring) |
+| `Extraction.gap(self, owner, location, reason)` | method | 266 | (no docstring) |
+| `Extraction.context(self, binding)` | method | 269 | (no docstring) |
+| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 283 | (no docstring) |
+| `Extraction.execute(self, owner, env)` | method | 294 | (no docstring) |
+| `Extraction.call_globals(self, owner, mod, env)` | method | 313 | (no docstring) |
+| `Extraction.analyze(self, root)` | method | 320 | (no docstring) |
+| `Extraction.visit(self, binding)` | method | 354 | (no docstring) |
+| `Extraction.statement(self, owner, mod, node, env)` | method | 416 | (no docstring) |
+| `Extraction.merge_exits(env, exits)` | method | 574 | (no docstring) |
+| `Extraction.for_statement(self, owner, mod, node, env)` | method | 579 | (no docstring) |
+| `Extraction.literal_loop(node)` | method | 620 | (no docstring) |
+| `Extraction.suite(self, owner, mod, stmts, local)` | method | 624 | (no docstring) |
+| `Extraction.try_statement(self, owner, mod, node, env)` | method | 652 | (no docstring) |
+| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 702 | (no docstring) |
+| `Extraction.expr(self, owner, mod, node, env)` | method | 715 | (no docstring) |
+| `AnalysisLimit` | class(ValueError) | 844 | (no docstring) |
+| `certify(api, model, population, targets, directory)` | function | 850 | Recompute and kernel-replay positive rows against this exact population. |
+| `proof_target(relation, values)` | function | 876 | (no docstring) |
+| `infer(extraction, registries, reverse_target, audit)` | function | 880 | (no docstring) |
+| `direct_body(fn)` | function | 962 | (no docstring) |
+| `sole_parameter(fn)` | function | 966 | (no docstring) |
+| `registry_subscript(node)` | function | 974 | (no docstring) |
+| `decorator_store(factory)` | function | 980 | Recognize a simple named decorator factory that stores and returns its handler. |
+| `assigned_tables(tree, bindings)` | function | 1005 | (no docstring) |
+| `imported_modules(expression, bindings)` | function | 1020 | Module qualifiers written in source, including dotted and renamed imports. |
+| `exported_registry_names(idx)` | function | 1029 | References through other modules that may expose a registry or its factory. |
+| `other_table_writes(tree, supported)` | function | 1059 | Treat table escapes and writes beyond the recognized subscript stores as ambiguous. |
+| `decorator_registrations(direct, factories)` | function | 1071 | Recognize the module-level decorator uses whose factory call is declared. |
+| `module_registrations(idx)` | function | 1086 | Source-validated literal table cells and decorator applications in module initialization. |
+| `unambiguous_registrations(idx)` | function | 1116 | (no docstring) |
+| `table_reads(idx, fn)` | function | 1122 | Exact direct subscript calls on a module-level name, with the literal key if available. |
+| `dispatch_gap_groups(gaps)` | function | 1142 | Count distinct root, owner, site and reason rows, ordered by frequency. |
+| `dispatch_context(idx, registrations, gaps)` | function | 1155 | Suggest v1 context only when a reachable lookup has a matching static registration. |
+| `safety_nodes(function)` | function | 1183 | Index lexical parents without crossing into a nested definition. |
+| `protected_tries(node, parents)` | function | 1196 | Yield handlers covering this site, from the innermost out. |
+| `safety_name(node, names)` | function | 1204 | (no docstring) |
+| `matches_handler(handler, names, types)` | function | 1214 | (no docstring) |
+| `possibly_reraises_json(statement, names, classes)` | function | 1220 | (no docstring) |
+| `decode_handled(node, parents, names, classes)` | function | 1240 | (no docstring) |
+| `matches_temporary_name(node, aliases, names)` | function | 1252 | (no docstring) |
+| `temporary_aliases(handle, parents, acquire, names)` | function | 1264 | (no docstring) |
+| `UnresolvedCleanup` | class(ValueError) | 1277 | The suppress arguments may fail before cleanup starts. |
+| `merge_bindings(paths)` | function | 1284 | A name must exist on every path. Its value may differ across paths. |
+| `assigned_names(target)` | function | 1293 | (no docstring) |
+| `interrupted_bindings(env, statements)` | function | 1303 | A failed reassignment can change identity, but deletion can unbind a name. |
+| `expression_writes(node)` | function | 1316 | Walrus targets in the evaluated header, stopping at separately evaluated suites. |
+| `possible_module_bindings(tree, name, package)` | function | 1331 | Collect lexical module writes, including conditional ones, without entering inner scopes. |
+| `forget_assignment_expressions(env, node)` | function | 1365 | Evaluation may replace an existing binding, including on a short-circuited path. |
+| `CleanupBindings` | class | 1375 | Definite bindings on completion and at entry to each suppress call. |
+| `CleanupBindings.namespace(self, name)` | method | 1385 | (no docstring) |
+| `CleanupBindings.read_namespace(self, name)` | method | 1398 | (no docstring) |
+| `CleanupBindings.suite(self, body, initial, package, observe)` | method | 1432 | (no docstring) |
+| `CleanupBindings.possible_attribute(self, owner, member, seen, *, via_star)` | method | 1550 | (no docstring) |
+| `CleanupBindings.package_attribute(self, owner, member, allow_submodule)` | method | 1580 | (no docstring) |
+| `CleanupBindings.ready(self, arg, env)` | method | 1592 | (no docstring) |
+| `native_stdlib_exports(name)` | function | 1620 | (no docstring) |
+| `temporary_cleanup(body, aliases, names, bindings)` | function | 1638 | (no docstring) |
+| `temporary_protected(node, parents, aliases, names, types, bindings)` | function | 1683 | (no docstring) |
+| `temporary_source(call)` | function | 1705 | (no docstring) |
+| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 1710 | (no docstring) |
+| `temporary_effect(function, acquire, parents, external, names, bindings)` | function | 1744 | (no docstring) |
+| `known_builtin_boundary(call, names)` | function | 1803 | (no docstring) |
+| `safety_report(args, root, dirs, revision, idx)` | function | 1809 | (no docstring) |
+| `declarations(context, idx, registrations)` | function | 1896 | (no docstring) |
+| `report(args)` | function | 1959 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules
@@ -555,11 +613,12 @@ handoff.py: hand a branch to another coding assistant, developer or machine, and
 | `inventory_population(entries) -> dict` | function | 824 | Represent selected filesystem names in a GND v2 population without losing bytes. |
 | `write_note(root, *, base, today, sender, to, machine, snap) -> Path` | function | 868 | Create the branch's note, or refresh its snapshot, target and date; filled sections stay. |
 | `check_note(root, path, *, base, ignored) -> list[dict]` | function | 907 | What the next machine would not get: findings as dicts, most severe first. |
-| `doctor(root, *, home, passive) -> list[dict]` | function | 1059 | Can this machine continue the work? Rows of {name, ok, detail, fix}. |
-| `available(root) -> list[dict]` | function | 1114 | Hand-off notes that can be taken over, one per branch, newest first. |
-| `read_inventory(path, snapshot) -> tuple[list[dict], str, str]` | function | 1156 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
-| `takeover(root, *, home) -> dict` | function | 1329 | Everything the receiving side checks before continuing, in one report. |
-| `main(argv) -> int` | function | 1520 | (no docstring) |
+| `doctor(root, *, home, passive) -> list[dict]` | function | 1062 | Can this machine continue the work? Rows of {name, ok, detail, fix}. |
+| `available(root) -> list[dict]` | function | 1117 | Hand-off notes that can be taken over, one per branch, newest first. |
+| `read_inventory(path, snapshot) -> tuple[list[dict], str, str]` | function | 1159 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
+| `takeover(root, *, home) -> dict` | function | 1332 | Everything the receiving side checks before continuing, in one report. |
+| `inspect_python_safety(root, target, state, checkpoint, python)` | function | 1523 | Read a phase checkpoint as a hint without executing a candidate test. |
+| `main(argv) -> int` | function | 1552 | (no docstring) |
 
 ## skills.disk-cleanup.scripts.disk_cleanup — `skills/disk-cleanup/scripts/disk_cleanup.py`
 Components: cleanup.scan
@@ -938,29 +997,31 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
 | `phase_branch_command(pl, args)` | function | 3799 | (no docstring) |
 | `validate_requirements(pl, completed) -> int` | function | 3834 | (no docstring) |
 | `cmd_activate(pl, args) -> dict` | function | 3850 | (no docstring) |
-| `phase_reach_evidence(pl, nn, state, mode)` | function | 3868 | Capture the reach baseline on entry and verify it before marking completion. |
-| `cmd_complete(pl, args) -> dict` | function | 3914 | (no docstring) |
-| `module_name(token)` | function | 3962 | (no docstring) |
-| `cmd_migration_check(pl, args) -> dict` | function | 3972 | (no docstring) |
-| `golden_base(pl, state, explicit)` | function | 4001 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
-| `rehearsal_json(value) -> str` | function | 4015 | (no docstring) |
-| `rehearsal_store(path, value) -> None` | function | 4019 | Publish a completed receipt or probe result without exposing a partial write. |
-| `rehearsal_folder(pl, nn) -> Path` | function | 4032 | (no docstring) |
-| `rehearsal_snapshot(root, paths) -> tuple` | function | 4042 | Hash tracked and nonignored untracked files, including Git's executable mode. |
-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 4077 | Only committed, unmodified records for this exact launch are potential overrides. |
-| `cmd_rehearsal(pl, args) -> dict` | function | 4102 | (no docstring) |
-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 4181 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 4226 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
-| `probe_rehearsals(pl, nn) -> list` | function | 4277 | (no docstring) |
-| `check_rehearsal_probes(pl, nn) -> list` | function | 4281 | (no docstring) |
-| `cmd_golden_diff(pl, args) -> dict` | function | 4285 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
-| `cmd_evidence_check(pl, args) -> dict` | function | 4305 | (no docstring) |
-| `trial_checker(pl) -> Path` | function | 4350 | (no docstring) |
-| `judge_phase_facts(pl, facts, family) -> list` | function | 4367 | (no docstring) |
-| `cmd_facts(pl, args) -> dict` | function | 4392 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
-| `build_parser() -> Parser` | function | 4458 | (no docstring) |
-| `render_md(env) -> str` | function | 4560 | (no docstring) |
-| `main(argv) -> int` | function | 4580 | (no docstring) |
+| `protected_safety_tool(root, revision, directory)` | function | 3868 | Copy committed verifier modules before trusting code selected by a phase. |
+| `phase_safety_contracts(pl, nn, target, mode, python)` | function | 3889 | Use the shared comparison at regular phase entry and completion. |
+| `phase_reach_evidence(pl, nn, state, mode, python)` | function | 3924 | Capture the reach baseline on entry and verify it before marking completion. |
+| `cmd_complete(pl, args) -> dict` | function | 3971 | (no docstring) |
+| `module_name(token)` | function | 4019 | (no docstring) |
+| `cmd_migration_check(pl, args) -> dict` | function | 4029 | (no docstring) |
+| `golden_base(pl, state, explicit)` | function | 4058 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+| `rehearsal_json(value) -> str` | function | 4072 | (no docstring) |
+| `rehearsal_store(path, value) -> None` | function | 4076 | Publish a completed receipt or probe result without exposing a partial write. |
+| `rehearsal_folder(pl, nn) -> Path` | function | 4089 | (no docstring) |
+| `rehearsal_snapshot(root, paths) -> tuple` | function | 4099 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 4134 | Only committed, unmodified records for this exact launch are potential overrides. |
+| `cmd_rehearsal(pl, args) -> dict` | function | 4159 | (no docstring) |
+| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 4238 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 4283 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+| `probe_rehearsals(pl, nn) -> list` | function | 4334 | (no docstring) |
+| `check_rehearsal_probes(pl, nn) -> list` | function | 4338 | (no docstring) |
+| `cmd_golden_diff(pl, args) -> dict` | function | 4342 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+| `cmd_evidence_check(pl, args) -> dict` | function | 4362 | (no docstring) |
+| `trial_checker(pl) -> Path` | function | 4407 | (no docstring) |
+| `judge_phase_facts(pl, facts, family) -> list` | function | 4424 | (no docstring) |
+| `cmd_facts(pl, args) -> dict` | function | 4449 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+| `build_parser() -> Parser` | function | 4515 | (no docstring) |
+| `render_md(env) -> str` | function | 4620 | (no docstring) |
+| `main(argv) -> int` | function | 4640 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.review_tool — `skills/phase/process-phase/scripts/review_tool.py`
 Components: review.rounds

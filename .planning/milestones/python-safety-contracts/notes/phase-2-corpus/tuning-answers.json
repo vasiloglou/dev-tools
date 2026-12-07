@@ -1,0 +1,42 @@
+{
+  "decode-direct": {
+    "rule": "escaping-json-decode",
+    "expected": "finding"
+  },
+  "decode-helper": {
+    "rule": "escaping-json-decode",
+    "expected": "finding"
+  },
+  "decode-catch": {
+    "rule": "escaping-json-decode",
+    "expected": "clear"
+  },
+  "decode-helper-catch": {
+    "rule": "escaping-json-decode",
+    "expected": "clear"
+  },
+  "decode-dynamic": {
+    "rule": "escaping-json-decode",
+    "expected": "unresolved"
+  },
+  "temporary-direct": {
+    "rule": "temporary-publication-leak",
+    "expected": "finding"
+  },
+  "temporary-helper": {
+    "rule": "temporary-publication-leak",
+    "expected": "finding"
+  },
+  "temporary-managed": {
+    "rule": "temporary-publication-leak",
+    "expected": "clear"
+  },
+  "temporary-finally": {
+    "rule": "temporary-publication-leak",
+    "expected": "clear"
+  },
+  "temporary-dynamic": {
+    "rule": "temporary-publication-leak",
+    "expected": "unresolved"
+  }
+}

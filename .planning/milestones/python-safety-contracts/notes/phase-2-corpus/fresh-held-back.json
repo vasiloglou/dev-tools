@@ -1,0 +1,18 @@
+[
+  {
+    "id": "hb2-decode-else-clause",
+    "source": "import json\ndef parse(text):\n    try:\n        cleaned = text.strip()\n    except ValueError:\n        return None\n    else:\n        return json.loads(cleaned)\ndef entry(text):\n    return parse(text)\n"
+  },
+  {
+    "id": "hb2-decode-through-finally",
+    "source": "import json\ndef decode(blob):\n    return json.loads(blob)\ndef tracked(blob):\n    depth = 1\n    try:\n        return decode(blob)\n    finally:\n        depth = 0\ndef entry(blob):\n    try:\n        return tracked(blob)\n    except ValueError:\n        return None\n"
+  },
+  {
+    "id": "hb2-temporary-unguarded-dump",
+    "source": "import json\nimport os\nimport tempfile\ndef save(data, target):\n    with tempfile.NamedTemporaryFile(mode=\"w\", suffix=\".json\", delete=False) as fh:\n        json.dump(data, fh)\n    try:\n        os.replace(fh.name, target)\n    except BaseException:\n        os.unlink(fh.name)\n        raise\ndef entry(data, target):\n    save(data, target)\n"
+  },
+  {
+    "id": "hb2-temporary-handler-remove",
+    "source": "import os\nfrom tempfile import NamedTemporaryFile\ndef publish(text, target, folder):\n    staging = None\n    try:\n        with NamedTemporaryFile(\"w\", dir=folder, delete=False) as stream:\n            staging = stream.name\n            stream.write(text)\n        os.replace(staging, target)\n    except BaseException:\n        if staging is not None:\n            os.remove(staging)\n        raise\ndef entry(text, target, folder):\n    publish(text, target, folder)\n"
+  }
+]

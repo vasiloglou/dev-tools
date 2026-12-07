@@ -52,3 +52,10 @@ After updating the plugin, run its trusted `skills/commit-checks/scripts/reach_u
 3. Report the proposed SHA, changed paths, obligation count and evidence status. Review and commit the reported project files through the usual workflow. A first adoption with missing receipts is advisory. On an enabled base, missing evidence exits 1. For an explicit deferral run `decline --project .`; use `reconsider --project .` to resume prompts. Preserve custom workflow and hook decisions.
 
 Invoke enable with the project's test Python (for example, .venv/bin/python) and the pinned GND executable on PATH. The enable invocation authorizes the replay in that environment. For automation, inspect returns next_actions. Enable with no existing policy and no selection exits 3 and lists selectable commands. Malformed configuration exits 2.
+
+
+## Standalone Python safety contracts
+
+Run `python_contracts.py compare --repo PROJECT --target TARGET --head HEAD --python TEST_PYTHON` beside the delivered commit-checks scripts. A version 1 `.devtools/python-safety.json` lists contracts, each with its stable ID, owner, promise, pytest node, watched source paths, accepted input paths and required flag. Only protected-base policy is enforced. On first adoption the comparison reports a trial. Use `--inspect` to compute selection without executing target code. A prior JSON result is a hint; run the selected case for current evidence.
+
+When the protected base has enabled Python safety policy, the range command runs the same verifier against committed PR bytes. Use `--safety-python` for the project's test interpreter. Preserve the workflow's protected base runner selection. A hostile product can impersonate test output in an unrestricted process, so the project's execution isolation defines that authority boundary.

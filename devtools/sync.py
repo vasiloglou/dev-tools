@@ -223,6 +223,62 @@ def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
+def read_receipt(project: Path) -> dict:
+    path = project / RECEIPT
+    if not path.is_file():
+        return {}
+    try:
+        receipt = read_json(path)
+        json.dumps(receipt, ensure_ascii=False).encode("utf-8")
+    except UnicodeEncodeError as error:
+        raise SyncError(f"{path}: invalid sync receipt: strings must be valid UTF-8") from error
+    except json.JSONDecodeError as error:
+        raise SyncError(f"{path}: invalid JSON in sync receipt: {error}") from error
+    except UnicodeDecodeError as error:
+        raise SyncError(f"{path}: invalid UTF-8 in sync receipt: {error}") from error
+    except RecursionError as error:
+        raise SyncError(f"{path}: invalid JSON in sync receipt: nesting is too deep") from error
+    except ValueError as error:
+        raise SyncError(f"{path}: invalid JSON in sync receipt: {error}") from error
+
+    def invalid(detail: str) -> None:
+        raise SyncError(f"{path}: invalid sync receipt: {detail}")
+
+    if not isinstance(receipt, dict):
+        invalid("expected a JSON object")
+    files = receipt.get("files")
+    if not isinstance(files, dict):
+        invalid("expected a files object")
+    for name, entry in files.items():
+        if not isinstance(name, str) or not name:
+            invalid("file paths must be nonempty strings")
+        if (Path(name).is_absolute()
+                or ".." in Path(name).parts):
+            invalid("file paths must be relative paths inside the project")
+        if not isinstance(entry, dict):
+            invalid(f"file record for {name!r} must be an object")
+        if (not isinstance(entry.get("sha256"), str)
+                or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"])):
+            invalid(f"file record for {name!r} must have a SHA-256 digest")
+        if (not isinstance(entry.get("mode"), str)
+                or not re.fullmatch(r"0o[0-7]{3,4}", entry["mode"])):
+            invalid(f"file record for {name!r} must have a file mode")
+        if "origin" in entry and not isinstance(entry["origin"], str):
+            invalid(f"file record for {name!r} has an invalid origin")
+    if "shipped" in receipt and (not isinstance(receipt["shipped"], list)
+                                  or not all(isinstance(item, str) for item in receipt["shipped"])):
+        invalid("shipped must be a list of paths")
+    source = receipt.get("source")
+    if "source" in receipt and not isinstance(source, dict):
+        invalid("source must be an object")
+    if isinstance(source, dict):
+        if "commit" in source and source["commit"] is not None and not isinstance(source["commit"], str):
+            invalid("source.commit must be a string or null")
+        if "dirty" in source and type(source["dirty"]) is not bool:
+            invalid("source.dirty must be a boolean")
+    return receipt
+
+
 def source_identity(source_root: Path, config: dict, wanted: dict) -> dict:
     """The dev-tools commit, and whether what the config takes from it has uncommitted changes."""
     def git(*args: str) -> str:
@@ -245,7 +301,7 @@ def warn_if_dirty(source_root: Path, config: dict, wanted: dict) -> None:
 
 def plan(project: Path, wanted: dict[str, dict]) -> tuple[list[dict], list[str]]:
     """Classify every wanted or previously managed file. Returns (actions, refusals)."""
-    managed = read_json(project / RECEIPT).get("files", {})
+    managed = read_receipt(project).get("files", {})
     interrupted = read_json(project / JOURNAL).get("files", {})
     actions, refusals = [], []
     for dest in sorted(set(wanted) | set(managed)):
@@ -523,7 +579,7 @@ def cmd_apply(args) -> int:
     config = read_config(project)
     source_root = open_source(args, args.source.resolve())
     wanted = desired_files(source_root, config, project)
-    receipt_before = read_json(project / RECEIPT)
+    receipt_before = read_receipt(project)
     report = unit_report(source_root, config, wanted, receipt_before)
     warn_if_dirty(source_root, config, wanted)
     actions, _ = plan(project, wanted)
@@ -586,7 +642,7 @@ def cmd_apply(args) -> int:
 
 def cmd_check(args) -> int:
     project = args.project.resolve()
-    receipt = read_json(project / RECEIPT)
+    receipt = read_receipt(project)
     if not receipt:
         raise SyncError(f"{project / RECEIPT} not found; run apply first")
     problems = []
@@ -1000,7 +1056,7 @@ def covered(project: Path) -> tuple[set[str], set[str], set[str]]:
         for entry in read_config(project).get("sync", []):
             wanted.add(str(entry.get("dest", "")).rstrip("/"))
             old.add(str(entry.get("replaces", "")).rstrip("/"))
-    return wanted, set(read_json(project / RECEIPT).get("files", {})), old - {""}
+    return wanted, set(read_receipt(project).get("files", {})), old - {""}
 
 
 def tracked(project: Path, path: str) -> bool:
@@ -1122,7 +1178,7 @@ def unit_marks(source_root: Path, project: Path) -> dict[str, str]:
         config = read_config(project)
         wanted = desired_files(source_root, config, project)
         declined, _ = declined_paths(config, shipped_units(source_root))
-        report = unit_report(source_root, config, wanted, read_json(project / RECEIPT))
+        report = unit_report(source_root, config, wanted, read_receipt(project))
     except SyncError:
         return {}
     marks = {row["unit"]: f"  [named by {row['by'][0]}]" for row in report["named"]}

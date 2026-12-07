@@ -37,6 +37,12 @@ Use the project's commit-checks companion when the cumulative base enables `.dev
 
 A growing existing function requires head evidence at the configured threshold (30 added code lines by default). Investigate deleted definitions, modules and changed function arms at base. Supply a disposition and behavioral replay for each required relationship. Use the verifier's returned obligation IDs. Missing or stale evidence refuses phase completion. Reachability gaps and dead-code candidates inform the owner's decision. The standalone PR uses the same cumulative obligations; phase-local removals also need the recorded phase-start comparison.
 
+## Python safety contract evidence
+
+For projects with an enabled `.devtools/python-safety.json`, run the delivered `python_contracts.py begin --target TARGET --state PHASE-SAFETY-START.json --trusted` before edits. Retain the exact start file and its Git ref with the phase. Stage the intended product and verification inputs before `python_contracts.py phase --target TARGET --state PHASE-SAFETY-START.json --output PHASE-SAFETY-REPORT.json --trusted`. Use the project test interpreter through `--python`. List this command and its exit in the phase record.
+
+A previous report is a recovery hint. A fresh checkout can inspect it with `--inspect --prior REPORT`; inspection does not execute the cases and cannot satisfy the phase gate. Restore a missing start ref from the originating checkout. A standalone PR uses its own cumulative merge base.
+
 ## Summary
 
 **What:** one phase of a milestone, executed end to end under the plan's

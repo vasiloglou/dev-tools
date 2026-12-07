@@ -1,0 +1,272 @@
+diff --git a/examples/python-safety/README.md b/examples/python-safety/README.md
+new file mode 100644
+index 0000000..fbbb154
+--- /dev/null
++++ b/examples/python-safety/README.md
+@@ -0,0 +1,17 @@
++# Reproduce the local Python safety pilot
++
++From the dev-tools checkout, run the comparison with the exact interpreter that has pytest. This creates disposable Git repositories and never fetches project code from a remote.
++
++```sh
++uv run --offline --no-project --python 3.13 --with pytest python examples/python-safety/pilot.py --repo .
++```
++
++The developer checkout keeps its production state. The script clones its committed revision into a disposable project, and it creates a separate minimal adopter. Each pair compares the disabled and enabled policy against the same product edit. The first observation is retained separately, then five warm pairs determine the median added time. The script does not flush the operating-system caches.
++
++The controlled outcomes support narrow claims. A seeded failure exits 0 in the first adoption trial with a recorded violation, and exits 1 when the same contract is already required. The deadline example checks a normal child and a stalled child under an independent watchdog. The retention example reports live object counts and allocation differences. Tailor both workloads to the adopter’s actual public behaviour before applying their thresholds.
++
++For the phase-to-phase scenario from a fresh clone, run:
++
++```sh
++uv run --offline --no-project --python 3.13 --with pytest python -m pytest tests/test_python_safety_workflow.py::test_workflow_recovers_after_rename_without_believing_candidate_report -q
++```
+diff --git a/examples/python-safety/pilot.py b/examples/python-safety/pilot.py
+new file mode 100644
+index 0000000..eefa08e
+--- /dev/null
++++ b/examples/python-safety/pilot.py
+@@ -0,0 +1,169 @@
++"""Reproduce local adoption and timing controls on dev-tools and a small Python project."""
++
++import argparse
++import hashlib
++import json
++from pathlib import Path
++import platform
++import statistics
++import subprocess
++import sys
++import tempfile
++import time
++
++ROOT = Path(__file__).resolve().parents[2]
++RUNNER = ROOT / "skills/commit-checks/scripts/python_contracts.py"
++WORKLOAD = Path(__file__).with_name("workloads.py")
++POLICY = Path(".devtools/python-safety.json")
++ROUNDS = 5
++
++
++def git(repo, *args):
++    return subprocess.check_output(["git", "-C", str(repo), *args], text=True, stderr=subprocess.PIPE).strip()
++
++
++def configure(repo):
++    git(repo, "config", "user.name", "Python safety example")
++    git(repo, "config", "user.email", "python-safety@example.invalid")
++    git(repo, "config", "core.hooksPath", str(repo / ".unused-hooks"))
++
++
++def save(repo, *paths):
++    git(repo, "add", "--", *paths)
++    git(repo, "commit", "-qm", "Python safety trial input")
++    return git(repo, "rev-parse", "HEAD")
++
++
++def contract(identifier, node, watch):
++    return {"id": identifier, "owner": "pilot maintainer", "promise": "Exercise the public failure behaviour",
++            "nodeid": node, "inputs": [node.split("::", 1)[0]], "watch": [watch], "required": True}
++
++
++def write_policy(repo, contracts):
++    path = repo / POLICY
++    path.parent.mkdir(exist_ok=True)
++    path.write_text(json.dumps({"version": 1, "contracts": contracts}, indent=2) + "\n")
++
++
++def independent(repo):
++    repo.mkdir()
++    git(repo, "init", "-qb", "main")
++    configure(repo)
++    (repo / "app.py").write_text("import json\n\n"
++        "def read(text):\n    try:\n        return json.loads(text)\n"
++        "    except json.JSONDecodeError:\n        return 2\n\n"
++        "def publish(path):\n    try:\n        path.write_text('ready')\n"
++        "    except OSError:\n        return 2\n    return 0\n")
++    (repo / "tests").mkdir()
++    (repo / "tests/test_boundary.py").write_text("from app import publish, read\n\n"
++        "def test_receipt():\n    assert read('{') == 2\n\n"
++        "def test_report(tmp_path):\n    assert publish(tmp_path) == 2\n")
++    save(repo, "app.py", "tests/test_boundary.py")
++    return [contract("sync.receipt-input", "tests/test_boundary.py::test_receipt", "app.py"),
++            contract("reach.report-publication", "tests/test_boundary.py::test_report", "app.py")]
++
++
++def product(repo, source):
++    git(source, "clone", "-q", "--shared", str(source), str(repo))
++    configure(repo)
++    return [
++        contract("sync.receipt-input", "tests/test_sync.py::test_safety_contract_bad_receipt_cli[truncated]", "devtools/sync.py"),
++        contract("reach.report-publication", "tests/test_reach_gate.py::test_safety_contract_report_directory",
++                 "skills/commit-checks/scripts/reach_gate.py"),
++    ]
++
++
++def change(repo, parent, paths):
++    git(repo, "checkout", "--quiet", "--detach", parent)
++    for path in paths:
++        with (repo / path).open("a", encoding="utf-8") as stream:
++            stream.write("\n# Seeded pilot change, same public behaviour.\n")
++    return save(repo, *paths)
++
++
++def compare(repo, python, base, head):
++    started = time.monotonic()
++    command = [python, "-I", str(RUNNER), "compare", "--repo", str(repo), "--target", base,
++               "--head", head, "--python", python]
++    done = subprocess.run(command, capture_output=True, text=True, timeout=90)
++    elapsed = time.monotonic() - started
++    report = json.loads(done.stdout)
++    return {"exit": done.returncode, "seconds": round(elapsed, 6),
++            "base": base, "head": head, "status": report["status"],
++            "selected": report["selected"], "violations": report["violations"],
++            "unverified": report["unverified"]}
++
++
++def timing(repo, python, disabled, enabled, selected, ceiling):
++    pairs = []
++    for repetition in range(ROUNDS + 1):
++        inputs = [("disabled", disabled), ("enabled", enabled)]
++        if repetition % 2:
++            inputs.reverse()
++        pair = {name: compare(repo, python, *endpoints) for name, endpoints in inputs}
++        assert pair["disabled"]["status"] == "disabled" and pair["disabled"]["exit"] == 0, pair
++        assert pair["enabled"]["selected"] == selected and pair["enabled"]["exit"] == 0, pair
++        assert pair["enabled"]["unverified"] == 0, pair
++        pair["added_seconds"] = round(pair["enabled"]["seconds"] - pair["disabled"]["seconds"], 6)
++        pairs.append(pair)
++    median = statistics.median(row["added_seconds"] for row in pairs[1:])
++    return {"initial_pair": pairs[0], "warm_pairs": pairs[1:], "median_added_seconds": median,
++            "target_seconds": ceiling, "within_target": median <= ceiling}
++
++
++def trial(repo, python, contracts, source_kind):
++    original = git(repo, "rev-parse", "HEAD")
++    paths = sorted({path for row in contracts for path in row["watch"]})
++    disabled_unrelated = change(repo, original, ["pilot-unrelated.md"])
++    disabled_selected = change(repo, original, paths)
++    git(repo, "checkout", "--quiet", "--detach", original)
++    write_policy(repo, contracts)
++    enabled = save(repo, str(POLICY))
++    enabled_unrelated = change(repo, enabled, ["pilot-unrelated.md"])
++    enabled_selected = change(repo, enabled, paths)
++    no_case = timing(repo, python, (original, disabled_unrelated), (enabled, enabled_unrelated), 0, 5)
++    direct_cases = timing(repo, python, (original, disabled_selected), (enabled, enabled_selected), 2, 30)
++    git(repo, "checkout", "--quiet", "--detach", enabled)
++    path = repo / ("devtools/sync.py" if source_kind == "dev-tools" else "app.py")
++    data = path.read_text()
++    old = "invalid JSON in sync receipt" if source_kind == "dev-tools" else "except json.JSONDecodeError:\n        return 2"
++    new = "seeded replacement diagnostic" if source_kind == "dev-tools" else "except json.JSONDecodeError:\n        return 1"
++    assert data.count(old) == 1
++    path.write_text(data.replace(old, new))
++    faulty = save(repo, str(path.relative_to(repo)))
++    adopted = compare(repo, python, original, faulty)
++    protected = compare(repo, python, enabled, faulty)
++    assert (adopted["exit"], adopted["status"], adopted["violations"]) == (0, "trial", 1), adopted
++    assert (protected["exit"], protected["status"], protected["violations"]) == (1, "enforced", 1), protected
++    return {"source_revision": original, "no_selection": no_case, "two_cases": direct_cases,
++            "seeded_trial": adopted, "seeded_required": protected}
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--repo", type=Path, default=ROOT)
++    parser.add_argument("--python", default=sys.executable)
++    args = parser.parse_args()
++    python = args.python
++    if "/" in python:
++        python = str(Path(python).absolute())
++    with tempfile.TemporaryDirectory(prefix="safety-pilot-") as temporary:
++        parent = Path(temporary).resolve()
++        devtools = parent / "dev-tools"
++        adopter = parent / "independent"
++        dev_contracts = product(devtools, args.repo.resolve())
++        single_contracts = independent(adopter)
++        runs = {"dev-tools": trial(devtools, python, dev_contracts, "dev-tools"),
++                "independent": trial(adopter, python, single_contracts, "independent")}
++    workloads = {}
++    for name in ("deadline", "retention"):
++        output = subprocess.check_output([python, str(WORKLOAD), name], text=True, timeout=10)
++        workloads[name] = json.loads(output)
++    print(json.dumps({"system": platform.platform(), "python": subprocess.check_output(
++        [python, "-I", "--version"], text=True, timeout=10).strip(),
++        "runner_sha256": hashlib.sha256(RUNNER.read_bytes()).hexdigest(),
++        "pilot": runs, "workloads": workloads}, indent=2, sort_keys=True))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/examples/python-safety/workloads.py b/examples/python-safety/workloads.py
+new file mode 100644
+index 0000000..40c135d
+--- /dev/null
++++ b/examples/python-safety/workloads.py
+@@ -0,0 +1,68 @@
++"""Run controlled deadline and retained-object examples for Python safety contracts."""
++
++import argparse
++from collections import deque
++import json
++import subprocess
++import sys
++import time
++import tracemalloc
++
++DEADLINE = 2
++BATCH = 20
++WARMUP = 2
++OBSERVATIONS = 5
++
++
++def child(code):
++    started = time.monotonic()
++    with subprocess.Popen([sys.executable, "-I", "-B", "-c", code],
++                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
++                          stderr=subprocess.DEVNULL) as process:
++        timed_out = False
++        try:
++            process.wait(timeout=DEADLINE)
++        except subprocess.TimeoutExpired:
++            timed_out = True
++            process.kill()
++            process.wait(timeout=DEADLINE)
++    return {"timed_out": timed_out, "returncode": process.returncode,
++            "elapsed_seconds": round(time.monotonic() - started, 6)}
++
++
++def deadline():
++    return {"deadline_seconds": DEADLINE, "normal": child("pass"),
++            "stalled": child("import time; time.sleep(20)")}
++
++
++def observe(registry):
++    tracemalloc.start()
++    try:
++        for _ in range(WARMUP):
++            registry.extend(bytearray(128) for _ in range(BATCH))
++        baseline = tracemalloc.take_snapshot()
++        counts, differences = [], []
++        for _ in range(OBSERVATIONS):
++            registry.extend(bytearray(128) for _ in range(BATCH))
++            counts.append(len(registry))
++            snapshot = tracemalloc.take_snapshot()
++            differences.append(sum(row.size_diff for row in snapshot.compare_to(baseline, "filename")))
++    finally:
++        tracemalloc.stop()
++    return {"retained": counts, "allocation_diff_bytes": differences}
++
++
++def retention():
++    return {"warmup_batches": WARMUP, "batch_size": BATCH,
++            "growing": observe([]), "bounded": observe(deque(maxlen=BATCH))}
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("workload", choices=["deadline", "retention"])
++    args = parser.parse_args()
++    print(json.dumps(deadline() if args.workload == "deadline" else retention(), sort_keys=True))
++
++
++if __name__ == "__main__":
++    main()

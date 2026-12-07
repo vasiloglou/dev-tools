@@ -7,11 +7,14 @@ if sys.version_info < (3, 11):  # toolchain minimum
     raise SystemExit(2)
 
 import ast
+import builtins
 from collections import Counter, defaultdict
 import hashlib
 from importlib.metadata import EntryPoint
 import importlib.util
+import importlib.machinery
 import posixpath
+import sysconfig
 import json
 from pathlib import Path
 import tempfile
@@ -1173,6 +1176,723 @@ def dispatch_context(idx, registrations, gaps):
     return dict(unique_gaps=sum(row["count"] for row in groups), groups=groups, suggestions=suggestions)
 
 
+SAFETY_TEMPORARY = "temporary-publication-leak"
+
+SAFETY_DECODE = "escaping-json-decode"
+
+def safety_nodes(function):
+    """Index lexical parents without crossing into a nested definition."""
+    parents = {}
+    pending = [function]
+    while pending:
+        parent = pending.pop()
+        for child in ast.iter_child_nodes(parent):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                continue
+            parents[child] = parent
+            pending.append(child)
+    return parents
+
+def protected_tries(node, parents):
+    """Yield handlers covering this site, from the innermost out."""
+    while node in parents:
+        parent = parents[node]
+        if isinstance(parent, ast.Try) and node in parent.body:
+            yield parent
+        node = parent
+
+def safety_name(node, names):
+    if isinstance(node, ast.Name):
+        binding = names.get(node.id, ("builtin", node.id))
+        return binding[1] if binding[0] in ("builtin", "module", "symbol") else ""
+    if isinstance(node, ast.Attribute):
+        qualifier = safety_name(node.value, names)
+        if qualifier.split(":")[0].split(".")[0] in {"json", "os", "pathlib", "contextlib"}:
+            return f"{qualifier.replace(':', '.')}:{node.attr}"
+    return ""
+
+def matches_handler(handler, names, types):
+    if handler.type is None:
+        return True
+    alternatives = handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type]
+    return any(safety_name(item, names) in types for item in alternatives)
+
+def possibly_reraises_json(statement, names, classes):
+    if not isinstance(statement, ast.Raise):
+        return False
+    call = statement.exc
+    if not isinstance(call, ast.Call):
+        return True
+    target = safety_name(call.func, names)
+    builtin = getattr(builtins, target, None)
+    if isinstance(builtin, type) and issubclass(builtin, BaseException):
+        return False
+    if isinstance(call.func, ast.Name):
+        binding = names.get(call.func.id, UNKNOWN)
+        if binding[0] == "definition" and binding[1] in classes:
+            definition = classes[binding[1]]
+            if len(definition.bases) == 1:
+                ancestor = getattr(builtins, safety_name(definition.bases[0], names), None)
+                if isinstance(ancestor, type) and issubclass(ancestor, BaseException):
+                    return False
+    return True
+
+def decode_handled(node, parents, names, classes):
+    types = {"json:JSONDecodeError", "json.decoder:JSONDecodeError", "ValueError", "Exception", "BaseException"}
+    for block in protected_tries(node, parents):
+        for handler in block.handlers:
+            if matches_handler(handler, names, types):
+                body = ast.Module(body=handler.body, type_ignores=[])
+                if not any(possibly_reraises_json(statement, names, classes)
+                           for statement in safety_nodes(body)):
+                    return True
+                break
+    return False
+
+def matches_temporary_name(node, aliases, names):
+    if isinstance(node, ast.Name):
+        return node.id in aliases
+    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+        return node.attr == "name" and (node.value.id, "name") in aliases
+    return (
+        isinstance(node, ast.Call)
+        and safety_name(node.func, names) == "pathlib:Path"
+        and len(node.args) == 1
+        and matches_temporary_name(node.args[0], aliases, names)
+    )
+
+def temporary_aliases(handle, parents, acquire, names):
+    aliases = {(handle, "name")}
+    assignments = sorted(
+        (node for node in parents if isinstance(node, (ast.Assign, ast.AnnAssign)) and
+         (node.lineno, node.col_offset) > (acquire.lineno, acquire.col_offset)),
+        key=lambda node: (node.lineno, node.col_offset),
+    )
+    for node in assignments:
+        if matches_temporary_name(node.value, aliases, names):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            aliases.update(target.id for target in targets if isinstance(target, ast.Name))
+    return aliases
+
+class UnresolvedCleanup(ValueError):
+    """The suppress arguments may fail before cleanup starts."""
+
+
+BOUND = ("bound",)
+
+
+def merge_bindings(paths):
+    """A name must exist on every path. Its value may differ across paths."""
+    result = {}
+    for key in set.intersection(*(set(path) for path in paths)):
+        values = {path[key] for path in paths}
+        result[key] = values.pop() if len(values) == 1 else BOUND
+    return result
+
+
+def assigned_names(target):
+    if isinstance(target, ast.Name):
+        yield target.id
+    elif isinstance(target, (ast.Tuple, ast.List)):
+        for item in target.elts:
+            yield from assigned_names(item)
+    elif isinstance(target, ast.Starred):
+        yield from assigned_names(target.value)
+
+
+def interrupted_bindings(env, statements):
+    """A failed reassignment can change identity, but deletion can unbind a name."""
+    affected = writes(statements)
+    removed = set()
+    for statement in statements:
+        for node in ast.walk(statement):
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Del):
+                removed.add(node.id)
+            if isinstance(node, ast.ExceptHandler) and node.name:
+                removed.add(node.name)
+    return {key: BOUND if key in affected else value for key, value in env.items() if key not in removed}
+
+
+def expression_writes(node):
+    """Walrus targets in the evaluated header, stopping at separately evaluated suites."""
+    pending = list(ast.iter_child_nodes(node))
+    while pending:
+        item = pending.pop()
+        if isinstance(item, (ast.stmt, ast.ExceptHandler, ast.withitem, ast.match_case)):
+            continue
+        if isinstance(item, ast.NamedExpr):
+            yield item.target.id
+        if isinstance(item, ast.Lambda):
+            pending.append(item.args)  # Defaults execute now. The lambda body has its own scope.
+        else:
+            pending.extend(ast.iter_child_nodes(item))
+
+
+def possible_module_bindings(tree, name, package):
+    """Collect lexical module writes, including conditional ones, without entering inner scopes."""
+    possible = set()
+    stars = set()
+    pending = list(tree.body)
+    while pending:
+        node = pending.pop()
+        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            possible.add(node.name)
+            possible.update(expression_writes(node))
+            continue
+        if isinstance(node, ast.ImportFrom):
+            try:
+                origin = importlib.util.resolve_name("." * node.level + (node.module or ""), package)
+            except ImportError:
+                continue
+            for item in node.names:
+                if item.name == "*":
+                    stars.add(origin)
+                elif origin != name or (item.asname and item.asname != item.name):
+                    possible.add(item.asname or item.name)
+            continue
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            possible.add(node.id)
+        elif isinstance(node, ast.alias):
+            possible.add(node.asname or node.name.split(".")[0])
+        elif isinstance(node, (ast.MatchAs, ast.MatchStar, ast.ExceptHandler)) and node.name:
+            possible.add(node.name)
+        elif isinstance(node, ast.MatchMapping) and node.rest:
+            possible.add(node.rest)
+        pending.extend(ast.iter_child_nodes(node))
+    return possible, stars
+
+
+def forget_assignment_expressions(env, node):
+    """Evaluation may replace an existing binding, including on a short-circuited path."""
+    targets = expression_writes(node)
+    if isinstance(node, ast.NamedExpr):
+        targets = (node.target.id, *targets)
+    for name in targets:
+        if name in env:
+            env[name] = BOUND
+
+
+class CleanupBindings:
+    """Definite bindings on completion and at entry to each suppress call."""
+
+    def __init__(self, index):
+        self.index = index
+        self.cache = {}
+        self.active = set()
+        self.possible = {}
+        self.at = {}
+
+    def namespace(self, name):
+        if name in self.cache:
+            return self.cache[name]
+        if name in self.active:
+            return {}, set()
+        self.active.add(name)
+        try:
+            result = self.read_namespace(name)
+        finally:
+            self.active.remove(name)
+        self.cache[name] = result
+        return result
+
+    def read_namespace(self, name):
+        root = name.split(".")[0]
+        if name in self.index.modules:
+            path, tree = self.index.modules[name]
+        elif root in self.index.modules or root not in sys.stdlib_module_names:
+            return {}, set()
+        else:
+            # multiprocessing builds its API from the interpreter's default
+            # context at import time. It has no static table of those attributes.
+            if name == "multiprocessing":
+                import multiprocessing
+            loaded = sys.modules.get(name)
+            if loaded is not None:
+                members = {key: (("module", value.__name__) if isinstance(value, type(sys)) else BOUND)
+                           for key, value in vars(loaded).items()}
+                public = vars(loaded).get("__all__", [k for k in members if not k.startswith("_")])
+                return members, set(public)
+            base = Path(sysconfig.get_path("stdlib")).joinpath(*name.split("."))
+            path = base.with_suffix(".py")
+            if not path.is_file():
+                path = base / "__init__.py"
+            if not path.is_file():
+                exports = set(native_stdlib_exports(name))
+                return dict.fromkeys(exports, BOUND), exports
+            tree = ast.parse(path.read_bytes())
+        package = name if path.stem == "__init__" else name.rpartition(".")[0]
+        self.possible[name] = possible_module_bindings(tree, name, package)
+        members = self.suite(tree.body, {}, package)
+        public = {k for k in members if isinstance(k, str) and not k.startswith("_")}
+        if "__all__" in members:
+            export_list = members["__all__"]
+            public = set(export_list[1]) if export_list[0] == "exports" else set()
+        return members, public.intersection(members)
+
+    def suite(self, body, initial, package, observe=False):
+        env = initial.copy()
+        for node in body:
+            forget_assignment_expressions(env, node)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                env[node.name] = BOUND
+            elif isinstance(node, ast.Import):
+                for item in node.names:
+                    top = item.name.split(".")[0]
+                    env[item.asname or top] = ("module", item.name if item.asname else top)
+                    parts = item.name.split(".")
+                    for i in range(2, len(parts) + 1):
+                        env[("imported", ".".join(parts[:i]))] = BOUND
+            elif isinstance(node, ast.ImportFrom):
+                try:
+                    origin = importlib.util.resolve_name("." * node.level + (node.module or ""), package)
+                except ImportError:
+                    continue
+                parts = origin.split(".")
+                for length in range(2, len(parts) + 1):
+                    env[("imported", ".".join(parts[:length]))] = BOUND
+                for item in node.names:
+                    if item.name == "*":
+                        members, public = self.namespace(origin)
+                        env.update({key: members[key] for key in public})
+                    else:
+                        env[item.asname or item.name] = ("symbol", origin + ":" + item.name)
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None:
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                for target in targets:
+                    if (isinstance(target, ast.Subscript) and isinstance(target.value, ast.Attribute)
+                            and target.value.attr == "modules" and isinstance(target.value.value, ast.Name)
+                            and env.get(target.value.value.id) == ("module", "sys")
+                            and isinstance(target.slice, ast.Name) and target.slice.id == "__name__"
+                            and isinstance(node.value, ast.Name)):
+                        replacement = env.get(node.value.id, UNKNOWN)
+                        if replacement[0] == "module":
+                            env = self.namespace(replacement[1])[0].copy()
+                    else:
+                        value = BOUND
+                        if isinstance(target, ast.Name) and target.id == "__all__" and isinstance(node.value, (ast.Tuple, ast.List)):
+                            if all(isinstance(item, ast.Constant) and isinstance(item.value, str) for item in node.value.elts):
+                                value = ("exports", tuple(item.value for item in node.value.elts))
+                        for key in assigned_names(target):
+                            env[key] = value
+            elif isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name):
+                if node.target.id in env:
+                    env[node.target.id] = BOUND
+            elif (isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
+                    and isinstance(node.value.func, ast.Attribute) and isinstance(node.value.func.value, ast.Name)
+                    and node.value.func.value.id == "__all__" and "__all__" in env):
+                env["__all__"] = BOUND
+            elif isinstance(node, ast.Delete):
+                for target in node.targets:
+                    for key in assigned_names(target):
+                        env.pop(key, None)
+            elif isinstance(node, ast.If):
+                paths = [self.suite(branch, env, package, observe) for branch in (node.body, node.orelse)]
+                env = merge_bindings(paths)
+            elif isinstance(node, (ast.For, ast.AsyncFor, ast.While)):
+                # At a later iteration any earlier body write may have occurred.
+                repeated = interrupted_bindings(env, node.body)
+                if isinstance(node, (ast.For, ast.AsyncFor)):
+                    repeated.update(dict.fromkeys(assigned_names(node.target), BOUND))
+                self.suite(node.body, repeated, package, observe)
+                exit_state = interrupted_bindings(env, [node])
+                self.suite(node.orelse, exit_state, package, observe)
+                env = exit_state
+            elif isinstance(node, ast.Match):
+                unmatched = env.copy()
+                paths = []
+                for case in node.cases:
+                    matched = unmatched.copy()
+                    matched.update(dict.fromkeys(writes([case.pattern]), BOUND))
+                    if case.guard:
+                        forget_assignment_expressions(matched, case.guard)
+                    paths.append(self.suite(case.body, matched, package, observe))
+                    # Captures may already have run when a pattern or its guard fails.
+                    changes = [case.pattern] + ([case.guard] if case.guard is not None else [])
+                    unmatched = interrupted_bindings(unmatched, changes)
+                env = merge_bindings([unmatched, *paths])
+            elif isinstance(node, (ast.Try, ast.TryStar)):
+                interrupted = interrupted_bindings(env, node.body)
+                normal = self.suite(node.body, env, package, observe)
+                exits = [self.suite(node.orelse, normal, package, observe)]
+                for handler in node.handlers:
+                    if handler.type:
+                        forget_assignment_expressions(interrupted, handler.type)
+                    start = (interrupted_bindings(interrupted, node.handlers) if isinstance(node, ast.TryStar)
+                             else interrupted.copy())
+                    if handler.name:
+                        start[handler.name] = BOUND
+                    end = self.suite(handler.body, start, package, observe)
+                    end.pop(handler.name, None)
+                    exits.append(end)
+                normal = merge_bindings(exits)
+                if node.finalbody and observe:
+                    # A pending exception reaches finally before later assignments.
+                    interrupted = interrupted_bindings(env, [*node.body, *node.handlers, *node.orelse])
+                    self.suite(node.finalbody, interrupted, package, True)
+                env = self.suite(node.finalbody, normal, package)
+            elif isinstance(node, (ast.With, ast.AsyncWith)):
+                inside = env.copy()
+                for item in node.items:
+                    forget_assignment_expressions(inside, item.context_expr)
+                    if observe:
+                        self.at[item.context_expr] = inside.copy()
+                    if item.optional_vars:
+                        inside.update(dict.fromkeys(assigned_names(item.optional_vars), BOUND))
+                end = self.suite(node.body, inside, package, observe)
+                # __exit__ can suppress an exception anywhere in the body.
+                invalid = writes(node.body)
+                env = {k:v for k,v in merge_bindings([inside, end]).items() if k not in invalid}
+            else:
+                for key in writes([node]):
+                    env.pop(key, None)
+        return env
+
+    def possible_attribute(self, owner, member, seen, *, via_star=False):
+        if owner in seen:
+            return True
+        members, _ = self.namespace(owner)
+        names, stars = self.possible.get(owner, ((), ()))
+        if member in names:
+            return True
+        for source in stars:
+            exports, public = self.namespace(source)
+            if exports.get(member) in (("module", owner + "." + member), ("symbol", owner + ":" + member)):
+                continue
+            if member in public:
+                return True
+            explicit = exports.get("__all__")
+            if explicit and explicit[0] == "exports" and member not in explicit[1]:
+                continue
+            if explicit and (explicit[0] == "exports" or "__getattr__" in exports
+                             or "__getattr__" in self.possible.get(source, ((), ()))[0]):
+                # An explicit export list uses attribute lookup, including __getattr__.
+                return True
+            if member.startswith("_") and not explicit:
+                continue
+            if (not exports and source not in self.possible and source.split(".")[0] not in sys.stdlib_module_names):
+                return True
+            if self.possible_attribute(source, member, seen | {owner}, via_star=True):
+                return True
+        # A plain star import enumerates the module dictionary, without invoking __getattr__.
+        return (not via_star and "__getattr__" in names
+                and ("imported", owner + "." + member) not in members)
+
+    def package_attribute(self, owner, member, allow_submodule):
+        members, _ = self.namespace(owner)
+        binding = members.get(member)
+        child = owner + "." + member
+        if binding == ("symbol", owner + ":" + member):
+            return ("module", child)
+        if binding is not None:
+            return binding
+        if (allow_submodule or ("imported", child) in members) and not self.possible_attribute(owner, member, set()):
+            return ("module", child)
+        return UNKNOWN
+
+    def ready(self, arg, env):
+        if isinstance(arg, ast.Name):
+            return (arg.id not in self.captured_writes and
+                    (arg.id in env or (arg.id not in self.locals and hasattr(builtins, arg.id))))
+        if isinstance(arg, ast.Tuple):
+            return all(self.ready(item, env) for item in arg.elts)
+        if isinstance(arg, ast.Attribute):
+            parts = []
+            while isinstance(arg, ast.Attribute):
+                parts.append(arg.attr)
+                arg = arg.value
+            binding = (env.get(arg.id, UNKNOWN) if isinstance(arg, ast.Name)
+                       and arg.id not in self.captured_writes else UNKNOWN)
+            for attr in reversed(parts):
+                seen = set()
+                while binding[0] == "symbol" and binding not in seen:
+                    seen.add(binding)
+                    owner, member = binding[1].split(":")
+                    binding = self.package_attribute(owner, member, True)
+                if binding[0] != "module":
+                    return False
+                module = binding[1]
+                child = module + "." + attr
+                binding = self.package_attribute(module, attr, ("imported", child) in env)
+            return binding != UNKNOWN
+        return isinstance(arg, ast.Constant)
+
+
+def native_stdlib_exports(name):
+    if name not in sys.stdlib_module_names:
+        return ()
+    spec = importlib.util.find_spec(name)
+    if spec is None:
+        return ()
+    native_dir = sysconfig.get_config_var("DESTSHARED") or Path(sys.base_prefix) / "DLLs"
+    if spec.origin != "built-in" and not (
+            isinstance(spec.loader, importlib.machinery.ExtensionFileLoader)
+            and Path(spec.origin).resolve().parent == Path(native_dir).resolve()):
+        return ()
+    try:
+        module = importlib.import_module(name)
+    except ImportError:
+        return ()
+    return vars(module).get("__all__", [key for key in vars(module) if not key.startswith("_")])
+
+
+def temporary_cleanup(body, aliases, names, bindings):
+    # Only skip statements known to fall through without changing a cleanup alias.
+    for statement in body:
+        if isinstance(statement, ast.Pass):
+            continue
+        if (isinstance(statement, ast.AnnAssign) and isinstance(statement.target, ast.Name)
+                and (statement.value is None or isinstance(statement.value, ast.Constant)) and statement.target.id not in aliases
+                and (statement.target.id, "name") not in aliases):
+            continue
+        if (isinstance(statement, ast.Assign) and isinstance(statement.value, ast.Constant)
+                and all(isinstance(t, ast.Name) and t.id not in aliases
+                        and (t.id, "name") not in aliases for t in statement.targets)):
+            continue
+        break
+    else:
+        return False
+    if isinstance(statement, ast.Try):
+        return temporary_cleanup(statement.body, aliases, names, bindings)
+    if isinstance(statement, ast.With) and len(statement.items) == 1:
+        context = statement.items[0].context_expr
+        if not isinstance(context, ast.Call) or safety_name(context.func, names) != "contextlib:suppress" or context.keywords:
+            return False
+        if not temporary_cleanup(statement.body, aliases, names, bindings):
+            return False
+        if context not in bindings.at or not all(bindings.ready(arg, bindings.at[context]) for arg in context.args):
+            raise UnresolvedCleanup("suppress arguments may fail before temporary cleanup")
+        return True
+    if isinstance(statement, ast.If):
+        test = statement.test
+        return (
+            isinstance(test, ast.Compare) and len(test.ops) == 1
+            and isinstance(test.ops[0], ast.IsNot)
+            and isinstance(test.comparators[0], ast.Constant)
+            and test.comparators[0].value is None
+            and matches_temporary_name(test.left, aliases, names)
+            and temporary_cleanup(statement.body, aliases, names, bindings)
+        )
+    if not isinstance(statement, ast.Expr) or not isinstance(statement.value, ast.Call):
+        return False
+    call = statement.value
+    if safety_name(call.func, names) in ("os:unlink", "os:remove") and call.args:
+        return matches_temporary_name(call.args[0], aliases, names)
+    return (isinstance(call.func, ast.Attribute) and call.func.attr == "unlink"
+            and matches_temporary_name(call.func.value, aliases, names))
+
+def temporary_protected(node, parents, aliases, names, types, bindings):
+    exception_reaches_parent = True
+    while node in parents:
+        parent = parents[node]
+        if isinstance(parent, (ast.With, ast.AsyncWith)):
+            exception_reaches_parent = False
+        elif isinstance(parent, ast.Try) and node in parent.body:
+            if temporary_cleanup(parent.finalbody, aliases, names, bindings):
+                return True
+            # An unmodeled inner handler can intercept part of the failure set.
+            # Its enclosing finally still runs, but an outer except need not.
+            if exception_reaches_parent:
+                for handler in parent.handlers:
+                    if matches_handler(handler, names, types) and temporary_cleanup(handler.body, aliases, names, bindings):
+                        return True
+                    first = handler.body[0]
+                    if not isinstance(first, ast.Raise) or first.exc is not None:
+                        exception_reaches_parent = False
+                        break
+        node = parent
+    return False
+
+def temporary_source(call):
+    if call.args:
+        return call.args[0]
+    return next((kw.value for kw in call.keywords if kw.arg == "src"), None)
+
+def unmodeled_temporary_use(function, acquire, parents, handle, aliases, names):
+    for node in ast.walk(function):
+        if not isinstance(node, (ast.Name, ast.Attribute)) or not isinstance(node.ctx, ast.Load):
+            continue
+        if (node.lineno, node.col_offset) <= (acquire.lineno, acquire.col_offset):
+            continue
+        is_handle = isinstance(node, ast.Name) and node.id == handle
+        if not is_handle and not matches_temporary_name(node, aliases, names):
+            continue
+        parent = parents.get(node)
+        if parent is None:
+            return True  # The name is captured inside an unevaluated nested scope.
+        if is_handle and isinstance(parent, ast.Attribute):
+            if parent.attr == "name":
+                continue
+            invocation = parents.get(parent)
+            if (parent.attr in ("write", "writelines", "flush", "fileno", "close")
+                    and isinstance(invocation, ast.Call) and invocation.func is parent):
+                continue
+            return True
+        if isinstance(parent, (ast.Assign, ast.AnnAssign)):
+            targets = parent.targets if isinstance(parent, ast.Assign) else [parent.target]
+            if not is_handle and parent.value is node and all(isinstance(t, ast.Name) for t in targets):
+                continue
+            return True
+        if not is_handle and isinstance(parent, (ast.Return, ast.Compare, ast.keyword, ast.Attribute)):
+            continue
+        if isinstance(parent, ast.Call):
+            if is_handle and safety_name(parent.func, names) != "json:dump":
+                return True
+            continue
+        return True
+    return False
+
+def temporary_effect(function, acquire, parents, external, names, bindings):
+    if any(kw.arg is None for kw in acquire.keywords) or any(isinstance(arg, ast.Starred) for arg in acquire.args):
+        return None, "temporary deletion options are supplied through dynamic arguments"
+    positional_delete = acquire.args[7] if len(acquire.args) > 7 else None
+    delete = next((kw.value for kw in acquire.keywords if kw.arg == "delete"), positional_delete)
+    if delete is None or isinstance(delete, ast.Constant) and bool(delete.value):
+        return None, None
+    if not isinstance(delete, ast.Constant):
+        return None, "temporary deletion mode is dynamic"
+    owner = parents.get(acquire)
+    if not isinstance(owner, ast.withitem) or not isinstance(owner.optional_vars, ast.Name):
+        return None, "temporary ownership binding is unsupported"
+    handle = owner.optional_vars.id
+    aliases = temporary_aliases(handle, parents, acquire, names)
+    unsupported = unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)
+    replacements = []
+    for call, name in external.items():
+        if name in ("os:replace", "os:rename"):
+            if matches_temporary_name(temporary_source(call), aliases, names):
+                replacements.append(call)
+        elif name in ("<dynamic>", "<local>") or name not in {
+                "json:dump", "os:unlink", "os:remove", "pathlib:Path", "tempfile:NamedTemporaryFile"}:
+            receiver = call.func.value if isinstance(call.func, ast.Attribute) else None
+            if (any(matches_temporary_name(arg, aliases, names) for arg in
+                    [*call.args, *(kw.value for kw in call.keywords)])
+                    or matches_temporary_name(receiver, aliases, names)
+                    and call.func.attr not in ("unlink",)):
+                return None, "temporary name passed to a publisher with unknown ownership"
+    if unsupported:
+        return None, "temporary name used through an unsupported ownership expression"
+    if not replacements:
+        return None, None
+    broad = {"Exception", "BaseException"}
+    io_errors = broad | {"OSError"}
+    operations = dict.fromkeys(replacements, io_errors)
+    for call in parents:
+        if not isinstance(call, ast.Call) or (call.lineno, call.col_offset) <= (acquire.lineno, acquire.col_offset):
+            continue
+        method = call.func
+        if (isinstance(method, ast.Attribute) and isinstance(method.value, ast.Name)
+                and method.value.id == handle and method.attr in {"write", "writelines", "flush", "fileno", "close"}):
+            operations[call] = io_errors
+    for call, name in external.items():
+        if name == "json:dump" and len(call.args) >= 2:
+            stream = call.args[1]
+            if isinstance(stream, ast.Name) and stream.id == handle:
+                operations[call] = broad
+    effect = gap = None
+    for call, types in operations.items():
+        try:
+            protected = temporary_protected(call, parents, aliases, names, types, bindings)
+        except UnresolvedCleanup as error:
+            gap = str(error)
+        else:
+            if not protected and effect is None:
+                effect = call
+    return effect, gap
+
+
+def known_builtin_boundary(call, names):
+    if not isinstance(call.func, ast.Name) or call.func.id in names:
+        return False
+    target = getattr(builtins, call.func.id, None)
+    return target is print or isinstance(target, type) and issubclass(target, BaseException)
+
+def safety_report(args, root, dirs, revision, idx):
+    if (not args["entry"] or any(args[key] for key in ("script", "console", "context", "target"))
+            or args["profile"] != "selected"):
+        raise ValueError("safety requires explicit --entry and supports --source-dir only")
+    findings, unresolved = [], []
+    bindings = CleanupBindings(idx)
+    for entry in dict.fromkeys(args["entry"]):
+        if entry not in idx.functions:
+            raise ValueError(f"unknown root: {entry}")
+        extraction = Extraction(idx, {})
+        extraction.analyze(entry)
+        edges = defaultdict(list)
+        for caller, loc, callee in extraction.edges:
+            if loc and extraction.owners.get(callee) in idx.functions:
+                edges[caller].append((loc, callee))
+        pending = [(extraction.entry, (), False)]
+        seen = set()
+        while pending:
+            context, prefix, handled = pending.pop()
+            if (context, handled) in seen:
+                continue
+            seen.add((context, handled))
+            owner = extraction.owners[context]
+            mod = owner.split(":", 1)[0]
+            path = idx.modules[mod][0]
+            parents = safety_nodes(idx.functions[owner])
+            names = dict(idx.names[mod])
+            function = idx.functions[owner]
+            globals_at_entry = bindings.namespace(mod)[0]
+            argspec = function.args
+            parameters = [*argspec.posonlyargs, *argspec.args, *argspec.kwonlyargs, argspec.vararg, argspec.kwarg]
+            bindings.locals = writes(function.body) | {p.arg for p in parameters if p is not None}
+            # Nested functions can change a captured binding between two observed statements.
+            bindings.captured_writes = set()
+            for scope in ast.walk(function):
+                if scope is function or not isinstance(scope, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                    continue
+                captured = {key for decl in ast.walk(scope) if isinstance(decl, (ast.Nonlocal, ast.Global))
+                            for key in decl.names}
+                bindings.captured_writes.update(captured.intersection(writes(scope.body)))
+            local = {k:v for k,v in globals_at_entry.items() if k not in bindings.locals}
+            local.update({p.arg: BOUND for p in parameters if p is not None})
+            bindings.suite(function.body, local, mod if path.stem == "__init__" else mod.rpartition(".")[0], True)
+            names.update(dict.fromkeys(bindings.locals, UNKNOWN))
+            cleanup_names = {k:v for k,v in names.items() if k in globals_at_entry or k in bindings.locals}
+            for key, value in list(cleanup_names.items()):
+                if value[0] in ("module", "symbol") and value[1].split(":")[0].split(".")[0] in idx.modules:
+                    cleanup_names[key] = UNKNOWN
+            calls = {site(path, node): node for node in parents if isinstance(node, ast.Call)}
+            external = {}
+            for loc, call in calls.items():
+                reasons = extraction.gaps.get((context, loc), set())
+                if isinstance(reasons, str):
+                    reasons = {reasons}
+                external_reasons = sorted(reason.removeprefix("external call ")
+                                          for reason in reasons if reason.startswith("external call "))
+                if external_reasons:
+                    external[call] = external_reasons[0]
+                elif reasons and not known_builtin_boundary(call, names):
+                    external[call] = "<dynamic>"
+                    if not handled and not decode_handled(call, parents, names, idx.classes):
+                        unresolved.append(dict(rules=[SAFETY_DECODE], root=entry, site=loc,
+                                               reason="; ".join(sorted(reasons))))
+            for loc, _ in edges[context]:
+                if loc in calls and calls[loc] not in external:
+                    external[calls[loc]] = "<local>"
+            for call, name in external.items():
+                loc = site(path, call)
+                if name == "json:loads" and not handled and not decode_handled(call, parents, names, idx.classes):
+                    findings.append(dict(rule=SAFETY_DECODE, root=entry, site=loc, path=[*prefix, loc]))
+                elif name == "tempfile:NamedTemporaryFile":
+                    effect, gap = temporary_effect(function, call, parents, external, cleanup_names, bindings)
+                    if gap:
+                        unresolved.append(dict(rules=[SAFETY_TEMPORARY], root=entry, site=loc, reason=gap))
+                    if effect:
+                        findings.append(dict(rule=SAFETY_TEMPORARY, root=entry, site=loc,
+                                             path=[*prefix, loc, site(path, effect)]))
+            for loc, callee in sorted(edges[context], reverse=True):
+                if loc in calls:
+                    caught = handled or decode_handled(calls[loc], parents, names, idx.classes)
+                    pending.append((callee, (*prefix, loc), caught))
+    if snapshot(sources(root, dirs)) != revision:
+        raise ValueError("source snapshot changed during query")
+    return dict(version=1, status="complete", advisory=True, snapshot=revision,
+                findings=findings, unresolved=unresolved)
+
+
 def declarations(context, idx, registrations=()):
     grouped = defaultdict(lambda: defaultdict(list))
     loaders = {}
@@ -1242,6 +1962,8 @@ def report(args):
     data = sources(root, dirs)
     revision = snapshot(data)
     idx = Index(data, dirs)
+    if args["mode"] == "safety":
+        return safety_report(args, root, dirs, revision, idx)
     metadata = root / "pyproject.toml"
     pyproject = metadata.read_bytes() if metadata.is_file() else b""
     consoles = tomllib.loads(pyproject.decode()).get("project", {}).get("scripts", {})

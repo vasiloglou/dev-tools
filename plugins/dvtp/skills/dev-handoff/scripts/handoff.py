@@ -991,11 +991,14 @@ def _commit_check_rows(root: Path, passive: bool) -> list[dict]:
                 receipt = ancestor / ".devtools-receipt.json"
                 if not receipt.is_file():
                     continue
-                files = json.loads(receipt.read_bytes())["files"]
-                if files.get(SCRIPT.relative_to(ancestor).as_posix(), {}).get("origin") != "skills/dev-handoff/scripts/handoff.py":
+                records = json.loads(receipt.read_bytes())["files"]
+                files = {Path(name).as_posix(): record for name, record in records.items()}
+                if len(files) != len(records):
+                    raise ValueError("ambiguous file paths in sync receipt")
+                if Path(files.get(SCRIPT.relative_to(ancestor).as_posix(), {}).get("origin") or ".") != Path("skills/dev-handoff/scripts/handoff.py"):
                     continue
                 name = next((name for name, row in files.items()
-                             if row.get("origin") == "skills/commit-checks/scripts/install.py"), None)
+                             if Path(row.get("origin") or ".") == Path("skills/commit-checks/scripts/install.py")), None)
                 if not name:
                     return []
                 nominated = ancestor / name
@@ -1033,7 +1036,7 @@ def _commit_check_rows(root: Path, passive: bool) -> list[dict]:
                              "detail": f"{detail}. Inspect equipment with {inspect}", "fix": "" if direct or manual else inspect}]
                 for script in (installer, installer.with_name("check.py")):
                     recorded = files.get(script.relative_to(ancestor).as_posix(), {})
-                    if (script.resolve() != script or recorded.get("origin") != f"skills/commit-checks/scripts/{script.name}"
+                    if (script.resolve() != script or Path(recorded.get("origin") or ".") != Path("skills/commit-checks/scripts", script.name)
                             or hashlib.sha256(script.read_bytes()).hexdigest() != recorded.get("sha256")):
                         raise ValueError("the installed hook inspector differs from its sync receipt")
                 break
@@ -1517,12 +1520,45 @@ def _render_doctor(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def inspect_python_safety(root, target, state, checkpoint, python):
+    """Read a phase checkpoint as a hint without executing a candidate test."""
+    candidates = [Path(__file__).resolve().parents[2] / "commit-checks/scripts/python_contracts.py",
+                  root / ".devtools/commit-checks/scripts/python_contracts.py",
+                  root / "skills/commit-checks/scripts/python_contracts.py"]
+    tool = next((path for path in candidates if path.is_file()), None)
+    if tool is None:
+        return {"status": "unverified", "reason": "install the Python safety contract runner"}
+    cmd = [sys.executable, "-I", str(tool), "phase", "--repo", str(root),
+           "--target", target, "--state", state, "--inspect", "--python", python or sys.executable]
+    if checkpoint:
+        cmd.extend(("--prior", checkpoint))
+    try:
+        done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=60)
+        result = json.loads(done.stdout)
+        if not isinstance(result, dict):
+            return {"status": "unverified"}
+        if "phase_start" in result and not tool.resolve().is_relative_to(root.resolve()):
+            # Use the launcher selected for takeover, never a checkpoint suggestion.
+            result["next_command"] = shlex.join([arg for arg in cmd if arg != "--inspect"] + ["--trusted"])
+        if done.returncode or result.get("checkpoint") == "missing":
+            result["status"] = "unverified"
+            if result.get("checkpoint") == "missing":
+                result.setdefault("reason", "the previous Python safety report is missing")
+        return result
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {"status": "unverified", "reason": "checkpoint inspection could not complete"}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="handoff.py", description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=("write", "check", "show", "doctor", "ignored", "carry",
                                             "pull", "takeover", "list"))
     parser.add_argument("--base", default=None, help="base branch (default: the project's, see the settings)")
     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
+    parser.add_argument("--safety-target", help="takeover: original Python safety target")
+    parser.add_argument("--safety-state", help="takeover: original Python safety phase anchor")
+    parser.add_argument("--safety-checkpoint", help="takeover: previous Python safety report")
+    parser.add_argument("--safety-python", help="takeover: project test interpreter for the suggested replay")
     parser.add_argument("--repo", default=None, help="repository root (default: this checkout)")
     parser.add_argument("--to", choices=RECEIVERS, default=None, help="write: who continues (default: any)")
     parser.add_argument("--from", dest="sender", default=None, help="write: who is leaving (default: detected)")
@@ -1560,7 +1596,18 @@ def main(argv: list[str] | None = None) -> int:
         return out(notes, _render_available(notes))
     if args.command == "takeover":
         report = takeover(root)
-        return out(report, _render_takeover(report))
+        if args.safety_state:
+            report["python_safety"] = inspect_python_safety(
+                root, args.safety_target or args.base or "main", args.safety_state,
+                args.safety_checkpoint, args.safety_python)
+        rendered = _render_takeover(report)
+        if args.safety_state:
+            safety = report["python_safety"]
+            rendered += "\nPython safety: " + _one_line(safety.get("reason") or safety.get("status", "unverified"))
+            next_step = safety.get("next_command") or safety.get("next_step")
+            if next_step:
+                rendered += "\n  " + _one_line(next_step)
+        return out(report, rendered)
     if args.command == "doctor":
         rows = doctor(root)
         return out(rows, _render_doctor(rows))

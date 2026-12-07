@@ -1,0 +1,342 @@
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index b25a2cf..bef56bc 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -104,55 +104,56 @@ Copy dev-tools skills and scripts into a project and keep the copies honest.
+ | `read_config(project) -> dict` | function | 114 | (no docstring) |
+ | `desired_files(source_root, config, project) -> dict[str, dict]` | function | 144 | Project-relative path -> {data, mode, origin} for everything the config asks for. |
+ | `read_json(path) -> dict` | function | 205 | (no docstring) |
+-| `source_identity(source_root, config) -> dict` | function | 209 | The dev-tools commit, and whether what the config takes from it has uncommitted changes. |
+-| `warn_if_dirty(source_root, config) -> None` | function | 221 | (no docstring) |
+-| `plan(project, wanted) -> tuple[list[dict], list[str]]` | function | 227 | Classify every wanted or previously managed file. Returns (actions, refusals). |
+-| `write_atomic(path, data, mode) -> None` | function | 264 | (no docstring) |
+-| `ignored_by_git(project, paths) -> list[str]` | function | 277 | The paths git would leave out of the repository: ignored and not tracked. Empty outside git. |
+-| `entry_paths(entry, wanted) -> list[str]` | function | 293 | The delivered paths that come from one [[sync]] entry: under its dest, or the dest itself, |
+-| `warn_if_ignored(project, config, wanted) -> None` | function | 301 | Say, per entry, when git ignores files the sync delivers: they would stay out of the repository. |
+-| `git_line(text) -> str` | function | 321 | Git's answer without its one line terminator: a path may end in a space or a newline. |
+-| `resolve_source(path, *, as_is, sources) -> dict` | function | 326 | Which files a run reads for the dev-tools source at ``path``. |
+-| `read_commit(checkout, commit, folder) -> None` | function | 423 | Write every file of ``commit`` under ``folder`` with the mode git records for it (0755 or 0644). |
+-| `open_source(args, path) -> Path` | function | 456 | Resolve the source a command reads, print what was decided, and remember how to clean up. |
+-| `identity(args, source_root, config) -> dict` | function | 475 | The receipt's source: the upstream commit read, or what the checkout says of itself. |
+-| `advise_reachability(project, source_root) -> None` | function | 483 | Offer a project upgrade after a successful sync, including a no-op. |
+-| `cmd_apply(args) -> int` | function | 502 | (no docstring) |
+-| `cmd_check(args) -> int` | function | 568 | (no docstring) |
+-| `kept_lines(data) -> list[tuple[int, str]]` | function | 615 | (line number, stripped text) for the lines that say something; nothing for a binary file. |
+-| `squeeze(text) -> str` | function | 625 | The text with every run of spaces and line breaks as one space, so a re-wrapped sentence still matches. |
+-| `shared(shipped, local) -> float` | function | 630 | The share of the shipped file's lines that the local file also has (lines with a token left out). |
+-| `shipped_files(directory) -> list[Path]` | function | 636 | (no docstring) |
+-| `shipped_units(source_root) -> list[dict]` | function | 640 | What a project can take: each skill directory, the agents directory, and the scripts that stand alone. |
+-| `covers(path, unit) -> bool` | function | 659 | ``path`` is the unit's source or a folder above it, compared by whole path segments. |
+-| `takes(path, unit) -> bool` | function | 665 | A config path and a unit's source meet: equal, or either lies under the other. |
+-| `declined_paths(config, units) -> tuple[list[str], list[str]]` | function | 670 | (the paths ``declined`` lists, those among them that cover no shipped unit). A value that is |
+-| `unit_names(source_root, unit) -> set[str]` | function | 690 | What a file can call the unit: a skill's folder name; for `agents`, each file's name without |
+-| `workflow_folder(unit) -> str \| None` | function | 699 | ``skills/<folder>`` for a unit deeper than one level under ``skills/``; else None. |
+-| `names_in(text, name) -> bool` | function | 705 | The text names ``name`` alone between backticks, or as the folder a relative path climbs into. |
+-| `unit_report(source_root, config, wanted, receipt) -> dict` | function | 710 | What to say about the units the config does not take. Reads only. |
+-| `pending(project, wanted, receipt, source) -> dict \| None` | function | 749 | The files an apply would create, update and delete because the source differs from what the |
+-| `short(commit) -> str` | function | 768 | (no docstring) |
+-| `report_lines(report, behind) -> list[str]` | function | 772 | The lines to print about the units and about being current, in order; empty when there is |
+-| `print_report(report, behind) -> None` | function | 804 | (no docstring) |
+-| `default_source(root) -> Path \| None` | function | 811 | The folder that holds this file, when it is a dev-tools source (every example config is |
+-| `walk(top)` | function | 817 | (regular files, symlinked directories) under a folder, skipping caches and nested checkouts. |
+-| `walk_project(project)` | function | 829 | (regular files, symlinked directories), skipping caches and checkouts nested in the project. |
+-| `other_plans(project, planning) -> list[tuple[str, str]]` | function | 870 | (path, tool) for each other planning tool whose files are here, and for a planning |
+-| `related(name, shipped) -> bool` | function | 892 | `acme-components` and `components-acme` are other names for `components`. |
+-| `literals(script) -> dict` | function | 897 | The top-level `NAME = <literal>` assignments of a script, read without running it. |
+-| `survey(source_root, project) -> dict` | function | 913 | Match what the project has against what dev-tools ships. Reads only. |
+-| `covered(project) -> tuple[set[str], set[str], set[str]]` | function | 977 | (paths the config delivers to, paths in the receipt, old copies it names); empty without a config. |
+-| `tracked(project, path) -> bool` | function | 987 | False only when git answers and knows no file at or under the path. |
+-| `survey_text(source_root, project, result) -> list[str]` | function | 993 | (no docstring) |
+-| `unit_marks(source_root, project) -> dict[str, str]` | function | 1099 | Unit -> the mark survey adds to it: declined in the config, or named by a file the config |
+-| `by_folder(paths) -> list[str]` | function | 1116 | One line per parent folder, with the names inside it. |
+-| `toml_value(value) -> str` | function | 1124 | (no docstring) |
+-| `token_values(source, copy) -> dict[str, tuple[str, str]]` | function | 1128 | Token -> (value, where it was read), for the tokens whose value the project's copy shows. |
+-| `starter_config(source_root, project, result) -> list[str]` | function | 1156 | A .devtools.toml that puts each shipped unit where the project keeps its own copy. |
+-| `cmd_survey(args) -> int` | function | 1270 | (no docstring) |
+-| `headings(text) -> dict[int, str]` | function | 1281 | Line number -> the Markdown heading it sits under (its own text for a heading); code fences are skipped. |
+-| `compare_rows(project, source_root, config, wanted) -> tuple[list[dict], list[str]]` | function | 1293 | One row per file an apply would touch, per file of an old copy, and per excluded file the project keeps. |
+-| `row_note(row) -> str` | function | 1372 | (no docstring) |
+-| `cmd_compare(args) -> int` | function | 1389 | (no docstring) |
+-| `main(argv) -> int` | function | 1493 | (no docstring) |
++| `read_receipt(project) -> dict` | function | 209 | (no docstring) |
++| `source_identity(source_root, config) -> dict` | function | 219 | The dev-tools commit, and whether what the config takes from it has uncommitted changes. |
++| `warn_if_dirty(source_root, config) -> None` | function | 231 | (no docstring) |
++| `plan(project, wanted) -> tuple[list[dict], list[str]]` | function | 237 | Classify every wanted or previously managed file. Returns (actions, refusals). |
++| `write_atomic(path, data, mode) -> None` | function | 274 | (no docstring) |
++| `ignored_by_git(project, paths) -> list[str]` | function | 287 | The paths git would leave out of the repository: ignored and not tracked. Empty outside git. |
++| `entry_paths(entry, wanted) -> list[str]` | function | 303 | The delivered paths that come from one [[sync]] entry: under its dest, or the dest itself, |
++| `warn_if_ignored(project, config, wanted) -> None` | function | 311 | Say, per entry, when git ignores files the sync delivers: they would stay out of the repository. |
++| `git_line(text) -> str` | function | 331 | Git's answer without its one line terminator: a path may end in a space or a newline. |
++| `resolve_source(path, *, as_is, sources) -> dict` | function | 336 | Which files a run reads for the dev-tools source at ``path``. |
++| `read_commit(checkout, commit, folder) -> None` | function | 433 | Write every file of ``commit`` under ``folder`` with the mode git records for it (0755 or 0644). |
++| `open_source(args, path) -> Path` | function | 466 | Resolve the source a command reads, print what was decided, and remember how to clean up. |
++| `identity(args, source_root, config) -> dict` | function | 485 | The receipt's source: the upstream commit read, or what the checkout says of itself. |
++| `advise_reachability(project, source_root) -> None` | function | 493 | Offer a project upgrade after a successful sync, including a no-op. |
++| `cmd_apply(args) -> int` | function | 512 | (no docstring) |
++| `cmd_check(args) -> int` | function | 578 | (no docstring) |
++| `kept_lines(data) -> list[tuple[int, str]]` | function | 625 | (line number, stripped text) for the lines that say something; nothing for a binary file. |
++| `squeeze(text) -> str` | function | 635 | The text with every run of spaces and line breaks as one space, so a re-wrapped sentence still matches. |
++| `shared(shipped, local) -> float` | function | 640 | The share of the shipped file's lines that the local file also has (lines with a token left out). |
++| `shipped_files(directory) -> list[Path]` | function | 646 | (no docstring) |
++| `shipped_units(source_root) -> list[dict]` | function | 650 | What a project can take: each skill directory, the agents directory, and the scripts that stand alone. |
++| `covers(path, unit) -> bool` | function | 669 | ``path`` is the unit's source or a folder above it, compared by whole path segments. |
++| `takes(path, unit) -> bool` | function | 675 | A config path and a unit's source meet: equal, or either lies under the other. |
++| `declined_paths(config, units) -> tuple[list[str], list[str]]` | function | 680 | (the paths ``declined`` lists, those among them that cover no shipped unit). A value that is |
++| `unit_names(source_root, unit) -> set[str]` | function | 700 | What a file can call the unit: a skill's folder name; for `agents`, each file's name without |
++| `workflow_folder(unit) -> str \| None` | function | 709 | ``skills/<folder>`` for a unit deeper than one level under ``skills/``; else None. |
++| `names_in(text, name) -> bool` | function | 715 | The text names ``name`` alone between backticks, or as the folder a relative path climbs into. |
++| `unit_report(source_root, config, wanted, receipt) -> dict` | function | 720 | What to say about the units the config does not take. Reads only. |
++| `pending(project, wanted, receipt, source) -> dict \| None` | function | 759 | The files an apply would create, update and delete because the source differs from what the |
++| `short(commit) -> str` | function | 778 | (no docstring) |
++| `report_lines(report, behind) -> list[str]` | function | 782 | The lines to print about the units and about being current, in order; empty when there is |
++| `print_report(report, behind) -> None` | function | 814 | (no docstring) |
++| `default_source(root) -> Path \| None` | function | 821 | The folder that holds this file, when it is a dev-tools source (every example config is |
++| `walk(top)` | function | 827 | (regular files, symlinked directories) under a folder, skipping caches and nested checkouts. |
++| `walk_project(project)` | function | 839 | (regular files, symlinked directories), skipping caches and checkouts nested in the project. |
++| `other_plans(project, planning) -> list[tuple[str, str]]` | function | 880 | (path, tool) for each other planning tool whose files are here, and for a planning |
++| `related(name, shipped) -> bool` | function | 902 | `acme-components` and `components-acme` are other names for `components`. |
++| `literals(script) -> dict` | function | 907 | The top-level `NAME = <literal>` assignments of a script, read without running it. |
++| `survey(source_root, project) -> dict` | function | 923 | Match what the project has against what dev-tools ships. Reads only. |
++| `covered(project) -> tuple[set[str], set[str], set[str]]` | function | 987 | (paths the config delivers to, paths in the receipt, old copies it names); empty without a config. |
++| `tracked(project, path) -> bool` | function | 997 | False only when git answers and knows no file at or under the path. |
++| `survey_text(source_root, project, result) -> list[str]` | function | 1003 | (no docstring) |
++| `unit_marks(source_root, project) -> dict[str, str]` | function | 1109 | Unit -> the mark survey adds to it: declined in the config, or named by a file the config |
++| `by_folder(paths) -> list[str]` | function | 1126 | One line per parent folder, with the names inside it. |
++| `toml_value(value) -> str` | function | 1134 | (no docstring) |
++| `token_values(source, copy) -> dict[str, tuple[str, str]]` | function | 1138 | Token -> (value, where it was read), for the tokens whose value the project's copy shows. |
++| `starter_config(source_root, project, result) -> list[str]` | function | 1166 | A .devtools.toml that puts each shipped unit where the project keeps its own copy. |
++| `cmd_survey(args) -> int` | function | 1280 | (no docstring) |
++| `headings(text) -> dict[int, str]` | function | 1291 | Line number -> the Markdown heading it sits under (its own text for a heading); code fences are skipped. |
++| `compare_rows(project, source_root, config, wanted) -> tuple[list[dict], list[str]]` | function | 1303 | One row per file an apply would touch, per file of an old copy, and per excluded file the project keeps. |
++| `row_note(row) -> str` | function | 1382 | (no docstring) |
++| `cmd_compare(args) -> int` | function | 1399 | (no docstring) |
++| `main(argv) -> int` | function | 1503 | (no docstring) |
+diff --git a/.planning/milestones/python-safety-contracts/notes/python-safety-contracts-plan.md b/.planning/milestones/python-safety-contracts/notes/python-safety-contracts-plan.md
+index 4ebb923..91c69c7 100644
+--- a/.planning/milestones/python-safety-contracts/notes/python-safety-contracts-plan.md
++++ b/.planning/milestones/python-safety-contracts/notes/python-safety-contracts-plan.md
+@@ -61,13 +61,13 @@ Planning searches covered exception cleanup, temporary publication, subprocess d
+ | **phase-3. Register and replay safety contracts** | Deliver the opt-in manifest, deterministic selection, base-pinned cases, scoped dispositions and revision-bound results. | **C3.** A one-line helper regression is selected and detected. Missing case, stale-only evidence, changed fixture and missing interpreter produce the respective outcomes in §2. An unrelated change selects zero and exits 0 on the declared fixture. |
+ | **phase-4. Carry decisions through phases, takeover and PR** | Integrate the shared verifier with milestone verification, the phase tool, takeover reporting and the standalone PR check. Exercise installed and synced delivery. | **C4.** Starting with only a fresh checkout and declared Git refs, recover the same contract, decision, affected test and next command. The phase and PR agree on shared cumulative obligations. A phase-local reproduced regression, a reproduced violation under an expired waiver and an attempted test weakening each exit 1. A missing phase-start ref exits 2 locally. Checkpoint recovery shows the last tested revision and identifies stale evidence before rerunning. A protected, exactly scoped amendment is accepted when its replacement case succeeds. A candidate-only imitation exits 1. |
+ | **phase-5. Measure adoption, liveness and memory** | Trial on dev-tools and an independent disposable Python project. Deliver targeted recipes for stalled subprocesses and worker retention with a known-bad and healthy control for each. | **C5.** Record coverage, false alarms, unresolved cases, runtime and triage cost. Meet both controlled workload outcomes below and classify each timing target against its comparison run. Record the owner's enable, retain-as-advisory or defer ruling per check. |
+-| **phase-6. Write the GitHub Pages guide** | Claude Code Fable 5.2 authors a dedicated Python safety contracts guide for the dev-tools GitHub Pages site, drawing on the installed workflow and Phase 5 results. | **C6.** A reader can opt in or run a trial, follow a real cross-phase failure through correction and replay, and interpret advisory findings, required results and stale evidence. Verify site navigation, examples and visual parity with existing guides before close. |
++| **phase-6. Write the GitHub Pages guide** | Claude Code Fable 5.2 authors a dedicated Python safety contracts guide for the dev-tools GitHub Pages site, drawing on the installed workflow and Phase 5 results. | **C6.** A reader can opt in or run a trial, follow the reproduced, seeded Phase 4 cross-phase regression through correction and replay, and interpret advisory findings, required results and stale evidence. Verify site navigation, examples and visual parity with existing guides before close. |
+ 
+ Phases run in order. Phase 2 reuses the pre-fix examples as well as the phase-1 repairs. Phase 3 consumes the stable case IDs. Phase 4 consumes the verifier. Phase 5 measures the delivered interfaces. Phase 6 consumes its pilot evidence and owner rulings. Milestone close follows Phase 6. Optional external tools and access to another production repository are independent of the pilot's acceptance.
+ 
+ ## 5. Documentation, delivery and compatibility
+ 
+-Phase 1 owns the two CLI behaviours, their focused tests and relevant descriptions. Phase 2 owns supported constructs, examples of uncertainty and the advisory report. Phase 3 owns the manifest and result format, the absent-policy path, and old/unsupported version behaviour. Phase 4 owns the two process-phase skills, commit-checks, hand-off/takeover, sync examples and PR template, with matching site pages. Phase 5 owns the adoption example, measured trade-offs and workload recipes. Phase 6 turns those results and the earlier phase documentation into a standalone, long-form guide at `docs/python-safety-contracts.html`. Match the descriptive depth, information hierarchy, navigation and responsive styling of `docs/milestone.html`, `docs/components.html` and `docs/adopt.html`. Include why the checks exist, a worked example from failure to fresh-checkout replay, configuration and adoption, phase and PR behaviour, report and exit meanings, troubleshooting and limits, and measured cost. Link from the documentation index and relevant existing guides. Preserve documentation updates that ship alongside behaviour changes in earlier phases. A project can keep its current checks while trialling a selected rule. A custom hook or PR job gets a documented integration point. Each changed skill ships its version bump, rebuilt plugins and real command captures according to [the contribution rules](../../../../CONTRIBUTING.md).
++Phase 1 owns the two CLI behaviours, their focused tests and relevant descriptions. Phase 2 owns supported constructs, examples of uncertainty and the advisory report. Phase 3 owns the manifest and result format, the absent-policy path, and old/unsupported version behaviour. Phase 4 owns the two process-phase skills, commit-checks, hand-off/takeover, sync examples and PR template, with matching site pages. Phase 5 owns the adoption example, measured trade-offs and workload recipes. Its spec must retain a fixture or a deterministic reconstruction recipe for Phase 6. Phase 6 turns those results and the earlier phase documentation into a standalone, long-form guide at `docs/python-safety-contracts.html`. Match the descriptive depth, information hierarchy, navigation and responsive styling of `docs/milestone.html`, `docs/components.html` and `docs/adopt.html`. Include why the checks exist, a worked example from failure to fresh-checkout replay, configuration and adoption, phase and PR behaviour, report and exit meanings, troubleshooting and limits, and measured cost. Link from the documentation index and relevant existing guides. Preserve documentation updates that ship alongside behaviour changes in earlier phases. A project can keep its current checks while trialling a selected rule. A custom hook or PR job gets a documented integration point. Each changed skill ships its version bump, rebuilt plugins and real command captures according to [the contribution rules](../../../../CONTRIBUTING.md).
+ 
+ ## 6. Risks and controls
+ 
+@@ -85,7 +85,7 @@ General Python exception inference, automatic repair, whole-program leak proofs,
+ 
+ ## 8. Execution, approval and review
+ 
+-Proposed evidence lane, `auto=false`. Use the released `dvtm` plan-review instrument and the owner plan gate. Each numbered phase has its spec and owner gate, focused verification, independent diff review, refactoring review and record. Close includes the independent close review, question sweep, owner ruling and numbered record. The configured full CI matrix runs when that record reaches main. The owner selected Claude Code Fable 5.2 (`claude-fable-5-2`) to author Phase 6 after Phase 5 evidence is available. Give it the approved Phase 6 spec, actual commands, pilot results and reference pages. Record the model identity under the existing coder attribution rules and use the project’s independent review workflow for the resulting diff. Review budget is one completed review, one review of the repaired draft, and one focused follow-up if a verified blocker warrants it. Apply the project’s convergence rule before any follow-up. The failed login attempt is excluded from completed review counts.
++Proposed evidence lane, `auto=false`. Use the released `dvtm` plan-review instrument and the owner plan gate. Each numbered phase has its spec and owner gate, focused verification, independent diff review, refactoring review and record. Close includes the independent close review, question sweep, owner ruling and numbered record. The configured full CI matrix runs when that record reaches main. The owner selected Claude Code Fable 5.2 (`claude-fable-5-2`) to author Phase 6 after Phase 5 evidence is available. Give it the approved Phase 6 spec, actual commands, pilot results and reference pages. Record the model identity under the existing coder attribution rules and use the project’s independent review helper with `--reviewer codex` for the resulting diff. Review budget is one completed review, one review of the repaired draft, and one focused follow-up if a verified blocker warrants it. Apply the project’s convergence rule before any follow-up. The failed login attempt is excluded from completed review counts.
+ 
+ ## 9. Verification and trial design
+ 
+@@ -96,7 +96,7 @@ Proposed evidence lane, `auto=false`. Use the released `dvtm` plan-review instru
+ | 3 | Verify through the public runner. Change a selected leaf, a shared helper, a fixture, policy, dependency pin and runner separately. Exercise skipped tests, missing evidence, an evidence-only change and an unrelated edit. Assert both disposition and exit. |
+ | 4 | In a disposable repo, fix a defect in one phase and reintroduce it through a shared helper in another. Change the test to skip or weaken its expectation. Repeat from a clean checkout, after a branch rename, and with a missing phase-start ref. Exercise a legitimate owner amendment, standalone PR, first adoption, and disabled project. Plant a candidate-written passing checkpoint with matching digests over a known failing case. The verifier must rerun the case and exit 1. Reproduce a phase report ref advanced before a failed file publication and require exit 2 when it is the only evidence for a selected case. Verify the two plugin workflows and synced copies. |
+ | 5 | Run the same scenarios on both pilots using the installed public entry points. Separate seeded results from naturally observed findings. Report confirmed and dismissed candidates over reviewed candidates, unresolved count, missed labelled defects, median triage time and added wall time. Zero reviewed natural findings yields no field precision estimate. Use five warm paired repetitions and record the cold run, host and interpreter. Compare enabled and disabled runs of the same phase or PR command at the same endpoints and environment. Use the median paired difference. Proposed small-project targets are at most 5 seconds median added time for an unrelated diff and 30 seconds for the two selected CLI contracts. An over-budget check stays advisory pending the owner's ruling. |
+-| 6 | Preview the site from `docs/` on desktop and narrow viewports, check navigation and anchors, and run the guide’s commands against the disposable adopter fixture. Verify that CLI captures and measured claims match Phase 5 evidence. Exercise the guide through an independent walkthrough from opt-in to interpreting a replay result. The phase spec names exact commands and the site page links. After an owner-authorized merge, check the hosted guide at `/dev-tools/python-safety-contracts.html`. |
++| 6 | Preview the site from `docs/` on desktop and narrow viewports, check navigation and anchors, run `tests/test_disk_cleanup.py::test_t83_every_page_has_the_same_navigation`, and run the guide’s commands against the disposable adopter fixture. Verify that CLI captures and measured claims match Phase 5 evidence. Exercise the guide through an independent walkthrough from opt-in to interpreting a replay result. The phase spec names exact commands and the site page links. The hosted check at `/dev-tools/python-safety-contracts.html` is a post-merge observation outside the local Phase 6 and close gates. |
+ 
+ The liveness control checks a normally exiting child for the expected output and a child blocked on a test input for the deadline diagnostic. Proposed thresholds are a 2-second verification deadline and a separate 10-second harness watchdog. Both children must be reaped before the harness returns. The retention fixture warms up for two 20-job batches, then takes five post-batch observations using distinct job IDs. The faulty registry must retain 20 additional objects per batch. The fixed registry must hold at most 20 live objects at each observation. Capture allocation differences as corroborating evidence. An incorrect fixture outcome fails C5. Keep platform-specific RSS and native allocation observations separate. The exact new public commands for phases 2–6 belong in their gated specs. Repository gates for delivery include `python3 devtools/build_plugins.py --check` and the [configured index, range and close checks](../../../../.devtools/project.md#gates).
+ 
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 6167106..09d8256 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.58
++0.1.59
+diff --git a/devtools/sync.py b/devtools/sync.py
+index 47b8b12..237d5d6 100644
+--- a/devtools/sync.py
++++ b/devtools/sync.py
+@@ -206,6 +206,16 @@ def read_json(path: Path) -> dict:
+     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+ 
+ 
++def read_receipt(project: Path) -> dict:
++    path = project / RECEIPT
++    try:
++        return read_json(path)
++    except json.JSONDecodeError as error:
++        raise SyncError(f"{path}: invalid JSON in sync receipt: {error}") from error
++    except UnicodeDecodeError as error:
++        raise SyncError(f"{path}: invalid UTF-8 in sync receipt: {error}") from error
++
++
+ def source_identity(source_root: Path, config: dict | None = None) -> dict:
+     """The dev-tools commit, and whether what the config takes from it has uncommitted changes."""
+     def git(*args: str) -> str:
+@@ -226,7 +236,7 @@ def warn_if_dirty(source_root: Path, config: dict) -> None:
+ 
+ def plan(project: Path, wanted: dict[str, dict]) -> tuple[list[dict], list[str]]:
+     """Classify every wanted or previously managed file. Returns (actions, refusals)."""
+-    managed = read_json(project / RECEIPT).get("files", {})
++    managed = read_receipt(project).get("files", {})
+     interrupted = read_json(project / JOURNAL).get("files", {})
+     actions, refusals = [], []
+     for dest in sorted(set(wanted) | set(managed)):
+@@ -504,7 +514,7 @@ def cmd_apply(args) -> int:
+     config = read_config(project)
+     source_root = open_source(args, args.source.resolve())
+     wanted = desired_files(source_root, config, project)
+-    receipt_before = read_json(project / RECEIPT)
++    receipt_before = read_receipt(project)
+     report = unit_report(source_root, config, wanted, receipt_before)
+     warn_if_dirty(source_root, config)
+     actions, _ = plan(project, wanted)
+@@ -567,7 +577,7 @@ def cmd_apply(args) -> int:
+ 
+ def cmd_check(args) -> int:
+     project = args.project.resolve()
+-    receipt = read_json(project / RECEIPT)
++    receipt = read_receipt(project)
+     if not receipt:
+         raise SyncError(f"{project / RECEIPT} not found; run apply first")
+     problems = []
+@@ -981,7 +991,7 @@ def covered(project: Path) -> tuple[set[str], set[str], set[str]]:
+         for entry in read_config(project).get("sync", []):
+             wanted.add(str(entry.get("dest", "")).rstrip("/"))
+             old.add(str(entry.get("replaces", "")).rstrip("/"))
+-    return wanted, set(read_json(project / RECEIPT).get("files", {})), old - {""}
++    return wanted, set(read_receipt(project).get("files", {})), old - {""}
+ 
+ 
+ def tracked(project: Path, path: str) -> bool:
+@@ -1103,9 +1113,9 @@ def unit_marks(source_root: Path, project: Path) -> dict[str, str]:
+         config = read_config(project)
+         wanted = desired_files(source_root, config, project)
+         declined, _ = declined_paths(config, shipped_units(source_root))
+-        report = unit_report(source_root, config, wanted, read_json(project / RECEIPT))
+     except SyncError:
+         return {}
++    report = unit_report(source_root, config, wanted, read_receipt(project))
+     marks = {row["unit"]: f"  [named by {row['by'][0]}]" for row in report["named"]}
+     for unit in shipped_units(source_root):
+         if any(covers(path, unit["source"]) for path in declined):
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 6a8789c..3317855 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -48,6 +48,7 @@
+   <p>The evidence verifier accepts the same revision pair, a version 1 policy and an optional evidence file. Run <code>python3 .devtools/commit-checks/scripts/reach_evidence.py BASE HEAD --policy policy.json</code> to enumerate required rows. Supply <code>--evidence evidence.json</code> to verify them. Key each disposition and its base or head replay scenarios by the reported obligation ID. A scenario names JSON arguments and an expected public result. Verification replays GND proofs against regenerated source facts and records which changed lines the scenario exercised.</p>
+   <p>When a configured root changes, key a <code>transitions</code> entry by its logical name. A <code>replacement</code> identifies the head path and callable; the verifier checks the source change and replays the public behavior. A <code>retired</code> entry names a reason, an independent head control and the specific missing-entry outcome. Use <code>phase_base</code> for a transition between the cumulative base and the phase start. Those earlier obligations are collected first. The original reach CLI displayed source sites and discarded temporary proof data; the evidence verifier regenerates the population and independently replays each certificate.</p>
+   <p>Enable mandatory checks by committing <code>.devtools/reachability.json</code>. Set <code>version</code> to 1, <code>runtime</code> to true, <code>source_dirs</code> to the module search directories, and <code>roots</code> to logical names mapped to a Python <code>path</code> and function <code>name</code> (an empty name runs a script). Set <code>include</code>, <code>exclude</code> and a positive <code>threshold</code> as needed. Runtime scenarios execute project code with the job’s permissions; enable them in the project’s test environment. Commit receipts at <code>.devtools/reach-evidence.json</code> or set <code>evidence_path</code>. The first PR runs an adoption trial. Subsequent PRs use the merged policy and verifier. Run <code>reach_gate.py pr --target origin/main</code> for full JSON, including the obligation IDs, actual Git revisions and replay results.</p>
++  <p>If a reachability report cannot be written, the command reports the error and removes its temporary report. A failed replacement preserves the previous output.</p>
+   <p>A phase can additionally declare small removals with <code>local_removals</code> in its evidence file. Each declaration names a path and inclusive base-line span. Phase-local comparisons use the reconciled start revision. Distinct analyzed snapshots require their own receipts. The phase tool retains its report beside the numbered phase-start file. Stage changed Python sources, configured runtime inputs, policy and receipts before completion. The project test environment and its protected CI workflow are the trust boundary.</p>
+   <p>Start with a Git checkout. Both example configurations deliver an executable pre-commit hook and the pull-request workflow. Sync installs the hook in the current clone. If the project already uses Git hooks, sync preserves them and finishes. Add the printed command on its own line in the active pre-commit hook, where its exit can stop the commit. In each fresh clone, run <code>python3 .devtools/commit-checks/scripts/install.py</code>. Run <code>python3 .devtools/commit-checks/scripts/install.py --doctor</code> to inspect the wiring. The phase example enables local branch checks, which require GND. The pull-request workflow installs its pinned version. For local setup, run:</p>
+   <pre class="code">uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"</pre>
+@@ -85,6 +86,7 @@ dest   = "scripts/components_index.py"</pre>
+         <div>
+           <p>One command copies the files and writes a receipt that lists every file it manages, with a fingerprint of each. Nothing is written unless everything can be written.</p>
+           <p>A second command checks, at any time, that the copies are still what was delivered. Run from a dev-tools checkout, it also says whether dev-tools has moved on since your sync. With <code>--receipt-only</code> it needs only your project, so it can run in your automated checks.</p>
++          <p>If the sync receipt contains invalid JSON or UTF-8, the command identifies the receipt and exits 2. The receipt is left intact so you can restore it from a known-good copy.</p>
+           <p>Both name a shared piece you do not take when one of your synced files mentions it, and a piece that is new since your last sync, until the next update. To stop hearing of one, list it under <code>declined</code>.</p>
+         </div>
+         <div>
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 515a68b..5a837cb 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.58",
++  "version": "0.1.59",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/reach_gate.py b/plugins/dvtm/skills/commit-checks/scripts/reach_gate.py
+index 2931429..77d3f60 100644
+--- a/plugins/dvtm/skills/commit-checks/scripts/reach_gate.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/reach_gate.py
+@@ -217,9 +217,16 @@ def main():
+                 git(repo,"update-ref",ref,result["head"])
+                 result["head_ref"] = ref
+             args.output.parent.mkdir(parents=True,exist_ok=True)
+-            with tempfile.NamedTemporaryFile("w",dir=args.output.parent,delete=False) as out:
+-                json.dump(result,out,sort_keys=True)
+-            os.replace(out.name,args.output)
++            temporary = None
++            try:
++                with tempfile.NamedTemporaryFile("w",dir=args.output.parent,delete=False) as out:
++                    temporary = Path(out.name)
++                    json.dump(result,out,sort_keys=True)
++                os.replace(temporary,args.output)
++                temporary = None
++            finally:
++                if temporary is not None:
++                    temporary.unlink(missing_ok=True)
+         if args.summary and "cumulative" in result:
+             for key in ("cumulative","local"):
+                 if key in result and "obligations" in result[key]:
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 9e69193..4d8648e 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.58",
++  "version": "0.1.59",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/reach_gate.py b/plugins/dvtp/skills/commit-checks/scripts/reach_gate.py
+index 2931429..77d3f60 100644
+--- a/plugins/dvtp/skills/commit-checks/scripts/reach_gate.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/reach_gate.py
+@@ -217,9 +217,16 @@ def main():
+                 git(repo,"update-ref",ref,result["head"])
+                 result["head_ref"] = ref
+             args.output.parent.mkdir(parents=True,exist_ok=True)
+-            with tempfile.NamedTemporaryFile("w",dir=args.output.parent,delete=False) as out:
+-                json.dump(result,out,sort_keys=True)
+-            os.replace(out.name,args.output)
++            temporary = None
++            try:
++                with tempfile.NamedTemporaryFile("w",dir=args.output.parent,delete=False) as out:
++                    temporary = Path(out.name)
++                    json.dump(result,out,sort_keys=True)
++                os.replace(temporary,args.output)
++                temporary = None
++            finally:
++                if temporary is not None:
++                    temporary.unlink(missing_ok=True)
+         if args.summary and "cumulative" in result:
+             for key in ("cumulative","local"):
+                 if key in result and "obligations" in result[key]:
+diff --git a/skills/commit-checks/scripts/reach_gate.py b/skills/commit-checks/scripts/reach_gate.py
+index 2931429..77d3f60 100644
+--- a/skills/commit-checks/scripts/reach_gate.py
++++ b/skills/commit-checks/scripts/reach_gate.py
+@@ -217,9 +217,16 @@ def main():
+                 git(repo,"update-ref",ref,result["head"])
+                 result["head_ref"] = ref
+             args.output.parent.mkdir(parents=True,exist_ok=True)
+-            with tempfile.NamedTemporaryFile("w",dir=args.output.parent,delete=False) as out:
+-                json.dump(result,out,sort_keys=True)
+-            os.replace(out.name,args.output)
++            temporary = None
++            try:
++                with tempfile.NamedTemporaryFile("w",dir=args.output.parent,delete=False) as out:
++                    temporary = Path(out.name)
++                    json.dump(result,out,sort_keys=True)
++                os.replace(temporary,args.output)
++                temporary = None
++            finally:
++                if temporary is not None:
++                    temporary.unlink(missing_ok=True)
+         if args.summary and "cumulative" in result:
+             for key in ("cumulative","local"):
+                 if key in result and "obligations" in result[key]:

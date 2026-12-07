@@ -1,0 +1,78 @@
+{
+  "base": "e4c2180",
+  "claims": [],
+  "created": "2026-12-07T06:10:24.173403+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-6-r1/diff.patch",
+      "sha256": "3a9d2950293a3b14d1889869a3db2b73fc30c131801d067b7e61449c2215aaca"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "794a2cdb5df716681cdbb387856d24c9b771c4a5d1acda19bb87ec7cb3d95cf5"
+    },
+    {
+      "path": "docs/components.html",
+      "sha256": "b0b52854ed07a85c5b967cc7a8c55f9e60ae288e647fc5c2adb5eac35ee69012"
+    },
+    {
+      "path": "docs/handoff.html",
+      "sha256": "22582da0fc4fb95c3196b63deb27461def945c94539abdd0195bcd6cf6219b4c"
+    },
+    {
+      "path": "docs/index.html",
+      "sha256": "bbe67c2977f78fd50c05ca14f85ac32c1b7e627532a75c881f00cb5f62b7991a"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "e64b401c265d2b4d4c482426ff90ba4ddb89004b842f0180aa557ad0ad49dc96"
+    },
+    {
+      "path": "docs/python-safety-contracts.html",
+      "sha256": "e90c1256b838e92052d5a9b56a63a31b44e7c391d093f80b192d9226805536ed"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-6-author.json",
+      "sha256": "2f4832241c44b1639e34d8d509cee11c456f888bda9817b25c9b777cd6b39c4a"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-6-spec.md",
+      "sha256": "674e37cc2b45ca5f5eeb12b86a8f4cc0c0e277e2973d8bbdfbc1dfcef462c1e5"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-5-pilot-summary.md",
+      "sha256": "5a2abcd6d1015f6457dc642183b284a7e9a04a6b70b7181c2135c14ccc375388"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-5-pilot.json",
+      "sha256": "fdef1bfc33a0c7275747c4fbb586ebfd41f3f3af2d707d8d9ab90f0d3002ec76"
+    },
+    {
+      "path": "skills/commit-checks/scripts/python_contracts.py",
+      "sha256": "100ffcfa07f1893ac930ab64f63acde6eaad03a169b5e8818a7ca54090e75088"
+    },
+    {
+      "path": "tests/test_python_safety_workflow.py",
+      "sha256": "eb4100e9d1f961596c68e9077bc941b4d081a07b90c23dc8ff67d494b87e7502"
+    },
+    {
+      "path": "tests/test_python_contracts.py",
+      "sha256": "5d1d4a7313a80440f3cca159461d2708044f8557e7b6c4fbf260e07223a2234f"
+    },
+    {
+      "path": "examples/python-safety/README.md",
+      "sha256": "188a77ea8f74ee87e2f7de7aec5254d03a9a1e5a4f6825233021f5cc41b21683"
+    }
+  ],
+  "head": "e4c218095aec7330fec1f5c6face5220d4307769",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/python-safety-contracts/notes/phase-6-author.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Independently walk through Fable 5.2's GitHub Pages guide for C6. Check the exact manifest and commands, authority and result claims against implementation, seeded replay and correction against the fixture, and measurement claims against the evidence. Identify blockers and distinguish factual mistakes from wording. The local check found one unbreakable test id at 390px and added break opportunities; current navigation, relative links, desktop and narrow preview pass. Access only listed evidence and relevant local source; no network tools.",
+  "subject": "phase",
+  "version": 1
+}

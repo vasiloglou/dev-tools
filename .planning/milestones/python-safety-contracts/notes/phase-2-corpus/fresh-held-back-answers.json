@@ -1,0 +1,22 @@
+{
+  "hb2-decode-else-clause": {
+    "rule": "escaping-json-decode",
+    "expected": "finding",
+    "why": "json.loads sits in the try's else clause, which the ValueError handler does not cover. Ran in memory: entry('{bad') raises JSONDecodeError."
+  },
+  "hb2-decode-through-finally": {
+    "rule": "escaping-json-decode",
+    "expected": "clear",
+    "why": "The error passes through a helper's try/finally that has no handler, then is caught by the entry's except ValueError. Ran in memory: entry('{bad') returns None."
+  },
+  "hb2-temporary-unguarded-dump": {
+    "rule": "temporary-publication-leak",
+    "expected": "finding",
+    "why": "os.replace is guarded by an unlink-and-reraise handler, but json.dump into the delete=False handle is not. Ran in a temp dir: entry({'x': object()}, path) raises TypeError and the .json temp file remains."
+  },
+  "hb2-temporary-handler-remove": {
+    "rule": "temporary-publication-leak",
+    "expected": "clear",
+    "why": "The acquisition, write and replace all sit inside a try whose except BaseException removes the aliased name when it is set, then re-raises. Ran in a temp dir: replace onto a directory (IsADirectoryError), a write failure (TypeError) and a success each leave nothing behind."
+  }
+}

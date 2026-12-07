@@ -375,6 +375,8 @@ def test_enabled_upgrade_refuses_invalid_backfill_before_publishing(project, tmp
     ("plugins-v0.1.58", "dvtm", "dvtm"),
     ("plugins-v0.1.60", "dvtp", "dvtp"),
     ("plugins-v0.1.60", "dvtm", "dvtm"),
+    ("plugins-v0.1.66", "dvtp", "dvtp"),
+    ("plugins-v0.1.66", "dvtm", "dvtm"),
 ])
 def test_upgrade_from_supported_releases(project, tmp_path, tag, old_name, new_name):
     repo, _ = project
@@ -609,3 +611,17 @@ def test_dispatch_inspection_queries_only_the_selected_committed_root(project):
     assert report["query"]["dispatch_context"]["suggestions"]
     assert git(repo, "write-tree") == index
     assert (repo / "src/demo/cli.py").read_text().startswith("def this working copy")
+
+@pytest.mark.parametrize("tag", ["plugins-v0.1.58", "plugins-v0.1.66"])
+def test_upgrade_refreshes_both_known_workflow_copies(project, tag):
+    repo, _ = project
+    official = "skills/commit-checks/references/components-check.yml"
+    old = subprocess.check_output(
+        ["git", "-C", ROOT, "show", f"{tag}:plugins/dvtm/{official}"]
+    )
+    paths = (".github/workflows/components-check.yml", ".github/workflows/renamed.yml")
+    for path in paths:
+        put(repo, path, old)
+    base = save(repo)
+    action(repo, "enable", "--target", base, "--root", "demo", plugin=PLUGIN)
+    assert all((repo / path).read_bytes() == (PLUGIN / official).read_bytes() for path in paths)

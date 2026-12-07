@@ -26,7 +26,8 @@ ORIGIN = "skills/commit-checks"
 # The Python hook shipped before launcher support. Its shebang needs an eligible python3.
 LEGACY_HOOK = "1c2310bf4d5c43c9afde6e976269c9fe00a4f8ae53b845b20add413aa8023049"
 RUNTIME = ("hooks/pre-commit", "hooks/dvt-python", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
-           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py")
+           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py",
+           "scripts/python_contracts.py")
 
 
 def git(root, *args, optional=False):
@@ -45,12 +46,12 @@ def unit_location(root):
     receipt = root / ".devtools-receipt.json"
     if receipt.is_file():
         for name, record in json.loads(receipt.read_bytes())["files"].items():
-            if record.get("origin") == ORIGIN + "/scripts/install.py":
+            if Path(record.get("origin") or ".") == Path(ORIGIN, "scripts/install.py"):
                 return root / Path(name).parents[1], "sync"
     config = root / ".devtools.toml"
     if config.is_file():
         for unit in tomllib.loads(config.read_text(encoding="utf-8")).get("sync", []):
-            if unit.get("source") == ORIGIN:
+            if Path(unit.get("source") or ".") == Path(ORIGIN):
                 return root / unit["dest"], "sync"
     if (root / ORIGIN / "scripts/install.py").is_file():
         return root / ORIGIN, "source"

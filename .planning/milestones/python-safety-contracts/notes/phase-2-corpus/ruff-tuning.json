@@ -1,0 +1,116 @@
+{
+  "command": [
+    "uvx",
+    "--offline",
+    "ruff@0.17.6",
+    "check",
+    "--isolated",
+    "--select",
+    "F821,F823,SIM115,BLE001",
+    "--output-format",
+    "json",
+    "app.py"
+  ],
+  "rows": [
+    {
+      "id": "decode-direct",
+      "label": {
+        "rule": "escaping-json-decode",
+        "expected": "finding"
+      },
+      "source_sha256": "d51a58e0671e55ffb0aa24cfa4c7651d5dc6458f7c30cc7e6495bf7d48e20032",
+      "ruff_exit": 0,
+      "ruff_diagnostics": []
+    },
+    {
+      "id": "decode-helper",
+      "label": {
+        "rule": "escaping-json-decode",
+        "expected": "finding"
+      },
+      "source_sha256": "ca1690df775e9af65c4b00b7a9ffbe71da9aafa1e2d8b67e5d5ae5b300536556",
+      "ruff_exit": 0,
+      "ruff_diagnostics": []
+    },
+    {
+      "id": "decode-catch",
+      "label": {
+        "rule": "escaping-json-decode",
+        "expected": "clear"
+      },
+      "source_sha256": "43e3c72acb692ef44ace68491a7ca1191a587d37ad25ab347b496e5561884f16",
+      "ruff_exit": 0,
+      "ruff_diagnostics": []
+    },
+    {
+      "id": "decode-helper-catch",
+      "label": {
+        "rule": "escaping-json-decode",
+        "expected": "clear"
+      },
+      "source_sha256": "84682882638b042eddbb723a10ad65f9dd7bf70fd32d1c0bf4bab17d18aa0648",
+      "ruff_exit": 0,
+      "ruff_diagnostics": []
+    },
+    {
+      "id": "decode-dynamic",
+      "label": {
+        "rule": "escaping-json-decode",
+        "expected": "unresolved"
+      },
+      "source_sha256": "f6924e5f5243100d796c7056e5179dfef63c258316503c04290d9a55d34fa445",
+      "ruff_exit": 0,
+      "ruff_diagnostics": []
+    },
+    {
+      "id": "temporary-direct",
+      "label": {
+        "rule": "temporary-publication-leak",
+        "expected": "finding"
+      },
+      "source_sha256": "43ac7a27f675bcde6d6a5f3f395728d1f5261f2670fa3fe65778bf5c04957068",
+      "ruff_exit": 0,
+      "ruff_diagnostics": []
+    },
+    {
+      "id": "temporary-helper",
+      "label": {
+        "rule": "temporary-publication-leak",
+        "expected": "finding"
+      },
+      "source_sha256": "51be39049dbd872424f9499f52bfe215914ee1d693d28820ebe16cf8dab5ed0a",
+      "ruff_exit": 0,
+      "ruff_diagnostics": []
+    },
+    {
+      "id": "temporary-managed",
+      "label": {
+        "rule": "temporary-publication-leak",
+        "expected": "clear"
+      },
+      "source_sha256": "cb873a9c156a8d3548b4a78ccf72447c99d402d2cb1e870e6f9d6c867af14e1a",
+      "ruff_exit": 0,
+      "ruff_diagnostics": []
+    },
+    {
+      "id": "temporary-finally",
+      "label": {
+        "rule": "temporary-publication-leak",
+        "expected": "clear"
+      },
+      "source_sha256": "d97d1abf5b303ec5bc734b35d0ebfd1cfd5f919eb4b05bf8bc3778080a9a8017",
+      "ruff_exit": 0,
+      "ruff_diagnostics": []
+    },
+    {
+      "id": "temporary-dynamic",
+      "label": {
+        "rule": "temporary-publication-leak",
+        "expected": "unresolved"
+      },
+      "source_sha256": "a3acb7da130b609982c4282800f6aa0d8c6dffb01cbeb547fa33734988089d65",
+      "ruff_exit": 0,
+      "ruff_diagnostics": []
+    }
+  ]
+}

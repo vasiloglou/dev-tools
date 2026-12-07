@@ -105,55 +105,56 @@ Copy dev-tools skills and scripts into a project and keep the copies honest.
 | `read_config(project) -> dict` | function | 123 | (no docstring) |
 | `desired_files(source_root, config, project) -> dict[str, dict]` | function | 153 | Project-relative path -> {data, mode, origin} for everything the config asks for. |
 | `read_json(path) -> dict` | function | 222 | (no docstring) |
-| `source_identity(source_root, config, wanted) -> dict` | function | 226 | The dev-tools commit, and whether what the config takes from it has uncommitted changes. |
-| `warn_if_dirty(source_root, config, wanted) -> None` | function | 240 | (no docstring) |
-| `plan(project, wanted) -> tuple[list[dict], list[str]]` | function | 246 | Classify every wanted or previously managed file. Returns (actions, refusals). |
-| `write_atomic(path, data, mode) -> None` | function | 283 | (no docstring) |
-| `ignored_by_git(project, paths) -> list[str]` | function | 296 | The paths git would leave out of the repository: ignored and not tracked. Empty outside git. |
-| `entry_paths(entry, wanted) -> list[str]` | function | 312 | The delivered paths that come from one [[sync]] entry: under its dest, or the dest itself, |
-| `warn_if_ignored(project, config, wanted) -> None` | function | 320 | Say, per entry, when git ignores files the sync delivers: they would stay out of the repository. |
-| `git_line(text) -> str` | function | 340 | Git's answer without its one line terminator: a path may end in a space or a newline. |
-| `resolve_source(path, *, as_is, sources) -> dict` | function | 345 | Which files a run reads for the dev-tools source at ``path``. |
-| `read_commit(checkout, commit, folder) -> None` | function | 442 | Write every file of ``commit`` under ``folder`` with the mode git records for it (0755 or 0644). |
-| `open_source(args, path) -> Path` | function | 475 | Resolve the source a command reads, print what was decided, and remember how to clean up. |
-| `identity(args, source_root, config, wanted) -> dict` | function | 494 | The receipt's source: the upstream commit read, or what the checkout says of itself. |
-| `advise_reachability(project, source_root) -> None` | function | 502 | Offer a project upgrade after a successful sync, including a no-op. |
-| `cmd_apply(args) -> int` | function | 521 | (no docstring) |
-| `cmd_check(args) -> int` | function | 587 | (no docstring) |
-| `kept_lines(data) -> list[tuple[int, str]]` | function | 634 | (line number, stripped text) for the lines that say something; nothing for a binary file. |
-| `squeeze(text) -> str` | function | 644 | The text with every run of spaces and line breaks as one space, so a re-wrapped sentence still matches. |
-| `shared(shipped, local) -> float` | function | 649 | The share of the shipped file's lines that the local file also has (lines with a token left out). |
-| `shipped_files(directory) -> list[Path]` | function | 655 | (no docstring) |
-| `shipped_units(source_root) -> list[dict]` | function | 659 | What a project can take: each skill directory, the agents directory, and the scripts that stand alone. |
-| `covers(path, unit) -> bool` | function | 678 | ``path`` is the unit's source or a folder above it, compared by whole path segments. |
-| `takes(path, unit) -> bool` | function | 684 | A config path and a unit's source meet: equal, or either lies under the other. |
-| `declined_paths(config, units) -> tuple[list[str], list[str]]` | function | 689 | (the paths ``declined`` lists, those among them that cover no shipped unit). A value that is |
-| `unit_names(source_root, unit) -> set[str]` | function | 709 | What a file can call the unit: a skill's folder name; for `agents`, each file's name without |
-| `workflow_folder(unit) -> str \| None` | function | 718 | ``skills/<folder>`` for a unit deeper than one level under ``skills/``; else None. |
-| `names_in(text, name) -> bool` | function | 724 | The text names ``name`` alone between backticks, or as the folder a relative path climbs into. |
-| `unit_report(source_root, config, wanted, receipt) -> dict` | function | 729 | What to say about the units the config does not take. Reads only. |
-| `pending(project, wanted, receipt, source) -> dict \| None` | function | 768 | The files an apply would create, update and delete because the source differs from what the |
-| `short(commit) -> str` | function | 787 | (no docstring) |
-| `report_lines(report, behind) -> list[str]` | function | 791 | The lines to print about the units and about being current, in order; empty when there is |
-| `print_report(report, behind) -> None` | function | 823 | (no docstring) |
-| `default_source(root) -> Path \| None` | function | 830 | The folder that holds this file, when it is a dev-tools source (every example config is |
-| `walk(top)` | function | 836 | (regular files, symlinked directories) under a folder, skipping caches and nested checkouts. |
-| `walk_project(project)` | function | 848 | (regular files, symlinked directories), skipping caches and checkouts nested in the project. |
-| `other_plans(project, planning) -> list[tuple[str, str]]` | function | 889 | (path, tool) for each other planning tool whose files are here, and for a planning |
-| `related(name, shipped) -> bool` | function | 911 | `acme-components` and `components-acme` are other names for `components`. |
-| `literals(script) -> dict` | function | 916 | The top-level `NAME = <literal>` assignments of a script, read without running it. |
-| `survey(source_root, project) -> dict` | function | 932 | Match what the project has against what dev-tools ships. Reads only. |
-| `covered(project) -> tuple[set[str], set[str], set[str]]` | function | 996 | (paths the config delivers to, paths in the receipt, old copies it names); empty without a config. |
-| `tracked(project, path) -> bool` | function | 1006 | False only when git answers and knows no file at or under the path. |
-| `survey_text(source_root, project, result) -> list[str]` | function | 1012 | (no docstring) |
-| `unit_marks(source_root, project) -> dict[str, str]` | function | 1118 | Unit -> the mark survey adds to it: declined in the config, or named by a file the config |
-| `by_folder(paths) -> list[str]` | function | 1135 | One line per parent folder, with the names inside it. |
-| `toml_value(value) -> str` | function | 1143 | (no docstring) |
-| `token_values(source, copy) -> dict[str, tuple[str, str]]` | function | 1147 | Token -> (value, where it was read), for the tokens whose value the project's copy shows. |
-| `starter_config(source_root, project, result) -> list[str]` | function | 1175 | A .devtools.toml that puts each shipped unit where the project keeps its own copy. |
-| `cmd_survey(args) -> int` | function | 1291 | (no docstring) |
-| `headings(text) -> dict[int, str]` | function | 1302 | Line number -> the Markdown heading it sits under (its own text for a heading); code fences are skipped. |
-| `compare_rows(project, source_root, config, wanted) -> tuple[list[dict], list[str]]` | function | 1314 | One row per file an apply would touch, per file of an old copy, and per excluded file the project keeps. |
-| `row_note(row) -> str` | function | 1393 | (no docstring) |
-| `cmd_compare(args) -> int` | function | 1410 | (no docstring) |
-| `main(argv) -> int` | function | 1514 | (no docstring) |
+| `read_receipt(project) -> dict` | function | 226 | (no docstring) |
+| `source_identity(source_root, config, wanted) -> dict` | function | 282 | The dev-tools commit, and whether what the config takes from it has uncommitted changes. |
+| `warn_if_dirty(source_root, config, wanted) -> None` | function | 296 | (no docstring) |
+| `plan(project, wanted) -> tuple[list[dict], list[str]]` | function | 302 | Classify every wanted or previously managed file. Returns (actions, refusals). |
+| `write_atomic(path, data, mode) -> None` | function | 339 | (no docstring) |
+| `ignored_by_git(project, paths) -> list[str]` | function | 352 | The paths git would leave out of the repository: ignored and not tracked. Empty outside git. |
+| `entry_paths(entry, wanted) -> list[str]` | function | 368 | The delivered paths that come from one [[sync]] entry: under its dest, or the dest itself, |
+| `warn_if_ignored(project, config, wanted) -> None` | function | 376 | Say, per entry, when git ignores files the sync delivers: they would stay out of the repository. |
+| `git_line(text) -> str` | function | 396 | Git's answer without its one line terminator: a path may end in a space or a newline. |
+| `resolve_source(path, *, as_is, sources) -> dict` | function | 401 | Which files a run reads for the dev-tools source at ``path``. |
+| `read_commit(checkout, commit, folder) -> None` | function | 498 | Write every file of ``commit`` under ``folder`` with the mode git records for it (0755 or 0644). |
+| `open_source(args, path) -> Path` | function | 531 | Resolve the source a command reads, print what was decided, and remember how to clean up. |
+| `identity(args, source_root, config, wanted) -> dict` | function | 550 | The receipt's source: the upstream commit read, or what the checkout says of itself. |
+| `advise_reachability(project, source_root) -> None` | function | 558 | Offer a project upgrade after a successful sync, including a no-op. |
+| `cmd_apply(args) -> int` | function | 577 | (no docstring) |
+| `cmd_check(args) -> int` | function | 643 | (no docstring) |
+| `kept_lines(data) -> list[tuple[int, str]]` | function | 690 | (line number, stripped text) for the lines that say something; nothing for a binary file. |
+| `squeeze(text) -> str` | function | 700 | The text with every run of spaces and line breaks as one space, so a re-wrapped sentence still matches. |
+| `shared(shipped, local) -> float` | function | 705 | The share of the shipped file's lines that the local file also has (lines with a token left out). |
+| `shipped_files(directory) -> list[Path]` | function | 711 | (no docstring) |
+| `shipped_units(source_root) -> list[dict]` | function | 715 | What a project can take: each skill directory, the agents directory, and the scripts that stand alone. |
+| `covers(path, unit) -> bool` | function | 734 | ``path`` is the unit's source or a folder above it, compared by whole path segments. |
+| `takes(path, unit) -> bool` | function | 740 | A config path and a unit's source meet: equal, or either lies under the other. |
+| `declined_paths(config, units) -> tuple[list[str], list[str]]` | function | 745 | (the paths ``declined`` lists, those among them that cover no shipped unit). A value that is |
+| `unit_names(source_root, unit) -> set[str]` | function | 765 | What a file can call the unit: a skill's folder name; for `agents`, each file's name without |
+| `workflow_folder(unit) -> str \| None` | function | 774 | ``skills/<folder>`` for a unit deeper than one level under ``skills/``; else None. |
+| `names_in(text, name) -> bool` | function | 780 | The text names ``name`` alone between backticks, or as the folder a relative path climbs into. |
+| `unit_report(source_root, config, wanted, receipt) -> dict` | function | 785 | What to say about the units the config does not take. Reads only. |
+| `pending(project, wanted, receipt, source) -> dict \| None` | function | 824 | The files an apply would create, update and delete because the source differs from what the |
+| `short(commit) -> str` | function | 843 | (no docstring) |
+| `report_lines(report, behind) -> list[str]` | function | 847 | The lines to print about the units and about being current, in order; empty when there is |
+| `print_report(report, behind) -> None` | function | 879 | (no docstring) |
+| `default_source(root) -> Path \| None` | function | 886 | The folder that holds this file, when it is a dev-tools source (every example config is |
+| `walk(top)` | function | 892 | (regular files, symlinked directories) under a folder, skipping caches and nested checkouts. |
+| `walk_project(project)` | function | 904 | (regular files, symlinked directories), skipping caches and checkouts nested in the project. |
+| `other_plans(project, planning) -> list[tuple[str, str]]` | function | 945 | (path, tool) for each other planning tool whose files are here, and for a planning |
+| `related(name, shipped) -> bool` | function | 967 | `acme-components` and `components-acme` are other names for `components`. |
+| `literals(script) -> dict` | function | 972 | The top-level `NAME = <literal>` assignments of a script, read without running it. |
+| `survey(source_root, project) -> dict` | function | 988 | Match what the project has against what dev-tools ships. Reads only. |
+| `covered(project) -> tuple[set[str], set[str], set[str]]` | function | 1052 | (paths the config delivers to, paths in the receipt, old copies it names); empty without a config. |
+| `tracked(project, path) -> bool` | function | 1062 | False only when git answers and knows no file at or under the path. |
+| `survey_text(source_root, project, result) -> list[str]` | function | 1068 | (no docstring) |
+| `unit_marks(source_root, project) -> dict[str, str]` | function | 1174 | Unit -> the mark survey adds to it: declined in the config, or named by a file the config |
+| `by_folder(paths) -> list[str]` | function | 1191 | One line per parent folder, with the names inside it. |
+| `toml_value(value) -> str` | function | 1199 | (no docstring) |
+| `token_values(source, copy) -> dict[str, tuple[str, str]]` | function | 1203 | Token -> (value, where it was read), for the tokens whose value the project's copy shows. |
+| `starter_config(source_root, project, result) -> list[str]` | function | 1231 | A .devtools.toml that puts each shipped unit where the project keeps its own copy. |
+| `cmd_survey(args) -> int` | function | 1347 | (no docstring) |
+| `headings(text) -> dict[int, str]` | function | 1358 | Line number -> the Markdown heading it sits under (its own text for a heading); code fences are skipped. |
+| `compare_rows(project, source_root, config, wanted) -> tuple[list[dict], list[str]]` | function | 1370 | One row per file an apply would touch, per file of an old copy, and per excluded file the project keeps. |
+| `row_note(row) -> str` | function | 1449 | (no docstring) |
+| `cmd_compare(args) -> int` | function | 1466 | (no docstring) |
+| `main(argv) -> int` | function | 1570 | (no docstring) |

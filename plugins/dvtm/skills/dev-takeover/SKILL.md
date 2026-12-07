@@ -113,3 +113,5 @@ Both can be said in plain words ("take over the cache work from the build machin
   fresh one from the plan and the note.
 - A preference that should hold for every assistant from now on belongs in the
   project's instruction file (`AGENTS.md`), with the user's approval.
+
+For a Python safety phase, pass `--safety-target TARGET --safety-state PHASE-SAFETY-START.json --safety-checkpoint PHASE-SAFETY-REPORT.json --safety-python PROJECT_TEST_PYTHON` to takeover. Transfer the original start ref along with its recorded file. The view reports the previous revision as a hint and supplies the replay command. Execute the current case before accepting a required result.

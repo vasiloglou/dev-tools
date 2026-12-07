@@ -51,11 +51,12 @@ def blob(repo, rev, path, required=False):
     return git(repo,"cat-file","blob",oid.decode())
 
 
-def phase_tip(repo, raw):
+def phase_tip(repo, raw, additional_inputs=()):
     """Freeze staged source, policy, receipts and behavioral inputs."""
     staged_tree = git(repo,"write-tree").decode().strip()
     config = json.loads(raw or blob(repo,staged_tree,POLICY) or b"{}")
     inputs = [Path(p) for p in config.get("runtime_inputs",[])]
+    inputs.extend(Path(p) for p in additional_inputs)
     controls = {POLICY,config.get("evidence_path",DEFAULT_EVIDENCE),"pyproject.toml"}
     dirty = git(repo,"diff","--name-only","-z") + git(repo,"ls-files","--others","--exclude-standard","-z")
     affected = sorted({os.fsdecode(n) for n in dirty.split(b"\0") if n and
@@ -78,9 +79,9 @@ def pinned_locations(repo, revision):
     units = [".devtools/commit-checks", "skills/commit-checks"]
     workers = ["skills/components/scripts/python_reach.py","scripts/python_reach.py"]
     for item in config.get("sync",[]):
-        if item["source"] == "skills/commit-checks":
+        if Path(item["source"]) == Path("skills/commit-checks"):
             units.insert(0,item["dest"])
-        if item["source"] == "skills/components/scripts/python_reach.py":
+        if Path(item["source"]) == Path("skills/components/scripts/python_reach.py"):
             workers.insert(0,item["dest"])
     unit = next((u for u in units if blob(repo,revision,u+"/scripts/reach_evidence.py") is not None), None)
     if unit:
@@ -223,9 +224,16 @@ def main():
                 git(repo,"update-ref",ref,result["head"])
                 result["head_ref"] = ref
             args.output.parent.mkdir(parents=True,exist_ok=True)
-            with tempfile.NamedTemporaryFile("w",dir=args.output.parent,delete=False) as out:
-                json.dump(result,out,sort_keys=True)
-            os.replace(out.name,args.output)
+            temporary = None
+            try:
+                with tempfile.NamedTemporaryFile("w",dir=args.output.parent,delete=False) as out:
+                    temporary = Path(out.name)
+                    json.dump(result,out,sort_keys=True)
+                os.replace(temporary,args.output)
+                temporary = None
+            finally:
+                if temporary is not None:
+                    temporary.unlink(missing_ok=True)
         if args.summary and "cumulative" in result:
             for key in ("cumulative","local"):
                 if key in result and "obligations" in result[key]:

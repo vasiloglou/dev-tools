@@ -73,7 +73,7 @@ class Snapshot:
         def runtime_path(p):
             return any(Path(p).is_relative_to(item) for item in runtime_inputs)
         selected = {p:oid for p,oid in files.items() if p in self.sources or runtime_path(p) or p == "pyproject.toml"}
-        self.links = {p:git(repo,"cat-file","blob",oid).decode() for p,oid in links.items() if runtime_path(p)}
+        self.links = {p:os.fsdecode(git(repo,"cat-file","blob",oid)) for p,oid in links.items() if runtime_path(p)}
         self.binding = digest([{p:(oid,modes[p]) for p,oid in selected.items()}, self.links])
         data = git(repo, "cat-file", "--batch", data="".join(o + "\n" for o in selected.values()).encode())
         offset = 0

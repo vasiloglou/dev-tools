@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Use Snapshot and revision helpers without changing their reachability semantics. Select base-pinned public tests and materialize current product alongside accepted inputs.",
+  "files": [
+    "skills/commit-checks/scripts/python_contracts.py"
+  ],
+  "receipts": [
+    "1fe53240afd3440eb378d316a43a2d99"
+  ],
+  "version": 1,
+  "id": "e957a74594e346649ec4acf5ed767b2e"
+}

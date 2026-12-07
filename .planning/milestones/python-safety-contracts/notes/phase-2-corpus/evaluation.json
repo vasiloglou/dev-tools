@@ -1,0 +1,267 @@
+{
+  "checker_tree": "7f56f77bc54579dae76b855da0d78a62a5be89ec",
+  "results": {
+    "tuning": [
+      {
+        "id": "decode-direct",
+        "rule": "escaping-json-decode",
+        "expected": "finding",
+        "observed": "finding",
+        "ruff": [],
+        "findings": [
+          {
+            "path": [
+              "app.py:3:11-3:26"
+            ],
+            "root": "app:entry",
+            "rule": "escaping-json-decode",
+            "site": "app.py:3:11-3:26"
+          }
+        ],
+        "unresolved": []
+      },
+      {
+        "id": "decode-helper",
+        "rule": "escaping-json-decode",
+        "expected": "finding",
+        "observed": "finding",
+        "ruff": [],
+        "findings": [
+          {
+            "path": [
+              "app.py:5:11-5:21",
+              "app.py:3:11-3:21"
+            ],
+            "root": "app:entry",
+            "rule": "escaping-json-decode",
+            "site": "app.py:3:11-3:21"
+          }
+        ],
+        "unresolved": []
+      },
+      {
+        "id": "decode-catch",
+        "rule": "escaping-json-decode",
+        "expected": "clear",
+        "observed": "clear",
+        "ruff": [],
+        "findings": [],
+        "unresolved": []
+      },
+      {
+        "id": "decode-helper-catch",
+        "rule": "escaping-json-decode",
+        "expected": "clear",
+        "observed": "clear",
+        "ruff": [],
+        "findings": [],
+        "unresolved": []
+      },
+      {
+        "id": "decode-dynamic",
+        "rule": "escaping-json-decode",
+        "expected": "unresolved",
+        "observed": "unresolved",
+        "ruff": [],
+        "findings": [],
+        "unresolved": [
+          {
+            "reason": "unresolved call",
+            "root": "app:entry",
+            "rules": [
+              "escaping-json-decode"
+            ],
+            "site": "app.py:2:11-2:24"
+          }
+        ]
+      },
+      {
+        "id": "temporary-direct",
+        "rule": "temporary-publication-leak",
+        "expected": "finding",
+        "observed": "finding",
+        "ruff": [],
+        "findings": [
+          {
+            "path": [
+              "app.py:5:9-5:55",
+              "app.py:7:4-7:30"
+            ],
+            "root": "app:entry",
+            "rule": "temporary-publication-leak",
+            "site": "app.py:5:9-5:55"
+          }
+        ],
+        "unresolved": []
+      },
+      {
+        "id": "temporary-helper",
+        "rule": "temporary-publication-leak",
+        "expected": "finding",
+        "observed": "finding",
+        "ruff": [],
+        "findings": [
+          {
+            "path": [
+              "app.py:8:4-8:17",
+              "app.py:4:9-4:41",
+              "app.py:6:4-6:28"
+            ],
+            "root": "app:entry",
+            "rule": "temporary-publication-leak",
+            "site": "app.py:4:9-4:41"
+          }
+        ],
+        "unresolved": []
+      },
+      {
+        "id": "temporary-managed",
+        "rule": "temporary-publication-leak",
+        "expected": "clear",
+        "observed": "clear",
+        "ruff": [],
+        "findings": [],
+        "unresolved": [
+          {
+            "reason": "unresolved call",
+            "root": "app:entry",
+            "rules": [
+              "escaping-json-decode"
+            ],
+            "site": "app.py:10:8-10:41"
+          }
+        ]
+      },
+      {
+        "id": "temporary-finally",
+        "rule": "temporary-publication-leak",
+        "expected": "clear",
+        "observed": "clear",
+        "ruff": [],
+        "findings": [],
+        "unresolved": [
+          {
+            "reason": "unresolved call",
+            "root": "app:entry",
+            "rules": [
+              "escaping-json-decode"
+            ],
+            "site": "app.py:15:12-15:45"
+          }
+        ]
+      },
+      {
+        "id": "temporary-dynamic",
+        "rule": "temporary-publication-leak",
+        "expected": "unresolved",
+        "observed": "unresolved",
+        "ruff": [],
+        "findings": [],
+        "unresolved": [
+          {
+            "reason": "unresolved call",
+            "root": "app:entry",
+            "rules": [
+              "escaping-json-decode"
+            ],
+            "site": "app.py:5:11-5:24"
+          },
+          {
+            "reason": "temporary name passed to an unresolved publisher",
+            "root": "app:entry",
+            "rules": [
+              "temporary-publication-leak"
+            ],
+            "site": "app.py:3:9-3:50"
+          }
+        ]
+      }
+    ],
+    "holdback": [
+      {
+        "id": "hb-decode-reraise",
+        "rule": "escaping-json-decode",
+        "expected": "finding",
+        "observed": "finding",
+        "ruff": [],
+        "findings": [
+          {
+            "path": [
+              "app.py:9:15-9:25",
+              "app.py:4:15-4:31"
+            ],
+            "root": "app:entry",
+            "rule": "escaping-json-decode",
+            "site": "app.py:4:15-4:31"
+          }
+        ],
+        "unresolved": []
+      },
+      {
+        "id": "hb-decode-convert",
+        "rule": "escaping-json-decode",
+        "expected": "clear",
+        "observed": "unresolved",
+        "ruff": [],
+        "findings": [],
+        "unresolved": [
+          {
+            "reason": "unresolved call",
+            "root": "app:entry",
+            "rules": [
+              "escaping-json-decode"
+            ],
+            "site": "app.py:8:14-8:46"
+          }
+        ]
+      },
+      {
+        "id": "hb-temporary-swallowed",
+        "rule": "temporary-publication-leak",
+        "expected": "finding",
+        "observed": "finding",
+        "ruff": [],
+        "findings": [
+          {
+            "path": [
+              "app.py:13:11-13:30",
+              "app.py:4:9-4:35",
+              "app.py:8:8-8:32"
+            ],
+            "root": "app:entry",
+            "rule": "temporary-publication-leak",
+            "site": "app.py:4:9-4:35"
+          }
+        ],
+        "unresolved": [
+          {
+            "reason": "unresolved call",
+            "root": "app:entry",
+            "rules": [
+              "escaping-json-decode"
+            ],
+            "site": "app.py:5:8-5:26"
+          }
+        ]
+      },
+      {
+        "id": "hb-temporary-transfer",
+        "rule": "temporary-publication-leak",
+        "expected": "clear",
+        "observed": "clear",
+        "ruff": [],
+        "findings": [],
+        "unresolved": [
+          {
+            "reason": "unresolved call",
+            "root": "app:entry",
+            "rules": [
+              "escaping-json-decode"
+            ],
+            "site": "app.py:10:13-10:30"
+          }
+        ]
+      }
+    ]
+  }
+}

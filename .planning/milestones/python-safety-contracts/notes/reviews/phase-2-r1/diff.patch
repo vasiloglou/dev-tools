@@ -1,0 +1,980 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 35970f7..8917d84 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -522,7 +522,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
+ 
+ ### components.reach
+-- does: Extract Python source facts for selected entry points and use GND to explain possible call paths, file dependencies, conditional retention and gaps in removal evidence. Track callback reassignments across conditional branches and literal-loop iterations, and qualify global bindings that module-level control flow may change. Track module globals separately from class locals and retain suspended namespaces across circular imports. Reuse completed module initializers across imports and calls on each modeled path. Reconstruct and replay finite certificates and report typed limitations.
++- does: Extract Python source facts for selected entry points and use GND to explain possible call paths, file dependencies, conditional retention and gaps in removal evidence. Track callback reassignments across conditional branches and literal-loop iterations, and qualify global bindings that module-level control flow may change. Track module globals separately from class locals and retain suspended namespaces across circular imports. Reuse completed module initializers across imports and calls on each modeled path. Reconstruct and replay finite certificates and report typed limitations. Reports advisory JSON decode escape paths and temporary report ownership failures rooted at explicitly selected Python entries.
+ - verbs: Python reachability, call graph, callback target, dependency paths, dead code candidates, file dependency, registry declaration
+ - status: experimental
+ - modules: skills/components/scripts/python_reach.py
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index ceb0c9b..5acb122 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -405,43 +405,55 @@ Extract bounded Python source facts for a root-local GND reachability query.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `digest(raw)` | function | 19 | (no docstring) |
+-| `site(path, node)` | function | 23 | (no docstring) |
+-| `relative(path)` | function | 27 | (no docstring) |
+-| `sources(root, dirs)` | function | 34 | (no docstring) |
+-| `snapshot(data)` | function | 47 | (no docstring) |
+-| `path_expr(node, env)` | function | 52 | (no docstring) |
+-| `writes(suite)` | function | 73 | (no docstring) |
+-| `Index` | class | 89 | (no docstring) |
+-| `Index.bind_import(self, mod, node, env)` | method | 146 | (no docstring) |
+-| `Index.import_chain(self, mod, name, value)` | method | 157 | (no docstring) |
+-| `Index.positional_fields(self, key)` | method | 169 | Recognize the generated positional initializer when field order is unambiguous. |
+-| `Index.resolve(self, val, initializing)` | method | 212 | (no docstring) |
+-| `import_state(env)` | function | 229 | (no docstring) |
+-| `PendingCall` | class(Exception) | 233 | Suspend this analysis until the callee's import effects are available. |
+-| `Extraction` | class | 237 | (no docstring) |
+-| `Extraction.edge(self, owner, target, locations)` | method | 253 | (no docstring) |
+-| `Extraction.gap(self, owner, location, reason)` | method | 256 | (no docstring) |
+-| `Extraction.context(self, binding)` | method | 259 | (no docstring) |
+-| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 273 | (no docstring) |
+-| `Extraction.execute(self, owner, env)` | method | 284 | (no docstring) |
+-| `Extraction.call_globals(self, owner, mod, env)` | method | 303 | (no docstring) |
+-| `Extraction.analyze(self, root)` | method | 310 | (no docstring) |
+-| `Extraction.visit(self, binding)` | method | 344 | (no docstring) |
+-| `Extraction.statement(self, owner, mod, node, env)` | method | 406 | (no docstring) |
+-| `Extraction.merge_exits(env, exits)` | method | 564 | (no docstring) |
+-| `Extraction.for_statement(self, owner, mod, node, env)` | method | 569 | (no docstring) |
+-| `Extraction.literal_loop(node)` | method | 610 | (no docstring) |
+-| `Extraction.suite(self, owner, mod, stmts, local)` | method | 614 | (no docstring) |
+-| `Extraction.try_statement(self, owner, mod, node, env)` | method | 642 | (no docstring) |
+-| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 692 | (no docstring) |
+-| `Extraction.expr(self, owner, mod, node, env)` | method | 705 | (no docstring) |
+-| `AnalysisLimit` | class(ValueError) | 831 | (no docstring) |
+-| `certify(api, model, population, targets, directory)` | function | 837 | Recompute and kernel-replay positive rows against this exact population. |
+-| `proof_target(relation, values)` | function | 863 | (no docstring) |
+-| `infer(extraction, registries, reverse_target, audit)` | function | 867 | (no docstring) |
+-| `declarations(context, idx)` | function | 949 | (no docstring) |
+-| `report(args)` | function | 994 | (no docstring) |
++| `digest(raw)` | function | 20 | (no docstring) |
++| `site(path, node)` | function | 24 | (no docstring) |
++| `relative(path)` | function | 28 | (no docstring) |
++| `sources(root, dirs)` | function | 35 | (no docstring) |
++| `snapshot(data)` | function | 48 | (no docstring) |
++| `path_expr(node, env)` | function | 53 | (no docstring) |
++| `writes(suite)` | function | 74 | (no docstring) |
++| `Index` | class | 90 | (no docstring) |
++| `Index.bind_import(self, mod, node, env)` | method | 147 | (no docstring) |
++| `Index.import_chain(self, mod, name, value)` | method | 158 | (no docstring) |
++| `Index.positional_fields(self, key)` | method | 170 | Recognize the generated positional initializer when field order is unambiguous. |
++| `Index.resolve(self, val, initializing)` | method | 213 | (no docstring) |
++| `import_state(env)` | function | 230 | (no docstring) |
++| `PendingCall` | class(Exception) | 234 | Suspend this analysis until the callee's import effects are available. |
++| `Extraction` | class | 238 | (no docstring) |
++| `Extraction.edge(self, owner, target, locations)` | method | 254 | (no docstring) |
++| `Extraction.gap(self, owner, location, reason)` | method | 257 | (no docstring) |
++| `Extraction.context(self, binding)` | method | 260 | (no docstring) |
++| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 274 | (no docstring) |
++| `Extraction.execute(self, owner, env)` | method | 285 | (no docstring) |
++| `Extraction.call_globals(self, owner, mod, env)` | method | 304 | (no docstring) |
++| `Extraction.analyze(self, root)` | method | 311 | (no docstring) |
++| `Extraction.visit(self, binding)` | method | 345 | (no docstring) |
++| `Extraction.statement(self, owner, mod, node, env)` | method | 407 | (no docstring) |
++| `Extraction.merge_exits(env, exits)` | method | 565 | (no docstring) |
++| `Extraction.for_statement(self, owner, mod, node, env)` | method | 570 | (no docstring) |
++| `Extraction.literal_loop(node)` | method | 611 | (no docstring) |
++| `Extraction.suite(self, owner, mod, stmts, local)` | method | 615 | (no docstring) |
++| `Extraction.try_statement(self, owner, mod, node, env)` | method | 643 | (no docstring) |
++| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 693 | (no docstring) |
++| `Extraction.expr(self, owner, mod, node, env)` | method | 706 | (no docstring) |
++| `AnalysisLimit` | class(ValueError) | 832 | (no docstring) |
++| `certify(api, model, population, targets, directory)` | function | 838 | Recompute and kernel-replay positive rows against this exact population. |
++| `proof_target(relation, values)` | function | 864 | (no docstring) |
++| `infer(extraction, registries, reverse_target, audit)` | function | 868 | (no docstring) |
++| `declarations(context, idx)` | function | 950 | (no docstring) |
++| `safety_nodes(function)` | function | 999 | Index lexical parents without crossing into a nested definition. |
++| `protected_tries(node, parents)` | function | 1013 | Yield handlers covering this site, from the innermost out. |
++| `safety_name(node, names)` | function | 1022 | (no docstring) |
++| `matches_handler(handler, names, types)` | function | 1033 | (no docstring) |
++| `decode_handled(node, parents, names)` | function | 1040 | (no docstring) |
++| `matches_temporary_name(node, aliases, names)` | function | 1055 | (no docstring) |
++| `temporary_aliases(handle, parents, acquire, names)` | function | 1068 | (no docstring) |
++| `temporary_cleanup(body, aliases, names)` | function | 1081 | (no docstring) |
++| `temporary_protected(node, parents, aliases, names, types)` | function | 1106 | (no docstring) |
++| `temporary_effect(acquire, parents, external, names)` | function | 1118 | (no docstring) |
++| `builtin_exception_constructor(call, names)` | function | 1149 | (no docstring) |
++| `safety_report(args, root, dirs, revision, idx)` | function | 1156 | (no docstring) |
++| `report(args)` | function | 1217 | (no docstring) |
+ 
+ ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
+ Components: components.rules
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 09d8256..1ec9b0b 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.59
++0.1.60
+diff --git a/docs/components.html b/docs/components.html
+index 846bc38..10edd3a 100644
+--- a/docs/components.html
++++ b/docs/components.html
+@@ -321,6 +321,12 @@ exit 0</pre></div>
+   </div>
+ </div></section>
+ <p>Component search helps locate candidate implementations. Adopted phase plans also audit actual additions in the product diff. An independent reviewer checks whether differently named definitions provide the same behavior.</p>
++  <section id="python-safety">
++    <h2>Inspect Python failure paths</h2>
++    <p>Choose the public Python entry point you want to investigate. The safety query follows supported calls without importing the target code.</p>
++    <pre><code>python3 components_index.py --root PROJECT reach safety --source-dir src --entry package.cli:main</code></pre>
++    <p>The first rules show where a JSON decoding exception can escape and where temporary report output can survive a failed publication. A finding lists its source spans. An unresolved row identifies a path the query could not model. Use a focused runtime test to confirm the expected behaviour at the public boundary.</p>
++  </section>
+ </main>
+ 
+ <footer><div class="wrap">
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 5a837cb..1599387 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.59",
++  "version": "0.1.60",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/components/SKILL.md b/plugins/dvtm/skills/components/SKILL.md
+index 1bebaf9..71c9d23 100644
+--- a/plugins/dvtm/skills/components/SKILL.md
++++ b/plugins/dvtm/skills/components/SKILL.md
+@@ -341,3 +341,8 @@ check is a trial for project-specific rules. The hand-off workflow also uses the
+   inventory picks up.
+ 
+ The commit-check runner uses `changed --base PARENT --strict --index-only` for the component comparison when it judges the search requirement on a separate staged or revision-range view. For a combined working-tree check, run `changed --base BASE --strict`.
++
++
++## Advisory Python safety paths
++
++Run `components_index.py --root PROJECT reach safety --source-dir src --entry package.cli:main` to inspect selected entry points without importing the project. The JSON report gives a source snapshot, findings and unresolved paths. The initial rules model JSONDecodeError from resolved json.loads calls and temporary report names that may survive a failed publication. Dynamic call or ownership paths can remain unresolved. Use a runtime case to establish the public effect before changing code or enforcing a contract.
+diff --git a/plugins/dvtm/skills/components/scripts/components_index.py b/plugins/dvtm/skills/components/scripts/components_index.py
+index 629dfb8..9424aa2 100644
+--- a/plugins/dvtm/skills/components/scripts/components_index.py
++++ b/plugins/dvtm/skills/components/scripts/components_index.py
+@@ -2720,7 +2720,7 @@ def main(argv: list[str] | None = None) -> int:
+                         help='parse every source file, ignoring what earlier runs kept')
+     commands = parser.add_subparsers(dest='command')
+     reach = commands.add_parser('reach', help='query Python dependency paths using GND')
+-    reach.add_argument('mode', choices=('forward', 'reverse', 'candidates'))
++    reach.add_argument('mode', choices=('forward', 'reverse', 'candidates', 'safety'))
+     for flag in ('source-dir', 'entry', 'console', 'script'):
+         reach.add_argument('--' + flag, action='append', default=[])
+     reach.add_argument('--profile', default='selected')
+diff --git a/plugins/dvtm/skills/components/scripts/python_reach.py b/plugins/dvtm/skills/components/scripts/python_reach.py
+index d3dc265..5859e0d 100644
+--- a/plugins/dvtm/skills/components/scripts/python_reach.py
++++ b/plugins/dvtm/skills/components/scripts/python_reach.py
+@@ -1,5 +1,6 @@
+ """Extract bounded Python source facts for a root-local GND reachability query."""
+ import ast
++import builtins
+ from collections import defaultdict
+ import hashlib
+ from importlib.metadata import EntryPoint
+@@ -991,12 +992,236 @@ def declarations(context, idx):
+     return pairs, loaders
+ 
+ 
++SAFETY_DECODE = "escaping-json-decode"
++SAFETY_TEMPORARY = "temporary-publication-leak"
++
++
++def safety_nodes(function):
++    """Index lexical parents without crossing into a nested definition."""
++    parents = {}
++    pending = [function]
++    while pending:
++        parent = pending.pop()
++        for child in ast.iter_child_nodes(parent):
++            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
++                continue
++            parents[child] = parent
++            pending.append(child)
++    return parents
++
++
++def protected_tries(node, parents):
++    """Yield handlers covering this site, from the innermost out."""
++    while node in parents:
++        parent = parents[node]
++        if isinstance(parent, ast.Try) and node in parent.body:
++            yield parent
++        node = parent
++
++
++def safety_name(node, names):
++    if isinstance(node, ast.Name):
++        binding = names.get(node.id, ("builtin", node.id))
++        return binding[1] if binding[0] in ("builtin", "module", "symbol") else ""
++    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
++        binding = names.get(node.value.id, UNKNOWN)
++        if binding[0] == "module":
++            return f"{binding[1]}:{node.attr}"
++    return ""
++
++
++def matches_handler(handler, names, types):
++    if handler.type is None:
++        return True
++    alternatives = handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type]
++    return any(safety_name(item, names) in types for item in alternatives)
++
++
++def decode_handled(node, parents, names):
++    types = {"json:JSONDecodeError", "ValueError", "Exception", "BaseException"}
++    for block in protected_tries(node, parents):
++        for handler in block.handlers:
++            if matches_handler(handler, names, types):
++                body = ast.Module(body=handler.body, type_ignores=[])
++                reraises = any(isinstance(statement, ast.Raise) and (
++                    statement.exc is None or isinstance(statement.exc, ast.Name)
++                    and statement.exc.id == handler.name) for statement in safety_nodes(body))
++                if not reraises:
++                    return True
++                break
++    return False
++
++
++def matches_temporary_name(node, aliases, names):
++    if isinstance(node, ast.Name):
++        return node.id in aliases
++    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
++        return node.attr == "name" and (node.value.id, "name") in aliases
++    return (
++        isinstance(node, ast.Call)
++        and safety_name(node.func, names) == "pathlib:Path"
++        and len(node.args) == 1
++        and matches_temporary_name(node.args[0], aliases, names)
++    )
++
++
++def temporary_aliases(handle, parents, acquire, names):
++    aliases = {(handle, "name")}
++    assignments = sorted(
++        (node for node in parents if isinstance(node, ast.Assign) and
++         (node.lineno, node.col_offset) > (acquire.lineno, acquire.col_offset)),
++        key=lambda node: (node.lineno, node.col_offset),
++    )
++    for node in assignments:
++        if matches_temporary_name(node.value, aliases, names):
++            aliases.update(target.id for target in node.targets if isinstance(target, ast.Name))
++    return aliases
++
++
++def temporary_cleanup(body, aliases, names):
++    for statement in body:
++        if isinstance(statement, ast.If):
++            test = statement.test
++            if (
++                isinstance(test, ast.Compare) and len(test.ops) == 1
++                and isinstance(test.ops[0], ast.IsNot)
++                and isinstance(test.comparators[0], ast.Constant)
++                and test.comparators[0].value is None
++                and matches_temporary_name(test.left, aliases, names)
++                and temporary_cleanup(statement.body, aliases, names)
++            ):
++                return True
++        if not isinstance(statement, ast.Expr) or not isinstance(statement.value, ast.Call):
++            continue
++        call = statement.value
++        if safety_name(call.func, names) in ("os:unlink", "os:remove") and call.args:
++            if matches_temporary_name(call.args[0], aliases, names):
++                return True
++        if isinstance(call.func, ast.Attribute) and call.func.attr == "unlink":
++            if matches_temporary_name(call.func.value, aliases, names):
++                return True
++    return False
++
++
++def temporary_protected(node, parents, aliases, names, types):
++    for block in protected_tries(node, parents):
++        if temporary_cleanup(block.finalbody, aliases, names):
++            return True
++        for handler in block.handlers:
++            if matches_handler(handler, names, types):
++                if temporary_cleanup(handler.body, aliases, names):
++                    return True
++                break
++    return False
++
++
++def temporary_effect(acquire, parents, external, names):
++    delete = next((kw.value for kw in acquire.keywords if kw.arg == "delete"), None)
++    if delete is None or isinstance(delete, ast.Constant) and bool(delete.value):
++        return None, None
++    if not isinstance(delete, ast.Constant):
++        return None, "temporary deletion mode is dynamic"
++    owner = parents.get(acquire)
++    if not isinstance(owner, ast.withitem) or not isinstance(owner.optional_vars, ast.Name):
++        return None, "temporary ownership binding is unsupported"
++    handle = owner.optional_vars.id
++    aliases = temporary_aliases(handle, parents, acquire, names)
++    replacements = [call for call, name in external.items() if name == "os:replace" and call.args
++                    and matches_temporary_name(call.args[0], aliases, names)]
++    for call, name in external.items():
++        if name == "<dynamic>" and any(matches_temporary_name(arg, aliases, names) for arg in call.args):
++            return None, "temporary name passed to an unresolved publisher"
++    if not replacements:
++        return None, None
++    broad = {"Exception", "BaseException"}
++    for call in replacements:
++        if not temporary_protected(call, parents, aliases, names, broad | {"OSError"}):
++            return call, None
++    for call, name in external.items():
++        if name == "json:dump" and len(call.args) >= 2:
++            stream = call.args[1]
++            if (isinstance(stream, ast.Name) and stream.id == handle
++                    and not temporary_protected(call, parents, aliases, names, broad)):
++                return call, None
++    return None, None
++
++
++def builtin_exception_constructor(call, names):
++    if not isinstance(call.func, ast.Name) or call.func.id in names:
++        return False
++    target = getattr(builtins, call.func.id, None)
++    return isinstance(target, type) and issubclass(target, BaseException)
++
++
++def safety_report(args, root, dirs, revision, idx):
++    if (not args["entry"] or any(args[key] for key in ("script", "console", "context", "target"))
++            or args["profile"] != "selected"):
++        raise ValueError("safety requires explicit --entry and supports --source-dir only")
++    findings, unresolved = [], []
++    for entry in dict.fromkeys(args["entry"]):
++        if entry not in idx.functions:
++            raise ValueError(f"unknown root: {entry}")
++        extraction = Extraction(idx, {})
++        extraction.analyze(entry)
++        edges = defaultdict(list)
++        for caller, loc, callee in extraction.edges:
++            if loc and extraction.owners.get(callee) in idx.functions:
++                edges[caller].append((loc, callee))
++        pending = [(extraction.entry, (), False)]
++        seen = set()
++        while pending:
++            context, prefix, handled = pending.pop()
++            if (context, handled) in seen:
++                continue
++            seen.add((context, handled))
++            owner = extraction.owners[context]
++            mod = owner.split(":", 1)[0]
++            path = idx.modules[mod][0]
++            parents = safety_nodes(idx.functions[owner])
++            names = dict(idx.names[mod])
++            function = idx.functions[owner]
++            names.update(dict.fromkeys(writes(function.body), UNKNOWN))
++            names.update((node.arg, UNKNOWN) for node in ast.walk(function.args) if isinstance(node, ast.arg))
++            calls = {site(path, node): node for node in parents if isinstance(node, ast.Call)}
++            external = {}
++            for loc, call in calls.items():
++                reason = extraction.gaps.get((context, loc), "")
++                if reason.startswith("external call "):
++                    external[call] = reason.removeprefix("external call ")
++                elif (reason in ("unresolved call", "decorated or deferred callable")
++                      and not builtin_exception_constructor(call, names)):
++                    external[call] = "<dynamic>"
++                    if not handled and not decode_handled(call, parents, names):
++                        unresolved.append(dict(rules=[SAFETY_DECODE], root=entry, site=loc, reason=reason))
++            for call, name in external.items():
++                loc = site(path, call)
++                if name == "json:loads" and not handled and not decode_handled(call, parents, names):
++                    findings.append(dict(rule=SAFETY_DECODE, root=entry, site=loc, path=[*prefix, loc]))
++                elif name == "tempfile:NamedTemporaryFile":
++                    effect, gap = temporary_effect(call, parents, external, names)
++                    if gap:
++                        unresolved.append(dict(rules=[SAFETY_TEMPORARY], root=entry, site=loc, reason=gap))
++                    if effect:
++                        findings.append(dict(rule=SAFETY_TEMPORARY, root=entry, site=loc,
++                                             path=[*prefix, loc, site(path, effect)]))
++            for loc, callee in sorted(edges[context], reverse=True):
++                if loc in calls:
++                    caught = handled or decode_handled(calls[loc], parents, names)
++                    pending.append((callee, (*prefix, loc), caught))
++    if snapshot(sources(root, dirs)) != revision:
++        raise ValueError("source snapshot changed during query")
++    return dict(version=1, status="complete", advisory=True, snapshot=revision,
++                findings=findings, unresolved=unresolved)
++
++
+ def report(args):
+     root = Path(args["root"])
+     dirs = [relative(d) for d in args["source_dir"]] or [Path("src") if (root / "src").is_dir() else Path(".")]
+     data = sources(root, dirs)
+     revision = snapshot(data)
+     idx = Index(data, dirs)
++    if args["mode"] == "safety":
++        return safety_report(args, root, dirs, revision, idx)
+     metadata = root / "pyproject.toml"
+     pyproject = metadata.read_bytes() if metadata.is_file() else b""
+     consoles = tomllib.loads(pyproject.decode()).get("project", {}).get("scripts", {})
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 4d8648e..8a5cc53 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.59",
++  "version": "0.1.60",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/components/SKILL.md b/plugins/dvtp/skills/components/SKILL.md
+index 8bb88a1..205d62c 100644
+--- a/plugins/dvtp/skills/components/SKILL.md
++++ b/plugins/dvtp/skills/components/SKILL.md
+@@ -341,3 +341,8 @@ check is a trial for project-specific rules. The hand-off workflow also uses the
+   inventory picks up.
+ 
+ The commit-check runner uses `changed --base PARENT --strict --index-only` for the component comparison when it judges the search requirement on a separate staged or revision-range view. For a combined working-tree check, run `changed --base BASE --strict`.
++
++
++## Advisory Python safety paths
++
++Run `components_index.py --root PROJECT reach safety --source-dir src --entry package.cli:main` to inspect selected entry points without importing the project. The JSON report gives a source snapshot, findings and unresolved paths. The initial rules model JSONDecodeError from resolved json.loads calls and temporary report names that may survive a failed publication. Dynamic call or ownership paths can remain unresolved. Use a runtime case to establish the public effect before changing code or enforcing a contract.
+diff --git a/plugins/dvtp/skills/components/scripts/components_index.py b/plugins/dvtp/skills/components/scripts/components_index.py
+index 629dfb8..9424aa2 100644
+--- a/plugins/dvtp/skills/components/scripts/components_index.py
++++ b/plugins/dvtp/skills/components/scripts/components_index.py
+@@ -2720,7 +2720,7 @@ def main(argv: list[str] | None = None) -> int:
+                         help='parse every source file, ignoring what earlier runs kept')
+     commands = parser.add_subparsers(dest='command')
+     reach = commands.add_parser('reach', help='query Python dependency paths using GND')
+-    reach.add_argument('mode', choices=('forward', 'reverse', 'candidates'))
++    reach.add_argument('mode', choices=('forward', 'reverse', 'candidates', 'safety'))
+     for flag in ('source-dir', 'entry', 'console', 'script'):
+         reach.add_argument('--' + flag, action='append', default=[])
+     reach.add_argument('--profile', default='selected')
+diff --git a/plugins/dvtp/skills/components/scripts/python_reach.py b/plugins/dvtp/skills/components/scripts/python_reach.py
+index d3dc265..5859e0d 100644
+--- a/plugins/dvtp/skills/components/scripts/python_reach.py
++++ b/plugins/dvtp/skills/components/scripts/python_reach.py
+@@ -1,5 +1,6 @@
+ """Extract bounded Python source facts for a root-local GND reachability query."""
+ import ast
++import builtins
+ from collections import defaultdict
+ import hashlib
+ from importlib.metadata import EntryPoint
+@@ -991,12 +992,236 @@ def declarations(context, idx):
+     return pairs, loaders
+ 
+ 
++SAFETY_DECODE = "escaping-json-decode"
++SAFETY_TEMPORARY = "temporary-publication-leak"
++
++
++def safety_nodes(function):
++    """Index lexical parents without crossing into a nested definition."""
++    parents = {}
++    pending = [function]
++    while pending:
++        parent = pending.pop()
++        for child in ast.iter_child_nodes(parent):
++            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
++                continue
++            parents[child] = parent
++            pending.append(child)
++    return parents
++
++
++def protected_tries(node, parents):
++    """Yield handlers covering this site, from the innermost out."""
++    while node in parents:
++        parent = parents[node]
++        if isinstance(parent, ast.Try) and node in parent.body:
++            yield parent
++        node = parent
++
++
++def safety_name(node, names):
++    if isinstance(node, ast.Name):
++        binding = names.get(node.id, ("builtin", node.id))
++        return binding[1] if binding[0] in ("builtin", "module", "symbol") else ""
++    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
++        binding = names.get(node.value.id, UNKNOWN)
++        if binding[0] == "module":
++            return f"{binding[1]}:{node.attr}"
++    return ""
++
++
++def matches_handler(handler, names, types):
++    if handler.type is None:
++        return True
++    alternatives = handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type]
++    return any(safety_name(item, names) in types for item in alternatives)
++
++
++def decode_handled(node, parents, names):
++    types = {"json:JSONDecodeError", "ValueError", "Exception", "BaseException"}
++    for block in protected_tries(node, parents):
++        for handler in block.handlers:
++            if matches_handler(handler, names, types):
++                body = ast.Module(body=handler.body, type_ignores=[])
++                reraises = any(isinstance(statement, ast.Raise) and (
++                    statement.exc is None or isinstance(statement.exc, ast.Name)
++                    and statement.exc.id == handler.name) for statement in safety_nodes(body))
++                if not reraises:
++                    return True
++                break
++    return False
++
++
++def matches_temporary_name(node, aliases, names):
++    if isinstance(node, ast.Name):
++        return node.id in aliases
++    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
++        return node.attr == "name" and (node.value.id, "name") in aliases
++    return (
++        isinstance(node, ast.Call)
++        and safety_name(node.func, names) == "pathlib:Path"
++        and len(node.args) == 1
++        and matches_temporary_name(node.args[0], aliases, names)
++    )
++
++
++def temporary_aliases(handle, parents, acquire, names):
++    aliases = {(handle, "name")}
++    assignments = sorted(
++        (node for node in parents if isinstance(node, ast.Assign) and
++         (node.lineno, node.col_offset) > (acquire.lineno, acquire.col_offset)),
++        key=lambda node: (node.lineno, node.col_offset),
++    )
++    for node in assignments:
++        if matches_temporary_name(node.value, aliases, names):
++            aliases.update(target.id for target in node.targets if isinstance(target, ast.Name))
++    return aliases
++
++
++def temporary_cleanup(body, aliases, names):
++    for statement in body:
++        if isinstance(statement, ast.If):
++            test = statement.test
++            if (
++                isinstance(test, ast.Compare) and len(test.ops) == 1
++                and isinstance(test.ops[0], ast.IsNot)
++                and isinstance(test.comparators[0], ast.Constant)
++                and test.comparators[0].value is None
++                and matches_temporary_name(test.left, aliases, names)
++                and temporary_cleanup(statement.body, aliases, names)
++            ):
++                return True
++        if not isinstance(statement, ast.Expr) or not isinstance(statement.value, ast.Call):
++            continue
++        call = statement.value
++        if safety_name(call.func, names) in ("os:unlink", "os:remove") and call.args:
++            if matches_temporary_name(call.args[0], aliases, names):
++                return True
++        if isinstance(call.func, ast.Attribute) and call.func.attr == "unlink":
++            if matches_temporary_name(call.func.value, aliases, names):
++                return True
++    return False
++
++
++def temporary_protected(node, parents, aliases, names, types):
++    for block in protected_tries(node, parents):
++        if temporary_cleanup(block.finalbody, aliases, names):
++            return True
++        for handler in block.handlers:
++            if matches_handler(handler, names, types):
++                if temporary_cleanup(handler.body, aliases, names):
++                    return True
++                break
++    return False
++
++
++def temporary_effect(acquire, parents, external, names):
++    delete = next((kw.value for kw in acquire.keywords if kw.arg == "delete"), None)
++    if delete is None or isinstance(delete, ast.Constant) and bool(delete.value):
++        return None, None
++    if not isinstance(delete, ast.Constant):
++        return None, "temporary deletion mode is dynamic"
++    owner = parents.get(acquire)
++    if not isinstance(owner, ast.withitem) or not isinstance(owner.optional_vars, ast.Name):
++        return None, "temporary ownership binding is unsupported"
++    handle = owner.optional_vars.id
++    aliases = temporary_aliases(handle, parents, acquire, names)
++    replacements = [call for call, name in external.items() if name == "os:replace" and call.args
++                    and matches_temporary_name(call.args[0], aliases, names)]
++    for call, name in external.items():
++        if name == "<dynamic>" and any(matches_temporary_name(arg, aliases, names) for arg in call.args):
++            return None, "temporary name passed to an unresolved publisher"
++    if not replacements:
++        return None, None
++    broad = {"Exception", "BaseException"}
++    for call in replacements:
++        if not temporary_protected(call, parents, aliases, names, broad | {"OSError"}):
++            return call, None
++    for call, name in external.items():
++        if name == "json:dump" and len(call.args) >= 2:
++            stream = call.args[1]
++            if (isinstance(stream, ast.Name) and stream.id == handle
++                    and not temporary_protected(call, parents, aliases, names, broad)):
++                return call, None
++    return None, None
++
++
++def builtin_exception_constructor(call, names):
++    if not isinstance(call.func, ast.Name) or call.func.id in names:
++        return False
++    target = getattr(builtins, call.func.id, None)
++    return isinstance(target, type) and issubclass(target, BaseException)
++
++
++def safety_report(args, root, dirs, revision, idx):
++    if (not args["entry"] or any(args[key] for key in ("script", "console", "context", "target"))
++            or args["profile"] != "selected"):
++        raise ValueError("safety requires explicit --entry and supports --source-dir only")
++    findings, unresolved = [], []
++    for entry in dict.fromkeys(args["entry"]):
++        if entry not in idx.functions:
++            raise ValueError(f"unknown root: {entry}")
++        extraction = Extraction(idx, {})
++        extraction.analyze(entry)
++        edges = defaultdict(list)
++        for caller, loc, callee in extraction.edges:
++            if loc and extraction.owners.get(callee) in idx.functions:
++                edges[caller].append((loc, callee))
++        pending = [(extraction.entry, (), False)]
++        seen = set()
++        while pending:
++            context, prefix, handled = pending.pop()
++            if (context, handled) in seen:
++                continue
++            seen.add((context, handled))
++            owner = extraction.owners[context]
++            mod = owner.split(":", 1)[0]
++            path = idx.modules[mod][0]
++            parents = safety_nodes(idx.functions[owner])
++            names = dict(idx.names[mod])
++            function = idx.functions[owner]
++            names.update(dict.fromkeys(writes(function.body), UNKNOWN))
++            names.update((node.arg, UNKNOWN) for node in ast.walk(function.args) if isinstance(node, ast.arg))
++            calls = {site(path, node): node for node in parents if isinstance(node, ast.Call)}
++            external = {}
++            for loc, call in calls.items():
++                reason = extraction.gaps.get((context, loc), "")
++                if reason.startswith("external call "):
++                    external[call] = reason.removeprefix("external call ")
++                elif (reason in ("unresolved call", "decorated or deferred callable")
++                      and not builtin_exception_constructor(call, names)):
++                    external[call] = "<dynamic>"
++                    if not handled and not decode_handled(call, parents, names):
++                        unresolved.append(dict(rules=[SAFETY_DECODE], root=entry, site=loc, reason=reason))
++            for call, name in external.items():
++                loc = site(path, call)
++                if name == "json:loads" and not handled and not decode_handled(call, parents, names):
++                    findings.append(dict(rule=SAFETY_DECODE, root=entry, site=loc, path=[*prefix, loc]))
++                elif name == "tempfile:NamedTemporaryFile":
++                    effect, gap = temporary_effect(call, parents, external, names)
++                    if gap:
++                        unresolved.append(dict(rules=[SAFETY_TEMPORARY], root=entry, site=loc, reason=gap))
++                    if effect:
++                        findings.append(dict(rule=SAFETY_TEMPORARY, root=entry, site=loc,
++                                             path=[*prefix, loc, site(path, effect)]))
++            for loc, callee in sorted(edges[context], reverse=True):
++                if loc in calls:
++                    caught = handled or decode_handled(calls[loc], parents, names)
++                    pending.append((callee, (*prefix, loc), caught))
++    if snapshot(sources(root, dirs)) != revision:
++        raise ValueError("source snapshot changed during query")
++    return dict(version=1, status="complete", advisory=True, snapshot=revision,
++                findings=findings, unresolved=unresolved)
++
++
+ def report(args):
+     root = Path(args["root"])
+     dirs = [relative(d) for d in args["source_dir"]] or [Path("src") if (root / "src").is_dir() else Path(".")]
+     data = sources(root, dirs)
+     revision = snapshot(data)
+     idx = Index(data, dirs)
++    if args["mode"] == "safety":
++        return safety_report(args, root, dirs, revision, idx)
+     metadata = root / "pyproject.toml"
+     pyproject = metadata.read_bytes() if metadata.is_file() else b""
+     consoles = tomllib.loads(pyproject.decode()).get("project", {}).get("scripts", {})
+diff --git a/skills/components/SKILL.md b/skills/components/SKILL.md
+index 4f8eeff..fc8ccd7 100644
+--- a/skills/components/SKILL.md
++++ b/skills/components/SKILL.md
+@@ -339,3 +339,8 @@ check is a trial for project-specific rules. The hand-off workflow also uses the
+   inventory picks up.
+ 
+ The commit-check runner uses `changed --base PARENT --strict --index-only` for the component comparison when it judges the search requirement on a separate staged or revision-range view. For a combined working-tree check, run `changed --base BASE --strict`.
++
++
++## Advisory Python safety paths
++
++Run `components_index.py --root PROJECT reach safety --source-dir src --entry package.cli:main` to inspect selected entry points without importing the project. The JSON report gives a source snapshot, findings and unresolved paths. The initial rules model JSONDecodeError from resolved json.loads calls and temporary report names that may survive a failed publication. Dynamic call or ownership paths can remain unresolved. Use a runtime case to establish the public effect before changing code or enforcing a contract.
+diff --git a/skills/components/scripts/components_index.py b/skills/components/scripts/components_index.py
+index 629dfb8..9424aa2 100644
+--- a/skills/components/scripts/components_index.py
++++ b/skills/components/scripts/components_index.py
+@@ -2720,7 +2720,7 @@ def main(argv: list[str] | None = None) -> int:
+                         help='parse every source file, ignoring what earlier runs kept')
+     commands = parser.add_subparsers(dest='command')
+     reach = commands.add_parser('reach', help='query Python dependency paths using GND')
+-    reach.add_argument('mode', choices=('forward', 'reverse', 'candidates'))
++    reach.add_argument('mode', choices=('forward', 'reverse', 'candidates', 'safety'))
+     for flag in ('source-dir', 'entry', 'console', 'script'):
+         reach.add_argument('--' + flag, action='append', default=[])
+     reach.add_argument('--profile', default='selected')
+diff --git a/skills/components/scripts/python_reach.py b/skills/components/scripts/python_reach.py
+index d3dc265..5859e0d 100644
+--- a/skills/components/scripts/python_reach.py
++++ b/skills/components/scripts/python_reach.py
+@@ -1,5 +1,6 @@
+ """Extract bounded Python source facts for a root-local GND reachability query."""
+ import ast
++import builtins
+ from collections import defaultdict
+ import hashlib
+ from importlib.metadata import EntryPoint
+@@ -991,12 +992,236 @@ def declarations(context, idx):
+     return pairs, loaders
+ 
+ 
++SAFETY_DECODE = "escaping-json-decode"
++SAFETY_TEMPORARY = "temporary-publication-leak"
++
++
++def safety_nodes(function):
++    """Index lexical parents without crossing into a nested definition."""
++    parents = {}
++    pending = [function]
++    while pending:
++        parent = pending.pop()
++        for child in ast.iter_child_nodes(parent):
++            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
++                continue
++            parents[child] = parent
++            pending.append(child)
++    return parents
++
++
++def protected_tries(node, parents):
++    """Yield handlers covering this site, from the innermost out."""
++    while node in parents:
++        parent = parents[node]
++        if isinstance(parent, ast.Try) and node in parent.body:
++            yield parent
++        node = parent
++
++
++def safety_name(node, names):
++    if isinstance(node, ast.Name):
++        binding = names.get(node.id, ("builtin", node.id))
++        return binding[1] if binding[0] in ("builtin", "module", "symbol") else ""
++    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
++        binding = names.get(node.value.id, UNKNOWN)
++        if binding[0] == "module":
++            return f"{binding[1]}:{node.attr}"
++    return ""
++
++
++def matches_handler(handler, names, types):
++    if handler.type is None:
++        return True
++    alternatives = handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type]
++    return any(safety_name(item, names) in types for item in alternatives)
++
++
++def decode_handled(node, parents, names):
++    types = {"json:JSONDecodeError", "ValueError", "Exception", "BaseException"}
++    for block in protected_tries(node, parents):
++        for handler in block.handlers:
++            if matches_handler(handler, names, types):
++                body = ast.Module(body=handler.body, type_ignores=[])
++                reraises = any(isinstance(statement, ast.Raise) and (
++                    statement.exc is None or isinstance(statement.exc, ast.Name)
++                    and statement.exc.id == handler.name) for statement in safety_nodes(body))
++                if not reraises:
++                    return True
++                break
++    return False
++
++
++def matches_temporary_name(node, aliases, names):
++    if isinstance(node, ast.Name):
++        return node.id in aliases
++    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
++        return node.attr == "name" and (node.value.id, "name") in aliases
++    return (
++        isinstance(node, ast.Call)
++        and safety_name(node.func, names) == "pathlib:Path"
++        and len(node.args) == 1
++        and matches_temporary_name(node.args[0], aliases, names)
++    )
++
++
++def temporary_aliases(handle, parents, acquire, names):
++    aliases = {(handle, "name")}
++    assignments = sorted(
++        (node for node in parents if isinstance(node, ast.Assign) and
++         (node.lineno, node.col_offset) > (acquire.lineno, acquire.col_offset)),
++        key=lambda node: (node.lineno, node.col_offset),
++    )
++    for node in assignments:
++        if matches_temporary_name(node.value, aliases, names):
++            aliases.update(target.id for target in node.targets if isinstance(target, ast.Name))
++    return aliases
++
++
++def temporary_cleanup(body, aliases, names):
++    for statement in body:
++        if isinstance(statement, ast.If):
++            test = statement.test
++            if (
++                isinstance(test, ast.Compare) and len(test.ops) == 1
++                and isinstance(test.ops[0], ast.IsNot)
++                and isinstance(test.comparators[0], ast.Constant)
++                and test.comparators[0].value is None
++                and matches_temporary_name(test.left, aliases, names)
++                and temporary_cleanup(statement.body, aliases, names)
++            ):
++                return True
++        if not isinstance(statement, ast.Expr) or not isinstance(statement.value, ast.Call):
++            continue
++        call = statement.value
++        if safety_name(call.func, names) in ("os:unlink", "os:remove") and call.args:
++            if matches_temporary_name(call.args[0], aliases, names):
++                return True
++        if isinstance(call.func, ast.Attribute) and call.func.attr == "unlink":
++            if matches_temporary_name(call.func.value, aliases, names):
++                return True
++    return False
++
++
++def temporary_protected(node, parents, aliases, names, types):
++    for block in protected_tries(node, parents):
++        if temporary_cleanup(block.finalbody, aliases, names):
++            return True
++        for handler in block.handlers:
++            if matches_handler(handler, names, types):
++                if temporary_cleanup(handler.body, aliases, names):
++                    return True
++                break
++    return False
++
++
++def temporary_effect(acquire, parents, external, names):
++    delete = next((kw.value for kw in acquire.keywords if kw.arg == "delete"), None)
++    if delete is None or isinstance(delete, ast.Constant) and bool(delete.value):
++        return None, None
++    if not isinstance(delete, ast.Constant):
++        return None, "temporary deletion mode is dynamic"
++    owner = parents.get(acquire)
++    if not isinstance(owner, ast.withitem) or not isinstance(owner.optional_vars, ast.Name):
++        return None, "temporary ownership binding is unsupported"
++    handle = owner.optional_vars.id
++    aliases = temporary_aliases(handle, parents, acquire, names)
++    replacements = [call for call, name in external.items() if name == "os:replace" and call.args
++                    and matches_temporary_name(call.args[0], aliases, names)]
++    for call, name in external.items():
++        if name == "<dynamic>" and any(matches_temporary_name(arg, aliases, names) for arg in call.args):
++            return None, "temporary name passed to an unresolved publisher"
++    if not replacements:
++        return None, None
++    broad = {"Exception", "BaseException"}
++    for call in replacements:
++        if not temporary_protected(call, parents, aliases, names, broad | {"OSError"}):
++            return call, None
++    for call, name in external.items():
++        if name == "json:dump" and len(call.args) >= 2:
++            stream = call.args[1]
++            if (isinstance(stream, ast.Name) and stream.id == handle
++                    and not temporary_protected(call, parents, aliases, names, broad)):
++                return call, None
++    return None, None
++
++
++def builtin_exception_constructor(call, names):
++    if not isinstance(call.func, ast.Name) or call.func.id in names:
++        return False
++    target = getattr(builtins, call.func.id, None)
++    return isinstance(target, type) and issubclass(target, BaseException)
++
++
++def safety_report(args, root, dirs, revision, idx):
++    if (not args["entry"] or any(args[key] for key in ("script", "console", "context", "target"))
++            or args["profile"] != "selected"):
++        raise ValueError("safety requires explicit --entry and supports --source-dir only")
++    findings, unresolved = [], []
++    for entry in dict.fromkeys(args["entry"]):
++        if entry not in idx.functions:
++            raise ValueError(f"unknown root: {entry}")
++        extraction = Extraction(idx, {})
++        extraction.analyze(entry)
++        edges = defaultdict(list)
++        for caller, loc, callee in extraction.edges:
++            if loc and extraction.owners.get(callee) in idx.functions:
++                edges[caller].append((loc, callee))
++        pending = [(extraction.entry, (), False)]
++        seen = set()
++        while pending:
++            context, prefix, handled = pending.pop()
++            if (context, handled) in seen:
++                continue
++            seen.add((context, handled))
++            owner = extraction.owners[context]
++            mod = owner.split(":", 1)[0]
++            path = idx.modules[mod][0]
++            parents = safety_nodes(idx.functions[owner])
++            names = dict(idx.names[mod])
++            function = idx.functions[owner]
++            names.update(dict.fromkeys(writes(function.body), UNKNOWN))
++            names.update((node.arg, UNKNOWN) for node in ast.walk(function.args) if isinstance(node, ast.arg))
++            calls = {site(path, node): node for node in parents if isinstance(node, ast.Call)}
++            external = {}
++            for loc, call in calls.items():
++                reason = extraction.gaps.get((context, loc), "")
++                if reason.startswith("external call "):
++                    external[call] = reason.removeprefix("external call ")
++                elif (reason in ("unresolved call", "decorated or deferred callable")
++                      and not builtin_exception_constructor(call, names)):
++                    external[call] = "<dynamic>"
++                    if not handled and not decode_handled(call, parents, names):
++                        unresolved.append(dict(rules=[SAFETY_DECODE], root=entry, site=loc, reason=reason))
++            for call, name in external.items():
++                loc = site(path, call)
++                if name == "json:loads" and not handled and not decode_handled(call, parents, names):
++                    findings.append(dict(rule=SAFETY_DECODE, root=entry, site=loc, path=[*prefix, loc]))
++                elif name == "tempfile:NamedTemporaryFile":
++                    effect, gap = temporary_effect(call, parents, external, names)
++                    if gap:
++                        unresolved.append(dict(rules=[SAFETY_TEMPORARY], root=entry, site=loc, reason=gap))
++                    if effect:
++                        findings.append(dict(rule=SAFETY_TEMPORARY, root=entry, site=loc,
++                                             path=[*prefix, loc, site(path, effect)]))
++            for loc, callee in sorted(edges[context], reverse=True):
++                if loc in calls:
++                    caught = handled or decode_handled(calls[loc], parents, names)
++                    pending.append((callee, (*prefix, loc), caught))
++    if snapshot(sources(root, dirs)) != revision:
++        raise ValueError("source snapshot changed during query")
++    return dict(version=1, status="complete", advisory=True, snapshot=revision,
++                findings=findings, unresolved=unresolved)
++
++
+ def report(args):
+     root = Path(args["root"])
+     dirs = [relative(d) for d in args["source_dir"]] or [Path("src") if (root / "src").is_dir() else Path(".")]
+     data = sources(root, dirs)
+     revision = snapshot(data)
+     idx = Index(data, dirs)
++    if args["mode"] == "safety":
++        return safety_report(args, root, dirs, revision, idx)
+     metadata = root / "pyproject.toml"
+     pyproject = metadata.read_bytes() if metadata.is_file() else b""
+     consoles = tomllib.loads(pyproject.decode()).get("project", {}).get("scripts", {})

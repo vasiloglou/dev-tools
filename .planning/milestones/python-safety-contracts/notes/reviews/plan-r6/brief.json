@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T04:44:42.275947+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/python-safety-contracts-plan.md",
+      "sha256": "5ee74dcf3b63e064792b92d0254dc52b81d7ae1a12681ed701873fae75478192"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/plan-r5/FINDINGS.md",
+      "sha256": "e4de1d3052a7d58436903459c7995b71859d5abbdf643328a4ed6375f4527530"
+    }
+  ],
+  "head": "92c571750ad5190b4cbac58735bb0ee21fef38d2",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the corrected Phase 6 amendment resolve the prior findings and permit local milestone close before a separate hosted post-merge observation? Are any blockers left? The owner authorized delegated rulings on the exact corrected bytes.",
+  "subject": "plan",
+  "version": 1
+}

@@ -1,0 +1,52 @@
+{
+  "base": "f6fef04",
+  "claims": [],
+  "created": "2026-12-07T05:53:15.025217+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-5-r1/diff.patch",
+      "sha256": "7c25823738e614f7beabbc6b00a182a5726ce1cf4d79c24326be3e87b03d76ff"
+    },
+    {
+      "path": "examples/python-safety/README.md",
+      "sha256": "022f0308ca3210cf3a468281179fbee132fb720926230d2eb34910a1201a0f4e"
+    },
+    {
+      "path": "examples/python-safety/pilot.py",
+      "sha256": "faedd441f63f06314ebf443557b72e849610e6d20d5fd2e5e87036f2443b32fc"
+    },
+    {
+      "path": "examples/python-safety/workloads.py",
+      "sha256": "a70c3ff8c4ab97de6d49dae6b94a716b7b4d75325522ff1812ffb8c0ba7199ee"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-5-natural.json",
+      "sha256": "6029f86e675e8d879e5fd845886f28de531db7d095ae05c51f6b78054545fb10"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-5-pilot-summary.md",
+      "sha256": "eebb91083e4363f04436038e6e6f9caf15558b8499ed8c33a8460c694abae97d"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-5-pilot.json",
+      "sha256": "fdef1bfc33a0c7275747c4fbb586ebfd41f3f3af2d707d8d9ab90f0d3002ec76"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-5-spec.md",
+      "sha256": "7e41e136819e667486c3e2e74819ec6c485d95a3633b3cb450f4ae76fc39b08e"
+    }
+  ],
+  "head": "f6fef04dfc3738efcb84a0221c00b19253f5f520",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/python-safety-contracts/notes/phase-5-natural.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/phase-5-pilot-summary.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/phase-5-pilot.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Review only C5: paired timing denominator and five warm observations, seed versus natural reporting, subprocess cleanup, retained-object controls, and whether the deterministic recipe and rollout qualify their claims. Validate focused inputs and concise verdict, no full suite.",
+  "subject": "phase",
+  "version": 1
+}

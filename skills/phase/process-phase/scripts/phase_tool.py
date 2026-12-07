@@ -561,13 +561,13 @@ def synced_commit_inspector(root: Path) -> Path | None:
     if receipt.is_file():
         files = json.loads(receipt.read_bytes())["files"]
         delivered = next((root / name for name, row in files.items()
-                          if row.get("origin") == f"{origin}/{script}"), None)
+                          if Path(row.get("origin") or ".") == Path(origin, script)), None)
         if delivered is not None:
             return delivered
     config = root / ".devtools.toml"
     if config.is_file():
         units = tomllib.loads(config.read_text(encoding="utf-8")).get("sync", [])
-        return next((root / row["dest"] / script for row in units if row.get("source") == origin), None)
+        return next((root / row["dest"] / script for row in units if Path(row.get("source") or ".") == Path(origin)), None)
     return None
 
 
@@ -3629,7 +3629,7 @@ def advance_locked(pl: Planning, args) -> dict:
                                 f"install it or record hook-exception {nn} and pass --allow-missing-hook DEC-NNN",
                                 1, {"readiness": readiness})
             exception = require_dec(pl, args.allow_missing_hook, hook_phase=nn)
-        phase_reach_evidence(pl, nn, state, "begin")
+        phase_reach_evidence(pl, nn, state, "begin", getattr(args, "safety_python", None))
     approved_state = {"phase_hook_exception": exception or "null"} if current == "not_started" else {}
     try:
         if target == "tests_approved":
@@ -3865,12 +3865,69 @@ def cmd_activate(pl: Planning, args) -> dict:
     return {"phase": nn, "dec": dec, "phase_status": "not_started"}
 
 
-def phase_reach_evidence(pl, nn, state, mode):
+def protected_safety_tool(root, revision, directory):
+    """Copy committed verifier modules before trusting code selected by a phase."""
+    units = [".devtools/commit-checks", "skills/commit-checks"]
+    config = git(root, "show", revision + ":.devtools.toml")
+    if config:
+        import tomllib
+        units[:0] = [Path(u["dest"]).as_posix() for u in tomllib.loads(config).get("sync", [])
+                     if Path(u["source"]) == Path("skills/commit-checks")]
+    for unit in units:
+        path = unit + "/scripts/python_contracts.py"
+        if git(root, "ls-tree", revision, "--", path).startswith(("100644 blob ", "100755 blob ")):
+            for name in ("python_contracts.py", "check.py", "reach_gate.py", "reach_changes.py", "reach_evidence.py"):
+                path = unit + "/scripts/" + name
+                if not git(root, "ls-tree", revision, "--", path).startswith(("100644 blob ", "100755 blob ")):
+                    raise ToolError("PYTHON_SAFETY", "missing protected Python safety dependency " + name)
+                data = subprocess.run(["git", "show", revision + ":" + path], cwd=root,
+                                      capture_output=True, check=True).stdout
+                (directory / name).write_bytes(data)
+            return directory / "python_contracts.py"
+    raise ToolError("PYTHON_SAFETY", "install the Python safety runner at the protected base")
+
+def phase_safety_contracts(pl, nn, target, mode, python):
+    """Use the shared comparison at regular phase entry and completion."""
+    name = ".devtools/python-safety.json"
+    base = (git(pl.root, "merge-base", target, "HEAD") or "").strip()
+    protected = next((rev for rev in (base, target) if rev and git(pl.root,"ls-tree",rev,"--",name)), None)
+    enabled = bool(protected or (pl.root / name).is_file() or git(pl.root,"ls-tree","HEAD","--",name))
+    if not enabled and (mode != "begin" or not base):
+        return
+    candidates = [Path(__file__).resolve().parents[2] / "commit-checks/scripts/python_contracts.py",
+                  pl.root / ".devtools/commit-checks/scripts/python_contracts.py",
+                  pl.root / "skills/commit-checks/scripts/python_contracts.py"]
+    if not protected:
+        inspector = synced_commit_inspector(pl.root)
+        if inspector is not None and inspector.resolve().is_relative_to(pl.root):
+            candidates.append(inspector.with_name("python_contracts.py"))
+    if not enabled and not any(path.is_file() for path in candidates[1:]):
+        return
+    anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-SAFETY-START.json")
+    with tempfile.TemporaryDirectory() as temp:
+        tool = (protected_safety_tool(pl.root, protected, Path(temp)) if protected
+                else next((path for path in candidates if path.is_file()), None))
+        if tool is None and not enabled:
+            return
+        if tool is None:
+            raise ToolError("PYTHON_SAFETY", "install the Python safety commit-checks runner")
+        command = [sys.executable, "-I", str(tool), mode, "--repo", str(pl.root),
+                   "--target", target, "--state", str(anchor), "--python", python or sys.executable]
+        if mode == "phase":
+            command.extend(("--output", str(anchor.with_name(nn + "-SAFETY-REPORT.json"))))
+        result = subprocess.run(command, cwd=pl.root, capture_output=True, text=True, timeout=200)
+    if result.returncode:
+        raise ToolError("PYTHON_SAFETY", (result.stderr or result.stdout).strip(),
+                        "resolve the selected Python safety case and replay the phase")
+
+
+def phase_reach_evidence(pl, nn, state, mode, python=None):
     """Capture the reach baseline on entry and verify it before marking completion."""
     config = ".devtools/reachability.json"
     branch = state.get("base_branch") or "main"
     remote = "origin/" + branch
     target = remote if git(pl.root,"rev-parse","--verify","--quiet",remote+"^{commit}") else branch
+    phase_safety_contracts(pl, nn, target, mode, python)
     anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-REACH-START.json")
     if anchor.is_file() and json.loads(anchor.read_bytes()).get("target") != target:
         raise ToolError("REACH_EVIDENCE","restore the phase target recorded at entry")
@@ -3890,7 +3947,7 @@ def phase_reach_evidence(pl, nn, state, mode):
             if config_text:
                 import tomllib
                 units[:0] = [Path(u["dest"]).as_posix() for u in tomllib.loads(config_text).get("sync",[])
-                             if u["source"] == "skills/commit-checks"]
+                             if Path(u["source"]) == Path("skills/commit-checks")]
             unit = next((u for u in units if git(pl.root,"ls-tree",base,"--",u+"/scripts/reach_gate.py")),None)
             if not unit:
                 raise ToolError("REACH_EVIDENCE","install the commit-checks coordinator at the policy base")
@@ -3929,7 +3986,7 @@ def cmd_complete(pl: Planning, args) -> dict:
             tables = markdown_tables(ledger.read_text(encoding="utf-8")) if ledger.is_file() else []
             if not any(len(table) > 1 and any(any(c for c in row[1]) for row in table[1:]) for table in tables):
                 raise ToolError("DEFERRALS_UNLEDGERED", "phase %s mentions deferred work without a ledger row" % nn)
-    phase_reach_evidence(pl, nn, state, "phase")
+    phase_reach_evidence(pl, nn, state, "phase", getattr(args, "safety_python", None))
     completed = phase_list(state.get("completed_phases", ""))
     if nn not in completed:
         completed.append(nn)
@@ -4537,10 +4594,13 @@ def build_parser() -> Parser:
     p.add_argument("--gap-plan")
     p.add_argument("--base")
     p = sub.add_parser("advance", parents=[common])
+    p.add_argument("--safety-python", help="project test interpreter for Python safety replay")
     p.add_argument("--to", required=True, choices=STATUSES)
     p.add_argument("--override")
     p.add_argument("--allow-missing-hook", metavar="DEC-NNN")
-    sub.add_parser("complete", parents=[common]).add_argument("--phase", required=True)
+    p = sub.add_parser("complete", parents=[common])
+    p.add_argument("--phase", required=True)
+    p.add_argument("--safety-python", help="project test interpreter for Python safety replay")
     p = sub.add_parser("branch", parents=[common])
     group = p.add_mutually_exclusive_group()
     group.add_argument("--set")

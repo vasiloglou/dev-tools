@@ -22,6 +22,15 @@ jobs:
           python-version: "3.12"
       - name: Install GND 0.7.1 for required rule judgments
         run: python -m pip install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+      - name: Install pytest when Python safety replay is enabled
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git cat-file -e "$BASE_SHA:.devtools/python-safety.json" 2>/dev/null ||
+             git cat-file -e "$HEAD_SHA:.devtools/python-safety.json" 2>/dev/null; then
+            python3 -m pip install pytest
+          fi
       # Install any dependencies your project's own commands need before the range check.
       - name: Check each pull-request commit
         env:
@@ -30,7 +39,10 @@ jobs:
         run: |
           merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
           runner=".devtools/commit-checks/scripts/check.py"
-          if git cat-file -e "$merge_base:.devtools/reachability.json"; then
+          if git cat-file -e "$BASE_SHA:.devtools/python-safety.json" && ! git cat-file -e "$merge_base:.devtools/python-safety.json"; then
+            git worktree add --quiet --detach "$RUNNER_TEMP/safety-target" "$BASE_SHA"
+            runner="$RUNNER_TEMP/safety-target/$runner"
+          elif git cat-file -e "$merge_base:.devtools/reachability.json" || git cat-file -e "$merge_base:.devtools/python-safety.json"; then
             git worktree add --quiet --detach "$RUNNER_TEMP/reach-base" "$merge_base"
             runner="$RUNNER_TEMP/reach-base/$runner"
           fi

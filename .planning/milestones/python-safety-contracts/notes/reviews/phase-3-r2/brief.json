@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T05:28:55.627722+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": "skills/commit-checks/scripts/python_contracts.py",
+      "sha256": "1908cb93959a3f93d0097bb41f9906b01476b5bf63b77453cd6b68a028e47f11"
+    },
+    {
+      "path": "tests/test_python_contracts.py",
+      "sha256": "5d1d4a7313a80440f3cca159461d2708044f8557e7b6c4fbf260e07223a2234f"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-3-repair.md",
+      "sha256": "f6af0fd384a8238f5ba544f433e2a7321131abb79427321d62a3316f717681c3"
+    }
+  ],
+  "head": "a8af3dc630bbe852a3708baef930cff873a147be",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Short focused review of verified Phase 3 repairs. Check that outdated protected policy or accepted fixtures exit 2, unrelated JUnit cases cannot satisfy replay, home and input-file boundaries are active, and required protected input and approved amendment still behave. Report a concise verdict.",
+  "subject": "spec",
+  "version": 1
+}
