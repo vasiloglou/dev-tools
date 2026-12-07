@@ -51,3 +51,11 @@ The revision view adapts the immutable Git readers under decision `cc9a7ef786984
 The implementability sweep identified a regular Git tree source for each input and a reusable initializer scheduler with per-invocation summaries. For selected argv, narrowing before scheduling is observable through the fan-out control. An unsupported syntax or operation admits both branches and produces no literal import witness where the binding cannot be resolved.
 
 The focused predecessor command exited 1 with eight missing-feature failures and three unresolved-input controls passing. All eleven collected and ran with the pinned GND. The test selector is `pinned_console_route or argv_unknown_and_empty or literal_import_boundaries or argv_erasure or prunes_before`.
+
+## Implementation findings
+
+The pinned render and scan scenarios each matched the runtime source identity and produced only the selected route witness. The unrestricted fan-out returned the inherited context limit, while the selected query completed. The unknown, explicit-empty, ambiguous-import, and argv-mutation controls distinguish the intended paths.
+
+The final selected compatibility suite exited 0 with 205 passed, including both plugin deliveries and the sync layout. The staged reachability gate identified the changed planner arms and the relocation of the shared scenario helpers. Their configured builder-root replays closed all 19 cumulative and 20 phase-local obligations. The public route tests independently exercise the changed worker.
+
+The initial independent review’s stale-argv, stale-loader and pinned-view counterexamples reproduced with twelve failures and exited 0 after repair. Opaque execution invalidates argv, including decorators, constructors, operator and attribute hooks. Local summaries propagate visible mutation of importlib bindings and dynamically loaded module members. The pinned default distinguishes a file named src from a folder in the recorded tree. The repaired range preserves the earlier replay records and supplies the new comparison IDs.

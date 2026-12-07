@@ -509,43 +509,6 @@ def literal_covers(snap,row,record,run):
     return False
 
 
-def console_scenario(scenario):
-    """Validate the shared console observation scenario."""
-    required = {"version", "console", "argv", "targets", "expect_exit"}
-    if not isinstance(scenario, dict) or not required <= scenario.keys() <= required | {"expect_stdout"}:
-        raise ValueError("expected a console scenario with version, console, argv, targets and expect_exit")
-    if type(scenario["version"]) is not int or scenario["version"] != 1:
-        raise ValueError("expected console scenario version 1")
-    if not isinstance(scenario["console"], str) or not scenario["console"]:
-        raise ValueError("console must be a nonempty command name")
-    argv = scenario["argv"]
-    if not isinstance(argv, list) or any(not isinstance(arg, str) or "\0" in arg for arg in argv):
-        raise ValueError("argv must contain strings without NUL")
-    targets = scenario["targets"]
-    if (not isinstance(targets, list) or not targets
-            or any(not isinstance(target, str) or not target for target in targets)
-            or len(set(targets)) != len(targets)):
-        raise ValueError("targets must contain unique target names")
-    code = scenario["expect_exit"]
-    if type(code) is not int or not 0 <= code <= 255:
-        raise ValueError("expect_exit must be an integer from 0 to 255")
-    if "expect_stdout" in scenario and not isinstance(scenario["expect_stdout"], str):
-        raise ValueError("expect_stdout must be a string")
-    return scenario
-
-
-def console_definition(index, target):
-    """Describe a synchronous definition and its corresponding trace identity."""
-    definition = index.functions.get(target)
-    if not isinstance(definition, ast.FunctionDef):
-        raise ValueError(f"unknown or unsupported synchronous function: {target}")
-    module, name = target.split(":")
-    path = str(index.modules[module][0])
-    first_line = min([definition.lineno, *(item.lineno for item in definition.decorator_list)])
-    return dict(target=target, module=module, name=name, path=path,
-                line=definition.lineno, first_line=first_line)
-
-
 def observe_console(repo, *, trusted_base, revision, scenario):
     """Observe one explicitly authorized console invocation at a pinned revision."""
     from reach_gate import POLICY, blob, commit
@@ -553,7 +516,8 @@ def observe_console(repo, *, trusted_base, revision, scenario):
     report = dict(version=1, status="incomplete", scope="main-process-main-thread",
                   trace_window=CONSOLE_WINDOW, targets=[])
     try:
-        case = console_scenario(scenario)
+        worker = load_worker(worker_path())
+        case = worker.console_scenario(scenario)
         report["targets"] = [dict(target=target, observation="unknown") for target in case["targets"]]
         base, head = commit(repo, trusted_base), commit(repo, revision)
         policy_bytes = blob(repo, base, POLICY, required=True)
@@ -567,7 +531,6 @@ def observe_console(repo, *, trusted_base, revision, scenario):
             raise ValueError("trusted policy needs source directories, roots and a list of runtime inputs")
         dirs = [safe(directory) for directory in dirs]
         inputs = [safe(item) for item in inputs]
-        worker = load_worker(worker_path())
         console = case["console"]
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary).resolve()
@@ -575,15 +538,15 @@ def observe_console(repo, *, trusted_base, revision, scenario):
             selected = Snapshot(repo, head, directory / "revision", dirs, inputs)
             old_sources = worker.sources(old.root, dirs)
             new_sources = worker.sources(selected.root, dirs)
-            old_entry = console_definition(
+            old_entry = worker.console_definition(
                 worker.Index(old_sources, dirs), worker.console_target(console, worker.console_entries(old.root)[1]))
             index = worker.Index(new_sources, dirs)
-            entry = console_definition(index, worker.console_target(console, worker.console_entries(selected.root)[1]))
+            entry = worker.console_definition(index, worker.console_target(console, worker.console_entries(selected.root)[1]))
             authorized = dict(path=old_entry["path"], name=old_entry["name"])
             if authorized not in roots.values() or (entry["target"], entry["path"]) != (
                     old_entry["target"], old_entry["path"]):
                 raise ValueError("console entry must match the same configured root in both revisions")
-            targets = [console_definition(index, target) for target in case["targets"]]
+            targets = [worker.console_definition(index, target) for target in case["targets"]]
             source_dirs = [str(path) for path in dirs]
             report.update(trusted_base=base, revision=head, policy_digest=hashlib.sha256(policy_bytes).hexdigest(),
                           snapshot=worker.snapshot(new_sources), runtime_snapshot=selected.binding,

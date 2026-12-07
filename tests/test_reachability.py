@@ -895,3 +895,120 @@ def test_console_prunes_before_context_allocation(console_source):
     light = run(repo, "reverse", "--console", "paper", "--argv-json", '["light"]',
                 "--target", "paper.cli:selected")
     assert light["results"]
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("body", [
+    "importlib.import_module = lambda name: None\n    importlib.import_module('driver').run()",
+    "if unknown():\n        load = importlib.import_module\n    else:\n        load = None\n    load('driver').run()",
+    "val = importlib.import_module('driver')\n    val.run = None\n    val.run()",
+])
+def test_literal_import_with_ambiguous_or_reassigned_members_is_unresolved(tmp_path, body):
+    (tmp_path / "driver.py").write_text("def run(): pass\n")
+    (tmp_path / "app.py").write_text("import importlib\ndef main():\n    " + body + "\n")
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "driver:run")
+    assert not report["results"]
+    assert report["gaps"]
+
+
+@requires_dispatch_gnd
+def test_console_locally_bound_alias_negative_index_and_inequality(console_source):
+    repo, _, _ = console_source
+    (repo / "src/paper/cli.py").write_text(
+        "from paper import render, scan\ndef main():\n"
+        "    import sys as system\n"
+        "    if system.argv[-1] != 'skip':\n        render.run(None)\n"
+        "    else:\n        scan.run(None)\n"
+    )
+    report = run(repo, "forward", "--console", "paper", "--argv-json", '["skip"]')
+    assert "paper.render:run" not in {row["target"] for row in report["results"]}
+    assert "paper.scan:run" in {row["target"] for row in report["results"]}
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("layout", ["dvtm", "dvtp", "sync"])
+def test_pinned_static_scenario_through_delivery(console_source, layout):
+    repo, revision, scenarios = console_source
+    if layout == "sync":
+        (repo / ".devtools.toml").write_text("""
+[[sync]]
+source = "skills/components/scripts/components_index.py"
+dest = "scripts/components_index.py"
+
+[[sync]]
+source = "skills/components/scripts/python_reach.py"
+dest = "scripts/python_reach.py"
+
+[[sync]]
+source = "skills/components/scripts/python_reach.orm.json"
+dest = "scripts/python_reach.orm.json"
+""")
+        subprocess.run([sys.executable, str(ROOT / "devtools/sync.py"), "apply",
+                        "--project", str(repo), "--source", str(ROOT), "--as-is"],
+                       check=True, capture_output=True)
+        cli = repo / "scripts/components_index.py"
+    else:
+        cli = ROOT / "plugins" / layout / "skills/components/scripts/components_index.py"
+    report = run(repo, "forward", "--revision", revision, "--scenario", str(scenarios / "render.json"), cli=cli)
+    assert report["revision"] == revision
+    assert "paper.render:run" in {row["target"] for row in report["results"]}
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("prefix, effect", [
+    ("class Reset:\n    def __init__(self): sys.argv[1] = 'scan'\n", "    Reset()\n"),
+    ("def identity(fn): return fn\n@identity\ndef change(): sys.argv[1] = 'scan'\n", "    change()\n"),
+    ("def change(fn):\n    sys.argv[1] = 'scan'\n    return fn\n", "    @change\n    def nested(): pass\n"),
+    ("class Meta(type):\n    def __add__(self, value): sys.argv[1] = 'scan'\n"
+     "class Reset(metaclass=Meta): pass\n", "    Reset + 1\n"),
+    ("class Meta(type):\n    def __getattr__(self, name): sys.argv[1] = 'scan'\n"
+     "class Reset(metaclass=Meta): pass\n", "    Reset.change\n"),
+    ("class Fake: argv = ['paper', 'scan']\n"
+     "def change():\n    global sys\n    sys = Fake\n", "    change()\n"),
+    ("", "    sys.__dict__['argv'] = ['paper', 'scan']\n"),
+])
+def test_console_opaque_effects_invalidate_argv(console_source, prefix, effect):
+    repo, _, _ = console_source
+    (repo / "src/paper/cli.py").write_text(
+        "import sys\nfrom paper import render, scan\n" + prefix
+        + "def main():\n" + effect
+        + "    if sys.argv[1] == 'render':\n        render.run(None)\n"
+          "    else:\n        scan.run(None)\n"
+    )
+    report = run(repo, "forward", "--console", "paper", "--argv-json", '["render"]')
+    assert {"paper.render:run", "paper.scan:run"} <= {row["target"] for row in report["results"]}
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("prefix, body", [
+    ("", "setattr(importlib, 'import_module', lambda name: None)\n    importlib.import_module('driver').run()"),
+    ("def patch(module): module.run = None\n",
+     "val = importlib.import_module('driver')\n    patch(val)\n    val.run()"),
+    ("", "sys.modules['driver'] = None\n    importlib.import_module('driver').run()"),
+    ("from importlib import import_module as load\ndef change():\n    global load\n    load = None\n",
+     "change()\n    load('driver').run()"),
+])
+def test_literal_import_does_not_use_stale_module_or_loader(tmp_path, prefix, body):
+    (tmp_path / "driver.py").write_text("def run(): pass\n")
+    (tmp_path / "app.py").write_text("import importlib, sys\n" + prefix + "def main():\n    " + body + "\n")
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "driver:run")
+    assert not report["results"]
+    assert report["gaps"]
+
+
+@requires_dispatch_gnd
+def test_pinned_console_default_ignores_a_regular_file_named_src(tmp_path):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", tmp_path, *args], text=True).strip()
+    (tmp_path / "src").write_text("regular file\n")
+    (tmp_path / "app.py").write_text("def main(): pass\n")
+    (tmp_path / "pyproject.toml").write_text('[project.scripts]\nfoo = "app:main"\n')
+    git("init", "-q")
+    git("config", "user.name", "Fixture")
+    git("config", "user.email", "fixture@example.org")
+    git("add", ".")
+    git("commit", "-qm", "regular src file")
+    pinned = run(tmp_path, "forward", "--console", "foo", "--revision", git("rev-parse", "HEAD"))
+    working = run(tmp_path, "forward", "--console", "foo")
+    assert pinned["source_dirs"] == working["source_dirs"] == ["."]
+    assert pinned["snapshot"] == working["snapshot"]

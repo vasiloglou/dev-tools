@@ -40,6 +40,19 @@ The command resolves the entry from `[project.scripts]` in both revisions. It ru
 
 The report’s `trace_window` identifies project import, the command and its registered shutdown callbacks. `entered` records an exact body entry on the main thread in that window. `unseen` is scoped to that window. The process stdout can also contain output after the trace window closes, including interpreter teardown. Imports can run without entering a requested handler. An incomplete observation leaves the target verdicts `unknown`. Exit 0 means the measured exit and any specified stdout match. Exit 1 retains a complete observation with a different outcome. Exit 2 means the observation could not complete. GND is optional for runtime observation. Keep the policy revision, candidate and selected Python environment within the project’s trust boundary.
 
+## Select a console route with explicit arguments
+
+Static queries can use the console’s known argument vector while continuing to read source without executing the project. The first element of the modeled `sys.argv` is the command name. Omitting `--argv-json` leaves arguments unknown. Pass `[]` to model an invocation without command arguments.
+
+```sh
+python scripts/components_index.py reach forward --console paper --argv-json '["render", "inputs/sample.txt"]' --gnd-python /path/to/gnd-env/bin/python
+python scripts/components_index.py reach forward --revision REV --scenario scenario.json --gnd-python /path/to/gnd-env/bin/python
+```
+
+The revision-named form reads regular source files, package metadata and any relative context file from the named commit. Use the same ordered source directories as in the runtime report. The static scenario supplies the console, ordered arguments and target definition identities. Runtime outcome expectations do not change source analysis.
+
+A direct equality or inequality test on a known `sys.argv` index or integer slice can select a branch before the worker schedules its calls. A write or escape that makes the argument vector uncertain preserves alternative paths. The worker follows an unambiguous, bound `importlib.import_module` call with a literal absolute module name. A named call on that value cites the import and call spans. An import without a call establishes only initialization. Computed names and shadowed or ambiguous bindings preserve gaps.
+
 ## Dispatch context suggestions
 
 Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
