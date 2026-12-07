@@ -1033,7 +1033,7 @@ def _commit_check_rows(root: Path, passive: bool) -> list[dict]:
                              "detail": f"{detail}. Inspect equipment with {inspect}", "fix": "" if direct or manual else inspect}]
                 for script in (installer, installer.with_name("check.py")):
                     recorded = files.get(script.relative_to(ancestor).as_posix(), {})
-                    if (script.resolve() != script or recorded.get("origin") != f"skills/commit-checks/scripts/{script.name}"
+                    if (script.resolve() != script or Path(recorded.get("origin") or ".") != Path("skills/commit-checks/scripts", script.name)
                             or hashlib.sha256(script.read_bytes()).hexdigest() != recorded.get("sha256")):
                         raise ValueError("the installed hook inspector differs from its sync receipt")
                 break

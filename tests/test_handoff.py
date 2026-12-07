@@ -1645,3 +1645,24 @@ def test_shipped_rule_examples_without_the_phase_tool(tmp_path):
         for rule in ("listed_present_or_waived", "folder_count_matches", "waiver_names_listed")
         for kind in ("passes", "fails")
     }
+
+
+def test_synced_takeover_verifies_default_unit_with_relative_origin(repo):
+    import hashlib
+
+    name = ".claude/skills/dev-handoff/scripts/handoff.py"
+    copy = repo / name
+    copy.parent.mkdir(parents=True)
+    shutil.copyfile(SCRIPT, copy)
+    dest = ".devtools/commit-checks"
+    shutil.copytree(ROOT / "skills/commit-checks", repo / dest)
+    files = {name: {"origin": "skills/dev-handoff/scripts/handoff.py"}}
+    for script in ("check.py", "install.py"):
+        path = f"{dest}/scripts/{script}"
+        files[path] = {"origin": f"./skills/commit-checks//scripts/{script}",
+                       "sha256": hashlib.sha256((repo / path).read_bytes()).hexdigest()}
+    write(repo, ".devtools-receipt.json", json.dumps({"files": files}))
+    done = run(repo, "takeover", "--json", script=copy)
+    assert done.returncode == 0, done.stderr
+    rows = {row["name"]: row for row in json.loads(done.stdout)["doctor"]}
+    assert "commit hook" in rows, rows
