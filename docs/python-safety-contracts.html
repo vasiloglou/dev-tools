@@ -82,7 +82,7 @@
       <p>The phase start is a file and a Git ref. A checkout that lacks the ref is told to restore it, and the phase-local result stays unverified until it does.</p>
     </div>
   </div>
-  <p class="caption">The milestone that built this started from two defects reproduced in dev-tools itself: a truncated sync receipt raised an uncaught decoding error, and a failed report publication left a temporary file behind. Both are repaired, and each repair has a regression case at its public command.</p>
+  <p class="caption">The milestone that built this started from two defects reproduced in dev-tools itself: malformed sync receipts escaped as parser errors, and a failed report publication left a temporary file behind. Receipt shape errors, excessive JSON nesting or integers, and paths that cannot encode as UTF-8 now return controlled input errors without rewriting the receipt. Publication failures clean up their temporary files. Each repair has a regression case at its public command.</p>
 </div></section>
 
 <section id="three-tools"><div class="wrap">
@@ -200,7 +200,7 @@ def test_receipt_input():
       </ul>
       <p>A helper module or data file under <code>tests/</code> that the case needs and <code>inputs</code> does not list is therefore absent from the replay. List it.</p>
       <p>Version and build metadata edits still select cases, but they do not by themselves change accepted pytest inputs. Explicitly listing a shared configuration file in <code>inputs</code> binds all of its bytes.</p>
-      <p>If a watched Python module resolves to an installed copy outside the snapshot, that case is <code>unverified</code>. Supply a test interpreter with the project’s dependencies and keep any custom project source roots relative to the snapshot.</p>
+      <p>If a watched Python module resolves to an installed copy outside the snapshot, that case is <code>unverified</code>. Top-level standard-library names are excluded from this origin check, while qualified project module names remain checked. Supply a test interpreter with the project’s dependencies and keep any custom project source roots relative to the snapshot.</p>
       <p>The case then runs alone, in a child of the interpreter you named, with the snapshot root and its conventional <code>src/</code> directory on the import path. The selected interpreter's pytest reads the protected config and resolves relative <code>pythonpath</code> settings from the snapshot. Replay uses an empty home and temporary directory, disables pytest plugin autoloading, and sets a 30-second per-case limit.</p>
     </div>
     <div>

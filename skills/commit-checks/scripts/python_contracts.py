@@ -41,7 +41,15 @@ from _pytest.config import findpaths
 def read_settings(directory, names, target):
     order = getattr(findpaths, "CONFIG_LOADERS_BY_NAME", names[2:])
     target_path = directory / target
-    selected_path = findpaths.locate_config(directory, [target_path])[1]
+    try:
+        located = findpaths.locate_config(directory, [target_path])
+    except TypeError as modern_error:
+        # pytest 8.0.x exposed locate_config(args); 8.1+ also takes invocation_dir.
+        try:
+            located = findpaths.locate_config([target_path])
+        except TypeError:
+            raise modern_error
+    selected_path = located[1]
     selected = selected_path.relative_to(directory).as_posix() if selected_path else None
     settings = {}
     base = target_path.parent
@@ -72,6 +80,8 @@ def external_imports(project, watched):
             suffix = parts[start:]
             if suffix and all(part.isidentifier() for part in suffix):
                 names.update(".".join(suffix[:length]) for length in range(1, len(suffix) + 1))
+    names = {name for name in names
+             if name.split(".", 1)[0] not in getattr(sys, "stdlib_module_names", ())}
 
     external = []
     for name in sorted(names):

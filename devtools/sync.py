@@ -233,6 +233,10 @@ def read_receipt(project: Path) -> dict:
         raise SyncError(f"{path}: invalid JSON in sync receipt: {error}") from error
     except UnicodeDecodeError as error:
         raise SyncError(f"{path}: invalid UTF-8 in sync receipt: {error}") from error
+    except RecursionError as error:
+        raise SyncError(f"{path}: invalid JSON in sync receipt: nesting is too deep") from error
+    except ValueError as error:
+        raise SyncError(f"{path}: invalid JSON in sync receipt: {error}") from error
 
     def invalid(detail: str) -> None:
         raise SyncError(f"{path}: invalid sync receipt: {detail}")
@@ -243,7 +247,13 @@ def read_receipt(project: Path) -> dict:
     if not isinstance(files, dict):
         invalid("expected a files object")
     for name, entry in files.items():
-        if (not isinstance(name, str) or not name or Path(name).is_absolute()
+        if not isinstance(name, str) or not name:
+            invalid("file paths must be nonempty strings")
+        try:
+            name.encode("utf-8")
+        except UnicodeEncodeError as error:
+            raise SyncError(f"{path}: invalid sync receipt: file paths must be valid UTF-8") from error
+        if (Path(name).is_absolute()
                 or ".." in Path(name).parts):
             invalid("file paths must be relative paths inside the project")
         if not isinstance(entry, dict):

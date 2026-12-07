@@ -1888,3 +1888,21 @@ def test_check_rejects_receipts_with_the_wrong_json_shape(project, capsys, raw):
     assert str(receipt) in error
     assert "invalid sync receipt" in error
     assert "Traceback" not in error
+
+@pytest.mark.parametrize("raw", [
+    b"[" * 5000 + b"]" * 5000,
+    b'{"files":{},"large":' + b"9" * 5000 + b"}",
+    b'{"files":{"a\\ud800":{"sha256":"' + b"0" * 64 + b'","mode":"0o644"}}}',
+], ids=["deep-json", "large-integer", "surrogate-path"])
+def test_receipt_parser_limits_are_controlled(project, raw):
+    receipt = project / sync.RECEIPT
+    receipt.write_bytes(raw)
+    result = subprocess.run(
+        [sys.executable, sync.__file__, "check", "--project", str(project), "--receipt-only"],
+        capture_output=True, text=True, timeout=10,
+    )
+    assert result.returncode == 2, result.stderr
+    assert "Traceback" not in result.stderr
+    assert str(receipt) in result.stderr
+    assert "invalid" in result.stderr
+    assert receipt.read_bytes() == raw

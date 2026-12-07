@@ -448,6 +448,7 @@ def main():
     group.add_argument("--range", dest="revisions", metavar="BASE..TIP")
     group.add_argument("--doctor-gnd", action="store_true")
     parser.add_argument("--passive", action="store_true")
+    parser.add_argument("--safety-python", default=sys.executable)
     args = parser.parse_args()
     try:
         repo = Path(os.fsdecode(git(args.root, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve()

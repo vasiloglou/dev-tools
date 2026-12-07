@@ -526,3 +526,51 @@ def test_replay_detects_installed_copy_for_lib_source_layout(project, tmp_path):
     case = compare(repo, "--python", str(python), code=2)["cases"][0]
     assert case["result"] == "unverified"
     assert "outside the candidate snapshot" in case["reason"]
+
+@pytest.mark.parametrize(("filename", "module"), [
+    ("app/types.py", "types"),
+    ("src/mypkg/logging.py", "logging"),
+])
+def test_watched_project_files_do_not_collide_with_stdlib_names(project, filename, module):
+    repo, contract = project
+    watched = repo / filename
+    watched.parent.mkdir(parents=True, exist_ok=True)
+    watched.write_text("VALUE = 1\n")
+    contract["watch"] = ["app", "src/mypkg"]
+    (repo / "tests/test_contract.py").write_text(
+        f"import {module}\nfrom app.helper import VALUE\n"
+        "def test_receipt_input():\n    assert VALUE == 3\n"
+    )
+    policy(repo, [contract])
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+
+    (repo / "app/helper.py").write_text("VALUE = 3  # candidate edit\n")
+    save(repo)
+    case = compare(repo)["cases"][0]
+    assert case["result"] == "satisfied", case
+
+
+def test_read_settings_supports_pytest_8_0_config_locator(tmp_path, monkeypatch):
+    import runpy
+    from _pytest.config import findpaths
+
+    (tmp_path / "tests").mkdir()
+    config = tmp_path / "pytest.ini"
+    config.write_text("[pytest]\nfilterwarnings = error\n")
+    namespace = runpy.run_path(str(SCRIPT))
+    worker_source = namespace["PYTEST_WORKER"].split("\nmode, *args = sys.argv[1:]", 1)[0]
+    worker = {}
+    exec(worker_source, worker)
+    calls = []
+
+    def legacy_locate_config(args):
+        calls.append(args)
+        return tmp_path, config, {}, []
+
+    monkeypatch.setattr(worker["findpaths"], "locate_config", legacy_locate_config)
+    settings = worker["read_settings"](
+        tmp_path, namespace["PYTEST_CONFIG"], "tests/test_contract.py"
+    )
+    assert settings["selected"] == "pytest.ini"
+    assert calls == [[tmp_path / "tests/test_contract.py"]]
