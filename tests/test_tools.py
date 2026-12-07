@@ -53,14 +53,17 @@ ROADMAP = """# Roadmap
 """
 
 
-def new_project(tmp_path, *init):
+def new_project(tmp_path, *init, commit_checks_dest=None):
     """A project that took the skills, in a new repository made with `git init` and the arguments `init`."""
     root = tmp_path / "widget"
     (root / "src/widget").mkdir(parents=True)
     (root / "src/widget/__init__.py").write_text('"""widget."""\n')
     config = (ROOT / "examples/phase-project.devtools.toml").read_text().replace("myapp", "widget")
     # These fixtures commit deliberately invalid inputs to individual checkers.
-    config = config.replace(', "python3 .devtools/commit-checks/scripts/install.py --after-sync"', "")
+    config = config.replace(', ".devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync"', "")
+    if commit_checks_dest:
+        config = config.replace('dest = ".devtools/commit-checks"', f'dest = "{commit_checks_dest}"')
+        config = config.replace("phase_branch_check = true", "phase_branch_check = false")
     (root / ".devtools.toml").write_text(config)
     subprocess.run(["git", "init", "-q", "-b", "main", *init, str(root)], check=True)
     assert sync.main(["apply", "--project", str(root)]) == 0
@@ -117,7 +120,9 @@ def test_a_step_cannot_be_approved_without_its_file(project):
     assert code == 1 and env["error"]["code"] == "GATE_BLOCKED"
     assert env["data"]["problems"] == ["missing artifact: 01-CONTEXT.md"]
     phase(project, "init", "--phase", "1")
-    code, env = phase(project, "advance", "--to", "context_approved")
+    with (project / ".planning/DECISIONS.md").open("a") as log:
+        log.write("| DEC-099 | Fixture owner permits this phase without a hook |\n")
+    code, env = phase(project, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
     assert code == 0, env
     code, env = phase(project, "advance", "--to", "tests_approved")
     assert code == 1 and "missing artifact: 01-TESTLOCK.json" in env["data"]["problems"]
@@ -127,7 +132,9 @@ def test_gated_from_plan_approved_only_warns_for_the_first_two_steps(project):
     settings = project / ".claude/skills/process-phase/scripts/phase_tool.settings.json"
     settings.write_text(json.dumps(dict(json.loads(settings.read_text()), gated_from="plan_approved")))
     phase(project, "setup")
-    code, env = phase(project, "advance", "--to", "context_approved")
+    with (project / ".planning/DECISIONS.md").open("a") as log:
+        log.write("| DEC-099 | Fixture owner permits this phase without a hook |\n")
+    code, env = phase(project, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
     assert code == 0 and env["data"]["warnings"] == ["missing artifact: 01-CONTEXT.md"]
 
 
@@ -192,7 +199,9 @@ def test_a_phase_added_after_the_roadmap_was_finished_becomes_the_current_one(pr
     assert env["data"]["next_step"] == "discuss"
     assert phase(project, "check", "--roadmap", "--state")[0] == 0
     phase(project, "init", "--phase", "5")
-    code, env = phase(project, "advance", "--to", "context_approved")
+    with (project / ".planning/DECISIONS.md").open("a") as log:
+        log.write("| DEC-099 | Fixture owner permits this phase without a hook |\n")
+    code, env = phase(project, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
     assert code == 0 and env["data"]["phase"] == "05", env
     text = (project / ".planning/STATE.md").read_text()
     assert 'current_phase: "05"' in text and "phase_status: context_approved" in text
@@ -4327,6 +4336,7 @@ def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(proj
     assert phase(project,"wave-start","01","2")[0] == 1
     code, env = phase(project,"wave-start","01","1")
     assert code == 0, env
+    assert env["data"]["readiness"]["hook"]["state"] == "missing"
     assert phase(project,"wave-start","01","1")[0] == 0
     g("switch","-q",env["data"]["integration_branch"])
     module.write_text("def run():\n    return 2\n")
@@ -4698,3 +4708,19 @@ def test_audit_inventories_deep_python_expression(project):
     code, env = phase(project,"dedup-audit","01-01","--base",base,"--candidate",head(),"--driver","codex")
     assert code == 0, env
     assert {i["symbol"] for i in env["data"]["inventory"]} == {"<module>","outer","outer.inner"}
+
+
+@pytest.mark.parametrize("with_receipt", [True, False])
+def test_phase_entry_uses_custom_commit_checks_destination(tmp_path, with_receipt):
+    dest = "automation/commit checks"
+    root = new_project(tmp_path, commit_checks_dest=dest)
+    if not with_receipt:
+        (root / ".devtools-receipt.json").unlink()
+    script = root / dest / "scripts/install.py"
+    assert tool(root, script=script)[0] == 0
+    assert phase(root, "setup")[0] == 0
+    assert phase(root, "init", "--phase", "1")[0] == 0
+    code, status = phase(root, "status")
+    assert code == 0 and status["data"]["readiness"]["hook"]["state"] == "managed", status
+    code, advanced = phase(root, "advance", "--to", "context_approved")
+    assert code == 0, advanced

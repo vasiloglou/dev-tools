@@ -1,6 +1,363 @@
 {
   "version": 1,
   "rows": {
+    "00f28a0f18b0e2f387474cb02b9df755ff7a51cc7cd7a6c1f54128228841fb5d": {
+      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6abfc01d4b6b12b7a6d056b3eaee2c35da16e22e49c75df7d6c3ef2689efceec": {
+      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f9c60173216991163f9096889747ff836f789a666e393a5c05940681457eee41": {
+      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "53b53af723995cba8935c85d433dbfcdee841b50a9b780a152aa122b07f0ae07": {
+      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ce832668965e4b9364a5e10c1a91267d1872fbb16ae26d89c0df9622817dbb48": {
+      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "90c3a2fea495868e8c6171f514fb2478ab5bb83b739396def4b40ff379de5533": {
+      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "477c0e5b70b6e04e7fe355a65a116c272374d7f08dfc4cb4338a580978bec981": {
+      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e6dbdd84c2ada2cf48ba91209c33032e8632159032fa851a94d767d3400476f9": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c9d36f79c2704d03da463b1fd17c379fa901f24895e320db93618b6b166884ec": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dabc92e2db7dcdee3d390a9d5c8f13c089c28f2fbbe2c186a7f48878bee9992d": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d89ce215f1a8312f5b4377120cf1794b52bc81087e51f6f3c5dbdd8011c506e7": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d30b744fccc5b2e5b1c81cc8981595240ca40f7aac271005a952d56afa3ec300": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c0f84e6a4703c2b5ba97ab760652b03fbe5e2769507a807c512bf85e5f9660b6": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e52f79be8444a441191b62aa6d43eb342bbac4c9c3cb81c5d1b77c581073d7f5": {
+      "disposition": "The builder copies the inspector. The temporary custom sync path fixture exercises managed and manually chained hooks without invoking a receipt-selected program.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d066a32d68dd44c8e6f69528f008b2eaf67d85cd5b468627c8c50681aeab065b": {
+      "disposition": "The builder copies the inspector. The temporary custom sync path fixture exercises managed and manually chained hooks without invoking a receipt-selected program.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2a7c85bdad1c8fa85aa5b45ac30e72923d5d30f32e14efddcac1ca009ec60d03": {
+      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e51810149ed695818b278dab836d095635948c5bf86004fc9b42a8b72b0e908a": {
+      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6b6b4c0fb609e6d6979eca02a02c89e71ec30fd26334708ae31ee504d071a791": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1368f0ae56585d01d74ba8923c55dc520308c6bb143a58b3adb02dc37b98c5f2": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8bc775dc24925fccb343675eaec2d10e57fe229ee4655d84b0ac5f92fc1b30fc": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7bbe65c77b1c9acc4070c5a82f66c1e282a915ff308604e8eaf32c083c2657a6": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0c77229eecc75769c42e27d33aa24bc4b006eceab9dca944a7eb10c9eab8ab9f": {
       "disposition": "Both edition builds retain their generated-file check. The approved pin-change and stale-consumer tests separately exercise the materializer, file modes and launcher assets.",
       "base": {

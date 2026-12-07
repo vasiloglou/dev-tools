@@ -25,6 +25,8 @@ RULES = "skills/components/scripts/rules_check.py"
 PHASE = "skills/phase/process-phase/scripts/phase_tool.py"
 SETTINGS = ".devtools/commit-checks.settings.json"
 OVERRIDES = ".devtools/commit-overrides"
+REACH_POLICY = ".devtools/reachability.json"
+REACH_PREFERENCE = ".devtools/reach-upgrade.json"
 UNIT = "skills/commit-checks"
 
 
@@ -252,6 +254,33 @@ def readiness(root, required, command, env, passive=False, *, provenance=False):
     return result
 
 
+def reachability_status(root, revisions, *, working=False):
+    """Report whether the checked snapshots select reachability and why."""
+    for revision in revisions:
+        if git(root, "ls-tree", revision, "--", REACH_POLICY):
+            policy = json.loads(git(root, "show", f"{revision}:./{REACH_POLICY}"))
+            if not isinstance(policy, dict) or policy.get("version") != 1:
+                raise ValueError(f"{revision}:{REACH_POLICY}: expected version 1 policy")
+            return {"state": "enabled", "source": revision,
+                    "detail": f"reachability: enabled in {revision}"}
+    if working and inside(root, REACH_POLICY).exists():
+        data = read_object(inside(root, REACH_POLICY))
+        if data.get("version") != 1:
+            raise ValueError(f"{REACH_POLICY}: expected version 1 policy")
+        return {"state": "enabled", "source": REACH_POLICY, "detail": "reachability: enabled in checkout"}
+    if working:
+        choice = read_object(inside(root, REACH_PREFERENCE))
+    elif revisions and git(root, "ls-tree", revisions[-1], "--", REACH_PREFERENCE):
+        choice = json.loads(git(root, "show", f"{revisions[-1]}:./{REACH_PREFERENCE}"))
+    else:
+        choice = {}
+    if not isinstance(choice, dict) or type(choice.get("declined", False)) is not bool:
+        raise ValueError(f"{REACH_PREFERENCE}: expected boolean project choices")
+    if choice.get("declined"):
+        return {"state": "declined", "source": REACH_PREFERENCE, "detail": "reachability: declined"}
+    return {"state": "not_enabled", "source": None, "detail": f"reachability: not enabled (no {REACH_POLICY})"}
+
+
 def run_check(root, env, label, argv):
     print(f"{label}: {shlex.join([str(arg) for arg in argv])}", flush=True)
     try:
@@ -341,6 +370,8 @@ def check_view(root, env, parent, paths, staged, sha, merge):
                      [sys.executable, "-I", rules, "--root", root, "check", "--require", "--base", parent]))
     elif not rules.is_file():
         print("skip: project rule checker not installed")
+    else:
+        print("skip: project rules are not configured (project_rules is unset or false)")
     branch = settings[PHASE].get("phase_branch_check", False)
     if branch and not phase.is_file():
         print(f"required phase tool could not run: {phase.relative_to(root)} missing")
@@ -451,13 +482,16 @@ def main():
         if args.revisions:
             gate = Path(__file__).with_name("reach_gate.py")
             common = git(repo,"merge-base","--all",start,stop).decode().split()
-            config = ".devtools/reachability.json"
-            selected = any(git(repo,"ls-tree",ref,"--",config) for ref in [*common,stop])
-            if selected:
+            if not common:
+                raise ValueError("reachability comparison needs a common ancestor")
+            report = reachability_status(repo, [*common, stop])
+            if report["state"] == "enabled":
                 if not gate.is_file():
                     raise ValueError("enabled reachability policy requires the commit-checks gate companion")
                 status = run_check(repo,env,"cumulative reachability",
                                    [sys.executable,"-I",gate,"pr","--target",start,"--head",stop,"--summary"])
+            else:
+                print(report["detail"])
         for sha, parent, merge in comparisons:
             print("checking", sha or "staged tree", flush=True)
             with tempfile.TemporaryDirectory(prefix="commit-checks-") as directory:

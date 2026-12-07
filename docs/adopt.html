@@ -536,6 +536,7 @@ next_step: discuss</pre></div>
 <p>Choose a reported entry point. Use the Python interpreter from the project’s test environment to run the trial with the same target. A missing first-time selection exits 3 and returns the available choices as JSON.</p><pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND</pre>
 <p>Review the listed paths before committing. An adoption trial reports missing evidence separately. Future pull requests enforce the policy once the base contains it. Run <code>decline --project .</code> to defer reminders and <code>reconsider --project .</code> to resume them.</p></section>
 <p>Use Python 3.11 or newer for dev-tools and set <code>DVT_PYTHON</code> when <code>python3</code> selects an older runtime. For existing CI copies, see the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-gnd-pin-in-copied-ci-workflows">copied-workflow pin check</a>.</p>
+<p>Phase entry checks the local commit hook with <code>install.py --phase-readiness --root . --target origin/main</code>. A missing hook requires installation or a recorded phase exception. Reachability status reports whether the gate is enabled or declined.</p>
 </main>
 
 <footer><div class="wrap">

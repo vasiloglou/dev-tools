@@ -139,6 +139,14 @@ delegated owner dispositions separately; this skill remains a phase workflow.
 
 ## Step 0 — Harvest the obligations
 
+Before phase work, run the delivered commit-checks inspector with
+`.devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --phase-readiness --root . --target <target-ref>`.
+Use the configured sync destination if it differs. In a plugin installation use
+`.devtools/bin/dvt-python <release>/skills/commit-checks/scripts/install.py` with the same arguments.
+Record its JSON and exit in the phase evidence. Exit 0 permits entry. Exit 1 requires installation
+or a phase-scoped owner exception. Exit 2 requires fixing the inspection error. Record an exception
+beside the original exit. Before completion, report reachability readiness and retain any required gate result.
+
 **A phase's obligations are not in one place, and the plan is deliberate about
 that.** A spec that reads only the phase's own bullets in section 4 will ship
 missing half of what binds it. Collect all of it, by name, before writing prose.

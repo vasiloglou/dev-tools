@@ -225,3 +225,58 @@ def test_phase_readiness_recognizes_decline_and_manual_hook(repo):
     report = json.loads(result.stdout)
     assert report["hook"]["state"] == "manual"
     assert report["reachability"]["state"] == "declined"
+
+
+
+def test_phase_readiness_preserves_an_enabled_base_and_reports_a_broken_policy(repo):
+    git(repo, "config", "user.name", "Fixture")
+    git(repo, "config", "user.email", "fixture@example.invalid")
+    git(repo, "commit", "--allow-empty", "-qm", "baseline")
+    git(repo, "branch", "before-policy")
+    assert install(repo).returncode == 0
+    policy = repo / ".devtools/reachability.json"
+    policy.write_text('{"version":1}')
+    git(repo, "add", str(policy))
+    git(repo, "commit", "--no-verify", "-qm", "enable")
+    git(repo, "branch", "enabled")
+    policy.unlink()
+    git(repo, "commit", "--no-verify", "-qam", "remove at head")
+    report = install(repo, "--phase-readiness", "--target", "enabled")
+    assert report.returncode == 0 and json.loads(report.stdout)["reachability"]["state"] == "enabled"
+    policy.write_text("{broken")
+    report = install(repo, "--phase-readiness", "--target", "before-policy")
+    assert report.returncode == 2 and "commit checks:" in report.stderr
+
+
+def test_phase_readiness_preserves_a_working_older_managed_hook(repo, tmp_path, monkeypatch):
+    plugin = ROOT / "plugins/dvtp/skills/commit-checks/scripts/install.py"
+    assert install(repo, script=plugin).returncode == 0
+    hook = repo / DEST / "hooks/pre-commit"
+    hook.write_text('''#!/usr/bin/env python3
+"""Run the delivered checker in the project whose hook Git selected."""
+import os
+from pathlib import Path
+import sys
+
+unit = Path(__file__).resolve().parents[1]
+project = next((p for p in unit.parents if (p / ".devtools.toml").is_file() or (p / ".git").exists()), Path.cwd())
+if unit.parent.name == ".devtools":
+    project = unit.parent.parent
+os.execv(sys.executable, [sys.executable, unit / "scripts/check.py", "--root", project, "--staged"])
+''')
+    python_bin = tmp_path / "fixture-bin"
+    python_bin.mkdir()
+    (python_bin / "python3").symlink_to(sys.executable)
+    monkeypatch.setenv("PATH", os.pathsep.join([str(python_bin), os.environ["PATH"]]))
+    result = install(repo, "--phase-readiness", "--target", "main", script=plugin)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert json.loads(result.stdout)["hook"]["state"] == "managed"
+    assert git(repo, "hook", "run", "pre-commit") == ""
+    (python_bin / "python3").unlink()
+    old_python = python_bin / "python3"
+    old_python.write_text("#!/bin/sh\nexit 2\n")
+    old_python.chmod(0o755)
+    result = install(repo, "--phase-readiness", "--target", "main", script=plugin)
+    assert result.returncode == 1, result.stdout + result.stderr
+    hook_report = json.loads(result.stdout)["hook"]
+    assert hook_report["state"] == "outdated" and "reach_upgrade.py inspect" in hook_report["fix"]

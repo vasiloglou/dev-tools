@@ -146,7 +146,7 @@ def test_real_gate_refuses_before_writes_and_names_the_remedy(tmp_path):
         p.state.write_text(original)
     p.command("branch", "--register", "topic/reader", "--phase", "01")
     assert p.command("status")["data"]["phase_branches"] == [{"branch": "topic/reader", "registered": True}]
-    assert p.command("advance", "--to", "context_approved")["data"]["to"] == "context_approved"
+    assert p.command("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-001")["data"]["to"] == "context_approved"
 
 
 def test_enabled_missing_base_or_judge_refuses_and_off_mode_never_needs_gnd(tmp_path):
@@ -171,7 +171,7 @@ def test_enabled_missing_base_or_judge_refuses_and_off_mode_never_needs_gnd(tmp_
     p.state.write_text(original)
     p.settings.write_text(json.dumps({"gated_from": "plan_approved"}))
     assert "phase_branches" not in p.command("status")["data"]
-    assert p.command("advance", "--to", "context_approved")["data"]["to"] == "context_approved"
+    assert p.command("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-001")["data"]["to"] == "context_approved"
 
 
 def test_failed_judge_preserves_both_phase_transitions(tmp_path):
@@ -265,7 +265,7 @@ def test_inferred_next_phase_persists_old_registration_on_first_advance(tmp_path
     assert "old-primary" not in p.names("phase_registered_branch", nn="02")
     if not GND:
         pytest.skip("advance requires real GND")
-    p.command("advance", "--to", "context_approved")
+    p.command("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-001")
     assert "old-primary" not in p.names("phase_registered_branch", nn="02")
     assert "old-primary" in p.names("phase_registered_branch", nn="01")
 

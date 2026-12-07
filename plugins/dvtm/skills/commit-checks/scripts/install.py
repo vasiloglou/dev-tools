@@ -8,8 +8,10 @@ if sys.version_info < (3, 11):  # toolchain minimum
     raise SystemExit(2)
 
 import argparse
+import hashlib
 import json
 import os
+import runpy
 from pathlib import Path
 import shlex
 import shutil
@@ -21,6 +23,8 @@ import tomllib
 UNIT = Path(__file__).resolve().parents[1]
 DEFAULT = Path(".devtools/commit-checks")
 ORIGIN = "skills/commit-checks"
+# The Python hook shipped before launcher support. Its shebang needs an eligible python3.
+LEGACY_HOOK = "1c2310bf4d5c43c9afde6e976269c9fe00a4f8ae53b845b20add413aa8023049"
 RUNTIME = ("hooks/pre-commit", "hooks/dvt-python", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
            "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py")
 
@@ -109,7 +113,84 @@ def deliver(unit, adoption):
         staged.rename(unit)
 
 
-def install(root, *, doctor=False, passive=False, after_sync=False, prepare_manual=False):
+def readiness_report(root, target, hook_state, detail, fix):
+    """Inspect a working clone without running its checks or changing Git configuration."""
+    checker = runpy.run_path(str(Path(__file__).with_name("check.py")))
+    head = git(root, "rev-parse", "--verify", "--quiet", "HEAD", optional=True)
+    if head is None:
+        branch = git(root, "symbolic-ref", "--quiet", "HEAD", optional=True)
+        if not branch or target not in {"HEAD", branch, branch.removeprefix("refs/"), branch.removeprefix("refs/heads/")}:
+            raise ValueError("the readiness target needs a commit or the current unborn branch")
+        revision, base = None, []
+    else:
+        revision = git(root, "rev-parse", "--verify", "--end-of-options", target + "^{commit}")
+        base = git(root, "merge-base", "--all", revision, "HEAD").splitlines()
+    status = checker["reachability_status"](root, base, working=True)
+    if status["state"] == "not_enabled" and revision:
+        upgrade = Path(__file__).with_name("reach_upgrade.py")
+        status["inspect"] = shlex.join([sys.executable, str(upgrade), "inspect", "--project", str(root),
+                                        "--target", revision])
+    scripts, selected, settings, config, _, _ = checker["requirements"](root)
+    index = checker["INDEX"]
+    rules = checker["RULES"]
+    return {"hook": {"state": hook_state, "detail": detail, "fix": fix},
+            "checks": {"index": {"configured": (scripts[index].is_file() or index in selected
+                                                or settings[index].get("require_search", False)),
+                                 "installed": scripts[index].is_file()},
+                       "project_rules": {"configured": config.get("project_rules", False),
+                                         "installed": scripts[rules].is_file()}},
+            "reachability": status}
+
+
+def managed_hook_readiness(hook, legacy_works):
+    """Only acknowledge a known launcher or legacy hook that can dispatch its checker."""
+    shipped = UNIT / "hooks/pre-commit"
+    content = hook.read_bytes()
+    if hashlib.sha256(content).hexdigest() == LEGACY_HOOK:
+        return legacy_works
+    return content == shipped.read_bytes() and os.access(hook.with_name("dvt-python"), os.X_OK)
+
+
+def update_hint(root, target, adoption):
+    if adoption == "sync":
+        return "refresh the synced commit-checks unit with " + shlex.join(
+            ["devtools-sync", "apply", "--project", str(root)])
+    if adoption == "source":
+        return "restore the tracked hook and executable launcher from this release"
+    upgrade = UNIT / "scripts/reach_upgrade.py"
+    command = [sys.executable, str(upgrade), "inspect", "--project", str(root), "--target", target]
+    return "inspect the delivered-unit upgrade with " + shlex.join(command)
+
+
+def report_hook(root, hook, checker, *, target, passive, adoption, managed, manual, conflict,
+                legacy_works):
+    """Report the observed hook using the doctor or phase-entry result contract."""
+    active, existing, line, outdated = conflict
+    installed = managed and hook.is_file() and os.access(hook, os.X_OK) and checker.is_file()
+    ok = installed and (target is None or managed_hook_readiness(hook, legacy_works))
+    command = [sys.executable, str(UNIT / "scripts/install.py"), "--root", str(root)]
+    detail = "active" if ok else "not installed in this clone"
+    fix = shlex.join(command)
+    if installed and not ok:
+        detail = "installed hook uses an outdated or unavailable launcher"
+        fix = update_hint(root, target, adoption)
+    if active is not None:
+        detail = "manual invocation present" if manual else f"existing Git hooks at {active}"
+        if checker.is_file():
+            fix = (f"replace the old invocation in {existing} with: {line}" if outdated
+                   else f"add to {existing}: {line}")
+    if ok or manual:
+        fix = ""
+    if target is not None:
+        state = "managed" if ok else "manual" if manual else "outdated" if installed else "missing"
+        print(json.dumps(readiness_report(root, target, state, detail, fix)))
+        return 0 if ok or manual else 1
+    rows = [{"name": "commit hook", "ok": ok or manual, "detail": detail, "fix": fix}] if adoption else []
+    print(json.dumps(rows + gnd_rows(root, passive)))
+    return 0
+
+
+def install(root, *, doctor=False, passive=False, after_sync=False, prepare_manual=False, target=None):
     top = Path(git(root, "rev-parse", "--show-toplevel")).resolve()
     unit, adoption = unit_location(root)
     if unit.resolve() != unit or not unit.is_relative_to(root) or unit == root:
@@ -140,22 +221,10 @@ def install(root, *, doctor=False, passive=False, after_sync=False, prepare_manu
         has_legacy = os.fsencode(legacy_line) in lines
         outdated = has_legacy and not legacy_works
         manual = not outdated and ((os.fsencode(line) in lines and os.access(launcher, os.X_OK)) or has_legacy)
-    if doctor:
-        rows = []
-        if adoption:
-            ok = uses_unit and hook.is_file() and os.access(hook, os.X_OK) and checker.is_file()
-            command = [sys.executable, str(unit.relative_to(top) / "scripts/install.py")]
-            if root != top:
-                command.extend(["--root", str(root.relative_to(top))])
-            detail = "active" if ok else "not installed in this clone"
-            fix = shlex.join(command)
-            if conflict:
-                detail = "manual invocation present" if manual else f"existing Git hooks at {active}"
-                fix = (f"replace the old invocation in {existing} with: {line}" if outdated
-                       else f"add to {existing}: {line}")
-            rows.append({"name": "commit hook", "ok": ok or manual, "detail": detail, "fix": "" if ok or manual else fix})
-        print(json.dumps(rows + gnd_rows(root, passive)))
-        return 0
+    if doctor or target is not None:
+        details = (active if conflict else None, existing, line, outdated)
+        return report_hook(root, hook, checker, target=target, passive=passive, adoption=adoption,
+                           managed=uses_unit, manual=manual, conflict=details, legacy_works=legacy_works)
     if prepare_manual:
         deliver(unit, adoption)
         print(line)
@@ -193,11 +262,15 @@ def main():
     mode.add_argument("--after-sync", action="store_true", help="report existing hooks without failing the sync")
     mode.add_argument("--prepare-manual", action="store_true", help="deliver the checker without changing Git configuration")
     mode.add_argument("--doctor", action="store_true", help="inspect without installing and print JSON rows")
+    mode.add_argument("--phase-readiness", action="store_true", help="report effective phase checks as JSON")
+    parser.add_argument("--target", help="target Git ref for --phase-readiness")
     parser.add_argument("--passive", action="store_true", help="inspect without starting a custom GND command")
     args = parser.parse_args()
+    if bool(args.target) != args.phase_readiness:
+        parser.error("--phase-readiness requires --target REF")
     try:
         return install(args.root.resolve(), doctor=args.doctor, passive=args.passive, after_sync=args.after_sync,
-                       prepare_manual=args.prepare_manual)
+                       prepare_manual=args.prepare_manual, target=args.target)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, subprocess.TimeoutExpired) as exc:
         print(f"commit checks: {exc}", file=sys.stderr)
         return 2

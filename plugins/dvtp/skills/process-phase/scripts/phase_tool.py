@@ -47,6 +47,7 @@ import shutil
 import re
 import runpy
 import subprocess
+import tomllib
 import os
 import shlex
 import tempfile
@@ -550,6 +551,58 @@ def next_phase(pl: Planning, state: dict) -> str:
     return todo[0] if todo else norm_phase(state.get("current_phase", "00"))
 
 
+def synced_commit_inspector(root: Path) -> Path | None:
+    """Find the installer in the same delivered unit that manages the Git hook."""
+    origin = "skills/commit-checks"
+    script = "scripts/install.py"
+    receipt = root / RECEIPT
+    if receipt.is_file():
+        files = json.loads(receipt.read_bytes())["files"]
+        delivered = next((root / name for name, row in files.items()
+                          if row.get("origin") == f"{origin}/{script}"), None)
+        if delivered is not None:
+            return delivered
+    config = root / ".devtools.toml"
+    if config.is_file():
+        units = tomllib.loads(config.read_text(encoding="utf-8")).get("sync", [])
+        return next((root / row["dest"] / script for row in units if row.get("source") == origin), None)
+    return None
+
+
+def phase_readiness(pl, state):
+    """Observe project checks from the live checkout, using the delivered inspector."""
+    source = Path(__file__).resolve()
+    candidates = [p / "commit-checks/scripts/install.py" for p in source.parents[2:4]]
+    try:
+        synced = synced_commit_inspector(pl.root)
+        if synced is not None:
+            if synced.resolve() != synced or not synced.is_relative_to(pl.root):
+                return 2, {"error": "the synced commit-checks inspector must be inside the project without symbolic links"}
+            candidates.append(synced)
+    except (OSError, ValueError, KeyError, AttributeError, TypeError) as exc:
+        return 2, {"error": f"cannot locate synced commit checks: {exc}"}
+    candidates += [pl.root / ".devtools/commit-checks/scripts/install.py",
+                   pl.root / "skills/commit-checks/scripts/install.py"]
+    tool = next((path for path in candidates if path.is_file()), None)
+    if tool is None:
+        return 1, {"hook": {"state": "missing", "detail": "commit-checks inspector not installed",
+                            "fix": "install the commit-checks skill and run its installer"}}
+    branch = state.get("base_branch") or "main"
+    remote = "origin/" + branch
+    target = remote if git(pl.root, "rev-parse", "--verify", "--quiet", remote+"^{commit}") else branch
+    try:
+        proc = subprocess.run([sys.executable, "-I", tool, "--phase-readiness", "--root", pl.root, "--target", target],
+                              capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return 2, {"error": f"cannot run phase readiness inspector: {exc}"}
+    if proc.returncode in (0, 1) and proc.stdout:
+        try:
+            return proc.returncode, json.loads(proc.stdout)
+        except ValueError:
+            pass
+    return 2, {"error": proc.stderr.strip() or "phase readiness inspector returned no report"}
+
+
 def cmd_status(pl: Planning, args) -> dict:
     pl.require()
     state = pl.state()
@@ -590,6 +643,7 @@ def cmd_status(pl: Planning, args) -> dict:
     })
     trials = trial_status(pl, nn)
     data.update(trials)
+    data["readiness"] = phase_readiness(pl, state)[1]
     if SETTINGS["phase_branch_check"]:
         try:
             facts, findings = check_phase_branches(pl, nn, state, trials)
@@ -2942,7 +2996,7 @@ def cmd_wave(pl, args):
                 if any(i < w for i in waves):
                     dedup_publish(pl.root,wave_home(home,plans,waves,w)/"legacy.json",
                                   dict(version=1, phase=nn,wave=w,plans=names,base=head,ref=ref))
-                return dict(phase=nn,wave=w,legacy=True,plans=names)
+                return dict(phase=nn,wave=w,legacy=True,plans=names,readiness=phase_readiness(pl, pl.state())[1])
             dedup_require(w in waves, "unknown or unapproved wave")
             original = wave_home(home,plans,waves,w)
             folder = wave_attempt(original)
@@ -2977,7 +3031,7 @@ def cmd_wave(pl, args):
                 row = dict(version=1, phase=nn, wave=w, base=head, ref=ref, plans=names, integration_branch=integration, sources=locations,
                            digests={n:plans[n]["sha"] for n in names}, prerequisites=ids)
                 dedup_publish(pl.root,folder/"admitted.json",row)
-                return row
+                return {**row, "readiness": phase_readiness(pl, pl.state())[1]}
             row = wave_record(pl,folder,"admitted")
             dedup_require(row["ref"] == ref and row["plans"] == names, "admission no longer matches the phase")
             tip, base = args.candidate, row["base"]
@@ -3272,9 +3326,21 @@ def advance_locked(pl: Planning, args) -> dict:
                         "produce the artifacts in the right step; missing artifacts (only) may be waived with "
                         "--override DEC-NNN after a human-approved DEC",
                         1, {"phase": nn, "from": current, "to": target, "problems": problems, "hard": hard})
+    readiness_exit, readiness = phase_readiness(pl, state)
+    exception = None
+    if args.allow_missing_hook and current != "not_started":
+        raise ToolError("HOOK_EXCEPTION_SCOPE", "a hook exception applies only at new phase entry", exit_code=2)
     if current == "not_started":
+        if readiness_exit == 2:
+            raise ToolError("READINESS_ERROR", readiness["error"], exit_code=2)
+        if readiness_exit == 1:
+            if not args.allow_missing_hook:
+                raise ToolError("HOOK_REQUIRED", "commit hook is missing or ineffective",
+                                "install it or record a phase decision and pass --allow-missing-hook DEC-NNN",
+                                1, {"readiness": readiness})
+            exception = require_dec(pl, args.allow_missing_hook)
         phase_reach_evidence(pl, nn, state, "begin")
-    approved_state = {}
+    approved_state = {"phase_hook_exception": exception or "null"} if current == "not_started" else {}
     try:
         if target == "tests_approved":
             dedup_init(pl, nn)
@@ -3303,7 +3369,7 @@ def advance_locked(pl: Planning, args) -> dict:
     if not set_roadmap_status(pl, nn, target):
         warnings.append("ROADMAP.md has no Status line for phase %s" % nn)
     return {"phase": nn, "from": current, "to": target, "active_step": NEXT_STEP[target],
-            "warnings": warnings, "override": override}
+            "warnings": warnings, "override": override, "readiness": readiness, "hook_exception": exception}
 
 
 BRANCH_NAME = re.compile("^" + re.escape(SETTINGS["branch_prefix"]) + r"(\d{2,}(?:\.\d+){0,3})-[a-z0-9-]+$")
@@ -3591,7 +3657,8 @@ def cmd_complete(pl: Planning, args) -> dict:
     if validated:
         updated.append(PLANNING + "/REQUIREMENTS.md")
     data = {"phase": nn, "completed_phases": completed,
-            "current_phase": later[0] if later else nn, "validated_reqs": validated, "updated": updated}
+            "current_phase": later[0] if later else nn, "validated_reqs": validated, "updated": updated,
+            "readiness": phase_readiness(pl, state)[1]}
     if later:
         waiting = [d for d in (pl.phase(later[0]) or {}).get("depends_on", []) if d not in completed]
         if waiting:
@@ -4178,6 +4245,7 @@ def build_parser() -> Parser:
     p = sub.add_parser("advance", parents=[common])
     p.add_argument("--to", required=True, choices=STATUSES)
     p.add_argument("--override")
+    p.add_argument("--allow-missing-hook", metavar="DEC-NNN")
     sub.add_parser("complete", parents=[common]).add_argument("--phase", required=True)
     p = sub.add_parser("branch", parents=[common])
     group = p.add_mutually_exclusive_group()
