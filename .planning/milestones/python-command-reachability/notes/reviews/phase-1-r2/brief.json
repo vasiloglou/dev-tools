@@ -1,0 +1,228 @@
+{
+  "base": "3c9b11c5efe0e5e38c953cd925dd52cbef59049e",
+  "claims": [],
+  "created": "2026-12-07T20:46:50.201571+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "50350e1c4dfecfd61060a2427a56adb89ba95fdd7edfb65b002f0af0880fcc6e"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "94488fd414e5136100ecdb40a5df371146447940258c9dfa8d745b92f367068c"
+    },
+    {
+      "path": ".devtools/components/decisions/2a3bd2dac67b498a9978184ebe2d97e8.json",
+      "sha256": "144df4dc6f4ccc5eb738aa94488d98f4708e4ad24623c490122323184122ecd1"
+    },
+    {
+      "path": ".devtools/components/decisions/b16a67c841b744d8a9c6813f9d0ab00b.json",
+      "sha256": "30287b5f8dc1eb873c3a134a185df60566ea646a6fe3f1f7b03909bcbd78ade9"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "ec0d373a4cc6d2d8c965556f8f25d7489af37cfa40804e1cda26c26bd214fd22"
+    },
+    {
+      "path": ".devtools/components/receipts/4cceacc3739b45deb9449b475c651faf.json",
+      "sha256": "51df63882e28a30fe0e586d60aebaaf057fff4d2513b3fb11293d72000aa0c2a"
+    },
+    {
+      "path": ".devtools/components/receipts/7e5a721d2dcf4bc3945a3b82ce30d666.json",
+      "sha256": "54ef438cd17dc4a949c8c946b8494067008a3025da1caab55189fdd80931d3b3"
+    },
+    {
+      "path": ".devtools/components/receipts/d459c37396d543739a435c3e6530f6ad.json",
+      "sha256": "001e5e85993b861a4c3f894e257bdfe13cc951cc1326904697cd28b0afaf0072"
+    },
+    {
+      "path": ".devtools/components/receipts/e435353d9dd24c4d81b343106abb8f12.json",
+      "sha256": "1773e070b5214d7ac8001461242bf842311b7e673c5250775b70002e936bbd46"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "c7a52a275e5b5277b8c13f179e83bcc3f9d3c4812312d55fe2e23d91b9e7576c"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/README.md",
+      "sha256": "41b688ff68bea484b4909c10679bd174d3cd9746721af7733d8b669bf35caba4"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/answers.json",
+      "sha256": "1db86d1461d99fec8fcc6930e3139d08feac281decd5c53c6eba69524a2dad1e"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/project/.devtools/reachability.json",
+      "sha256": "3d6b3999c982f44088a38d5b8ecccdf65fb416db0464243ae2bcf3fd7d4c787a"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/project/inputs/sample.txt",
+      "sha256": "2dbb4a503f1515636b6a54e7f5b1a8ccfddcb62f0571c8b57a2879c360d00346"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/project/pyproject.toml",
+      "sha256": "680cd46bf790f7dc4f76a22b00d055989150ce8d81354fdd3cc994a0bbe6df30"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/project/reference.py",
+      "sha256": "a760f2f3bf627c280ff6c62a955877e9e751afe9d4384da83b547cca9457cde0"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/__init__.py",
+      "sha256": "ff19ed0ce25948e37d8b89a56b0e27b9d21f1fecb6b129fa8930a2e25d684328"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/cli.py",
+      "sha256": "428f8eb4912178a2abca0e637c1691c442a76aff899230f45d62dde658c04324"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/idle.py",
+      "sha256": "ddfdfed82b95254fd9c018339dcffc63b332568de7791ea435ba9aaa7b7ad754"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/render.py",
+      "sha256": "8fd751ec13a969629a7f75c41fc0b66b4b14977e335d5ec955b448cc206c5db0"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/scan.py",
+      "sha256": "9a817cc7c4ca589271270708cc7082032a3aca654bbe1da73a526378ae273584"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/scenarios/refusal.json",
+      "sha256": "4106bd2c0f06310887f2c50a3fe051e84354c6dabb7ac464820a5b3f541e09ab"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/scenarios/render.json",
+      "sha256": "a7863aeffd1728060c157482fb47f01115def222ffda5e4e13cc033443eda5ba"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/scenarios/scan.json",
+      "sha256": "1ee60cfd43d5458783d872d3132213b9b1b4eab2d73d3b19e98eeca0d00bed91"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-1-owner-ruling.md",
+      "sha256": "38579e19b48d97570d85ec975e69faad52e587913352cbfd5cfa89dc720230a1"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-1-reach-start.json",
+      "sha256": "d16b603f736ac70b1235e80b7226ecfc0bd5e87a176cc0e1ae7645c4521ea4bb"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-1-spec.md",
+      "sha256": "b2aa824eeb750604f118374d17b1872aab705107494d362bef7279e854fd70d7"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "e5c2bfae8b19582bb8dbd5a250489d6eb66073890622b37b5f1a2c29a61b4404"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "9b936db9ea63d365a2a332403aeee64c734742660951d21859bd1c5cd19e7fc3"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "d8820b022c6e7fa675de7d457b6a7f2208b094a17229181ef3942fb5c2088ec0"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "75e165e690b439e9dd744c2b938cddc13e8cca371993995bee02ba0620f59b9d"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/reach_probe.py",
+      "sha256": "891dba99388419dd6670796715392ef29ecf20a59440e920312cbf072fb0e16a"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/references/reach.md",
+      "sha256": "6092916dd955d671b04e66eb3164acd081353bb9dd568edace934ba2fa586e3e"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/python_reach.py",
+      "sha256": "65678dfc4ddaa48d7c718f66e4bc5b42d1ebf98f1df9d0c080d2032b07e2ef1e"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "cbb4ad1c504e0e483b82af3c39971866d03b6ab14232559b9f71476c2fffc8a9"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "75e165e690b439e9dd744c2b938cddc13e8cca371993995bee02ba0620f59b9d"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/reach_probe.py",
+      "sha256": "891dba99388419dd6670796715392ef29ecf20a59440e920312cbf072fb0e16a"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/references/reach.md",
+      "sha256": "6092916dd955d671b04e66eb3164acd081353bb9dd568edace934ba2fa586e3e"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/python_reach.py",
+      "sha256": "65678dfc4ddaa48d7c718f66e4bc5b42d1ebf98f1df9d0c080d2032b07e2ef1e"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "75e165e690b439e9dd744c2b938cddc13e8cca371993995bee02ba0620f59b9d"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_probe.py",
+      "sha256": "891dba99388419dd6670796715392ef29ecf20a59440e920312cbf072fb0e16a"
+    },
+    {
+      "path": "skills/components/references/reach.md",
+      "sha256": "1d3c11f64b35b99bc1f3dd8800d808bc87840a9e40aab9adf0e7d060f0c27081"
+    },
+    {
+      "path": "skills/components/scripts/python_reach.py",
+      "sha256": "65678dfc4ddaa48d7c718f66e4bc5b42d1ebf98f1df9d0c080d2032b07e2ef1e"
+    },
+    {
+      "path": "tests/test_reach_evidence.py",
+      "sha256": "7bf2b4b2d6d8df2812e44ece398c981dbf4f20916f3dad67789081a4f48125f9"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-1-reach-report.json",
+      "sha256": "a0dfc7a2e1cf842767e29e02aacbd4f999de4a6669cd360449c5c9bc55a415a0"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "5d1ceebfd5a7e4fa1130a5db05e39fa61400a515541372ad8debe6623b5be79b"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "163ce94a41efc8a984ccbced81688f0615d7567da1dac14dbf8b086b85482a4b"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "125cf7d5c60fef47eddea0191c69fe0f4868f3ae7f35b7752e26749bd283befe"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "58b9c9e6758dbb82608c2e978db061754052ec65fb2666f60beed47b69c5faa5"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-1-r1/review.md",
+      "sha256": "e39cf7bc4259c17d774591318325027395392ce638a43a6b3d45589fc2e9ad4e"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-1-r1/run.json",
+      "sha256": "b16d4d2bf81140c7ed59e204803d1f989c7c48ef910466de35a4ef9176b3bb3b"
+    }
+  ],
+  "head": "757c5026222d1b20a543281e3f573f14d2c31b64",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/python-command-reachability/notes/phase-1-reach-report.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-command-reachability/notes/reviews/phase-1-r1/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-command-reachability/notes/reviews/phase-1-r1/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-command-reachability/notes/reviews/phase-1-r1/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-command-reachability/notes/reviews/phase-1-r1/diff.patch (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-command-reachability/notes/reviews/phase-1-r1/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-command-reachability/notes/reviews/phase-1-r1/run.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Do the six reproduced controls close the Phase 1 findings, and are there blockers in adjacent shutdown, origin or output behavior? The driver has already run the 186-test compatibility selection on the repaired candidate. Focus independent execution on the finding controls and a fresh neighboring counterexample.",
+  "subject": "phase",
+  "version": 1
+}
