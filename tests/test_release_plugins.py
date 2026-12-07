@@ -71,7 +71,7 @@ def test_a_change_needs_a_bump_before_it_can_be_tagged(repo):
     assert "exists" in release(repo, "tag").stderr
     assert release(repo, "bump").returncode == 0
     assert (repo / "devtools/PLUGIN_VERSION").read_text().strip() == "0.1.1"
-    assert '"version": "0.1.1"' in (repo / "plugins/dvt-phase/.claude-plugin/plugin.json").read_text()
+    assert '"version": "0.1.1"' in (repo / "plugins/dvtp/.claude-plugin/plugin.json").read_text()
     commit(repo, "Release 0.1.1")
     done = release(repo, "tag", "--dry-run")
     assert done.returncode == 0 and "would tag plugins-v0.1.1" in done.stdout and "Change review-pr" in done.stdout

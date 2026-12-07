@@ -81,7 +81,7 @@ def select_policy(repo, base, head, choices):
 def release_plugin(mapped):
     if (RELEASE/".claude-plugin/plugin.json").is_file():
         return RELEASE
-    name = "dvt-phase" if "skills/phase/process-phase" in mapped else "dvt-milestone"
+    name = "dvtp" if "skills/phase/process-phase" in mapped else "dvtm"
     plugin = RELEASE/"plugins"/name
     if not (plugin/".claude-plugin/plugin.json").is_file():
         raise ValueError("run upgrade from an installed plugin or trusted dev-tools checkout")

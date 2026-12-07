@@ -22,10 +22,10 @@ def workflow_gates() -> list[str]:
 
 def test_the_script_runs_every_gate_of_the_workflow():
     gates = workflow_gates()
-    assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require" in gates
-    assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require" in gates
-    assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require" in gates
-    assert "python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require" in gates
+    assert "python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --require" in gates
+    assert "python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require" in gates
+    assert "python3 plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require" in gates
+    assert "python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require" in gates
     assert len(gates) == 7, gates
     body = SCRIPT.split("GATES='", 1)[1].split("'", 1)[0]
     for gate in gates:

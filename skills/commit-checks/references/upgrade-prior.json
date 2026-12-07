@@ -7,6 +7,20 @@
   ],
   ".claude-plugin/plugin.json": [
     "2227148db676f427d85facc759ec9094b399c037e914ab31e9e323a7c582f070",
-    "3dec4a647e2aee11230c28b4763bc97b3bc87393b81e9f3bd8b11a34168634d7"
+    "3dec4a647e2aee11230c28b4763bc97b3bc87393b81e9f3bd8b11a34168634d7",
+    "1f8290254e159aac4063866751856ad92796b3a46a450aa73a3ed7c2ed2997e7",
+    "7741168cc2306c12a688d6d8c88f0d48d3d0bd7a053a5efc51679818ba97f7c1"
+  ],
+  "skills/process-phase/references/implement.md": [
+    "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83"
+  ],
+  "skills/process-phase/references/verify.md": [
+    "065ce70fa17d226311512199fa326fb8fe4364d07a47102a7165131a33d5027d"
+  ],
+  "skills/process-phase/references/plan.md": [
+    "8052a95fadcdabf8cb308551fa7914d3d700d5e02e4a964585c12114b3c77584"
+  ],
+  "skills/process-phase/references/specify.md": [
+    "7d55692146fba95b9e36fd6969c0d5a8395b5621f7e4e0cae2fc049acff32c66"
   ]
 }

@@ -133,8 +133,8 @@ def test_sync_coexists_with_existing_hooks_and_doctor_recognises_the_manual_line
 
 
 def test_plugin_install_delivers_the_component_and_phase_equipment(repo, tmp_path):
-    plugin = tmp_path / "cache" / "dvt-phase"
-    shutil.copytree(ROOT / "plugins/dvt-phase", plugin)
+    plugin = tmp_path / "cache" / "dvtp"
+    shutil.copytree(ROOT / "plugins/dvtp", plugin)
     shutil.copyfile(UNIT / "scripts/install.py", plugin / "skills/commit-checks/scripts/install.py")
     script = plugin / "skills/commit-checks/scripts/install.py"
     result = install(repo, script=script)

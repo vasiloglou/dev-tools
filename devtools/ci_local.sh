@@ -19,11 +19,11 @@ set -uo pipefail
 GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52'
 GATES='set -e
 python3 devtools/build_plugins.py --check
-python3 plugins/dvt-milestone/skills/components/scripts/components_index.py --check --strict
-python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --handoff --require
-python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --search --require
-python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --trials --require
-python3 plugins/dvt-phase/skills/components/scripts/rules_check.py test --branches --require
+python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
+python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --require
+python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require
+python3 plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require
+python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require
 uv run --no-project --python "$PY" --with pytest python -m pytest tests -q -rs -p no:cacheprovider'
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
