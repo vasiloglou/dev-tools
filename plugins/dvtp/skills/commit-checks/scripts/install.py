@@ -46,12 +46,12 @@ def unit_location(root):
     receipt = root / ".devtools-receipt.json"
     if receipt.is_file():
         for name, record in json.loads(receipt.read_bytes())["files"].items():
-            if record.get("origin") == ORIGIN + "/scripts/install.py":
+            if Path(record.get("origin") or ".") == Path(ORIGIN, "scripts/install.py"):
                 return root / Path(name).parents[1], "sync"
     config = root / ".devtools.toml"
     if config.is_file():
         for unit in tomllib.loads(config.read_text(encoding="utf-8")).get("sync", []):
-            if unit.get("source") == ORIGIN:
+            if Path(unit.get("source") or ".") == Path(ORIGIN):
                 return root / unit["dest"], "sync"
     if (root / ORIGIN / "scripts/install.py").is_file():
         return root / ORIGIN, "source"

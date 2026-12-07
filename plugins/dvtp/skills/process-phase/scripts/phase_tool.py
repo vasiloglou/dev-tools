@@ -3871,7 +3871,7 @@ def protected_safety_tool(root, revision, directory):
     config = git(root, "show", revision + ":.devtools.toml")
     if config:
         import tomllib
-        units[:0] = [u["dest"] for u in tomllib.loads(config).get("sync", [])
+        units[:0] = [Path(u["dest"]).as_posix() for u in tomllib.loads(config).get("sync", [])
                      if Path(u["source"]) == Path("skills/commit-checks")]
     for unit in units:
         path = unit + "/scripts/python_contracts.py"

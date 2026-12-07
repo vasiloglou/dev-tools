@@ -181,25 +181,25 @@ Select and replay project-owned Python safety contracts on immutable Git input.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `policy(raw)` | function | 154 | Validate the entire policy before treating a missing case as a retirement. |
-| `tree_files(repo, rev)` | function | 205 | (no docstring) |
-| `within(name, roots)` | function | 215 | (no docstring) |
-| `case_config_paths(case)` | function | 219 | (no docstring) |
-| `controls(case)` | function | 225 | (no docstring) |
-| `pytest_environment(home, scratch)` | function | 231 | (no docstring) |
-| `pytest_worker(directory)` | function | 236 | (no docstring) |
-| `pytest_configuration(repo, tree, python, case)` | function | 242 | Ask the selected pytest to choose and parse config for this protected test. |
-| `case_digest(case, tree, config)` | function | 269 | (no docstring) |
-| `replay_config(repo, revision, area, name)` | function | 281 | (no docstring) |
-| `optional_prior(path)` | function | 290 | (no docstring) |
-| `replay(repo, source, accepted_rev, case, controls_to_replace, product_files, watched_source, config…` | function | 300 | Use base-pinned test files and configuration with candidate product bytes. |
-| `compare(repo, target, head, python, prior, inspect, *, phase_base)` | function | 362 | (no docstring) |
-| `changed_files(before, after)` | function | 474 | (no docstring) |
-| `within_changes(changed, case)` | function | 478 | (no docstring) |
-| `trustworthy_runner(repo, target, head, directory)` | function | 484 | Materialize the protected commit-checks unit, or use the adoption trial tool. |
-| `phase_compare(repo, target, state, python, prior, inspect)` | function | 499 | (no docstring) |
-| `write_report(path, result)` | function | 522 | (no docstring) |
-| `main(argv)` | function | 531 | (no docstring) |
+| `policy(raw)` | function | 158 | Validate the entire policy before treating a missing case as a retirement. |
+| `tree_files(repo, rev)` | function | 209 | (no docstring) |
+| `within(name, roots)` | function | 219 | (no docstring) |
+| `case_config_paths(case)` | function | 223 | (no docstring) |
+| `controls(case)` | function | 229 | (no docstring) |
+| `pytest_environment(home, scratch)` | function | 235 | (no docstring) |
+| `pytest_worker(directory)` | function | 240 | (no docstring) |
+| `pytest_configuration(repo, tree, python, case)` | function | 246 | Ask the selected pytest to choose and parse config for this protected test. |
+| `case_digest(case, tree, config)` | function | 273 | (no docstring) |
+| `replay_config(repo, revision, area, name)` | function | 285 | (no docstring) |
+| `optional_prior(path)` | function | 294 | (no docstring) |
+| `replay(repo, source, accepted_rev, case, controls_to_replace, product_files, watched_source, config…` | function | 304 | Use base-pinned test files and configuration with candidate product bytes. |
+| `compare(repo, target, head, python, prior, inspect, *, phase_base)` | function | 366 | (no docstring) |
+| `changed_files(before, after)` | function | 478 | (no docstring) |
+| `within_changes(changed, case)` | function | 482 | (no docstring) |
+| `trustworthy_runner(repo, target, head, directory)` | function | 488 | Materialize the protected commit-checks unit, or use the adoption trial tool. |
+| `phase_compare(repo, target, state, python, prior, inspect)` | function | 503 | (no docstring) |
+| `write_report(path, result)` | function | 526 | (no docstring) |
+| `main(argv)` | function | 535 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_adopt — `skills/commit-checks/scripts/reach_adopt.py`
 Components: commits.install

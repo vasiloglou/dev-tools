@@ -992,10 +992,10 @@ def _commit_check_rows(root: Path, passive: bool) -> list[dict]:
                 if not receipt.is_file():
                     continue
                 files = json.loads(receipt.read_bytes())["files"]
-                if files.get(SCRIPT.relative_to(ancestor).as_posix(), {}).get("origin") != "skills/dev-handoff/scripts/handoff.py":
+                if Path(files.get(SCRIPT.relative_to(ancestor).as_posix(), {}).get("origin") or ".") != Path("skills/dev-handoff/scripts/handoff.py"):
                     continue
                 name = next((name for name, row in files.items()
-                             if row.get("origin") == "skills/commit-checks/scripts/install.py"), None)
+                             if Path(row.get("origin") or ".") == Path("skills/commit-checks/scripts/install.py")), None)
                 if not name:
                     return []
                 nominated = ancestor / name

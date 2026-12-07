@@ -80,7 +80,7 @@ def pinned_locations(repo, revision):
     for item in config.get("sync",[]):
         if Path(item["source"]) == Path("skills/commit-checks"):
             units.insert(0,item["dest"])
-        if item["source"] == "skills/components/scripts/python_reach.py":
+        if Path(item["source"]) == Path("skills/components/scripts/python_reach.py"):
             workers.insert(0,item["dest"])
     unit = next((u for u in units if blob(repo,revision,u+"/scripts/reach_evidence.py") is not None), None)
     if unit:

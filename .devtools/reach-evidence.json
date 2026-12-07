@@ -646,6 +646,23 @@
         "stdout": ""
       }
     },
+    "13f25275864ac6d4165afa9b9312f452fe00bf5e816e7a1162c369c90ccb4a78": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build itself does not execute dev-handoff.scripts.handoff:_commit_check_rows. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "145ce266a35277251f64b4f776ca875048b0d3f6a1973b8118ef7b34e3dbdee1": {
       "base": {
         "argv": [
@@ -859,6 +876,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1a8d2a6a15d78950847e4499df37bb3fde7e25e2868b510da916d874063dfaec": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build itself does not execute dev-handoff.scripts.handoff:_commit_check_rows. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -1445,6 +1479,23 @@
         "stdout": ""
       }
     },
+    "3060bdd57f978f8f0b99e5a56b19d4d2232a5b6cdf90197f63dbddcd4d370218": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build itself does not execute commit-checks.scripts.reach_adopt:companions. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "312e5629bf3adf39c657782755b6f84005f13d3dc7861a87ffa949d2cd099046": {
       "base": {
         "argv": [
@@ -1454,6 +1505,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "313ec26c6eb6fcd473f8f40e21e8277582ab1f3f43a6e5b6cc78b172ac407f67": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build itself does not execute commit-checks.scripts.reach_adopt:prepare. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -1709,6 +1777,23 @@
         "stdout": ""
       },
       "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "36c5d051336390e4e0e97a51f042d10cef84e77e3765f475f6b32e8f5bc5d347": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build itself does not execute commit-checks.scripts.install:unit_location. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -2737,6 +2822,23 @@
         "stdout": ""
       }
     },
+    "506e62ec8c10e1aed87e451ae1e2b54be47f975526449ca302554e2fbfbfd9fb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build itself does not execute sync:cmd_apply. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "51968cc6c5698c9bec1cbc0622a1dbe85460b3298ba780d732ce224697e4b6eb": {
       "base": {
         "argv": [
@@ -2865,6 +2967,23 @@
         "stdout": ""
       },
       "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "53dcf14630355d15eb05436457b161a9371d543ed17d965fb7c022ff3171e741": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build itself does not execute sync:cmd_apply. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -3324,6 +3443,23 @@
         "stdout": ""
       },
       "disposition": "Recomputed cumulative receipts after the analyzer and plugin snapshot changed. The build root verifies packaging at both ends. Phase 1 tests exercise the affected sync arm and malformed receipt handling.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5dce6c323da64508430ac6e6c1fbb73522c4682445e604c934334a85d278512f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build itself does not execute commit-checks.scripts.reach_adopt:prepare. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -4123,6 +4259,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks both plugin snapshots. The phase-entry and wave tests cover visible decisions and reject hidden comments, strikethrough, and link and image metadata.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "748ece35367e70b0c0f18907e8bdf2a49ba9cdc468c96f195caaaea919d51d7a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build itself does not execute dev-handoff.scripts.handoff:_commit_check_rows. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -8160,6 +8313,23 @@
         "stdout": ""
       }
     },
+    "e8232bb5045722d2bfb7d556e80a757fbdfc08b37b33998e5498d5028620bef4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build itself does not execute commit-checks.scripts.install:unit_location. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e94985e6c00749ca5260df432a78e2e828bf04ce031f71a35d1db6d336ee38dd": {
       "base": {
         "argv": [
@@ -8220,6 +8390,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged phase driver at both snapshots. The phase-entry and wave fixtures separately exercise scoped exceptions and exact markers in Markdown.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "eb3c92dce49e0cf5668bd26b64eb7e3c6fc33878cf3a01b4a759b292145ceb5b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build itself does not execute commit-checks.scripts.reach_gate:pinned_locations. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -8424,6 +8611,23 @@
         "stdout": ""
       },
       "disposition": "Building plugins copies the analyzer without invoking inference. The focused analyzer tests and five published witness rows exercise the changed inference paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "efc67823ff8c486cd607fdd6035d9e0caba5912d1685c9bda83898b482a69762": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build itself does not execute commit-checks.scripts.reach_gate:pinned_locations. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
       "head": {
         "argv": [
           "--check"

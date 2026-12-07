@@ -550,6 +550,7 @@ def test_replay_detects_installed_copy_for_lib_source_layout(project, tmp_path, 
 @pytest.mark.parametrize(("filename", "module"), [
     ("app/types.py", "types"),
     ("email/send.py", "email"),
+    ("math/helpers.py", "math"),
     ("app/pluggy.py", "pluggy"),
     ("app/iniconfig.py", "iniconfig"),
     ("src/mypkg/logging.py", "logging"),
@@ -559,7 +560,7 @@ def test_nested_project_files_do_not_collide_with_top_level_imports(project, fil
     watched = repo / filename
     watched.parent.mkdir(parents=True, exist_ok=True)
     watched.write_text("VALUE = 1\n")
-    contract["watch"] = ["app", "src/mypkg", "email"]
+    contract["watch"] = ["app", "src/mypkg", "email", "math"]
     (repo / "tests/test_contract.py").write_text(
         f"import {module}\nfrom app.helper import VALUE\n"
         "def test_receipt_input():\n    assert VALUE == 3\n"

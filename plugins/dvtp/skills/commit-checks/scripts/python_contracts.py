@@ -85,7 +85,10 @@ def external_imports(project, watched, roots):
                 parts = parts[:-1]
             if all(part.isidentifier() for part in parts):
                 names.update(".".join(parts[:length]) for length in range(1, len(parts) + 1))
-    stdlib = Path(sysconfig.get_path("stdlib")).resolve()
+    stdlib_dirs = {Path(sysconfig.get_path(key)).resolve() for key in ("stdlib", "platstdlib")}
+    extension_dir = sysconfig.get_config_var("DESTSHARED")
+    if extension_dir:
+        stdlib_dirs.add(Path(extension_dir).resolve())
     external = []
     for name in sorted(names):
         top = name.partition(".")[0]
@@ -99,7 +102,8 @@ def external_imports(project, watched, roots):
             location = getattr(module, "__file__", None)
             if location:
                 source = Path(location).resolve()
-                if source.parent == stdlib or source == stdlib / top / "__init__.py":
+                if (any(root in source.parents for root in stdlib_dirs)
+                        and not {"site-packages", "dist-packages"}.intersection(source.parts)):
                     continue
         module = sys.modules.get(name)
         if module is None:

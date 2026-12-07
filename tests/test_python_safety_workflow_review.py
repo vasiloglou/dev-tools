@@ -125,7 +125,7 @@ def test_phase_started_before_target_adopts_policy_can_finish(project):
     save(repo)
     _, phase = installed_phase(repo)
     (repo / ".devtools/commit-checks").rename(repo / "custom-checks")
-    (repo / ".devtools.toml").write_text('[[sync]]\nsource="./skills/commit-checks/"\ndest="custom-checks"\n')
+    (repo / ".devtools.toml").write_text('[[sync]]\nsource="./skills/commit-checks/"\ndest="custom-checks/"\n')
     save(repo)
     git(repo, "branch", "-f", "base", "HEAD")
     tool = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
