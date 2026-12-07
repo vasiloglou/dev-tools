@@ -267,7 +267,7 @@ def verify_base_tools(repo, base, previous):
 
 def enable(project, target, choices, extra, previous=None):
     from reach_gate import merge_base, run
-    from reach_upgrade import resolve_target
+    from reach_upgrade import resolve_target, token_backfill
     project = project.resolve()
     if Path(git(project, "rev-parse", "--show-toplevel").decode().strip()).resolve() != project:
         raise ValueError("--project must name the Git root")
@@ -308,6 +308,8 @@ def enable(project, target, choices, extra, previous=None):
                       include=inspection["include"], exclude=inspection["exclude"],
                       checks=inspection["checks"], obligations=len(result["cumulative"]["obligations"]),
                       missing=result["cumulative"]["missing"], errors=result["cumulative"]["errors"])
+        if report["ok"]:
+            report["token_backfill"] = token_backfill(project)
         # Retain the exact inspected commits as unreachable Git objects, accessible by SHA.
         pack = git(shadow, "pack-objects", "--stdout", "--revs", data=f"{tip}\n^{head}\n".encode())
         git(project, "unpack-objects", "-q", data=pack)
