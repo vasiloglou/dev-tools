@@ -85,6 +85,23 @@
         "stdout": ""
       }
     },
+    "0fc4bd347a7f454f1bcacba1ce7373bfa05d23dc05d865440764c8f987ef132c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "136c4a62343aea5bf72d6f4b4e581d528000bfadaee00331d6ecd152a6a5c099": {
       "base": {
         "argv": [
@@ -502,6 +519,23 @@
         "stdout": ""
       },
       "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3fedce29453ab75f501957ceeea23674c24d16990db9e0e436341a4db143878b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies.",
       "head": {
         "argv": [
           "--check"
@@ -1071,6 +1105,23 @@
         "stdout": ""
       }
     },
+    "851632b47a3aad1d802d36be75c9e2a9cb8fb8e1f86c52fa671c88dda45ebd90": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "85f83f3b62ecf1512cb7a349e7355f871402827d91d9bef2a4523588591f78b9": {
       "base": {
         "argv": [
@@ -1564,6 +1615,23 @@
         "stdout": ""
       }
     },
+    "bd47016e9c97f37d5aa4a9e3daa48e5eed11b8041fa297f25c276811a8226904": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bd64eaa0116ae8830d07a41307d7e60e4461b518d590a0a19dd4934eb0da4103": {
       "base": {
         "argv": [
@@ -1828,6 +1896,23 @@
         "stdout": ""
       },
       "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d80a048f9525cc5555e9d66905575be3e9b8c3f29878487d839d9608d9f4e067": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies.",
       "head": {
         "argv": [
           "--check"
