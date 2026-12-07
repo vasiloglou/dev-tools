@@ -337,3 +337,15 @@ def test_gnd_version_uses_stdout_and_orders_prereleases(repo, reported, ok):
         + f"print('gnd {reported}')\n")
     put(repo, ".devtools/rules_check.settings.json", {"gnd_command": shlex.join([sys.executable, "wrapper.py"])})
     assert json.loads(check(repo, "--doctor-gnd"))["ok"] == ok
+
+
+
+def test_range_reports_disabled_and_declined_reachability(repo):
+    put(repo, "notice", "base")
+    base = commit(repo, "base")
+    put(repo, "notice", "change")
+    commit(repo, "change")
+    assert "reachability: not enabled" in check(repo, "--range", base + "..HEAD")
+    put(repo, ".devtools/reach-upgrade.json", {"declined": True})
+    commit(repo, "decline reachability")
+    assert "reachability: declined" in check(repo, "--range", base + "..HEAD")

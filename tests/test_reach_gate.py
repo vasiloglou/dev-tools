@@ -198,8 +198,14 @@ def test_automatic_begin_and_trusted_phase_coordinator(project):
     (repo/".planning/DECISIONS.md").write_text("| DEC-001 | Owner |\n")
     tool = SCRIPTS.parents[2]/"plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
     args = [sys.executable,str(tool),"--root",str(repo)]
-    begin = command(repo,*args,"advance","--to","context_approved","--override","DEC-001")
+    initial = state.read_bytes()
+    refused = command(repo,*args,"advance","--to","context_approved","--override","DEC-001")
+    assert refused.returncode == 1 and "HOOK_REQUIRED" in refused.stdout, refused.stdout + refused.stderr
+    assert state.read_bytes() == initial and not (phase/"01-REACH-START.json").exists()
+    begin = command(repo,*args,"advance","--to","context_approved","--override","DEC-001",
+                    "--allow-missing-hook","DEC-001")
     assert begin.returncode == 0, begin.stdout + begin.stderr
+    assert "DEC-001" in begin.stdout
     anchor = json.loads((phase/"01-REACH-START.json").read_bytes())
     assert anchor["start"] == git(repo,"rev-parse","HEAD")
     state.write_text(state.read_text().replace("phase_status: context_approved","phase_status: verified"))
