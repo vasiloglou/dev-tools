@@ -1,0 +1,1397 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 34788e7..9e39a07 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -477,7 +477,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-06. Adoption from a release checkout selects plugins/dvtp or plugins/dvtm for companion delivery.
+ 
+ ### components.index
+-- does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.; --index-only permits a supervisor to judge the search separately on its immutable Git view. Dispatches reachability queries to the isolated Python worker.
++- does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.; --index-only permits a supervisor to judge the search separately on its immutable Git view. Dispatches reachability queries to the isolated Python worker. Reports advisory base-index capability matches for changed public callables and writes direct attribute stores as module facts.
+ - verbs: component index, component catalog, search components, find existing code, does the project already have, generate index, check index stale, strict check, validate catalog, starter catalog, list components by area, unassigned modules, coverage, unassigned baseline, refuse a baseline, allow baseline, count extra dirs, draft entries, changed since base, base behind its upstream, stale local main, new caller of deprecated component, entries to reread, mark an entry reread, unanswered reread line, fail on a reread line, strict changed, module removed from a component, module moved to another component, deleted reread line, new public names not in verbs, removed names still described, edited line that is no field, where an entry ends, field under a later heading, path spelling, folder moved to another component, ignored file moved to another component, file name git quotes, file name with a line break, file name not UTF-8, link without its target, project folder with a line break, project folder not UTF-8, escape a name in output, source encoding, sha256 repository, review the index, duplicate names, import loops, show component, import graph, facts for rules, external libraries, parse cache, run-time loads, one script runs another, runs and run_by lines, also_runs, stated load, loads the script cannot read, subprocess call to a sibling script, runpy run_path, spec_from_file_location, component_runs fact, module_runs fact
+ - status: canonical
+ - modules: skills/components/scripts/components_index.py
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 89bd99c..4f527ed 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -246,94 +246,98 @@ Generate and search the component catalog using source ASTs, never package impor
+ | `shorten(text, length) -> str` | function | 435 | (no docstring) |
+ | `signature(node, name) -> str` | function | 439 | (no docstring) |
+ | `tool_kind(node) -> str` | function | 458 | (no docstring) |
+-| `symbols(tree, prefix, methods, private, hidden)` | function | 467 | Public definitions in source order; never descend into function bodies. |
+-| `parse(path) -> ast.Module` | function | 495 | (no docstring) |
+-| `public_names(data, name) -> set[str]` | function | 499 | The public top-level names Python source defines; none for no source. |
+-| `name_words(text) -> set[str]` | function | 504 | The words of an identifier, or of prose that may name one, as `tokens` reads them once the capital |
+-| `source_text(data) -> str` | function | 511 | Python source as text, in the encoding it declares; bytes that are in no such encoding are kept as |
+-| `parse_source(data, name) -> ast.Module` | function | 521 | (no docstring) |
+-| `cell(text) -> str` | function | 536 | (no docstring) |
+-| `table(rows) -> list[str]` | function | 540 | (no docstring) |
+-| `module_inventory(root, entries, cache) -> tuple[dict, list[dict]]` | function | 547 | The generated module pages and one search hit per module. |
+-| `file_facts(root, relative, trust) -> list` | function | 588 | [summary, has a docstring, public symbol rows, imports, whole docstring, private symbol rows, run-time |
+-| `top_level(rows) -> list[dict]` | function | 621 | The symbol rows without the methods: what `symbols(tree, methods=False)` gives. |
+-| `cache_path(root) -> Path` | function | 626 | Where the facts read from the source files are kept: outside the checkout, one file per checkout. |
+-| `cache_stamp() -> list` | function | 632 | What the kept facts depend on besides the content of a file. |
+-| `cache_state(root) -> dict` | function | 638 | What earlier runs kept for this checkout, read once per run. |
+-| `save_caches() -> None` | function | 659 | (no docstring) |
+-| `write_cache(root, state) -> None` | function | 666 | (no docstring) |
+-| `external_source(dist, dotted) -> Path` | function | 684 | Locate metadata-owned source first, or probe only the top-level package spec. |
+-| `external_inventory(root) -> tuple[dict, list[dict], dict, list[str]]` | function | 706 | (no docstring) |
+-| `verb_block(entries) -> str` | function | 741 | (no docstring) |
+-| `subsystem(entry) -> bool` | function | 752 | (no docstring) |
+-| `import_nodes(tree)` | function | 756 | Walk runtime imports, excluding TYPE_CHECKING bodies but retaining else arms. |
+-| `raw_imports(tree) -> list` | function | 768 | The runtime imports of a module as [level, module, names]; level -1 is a plain `import`. |
+-| `text_imports(text, name) -> list` | function | 776 | The imports of source that is not a file here (a file as it was at another commit). |
+-| `resolve_imports(tree, path, available) -> set[str]` | function | 781 | Resolve only the project's own modules; from-import symbols fall back to their base. |
+-| `scope_parameters(scope) -> set[str]` | function | 828 | (no docstring) |
+-| `bind_names(node, table) -> None` | function | 840 | Add to a scope's table what one node of its body binds: name -> [(kind, what)]. |
+-| `run_loads(tree) -> list` | function | 897 | The scripts a module loads or runs by path: [line, how, steps], steps None when unread. |
+-| `text_loads(text, name) -> list` | function | 1143 | The run-time loads of source that is not a file here (a file as it was at another commit). |
+-| `resolve_loads(rows, path, available) -> tuple[dict[str, list], list]` | function | 1148 | (each module of `available` the rows reach from `path`, with the [line, how] of the calls that reach |
+-| `module_graph(root, entries, overrides) -> tuple[dict, dict, dict, dict]` | function | 1184 | The files of the package, optionally at a base revision: the components that hold each |
+-| `component_graph(root, entries, overrides, files) -> dict` | function | 1218 | Map component pairs to sorted module evidence, optionally at a base revision. |
+-| `run_graph(root, entries, overrides, files) -> dict` | function | 1231 | Map component pairs to the run-time loads between them, optionally at a base revision: for each |
+-| `private(path) -> bool` | function | 1253 | Whether a package file is private by its name: the file, or a folder above it inside the |
+-| `relations(entries, edges, runs) -> dict` | function | 1260 | (no docstring) |
+-| `direct_edges(edges) -> dict` | function | 1279 | The edges without the imports a package __init__ makes: re-exporting its own modules is not a tangle. |
+-| `cycle_groups(pairs) -> list[list[str]]` | function | 1284 | The groups of two or more names that reach each other along (caller, callee) pairs, largest first. |
+-| `listing(ids, cap) -> str` | function | 1319 | (no docstring) |
+-| `rewrite(text, entries, edges, runs) -> str` | function | 1326 | Replace only generated fields, preserving the authored catalog content. |
+-| `graph_text(entries, edges, runs) -> str` | function | 1351 | (no docstring) |
+-| `components_text(root, entries, edges, runs) -> str` | function | 1376 | (no docstring) |
+-| `build_index(root) -> tuple[dict[str, str], list[str]]` | function | 1388 | (no docstring) |
+-| `tokens(text) -> set[str]` | function | 1399 | (no docstring) |
+-| `recorded_external(root) -> tuple[list[dict], dict[str, str]]` | function | 1407 | Search the recorded catalog even without the dependency installed. |
+-| `tree_search_settings(root, tree) -> dict` | function | 1428 | Configuration belongs to the same Git view as its module and evidence files. |
+-| `search_inputs(root, tree, settings) -> dict[str, bytes]` | function | 1445 | Read counted modules and structured evidence from one tree, index tree, or checkout. |
+-| `SearchFinding` | class(ValueError) | 1481 | A readable search record violates a mandatory requirement. |
+-| `SearchInputError` | class(ValueError) | 1485 | The supplied evidence or rule document could not be read. |
+-| `search_json(path, raw)` | function | 1489 | (no docstring) |
+-| `project_search_rules(files, docs)` | function | 1496 | (no docstring) |
+-| `validate_search_record(kind, identifier, row)` | function | 1506 | (no docstring) |
+-| `search_records(files, kind, docs, *, baseline)` | function | 1528 | Only a complete valid record can supply evidence, even in the comparison's parent. |
+-| `record_strings(record, key)` | function | 1546 | (no docstring) |
+-| `view_file(root, tree, name) -> bytes \| None` | function | 1553 | (no docstring) |
+-| `phase_register(root, tree)` | function | 1570 | (no docstring) |
+-| `search_facts(root, files, revision, docs, *, tree, baseline)` | function | 1591 | (no docstring) |
+-| `search_comparison(root, parent, tree, revision, label, staged)` | function | 1643 | (no docstring) |
+-| `search_views(root, base, staged, revision_range)` | function | 1690 | (no docstring) |
+-| `lead_names(data, path)` | function | 1713 | Optional duplicate leads can only use sources with readable definitions. |
+-| `judge_search(root, comparisons, *, stdout)` | function | 1721 | (no docstring) |
+-| `search_file_paths(root, names)` | function | 1738 | Give the two evidence writers the same project-relative spelling as Git. |
+-| `check_search_brief(root, args)` | function | 1751 | (no docstring) |
+-| `record_search(root, query, hits) -> str` | function | 1809 | Publish a complete receipt under an independent id for each explicit search. |
+-| `write_record(root, kind, record)` | function | 1818 | (no docstring) |
+-| `search(root, query, limit, *, entries, modules, external, cache) -> list[dict]` | function | 1837 | The hits that share a word with the query, best first, each with its ``matched`` words. |
+-| `coverage_line(root, entries) -> str` | function | 1877 | (no docstring) |
+-| `generated_paths(root) -> set[str]` | function | 1884 | (no docstring) |
+-| `external_skips(root) -> dict[str, str]` | function | 1889 | Explain recorded inventories that cannot be reproduced by this installation. |
+-| `generated_bytes(text) -> bytes` | function | 1906 | A generated file's text as it is written and checked: UTF-8, with a module name that is not UTF-8 (held as |
+-| `stale_files(root, files) -> list[str]` | function | 1912 | Return sorted stale or missing index paths without writing or printing. |
+-| `write_or_check(root, check, strict) -> int` | function | 1922 | (no docstring) |
+-| `git(root, *args, check) -> str` | function | 1955 | Output of a git command run in `root`; '' when it fails and `check` is off. |
+-| `shown(text) -> str` | function | 1968 | Text as one line of output or of a generated page holds it: a backslash doubled, and each character that is |
+-| `git_bytes(root, *args) -> bytes` | function | 1976 | The output of a git command run in `root`, as the bytes git wrote: no newline translated, no name decoded. |
+-| `git_paths(root, *args) -> list[str]` | function | 1987 | The fields of a git command run with -z, each a name as the file system spells it. |
+-| `files_at(root, commit, paths) -> dict[str, bytes]` | function | 1996 | The bytes each path (relative to `root`) had at a commit, read with one git process. |
+-| `package_imports(root) -> dict[str, set[str]]` | function | 2033 | Each package module -> the package modules it imports at run time. |
+-| `draft(root, entries, only, by_importers) -> list[str]` | function | 2039 | Stub entries for the modules no component covers: a starting point, never a catalog. |
+-| `resolve_base(root, base) -> tuple[str, str]` | function | 2098 | The ref to compare with for `base`, and a line to print when it is not the one asked for ('' otherwise). |
+-| `base_snapshot(root, base) -> tuple[str, str, dict, list[dict], dict, str, dict]` | function | 2130 | The checkout as it was at the merge base with `base`. |
+-| `changed(root, base, strict) -> int` | function | 2155 | Check the index against the files that differ from the merge base with `base`. |
+-| `facts(root, base, modules, notes) -> dict` | function | 2323 | The catalog, the import graph and the run-time loads as rows of facts, for a rule checker. |
+-| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 2403 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
+-| `is_retired(entry) -> bool` | function | 2436 | (no docstring) |
+-| `outside_importers(root, package) -> dict[str, list[str]]` | function | 2440 | Package module -> the files in tests/ and the extra source directories that import it. |
+-| `some(items, cap) -> str` | function | 2458 | (no docstring) |
+-| `review(root, areas, everything) -> list[str]` | function | 2463 | Leads for a review of the index. Each one is a place to look, not a finding. |
+-| `show(root, name) -> list[str]` | function | 2665 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
+-| `main(argv) -> int` | function | 2721 | (no docstring) |
++| `symbols(tree, prefix, methods, private, hidden, *, shapes)` | function | 467 | Public definitions in source order; never descend into function bodies. |
++| `parse(path) -> ast.Module` | function | 499 | (no docstring) |
++| `public_names(data, name) -> set[str]` | function | 503 | The public top-level names Python source defines; none for no source. |
++| `name_words(text) -> set[str]` | function | 508 | The words of an identifier, or of prose that may name one, as `tokens` reads them once the capital |
++| `source_text(data) -> str` | function | 515 | Python source as text, in the encoding it declares; bytes that are in no such encoding are kept as |
++| `parse_source(data, name) -> ast.Module` | function | 525 | (no docstring) |
++| `cell(text) -> str` | function | 540 | (no docstring) |
++| `table(rows) -> list[str]` | function | 544 | (no docstring) |
++| `module_inventory(root, entries, cache) -> tuple[dict, list[dict]]` | function | 551 | The generated module pages and one search hit per module. |
++| `file_facts(root, relative, trust) -> list` | function | 592 | [summary, has a docstring, public symbol rows, imports, whole docstring, private symbol rows, run-time |
++| `top_level(rows) -> list[dict]` | function | 625 | The symbol rows without the methods: what `symbols(tree, methods=False)` gives. |
++| `cache_path(root) -> Path` | function | 630 | Where the facts read from the source files are kept: outside the checkout, one file per checkout. |
++| `cache_stamp() -> list` | function | 636 | What the kept facts depend on besides the content of a file. |
++| `cache_state(root) -> dict` | function | 642 | What earlier runs kept for this checkout, read once per run. |
++| `save_caches() -> None` | function | 663 | (no docstring) |
++| `write_cache(root, state) -> None` | function | 670 | (no docstring) |
++| `external_source(dist, dotted) -> Path` | function | 688 | Locate metadata-owned source first, or probe only the top-level package spec. |
++| `external_inventory(root) -> tuple[dict, list[dict], dict, list[str]]` | function | 710 | (no docstring) |
++| `verb_block(entries) -> str` | function | 745 | (no docstring) |
++| `subsystem(entry) -> bool` | function | 756 | (no docstring) |
++| `import_nodes(tree)` | function | 760 | Walk runtime imports, excluding TYPE_CHECKING bodies but retaining else arms. |
++| `raw_imports(tree) -> list` | function | 772 | The runtime imports of a module as [level, module, names]; level -1 is a plain `import`. |
++| `text_imports(text, name) -> list` | function | 780 | The imports of source that is not a file here (a file as it was at another commit). |
++| `resolve_imports(tree, path, available) -> set[str]` | function | 785 | Resolve only the project's own modules; from-import symbols fall back to their base. |
++| `scope_parameters(scope) -> set[str]` | function | 832 | (no docstring) |
++| `bind_names(node, table) -> None` | function | 844 | Add to a scope's table what one node of its body binds: name -> [(kind, what)]. |
++| `run_loads(tree) -> list` | function | 901 | The scripts a module loads or runs by path: [line, how, steps], steps None when unread. |
++| `text_loads(text, name) -> list` | function | 1147 | The run-time loads of source that is not a file here (a file as it was at another commit). |
++| `resolve_loads(rows, path, available) -> tuple[dict[str, list], list]` | function | 1152 | (each module of `available` the rows reach from `path`, with the [line, how] of the calls that reach |
++| `module_graph(root, entries, overrides) -> tuple[dict, dict, dict, dict]` | function | 1188 | The files of the package, optionally at a base revision: the components that hold each |
++| `component_graph(root, entries, overrides, files) -> dict` | function | 1222 | Map component pairs to sorted module evidence, optionally at a base revision. |
++| `run_graph(root, entries, overrides, files) -> dict` | function | 1235 | Map component pairs to the run-time loads between them, optionally at a base revision: for each |
++| `private(path) -> bool` | function | 1257 | Whether a package file is private by its name: the file, or a folder above it inside the |
++| `relations(entries, edges, runs) -> dict` | function | 1264 | (no docstring) |
++| `direct_edges(edges) -> dict` | function | 1283 | The edges without the imports a package __init__ makes: re-exporting its own modules is not a tangle. |
++| `cycle_groups(pairs) -> list[list[str]]` | function | 1288 | The groups of two or more names that reach each other along (caller, callee) pairs, largest first. |
++| `listing(ids, cap) -> str` | function | 1323 | (no docstring) |
++| `rewrite(text, entries, edges, runs) -> str` | function | 1330 | Replace only generated fields, preserving the authored catalog content. |
++| `graph_text(entries, edges, runs) -> str` | function | 1355 | (no docstring) |
++| `components_text(root, entries, edges, runs) -> str` | function | 1380 | (no docstring) |
++| `build_index(root) -> tuple[dict[str, str], list[str]]` | function | 1392 | (no docstring) |
++| `tokens(text) -> set[str]` | function | 1403 | (no docstring) |
++| `recorded_external(root) -> tuple[list[dict], dict[str, str]]` | function | 1411 | Search the recorded catalog even without the dependency installed. |
++| `tree_search_settings(root, tree) -> dict` | function | 1432 | Configuration belongs to the same Git view as its module and evidence files. |
++| `search_inputs(root, tree, settings) -> dict[str, bytes]` | function | 1449 | Read counted modules and structured evidence from one tree, index tree, or checkout. |
++| `SearchFinding` | class(ValueError) | 1485 | A readable search record violates a mandatory requirement. |
++| `SearchInputError` | class(ValueError) | 1489 | The supplied evidence or rule document could not be read. |
++| `search_json(path, raw)` | function | 1493 | (no docstring) |
++| `project_search_rules(files, docs)` | function | 1500 | (no docstring) |
++| `validate_search_record(kind, identifier, row)` | function | 1510 | (no docstring) |
++| `search_records(files, kind, docs, *, baseline)` | function | 1532 | Only a complete valid record can supply evidence, even in the comparison's parent. |
++| `record_strings(record, key)` | function | 1550 | (no docstring) |
++| `view_file(root, tree, name) -> bytes \| None` | function | 1557 | (no docstring) |
++| `phase_register(root, tree)` | function | 1574 | (no docstring) |
++| `search_facts(root, files, revision, docs, *, tree, baseline)` | function | 1595 | (no docstring) |
++| `search_comparison(root, parent, tree, revision, label, staged)` | function | 1647 | (no docstring) |
++| `search_views(root, base, staged, revision_range)` | function | 1694 | (no docstring) |
++| `lead_names(data, path)` | function | 1717 | Optional duplicate leads can only use sources with readable definitions. |
++| `judge_search(root, comparisons, *, stdout)` | function | 1725 | (no docstring) |
++| `search_file_paths(root, names)` | function | 1742 | Give the two evidence writers the same project-relative spelling as Git. |
++| `check_search_brief(root, args)` | function | 1755 | (no docstring) |
++| `record_search(root, query, hits) -> str` | function | 1813 | Publish a complete receipt under an independent id for each explicit search. |
++| `write_record(root, kind, record)` | function | 1822 | (no docstring) |
++| `search(root, query, limit, *, entries, modules, external, cache) -> list[dict]` | function | 1841 | The hits that share a word with the query, best first, each with its ``matched`` words. |
++| `coverage_line(root, entries) -> str` | function | 1881 | (no docstring) |
++| `generated_paths(root) -> set[str]` | function | 1888 | (no docstring) |
++| `external_skips(root) -> dict[str, str]` | function | 1893 | Explain recorded inventories that cannot be reproduced by this installation. |
++| `generated_bytes(text) -> bytes` | function | 1910 | A generated file's text as it is written and checked: UTF-8, with a module name that is not UTF-8 (held as |
++| `stale_files(root, files) -> list[str]` | function | 1916 | Return sorted stale or missing index paths without writing or printing. |
++| `write_or_check(root, check, strict) -> int` | function | 1926 | (no docstring) |
++| `git(root, *args, check) -> str` | function | 1959 | Output of a git command run in `root`; '' when it fails and `check` is off. |
++| `shown(text) -> str` | function | 1972 | Text as one line of output or of a generated page holds it: a backslash doubled, and each character that is |
++| `git_bytes(root, *args) -> bytes` | function | 1980 | The output of a git command run in `root`, as the bytes git wrote: no newline translated, no name decoded. |
++| `git_paths(root, *args) -> list[str]` | function | 1991 | The fields of a git command run with -z, each a name as the file system spells it. |
++| `files_at(root, commit, paths) -> dict[str, bytes]` | function | 2000 | The bytes each path (relative to `root`) had at a commit, read with one git process. |
++| `package_imports(root) -> dict[str, set[str]]` | function | 2037 | Each package module -> the package modules it imports at run time. |
++| `draft(root, entries, only, by_importers) -> list[str]` | function | 2043 | Stub entries for the modules no component covers: a starting point, never a catalog. |
++| `resolve_base(root, base) -> tuple[str, str]` | function | 2102 | The ref to compare with for `base`, and a line to print when it is not the one asked for ('' otherwise). |
++| `base_snapshot(root, base) -> tuple[str, str, dict, list[dict], dict, str, dict]` | function | 2134 | The checkout as it was at the merge base with `base`. |
++| `capability_functions(data, path) -> list[dict]` | function | 2162 | The public callable shapes and query text in an indexed Python module. |
++| `prior_capabilities(root, anchor, entries)` | function | 2176 | Read indexed module capabilities from the same base that the check judges. |
++| `capability_leads(root, anchor, paths, entries, blobs)` | function | 2195 | Rank the strongest prior counterpart for each changed public callable. |
++| `changed(root, base, strict) -> int` | function | 2218 | Check the index against the files that differ from the merge base with `base`. |
++| `attribute_stores(root, modules, base_blobs)` | function | 2389 | Direct attribute stores in these modules, from the same bytes as the facts view. |
++| `facts(root, base, modules, notes) -> dict` | function | 2402 | The catalog, the import graph and the run-time loads as rows of facts, for a rule checker. |
++| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 2483 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
++| `is_retired(entry) -> bool` | function | 2516 | (no docstring) |
++| `outside_importers(root, package) -> dict[str, list[str]]` | function | 2520 | Package module -> the files in tests/ and the extra source directories that import it. |
++| `some(items, cap) -> str` | function | 2538 | (no docstring) |
++| `review(root, areas, everything) -> list[str]` | function | 2543 | Leads for a review of the index. Each one is a place to look, not a finding. |
++| `show(root, name) -> list[str]` | function | 2745 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
++| `main(argv) -> int` | function | 2801 | (no docstring) |
+ 
+ ## skills.components.scripts.python_reach — `skills/components/scripts/python_reach.py`
+ Components: components.reach
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 4bbe2bc..8e07ba1 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -1,6 +1,346 @@
+ {
+   "version": 1,
+   "rows": {
++    "0790a43bf80fbd700f4ecc72e0b4071d801fa753f573bdb75db61882a322397e": {
++      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "fb5966fc1ed00981433188f788c10003a4c4181dae67e5cfae5af1755bb1ba26": {
++      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "2de4a3f37aec338ddf384af488280eb78f6ab7c26f8b62efe649d14007f84e2c": {
++      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "e33c89e8eb46440c2c24f9a0d7e5de889d4f3bb1dfb49a7affe93e06e0b5cadc": {
++      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "8658f85ea315f4f38a275fabc6ddb6e32aab89b7deaf70849138ceb4e7cb378a": {
++      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "2d02fe0d9beb378779f5a77cb12a48dd7cc24528416419e6b13b221474413a0f": {
++      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "cd8f5257514944031a38c10e3b925ca32f8f36920722d2157cb9932b6536f3b7": {
++      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "e276bf5ff81794eccb1aa92bc0aa30618cc1a4c186a3d7cb2bccd63eaec67772": {
++      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "edc58b32a5901427dc9db5505015f26d3a9e8b7045b3c2c03717c6c7b108ad7e": {
++      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "590b38a7d6fb3a02d3fcb6b440d96647e20889faf4ca92270b22bd6998b3011e": {
++      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "4d6c62055d03eb3b04dc11a74df13d3bcf7a34bef5ef6a286236efb9c33b9413": {
++      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c8f083762a5cf3c38b8272d51d2b64f95087a68eaa64c8aa55630d4c91f30f66": {
++      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "b2fa04fde60a28898f4a3664e78dc2fee24ea163662d8dfb150b2e7fef9f443b": {
++      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "ac5f8c8f327f7707432bf30470c0d02fa44d5466b39e982c7b5e3575aeb3623d": {
++      "disposition": "The builder copies the inspector. The temporary custom sync path fixture exercises managed and manually chained hooks without invoking a receipt-selected program.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "7b63a2b3449b2979880cbe0b52dc25b9e45c867b5093053796d84f3f62b00f41": {
++      "disposition": "The builder copies the inspector. The temporary custom sync path fixture exercises managed and manually chained hooks without invoking a receipt-selected program.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "f86f27105fa368f4df59c1c5266afe33cf42af01d876e1c313b65cd579e621cd": {
++      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "af5e852d4699adc51046df70a2898d6a8b86b6d27d74c737763b0a007a69d79d": {
++      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "35b62e98e6212ded7eff635b289461e40e082f45f43c6bf65e6a9421d4468ac9": {
++      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "cd27d55374e908712b6fc9550e36d4afa4dc0594fc1ff673ce8130b947c4a567": {
++      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "0d1c039d89ee36c32794fab99d6a79d4ca48c8e8cf77b37a4e32206549c795fe": {
++      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "1edb5774f7916fa8bc83ff016c67af7941404b6a2e741c5d45068a65c1a23dd2": {
+       "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+       "base": {
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 920c3bd..6167106 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.57
++0.1.58
+diff --git a/docs/components.html b/docs/components.html
+index 846bc38..1f8e125 100644
+--- a/docs/components.html
++++ b/docs/components.html
+@@ -299,6 +299,12 @@ search rules: no new findings
+ exit 0</pre></div>
+   <p>Stage the receipt and decision with the change. The receiving check can inspect the checkout a search observed. It cannot tell whether someone read the hits or worked in another checkout.</p>
+ </div></section>
++<section><div class="wrap narrow">
++  <h2>Capability leads at commit time</h2>
++  <p>The staged and committed checks compare changed public Python functions and methods against the prior index. At three shared words, the check prints the strongest counterpart, its component and the terms, and asks for a reuse/adapt/reject decision. The lead is advisory.</p>
++  <p>A project can choose a GND rule for an ownership invariant. The allocation-counter example checks which indexed component wrote a reserved attribute.</p>
++</div></section>
++
+ <section><div class="wrap narrow">
+   <h2>What it changes in practice</h2>
+   <div class="table-scroll"><table>
+diff --git a/examples/ledger-ownership.rules.json b/examples/ledger-ownership.rules.json
+new file mode 100644
+index 0000000..9c47b41
+--- /dev/null
++++ b/examples/ledger-ownership.rules.json
+@@ -0,0 +1,28 @@
++{
++  "rules": [
++    {
++      "id": "ledger_allocation_owned",
++      "level": "must",
++      "remedy": "Put direct allocation counter writes in app.ledger.",
++      "type": "guarded",
++      "antecedent": [
++        {
++          "fact_type": "module_stores_attribute",
++          "bind": {
++            "path": "$writer",
++            "attribute": "allocation_counter"
++          }
++        }
++      ],
++      "consequent": {
++        "atom": {
++          "fact_type": "component_has_module",
++          "bind": {
++            "component": "app.ledger",
++            "path": "$writer"
++          }
++        }
++      }
++    }
++  ]
++}
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 0cbf6ba..515a68b 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.57",
++  "version": "0.1.58",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json b/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json
+index daac9e6..4dbc202 100644
+--- a/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json
++++ b/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json
+@@ -18,7 +18,9 @@
+     "3889a0d6186f969d61f14d47469a771f81bccc830d1db2dd689802930bc3ef7b",
+     "0ea5f011575f6dd64d1e5165b123fe17182a887b89280aa2a04625e2f94e8bcc",
+     "11775edb9a32affe3b3e8a84da74b3389c69e3155f6e911f97d06cfe0169843b",
+-    "b09470bb3343eaf6fa100e31ae1cf0f0818ceab33d8039ce8dc03c422f02758a"
++    "b09470bb3343eaf6fa100e31ae1cf0f0818ceab33d8039ce8dc03c422f02758a",
++    "531af99937496d55d495767f80cb376b843d91c9189584abc1dc5915cbcee70d",
++    "861e3caf850f1040eb2c649e787480ae663d33a118194157582ada9a9d88d4ce"
+   ],
+   "skills/process-phase/references/implement.md": [
+     "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83",
+@@ -76,7 +78,9 @@
+     "2e4f98710e134aca9967792958cc22fba151476dacabb9fe97549250d6f56713",
+     "7b4bc95b0e18f88238fe0a329cb9c80fea742c68375d01c328d0660784b59e46",
+     "ca06b60e5117a970bc15b660372ae7aebf3fa4b51eb9db706cd4d0ba2f707d24",
+-    "f9a94143d1a69f87e439450bf7a75291cf94f97be586e7118ac3f09af9a1be7c"
++    "f9a94143d1a69f87e439450bf7a75291cf94f97be586e7118ac3f09af9a1be7c",
++    "b04754ae3e445f29cc85105d681aaa6e93cd7506e454e3d61cd0a4cc8326b3cf",
++    "8b30db2da2c5f86c0a8aed9e556f18df495048ed753bd1465d0ab6b0b3eb263d"
+   ],
+   "skills/components/references/build.md": [
+     "d082a2763b650040f33d0015855dd2fc91c09e953214d1a2ae3c3db037d731a6"
+@@ -85,10 +89,12 @@
+     "1452655f60221ada0bfc9b22e1d8dcc02f781075391c77d80f9e7bb8a5d3d49c"
+   ],
+   "skills/components/references/rules.md": [
+-    "1869be660ed0f7391e4fc7ce15a4a3d344f6977c842a38be83e61f761bd284b3"
++    "1869be660ed0f7391e4fc7ce15a4a3d344f6977c842a38be83e61f761bd284b3",
++    "f948ec8b2954bb49ff9abef51c43ae2a190b30b27d36f4bfd569dd15d83638db"
+   ],
+   "skills/components/scripts/components_index.py": [
+-    "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7"
++    "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7",
++    "0a22dca1072538b8a196979bd8bdb5d67ba41f8b35f1fa12914921997198a64b"
+   ],
+   "skills/components/scripts/python_reach.py": [
+     "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa"
+diff --git a/plugins/dvtm/skills/components/SKILL.md b/plugins/dvtm/skills/components/SKILL.md
+index 9741392..78abc5f 100644
+--- a/plugins/dvtm/skills/components/SKILL.md
++++ b/plugins/dvtm/skills/components/SKILL.md
+@@ -341,3 +341,5 @@ check is a trial for project-specific rules. The hand-off workflow also uses the
+   inventory picks up.
+ 
+ The commit-check runner uses `changed --base PARENT --strict --index-only` for the component comparison when it judges the search requirement on a separate staged or revision-range view. For a combined working-tree check, run `changed --base BASE --strict`.
++
++When commit checks compare the index with a base, a changed public Python function or method can produce a capability lead from the prior catalog. Three shared search terms prompt a recorded reuse/adapt/reject decision. This lead is advisory. An explicit project rule may enforce an ownership invariant, such as the direct allocation counter store in [the rules reference](references/rules.md#reserve-an-allocation-counter).
+diff --git a/plugins/dvtm/skills/components/references/rules.md b/plugins/dvtm/skills/components/references/rules.md
+index fc5bf57..3991490 100644
+--- a/plugins/dvtm/skills/components/references/rules.md
++++ b/plugins/dvtm/skills/components/references/rules.md
+@@ -207,7 +207,9 @@ The facts a rule can name (`${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN
+ | `module_is_private` | `path` | The file's name, or a folder above it inside the package, starts with one `_` (`__init__.py` and `__main__.py` are not private) |
+ | `module_runs` | `runner`, `run` | One file loads or starts another by its path, read from the code; a component holds each |
+ 
+-The last four are facts about files (`facts --modules` prints them). `check` asks for them
++| `module_stores_attribute` | `path`, `attribute` | A Python module contains a direct attribute store, including augmented assignment |
++
++The module facts are facts about files (`facts --modules` prints them). `check` asks for them
+ only when a rule it judges names one, so a project whose rules name no file is judged on
+ the component facts alone, as before.
+ 
+@@ -215,6 +217,15 @@ After adding a rule, give it examples and run `test` ([Test a rule](#test-a-rule
+ `check --format json` with no base and read what it reports: one that reports hundreds may
+ say more than was meant.
+ 
++### Reserve an allocation counter
++
++The repository’s `examples/ledger-ownership.rules.json` shows a rule a project can put in its
++component catalog's `rules.json`. Assign the owning modules to `app.ledger` or change that
++component literal in the example. A statement such as `ledger.allocation_counter += 1` adds
++a `module_stores_attribute` fact for its source module. GND requires that module to belong
++to `app.ledger`. A read creates no store fact. The rule applies to a reserved attribute spelling
++and leaves receiver identity, reflective writes and computed attribute names outside its scope.
++
+ ## Test a rule
+ 
+ A rule that never fires looks exactly like a rule the code obeys. A misspelt value, a role
+diff --git a/plugins/dvtm/skills/components/scripts/components_index.py b/plugins/dvtm/skills/components/scripts/components_index.py
+index 473ab0b..f398aea 100644
+--- a/plugins/dvtm/skills/components/scripts/components_index.py
++++ b/plugins/dvtm/skills/components/scripts/components_index.py
+@@ -464,7 +464,8 @@ def tool_kind(node: ast.AST) -> str:
+     return ''
+ 
+ 
+-def symbols(tree: ast.AST, prefix: str = '', methods: bool = True, private: bool = False, hidden: bool = False):
++def symbols(tree: ast.AST, prefix: str = '', methods: bool = True, private: bool = False,
++            hidden: bool = False, *, shapes: bool = False):
+     """Public definitions in source order; never descend into function bodies.
+ 
+     With ``private``, also the definitions whose name starts with ``_`` and everything
+@@ -486,10 +487,13 @@ def symbols(tree: ast.AST, prefix: str = '', methods: bool = True, private: bool
+             kind = 'method' if prefix else ('async function' if isinstance(node, ast.AsyncFunctionDef) else 'function')
+             label = signature(node, name)
+         # `summary` (the first docstring line) is what the pages show; `doc` is what the search reads.
+-        yield {'id': name, 'label': label, 'kind': kind + tool_kind(node),
++        row = {'id': name, 'label': label, 'kind': kind + tool_kind(node),
+                'line': node.lineno, 'summary': summary(node), 'doc': docstring(node), 'private': own}
++        if shapes and not isinstance(node, ast.ClassDef):
++            row['shape'] = ast.dump(node)
++        yield row
+         if isinstance(node, ast.ClassDef) and methods:
+-            yield from symbols(node, name + '.', private=private, hidden=own)
++            yield from symbols(node, name + '.', private=private, hidden=own, shapes=shapes)
+ 
+ 
+ def parse(path: Path) -> ast.Module:
+@@ -2152,6 +2156,65 @@ def base_snapshot(root: Path, base: str) -> tuple[str, str, dict, list[dict], di
+     return base, anchor, status, old_entries, overrides, said, blobs
+ 
+ 
++CAPABILITY_MIN_TERMS = 3
++
++
++def capability_functions(data: bytes | None, path: str) -> list[dict]:
++    """The public callable shapes and query text in an indexed Python module."""
++    if data is None:
++        return []
++    try:
++        definitions = symbols(parse_source(data, path), shapes=True)
++        return [dict(row, text=re.sub(r'(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])',
++                                      ' ', row['id'].rsplit('.', 1)[-1]) + ' ' + row['doc'])
++                for row in definitions if 'shape' in row]
++    except (SyntaxError, UnicodeError, LookupError):
++        # The index's existing source diagnostics own invalid Python.
++        return []
++
++
++def prior_capabilities(root, anchor, entries):
++    """Read indexed module capabilities from the same base that the check judges."""
++    active = [entry for entry in entries if not subsystem(entry) and not is_retired(entry)]
++    owners = {}
++    for entry in git_paths(root, 'ls-tree', '-rz', anchor, '--', '.'):
++        if not entry.startswith(('100644 blob ', '100755 blob ')):
++            continue
++        path = entry.split('\t', 1)[1]
++        if path.endswith('.py') and (owners_here := sorted(e['id'] for e in active if covers(e, path))):
++            owners[path] = owners_here
++    modules = []
++    for path, data in files_at(root, anchor, sorted(owners)).items():
++        rows = capability_functions(data, path)
++        if rows:
++            modules.append(dict(kind='module', id=path, text=' '.join(row['text'] for row in rows),
++                                symbols=rows, owners=owners[path]))
++    return modules
++
++
++def capability_leads(root, anchor, paths, entries, blobs):
++    """Rank the strongest prior counterpart for each changed public callable."""
++    queries = []
++    for path in sorted(paths):
++        source = root / path
++        if not source.is_file() or source.is_symlink():
++            continue
++        before = {(row['id'], row['shape']) for row in capability_functions(blobs.get(path), path)}
++        queries.extend((path, row) for row in capability_functions(source.read_bytes(), path)
++                       if (row['id'], row['shape']) not in before and len(tokens(row['text'])) >= CAPABILITY_MIN_TERMS)
++    if not queries:
++        return
++    prior = prior_capabilities(root, anchor, entries)
++    for path, row in queries:
++        ranked = search(root, row['text'], limit=None, entries=[], modules=prior, external=[], cache=False)
++        matches = [(module, hit) for module in ranked for hit in module['symbols']
++                   if (module['id'], hit['id']) != (path, row['id']) and len(hit['matched']) >= CAPABILITY_MIN_TERMS]
++        if matches:
++            module, hit = min(matches, key=lambda pair: (-len(pair[1]['matched']), pair[0]['id'], pair[1]['id']))
++            yield (f"{path}:{row['id']} matches {', '.join(module['owners'])} / "
++                   f"{module['id']}:{hit['id']} ({', '.join(hit['matched'])}). Record reuse/adapt/reject.")
++
++
+ def changed(root: Path, base: str, strict: bool) -> int:
+     """Check the index against the files that differ from the merge base with `base`.
+ 
+@@ -2287,6 +2350,8 @@ def changed(root: Path, base: str, strict: bool) -> int:
+     for prefix, rows in (('fail', fails), ('warn', warns), ('reread', rereads + advisory), ('note', notes)):
+         for row in rows:
+             print(shown(f'{prefix}: {row}'))
++    for lead in capability_leads(root, anchor, package.intersection(status), old_entries, blobs):
++        print(shown(f'capability: {lead}'))
+     of_them = f', {len(advisory)} of them subsystem(s)' if advisory else ''
+     print(shown(f'changed against {base} ({anchor[:7]}): {len(status)} file(s) differ; '
+                 f'{len(fails)} to fix, {len(warns)} warning(s), {len(rereads) + len(advisory)} to reread{of_them}'))
+@@ -2295,7 +2360,7 @@ def changed(root: Path, base: str, strict: bool) -> int:
+ 
+ # What `facts` writes: each value type, and each fact type as (reading, ((role, value type), ...)).
+ VALUE_TYPES = {'component': 'String', 'status': 'String', 'area': 'String', 'path': 'String',
+-               'subsystem': 'String', 'rank': 'Integer'}
++               'subsystem': 'String', 'rank': 'Integer', 'attribute': 'String'}
+ FACT_TYPES = {
+     'component_is_listed': ('{Component} is listed', (('component', 'component'),)),
+     'component_has_status': ('{Component} has {Status}', (('component', 'component'), ('status', 'status'))),
+@@ -2317,9 +2382,23 @@ MODULE_FACTS = {
+     'module_imports': ('{Path} imports {Path}', (('importer', 'path'), ('imported', 'path'))),
+     'module_is_private': ('{Path} is private', (('path', 'path'),)),
+     'module_runs': ('{Path} runs {Path}', (('runner', 'path'), ('run', 'path'))),
++    'module_stores_attribute': ('{Path} stores {Attribute}', (('path', 'path'), ('attribute', 'attribute'))),
+ }
+ 
+ 
++def attribute_stores(root, modules, base_blobs):
++    """Direct attribute stores in these modules, from the same bytes as the facts view."""
++    for path in modules:
++        raw = base_blobs[path] if path in base_blobs else (root / path).read_bytes()
++        try:
++            tree = parse_source(raw, path)
++        except (SyntaxError, UnicodeError, LookupError):
++            continue
++        for node in ast.walk(tree):
++            if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
++                yield path, node.attr
++
++
+ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None = None) -> dict:
+     """The catalog, the import graph and the run-time loads as rows of facts, for a rule checker.
+ 
+@@ -2340,9 +2419,9 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None
+     """
+     entries = read_components(root)
+     ranks, forbidden = layers_config(root, {e['id'].split('.')[0] for e in entries if not subsystem(e)})
+-    overrides = None
++    overrides, base_blobs = None, {}
+     if base:
+-        _, revision, _, entries, overrides, said, _ = base_snapshot(root, base)
++        _, revision, _, entries, overrides, said, base_blobs = base_snapshot(root, base)
+         if said and notes is not None:
+             notes.append(said)
+     else:
+@@ -2377,6 +2456,7 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None
+         found['module_imports'] = [(path, target) for path, targets in imports.items()
+                                    for target in targets if target in imports and target != path]
+         found['module_is_private'] = [(path,) for path in imports if private(path)]
++        found['module_stores_attribute'] = attribute_stores(root, imports, base_blobs)
+         found['module_runs'] = [(path, target) for path, targets in loads.items() for target in targets
+                                 if target in imports]
+     evidence = {'component_uses': [
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 16502c2..9e69193 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.57",
++  "version": "0.1.58",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json b/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json
+index daac9e6..4dbc202 100644
+--- a/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json
++++ b/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json
+@@ -18,7 +18,9 @@
+     "3889a0d6186f969d61f14d47469a771f81bccc830d1db2dd689802930bc3ef7b",
+     "0ea5f011575f6dd64d1e5165b123fe17182a887b89280aa2a04625e2f94e8bcc",
+     "11775edb9a32affe3b3e8a84da74b3389c69e3155f6e911f97d06cfe0169843b",
+-    "b09470bb3343eaf6fa100e31ae1cf0f0818ceab33d8039ce8dc03c422f02758a"
++    "b09470bb3343eaf6fa100e31ae1cf0f0818ceab33d8039ce8dc03c422f02758a",
++    "531af99937496d55d495767f80cb376b843d91c9189584abc1dc5915cbcee70d",
++    "861e3caf850f1040eb2c649e787480ae663d33a118194157582ada9a9d88d4ce"
+   ],
+   "skills/process-phase/references/implement.md": [
+     "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83",
+@@ -76,7 +78,9 @@
+     "2e4f98710e134aca9967792958cc22fba151476dacabb9fe97549250d6f56713",
+     "7b4bc95b0e18f88238fe0a329cb9c80fea742c68375d01c328d0660784b59e46",
+     "ca06b60e5117a970bc15b660372ae7aebf3fa4b51eb9db706cd4d0ba2f707d24",
+-    "f9a94143d1a69f87e439450bf7a75291cf94f97be586e7118ac3f09af9a1be7c"
++    "f9a94143d1a69f87e439450bf7a75291cf94f97be586e7118ac3f09af9a1be7c",
++    "b04754ae3e445f29cc85105d681aaa6e93cd7506e454e3d61cd0a4cc8326b3cf",
++    "8b30db2da2c5f86c0a8aed9e556f18df495048ed753bd1465d0ab6b0b3eb263d"
+   ],
+   "skills/components/references/build.md": [
+     "d082a2763b650040f33d0015855dd2fc91c09e953214d1a2ae3c3db037d731a6"
+@@ -85,10 +89,12 @@
+     "1452655f60221ada0bfc9b22e1d8dcc02f781075391c77d80f9e7bb8a5d3d49c"
+   ],
+   "skills/components/references/rules.md": [
+-    "1869be660ed0f7391e4fc7ce15a4a3d344f6977c842a38be83e61f761bd284b3"
++    "1869be660ed0f7391e4fc7ce15a4a3d344f6977c842a38be83e61f761bd284b3",
++    "f948ec8b2954bb49ff9abef51c43ae2a190b30b27d36f4bfd569dd15d83638db"
+   ],
+   "skills/components/scripts/components_index.py": [
+-    "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7"
++    "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7",
++    "0a22dca1072538b8a196979bd8bdb5d67ba41f8b35f1fa12914921997198a64b"
+   ],
+   "skills/components/scripts/python_reach.py": [
+     "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa"
+diff --git a/plugins/dvtp/skills/components/SKILL.md b/plugins/dvtp/skills/components/SKILL.md
+index ab2b83b..8b52ec1 100644
+--- a/plugins/dvtp/skills/components/SKILL.md
++++ b/plugins/dvtp/skills/components/SKILL.md
+@@ -341,3 +341,5 @@ check is a trial for project-specific rules. The hand-off workflow also uses the
+   inventory picks up.
+ 
+ The commit-check runner uses `changed --base PARENT --strict --index-only` for the component comparison when it judges the search requirement on a separate staged or revision-range view. For a combined working-tree check, run `changed --base BASE --strict`.
++
++When commit checks compare the index with a base, a changed public Python function or method can produce a capability lead from the prior catalog. Three shared search terms prompt a recorded reuse/adapt/reject decision. This lead is advisory. An explicit project rule may enforce an ownership invariant, such as the direct allocation counter store in [the rules reference](references/rules.md#reserve-an-allocation-counter).
+diff --git a/plugins/dvtp/skills/components/references/rules.md b/plugins/dvtp/skills/components/references/rules.md
+index fc5bf57..3991490 100644
+--- a/plugins/dvtp/skills/components/references/rules.md
++++ b/plugins/dvtp/skills/components/references/rules.md
+@@ -207,7 +207,9 @@ The facts a rule can name (`${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN
+ | `module_is_private` | `path` | The file's name, or a folder above it inside the package, starts with one `_` (`__init__.py` and `__main__.py` are not private) |
+ | `module_runs` | `runner`, `run` | One file loads or starts another by its path, read from the code; a component holds each |
+ 
+-The last four are facts about files (`facts --modules` prints them). `check` asks for them
++| `module_stores_attribute` | `path`, `attribute` | A Python module contains a direct attribute store, including augmented assignment |
++
++The module facts are facts about files (`facts --modules` prints them). `check` asks for them
+ only when a rule it judges names one, so a project whose rules name no file is judged on
+ the component facts alone, as before.
+ 
+@@ -215,6 +217,15 @@ After adding a rule, give it examples and run `test` ([Test a rule](#test-a-rule
+ `check --format json` with no base and read what it reports: one that reports hundreds may
+ say more than was meant.
+ 
++### Reserve an allocation counter
++
++The repository’s `examples/ledger-ownership.rules.json` shows a rule a project can put in its
++component catalog's `rules.json`. Assign the owning modules to `app.ledger` or change that
++component literal in the example. A statement such as `ledger.allocation_counter += 1` adds
++a `module_stores_attribute` fact for its source module. GND requires that module to belong
++to `app.ledger`. A read creates no store fact. The rule applies to a reserved attribute spelling
++and leaves receiver identity, reflective writes and computed attribute names outside its scope.
++
+ ## Test a rule
+ 
+ A rule that never fires looks exactly like a rule the code obeys. A misspelt value, a role
+diff --git a/plugins/dvtp/skills/components/scripts/components_index.py b/plugins/dvtp/skills/components/scripts/components_index.py
+index 473ab0b..f398aea 100644
+--- a/plugins/dvtp/skills/components/scripts/components_index.py
++++ b/plugins/dvtp/skills/components/scripts/components_index.py
+@@ -464,7 +464,8 @@ def tool_kind(node: ast.AST) -> str:
+     return ''
+ 
+ 
+-def symbols(tree: ast.AST, prefix: str = '', methods: bool = True, private: bool = False, hidden: bool = False):
++def symbols(tree: ast.AST, prefix: str = '', methods: bool = True, private: bool = False,
++            hidden: bool = False, *, shapes: bool = False):
+     """Public definitions in source order; never descend into function bodies.
+ 
+     With ``private``, also the definitions whose name starts with ``_`` and everything
+@@ -486,10 +487,13 @@ def symbols(tree: ast.AST, prefix: str = '', methods: bool = True, private: bool
+             kind = 'method' if prefix else ('async function' if isinstance(node, ast.AsyncFunctionDef) else 'function')
+             label = signature(node, name)
+         # `summary` (the first docstring line) is what the pages show; `doc` is what the search reads.
+-        yield {'id': name, 'label': label, 'kind': kind + tool_kind(node),
++        row = {'id': name, 'label': label, 'kind': kind + tool_kind(node),
+                'line': node.lineno, 'summary': summary(node), 'doc': docstring(node), 'private': own}
++        if shapes and not isinstance(node, ast.ClassDef):
++            row['shape'] = ast.dump(node)
++        yield row
+         if isinstance(node, ast.ClassDef) and methods:
+-            yield from symbols(node, name + '.', private=private, hidden=own)
++            yield from symbols(node, name + '.', private=private, hidden=own, shapes=shapes)
+ 
+ 
+ def parse(path: Path) -> ast.Module:
+@@ -2152,6 +2156,65 @@ def base_snapshot(root: Path, base: str) -> tuple[str, str, dict, list[dict], di
+     return base, anchor, status, old_entries, overrides, said, blobs
+ 
+ 
++CAPABILITY_MIN_TERMS = 3
++
++
++def capability_functions(data: bytes | None, path: str) -> list[dict]:
++    """The public callable shapes and query text in an indexed Python module."""
++    if data is None:
++        return []
++    try:
++        definitions = symbols(parse_source(data, path), shapes=True)
++        return [dict(row, text=re.sub(r'(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])',
++                                      ' ', row['id'].rsplit('.', 1)[-1]) + ' ' + row['doc'])
++                for row in definitions if 'shape' in row]
++    except (SyntaxError, UnicodeError, LookupError):
++        # The index's existing source diagnostics own invalid Python.
++        return []
++
++
++def prior_capabilities(root, anchor, entries):
++    """Read indexed module capabilities from the same base that the check judges."""
++    active = [entry for entry in entries if not subsystem(entry) and not is_retired(entry)]
++    owners = {}
++    for entry in git_paths(root, 'ls-tree', '-rz', anchor, '--', '.'):
++        if not entry.startswith(('100644 blob ', '100755 blob ')):
++            continue
++        path = entry.split('\t', 1)[1]
++        if path.endswith('.py') and (owners_here := sorted(e['id'] for e in active if covers(e, path))):
++            owners[path] = owners_here
++    modules = []
++    for path, data in files_at(root, anchor, sorted(owners)).items():
++        rows = capability_functions(data, path)
++        if rows:
++            modules.append(dict(kind='module', id=path, text=' '.join(row['text'] for row in rows),
++                                symbols=rows, owners=owners[path]))
++    return modules
++
++
++def capability_leads(root, anchor, paths, entries, blobs):
++    """Rank the strongest prior counterpart for each changed public callable."""
++    queries = []
++    for path in sorted(paths):
++        source = root / path
++        if not source.is_file() or source.is_symlink():
++            continue
++        before = {(row['id'], row['shape']) for row in capability_functions(blobs.get(path), path)}
++        queries.extend((path, row) for row in capability_functions(source.read_bytes(), path)
++                       if (row['id'], row['shape']) not in before and len(tokens(row['text'])) >= CAPABILITY_MIN_TERMS)
++    if not queries:
++        return
++    prior = prior_capabilities(root, anchor, entries)
++    for path, row in queries:
++        ranked = search(root, row['text'], limit=None, entries=[], modules=prior, external=[], cache=False)
++        matches = [(module, hit) for module in ranked for hit in module['symbols']
++                   if (module['id'], hit['id']) != (path, row['id']) and len(hit['matched']) >= CAPABILITY_MIN_TERMS]
++        if matches:
++            module, hit = min(matches, key=lambda pair: (-len(pair[1]['matched']), pair[0]['id'], pair[1]['id']))
++            yield (f"{path}:{row['id']} matches {', '.join(module['owners'])} / "
++                   f"{module['id']}:{hit['id']} ({', '.join(hit['matched'])}). Record reuse/adapt/reject.")
++
++
+ def changed(root: Path, base: str, strict: bool) -> int:
+     """Check the index against the files that differ from the merge base with `base`.
+ 
+@@ -2287,6 +2350,8 @@ def changed(root: Path, base: str, strict: bool) -> int:
+     for prefix, rows in (('fail', fails), ('warn', warns), ('reread', rereads + advisory), ('note', notes)):
+         for row in rows:
+             print(shown(f'{prefix}: {row}'))
++    for lead in capability_leads(root, anchor, package.intersection(status), old_entries, blobs):
++        print(shown(f'capability: {lead}'))
+     of_them = f', {len(advisory)} of them subsystem(s)' if advisory else ''
+     print(shown(f'changed against {base} ({anchor[:7]}): {len(status)} file(s) differ; '
+                 f'{len(fails)} to fix, {len(warns)} warning(s), {len(rereads) + len(advisory)} to reread{of_them}'))
+@@ -2295,7 +2360,7 @@ def changed(root: Path, base: str, strict: bool) -> int:
+ 
+ # What `facts` writes: each value type, and each fact type as (reading, ((role, value type), ...)).
+ VALUE_TYPES = {'component': 'String', 'status': 'String', 'area': 'String', 'path': 'String',
+-               'subsystem': 'String', 'rank': 'Integer'}
++               'subsystem': 'String', 'rank': 'Integer', 'attribute': 'String'}
+ FACT_TYPES = {
+     'component_is_listed': ('{Component} is listed', (('component', 'component'),)),
+     'component_has_status': ('{Component} has {Status}', (('component', 'component'), ('status', 'status'))),
+@@ -2317,9 +2382,23 @@ MODULE_FACTS = {
+     'module_imports': ('{Path} imports {Path}', (('importer', 'path'), ('imported', 'path'))),
+     'module_is_private': ('{Path} is private', (('path', 'path'),)),
+     'module_runs': ('{Path} runs {Path}', (('runner', 'path'), ('run', 'path'))),
++    'module_stores_attribute': ('{Path} stores {Attribute}', (('path', 'path'), ('attribute', 'attribute'))),
+ }
+ 
+ 
++def attribute_stores(root, modules, base_blobs):
++    """Direct attribute stores in these modules, from the same bytes as the facts view."""
++    for path in modules:
++        raw = base_blobs[path] if path in base_blobs else (root / path).read_bytes()
++        try:
++            tree = parse_source(raw, path)
++        except (SyntaxError, UnicodeError, LookupError):
++            continue
++        for node in ast.walk(tree):
++            if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
++                yield path, node.attr
++
++
+ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None = None) -> dict:
+     """The catalog, the import graph and the run-time loads as rows of facts, for a rule checker.
+ 
+@@ -2340,9 +2419,9 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None
+     """
+     entries = read_components(root)
+     ranks, forbidden = layers_config(root, {e['id'].split('.')[0] for e in entries if not subsystem(e)})
+-    overrides = None
++    overrides, base_blobs = None, {}
+     if base:
+-        _, revision, _, entries, overrides, said, _ = base_snapshot(root, base)
++        _, revision, _, entries, overrides, said, base_blobs = base_snapshot(root, base)
+         if said and notes is not None:
+             notes.append(said)
+     else:
+@@ -2377,6 +2456,7 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None
+         found['module_imports'] = [(path, target) for path, targets in imports.items()
+                                    for target in targets if target in imports and target != path]
+         found['module_is_private'] = [(path,) for path in imports if private(path)]
++        found['module_stores_attribute'] = attribute_stores(root, imports, base_blobs)
+         found['module_runs'] = [(path, target) for path, targets in loads.items() for target in targets
+                                 if target in imports]
+     evidence = {'component_uses': [
+diff --git a/skills/commit-checks/references/upgrade-prior.json b/skills/commit-checks/references/upgrade-prior.json
+index daac9e6..4dbc202 100644
+--- a/skills/commit-checks/references/upgrade-prior.json
++++ b/skills/commit-checks/references/upgrade-prior.json
+@@ -18,7 +18,9 @@
+     "3889a0d6186f969d61f14d47469a771f81bccc830d1db2dd689802930bc3ef7b",
+     "0ea5f011575f6dd64d1e5165b123fe17182a887b89280aa2a04625e2f94e8bcc",
+     "11775edb9a32affe3b3e8a84da74b3389c69e3155f6e911f97d06cfe0169843b",
+-    "b09470bb3343eaf6fa100e31ae1cf0f0818ceab33d8039ce8dc03c422f02758a"
++    "b09470bb3343eaf6fa100e31ae1cf0f0818ceab33d8039ce8dc03c422f02758a",
++    "531af99937496d55d495767f80cb376b843d91c9189584abc1dc5915cbcee70d",
++    "861e3caf850f1040eb2c649e787480ae663d33a118194157582ada9a9d88d4ce"
+   ],
+   "skills/process-phase/references/implement.md": [
+     "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83",
+@@ -76,7 +78,9 @@
+     "2e4f98710e134aca9967792958cc22fba151476dacabb9fe97549250d6f56713",
+     "7b4bc95b0e18f88238fe0a329cb9c80fea742c68375d01c328d0660784b59e46",
+     "ca06b60e5117a970bc15b660372ae7aebf3fa4b51eb9db706cd4d0ba2f707d24",
+-    "f9a94143d1a69f87e439450bf7a75291cf94f97be586e7118ac3f09af9a1be7c"
++    "f9a94143d1a69f87e439450bf7a75291cf94f97be586e7118ac3f09af9a1be7c",
++    "b04754ae3e445f29cc85105d681aaa6e93cd7506e454e3d61cd0a4cc8326b3cf",
++    "8b30db2da2c5f86c0a8aed9e556f18df495048ed753bd1465d0ab6b0b3eb263d"
+   ],
+   "skills/components/references/build.md": [
+     "d082a2763b650040f33d0015855dd2fc91c09e953214d1a2ae3c3db037d731a6"
+@@ -85,10 +89,12 @@
+     "1452655f60221ada0bfc9b22e1d8dcc02f781075391c77d80f9e7bb8a5d3d49c"
+   ],
+   "skills/components/references/rules.md": [
+-    "1869be660ed0f7391e4fc7ce15a4a3d344f6977c842a38be83e61f761bd284b3"
++    "1869be660ed0f7391e4fc7ce15a4a3d344f6977c842a38be83e61f761bd284b3",
++    "f948ec8b2954bb49ff9abef51c43ae2a190b30b27d36f4bfd569dd15d83638db"
+   ],
+   "skills/components/scripts/components_index.py": [
+-    "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7"
++    "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7",
++    "0a22dca1072538b8a196979bd8bdb5d67ba41f8b35f1fa12914921997198a64b"
+   ],
+   "skills/components/scripts/python_reach.py": [
+     "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa"
+diff --git a/skills/components/SKILL.md b/skills/components/SKILL.md
+index 932be2d..f8e726a 100644
+--- a/skills/components/SKILL.md
++++ b/skills/components/SKILL.md
+@@ -339,3 +339,5 @@ check is a trial for project-specific rules. The hand-off workflow also uses the
+   inventory picks up.
+ 
+ The commit-check runner uses `changed --base PARENT --strict --index-only` for the component comparison when it judges the search requirement on a separate staged or revision-range view. For a combined working-tree check, run `changed --base BASE --strict`.
++
++When commit checks compare the index with a base, a changed public Python function or method can produce a capability lead from the prior catalog. Three shared search terms prompt a recorded reuse/adapt/reject decision. This lead is advisory. An explicit project rule may enforce an ownership invariant, such as the direct allocation counter store in [the rules reference](references/rules.md#reserve-an-allocation-counter).
+diff --git a/skills/components/references/rules.md b/skills/components/references/rules.md
+index 0777ec4..9b6050b 100644
+--- a/skills/components/references/rules.md
++++ b/skills/components/references/rules.md
+@@ -207,7 +207,9 @@ The facts a rule can name (`.devtools/bin/dvt-python scripts/components_index.py
+ | `module_is_private` | `path` | The file's name, or a folder above it inside the package, starts with one `_` (`__init__.py` and `__main__.py` are not private) |
+ | `module_runs` | `runner`, `run` | One file loads or starts another by its path, read from the code; a component holds each |
+ 
+-The last four are facts about files (`facts --modules` prints them). `check` asks for them
++| `module_stores_attribute` | `path`, `attribute` | A Python module contains a direct attribute store, including augmented assignment |
++
++The module facts are facts about files (`facts --modules` prints them). `check` asks for them
+ only when a rule it judges names one, so a project whose rules name no file is judged on
+ the component facts alone, as before.
+ 
+@@ -215,6 +217,15 @@ After adding a rule, give it examples and run `test` ([Test a rule](#test-a-rule
+ `check --format json` with no base and read what it reports: one that reports hundreds may
+ say more than was meant.
+ 
++### Reserve an allocation counter
++
++The repository’s `examples/ledger-ownership.rules.json` shows a rule a project can put in its
++component catalog's `rules.json`. Assign the owning modules to `app.ledger` or change that
++component literal in the example. A statement such as `ledger.allocation_counter += 1` adds
++a `module_stores_attribute` fact for its source module. GND requires that module to belong
++to `app.ledger`. A read creates no store fact. The rule applies to a reserved attribute spelling
++and leaves receiver identity, reflective writes and computed attribute names outside its scope.
++
+ ## Test a rule
+ 
+ A rule that never fires looks exactly like a rule the code obeys. A misspelt value, a role
+diff --git a/skills/components/scripts/components_index.py b/skills/components/scripts/components_index.py
+index 473ab0b..f398aea 100644
+--- a/skills/components/scripts/components_index.py
++++ b/skills/components/scripts/components_index.py
+@@ -464,7 +464,8 @@ def tool_kind(node: ast.AST) -> str:
+     return ''
+ 
+ 
+-def symbols(tree: ast.AST, prefix: str = '', methods: bool = True, private: bool = False, hidden: bool = False):
++def symbols(tree: ast.AST, prefix: str = '', methods: bool = True, private: bool = False,
++            hidden: bool = False, *, shapes: bool = False):
+     """Public definitions in source order; never descend into function bodies.
+ 
+     With ``private``, also the definitions whose name starts with ``_`` and everything
+@@ -486,10 +487,13 @@ def symbols(tree: ast.AST, prefix: str = '', methods: bool = True, private: bool
+             kind = 'method' if prefix else ('async function' if isinstance(node, ast.AsyncFunctionDef) else 'function')
+             label = signature(node, name)
+         # `summary` (the first docstring line) is what the pages show; `doc` is what the search reads.
+-        yield {'id': name, 'label': label, 'kind': kind + tool_kind(node),
++        row = {'id': name, 'label': label, 'kind': kind + tool_kind(node),
+                'line': node.lineno, 'summary': summary(node), 'doc': docstring(node), 'private': own}
++        if shapes and not isinstance(node, ast.ClassDef):
++            row['shape'] = ast.dump(node)
++        yield row
+         if isinstance(node, ast.ClassDef) and methods:
+-            yield from symbols(node, name + '.', private=private, hidden=own)
++            yield from symbols(node, name + '.', private=private, hidden=own, shapes=shapes)
+ 
+ 
+ def parse(path: Path) -> ast.Module:
+@@ -2152,6 +2156,65 @@ def base_snapshot(root: Path, base: str) -> tuple[str, str, dict, list[dict], di
+     return base, anchor, status, old_entries, overrides, said, blobs
+ 
+ 
++CAPABILITY_MIN_TERMS = 3
++
++
++def capability_functions(data: bytes | None, path: str) -> list[dict]:
++    """The public callable shapes and query text in an indexed Python module."""
++    if data is None:
++        return []
++    try:
++        definitions = symbols(parse_source(data, path), shapes=True)
++        return [dict(row, text=re.sub(r'(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])',
++                                      ' ', row['id'].rsplit('.', 1)[-1]) + ' ' + row['doc'])
++                for row in definitions if 'shape' in row]
++    except (SyntaxError, UnicodeError, LookupError):
++        # The index's existing source diagnostics own invalid Python.
++        return []
++
++
++def prior_capabilities(root, anchor, entries):
++    """Read indexed module capabilities from the same base that the check judges."""
++    active = [entry for entry in entries if not subsystem(entry) and not is_retired(entry)]
++    owners = {}
++    for entry in git_paths(root, 'ls-tree', '-rz', anchor, '--', '.'):
++        if not entry.startswith(('100644 blob ', '100755 blob ')):
++            continue
++        path = entry.split('\t', 1)[1]
++        if path.endswith('.py') and (owners_here := sorted(e['id'] for e in active if covers(e, path))):
++            owners[path] = owners_here
++    modules = []
++    for path, data in files_at(root, anchor, sorted(owners)).items():
++        rows = capability_functions(data, path)
++        if rows:
++            modules.append(dict(kind='module', id=path, text=' '.join(row['text'] for row in rows),
++                                symbols=rows, owners=owners[path]))
++    return modules
++
++
++def capability_leads(root, anchor, paths, entries, blobs):
++    """Rank the strongest prior counterpart for each changed public callable."""
++    queries = []
++    for path in sorted(paths):
++        source = root / path
++        if not source.is_file() or source.is_symlink():
++            continue
++        before = {(row['id'], row['shape']) for row in capability_functions(blobs.get(path), path)}
++        queries.extend((path, row) for row in capability_functions(source.read_bytes(), path)
++                       if (row['id'], row['shape']) not in before and len(tokens(row['text'])) >= CAPABILITY_MIN_TERMS)
++    if not queries:
++        return
++    prior = prior_capabilities(root, anchor, entries)
++    for path, row in queries:
++        ranked = search(root, row['text'], limit=None, entries=[], modules=prior, external=[], cache=False)
++        matches = [(module, hit) for module in ranked for hit in module['symbols']
++                   if (module['id'], hit['id']) != (path, row['id']) and len(hit['matched']) >= CAPABILITY_MIN_TERMS]
++        if matches:
++            module, hit = min(matches, key=lambda pair: (-len(pair[1]['matched']), pair[0]['id'], pair[1]['id']))
++            yield (f"{path}:{row['id']} matches {', '.join(module['owners'])} / "
++                   f"{module['id']}:{hit['id']} ({', '.join(hit['matched'])}). Record reuse/adapt/reject.")
++
++
+ def changed(root: Path, base: str, strict: bool) -> int:
+     """Check the index against the files that differ from the merge base with `base`.
+ 
+@@ -2287,6 +2350,8 @@ def changed(root: Path, base: str, strict: bool) -> int:
+     for prefix, rows in (('fail', fails), ('warn', warns), ('reread', rereads + advisory), ('note', notes)):
+         for row in rows:
+             print(shown(f'{prefix}: {row}'))
++    for lead in capability_leads(root, anchor, package.intersection(status), old_entries, blobs):
++        print(shown(f'capability: {lead}'))
+     of_them = f', {len(advisory)} of them subsystem(s)' if advisory else ''
+     print(shown(f'changed against {base} ({anchor[:7]}): {len(status)} file(s) differ; '
+                 f'{len(fails)} to fix, {len(warns)} warning(s), {len(rereads) + len(advisory)} to reread{of_them}'))
+@@ -2295,7 +2360,7 @@ def changed(root: Path, base: str, strict: bool) -> int:
+ 
+ # What `facts` writes: each value type, and each fact type as (reading, ((role, value type), ...)).
+ VALUE_TYPES = {'component': 'String', 'status': 'String', 'area': 'String', 'path': 'String',
+-               'subsystem': 'String', 'rank': 'Integer'}
++               'subsystem': 'String', 'rank': 'Integer', 'attribute': 'String'}
+ FACT_TYPES = {
+     'component_is_listed': ('{Component} is listed', (('component', 'component'),)),
+     'component_has_status': ('{Component} has {Status}', (('component', 'component'), ('status', 'status'))),
+@@ -2317,9 +2382,23 @@ MODULE_FACTS = {
+     'module_imports': ('{Path} imports {Path}', (('importer', 'path'), ('imported', 'path'))),
+     'module_is_private': ('{Path} is private', (('path', 'path'),)),
+     'module_runs': ('{Path} runs {Path}', (('runner', 'path'), ('run', 'path'))),
++    'module_stores_attribute': ('{Path} stores {Attribute}', (('path', 'path'), ('attribute', 'attribute'))),
+ }
+ 
+ 
++def attribute_stores(root, modules, base_blobs):
++    """Direct attribute stores in these modules, from the same bytes as the facts view."""
++    for path in modules:
++        raw = base_blobs[path] if path in base_blobs else (root / path).read_bytes()
++        try:
++            tree = parse_source(raw, path)
++        except (SyntaxError, UnicodeError, LookupError):
++            continue
++        for node in ast.walk(tree):
++            if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
++                yield path, node.attr
++
++
+ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None = None) -> dict:
+     """The catalog, the import graph and the run-time loads as rows of facts, for a rule checker.
+ 
+@@ -2340,9 +2419,9 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None
+     """
+     entries = read_components(root)
+     ranks, forbidden = layers_config(root, {e['id'].split('.')[0] for e in entries if not subsystem(e)})
+-    overrides = None
++    overrides, base_blobs = None, {}
+     if base:
+-        _, revision, _, entries, overrides, said, _ = base_snapshot(root, base)
++        _, revision, _, entries, overrides, said, base_blobs = base_snapshot(root, base)
+         if said and notes is not None:
+             notes.append(said)
+     else:
+@@ -2377,6 +2456,7 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None
+         found['module_imports'] = [(path, target) for path, targets in imports.items()
+                                    for target in targets if target in imports and target != path]
+         found['module_is_private'] = [(path,) for path in imports if private(path)]
++        found['module_stores_attribute'] = attribute_stores(root, imports, base_blobs)
+         found['module_runs'] = [(path, target) for path, targets in loads.items() for target in targets
+                                 if target in imports]
+     evidence = {'component_uses': [
+diff --git a/tests/test_commit_checks.py b/tests/test_commit_checks.py
+index 3266feb..33b8b2b 100644
+--- a/tests/test_commit_checks.py
++++ b/tests/test_commit_checks.py
+@@ -403,21 +403,7 @@ def test_gnd_ledger_ownership_rule_judges_direct_attribute_stores(repo, unexpect
+             f"\n### app.ledger\n- does: Own allocation counter.\n- verbs: allocate\n- status: canonical\n- modules: {owner}\n"
+             f"\n### app.adapter\n- does: Adapt ledger output.\n- verbs: adapt\n- status: canonical\n- modules: {other}\n"
+         )
+-    rule = {
+-        "id": "ledger_allocation_owned",
+-        "level": "must",
+-        "remedy": "Put direct allocation counter writes in app.ledger.",
+-        "type": "guarded",
+-        "antecedent": [
+-            {"fact_type": "module_stores_attribute",
+-             "bind": {"path": "$writer", "attribute": "allocation_counter"}}
+-        ],
+-        "consequent": {
+-            "atom": {"fact_type": "component_has_module",
+-                     "bind": {"component": "app.ledger", "path": "$writer"}}
+-        },
+-    }
+-    put(repo, "catalog/rules.json", {"rules": [rule]})
++    put(repo, "catalog/rules.json", (ROOT / "examples/ledger-ownership.rules.json").read_text())
+     run(repo, sys.executable, index, "write")
+     base = commit(repo, "ledger rule and ownership")
+     writer = other if unexpected_writer else owner
+@@ -427,10 +413,10 @@ def test_gnd_ledger_ownership_rule_judges_direct_attribute_stores(repo, unexpect
+     rules = ROOT / "skills/components/scripts/rules_check.py"
+     result = json.loads(run(repo, sys.executable, rules, "--root", repo, "check", "--base", base,
+                             "--format", "json", code=int(unexpected_writer)))
+-    rows = result["results"]
++    rows = result["rows"]
+     if unexpected_writer:
+         row, = rows
+         assert row["rule"] == "ledger_allocation_owned"
+-        assert row["binding"] == {"writer": other}
++        assert row["binding"] == {"$writer": other}
+     else:
+         assert rows == []
