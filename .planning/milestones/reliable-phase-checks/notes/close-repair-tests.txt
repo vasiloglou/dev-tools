@@ -1,0 +1,4 @@
+4 failed, 1277 passed, 3 skipped in 155.51s (0:02:35)
+
+Targeted compatibility selectors: 5 passed in 8.53s
+Targeted capability and ledger ownership selectors: 4 passed in 4.19s
