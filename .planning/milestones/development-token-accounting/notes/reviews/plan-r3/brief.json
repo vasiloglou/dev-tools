@@ -1,0 +1,33 @@
+{
+  "base": null,
+  "claims": [
+    "C1 measures executable source contracts",
+    "C2 reports bounded historical subtotals",
+    "C3 requires interactive and automated reviewer attribution",
+    "C4 can replay sanitized totals and documents the dated pricing basis"
+  ],
+  "created": "2026-12-07T00:11:24.374162+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/development-token-accounting-plan.md",
+      "sha256": "99e981deb26eddc6efc40742ef1573b33a217c7177980e080e910d3a9cb8e924"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/research.md",
+      "sha256": "f4432410139e1f057c32b9e98559b4e6e2ac15df21454f62d8176d9953d1d679"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-spec.md",
+      "sha256": "9b58d4b5af8cd192e54a7dcc9ca9e1ce30955a0c8a8aef01443712d5721482f4"
+    }
+  ],
+  "head": "4ab142d046900e81ea71de500c4d61562a75064f",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the revised plan be implemented and verified as written, and what defects, if any, would materially affect the owner's plan ruling?",
+  "subject": "plan",
+  "version": 1
+}
