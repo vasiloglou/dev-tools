@@ -1,0 +1,143 @@
+{
+  "base": "a17e799e809b44cdb82a344542806e2c12a48af5",
+  "claims": [
+    "P2.1: new phase entry requires the effective hook or a recorded scoped decision, and ordinary wave checks continue.",
+    "P2.2: absent and declined gate selection is visible and enabled-base verification is preserved."
+  ],
+  "created": "2026-12-07T03:33:22.829660+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "c13168c7d84900ba100bae6361803f823cf9b57d103ff2c4adc5f0d09ca2dee4"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "dee0e07b1f0b528393052d8bc6bf641d03d750e4a3046317a6e199b20da56d4e"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "b0a79871adff832cbc7948ea099af03ba0a1ec9c116dad13d9da8956dc1430be"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "b01f9e944ab2ec39faa710594a046214528edcdeec329530cf80391c213599ae"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "d0bb6d812c4e90e51125d492f802f07ef44caa77d04b54c86f6fb6c1e2ade20e"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "0e37f665c4072fc4b0a2d2d131206f502fd8f6b7bb45b01471395edbadf36839"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "829069dfc881287f0d2a6b66a525f41cd1d3eb359ab9abb1a47ce63575cd3f83"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "1413bd89b0dd556f7e1602ff94d7f9b6ac744261f6796269377107009ce5374b"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "11775edb9a32affe3b3e8a84da74b3389c69e3155f6e911f97d06cfe0169843b"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "79eb50402d03025873882bf4b62f2437f4913e3567bf1a78c2e305b1e0e46a74"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "922f5361070bac54aacc0b25a74810030746a635335823e159f56715fd135a00"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/check.py",
+      "sha256": "d09fd06f3fcec344c4024f20ee2b58a3a84a3555b2b56bfcaa482405e7b59713"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/install.py",
+      "sha256": "ee9ef900ce50261c77b7b336c5243bd94e5bd0e5846d38201cb8e4ccb55120ab"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/SKILL.md",
+      "sha256": "beb9c882b06d6e717c25232588447b5ac300875fbe11db29631443c341d9a525"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "b09470bb3343eaf6fa100e31ae1cf0f0818ceab33d8039ce8dc03c422f02758a"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "79eb50402d03025873882bf4b62f2437f4913e3567bf1a78c2e305b1e0e46a74"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "922f5361070bac54aacc0b25a74810030746a635335823e159f56715fd135a00"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/check.py",
+      "sha256": "d09fd06f3fcec344c4024f20ee2b58a3a84a3555b2b56bfcaa482405e7b59713"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/install.py",
+      "sha256": "ee9ef900ce50261c77b7b336c5243bd94e5bd0e5846d38201cb8e4ccb55120ab"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/SKILL.md",
+      "sha256": "eff3b46afba019ef14c37d3c34e46fd81910ef85ef9830602a8eabd53b4c2a76"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "aefb55ea12611da9758eb9fc9b6f789a28d5254173e086c4a4f14fa26610bea6"
+    },
+    {
+      "path": "skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "922f5361070bac54aacc0b25a74810030746a635335823e159f56715fd135a00"
+    },
+    {
+      "path": "skills/commit-checks/scripts/check.py",
+      "sha256": "d09fd06f3fcec344c4024f20ee2b58a3a84a3555b2b56bfcaa482405e7b59713"
+    },
+    {
+      "path": "skills/commit-checks/scripts/install.py",
+      "sha256": "ee9ef900ce50261c77b7b336c5243bd94e5bd0e5846d38201cb8e4ccb55120ab"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "8d69a1f0cfb3407a8c7e85d300e1b737c55a2bfb5bb1059755a5845ea711f082"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "b86033996db02018cda6e2c0dfc8c81938d07c626dc36247436f990499368924"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "aefb55ea12611da9758eb9fc9b6f789a28d5254173e086c4a4f14fa26610bea6"
+    },
+    {
+      "path": "tests/test_commit_install.py",
+      "sha256": "8f208930d26af215717b94c15f12d5f2ac480818664f42c68969f99a18b2d71e"
+    },
+    {
+      "path": "tests/test_phase_branches.py",
+      "sha256": "011a1506e2391a3fe5c26101c7eea6f665fce3f705a5cec826a54da8d0bbc61a"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "c2a7163c3332efff46b5a5624f1e9fa36595826ac622fa3141ab5c84d2ff6844"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/phase-2-spec.md",
+      "sha256": "e814ea6793d9b07e199d94a7e96e85c47d7b3cca0f398d2ef0f85a9e4f8cd421"
+    }
+  ],
+  "head": "a17e799e809b44cdb82a344542806e2c12a48af5",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does phase 2 accurately report effective commit checks and reachability at the normal dvtp and dvtm phase routes without changing the trusted base or blocking a valid in-flight wave? Examine the exact missing, broken, enabled and declined cases with supported sync and plugin layouts.",
+  "subject": "phase",
+  "version": 1
+}
