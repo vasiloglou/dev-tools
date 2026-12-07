@@ -1,0 +1,74 @@
+{
+  "base": "87f6fac7b37a726c38262513aa8c7221c9f23160",
+  "claims": [
+    "C3 captures phase crossing and resumes, preserves scoped child and reviewer attribution, and keeps unavailable usage explicit"
+  ],
+  "created": "2026-12-07T01:28:16.420684+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-3-r2/diff.patch",
+      "sha256": "b675d4d95f20e459c8ca88c813e43ebd0129711bd78b978d311cee696b8d9a71"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "23c32e0f6c7dc4a1aad7b0202e74643a6288bfe77d21bde195ad0a414482ab56"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-3-gate.md",
+      "sha256": "b4b84e43be891c1379c0636f24b581346a2f57ae945cff81a5d7dabc55316f29"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-3-live-evidence.json",
+      "sha256": "31a81bb30b7c7049b603d4c16323b30414d0d3214b2c21255d062db743ec4dcf"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-3-spec.md",
+      "sha256": "be882e045f58bf42697bd499470d665471bfb86f8d105717b6cd40fc4cbace42"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-3-stream-witness.py",
+      "sha256": "c7dde26eaaba30b87339853065781956f8500fb2d860656f0fb0f617a8702fa5"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-3-r1/FINDINGS.md",
+      "sha256": "ebcddb882aaa72473321ef94f3974f6ea2ae1891b4233a7abbbca324cc4e5cc5"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-3-r1/review.md",
+      "sha256": "8126abe1e33006d4a01cfb21992352474fcb5a7235eeb6232180124f29b3d130"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "d0bb6d812c4e90e51125d492f802f07ef44caa77d04b54c86f6fb6c1e2ade20e"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "e356454c2b9d6823325967c5aafe37221086127d40ef70d5d93475af232790ea"
+    },
+    {
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "sha256": "e976a503f0e36306c8be2c9865b51556a3a2317c71249dc2a1c9cc53b99d4470"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "13b786dd92c29d5a76cb5df7c285118adfa3b076b993b4b63a7fa30df92aaaa1"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "f5ca6998435a9bd27fad83b84827b5846029d6c5243fb0c82fd3745643dadbb1"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "56eae68fdfe8ddfe230e8100435f90e50d58f44f218370c954914fbfb2fd1fcc"
+    }
+  ],
+  "head": "98f676b88d7677144cddbbe5001df79e05174106",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do the Phase 3 repairs resolve the recorded findings and sustain C3 across related paths? Run ./check-packet. Use synthetic probes only. Do not execute the live witness driver or access its private inputs.",
+  "subject": "phase",
+  "version": 1
+}

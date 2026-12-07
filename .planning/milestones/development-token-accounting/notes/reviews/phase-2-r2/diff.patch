@@ -1,0 +1,1188 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 0b2989e..b63d036 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -105,6 +105,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - dry run sync: sync.copies
+ - dry run tag: plugins.release
+ - duplicate names: components.index
++- duplicate response usage: coders.usage
+ - dvtm: plugins.build
+ - dvtp: plugins.build
+ - edited line that is no field: components.index
+@@ -157,6 +158,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - hand off: handoff.notes
+ - hand-off level: handoff.notes
+ - handoff note: handoff.notes
++- historical usage coverage: coders.usage
+ - history row of one place: cleanup.scan
+ - hook readiness: commits.install
+ - hooks path: commits.install
+@@ -166,6 +168,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - ignored file moved to another component: components.index
+ - ignored inventory: handoff.notes
+ - import graph: components.index
++- import historical token usage: coders.usage
+ - import loop rule: components.rules
+ - import loops: components.index
+ - import trial result: coders.attribution
+@@ -219,6 +222,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - new units since last sync: sync.copies
+ - new violation since base: components.rules
+ - next phase: phase.state
++- normalized replay snapshot: coders.usage
+ - normative document ownership: phase.state
+ - normative_for frontmatter: phase.state
+ - not current: sync.copies
+@@ -270,6 +274,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - receipt: sync.copies
+ - receipt only: sync.copies
+ - record rounds: coders.attribution
++- recover development tokens: coders.usage
+ - refuse a baseline: components.index
+ - regenerate plugins: plugins.build
+ - registry declaration: components.reach
+@@ -289,6 +294,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - restarted phase numbering: migrate.from_gsd
+ - review brief: review.rounds
+ - review round: review.rounds
++- review run census: coders.usage
+ - review status: review.rounds
+ - review the index: components.index
+ - reviewed or unreviewed: review.rounds
+@@ -354,6 +360,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - test rules on examples: components.rules
+ - tier: cleanup.scan
+ - to-merge drafts: migrate.from_gsd
++- token observations: coders.usage
+ - toml without tomllib: phase.coder_pool
+ - track cap: subsystem.phase_status
+ - tracked files never replaced: handoff.notes
+@@ -392,6 +399,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: components.index, phase.coder_pool, phase.codex_gate, review.rounds
+ - tests: tests/test_coders.py, tests/test_plugins.py
+ 
++### coders.usage
++- does: Import bounded historical Claude Code and Codex token evidence, reconcile native response identities and copies, and write a protected snapshot plus a sanitized coverage report (usage_accounting.py)
++- verbs: import historical token usage, recover development tokens, token observations, duplicate response usage, historical usage coverage, review run census, normalized replay snapshot
++- status: canonical
++- modules: skills/coders/scripts/usage_accounting.py
++- uses: (none)
++- used_by: (none)
++- tests: tests/test_usage_accounting.py
++
+ ### plugins.build
+ - does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
+ - verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-2-gate.md b/.planning/milestones/development-token-accounting/notes/phase-2-gate.md
+new file mode 100644
+index 0000000..f269bc2
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-2-gate.md
+@@ -0,0 +1,8 @@
++# Phase 2 delegated corpus ruling
++
++Delegated approval (auto=true), 2026-12-06. Approve the historical importer, pilot and migration evidence under the existing milestone intake. The approval instrument is the separately keyed focused corpus. The CLI does not exist yet. The focused corpus command exited 1 on its four cases because the product runner was absent. The implementability sweep verified that each asserted amount is computable independently from its selected source fields and that the fresh-checkout mapping and conflict controls can fail.
++
++- Spec SHA-256: 129a373294947a7d10a0f0023569f4bc80e431f0db8460b4a8af342fd2075b99
++- Corpus SHA-256: d5dd9906eff148ab6da7de6d9b3f09b1b86a698f95af6e2156e98275d5c4d19d
++- Focused command: python3.12 -m unittest discover -s tests -p test_usage_accounting.py -v
++- Review budget: one Claude Code initial round and at most one follow-up with staged milestone scope and synthetic fixtures.
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-2-historical-holdout.json b/.planning/milestones/development-token-accounting/notes/phase-2-historical-holdout.json
+new file mode 100644
+index 0000000..dc0a1bf
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-2-historical-holdout.json
+@@ -0,0 +1,208 @@
++{
++  "by_model": [
++    {
++      "harness": "claude",
++      "model": "claude-opus-5-5",
++      "model_basis": "transcript_model",
++      "observations": 285,
++      "provider": "unknown",
++      "tokens": {
++        "cache_read": {
++          "known": 18267177,
++          "unknown_rows": 0
++        },
++        "cache_write": {
++          "known": 1127471,
++          "unknown_rows": 0
++        },
++        "fresh_input": {
++          "known": 576,
++          "unknown_rows": 0
++        },
++        "output": {
++          "known": 0,
++          "unknown_rows": 285
++        },
++        "reasoning_output": {
++          "known": 0,
++          "unknown_rows": 285
++        }
++      }
++    },
++    {
++      "harness": "codex",
++      "model": "codex-auto-review",
++      "model_basis": "sampling_or_configured",
++      "observations": 415,
++      "provider": "openai",
++      "tokens": {
++        "cache_read": {
++          "known": 39484160,
++          "unknown_rows": 0
++        },
++        "cache_write": {
++          "known": 0,
++          "unknown_rows": 0
++        },
++        "fresh_input": {
++          "known": 1129123,
++          "unknown_rows": 0
++        },
++        "output": {
++          "known": 38532,
++          "unknown_rows": 0
++        },
++        "reasoning_output": {
++          "known": 12362,
++          "unknown_rows": 0
++        }
++      }
++    },
++    {
++      "harness": "codex",
++      "model": "gpt-6.2-astra",
++      "model_basis": "sampling_or_configured",
++      "observations": 117,
++      "provider": "openai",
++      "tokens": {
++        "cache_read": {
++          "known": 9116032,
++          "unknown_rows": 0
++        },
++        "cache_write": {
++          "known": 0,
++          "unknown_rows": 0
++        },
++        "fresh_input": {
++          "known": 127254,
++          "unknown_rows": 0
++        },
++        "output": {
++          "known": 14652,
++          "unknown_rows": 0
++        },
++        "reasoning_output": {
++          "known": 1064,
++          "unknown_rows": 0
++        }
++      }
++    },
++    {
++      "harness": "codex",
++      "model": "gpt-6.2-sol",
++      "model_basis": "sampling_or_configured",
++      "observations": 88,
++      "provider": "openai",
++      "tokens": {
++        "cache_read": {
++          "known": 7881472,
++          "unknown_rows": 0
++        },
++        "cache_write": {
++          "known": 0,
++          "unknown_rows": 0
++        },
++        "fresh_input": {
++          "known": 210098,
++          "unknown_rows": 0
++        },
++        "output": {
++          "known": 24545,
++          "unknown_rows": 0
++        },
++        "reasoning_output": {
++          "known": 1483,
++          "unknown_rows": 0
++        }
++      }
++    }
++  ],
++  "capture_date": "2026-12-07",
++  "coverage": {
++    "issue_units": "Raw rows except conflicting identities, snapshot-only files and source failures.",
++    "issues": {
++      "conflicting_identity": 0,
++      "duplicate_rows": 293,
++      "unsupported_source": 1098
++    },
++    "observations": 905,
++    "project_history_completeness": "unknown",
++    "reviews": {
++      "local_only": {
++        "milestone": {
++          "claude": {
++            "completed": 1
++          },
++          "codex": {},
++          "unknown": {}
++        },
++        "pull_request": {
++          "claude": {},
++          "codex": {},
++          "unknown": {}
++        }
++      },
++      "tracked": {
++        "milestone": {
++          "claude": {
++            "completed": 55,
++            "failed": 3
++          },
++          "codex": {
++            "completed": 39,
++            "ephemeral": 39
++          },
++          "unknown": {}
++        },
++        "pull_request": {
++          "claude": {
++            "completed": 9
++          },
++          "codex": {
++            "completed": 11,
++            "ephemeral": 11
++          },
++          "unknown": {}
++        }
++      },
++      "usage_join_status": "not_attempted"
++    },
++    "sources": {
++      "claude": {
++        "matched_files": 16,
++        "writer": "2.1.334"
++      },
++      "codex": {
++        "matched_files": 17,
++        "writer": "0.174.0-alpha.17"
++      }
++    },
++    "unassigned_phase": 905
++  },
++  "end_utc": "2026-12-07",
++  "schema_version": 1,
++  "snapshot_sha256": "ad7061d209778659561fdff4fec166e8068709856f78a072c05b26fbdc61af8d",
++  "start_utc": "2026-12-06",
++  "totals": {
++    "cache_read": {
++      "known": 74748841,
++      "unknown_rows": 0
++    },
++    "cache_write": {
++      "known": 1127471,
++      "unknown_rows": 0
++    },
++    "fresh_input": {
++      "known": 1467051,
++      "unknown_rows": 0
++    },
++    "output": {
++      "known": 77729,
++      "unknown_rows": 285
++    },
++    "reasoning_output": {
++      "known": 14909,
++      "unknown_rows": 285
++    }
++  }
++}
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-2-historical-holdout.md b/.planning/milestones/development-token-accounting/notes/phase-2-historical-holdout.md
+new file mode 100644
+index 0000000..75387f8
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-2-historical-holdout.md
+@@ -0,0 +1,9 @@
++# Development token history holdout
++
++The December 6, 2026 UTC holdout used the Codex active and archived roots and Claude project transcripts on the operator's local dev-tools machine. The [aggregate report](phase-2-historical-holdout.json) is backed by the private phase-2-historical-holdout-v2.json snapshot in the owner-selected directory. Its digest is in the aggregate. The earlier private snapshot is retained.
++
++There were 905 distinct recovered responses or request observations, all at project scope with unassigned phase. The known subtotal includes 1,467,051 fresh input tokens, 74,748,841 cache-read tokens, 1,127,471 cache-write tokens and 77,729 output tokens. The 14,909 measured reasoning tokens are an output subset. Output and reasoning are unknown for 285 observations. The project lifetime denominator is unknown.
++
++The review inventory includes tracked and local-only classifications for milestones and pull requests. Fifty tracked Codex review launches selected ephemeral mode, so ordinary persistence cannot establish usage for those launches. The census has no observed review-to-usage joins. Raw source exclusions and repeated rows have their own coverage counters, separate from reconciled observations. The snapshot and capture report replayed byte identically after the reviewed scope repairs.
++
++The fresh-checkout intake was demonstrated on synthetic inputs. A mapped file with a corroborating Git commit and content SHA-256 reproduced its known amounts. An unrelated sibling and a nested unrelated Git checkout contributed zero.
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-2-spec.md b/.planning/milestones/development-token-accounting/notes/phase-2-spec.md
+new file mode 100644
+index 0000000..4d514c4
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-2-spec.md
+@@ -0,0 +1,73 @@
++# Phase 2 specification — Recover historical usage
++
++**Status:** Delegated approval (auto=true) after the linked corpus gate is committed.
++
++## Provenance
++
++The milestone plan sections 0–7, 9 and 10 and the Phase 1 record 002-phase-1.md establish the obligations. The Phase 1 source matrix and local metadata check establish the initial writer versions. The Phase 2 corpus is first authored in tests/test_usage_accounting.py.
++
++## Obligations
++
++| Source | Obligation | Discharge |
++|---|---|---|
++| C2 and §9 | Recover and deduplicate both retained trace families, quantify open coverage and document the intake | Focused corpus and bounded dev-tools historical report |
++| §§0, 2, 6 | Keep usage, model, role and attribution provenance distinct, and make conflicts, lineage and interrupted evidence visible | Response identity controls, partial data and conservative reporter |
++| §§3, 5 | Private replay manifest and normalized rows, tracked aggregates, native phase attribution deferred when unsupported, documented migration | Snapshot and pilot report |
++| C2 fresh and in-progress worktrees | A checked historical mapping reproduces totals and an unrelated checkout contributes zero | Repository scope fixture |
++| C2 both review locations | Inventory tracked and local-only, both harnesses and outcomes, with unavailable joins explicit | Review inventory fixture and holdout |
++| Phase 1 refuted premises | A visible cache count is not a new request, and successful reviewer logs need an explicit join | Native-response and review coverage controls |
++
++## Standing design rules
++
++| Rule | Discharge |
++|---|---|
++| Provider evidence governs consumption | Pin the initial writer versions. Keep optional cache and reasoning fields unavailable when absent. |
++| One observation contributes once | Native response identities supersede overlapping snapshots. Quarantine conflicts. |
++| Attribution has provenance | Classify matched worktree or corroborated historical file independently of numeric usage. A match supplies project scope. |
++| Evidence stays local | The replay manifest and per-event observations stay private. The report includes aggregates and digest. |
++| Money has a named basis | Phase 2 shows token amounts. Dated pricing is Phase 4 work. |
++| A script change comes with a test | tests/test_usage_accounting.py invokes the same CLI as an owner. |
++| The plugins are rebuilt, and released under a new version | The shared coders script changes both built plugins. Bump and check the generated release before the phase record. |
++| A wording change says what prompted it | Historical intake instructions derive from the executable fixture and the pilot. |
++| Shared skills stay general | The program accepts arbitrary projects and roots. A dev-tools-only pilot stays in planning. |
++| Both agents read the same file | The shared script ships byte-for-byte in both plugins. |
++| Captures on the site are real output | Source examples use the matching fixture or sanitized pilot result. |
++| The page that describes it is updated too | Update the coders documentation with the new historical command and limitations. |
++
++## Goal
++
++The focused tests exit 0 for disjoint complete and partial measurements, duplicate or conflicting copies, stable replay, mapping and review coverage. A bounded local report exercises both initial versions and records unsupported evidence.
++
++## Design
++
++The importer lives at skills/coders/scripts/usage_accounting.py. Component receipt 0ea34d9c4f0440178c73737ec36166b1 found no importer. Receipt 0e51579f44f3486288997e73d7e6b915 found cleanup.scan for worktree and safe trace walking. Adapt its Git porcelain conventions without depending on the cleanup command. Receipt c46d3bb80ce645b3bc49b95045a3382e located review.rounds; consume its reviewer, state and argv semantics. coders.attribution can corroborate the role once an explicit join is available.
++
++The entry point is main(argv: list[str] | None = None) -> int. Use import --repo PATH --start YYYY-MM-DD --end YYYY-MM-DD --snapshot FILE with optional --codex-root PATH, --claude-root PATH, and --historical-map FILE. A source root selects a harness. Codex root contains sessions and archived_sessions. Claude root contains projects. Dates are UTC and end is exclusive. Write the snapshot outside the selected checkout and report only aggregate JSON to stdout. Write the private file exclusively or accept exact identical bytes on retry. Private normalized data contains source family, version, timestamp, pseudonymous session and response keys, candidate model plus basis, provider, scope, safe issue status and disjoint token buckets. Snapshot schema version is 1. Its date bounds, capture date, selected source labels, fingerprints and normalized observations are separate from the aggregate. A report holds snapshot_sha256, coverage, totals and by_model. Report aggregates summarize known amounts and unknown-row denominators separately.
++
++Fresh lookup defaults to checked Git worktree identities. A historical map is a JSON list of objects containing cwd, commit and sha256. The listed Git commit must be an ancestor of the repository head and the source file digest must match. Mapping explicitly offers a historical cwd and a corroborated, exact file. Use the real worktree list for current matching. Reject symlink sources and simple name-only mappings. Unknown work remains unassigned at project scope only when project association is supported.
++
++Pin Claude Code 2.1.334 transcript fields. Input, cache read and cache write are observed when valid. Assistant streaming or transcript status alone does not establish final output, so preserve output as unknown for these retained sources. Reconcile request and message keys across copies. Pin Codex 0.174.0-alpha.17 direct OpenAI native token_usage_record with response identity. Input includes cache reads, output includes reasoning when supported by the direct source, and cache write is zero or unknown. Mark a nonzero cache-write shape unsupported pending validation. Use response usage only. Snapshot-only rollouts, unknown writer versions and unstated providers remain visible as unsupported. Track exact same copy once and quarantine a same-identity material conflict.
++
++The review census reads committed baseline and local-only review run records across milestone and pull-request scopes. Label missing or unverified joins explicitly. The later collector supplies verified joins. Publish only numeric coverage, safe source versions and model labels, bounds and manifest digest.
++
++## Decisions
++
++D1 accepts bounded project as-of observations with a separate unknown-field count. D2 measures Codex native response-level counters and conservative Claude input buckets under the initial writer contracts. D3 retains native traces locally and pins only safe aggregates publicly. These are delegated under the milestone intake.
++
++## Verification
++
++Run python3.12 -m unittest discover -s tests -p test_usage_accounting.py -v, expected exit 0 after implementation. Both plugin copies must agree at the build check. The dev-tools pilot uses the pinned December 6 UTC holdout and the owner-selected replay root with default source labels. Repeated import produces the same report and snapshot bytes. The focused component, staged and reachability gates apply. Review has one authorized initial round and one follow-up if necessary. The full matrix remains at close.
++
++## Out of scope
++
++Continuous collection, installed phase crossing, live billing, inferred output without evidence and a claim of complete historical coverage.
++
++## Approval instrument
++
++Corpus-first. The concrete fixture inputs and independent assertions are in tests/test_usage_accounting.py. Lock the specification and red corpus before adding the module.
++
++## Implementation finding and delegated verification amendment
++
++Retrying unchanged evidence on a later date refused the existing private file because the newly generated capture date differed. The added focused control exited 1 before the correction. The importer now keeps the original capture date and exact canonical bytes when the rest of the snapshot is unchanged. Changed source or review evidence still requires a different snapshot path. This amendment keeps the pilot bounds and privacy contract in effect.
++
++The independent review exposed an asymmetry in subdirectory discovery and nested Git checkout scope. The importer now inspects candidate Claude project namespaces and corroborates each accepted current cwd with its actual Git top level. A new synthetic normal subdirectory and nested foreign checkout exercise both paths. Changed coverage keeps raw exclusion row counts distinct from reconciled observations. Route-qualified public model names preserve their labels and opaque aliases stay pseudonymous.
+diff --git a/.planning/milestones/development-token-accounting/notes/reviews/phase-2-r1/FINDINGS.md b/.planning/milestones/development-token-accounting/notes/reviews/phase-2-r1/FINDINGS.md
+new file mode 100644
+index 0000000..7e4739a
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/reviews/phase-2-r1/FINDINGS.md
+@@ -0,0 +1,22 @@
++# Findings ledger: phase-2-r1
++
++One row per finding the review returned, under the reviewer's own id. Fill every cell:
++
++- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
++- Class: blocking, hardening or completeness, assigned here, not by the reviewer
++  (review-convergence.md).
++- Disposition: fixed, deferred, rejected or open.
++- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
++  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
++- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
++  for a rejected one.
++
++If the review returned no findings, replace the table with the line: No findings.
++
++| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
++|---|---|---|---|---|---|---|
++| F1 | Claude initiated in a subdirectory is missed | yes | blocking | fixed | follow-up packet | Add candidate namespace discovery and a subdirectory control. |
++| F2 | Nested unrelated Git checkout is counted | yes | blocking | fixed | follow-up packet | Require the actual cwd Git worktree root. |
++| F3 | Later-day retry refuses unchanged evidence | yes | blocking | fixed | follow-up packet | The later-day retry fixture exited 1 before the fix and exits 0 after it. |
++| F4 | Source exclusions use raw rows as their unit | yes | hardening | fixed | follow-up packet | Make counting units explicit. |
++| F5 | Canonical routed model names lose their identity | yes | hardening | fixed | follow-up packet | Add a route-qualified model control and pseudonymize opaque aliases. |
+diff --git a/.planning/milestones/development-token-accounting/notes/reviews/phase-2-r1/review.md b/.planning/milestones/development-token-accounting/notes/reviews/phase-2-r1/review.md
+new file mode 100644
+index 0000000..c819eb1
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/reviews/phase-2-r1/review.md
+@@ -0,0 +1,67 @@
++I've finished the checks. All nine file hashes match the brief, so I read the bytes it names. Plan mode was on, so I wrote no files and created no fixtures. I tested the suspect code by importing the module and calling its functions directly on synthetic values, with bytecode writing turned off. I did not open the existing `FINDINGS.md`, `review.md` or `review.log` in the round folder.
++
++## 1. Findings
++
++**F1: Claude sessions started from a subdirectory are skipped, and nothing records the gap.** `skills/coders/scripts/usage_accounting.py:84-86`
++- **What's wrong:** Claude Code files a transcript under `projects/<encoded launch directory>`. The importer only looks in the folders for the exact worktree roots and mapped directories. A session started in `/work/project/skills` lives in `projects/-work-project-skills`, which is never opened.
++- **Consequence:** That session's tokens are missing from the totals, and no coverage counter goes up. For comparison, the row-level scope check does accept that directory (`scope("/work/project/skills", …)` returns `worktree`, line 69), and a Codex session started there is counted. So the two source families get different scopes, and the "preserves coverage" part of C1 fails.
++- **Reproduce:** run the importer with a Claude transcript at `projects/<encode(repo/skills)>/t.jsonl` whose `cwd` is `repo/skills`. It reports 0 observations. A Codex rollout with the same `cwd` reports 1.
++- **Evidence:** I ran the folder computation and `scope()` in memory (above). I did not build the file fixture.
++
++**F2: Work from an unrelated repository inside the worktree counts as this project's work.** `usage_accounting.py:69`
++- **What's wrong:** Scope is decided with `recorded.is_relative_to(root)` and nothing else. A separate Git checkout under the worktree, such as a gitignored scratch clone or a submodule, is classified as `worktree`.
++- **Consequence:** That checkout's Codex and Claude usage lands in the report. This contradicts "prevents unrelated work from entering the report". The tests only cover an unrelated checkout next to the project, which is handled correctly: `scope("/work/project2", …)` returns `None`.
++- **Reproduce (ran):** `scope("/work/project/scratch/other-repo", {Path("/work/project")}, {})` returns `"worktree"`. It should return `None`, or the code should at least check that the directory's Git top level is one of this project's worktrees.
++
++**F3: Re-running the import on a later day changes the snapshot and fails the retry.** `usage_accounting.py:325`
++- **What's wrong:** `capture_date` is taken from the clock (`datetime.now()`) and is part of the snapshot bytes and therefore of `snapshot_sha256`.
++- **Consequence:** The spec says repeated import gives the same report and snapshot bytes, and that a retry is accepted only if the bytes are identical. With unchanged sources, a re-run on another day:
++  - exits 1 with "snapshot already exists with different evidence" (line 372) when given the same `--snapshot` path;
++  - otherwise produces a different `snapshot_sha256`, so the pinned holdout digest `45b426a6…` cannot be reproduced after its capture day.
++- **Why the tests miss it:** they run both imports on the same day.
++- **Reproduce (ran):** I called `build_snapshot` on this repository twice, with the module's `datetime.now` patched to a later date the second time. The bytes differed (`c40a31828cf9` vs `3f283e1aba26`).
++
++**F4 (low; I read this but did not run it): the coverage counters count raw rows and file copies, not distinct observations.** Lines 118-119, 143-144, 131, 134 and 236.
++- **What's wrong:** Every row in every file increments these counters before deduplication.
++- **Consequence:**
++  - One unsupported Codex response stored in both `sessions/` and `archived_sessions/` adds 2 to `unsupported_source`.
++  - A Claude message split across several content-block rows adds one per row.
++  - So the holdout's `unsupported_source: 1098` cannot be compared with `observations: 905`, which is deduplicated.
++
++**F5 (low; ran): some legitimate model names are reported as `unknown`.** `usage_accounting.py:20,165`
++- **What's wrong:** The model-name pattern rejects names containing `:` or `/`.
++- **Consequence:** `us.anthropic.claude-sonnet-4-5-20250929-v1:0` and `openai/gpt-6.2` both become model `None` with basis `unknown`, so per-model attribution is lost. This only matters if such names appear in the traces, which I could not confirm for these writer versions.
++
++**Style (no input breaks it):**
++- `model != "synthetic"` at line 165 is a branch on one literal name. The value Claude Code actually writes, `<synthetic>`, is already rejected by the pattern, while `synthetic-v2` is accepted. Nothing observable goes wrong.
++- The test fixture builds its folder name with the same regular expression the importer uses (test line 88), so the test cannot catch a wrong encoding.
++
++## 2. What I checked and found true
++
++- **Packet check:** `./check-packet` verified the digests and passed all 4 tests.
++- **Holdout arithmetic:** the totals equal the sum of the per-model rows for every token bucket, and the 905 observations add up.
++- **Matchers I probed:**
++  - `MODEL`: 7 names, results above.
++  - `wanted_time`: `Z`, nanosecond fraction, a `-02:00` offset that crosses midnight (correctly excluded), a space separator, and a timestamp with no time zone (correctly rejected).
++  - `counter`: `True`, `3.0` and `-1` are rejected.
++  - `select_evidence`: with an identical copy and a copy that changes one field, the message is quarantined and both counters are visible.
++  - Sibling-checkout scope: correctly excluded.
++- **Read and judged sound:**
++  - Worktree discovery uses Git's NUL-separated porcelain output, which is the right parser.
++  - Symbolic links are refused through `O_NOFOLLOW` and a resolve check.
++  - Historical mappings require the commit to be an ancestor of HEAD and the file digest to match.
++  - Exact copies are counted once, using a set of fingerprints.
++  - The snapshot is written with exclusive create plus a byte comparison, and its directory must be private.
++  - Claude output stays unknown, and a nonzero Codex cache write is marked unsupported.
++  - The review inventory records whether each run was tracked or local-only, which harness ran it, its outcome and whether it was ephemeral.
++  - `PLUGIN_VERSION` was bumped and the docs section was added.
++
++## 3. What I could not check
++
++- **Built plugin copies:** `plugins/` is not in the packet, so I couldn't confirm the spec's rebuild or byte-for-byte rule.
++- **Real trace formats:** I couldn't confirm the Codex 0.174.0-alpha.17 and Claude Code 2.1.334 formats against real traces, including how Claude encodes long or non-ASCII paths into folder names. The private pilot sources are out of scope.
++- **Review join semantics:** `review_tool.py` is not in the packet, so I couldn't compare the inventory's reading of `state` and `argv` with it.
++- **End-to-end file fixtures for F1 and F4:** these need files on disk, which plan mode and the brief's read-only rule didn't allow.
++- **Plan file and plan approval:** the Write and ExitPlanMode tools weren't available in this session, so I gave this report here instead of writing a plan file.
++
++VERDICT: CHANGES_REQUESTED
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 7b30067..8893a8e 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.54
++0.1.55
+diff --git a/docs/coders.html b/docs/coders.html
+index 0726c30..8b09d3a 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -79,6 +79,10 @@ codex/m	1	1	1	1/1 (1.00)	0/1 (0.00)</pre></div>
+   <div class="terminal"><pre>trial coder	runs	success	paired tasks	primary added	trial added	unmeasured
+ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
+   <p class="caption">Trial section from the phase 6 scratch repository. The comparison covers one task and counts added lines in each implementation.</p>
++  <h2>Recover historical token usage</h2>
++  <p>Use the installed <code>skills/coders/scripts/usage_accounting.py import</code> command with <code>--repo</code>, UTC <code>--start</code> and <code>--end</code> dates, and <code>--snapshot</code> in a private directory outside the current project's worktrees. The end date is exclusive. Pass <code>--codex-root ~/.codex</code> and <code>--claude-root ~/.claude</code> only for local roots you authorize.</p>
++  <p>The snapshot preserves response observations for replay. Standard output contains aggregate token buckets and coverage by source and model. Claude Code transcript output and unsupported writer versions remain unmeasured. Unassigned phases and unattempted review joins are visible alongside the observed subtotal.</p>
++  <p>A fresh checkout can use <code>--historical-map</code> with a JSON list. Each entry identifies a historical <code>cwd</code>, a <code>commit</code> from the destination checkout's history and a <code>sha256</code> of the exact source file. Keep mappings and snapshots private.</p>
+   <h2>Reading the counts</h2>
+   <p>The default exclusions cover planning files and generated component indexes. Configure additional paths in <code>coders_tool.settings.json</code>. Files without historical attribution contribute to <code>unknown</code>. An optional mapping marks credited co-authors as inferred. The table measures lines and depends on the committer’s attribution and Git’s ability to follow moves.</p>
+ </div></section>
+diff --git a/skills/coders/scripts/usage_accounting.py b/skills/coders/scripts/usage_accounting.py
+new file mode 100644
+index 0000000..df7aef4
+--- /dev/null
++++ b/skills/coders/scripts/usage_accounting.py
+@@ -0,0 +1,451 @@
++#!/usr/bin/env python3
++"""Recover bounded project token observations from authorized local traces."""
++
++import argparse
++from collections import Counter, defaultdict
++from datetime import date, datetime, timezone
++from functools import lru_cache
++from hashlib import sha256
++import json
++import os
++from pathlib import Path, PurePosixPath
++import re
++import subprocess
++import sys
++import tempfile
++
++HARNESSES = ("codex", "claude")
++BUCKETS = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
++WRITERS = {"codex": "0.174.0-alpha.17", "claude": "2.1.334"}
++SHA = re.compile(r"[0-9a-f]{64}")
++MODEL = re.compile(r"(?:(?:openai/)?gpt-[0-9][A-Za-z0-9_.-]{0,91}|"
++                   r"o[1-9](?:-[A-Za-z0-9_.-]{1,90})?|"
++                   r"(?:(?:us|eu|apac|global)\.anthropic\.)?"
++                   r"claude-(?:[0-9]|(?:opus|sonnet|haiku|fable)-[0-9])[A-Za-z0-9_.-]{0,80}"
++                   r"(?::[0-9]+)?|codex-auto-review)")
++
++
++def serialize(value):
++    return (json.dumps(value, sort_keys=True, indent=2) + "\n").encode()
++
++
++def digest(value):
++    if isinstance(value, str):
++        value = value.encode()
++    return sha256(value).hexdigest()
++
++
++def git(repo, *args):
++    return subprocess.check_output(["git", "-C", str(repo), *args], stderr=subprocess.DEVNULL)
++
++
++def worktree_roots(repo):
++    raw = git(repo, "worktree", "list", "--porcelain", "-z")
++    return {
++        Path(os.fsdecode(item[9:])).resolve()
++        for item in raw.split(b"\0") if item.startswith(b"worktree ")
++    }
++
++
++def historical_map(repo, path):
++    if path is None:
++        return {}
++    mappings = defaultdict(set)
++    rows = json.loads(path.read_bytes())
++    if not isinstance(rows, list):
++        raise ValueError("expected a historical mapping list")
++    for row in rows:
++        cwd, commit, checksum = row["cwd"], row["commit"], row["sha256"]
++        if (not Path(cwd).is_absolute() or not re.fullmatch(r"[0-9a-f]{40,64}", commit)
++                or not SHA.fullmatch(checksum)):
++            raise ValueError("historical mapping requires an absolute cwd, commit and source digest")
++        try:
++            git(repo, "merge-base", "--is-ancestor", commit, "HEAD")
++        except subprocess.CalledProcessError as error:
++            raise ValueError("historical mapping commit is outside this checkout's history") from error
++        mappings[Path(cwd).resolve()].add(checksum)
++    return mappings
++
++
++@lru_cache(maxsize=512)
++def git_owner(folder):
++    try:
++        return Path(os.fsdecode(git(folder, "rev-parse", "--show-toplevel")).strip()).resolve()
++    except (OSError, subprocess.CalledProcessError):
++        return None
++
++
++def scope(cwd, roots, mappings, checksum=None):
++    if not isinstance(cwd, str) or not Path(cwd).is_absolute():
++        return None
++    try:
++        recorded = Path(cwd).resolve()
++    except (OSError, RuntimeError):
++        return None
++    if any(recorded.is_relative_to(root) for root in roots) and git_owner(recorded) in roots:
++        return "worktree"
++    if recorded in mappings and (checksum is None or checksum in mappings[recorded]):
++        return "historical_file"
++    return None
++
++
++def source_paths(harness, root, roots, mappings):
++    if root is None:
++        return []
++    root = root.expanduser().resolve()
++    if harness == "codex":
++        paths = [*root.glob("sessions/*/*/*/rollout-*.jsonl"),
++                 *root.glob("archived_sessions/rollout-*.jsonl")]
++    else:
++        folders = {re.sub(r"[^A-Za-z0-9-]", "-", str(path)) for path in roots | mappings.keys()}
++        projects = root / "projects"
++        candidates = [folder for folder in projects.glob("*")
++                      if any(folder.name == name or folder.name.startswith(name + "-") for name in folders)]
++        paths = [child for folder in candidates for pattern in ("*.jsonl", "*/subagents/*.jsonl")
++                 for child in folder.glob(pattern)]
++    return sorted({path for path in paths if path.resolve() == path and path.is_file()})
++
++
++def decode(raw):
++    value = json.loads(raw)
++    if not isinstance(value, dict):
++        raise ValueError("trace row must be an object")
++    return value
++
++
++def wanted_time(value, start, end):
++    if not isinstance(value, str):
++        return None
++    try:
++        instant = datetime.fromisoformat(value)
++    except ValueError:
++        return None
++    if instant.tzinfo is None:
++        return None
++    utc = instant.astimezone(timezone.utc)
++    return utc.isoformat() if start <= utc.date() < end else None
++
++
++def counter(usage, key):
++    value = usage.get(key)
++    if value is not None and (type(value) is not int or value < 0):
++        raise ValueError("invalid usage counter")
++    return value
++
++
++def codex_observation(payload, metadata, issues):
++    if metadata.get("cli_version") != WRITERS["codex"] or metadata.get("model_provider") != "openai":
++        issues["unsupported_source"] += 1
++        return None
++    response_id, usage = payload.get("response_id"), payload.get("usage")
++    if not isinstance(response_id, str) or not response_id or not isinstance(usage, dict):
++        issues["unavailable_usage"] += 1
++        return None
++    input_tokens, cached, write, output, reasoning = (
++        counter(usage, field) for field in ("input_tokens", "cached_input_tokens",
++                                             "cache_write_input_tokens", "output_tokens",
++                                             "reasoning_output_tokens")
++    )
++    if write not in (None, 0):
++        issues["unsupported_cache_write"] += 1
++        return None
++    if input_tokens is None or cached is None or output is None:
++        issues["unavailable_usage"] += 1
++        return None
++    if cached > input_tokens or (reasoning is not None and reasoning > output):
++        raise ValueError("invalid inclusive usage")
++    return (response_id, payload.get("thread_id") or metadata.get("id"), payload.get("model"),
++            "sampling_or_configured", "openai", (input_tokens - cached, cached, write, output, reasoning))
++
++
++def claude_observation(row, issues):
++    if row.get("version") != WRITERS["claude"]:
++        issues["unsupported_source"] += 1
++        return None
++    message = row.get("message")
++    if not isinstance(message, dict) or not isinstance(message.get("usage"), dict):
++        issues["unavailable_usage"] += 1
++        return None
++    request, message_id = row.get("requestId"), message.get("id")
++    if not all(isinstance(part, str) and part for part in (request, message_id)):
++        issues["unavailable_usage"] += 1
++        return None
++    amounts = tuple(counter(message["usage"], field) for field in
++                    ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
++    if all(value is None for value in amounts):
++        issues["unavailable_usage"] += 1
++        return None
++    return (json.dumps([request, message_id]), row.get("sessionId"), message.get("model"),
++            "transcript_model", None, (*amounts, None, None))
++
++
++def normalized(harness, observation, at, basis):
++    identity, session, model, model_basis, provider, amounts = observation
++    if not isinstance(model, str) or not model or model in {"synthetic", "<synthetic>"}:
++        model = None
++    elif not MODEL.fullmatch(model):
++        model = "alias-" + digest(model)[:24]
++        model_basis = "pseudonymous_alias"
++    return {
++        "id": digest(harness + ":" + identity), "harness": harness,
++        "source_version": WRITERS[harness], "timestamp": at,
++        "session": digest(harness + ":" + session) if isinstance(session, str) and session else None,
++        "model": model, "model_basis": model_basis if model else "unknown", "provider": provider,
++        "role": "unknown", "phase": None, "scope": "project", "scope_basis": basis,
++        "usage_basis": "partial" if any(amount is None for amount in amounts[:4]) else "observed",
++        "tokens": dict(zip(BUCKETS, amounts)),
++    }
++
++
++def read_file(harness, path, roots, mappings, start, end, issues):
++    observations = []
++    metadata = {}
++    try:
++        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as stream:
++            first = stream.readline()
++            if harness == "codex":
++                header = decode(first)
++                candidate = header.get("payload")
++                if header.get("type") != "session_meta" or not isinstance(candidate, dict):
++                    issues["unusable_header"] += 1
++                    return None, observations
++                metadata = candidate
++                if not scope(metadata.get("cwd"), roots, mappings):
++                    return None, observations
++            if harness == "claude":
++                prefix = [first]
++                for line in stream:
++                    try:
++                        candidate = decode(prefix[-1]).get("cwd")
++                    except (ValueError, UnicodeError):
++                        candidate = None
++                    if candidate:
++                        if not scope(candidate, roots, mappings):
++                            return None, observations
++                        prefix.append(line)
++                        break
++                    prefix.append(line)
++                raw = b"".join(prefix) + stream.read()
++            else:
++                raw = first + stream.read()
++    except (OSError, ValueError):
++        issues["unreadable_or_malformed_source"] += 1
++        return None, observations
++    checksum = digest(raw)
++    matched_activity = False
++    had_snapshot = had_native = False
++    codex_basis = scope(metadata.get("cwd"), roots, mappings, checksum)
++    if harness == "codex" and codex_basis is None:
++        return None, observations
++    for line in raw.splitlines():
++        try:
++            row = decode(line)
++        except (ValueError, UnicodeError):
++            issues["malformed_rows"] += 1
++            continue
++        at = wanted_time(row.get("timestamp"), start, end)
++        if not at:
++            continue
++        if harness == "codex":
++            basis = codex_basis
++            payload = row.get("payload")
++            if not isinstance(payload, dict):
++                continue
++            had_snapshot |= row.get("type") == "event_msg" and payload.get("type") == "token_count"
++            relevant = row.get("type") == "token_usage_record"
++            had_native |= relevant
++        else:
++            basis = scope(row.get("cwd"), roots, mappings, checksum)
++            relevant = row.get("type") == "assistant"
++        if not basis:
++            continue
++        matched_activity = True
++        if not relevant:
++            continue
++        try:
++            observation = (codex_observation(payload, metadata, issues) if harness == "codex"
++                           else claude_observation(row, issues))
++        except ValueError:
++            issues["invalid_usage"] += 1
++            continue
++        if observation:
++            observations.append(normalized(harness, observation, at, basis))
++    if had_snapshot and not had_native:
++        issues["snapshot_only"] += 1
++    return checksum if matched_activity else None, observations
++
++
++def review_patterns():
++    for label, pattern in (
++        ("milestone", ".planning/milestones/*/notes/reviews/*/run.json"),
++        ("pull_request", ".planning/reviews/pr-*/run.json"),
++    ):
++        yield label, pattern
++
++
++def review_inventory(repo):
++    inventory = {basis: {place: {tool: Counter() for tool in (*HARNESSES, "unknown")}
++                         for place, _ in review_patterns()} for basis in ("tracked", "local_only")}
++    tracked = {os.fsdecode(name) for name in
++               git(repo, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", ".planning").split(b"\0")}
++    for place, pattern in review_patterns():
++        tracked_here = {name for name in tracked if PurePosixPath(name).match(pattern)}
++        local_here = {path.relative_to(repo).as_posix() for path in repo.glob(pattern)
++                      if path.is_file() and path.resolve() == path}
++        for name in sorted(tracked_here | local_here):
++            basis = "tracked" if name in tracked_here else "local_only"
++            try:
++                raw = git(repo, "show", f"HEAD:{name}") if basis == "tracked" else (repo / name).read_bytes()
++                data = decode(raw)
++            except (ValueError, OSError, subprocess.CalledProcessError):
++                inventory[basis][place]["unknown"]["unreadable"] += 1
++                continue
++            tool = data.get("reviewer")
++            counts = inventory[basis][place][tool if tool in HARNESSES else "unknown"]
++            state = data.get("state")
++            counts[{"done": "completed", "failed": "failed"}.get(state, "other")] += 1
++            argv = data.get("argv")
++            if isinstance(argv, list) and "--ephemeral" in argv:
++                counts["ephemeral"] += 1
++    inventory["usage_join_status"] = "not_attempted"
++    return inventory
++
++
++def equivalent(first, second):
++    keys = ("harness", "provider", "model", "model_basis", "tokens")
++    return all(first[key] == second[key] for key in keys)
++
++
++def select_evidence(files, issues):
++    selected, conflicts = {}, set()
++    for event in sorted(files, key=lambda row: (row["id"], row["timestamp"], serialize(row))):
++        identity = event["id"]
++        prior = selected.setdefault(identity, event)
++        if prior is event:
++            continue
++        if not equivalent(prior, event):
++            conflicts.add(identity)
++        else:
++            issues["duplicate_rows"] += 1
++    issues["conflicting_identity"] += len(conflicts)
++    return [event for key, event in selected.items() if key not in conflicts]
++
++
++def summarize(events):
++    return {bucket: {
++        "known": sum(row["tokens"][bucket] or 0 for row in events),
++        "unknown_rows": sum(row["tokens"][bucket] is None for row in events),
++    } for bucket in BUCKETS}
++
++
++def build_snapshot(args):
++    repo = Path(os.fsdecode(git(args.repo, "rev-parse", "--show-toplevel")).strip()).resolve()
++    roots, mappings = worktree_roots(repo), historical_map(repo, args.historical_map)
++    destination = args.snapshot.expanduser().absolute().resolve()
++    if any(destination.is_relative_to(root) for root in roots):
++        raise ValueError("the private snapshot must be outside the project's worktrees")
++    observations, sources = [], {}
++    issues = Counter()
++    for harness, root in (("codex", args.codex_root), ("claude", args.claude_root)):
++        if root is None:
++            continue
++        manifest = set()
++        source_issues = Counter()
++        for path in source_paths(harness, root, roots, mappings):
++            checksum, observed = read_file(harness, path, roots, mappings, args.start, args.end, source_issues)
++            if checksum:
++                manifest.add(checksum)
++            observations.extend(observed)
++        sources[harness] = {"writer": WRITERS[harness], "fingerprints": sorted(manifest)}
++        issues.update(source_issues)
++    selected = select_evidence(observations, issues)
++    return {"schema_version": 1, "start_utc": args.start.isoformat(), "end_utc": args.end.isoformat(),
++            "capture_date": datetime.now(timezone.utc).date().isoformat(), "sources": sources,
++            "observations": selected, "issues": dict(sorted(issues.items())), "reviews": review_inventory(repo)}
++
++
++def report(snapshot):
++    events = snapshot["observations"]
++    grouped = defaultdict(list)
++    for row in events:
++        grouped[(row["harness"], row["provider"] or "unknown", row["model"] or "unknown",
++                 row["model_basis"])].append(row)
++    return {
++        "schema_version": snapshot["schema_version"],
++        "start_utc": snapshot["start_utc"], "end_utc": snapshot["end_utc"],
++        "capture_date": snapshot["capture_date"],
++        "snapshot_sha256": digest(serialize(snapshot)),
++        "totals": summarize(events),
++        "by_model": [
++            {"harness": harness, "provider": provider, "model": model, "model_basis": basis,
++             "observations": len(rows), "tokens": summarize(rows)}
++            for (harness, provider, model, basis), rows in sorted(grouped.items())
++        ],
++        "coverage": {
++            "observations": len(events), "unassigned_phase": sum(row["phase"] is None for row in events),
++            "project_history_completeness": "unknown", "issues": snapshot["issues"],
++            "issue_units": "Raw rows except conflicting identities, snapshot-only files and source failures.",
++            "sources": {name: {"writer": item["writer"], "matched_files": len(item["fingerprints"])}
++                        for name, item in snapshot["sources"].items()},
++            "reviews": snapshot["reviews"],
++        },
++    }
++
++
++def write_private(path, snapshot):
++    raw = serialize(snapshot)
++    path = path.expanduser().absolute()
++    if path.parent.resolve() != path.parent:
++        raise ValueError("snapshot directory cannot be symlinked")
++    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
++    if path.parent.stat().st_mode & 0o077:
++        raise ValueError("snapshot directory must be private and cannot be symlinked")
++    fd, name = tempfile.mkstemp(prefix=".usage-snapshot-", dir=path.parent)
++    pending = Path(name)
++    try:
++        with os.fdopen(fd, "wb") as stream:
++            stream.write(raw)
++        try:
++            os.link(pending, path)
++        except FileExistsError:
++            if path.is_symlink() or path.stat().st_mode & 0o077:
++                raise ValueError("snapshot already exists with unsafe permissions")
++            recorded = path.read_bytes()
++            existing = decode(recorded)
++            date.fromisoformat(existing["capture_date"])
++            if existing != {**snapshot, "capture_date": existing["capture_date"]}:
++                raise ValueError("snapshot already exists with different evidence")
++            if recorded != serialize(existing):
++                raise ValueError("snapshot bytes differ from canonical encoding")
++            return existing
++    finally:
++        pending.unlink()
++    return snapshot
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    commands = parser.add_subparsers(dest="command", required=True)
++    importer = commands.add_parser("import", help="collect bounded local historical usage")
++    importer.add_argument("--repo", type=Path, default=Path.cwd())
++    importer.add_argument("--start", type=date.fromisoformat, required=True)
++    importer.add_argument("--end", type=date.fromisoformat, required=True)
++    importer.add_argument("--snapshot", type=Path, required=True)
++    importer.add_argument("--codex-root", type=Path)
++    importer.add_argument("--claude-root", type=Path)
++    importer.add_argument("--historical-map", type=Path)
++    args = parser.parse_args(argv)
++    if args.start >= args.end or not (args.codex_root or args.claude_root):
++        parser.error("specify an increasing UTC date window and at least one source root")
++    try:
++        snapshot = build_snapshot(args)
++        snapshot = write_private(args.snapshot, snapshot)
++    except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
++        print(f"usage accounting: {error}", file=sys.stderr)
++        return 1
++    sys.stdout.buffer.write(serialize(report(snapshot)))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/tests/test_usage_accounting.py b/tests/test_usage_accounting.py
+new file mode 100644
+index 0000000..f79aa91
+--- /dev/null
++++ b/tests/test_usage_accounting.py
+@@ -0,0 +1,204 @@
++"""Historical token-accounting contract through the standalone importer."""
++import hashlib
++import json
++from pathlib import Path
++import re
++import shutil
++import subprocess
++import sys
++import tempfile
++import unittest
++
++
++SCRIPT = Path(__file__).resolve().parents[1] / "skills/coders/scripts/usage_accounting.py"
++STAMP = "2026-12-06T22:12:00Z"
++SECRET = "fixture prompt content must never persist"
++
++
++def git(root, *args):
++    return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
++
++
++def rows(path, *events):
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_text("".join(json.dumps(event) + "\n" for event in events))
++    return path
++
++
++def codex_header(repo):
++    return {"timestamp": STAMP, "type": "session_meta", "payload": {
++        "cwd": str(repo), "id": "thread-1", "cli_version": "0.174.0-alpha.17",
++        "model_provider": "openai",
++    }}
++
++
++def codex_usage(response="response-1", count=100):
++    return {"timestamp": STAMP, "type": "token_usage_record", "payload": {
++        "thread_id": "thread-1", "response_id": response, "turn_id": "turn-1",
++        "model": "example-codex", "usage": {
++            "input_tokens": count, "cached_input_tokens": 40, "cache_write_input_tokens": 0,
++            "output_tokens": 10, "reasoning_output_tokens": 5,
++        },
++        "thread_token_usage": {"input_tokens": 10000}, "unretained": SECRET,
++    }}
++
++
++def claude_message(repo, request="request-a", count=10):
++    return {"timestamp": STAMP, "type": "assistant", "version": "2.1.334",
++            "cwd": str(repo), "sessionId": "claude-session", "requestId": request,
++            "message": {"id": request + "-message", "model": "example-claude",
++                        "usage": {"input_tokens": count, "cache_read_input_tokens": 20,
++                                  "cache_creation_input_tokens": 3, "output_tokens": 99},
++                        "content": SECRET}}
++
++
++class HistoricalUsageTest(unittest.TestCase):
++    def setUp(self):
++        self.scratch = tempfile.TemporaryDirectory()
++        self.addCleanup(self.scratch.cleanup)
++        self.base = Path(self.scratch.name).resolve()
++        self.repo = self.base / "project"
++        self.repo.mkdir()
++        git(self.repo, "init", "-q")
++        git(self.repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
++            "commit", "-q", "--allow-empty", "-m", "shared fixture baseline")
++        self.codex = self.base / "codex"
++        self.claude = self.base / "claude"
++        self.snapshot = self.base / "private" / "holdout.json"
++
++    def cli(self, *, repo=None, snapshot=None, extra=()):
++        result = subprocess.run([sys.executable, str(SCRIPT), "import",
++                                 "--repo", str(repo or self.repo),
++                                 "--start", "2026-12-06", "--end", "2026-12-07",
++                                 "--codex-root", str(self.codex),
++                                 "--claude-root", str(self.claude),
++                                 "--snapshot", str(snapshot or self.snapshot), *extra],
++                                text=True, capture_output=True, check=False)
++        self.assertEqual(result.returncode, 0, result.stderr)
++        return json.loads(result.stdout)
++
++    def seed(self):
++        active = rows(self.codex / "sessions/2026/12/06/rollout-a.jsonl",
++                      codex_header(self.repo), codex_usage(),
++                      {"timestamp": STAMP, "type": "event_msg", "payload": {
++                          "type": "token_count", "info": {"total_token_usage": {"input_tokens": 10000}}}})
++        archived = self.codex / "archived_sessions" / "rollout-a.jsonl"
++        archived.parent.mkdir()
++        shutil.copyfile(active, archived)
++        folder = re.sub(r"[^A-Za-z0-9-]", "-", str(self.repo))
++        raw = claude_message(self.repo)
++        rows(self.claude / "projects" / folder / "thread.jsonl", raw, raw)
++        return active
++
++    def test_disjoint_totals_duplicates_and_idempotent_private_replay(self):
++        self.seed()
++        report = self.cli()
++        first = self.snapshot.read_bytes()
++        self.assertEqual(self.cli(), report)
++        self.assertEqual(self.snapshot.read_bytes(), first)
++        self.assertEqual(report["snapshot_sha256"], hashlib.sha256(first).hexdigest())
++        amounts = report["totals"]
++        self.assertEqual(amounts["fresh_input"], {"known": 70, "unknown_rows": 0})
++        self.assertEqual(amounts["cache_read"], {"known": 60, "unknown_rows": 0})
++        self.assertEqual(amounts["cache_write"], {"known": 3, "unknown_rows": 0})
++        self.assertEqual(amounts["output"], {"known": 10, "unknown_rows": 1})
++        self.assertEqual(amounts["reasoning_output"], {"known": 5, "unknown_rows": 1})
++        self.assertEqual(report["coverage"]["observations"], 2)
++        self.assertNotIn(SECRET, first.decode())
++        self.assertNotIn(str(self.repo), first.decode())
++        self.assertNotIn("response-1", first.decode())
++        self.assertNotIn(SECRET, json.dumps(report))
++        self.assertEqual(self.snapshot.stat().st_mode & 0o777, 0o600)
++
++    def test_unknown_model_alias_does_not_publish_raw_value(self):
++        opaque = "private-account-token-sentinel"
++        event = codex_usage()
++        event["payload"]["model"] = opaque
++        rows(self.codex / "sessions/2026/12/06/rollout-alias.jsonl",
++             codex_header(self.repo), event)
++        report = self.cli()
++        self.assertNotIn(opaque, json.dumps(report))
++        self.assertNotIn(opaque, self.snapshot.read_text())
++        self.assertTrue(report["by_model"][0]["model"].startswith("alias-"))
++
++    def test_subdirectory_scope_excludes_nested_repository(self):
++        cwd = self.repo / "normal"
++        cwd.mkdir()
++        unrelated = self.repo / "foreign"
++        unrelated.mkdir()
++        git(unrelated, "init", "-q")
++        base_folder = str(self.repo).replace("/", "-").replace(".", "-").replace("_", "-")
++        rows(self.claude / "projects" / (base_folder + "-normal") / "session.jsonl",
++             claude_message(cwd))
++        rows(self.claude / "projects" / (base_folder + "-foreign") / "session.jsonl",
++             claude_message(unrelated, request="foreign-caller", count=5000))
++        rows(self.codex / "sessions/2026/12/06/rollout-foreign.jsonl",
++             codex_header(unrelated), codex_usage("foreign-response"))
++        report = self.cli()
++        self.assertEqual(report["coverage"]["observations"], 1)
++        self.assertEqual(report["totals"]["fresh_input"]["known"], 10)
++
++    def test_recognized_route_preserves_model_identifier(self):
++        self.seed()
++        folder = re.sub(r"[^A-Za-z0-9-]", "-", str(self.repo))
++        event = claude_message(self.repo, request="routed-model")
++        model = "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
++        event["message"]["model"] = model
++        rows(self.claude / "projects" / folder / "routed.jsonl", event)
++        self.assertIn(model, {row["model"] for row in self.cli()["by_model"]})
++
++    def test_unchanged_evidence_reuses_original_capture_date(self):
++        self.seed()
++        self.cli()
++        original = json.loads(self.snapshot.read_bytes())
++        original["capture_date"] = "2000-01-01"
++        self.snapshot.write_bytes((json.dumps(original, indent=2, sort_keys=True) + "\n").encode())
++        original_bytes = self.snapshot.read_bytes()
++        replayed = self.cli()
++        self.assertEqual(replayed["capture_date"], "2000-01-01")
++        self.assertEqual(replayed["snapshot_sha256"], hashlib.sha256(original_bytes).hexdigest())
++        self.assertEqual(self.snapshot.read_bytes(), original_bytes)
++
++    def test_conflicts_uncaptured_and_unrelated_work(self):
++        self.seed()
++        rows(self.codex / "sessions/2026/12/06/rollout-conflict.jsonl",
++             codex_header(self.repo), codex_usage(count=101))
++        rows(self.codex / "sessions/2026/12/06/rollout-unrelated.jsonl",
++             codex_header(self.base / "unrelated"), codex_usage("foreign-response"))
++        rows(self.codex / "sessions/2026/12/06/rollout-unknown.jsonl",
++             {"timestamp": STAMP, "type": "session_meta",
++              "payload": {"cwd": str(self.repo), "id":"other", "cli_version": "9.0.0"}},
++             codex_usage("unsupported-response"))
++        report = self.cli()
++        self.assertEqual(report["coverage"]["observations"], 1)
++        self.assertEqual(report["coverage"]["issues"]["conflicting_identity"], 1)
++        self.assertEqual(report["coverage"]["issues"]["unsupported_source"], 1)
++        self.assertEqual(report["totals"]["fresh_input"], {"known": 10, "unknown_rows": 0})
++
++    def test_historical_mapping_and_unrelated_checkout(self):
++        active = self.seed()
++        fresh = self.base / "fresh"
++        git(self.base, "clone", "-q", str(self.repo), str(fresh))
++        without = self.cli(repo=fresh, snapshot=self.base/"none"/"nothing.json")
++        self.assertEqual(without["coverage"]["observations"], 0)
++        mapping = self.base / "mapping.json"
++        mapping.write_text(json.dumps([{"cwd": str(self.repo), "commit": git(self.repo, "rev-parse", "HEAD"),
++                                        "sha256": hashlib.sha256(active.read_bytes()).hexdigest()}]))
++        mapped = self.cli(repo=fresh, snapshot=self.base/"mapped"/"replay.json",
++                          extra=("--historical-map", str(mapping)))
++        self.assertEqual(mapped["totals"]["fresh_input"], {"known": 60, "unknown_rows": 0})
++        self.assertEqual(mapped["coverage"]["observations"], 1)
++
++    def test_review_inventory_tracks_both_locations_and_origin(self):
++        relative = Path(".planning/milestones/fixture/notes/reviews/phase-1-r1/run.json")
++        rows(self.repo / relative, {"reviewer": "codex", "state": "done", "argv": ["codex", "--ephemeral"]})
++        git(self.repo, "add", str(relative))
++        git(self.repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
++            "commit", "-qm", "review fixture")
++        rows(self.repo / ".planning/reviews/pr-33-r1/run.json",
++             {"reviewer": "claude", "state": "failed", "argv": ["claude"]})
++        inventory = self.cli()["coverage"]["reviews"]
++        self.assertEqual(inventory["tracked"]["milestone"]["codex"]["completed"], 1)
++        self.assertEqual(inventory["tracked"]["milestone"]["codex"]["ephemeral"], 1)
++        self.assertEqual(inventory["local_only"]["pull_request"]["claude"]["failed"], 1)
++        self.assertEqual(inventory["usage_join_status"], "not_attempted")

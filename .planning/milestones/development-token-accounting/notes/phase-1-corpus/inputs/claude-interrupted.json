@@ -1,0 +1,31 @@
+{
+  "case": "claude-interrupted",
+  "harness": "claude",
+  "source_version": "synthetic-v1",
+  "events": [
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "a",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "request_id": "request-a",
+      "message_id": "message-a",
+      "terminal": false,
+      "usage": {
+        "input_tokens": 50,
+        "output_tokens": 1
+      },
+      "project_scope": true
+    },
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "b",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "request_id": "request-b",
+      "message_id": "message-b",
+      "terminal": false,
+      "project_scope": true
+    }
+  ]
+}

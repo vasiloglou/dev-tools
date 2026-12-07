@@ -1,0 +1,521 @@
+[
+  {
+    "case": "claude-buckets",
+    "rows": [
+      {
+        "case": "claude-buckets",
+        "harness": "claude",
+        "provider": "anthropic",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "a",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "phase_id": "phase-1",
+        "model": "example-model",
+        "model_basis": "reported",
+        "scope": "phase",
+        "scope_basis": "explicit",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 50,
+          "cache_read": 40,
+          "cache_write": 10,
+          "output": 10,
+          "reasoning_output": null
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "case": "claude-interrupted",
+    "rows": [
+      {
+        "case": "claude-interrupted",
+        "harness": "claude",
+        "provider": "anthropic",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [
+          "nonterminal"
+        ],
+        "event_id": "a",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "phase_id": null,
+        "model": null,
+        "model_basis": "unknown",
+        "scope": "project",
+        "scope_basis": "corroborated",
+        "usage_basis": "partial",
+        "tokens": {
+          "fresh_input": 50,
+          "cache_read": null,
+          "cache_write": null,
+          "output": null,
+          "reasoning_output": null
+        }
+      }
+    ],
+    "issues": [
+      {
+        "event_id": "b",
+        "reason": "unavailable",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "request_id": "request-b",
+        "message_id": "message-b"
+      }
+    ]
+  },
+  {
+    "case": "claude-priced",
+    "rows": [
+      {
+        "case": "claude-priced",
+        "harness": "claude",
+        "provider": "anthropic",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "a",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "phase_id": null,
+        "model": "example-model",
+        "model_basis": "reported",
+        "scope": "project",
+        "scope_basis": "corroborated",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 50,
+          "cache_read": 40,
+          "cache_write": 10,
+          "output": 10,
+          "reasoning_output": null
+        },
+        "pricing": {
+          "basis": "synthetic USD per million",
+          "micro_usd": 210,
+          "status": "priced"
+        }
+      },
+      {
+        "case": "claude-priced",
+        "harness": "claude",
+        "provider": "anthropic",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "b",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "phase_id": null,
+        "model": "example-model",
+        "model_basis": "reported",
+        "scope": "project",
+        "scope_basis": "corroborated",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 50,
+          "cache_read": 40,
+          "cache_write": 10,
+          "output": 10,
+          "reasoning_output": null
+        },
+        "pricing": {
+          "basis": "synthetic USD per million",
+          "micro_usd": null,
+          "status": "missing_cache_write_ttl"
+        }
+      },
+      {
+        "case": "claude-priced",
+        "harness": "claude",
+        "provider": "anthropic",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "c",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "phase_id": null,
+        "model": "example-model",
+        "model_basis": "reported",
+        "scope": "project",
+        "scope_basis": "corroborated",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 50,
+          "cache_read": 40,
+          "cache_write": 10,
+          "output": 10,
+          "reasoning_output": null
+        },
+        "pricing": {
+          "basis": "synthetic USD per million",
+          "micro_usd": null,
+          "status": "missing_tier"
+        }
+      },
+      {
+        "case": "claude-priced",
+        "harness": "claude",
+        "provider": "anthropic",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "d",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "phase_id": null,
+        "model": null,
+        "model_basis": "unknown",
+        "scope": "project",
+        "scope_basis": "corroborated",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 50,
+          "cache_read": 40,
+          "cache_write": 10,
+          "output": 10,
+          "reasoning_output": null
+        },
+        "pricing": {
+          "basis": "synthetic USD per million",
+          "micro_usd": null,
+          "status": "missing_model"
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "case": "claude-repeated",
+    "rows": [
+      {
+        "case": "claude-repeated",
+        "harness": "claude",
+        "provider": "anthropic",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "b",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "phase_id": null,
+        "model": null,
+        "model_basis": "unknown",
+        "scope": "project",
+        "scope_basis": "corroborated",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 50,
+          "cache_read": 40,
+          "cache_write": 10,
+          "output": 10,
+          "reasoning_output": null
+        }
+      }
+    ],
+    "issues": [
+      {
+        "event_id": "c",
+        "reason": "inherited",
+        "run_id": "run-a",
+        "session_id": "session-fork",
+        "request_id": "request-a",
+        "message_id": "message-a"
+      }
+    ]
+  },
+  {
+    "case": "codex-attribution",
+    "rows": [
+      {
+        "case": "codex-attribution",
+        "harness": "codex",
+        "provider": "openai",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "a",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "phase_id": "phase-1",
+        "model": "example-model",
+        "model_basis": "reported",
+        "scope": "phase",
+        "scope_basis": "explicit",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 60,
+          "cache_read": 40,
+          "cache_write": null,
+          "output": 10,
+          "reasoning_output": 5
+        }
+      },
+      {
+        "case": "codex-attribution",
+        "harness": "codex",
+        "provider": "openai",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [
+          "phase_conflict"
+        ],
+        "event_id": "b",
+        "run_id": "run-b",
+        "session_id": "session-b",
+        "phase_id": null,
+        "model": "declared-model",
+        "model_basis": "declared",
+        "scope": "project",
+        "scope_basis": "corroborated",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 60,
+          "cache_read": 40,
+          "cache_write": null,
+          "output": 10,
+          "reasoning_output": 5
+        }
+      },
+      {
+        "case": "codex-attribution",
+        "harness": "codex",
+        "provider": "openai",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "c",
+        "run_id": "run-c",
+        "session_id": "session-c",
+        "phase_id": "phase-2",
+        "model": "second-model",
+        "model_basis": "reported",
+        "scope": "phase",
+        "scope_basis": "explicit",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 60,
+          "cache_read": 40,
+          "cache_write": null,
+          "output": 10,
+          "reasoning_output": 5
+        }
+      },
+      {
+        "case": "codex-attribution",
+        "harness": "codex",
+        "provider": "openai",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "d",
+        "run_id": "run-d",
+        "session_id": "session-d",
+        "phase_id": null,
+        "model": "example-model",
+        "model_basis": "reported",
+        "scope": "unknown",
+        "scope_basis": "unknown",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 60,
+          "cache_read": 40,
+          "cache_write": null,
+          "output": 10,
+          "reasoning_output": 5
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "case": "codex-buckets",
+    "rows": [
+      {
+        "case": "codex-buckets",
+        "harness": "codex",
+        "provider": "openai",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "a",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "phase_id": "phase-1",
+        "model": "example-model",
+        "model_basis": "reported",
+        "scope": "phase",
+        "scope_basis": "explicit",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 60,
+          "cache_read": 40,
+          "cache_write": null,
+          "output": 10,
+          "reasoning_output": 5
+        }
+      },
+      {
+        "case": "codex-buckets",
+        "harness": "codex",
+        "provider": "openai",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "b",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "phase_id": null,
+        "model": null,
+        "model_basis": "unknown",
+        "scope": "project",
+        "scope_basis": "corroborated",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 40,
+          "cache_read": 10,
+          "cache_write": null,
+          "output": 3,
+          "reasoning_output": 0
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "case": "codex-cache-write",
+    "rows": [
+      {
+        "case": "codex-cache-write",
+        "harness": "codex",
+        "provider": "openai",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "a",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "phase_id": "phase-1",
+        "model": "example-model",
+        "model_basis": "reported",
+        "scope": "phase",
+        "scope_basis": "explicit",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 50,
+          "cache_read": 40,
+          "cache_write": 10,
+          "output": 10,
+          "reasoning_output": 5
+        }
+      }
+    ],
+    "issues": []
+  },
+  {
+    "case": "codex-repeated",
+    "rows": [
+      {
+        "case": "codex-repeated",
+        "harness": "codex",
+        "provider": "openai",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "a",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "phase_id": null,
+        "model": null,
+        "model_basis": "unknown",
+        "scope": "project",
+        "scope_basis": "corroborated",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 60,
+          "cache_read": 40,
+          "cache_write": null,
+          "output": 10,
+          "reasoning_output": 5
+        }
+      },
+      {
+        "case": "codex-repeated",
+        "harness": "codex",
+        "provider": "openai",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "e",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "phase_id": null,
+        "model": null,
+        "model_basis": "unknown",
+        "scope": "project",
+        "scope_basis": "corroborated",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 20,
+          "cache_read": 0,
+          "cache_write": null,
+          "output": 1,
+          "reasoning_output": 0
+        }
+      }
+    ],
+    "issues": [
+      {
+        "event_id": "a",
+        "reason": "inherited",
+        "run_id": "run-fork",
+        "session_id": "session-fork",
+        "segment": "segment-a"
+      },
+      {
+        "event_id": "b",
+        "reason": "repeated_total",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "segment": "segment-a"
+      },
+      {
+        "event_id": "c",
+        "reason": "synthetic",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "segment": "segment-a"
+      },
+      {
+        "event_id": "d",
+        "reason": "unreconciled_delta",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "segment": "segment-a"
+      }
+    ]
+  }
+]

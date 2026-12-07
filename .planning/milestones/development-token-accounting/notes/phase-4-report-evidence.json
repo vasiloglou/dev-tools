@@ -1,0 +1,98 @@
+{
+  "historical": {
+    "exact_report_replay": true,
+    "pricing": {
+      "estimated_usd": null,
+      "priced_observations": 0,
+      "unpriced": {
+        "unmeasured_model": 905
+      }
+    },
+    "snapshot_sha256": "97d7306340f4ae3e257ddce1e750db06d811171c854e36fcd728f6900b75b66f",
+    "total_observations": 905,
+    "unassigned_phase": 905
+  },
+  "synthetic": {
+    "pricing": {
+      "by_provider": {
+        "anthropic": "0.0005825",
+        "openai": "0.000429"
+      },
+      "currency": "USD",
+      "estimated_usd": "0.0010115",
+      "label": "API-equivalent estimate",
+      "priced_observations": 2,
+      "rate_card_sha256": "b5e54528a9d25eb9bddce50b06cd582c9354845bbad4c522866f7d24d38dba01",
+      "scenario_date": "2026-12-06",
+      "sources": [
+        {
+          "effective_as_of": "2026-12-06",
+          "model": "claude-opus-4-8",
+          "provider": "anthropic",
+          "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "tier": "standard_short"
+        },
+        {
+          "effective_as_of": "2026-12-06",
+          "model": "gpt-6.2-sol",
+          "provider": "openai",
+          "source_url": "https://developers.openai.com/api/docs/pricing?latest-pricing=standard",
+          "tier": "standard_short"
+        }
+      ],
+      "unit": "per_million_tokens",
+      "unpriced": {
+        "missing_cache_write_ttl": 1,
+        "missing_rate": 1,
+        "missing_tier": 1,
+        "unknown_tokens": 1,
+        "unmeasured_model": 1
+      },
+      "unpriced_tokens": {
+        "cache_read": {
+          "known": 4,
+          "unknown_rows": 0
+        },
+        "cache_write": {
+          "known": 3,
+          "unknown_rows": 0
+        },
+        "fresh_input": {
+          "known": 18,
+          "unknown_rows": 0
+        },
+        "output": {
+          "known": 20,
+          "unknown_rows": 1
+        },
+        "reasoning_output": {
+          "known": 3,
+          "unknown_rows": 2
+        }
+      }
+    },
+    "project_tokens": {
+      "cache_read": {
+        "known": 84,
+        "unknown_rows": 0
+      },
+      "cache_write": {
+        "known": 23,
+        "unknown_rows": 0
+      },
+      "fresh_input": {
+        "known": 168,
+        "unknown_rows": 0
+      },
+      "output": {
+        "known": 50,
+        "unknown_rows": 1
+      },
+      "reasoning_output": {
+        "known": 11,
+        "unknown_rows": 2
+      }
+    },
+    "total_observations": 7
+  }
+}

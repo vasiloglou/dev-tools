@@ -27,11 +27,14 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - allow baseline: components.index
 - allowlist: phase.codex_gate
 - also_runs: components.index
+- api equivalent provider token pricing: coders.usage
 - apply sync: sync.copies
 - archive gsd files: migrate.from_gsd
+- arm phase journal: coders.capture
 - as-is: sync.copies
 - bare repository shape: cleanup.scan
 - base behind its upstream: components.index
+- bind worktree phase: coders.capture
 - branch registration: phase.state
 - build output: cleanup.scan
 - build plugins: plugins.build
@@ -42,6 +45,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - callback target: components.reach
 - canonical component has a test: components.rules
 - capabilities stale: phase.state
+- capture live token usage: coders.capture
+- capture model responses: coders.capture
+- capture reviewer usage: coders.capture
 - carry ignored files: handoff.notes
 - changed paths: phase.codex_gate
 - changed since base: components.index
@@ -105,6 +111,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - dry run sync: sync.copies
 - dry run tag: plugins.release
 - duplicate names: components.index
+- duplicate response usage: coders.usage
 - dvtm: plugins.build
 - dvtp: plugins.build
 - edited line that is no field: components.index
@@ -157,6 +164,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - hand off: handoff.notes
 - hand-off level: handoff.notes
 - handoff note: handoff.notes
+- historical usage coverage: coders.usage
 - history row of one place: cleanup.scan
 - hook readiness: commits.install
 - hooks path: commits.install
@@ -166,6 +174,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - ignored file moved to another component: components.index
 - ignored inventory: handoff.notes
 - import graph: components.index
+- import historical token usage: coders.usage
 - import loop rule: components.rules
 - import loops: components.index
 - import trial result: coders.attribution
@@ -205,6 +214,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - merge toml settings: phase.coder_pool
 - migrate gsd: migrate.from_gsd
 - migration check: phase.state
+- milestone phase rollup: coders.usage
 - minor version: plugins.release
 - missing judge: commits.check
 - module moved to another component: components.index
@@ -219,6 +229,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - new units since last sync: sync.copies
 - new violation since base: components.rules
 - next phase: phase.state
+- normalized replay snapshot: coders.usage
 - normative document ownership: phase.state
 - normative_for frontmatter: phase.state
 - not current: sync.copies
@@ -269,7 +280,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - rebuild plugins: plugins.build
 - receipt: sync.copies
 - receipt only: sync.copies
+- record interrupted turn: coders.capture
 - record rounds: coders.attribution
+- recover development tokens: coders.usage
 - refuse a baseline: components.index
 - regenerate plugins: plugins.build
 - registry declaration: components.reach
@@ -289,6 +302,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - restarted phase numbering: migrate.from_gsd
 - review brief: review.rounds
 - review round: review.rounds
+- review run census: coders.usage
 - review status: review.rounds
 - review the index: components.index
 - reviewed or unreviewed: review.rounds
@@ -354,6 +368,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - test rules on examples: components.rules
 - tier: cleanup.scan
 - to-merge drafts: migrate.from_gsd
+- token observations: coders.usage
 - toml without tomllib: phase.coder_pool
 - track cap: subsystem.phase_status
 - tracked files never replaced: handoff.notes
@@ -392,6 +407,24 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: components.index, phase.coder_pool, phase.codex_gate, review.rounds
 - tests: tests/test_coders.py, tests/test_plugins.py
 - reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration.
+
+### coders.usage
+- does: Import bounded historical Claude Code and Codex token evidence, merge opted-in phase journals by observation window, reconcile identity and overlap, and write and replay a protected snapshot with sanitized token rollups and dated API-equivalent pricing (usage_accounting.py)
+- verbs: import historical token usage, recover development tokens, token observations, duplicate response usage, historical usage coverage, review run census, normalized replay snapshot, API equivalent provider token pricing, milestone phase rollup
+- status: canonical
+- modules: skills/coders/scripts/usage_accounting.py
+- uses: (none)
+- used_by: (none)
+- tests: tests/test_usage_accounting.py, tests/test_usage_reporting.py
+
+### coders.capture
+- does: Bind opted-in interactive turns and automated reviewer launches to a private worktree journal with milestone and optional phase bindings, then retain allowlisted usage and lifecycle status (usage_capture.py)
+- verbs: capture live token usage, arm phase journal, bind worktree phase, capture model responses, capture reviewer usage, record interrupted turn
+- status: canonical
+- modules: skills/coders/scripts/usage_capture.py
+- uses: (none)
+- used_by: (none)
+- tests: tests/test_usage_capture.py
 
 ### plugins.build
 - does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py) toolchain_outputs materializes the tested GND pin into shipped commands and docs, and ships the configurable Python launcher in both plugins.
@@ -549,7 +582,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The milestone workflow
 
 ### review.rounds
-- does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only or Claude Code in plan mode with the brief as its prompt, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py)
+- does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only or Claude Code in plan mode with the brief as its prompt and optionally records usage in an armed journal on Python 3.11 and newer, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py)
 - verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/review_tool.py, skills/phase/process-phase/scripts/review_tool.py

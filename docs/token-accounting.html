@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token accounting · dev-tools</title>
+<meta name="description" content="Import, capture and replay development token usage by project, milestone and phase, with optional dated API-equivalent estimates.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html">dev<span>-</span>tools</a>
+  <nav>
+    <a href="why.html">Why</a>
+    <a href="phase.html">Phase workflow</a>
+    <a href="milestone.html">Milestone workflow</a>
+    <a href="components.html">Component index</a>
+    <a href="handoff.html">Hand-offs</a>
+    <a href="cleanup.html">Disk cleanup</a>
+    <a href="adopt.html">Add it to your project</a>
+    <a href="contribute.html">Contribute</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="page-head"><div class="wrap">
+  <p class="eyebrow">Token accounting</p>
+  <h1>How many tokens did this milestone use?</h1>
+  <p class="lede">Token accounting imports usage from local Codex and Claude Code traces, tags new work with its milestone and phase, and replays the totals offline. The report shows measured totals and where evidence is missing.</p>
+</div></div>
+
+<section><div class="wrap">
+  <div class="section-head">
+    <h2>Import, capture, replay</h2>
+  </div>
+
+  <div class="feature">
+    <div>
+      <span class="num">Import</span>
+      <h3>Recover a bounded UTC period</h3>
+      <p>The importer is opt-in. Name the authorized Codex and Claude Code trace roots. The importer keeps observations that match your project and writes a private snapshot outside its worktrees.</p>
+      <p>The <code>--end</code> date is exclusive, so this command covers December 6 alone.</p>
+    </div>
+    <div>
+<pre class="code"><span class="dim">$</span> python3.12 PATH/usage_accounting.py import \
+  --repo DIR --start 2026-12-06 --end 2026-12-07 \
+  --snapshot FILE --codex-root ~/.codex --claude-root ~/.claude</pre>
+      <p class="caption">Replace PATH with the installed script directory and choose your repository and snapshot paths.</p>
+    </div>
+  </div>
+
+  <div class="feature flip">
+    <div>
+      <span class="num">Capture</span>
+      <h3>Tag new work by milestone or phase</h3>
+      <p>Arm the existing opt-in journal for a worktree. Re-arm between prompts when the phase changes, and the same coding session continues. Omit <code>--phase</code> for work at milestone scope.</p>
+      <p>Stock terminal clients need event wiring that you set up and verify yourself. Follow the <a href="coders.html#count-development-tokens">setup on the coders page</a>.</p>
+    </div>
+    <div>
+<pre class="code"><span class="dim">$</span> python3.12 PATH/usage_capture.py arm \
+  --journal FILE --repo DIR --milestone NAME --phase phase-N</pre>
+      <p class="caption">The journal is private and lives outside the Git worktrees.</p>
+    </div>
+  </div>
+
+  <div class="feature">
+    <div>
+      <span class="num">Replay</span>
+      <h3>Group a snapshot offline</h3>
+      <p>Replay reads the saved snapshot without the original traces or checkout. <code>--rollups</code> groups totals by project, milestone and phase. The report breaks down usage by role and model when known. It shows observations without a milestone separately and keeps milestone-only work in that milestone's total.</p>
+    </div>
+    <div>
+<pre class="code"><span class="dim">$</span> python3.12 PATH/usage_accounting.py report \
+  --snapshot FILE --sha256 DIGEST --rollups --prices RATES</pre>
+      <p class="caption">Use the digest from the import report to verify the saved snapshot. <code>--prices</code> is optional.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap narrow">
+  <h2>Reading the numbers</h2>
+  <p>This table typesets the rollups of a synthetic fixture report with seven observations. The fixture uses simulated observations.</p>
+  <div class="table-scroll"><table>
+    <caption>Synthetic example, typeset from the replay report for December 6, 2026 UTC</caption>
+    <thead>
+      <tr><th scope="col">Scope</th><th scope="col">Observations</th><th scope="col">Known output tokens</th><th scope="col">Unknown output rows</th><th scope="col">Priced</th><th scope="col">API-equivalent estimate, USD</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Project</td><td>7</td><td>50</td><td>1</td><td>2</td><td>0.0010115</td></tr>
+      <tr><td>accounting, phase-1</td><td>4</td><td>25</td><td>1</td><td>1</td><td>0.000429</td></tr>
+      <tr><td>accounting, phase-2</td><td>1</td><td>10</td><td>0</td><td>1</td><td>0.0005825</td></tr>
+      <tr><td>other, phase-1</td><td>1</td><td>11</td><td>0</td><td>0</td><td>unavailable</td></tr>
+      <tr><td>Unassigned</td><td>1</td><td>4</td><td>0</td><td>0</td><td>unavailable</td></tr>
+    </tbody>
+  </table></div>
+  <p>Each counter reports a known total and a count of rows where the source gave no value. Project output is 50 known tokens plus one row of unknown size, so read it as at least 50. For a group with observations, a known total of 0 with no unknown rows means the source measured zero. In phase-1, one Claude row shows 0 known output and one unknown row, which means its output went unmeasured.</p>
+</div></section>
+
+<section><div class="wrap narrow">
+  <h2>Optional cost estimates</h2>
+  <p>Add a dated rate card with <code>--prices</code> to estimate what the tokens would cost at direct API rates on that date. Three ideas stay separate.</p>
+  <ul>
+    <li><strong>Token usage</strong> is what the traces recorded.</li>
+    <li><strong>Pricing eligibility</strong> is whether a row has an attested provider, model, context tier and all four token counters, plus the cache-write duration when it applies.</li>
+    <li><strong>Billed spend</strong> is what your provider charged under your plan. The report has no view of it.</li>
+  </ul>
+  <p>In the synthetic report, two observations are priced for an estimate of USD 0.0010115. Five are unpriced, one each for a missing rate, a missing tier, a missing cache-write duration, unknown tokens and an unmeasured model. Their tokens stay in the totals.</p>
+  <div class="callout">
+    <p><strong>A bounded historical observation.</strong> The dev-tools replay for December 6, 2026 UTC holds 905 observations, all with unassigned phases. It records 77,729 known output tokens and 285 rows with unknown output. Its estimate is unavailable because the current native adapters lack full pricing attestation.</p>
+  </div>
+  <div class="next">
+    <a class="btn primary" href="coders.html#count-development-tokens">Set up token accounting</a>
+    <a class="btn" href="milestone.html">Milestone workflow</a>
+    <a class="btn" href="phase.html">Phase workflow</a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>dev-tools · development-process skills for Claude Code and Codex</span>
+  <span><a href="why.html">Why it exists</a> · <a href="contribute.html">Contribute</a> · <a href="https://github.com/vasiloglou/dev-tools">Source on GitHub</a></span>
+</div></footer>
+</body>
+</html>

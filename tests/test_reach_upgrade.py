@@ -293,11 +293,16 @@ def action(repo, *args, code=0, plugin=PLUGIN, python=sys.executable):
     return done.stdout if code != 2 else done.stderr
 
 
-@pytest.mark.parametrize(("old_name", "new_name"), [("dvt-phase", "dvtp"), ("dvt-milestone", "dvtm")])
-def test_upgrade_from_last_release_before_rename(project, tmp_path, old_name, new_name):
+@pytest.mark.parametrize(("tag", "old_name", "new_name"), [
+    ("plugins-v0.1.53", "dvt-phase", "dvtp"),
+    ("plugins-v0.1.53", "dvt-milestone", "dvtm"),
+    ("plugins-v0.1.54", "dvtp", "dvtp"),
+    ("plugins-v0.1.54", "dvtm", "dvtm"),
+])
+def test_upgrade_from_supported_releases(project, tmp_path, tag, old_name, new_name):
     repo, _ = project
     release = tmp_path / "release"
-    git(ROOT, "clone", "-q", "--shared", "--branch", "plugins-v0.1.53", str(ROOT), str(release))
+    git(ROOT, "clone", "-q", "--shared", "--branch", tag, str(ROOT), str(release))
     installer = release / "plugins" / old_name / "skills/commit-checks/scripts/install.py"
     subprocess.run([sys.executable, installer, "--root", repo, "--prepare-manual"], check=True)
     base = save(repo)

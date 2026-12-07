@@ -1,0 +1,95 @@
+{
+  "base": "911765bcd40966adb8bb7c38ee9637d159024871",
+  "claims": [
+    "F1\u2013F4, F6 and F8 use independent expected rows and dirty inputs",
+    "F5, F7 and F9 disclose actual source availability and preserve private traces"
+  ],
+  "created": "2026-12-07T00:42:31.858095+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "8ed784060b5b3adf8b8a2707ed769639df1d17b829a8b3b7f30d2e352e6ecf29"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/README.md",
+      "sha256": "f53b82acade5141155f066e2737d1dcac114505ebf2a8fa4a6fb41d70dc90a15"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/expected.json",
+      "sha256": "8df107b2c33ad255fb967cac0ddb092c0490310aefc5a82bdda274bd4b81464b"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-buckets.json",
+      "sha256": "b3e4d33826bce0bbe78bf9c0b94c3175fac9e88f59e5be00096b276467ccf726"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-interrupted.json",
+      "sha256": "40d9cc23d57ec086a18e0fa6d0ff52c2c9175065589d6df383beea0a8cb53b5a"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-priced.json",
+      "sha256": "80349baca33e3d030a98a6a4d7ddbd9d48f3daf330d750eee0e06df830d5272d"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-repeated.json",
+      "sha256": "5d25bf2b2b063a237fb33a3858eec8257bc1a6f8e5e4d14e55fd5394a2124f8b"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-attribution.json",
+      "sha256": "8ed5d785cfa3c44f5e142063d8a933cb7cfcddb9175af57a8fca1fe11527aa38"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-buckets.json",
+      "sha256": "448febb4331826cf2e6db77b4d93ae9282b777ef70e3e6d1d24cca4ddbd9f5c2"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-cache-write.json",
+      "sha256": "ff7190b85508a89c72c9e743b6be55dc24fd8fdecada776f67661b58bfcb1140"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-repeated.json",
+      "sha256": "c33c2c1a7057e1cb271d48493f6fbb76ea06cadb97a0d431311bcacf8153e570"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/verify.py",
+      "sha256": "8c4d1e13fba85e12189a9079caa63660f9bb19bb018bc94f3def6dc1f4f1beb6"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-gate.md",
+      "sha256": "68019b92c72f7f3d73453985b84b311f6f00e81940481e0e70ccfbad8e1731a1"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-pilot.json",
+      "sha256": "8c54283293c635afc6cfecb3e06d052604e820e31b014cf0b9b158e3a990163b"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-pilot.md",
+      "sha256": "2e350d8870a24e58f9e6085654a65e9906393df0d9bcf7493f182591580c694a"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-pilot.py",
+      "sha256": "f091d0a1879f2a190d04b3d6a6fac270d3c5665b05d6950a371239d05ef06522"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-reach-start.json",
+      "sha256": "3e2ae2e1d5d71396f4a60e05ae36af9cf24c5c1366ee9b3861db0d5edea231b9"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-spec.md",
+      "sha256": "931c51754957bc323a3f2da81660874807fec064007ca022f04a09edfe037ae2"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/source-contract.md",
+      "sha256": "b5c7a1ba2b792e05dc144d116a5ed61b9d88e234bec7d2f7fb9e8e8f3f61dfb4"
+    }
+  ],
+  "head": "d2a01a045ea8bacbafeb389fcdb4033e3d78d6eb",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the scoped Phase 1 diff establish C1 over its pinned synthetic corpus and bounded retained pilot? Assess identity and counter semantics, potential false acceptance, replay coverage and privacy. Use the supplied packet and synthetic inputs only. Report any runtime check that the restricted review cannot execute.",
+  "subject": "phase",
+  "version": 1
+}

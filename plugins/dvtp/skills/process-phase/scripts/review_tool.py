@@ -585,16 +585,43 @@ def cmd_run(args, settings) -> int:
            "timeout_minutes": settings["timeout_minutes"],
            "brief_sha256": sha256(out / "BRIEF.md"), "started": now()}
     write_json(out / "run.json", run)
+    journal = getattr(args, "usage_journal", None)
     if args.wait:
-        return watch(root, out)
-    subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "_watch", str(out.resolve())],
+        return watch(root, out, journal)
+    capture_args = ["--usage-journal", str(journal.resolve())] if journal else []
+    subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "_watch", str(out.resolve()), *capture_args],
                      cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      start_new_session=True)
     print(f"started {name} on {args.dir} in the background; review_tool.py status {args.dir}")
     return 0
 
 
-def watch(root: Path, out: Path) -> int:
+def reviewer_command(argv, root, journal, run, sink, log):
+    timeout = run["timeout_minutes"] * 60
+    if journal is not None and sys.version_info >= (3, 11):
+        for parent in Path(__file__).resolve().parents:
+            scripts = parent / "coders" / "scripts"
+            if not (scripts / "usage_capture.py").is_file():
+                continue
+            sys.path.insert(0, str(scripts))
+            try:
+                from usage_capture import JournalSetupError, capture_review
+                try:
+                    code, capture_status = capture_review(
+                        argv, root, journal, run["reviewer"], run["model"], sink, log, timeout
+                    )
+                except JournalSetupError:
+                    break
+                run["usage_capture"] = capture_status
+                return code
+            finally:
+                sys.path.pop(0)
+    if journal is not None:
+        run["usage_capture"] = "setup_unavailable"
+    return subprocess.run(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=sink, stderr=log,
+                          timeout=timeout, check=False).returncode
+
+def watch(root: Path, out: Path, journal=None) -> int:
     run = read_json(out / "run.json")
     run.update(state="running", pid=os.getpid())
     write_json(out / "run.json", run)
@@ -610,11 +637,10 @@ def watch(root: Path, out: Path) -> int:
         log = files.enter_context(open(out / "review.log", "ab"))
         sink = log if run["stdout"] == "review.log" else files.enter_context(open(out / run["stdout"], "wb"))
         try:
-            code = subprocess.run(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=sink, stderr=log,
-                                  timeout=run["timeout_minutes"] * 60, check=False).returncode
+            code = reviewer_command(argv, root, journal, run, sink, log)
         except subprocess.TimeoutExpired:
             note = "stopped after {} minutes".format(run["timeout_minutes"])
-        except OSError as error:
+        except (OSError, ValueError) as error:
             note = str(error)
     review = out / "review.md"
     if code == 0 and not (review.is_file() and review.read_text(encoding="utf-8", errors="replace").strip()):
@@ -915,6 +941,7 @@ def main(argv=None) -> int:
     run.add_argument("--reviewer", choices=("codex", "claude"))
     run.add_argument("--wait", action="store_true", help="run in the foreground")
     run.add_argument("--dry-run", action="store_true", help="print the command and start nothing")
+    run.add_argument("--usage-journal", type=Path, help="retain normalized usage in an armed private journal")
     status = sub.add_parser("status", help="report rounds, ledgers and unreviewed files")
     status.add_argument("paths", nargs="+")
     status.add_argument("--format", choices=("text", "json"), default="text")
@@ -927,10 +954,11 @@ def main(argv=None) -> int:
     sanitize.add_argument("dir")
     watch_parser = sub.add_parser("_watch")
     watch_parser.add_argument("dir")
+    watch_parser.add_argument("--usage-journal", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == "_watch":
-            return watch(repo_root(), Path(args.dir))
+            return watch(repo_root(), Path(args.dir), args.usage_journal)
         settings = load_settings()
         return {"brief": cmd_brief, "reviewer": cmd_reviewer, "run": cmd_run, "status": cmd_status, "post": cmd_post,
                 "sanitize": cmd_sanitize}[args.command](args, settings)

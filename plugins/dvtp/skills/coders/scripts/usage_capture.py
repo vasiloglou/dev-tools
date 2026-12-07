@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""Bind and retain opt-in local usage for interactive turns and reviews."""
+
+import argparse
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+import usage_accounting as history
+
+
+SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}")
+PHASE = re.compile(r"phase-[0-9]+[a-z]?")
+ROLES = ("implementation", "planning", "verification", "repair", "orchestration", "review", "trial", "subagent")
+END_EVENTS = {"Stop": "completed", "Interrupt": "interrupted", "StopFailure": "failed",
+              "SessionEnd": "interrupted", "SubagentStop": "completed"}
+
+
+class JournalSetupError(ValueError):
+    """A reviewer has not started because its optional journal could not be opened."""
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def private_path(path, worktree=None):
+    path = path.expanduser().absolute()
+    if path.is_symlink() or path.parent.resolve() != path.parent:
+        raise ValueError("usage journal path must not use a symbolic link")
+    if worktree and any(path.is_relative_to(root) for root in history.worktree_roots(worktree)):
+        raise ValueError("usage journal must be outside the project's worktrees")
+    return path
+
+
+@contextmanager
+def transaction(location, worktree):
+    path = private_path(location, worktree)
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if path.parent.stat().st_mode & 0o077:
+        raise ValueError("usage journal directory must be private")
+    lock_path = path.with_name(path.name + ".lock")
+    with os.fdopen(os.open(lock_path, os.O_RDWR | os.O_NOFOLLOW | os.O_CREAT, 0o600), "rb+") as lock:
+        if os.fstat(lock.fileno()).st_mode & 0o077:
+            raise ValueError("usage journal lock must be private")
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        state = history.read_capture_state(path)
+        yield state
+        fd, name = tempfile.mkstemp(prefix=".usage-capture-", dir=path.parent)
+        pending = Path(name)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(history.serialize(state))
+                stream.flush()
+                os.fsync(stream.fileno())
+            pending.replace(path)
+        finally:
+            pending.unlink(missing_ok=True)
+
+
+def arm(location, repo, milestone, phase, role):
+    if not SLUG.fullmatch(milestone) or (phase is not None and not PHASE.fullmatch(phase)) or role not in ROLES:
+        raise ValueError("invalid milestone, phase or role")
+    worktree = history.git_owner(repo.resolve())
+    if worktree is None:
+        raise ValueError("arm requires a Git worktree")
+    with transaction(location, worktree) as state:
+        state["worktrees"][history.digest(str(worktree))] = {
+            "milestone": milestone, "phase": phase, "role": role,
+            "project": history.project_identity(worktree),
+        }
+
+
+def identifier(harness, value):
+    return history.digest(harness + ":" + value) if isinstance(value, str) and value else None
+
+
+def start_run(state, key, harness, session, turn, at, role=None):
+    config = state["worktrees"].get(key)
+    if not config:
+        return None
+    run_id = history.digest(json.dumps([key, harness, session, turn, at if turn is None else None]))
+    if any(row["id"] == run_id for row in state["runs"]):
+        return None
+    run = {"id": run_id, "worktree": key, **config, "harness": harness,
+           "session": session, "turn": turn, "started": at, "status": "open",
+           "ended": None, "measurement": "unavailable", "observations": [], "summary": False, "issues": {}}
+    if role:
+        run["role"] = role
+    state["runs"].append(run)
+    return run
+
+
+def annotate(row, run, role=None):
+    return {**row, "milestone": run["milestone"], "phase": run["phase"],
+            "scope": "phase" if run["phase"] else "milestone", "scope_basis": "explicit_binding", "role": role or run["role"], "run": run["id"]}
+
+
+def measure_trace(harness, raw_path, root, worktree, run, ended, event, child=False):
+    if not isinstance(raw_path, str) or not raw_path:
+        return [], {"missing_transcript": 1}
+    if root is None:
+        return [], {"unconfigured_trace_root": 1}
+    path, allowed = Path(raw_path), root.expanduser().resolve()
+    if not path.is_absolute() or path.resolve() != path or not path.is_relative_to(allowed):
+        return [], {"outside_trace_root": 1}
+    parent, agent = event.get("session_id"), event.get("agent_id")
+    if child:
+        if parent == agent or not all(isinstance(value, str) and SLUG.fullmatch(value)
+                                      for value in (parent, agent)):
+            return [], {"unconfirmed_child": 1}
+        if harness == "claude" and (path.name != f"agent-{agent}.jsonl" or
+                path.parent.name != "subagents" or path.parent.parent.name != parent):
+            return [], {"unconfirmed_child": 1}
+        if harness == "codex" and run["turn"] is None:
+            return [], {"unconfirmed_child": 1}
+    start_date = datetime.fromisoformat(run["started"]).date()
+    end_date = datetime.fromisoformat(ended).date() + timedelta(days=1)
+    issues = history.Counter()
+    _, rows = history.read_file(harness, path, {worktree}, {}, start_date, end_date, issues)
+    matched = [
+        annotate(row, run, "subagent" if child else None)
+        for row in history.select_evidence(rows, issues)
+        if run["started"] <= row["timestamp"] <= ended
+        and (row["session"] == run["session"] if not child else
+             harness == "claude" or row["session"] == identifier(harness, agent))
+        and (harness != "codex" or run["turn"] is None or row.get("turn") == run["turn"])
+    ]
+    if not matched and not any(issues.values()):
+        issues["no_matching_native_rows"] += 1
+    return matched, dict(issues)
+
+def hook(location, harness, event, trace_root):
+    raw_cwd = event.get("cwd")
+    name = event.get("hook_event_name")
+    if not isinstance(raw_cwd, str) or not Path(raw_cwd).is_absolute():
+        return
+    if name != "UserPromptSubmit" and name not in END_EVENTS:
+        return
+    worktree = history.git_owner(Path(raw_cwd).resolve())
+    session = identifier(harness, event.get("session_id"))
+    turn = identifier(harness, event.get("turn_id"))
+    if worktree is None or session is None:
+        return
+    key, at = history.digest(str(worktree)), now()
+    if key not in history.read_capture_state(location)["worktrees"]:
+        return
+    with transaction(location, worktree) as state:
+        if key not in state["worktrees"]:
+            return
+        open_runs = [row for row in state["runs"] if row["worktree"] == key
+                     and row["harness"] == harness and row["session"] == session and row["status"] == "open"]
+        if name == "UserPromptSubmit":
+            for row in open_runs:
+                if turn is None or row["turn"] != turn:
+                    row.update(status="superseded", ended=at)
+                    row["issues"] = {**row.get("issues", {}), "ambiguous_start": 1}
+            start_run(state, key, harness, session, turn, at)
+            return
+        candidates = [row for row in open_runs if turn is None or row["turn"] == turn]
+        if len(candidates) != 1:
+            previous = [row for row in state["runs"] if row["worktree"] == key
+                        and row["harness"] == harness and row["session"] == session
+                        and (turn is None or row["turn"] == turn)]
+            last = previous[-1] if previous else None
+            if last and name != "SubagentStop" and last["status"] == END_EVENTS[name]:
+                return
+            reason = "late_child" if last and name == "SubagentStop" else "unmatched_lifecycle"
+            if last:
+                counts = history.Counter(last.get("issues", {}))
+                counts[reason] += 1
+                last["issues"] = dict(counts)
+            else:
+                state.setdefault("orphan_events", []).append({
+                    "worktree": key, "project": state["worktrees"][key].get("project"),
+                    "timestamp": at, "reason": reason,
+                })
+            return
+        run = candidates[0]
+        child = name == "SubagentStop"
+        path = event.get("agent_transcript_path" if child else "transcript_path")
+        rows, issues = measure_trace(harness, path, trace_root, worktree, run, at, event, child)
+        measurements = history.Counter(run.get("issues", {}))
+        measurements.update(issues)
+        run["issues"] = dict(measurements)
+        observed = {row["id"]: row for row in run["observations"]}
+        for row in rows:
+            observed.setdefault(row["id"], row)
+        run["observations"] = list(observed.values())
+        run["measurement"] = "observed" if observed else "unavailable"
+        if not child:
+            run.update(status=END_EVENTS[name], ended=at)
+
+
+def review_argv(argv, harness):
+    if harness == "codex":
+        return [*argv[:2], "--json", *argv[2:]]
+    index = argv.index("--")
+    return [*argv[:index], "--output-format", "stream-json", "--verbose", *argv[index:]]
+
+
+def stream_events(stream):
+    stream.seek(0)
+    for raw in stream:
+        try:
+            yield history.decode(raw)
+        except (ValueError, UnicodeError):
+            continue
+
+
+def review_result(events, run, declared_model, sink):
+    harness = run["harness"]
+    records, session = [], None
+    if harness == "codex":
+        for item in events:
+            if item.get("type") == "thread.started":
+                session = item.get("thread_id")
+            elif (item.get("type") == "turn.completed" and session
+                  and isinstance(item.get("usage"), dict)):
+                usage = item["usage"]
+                fresh, cache, output, reasoning = (
+                    history.counter(usage, key) for key in
+                    ("input_tokens", "cached_input_tokens", "output_tokens", "reasoning_output_tokens")
+                )
+                if fresh is not None and cache is not None and output is not None and fresh >= cache:
+                    if reasoning is not None and reasoning > output:
+                        continue
+                    model = None if declared_model == "codex default" else declared_model
+                    records.append((model, "declared",
+                                    (fresh - cache, cache, None, output, reasoning)))
+    else:
+        result = None
+        for item in events:
+            if item.get("type") == "result":
+                result = item
+        if result:
+            text = result.get("result")
+            if isinstance(text, str):
+                sink.write(text.encode() + b"\n")
+            session = result.get("session_id")
+            usage = result.get("modelUsage") or {}
+            if session and isinstance(usage, dict):
+                for model, record in sorted(usage.items()):
+                    if not isinstance(record, dict):
+                        continue
+                    amounts = tuple(history.counter(record, key) for key in (
+                        "inputTokens", "cacheReadInputTokens", "cacheCreationInputTokens", "outputTokens"
+                    ))
+                    if any(amount is not None for amount in amounts):
+                        records.append((model, "review_result_model", (*amounts, None)))
+    rows = [
+        annotate(history.normalized(harness, (run["id"] + ":" + str(index), session, model,
+                                             basis, None, amounts), run["ended"], "review_launch"), run)
+        for index, (model, basis, amounts) in enumerate(records)
+    ]
+    shape = "codex-exec-json-v1" if harness == "codex" else "claude-stream-result-v1"
+    for row in rows:
+        row["source_version"] = shape
+    return identifier(harness, session), rows
+
+
+def capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout):
+    """Run the opted-in reviewer without passing its free-form stream into the journal."""
+    key = history.digest(str(cwd.resolve()))
+    try:
+        with transaction(journal, cwd) as state:
+            run = start_run(state, key, harness, None, None, now(), "review")
+            if run is None:
+                raise ValueError("review worktree is unarmed")
+    except (OSError, ValueError) as error:
+        raise JournalSetupError("review usage journal unavailable at setup") from error
+    code, failure = None, None
+    with tempfile.TemporaryFile(dir=private_path(journal, cwd).parent) as stream:
+        try:
+            code = subprocess.run(review_argv(argv, harness), cwd=cwd, stdin=subprocess.DEVNULL,
+                                  stdout=stream, stderr=log, timeout=timeout, check=False).returncode
+        except (OSError, subprocess.TimeoutExpired) as error:
+            failure = error
+        run["ended"] = now()
+        try:
+            session, records = review_result(stream_events(stream), run, declared_model, sink)
+            issues = {} if records else {"missing_review_usage": 1}
+        except ValueError:
+            session, records, issues = None, [], {"invalid_review_usage": 1}
+        try:
+            with transaction(journal, cwd) as state:
+                target = next(row for row in state["runs"] if row["id"] == run["id"])
+                target.update(ended=run["ended"], session=session, summary=bool(session and records),
+                              observations=records, measurement="observed" if records else "unavailable",
+                              status="completed" if code == 0 else
+                              "interrupted" if isinstance(failure, subprocess.TimeoutExpired) else "failed",
+                              issues=issues)
+            capture_status = "observed" if records else "measurement_unavailable"
+        except (OSError, ValueError, StopIteration):
+            capture_status = "write_unavailable"
+    if failure:
+        raise failure
+    return code, capture_status
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    armer = sub.add_parser("arm")
+    armer.add_argument("--journal", type=Path, required=True)
+    armer.add_argument("--repo", type=Path, default=Path.cwd())
+    armer.add_argument("--milestone", required=True)
+    armer.add_argument("--phase", help="omit for work spanning the milestone")
+    armer.add_argument("--role", choices=ROLES, default="implementation")
+    observer = sub.add_parser("hook")
+    observer.add_argument("--journal", type=Path, required=True)
+    observer.add_argument("--harness", choices=history.HARNESSES, required=True)
+    observer.add_argument("--trace-root", type=Path)
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "arm":
+            arm(args.journal, args.repo, args.milestone, args.phase, args.role)
+        else:
+            event = history.decode(sys.stdin.buffer.read())
+            hook(args.journal, args.harness, event, args.trace_root)
+    except (ValueError, OSError, TypeError, subprocess.CalledProcessError) as error:
+        print(f"usage capture: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

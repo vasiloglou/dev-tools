@@ -1,6 +1,6 @@
 # Development token accounting
 
-**Status:** Draft for the plan gate. Claude Opus reviewed the prior draft in [plan-r2](reviews/plan-r2/review.md). Claude Fable 5.2 reviewed the subsequent draft in [plan-r3](reviews/plan-r3/review.md) and requested changes. This revision addresses those findings. The amended bytes have no independent review opinion. The plan ruling is pending.
+**Plan gate.** See the [delegated ruling](../001-plan.md) and [auto intake](auto-intake.md). Prior review opinions and the amended scope are recorded at the gate.
 
 **Goal.** Measure coding-assistant token consumption for a repository by milestone, phase, role, and model. Recover historical usage wherever surviving evidence supports it, including for projects already underway. Give owners observed historical usage subtotals with coverage and a way to compare completed work.
 
@@ -77,7 +77,7 @@ Central collection and billing infrastructure, quota enforcement, estimating tok
 
 ## 8. Execution, approval and review protocol
 
-Evidence lane with manual rulings (`auto=false`). Use the installed milestone workflow. Run an independent Claude Code review through the project's process-phase review helper before the plan gate. A recorded plan ruling pins the reviewed or expressly amended bytes. Each phase then runs its own spec owner gate, test-first implementation where applicable, focused verification, independent review of the diff, refactoring review and record. Follow repository rules for commit and GitHub authority. The milestone close includes the independent close review, question sweep and close record. Full CI runs at close under the project's normal rules.
+Evidence lane with delegated rulings (`auto=true`) for this milestone, per the [owner’s invocation](auto-intake.md). The draft specified manual rulings (`auto=false`). Use the installed milestone workflow. Run an independent Claude Code review through the project's process-phase review helper before the plan gate. A recorded plan ruling pins the reviewed or expressly amended bytes. Each phase then runs its own spec owner gate, test-first implementation where applicable, focused verification, independent review of the diff, refactoring review and record. Follow repository rules for commit and GitHub authority. The milestone close includes the independent close review, question sweep and close record. Full CI runs at close under the project's normal rules.
 
 ## 9. Per-phase verification
 
@@ -98,8 +98,17 @@ Later exact commands and thresholds are unresolved pending the relevant specs. C
 | D2. Scope of development consumption | Show all observed development effort, with coding, orchestration, review and trials labeled and project-only usage visible |
 | D3. Cost basis and historical uncertainty | Reopen agent-quality Q6 on dated USD API-equivalent scenarios using the official OpenAI and Anthropic API schedules for direct-vendor observations. Report token buckets by provider alongside this optional value. Preserve evidence grades and leave ambiguous usage unassigned |
 | D4. Collection and rollout | Opt-in local collection, sanitized outputs, no collector infrastructure requirement |
-| D5. Independent plan review | Claude Opus reviewed the prior draft. The owner requested Claude Fable review and that round completed. The plan ruling remains pending. |
+| D5. Independent plan review | Claude Opus reviewed the prior draft. The owner requested Claude Fable review and that round completed. The ruling and disposition of the amended bytes are recorded in [001-plan.md](../001-plan.md). |
 
 The review budget is two completed rounds for this plan, with the failed authentication launch excluded. After the Fable round, apply the project convergence rule and record any unreviewed amendments for the owner.
 
 Phase 1 records a supported collection path and witness for each required capability or documents the missing witness and the part of C3 it blocks.
+
+
+## Close amendment — 2026-12-06
+
+The [Phase 4 record](../005-phase-4.md) and its [first review disposition](reviews/phase-4-r1/FINDINGS.md) identify the exact direct-vendor pricing sources. Section 2 originally linked the OpenAI API pricing label to `https://openai.com/api/pricing/`. That address routes to product pricing. The dated fixture and report instead cite the official API developer standard-tier rate table. The Anthropic example uses its published direct API ID, `claude-opus-4-8`. The price basis, independent expected amounts and coverage obligation remain pinned in the phase corpus and its delegated amendment.
+
+The [question sweep](close-question-sweep.md) anchors the dispositions and local evidence boundaries for the close ruling.
+
+The [dated pricing-source observations](rate-scenario-sources.md) retain the vendor tiers, rates, check date and rate-card digest.
