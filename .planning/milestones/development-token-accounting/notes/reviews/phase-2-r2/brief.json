@@ -1,0 +1,66 @@
+{
+  "base": "f04253932d4b73ab9fe71c564018c4b359ba70c4",
+  "claims": [
+    "C2 records replayable known totals and coverage without including unrelated work"
+  ],
+  "created": "2026-12-07T01:04:09.267532+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-2-r2/diff.patch",
+      "sha256": "f76425f66842a51cad161d43959fc5d3cf9873f6f6dfe33c33cefa4eb2cd2248"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "ac3120d5e094b112f8443f3d5999196b0183e497ac2e51313a25cd789c70fe3d"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-2-gate.md",
+      "sha256": "b995a3d19f45235e955751863be3283cef4e98b0fc919e957ca4beaa1627d55a"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-2-historical-holdout.json",
+      "sha256": "de6c0d76d435dd667ffd6cff65ef30aecae00d6d117997e8dfa9a3f11287944f"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-2-historical-holdout.md",
+      "sha256": "a8b9da2995c0dae9e85ba81d0bdd710a8439bd2c77470095acdf8da7cbdf62e7"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-2-spec.md",
+      "sha256": "83252fa1876c23acaba74b05913ae2bdd76a92ce2841ebc47d0ab712b0e3ddc7"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "b679e1a4b6273d2a26350a78ccd976d27bc13ed2c30de21036c93fffcd9d8039"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-2-r1/review.md",
+      "sha256": "f62e8e0a88d0afa515b807fd0351be9ed0658a1ae8f0e6d8d237fca5f5931a54"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "f9053f799affbb63b8aee3aae069e12943ea1e19d0d952a4449eea43c56ec94b"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "4f0e6276000f72a8d22c5a617d2857d0cedb23812758b0d454b7e19f2a3bf858"
+    },
+    {
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "sha256": "dc9be762bc4cc786fb145e6b5888f7967e1af0c8e574ac75882f9fc81c58496b"
+    },
+    {
+      "path": "tests/test_usage_accounting.py",
+      "sha256": "95dfed6d0d3eb8ffc6c2fa23fc05ca67532c8608d154072492f098c75bc6f047"
+    }
+  ],
+  "head": "40f2662be24720e3f330d2760a2e55e169e085be",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do the Phase 2 repairs dispose of the recorded scope, retry and coverage findings and sustain the C2 claim across neighboring paths? Execute ./check-packet and challenge with legal synthetic inputs only. The private pilot and tools outside the packet are outside scope.",
+  "subject": "phase",
+  "version": 1
+}

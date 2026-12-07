@@ -1,0 +1,208 @@
+{
+  "by_model": [
+    {
+      "harness": "claude",
+      "model": "claude-opus-5-5",
+      "model_basis": "transcript_model",
+      "observations": 285,
+      "provider": "unknown",
+      "tokens": {
+        "cache_read": {
+          "known": 18267177,
+          "unknown_rows": 0
+        },
+        "cache_write": {
+          "known": 1127471,
+          "unknown_rows": 0
+        },
+        "fresh_input": {
+          "known": 576,
+          "unknown_rows": 0
+        },
+        "output": {
+          "known": 0,
+          "unknown_rows": 285
+        },
+        "reasoning_output": {
+          "known": 0,
+          "unknown_rows": 285
+        }
+      }
+    },
+    {
+      "harness": "codex",
+      "model": "codex-auto-review",
+      "model_basis": "sampling_or_configured",
+      "observations": 415,
+      "provider": "openai",
+      "tokens": {
+        "cache_read": {
+          "known": 39484160,
+          "unknown_rows": 0
+        },
+        "cache_write": {
+          "known": 0,
+          "unknown_rows": 0
+        },
+        "fresh_input": {
+          "known": 1129123,
+          "unknown_rows": 0
+        },
+        "output": {
+          "known": 38532,
+          "unknown_rows": 0
+        },
+        "reasoning_output": {
+          "known": 12362,
+          "unknown_rows": 0
+        }
+      }
+    },
+    {
+      "harness": "codex",
+      "model": "gpt-6.2-astra",
+      "model_basis": "sampling_or_configured",
+      "observations": 117,
+      "provider": "openai",
+      "tokens": {
+        "cache_read": {
+          "known": 9116032,
+          "unknown_rows": 0
+        },
+        "cache_write": {
+          "known": 0,
+          "unknown_rows": 0
+        },
+        "fresh_input": {
+          "known": 127254,
+          "unknown_rows": 0
+        },
+        "output": {
+          "known": 14652,
+          "unknown_rows": 0
+        },
+        "reasoning_output": {
+          "known": 1064,
+          "unknown_rows": 0
+        }
+      }
+    },
+    {
+      "harness": "codex",
+      "model": "gpt-6.2-sol",
+      "model_basis": "sampling_or_configured",
+      "observations": 88,
+      "provider": "openai",
+      "tokens": {
+        "cache_read": {
+          "known": 7881472,
+          "unknown_rows": 0
+        },
+        "cache_write": {
+          "known": 0,
+          "unknown_rows": 0
+        },
+        "fresh_input": {
+          "known": 210098,
+          "unknown_rows": 0
+        },
+        "output": {
+          "known": 24545,
+          "unknown_rows": 0
+        },
+        "reasoning_output": {
+          "known": 1483,
+          "unknown_rows": 0
+        }
+      }
+    }
+  ],
+  "capture_date": "2026-12-07",
+  "coverage": {
+    "issue_units": "Raw rows except conflicting identities, snapshot-only files and source failures.",
+    "issues": {
+      "conflicting_identity": 0,
+      "duplicate_rows": 293,
+      "unsupported_source": 1098
+    },
+    "observations": 905,
+    "project_history_completeness": "unknown",
+    "reviews": {
+      "local_only": {
+        "milestone": {
+          "claude": {
+            "completed": 2
+          },
+          "codex": {},
+          "unknown": {}
+        },
+        "pull_request": {
+          "claude": {},
+          "codex": {},
+          "unknown": {}
+        }
+      },
+      "tracked": {
+        "milestone": {
+          "claude": {
+            "completed": 55,
+            "failed": 3
+          },
+          "codex": {
+            "completed": 39,
+            "ephemeral": 39
+          },
+          "unknown": {}
+        },
+        "pull_request": {
+          "claude": {
+            "completed": 9
+          },
+          "codex": {
+            "completed": 11,
+            "ephemeral": 11
+          },
+          "unknown": {}
+        }
+      },
+      "usage_join_status": "not_attempted"
+    },
+    "sources": {
+      "claude": {
+        "matched_files": 16,
+        "writer": "2.1.334"
+      },
+      "codex": {
+        "matched_files": 17,
+        "writer": "0.174.0-alpha.17"
+      }
+    },
+    "unassigned_phase": 905
+  },
+  "end_utc": "2026-12-07",
+  "schema_version": 1,
+  "snapshot_sha256": "97d7306340f4ae3e257ddce1e750db06d811171c854e36fcd728f6900b75b66f",
+  "start_utc": "2026-12-06",
+  "totals": {
+    "cache_read": {
+      "known": 74748841,
+      "unknown_rows": 0
+    },
+    "cache_write": {
+      "known": 1127471,
+      "unknown_rows": 0
+    },
+    "fresh_input": {
+      "known": 1467051,
+      "unknown_rows": 0
+    },
+    "output": {
+      "known": 77729,
+      "unknown_rows": 285
+    },
+    "reasoning_output": {
+      "known": 14909,
+      "unknown_rows": 285
+    }
+  }
+}

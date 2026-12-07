@@ -1,0 +1,54 @@
+{
+  "base": "51f7b57c1a35008926c04c78e404880334be0f71",
+  "claims": [
+    "C2 recovers known totals from both source families, preserves coverage, and prevents unrelated work from entering the report"
+  ],
+  "created": "2026-12-07T00:59:16.471732+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "1038adb12e79cde6d63443ef6ce934766b2d3aaab0d65b3de239b8c8b89d4c97"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "ac3120d5e094b112f8443f3d5999196b0183e497ac2e51313a25cd789c70fe3d"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-2-gate.md",
+      "sha256": "b995a3d19f45235e955751863be3283cef4e98b0fc919e957ca4beaa1627d55a"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-2-historical-holdout.json",
+      "sha256": "aa8fb3d9bd23c885c9accf2e26ccb9750c4184fc3fad07e0e174f99b62323a7d"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-2-spec.md",
+      "sha256": "129a373294947a7d10a0f0023569f4bc80e431f0db8460b4a8af342fd2075b99"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "f9053f799affbb63b8aee3aae069e12943ea1e19d0d952a4449eea43c56ec94b"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "4f0e6276000f72a8d22c5a617d2857d0cedb23812758b0d454b7e19f2a3bf858"
+    },
+    {
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "sha256": "e2d45c1d727a4458e6337ca73b499e52b12754dfff9c2e46924c5c0dde9fdc2b"
+    },
+    {
+      "path": "tests/test_usage_accounting.py",
+      "sha256": "d5dd9906eff148ab6da7de6d9b3f09b1b86a698f95af6e2156e98275d5c4d19d"
+    }
+  ],
+  "head": "a87e78a14b0dcccdc8194e5a123da349fe4da8fb",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the Phase 2 historical importer meet the spec for scope, disjoint counters, deduplication, coverage, and safe deterministic replay? Execute ./check-packet. Challenge the code with legal synthetic inputs only. The tracked pilot aggregate is available, but its private sources are outside review scope.",
+  "subject": "phase",
+  "version": 1
+}

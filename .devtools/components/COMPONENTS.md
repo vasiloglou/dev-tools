@@ -105,6 +105,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - dry run sync: sync.copies
 - dry run tag: plugins.release
 - duplicate names: components.index
+- duplicate response usage: coders.usage
 - dvtm: plugins.build
 - dvtp: plugins.build
 - edited line that is no field: components.index
@@ -157,6 +158,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - hand off: handoff.notes
 - hand-off level: handoff.notes
 - handoff note: handoff.notes
+- historical usage coverage: coders.usage
 - history row of one place: cleanup.scan
 - hook readiness: commits.install
 - hooks path: commits.install
@@ -166,6 +168,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - ignored file moved to another component: components.index
 - ignored inventory: handoff.notes
 - import graph: components.index
+- import historical token usage: coders.usage
 - import loop rule: components.rules
 - import loops: components.index
 - import trial result: coders.attribution
@@ -219,6 +222,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - new units since last sync: sync.copies
 - new violation since base: components.rules
 - next phase: phase.state
+- normalized replay snapshot: coders.usage
 - normative document ownership: phase.state
 - normative_for frontmatter: phase.state
 - not current: sync.copies
@@ -270,6 +274,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - receipt: sync.copies
 - receipt only: sync.copies
 - record rounds: coders.attribution
+- recover development tokens: coders.usage
 - refuse a baseline: components.index
 - regenerate plugins: plugins.build
 - registry declaration: components.reach
@@ -289,6 +294,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - restarted phase numbering: migrate.from_gsd
 - review brief: review.rounds
 - review round: review.rounds
+- review run census: coders.usage
 - review status: review.rounds
 - review the index: components.index
 - reviewed or unreviewed: review.rounds
@@ -354,6 +360,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - test rules on examples: components.rules
 - tier: cleanup.scan
 - to-merge drafts: migrate.from_gsd
+- token observations: coders.usage
 - toml without tomllib: phase.coder_pool
 - track cap: subsystem.phase_status
 - tracked files never replaced: handoff.notes
@@ -391,6 +398,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: components.index, phase.coder_pool, phase.codex_gate, review.rounds
 - also_runs: components.index, phase.coder_pool, phase.codex_gate, review.rounds
 - tests: tests/test_coders.py, tests/test_plugins.py
+
+### coders.usage
+- does: Import bounded historical Claude Code and Codex token evidence, reconcile native response identities and copies, and write a protected snapshot plus a sanitized coverage report (usage_accounting.py)
+- verbs: import historical token usage, recover development tokens, token observations, duplicate response usage, historical usage coverage, review run census, normalized replay snapshot
+- status: canonical
+- modules: skills/coders/scripts/usage_accounting.py
+- uses: (none)
+- used_by: (none)
+- tests: tests/test_usage_accounting.py
 
 ### plugins.build
 - does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)

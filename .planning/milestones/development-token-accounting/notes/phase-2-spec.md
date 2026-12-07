@@ -65,3 +65,11 @@ Continuous collection, installed phase crossing, live billing, inferred output w
 ## Approval instrument
 
 Corpus-first. The concrete fixture inputs and independent assertions are in tests/test_usage_accounting.py. Lock the specification and red corpus before adding the module.
+
+## Implementation finding and delegated verification amendment
+
+Retrying unchanged evidence on a later date refused the existing private file because the newly generated capture date differed. The added focused control exited 1 before the correction. The importer now keeps the original capture date and exact canonical bytes when the rest of the snapshot is unchanged. Changed source or review evidence still requires a different snapshot path. This amendment keeps the pilot bounds and privacy contract in effect.
+
+The independent review exposed an asymmetry in subdirectory discovery and nested Git checkout scope. The importer now inspects candidate Claude project namespaces and corroborates each accepted current cwd with its actual Git top level. A new synthetic normal subdirectory and nested foreign checkout exercise both paths. Changed coverage keeps raw exclusion row counts distinct from reconciled observations. Route-qualified public model names preserve their labels and opaque aliases stay pseudonymous.
+
+The follow-up review reproduced a gap for deleted historical directories. A removed directory does not establish its former Git identity. Count that unresolved file or row explicitly, preserve any separately verified project rows in the same Claude transcript, and allow the existing file-and-commit mapping to recover the ambiguous row. The public-model cases now cover the OpenAI route prefix for reasoning models and the Codex mini family. Both added regression cases exited 1 against the follow-up packet and exit 0 on the repaired bytes.

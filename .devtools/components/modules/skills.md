@@ -62,6 +62,38 @@ Name the coder on a commit and count the lines attributed to each coder.
 | `trial_report(phases)` | function | 1145 | (no docstring) |
 | `main(argv)` | function | 1171 | (no docstring) |
 
+## skills.coders.scripts.usage_accounting — `skills/coders/scripts/usage_accounting.py`
+Components: coders.usage
+Recover bounded project token observations from authorized local traces.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `serialize(value)` | function | 30 | (no docstring) |
+| `digest(value)` | function | 34 | (no docstring) |
+| `git(repo, *args)` | function | 40 | (no docstring) |
+| `worktree_roots(repo)` | function | 44 | (no docstring) |
+| `historical_map(repo, path)` | function | 52 | (no docstring) |
+| `git_owner(folder)` | function | 73 | (no docstring) |
+| `scope(cwd, roots, mappings, checksum)` | function | 80 | (no docstring) |
+| `unresolved_local_scope(cwd, roots)` | function | 94 | (no docstring) |
+| `source_paths(harness, root, roots, mappings)` | function | 101 | (no docstring) |
+| `decode(raw)` | function | 118 | (no docstring) |
+| `wanted_time(value, start, end)` | function | 125 | (no docstring) |
+| `counter(usage, key)` | function | 138 | (no docstring) |
+| `codex_observation(payload, metadata, issues)` | function | 145 | (no docstring) |
+| `claude_observation(row, issues)` | function | 170 | (no docstring) |
+| `normalized(harness, observation, at, basis)` | function | 191 | (no docstring) |
+| `read_file(harness, path, roots, mappings, start, end, issues)` | function | 209 | (no docstring) |
+| `review_patterns()` | function | 291 | (no docstring) |
+| `review_inventory(repo)` | function | 299 | (no docstring) |
+| `equivalent(first, second)` | function | 327 | (no docstring) |
+| `select_evidence(files, issues)` | function | 332 | (no docstring) |
+| `summarize(events)` | function | 347 | (no docstring) |
+| `build_snapshot(args)` | function | 354 | (no docstring) |
+| `report(snapshot)` | function | 380 | (no docstring) |
+| `write_private(path, snapshot)` | function | 408 | (no docstring) |
+| `main(argv) -> int` | function | 439 | (no docstring) |
+
 ## skills.commit-checks.scripts.check — `skills/commit-checks/scripts/check.py`
 Components: commits.check
 Check the Git index before a commit or replay every commit in BASE..TIP.

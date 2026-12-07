@@ -110,6 +110,78 @@ class HistoricalUsageTest(unittest.TestCase):
         self.assertNotIn(SECRET, json.dumps(report))
         self.assertEqual(self.snapshot.stat().st_mode & 0o777, 0o600)
 
+    def test_unknown_model_alias_does_not_publish_raw_value(self):
+        opaque = "private-account-token-sentinel"
+        event = codex_usage()
+        event["payload"]["model"] = opaque
+        rows(self.codex / "sessions/2026/12/06/rollout-alias.jsonl",
+             codex_header(self.repo), event)
+        report = self.cli()
+        self.assertNotIn(opaque, json.dumps(report))
+        self.assertNotIn(opaque, self.snapshot.read_text())
+        self.assertTrue(report["by_model"][0]["model"].startswith("alias-"))
+
+    def test_subdirectory_scope_excludes_nested_repository(self):
+        cwd = self.repo / "normal"
+        cwd.mkdir()
+        unrelated = self.repo / "foreign"
+        unrelated.mkdir()
+        git(unrelated, "init", "-q")
+        base_folder = str(self.repo).replace("/", "-").replace(".", "-").replace("_", "-")
+        rows(self.claude / "projects" / (base_folder + "-normal") / "session.jsonl",
+             claude_message(cwd))
+        rows(self.claude / "projects" / (base_folder + "-foreign") / "session.jsonl",
+             claude_message(unrelated, request="foreign-caller", count=5000))
+        rows(self.codex / "sessions/2026/12/06/rollout-foreign.jsonl",
+             codex_header(unrelated), codex_usage("foreign-response"))
+        report = self.cli()
+        self.assertEqual(report["coverage"]["observations"], 1)
+        self.assertEqual(report["totals"]["fresh_input"]["known"], 10)
+
+    def test_recognized_route_preserves_model_identifier(self):
+        self.seed()
+        folder = re.sub(r"[^A-Za-z0-9-]", "-", str(self.repo))
+        event = claude_message(self.repo, request="routed-model")
+        model = "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+        event["message"]["model"] = model
+        rows(self.claude / "projects" / folder / "routed.jsonl", event)
+        self.assertIn(model, {row["model"] for row in self.cli()["by_model"]})
+
+    def test_deleted_project_directory_is_visible_without_hiding_valid_rows(self):
+        missing = self.repo / "removed"
+        folder = str(self.repo).replace("/", "-").replace(".", "-").replace("_", "-")
+        rows(self.claude / "projects" / (folder + "-removed") / "mixed.jsonl",
+             claude_message(missing, request="removed"), claude_message(self.repo, count=13))
+        rows(self.codex / "sessions/2026/12/06/rollout-removed.jsonl",
+             codex_header(missing), codex_usage())
+        report = self.cli()
+        self.assertEqual(report["coverage"]["observations"], 1)
+        self.assertEqual(report["totals"]["fresh_input"]["known"], 13)
+        self.assertEqual(report["coverage"]["issues"]["unresolved_scope_rows"], 1)
+        self.assertEqual(report["coverage"]["issues"]["unresolved_scope_files"], 1)
+
+    def test_public_route_prefixes_keep_distinct_labels(self):
+        first = codex_usage("o3")
+        second = codex_usage("mini")
+        first["payload"]["model"] = "openai/o3"
+        second["payload"]["model"] = "codex-mini-latest"
+        rows(self.codex / "sessions/2026/12/06/rollout-routed.jsonl",
+             codex_header(self.repo), first, second)
+        self.assertEqual({item["model"] for item in self.cli()["by_model"]},
+                         {"openai/o3", "codex-mini-latest"})
+
+    def test_unchanged_evidence_reuses_original_capture_date(self):
+        self.seed()
+        self.cli()
+        original = json.loads(self.snapshot.read_bytes())
+        original["capture_date"] = "2000-01-01"
+        self.snapshot.write_bytes((json.dumps(original, indent=2, sort_keys=True) + "\n").encode())
+        original_bytes = self.snapshot.read_bytes()
+        replayed = self.cli()
+        self.assertEqual(replayed["capture_date"], "2000-01-01")
+        self.assertEqual(replayed["snapshot_sha256"], hashlib.sha256(original_bytes).hexdigest())
+        self.assertEqual(self.snapshot.read_bytes(), original_bytes)
+
     def test_conflicts_uncaptured_and_unrelated_work(self):
         self.seed()
         rows(self.codex / "sessions/2026/12/06/rollout-conflict.jsonl",

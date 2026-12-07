@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Consume the established review inventory record fields, preserving the review helper and historical digest format.",
+  "files": [
+    "skills/coders/scripts/usage_accounting.py"
+  ],
+  "receipts": [
+    "c46d3bb80ce645b3bc49b95045a3382e"
+  ],
+  "version": 1,
+  "id": "25205c0eeece4f1b9471534c807979a9"
+}
