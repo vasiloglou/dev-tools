@@ -41,7 +41,7 @@ refuse, not by a sentence in a prompt.
 With itself, since 2026-11-21: the milestone workflow, from the released `dvtm`
 plugin. The project's rules for the skills are in `.devtools/project.md`, the words the
 work uses are in `AGENTS.md`, and each milestone is a folder under
-`.planning/milestones/`.
+`.planning/milestones/`. The [milestone roadmap](ROADMAP.md) shows the planned sequence.
 
 ## Status
 
