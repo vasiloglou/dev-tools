@@ -1,6 +1,465 @@
 {
   "version": 1,
   "rows": {
+    "51968cc6c5698c9bec1cbc0622a1dbe85460b3298ba780d732ce224697e4b6eb": {
+      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3784a3ef468542badd560351b83f192862152f489c572c4c39ad02c4d9593d5a": {
+      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "74b93c1d364dde33b4196f1c6abe840978ed172d24641075bf5ea86f9e54f3d6": {
+      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "33fe5809c8d74a1f56c54c26f29838f65a8b9155b0c499c1734d90ebc7a27399": {
+      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "909419af7444cef2b7100ed7c726001e2ae858b6a05a24133f9f97f1178d24ee": {
+      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ced699942c338cec2ef89196800307ad40a8b1ff0b990465e5545e0559259236": {
+      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b59acdbd54ff22765a512daa41e7cf8549a95dacf11cf1bda02042c7aa59c3b1": {
+      "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "45fd72514f4f3f57f46e0fd8f4478d62131c4ea5a8f1529aaa7a769e9b817b3c": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "78fb9806a98e13374118b09954d544b1ec1b91ba7faf19d92f97f67d7e780192": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "75fe00e6efe342c67d29682fcd972e5f1dae1f8f4dc2755c5334bbe9685a5454": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bd3edf98eb9c8afb898646f2b0629cd39191c323cf346b4c74d317ebc0140a7d": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "060bd566a4229a67162c6a06cdbc525a25085929d5c0db53bed603aace466ed9": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dc8454f964b07116918966f4bbff21344fc3a70b34083ac1977ac27a0fb457e7": {
+      "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f9e5cbd2e6fc064089487966cb22ac4e4e134c6fcc9973f5a5ffbc4cfd1c0cb5": {
+      "disposition": "The builder packages the upgrade inspector. The selected upgrade test uses a real project and checks the reported states and existing wiring.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fd79b3576c5f355a525e8d02ba8dca33fbffdd42b556010e86eb65681f0447ec": {
+      "disposition": "The builder packages the index. The component search fixtures cover the actual staged and historical operands and reporting rules.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2c322b00ef6d039eecc8580d86725181f2ab38e3b2e36beac5c0cc7c9de90fb1": {
+      "disposition": "The builder packages the index. The component search fixtures cover the actual staged and historical operands and reporting rules.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "789a01e9771bd3b084fdc728e0b45d9a471702749221fbf642df24ab79823ed6": {
+      "disposition": "The builder packages the index. The component search fixtures cover the actual staged and historical operands and reporting rules.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "39dfcfdccf29b94d63b619d9a512eb88d9b5733930eb9878775d6ef33306c63d": {
+      "disposition": "The builder packages the analyzer. The selected reachability fixtures exercise the worker's dispatch evidence against the same root and source.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d147be2abf870c33240fd8ca975c4209b88bf954174442f16d6a380bb045bbfb": {
+      "disposition": "The builder copies the inspector. The temporary custom sync path fixture exercises managed and manually chained hooks without invoking a receipt-selected program.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "af5e802ba36b60b8fcb4123aae129f7e8d2f9944fc3b3a9192ef6637bc259024": {
+      "disposition": "The builder copies the inspector. The temporary custom sync path fixture exercises managed and manually chained hooks without invoking a receipt-selected program.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "044ce17dae0564ce880ed5d9ea36858e035ef892693cad36692fd6a60183010a": {
+      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7a25883eb679645c1422ccd6e11fb6174573938c5d3b9e5c035bc9ac172b9ab4": {
+      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "816fba9e2259b9ea95ccdb770bb1f8f9f5853e564e86ed7e544bae3119d54009": {
+      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1fd838335d60491699c74a343fd530f353a4c18db20ca3720ef1ec806189789c": {
+      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5ce4671e3bdb160df213f16398e7f9a6223854553cc4267ac1ac66b561fd1792": {
+      "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a687b56dbc52b42331c718dfef09c4e158b52460dc3e9ae3dac51aa02df45e39": {
+      "disposition": "The builder packages the upgrade inspector. The selected upgrade test uses a real project and checks the reported states and existing wiring.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8a92d5b66eb99056f16ee3b794f24a5737b8d79cc13af8334a82484ba52190bc": {
+      "disposition": "The builder packages the analyzer. The selected reachability fixtures exercise the worker's dispatch evidence against the same root and source.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "449222c67d63f05d751e98cd24377dd47e0a74e7a9dc53d45bb6505007851a59": {
       "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
       "base": {

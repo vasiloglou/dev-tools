@@ -16,6 +16,22 @@ Candidate reports include `"advisory": true`. Review the source and the reported
 
 Supply --context FILE for project-specific declarations. The JSON object has version 1 and optional arrays. A profile has name and entries (module:function identifiers). An observation has definition and snapshot (the exact source digest from a report). Each declaration identifies a callable and site inside it in the report's source-span format. Register and read declarations have operation and registry, and register also names handler. A loader declaration has operation equal to loader, a zero-based integer path_parameter and a boolean executes_python.
 
+## Dispatch context suggestions
+
+Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
+row is distinguished by its root, owner, site and reason. Two reasons at the same span stay
+visible. In a committed project, `reach_upgrade.py inspect --project . --target REF` lists
+selectable commands. Add `--dispatch-root COMMAND` to analyze that root in the inspected
+commit. Use `--gnd-python` to select the Python environment with GND.
+
+Suggestions identify a literal module table entry or a recognized decorator application and a
+matching direct lookup call. The context contains register and read declarations with exact
+source spans. A register declaration may use `module:<module>` for module initialization.
+Use the proposed object as a `--context` file to run the same query. When the initializer
+and lookup are reached, the analysis can show `conditionally-retained`. Duplicate keys, unmodeled writes and visible table or factory escapes leave the lookup unresolved. Dynamic `getattr` and other unresolved calls
+remain in the gap report. See the repository’s `examples/dispatch-context` for both forms.
+
+
 Console entry points may include packaging extras. This inventory covers module-level callables. Selecting a class-method entry reports incomplete. A package initialization implied by a selected entry cites the entry location. Conditional call paths cite the controlling test. Registry declarations require a source site referring to the named handler.
 
 The extractor follows explicit calls in synchronous and asynchronous `with` items in source order. Implicit context manager entry and exit contribute a gap, and the value bound by `as` is unknown.

@@ -2831,6 +2831,7 @@ def main(argv: list[str] | None = None) -> int:
         reach.add_argument('--' + flag, action='append', default=[])
     reach.add_argument('--profile', default='selected')
     reach.add_argument('--context', type=Path)
+    reach.add_argument('--suggest-context', action='store_true', help='group dispatch gaps and suggest validated context spans')
     reach.add_argument('--target')
     reach.add_argument('--gnd-python', default=sys.executable)
     commands.add_parser('write')

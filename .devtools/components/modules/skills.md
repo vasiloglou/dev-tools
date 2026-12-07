@@ -200,16 +200,18 @@ Inspect a project's reachability installation using a trusted dev-tools release.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `local(repo, name)` | function | 34 | (no docstring) |
-| `resolve_target(repo, target)` | function | 41 | (no docstring) |
-| `read_config(repo)` | function | 55 | (no docstring) |
-| `policy_for(repo, files)` | function | 75 | (no docstring) |
-| `root_report(repo, base, head, policy, files, *, retain_roots)` | function | 104 | (no docstring) |
-| `python_invocations(body)` | function | 177 | Literal one-command YAML run steps, including indented script blocks. |
-| `workflows(repo, rev)` | function | 204 | (no docstring) |
-| `check_files(repo, rev, name, pairs)` | function | 210 | (no docstring) |
-| `inspect_project(project, target, release) -> dict` | function | 229 | (no docstring) |
-| `main()` | function | 301 | (no docstring) |
+| `local(repo, name)` | function | 36 | (no docstring) |
+| `resolve_target(repo, target)` | function | 43 | (no docstring) |
+| `read_config(repo)` | function | 57 | (no docstring) |
+| `policy_for(repo, files)` | function | 77 | (no docstring) |
+| `root_report(repo, base, head, policy, files, *, retain_roots)` | function | 106 | (no docstring) |
+| `python_invocations(body)` | function | 179 | Literal one-command YAML run steps, including indented script blocks. |
+| `workflows(repo, rev)` | function | 206 | (no docstring) |
+| `check_files(repo, rev, name, pairs)` | function | 212 | (no docstring) |
+| `inspect_project(project, target, release) -> dict` | function | 231 | (no docstring) |
+| `inspect_dispatch(project, inspection, command, python)` | function | 303 | Use the existing worker on a disposable snapshot of the inspected Git tree. |
+| `inspect_with_dispatch(project, target, command, python)` | function | 326 | (no docstring) |
+| `main()` | function | 335 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index
@@ -361,28 +363,42 @@ Extract bounded Python source facts for a root-local GND reachability query.
 | `import_state(env)` | function | 235 | (no docstring) |
 | `PendingCall` | class(Exception) | 239 | Suspend this analysis until the callee's import effects are available. |
 | `Extraction` | class | 243 | (no docstring) |
-| `Extraction.edge(self, owner, target, locations)` | method | 259 | (no docstring) |
-| `Extraction.gap(self, owner, location, reason)` | method | 262 | (no docstring) |
-| `Extraction.context(self, binding)` | method | 265 | (no docstring) |
-| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 279 | (no docstring) |
-| `Extraction.execute(self, owner, env)` | method | 290 | (no docstring) |
-| `Extraction.call_globals(self, owner, mod, env)` | method | 309 | (no docstring) |
-| `Extraction.analyze(self, root)` | method | 316 | (no docstring) |
-| `Extraction.visit(self, binding)` | method | 350 | (no docstring) |
-| `Extraction.statement(self, owner, mod, node, env)` | method | 412 | (no docstring) |
-| `Extraction.merge_exits(env, exits)` | method | 570 | (no docstring) |
-| `Extraction.for_statement(self, owner, mod, node, env)` | method | 575 | (no docstring) |
-| `Extraction.literal_loop(node)` | method | 616 | (no docstring) |
-| `Extraction.suite(self, owner, mod, stmts, local)` | method | 620 | (no docstring) |
-| `Extraction.try_statement(self, owner, mod, node, env)` | method | 648 | (no docstring) |
-| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 698 | (no docstring) |
-| `Extraction.expr(self, owner, mod, node, env)` | method | 711 | (no docstring) |
-| `AnalysisLimit` | class(ValueError) | 837 | (no docstring) |
-| `certify(api, model, population, targets, directory)` | function | 843 | Recompute and kernel-replay positive rows against this exact population. |
-| `proof_target(relation, values)` | function | 869 | (no docstring) |
-| `infer(extraction, registries, reverse_target, audit)` | function | 873 | (no docstring) |
-| `declarations(context, idx)` | function | 955 | (no docstring) |
-| `report(args)` | function | 1000 | (no docstring) |
+| `Extraction.edge(self, owner, target, locations)` | method | 260 | (no docstring) |
+| `Extraction.gap(self, owner, location, reason)` | method | 263 | (no docstring) |
+| `Extraction.context(self, binding)` | method | 266 | (no docstring) |
+| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 280 | (no docstring) |
+| `Extraction.execute(self, owner, env)` | method | 291 | (no docstring) |
+| `Extraction.call_globals(self, owner, mod, env)` | method | 310 | (no docstring) |
+| `Extraction.analyze(self, root)` | method | 317 | (no docstring) |
+| `Extraction.visit(self, binding)` | method | 351 | (no docstring) |
+| `Extraction.statement(self, owner, mod, node, env)` | method | 413 | (no docstring) |
+| `Extraction.merge_exits(env, exits)` | method | 571 | (no docstring) |
+| `Extraction.for_statement(self, owner, mod, node, env)` | method | 576 | (no docstring) |
+| `Extraction.literal_loop(node)` | method | 617 | (no docstring) |
+| `Extraction.suite(self, owner, mod, stmts, local)` | method | 621 | (no docstring) |
+| `Extraction.try_statement(self, owner, mod, node, env)` | method | 649 | (no docstring) |
+| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 699 | (no docstring) |
+| `Extraction.expr(self, owner, mod, node, env)` | method | 712 | (no docstring) |
+| `AnalysisLimit` | class(ValueError) | 841 | (no docstring) |
+| `certify(api, model, population, targets, directory)` | function | 847 | Recompute and kernel-replay positive rows against this exact population. |
+| `proof_target(relation, values)` | function | 873 | (no docstring) |
+| `infer(extraction, registries, reverse_target, audit)` | function | 877 | (no docstring) |
+| `direct_body(fn)` | function | 959 | (no docstring) |
+| `sole_parameter(fn)` | function | 963 | (no docstring) |
+| `registry_subscript(node)` | function | 971 | (no docstring) |
+| `decorator_store(factory)` | function | 977 | Recognize a simple named decorator factory that stores and returns its handler. |
+| `assigned_tables(tree, bindings)` | function | 1002 | (no docstring) |
+| `imported_modules(expression, bindings)` | function | 1017 | Module qualifiers written in source, including dotted and renamed imports. |
+| `exported_registry_names(idx)` | function | 1026 | References through other modules that may expose a registry or its factory. |
+| `other_table_writes(tree, supported)` | function | 1056 | Treat table escapes and writes beyond the recognized subscript stores as ambiguous. |
+| `decorator_registrations(direct, factories)` | function | 1068 | Recognize the module-level decorator uses whose factory call is declared. |
+| `module_registrations(idx)` | function | 1083 | Source-validated literal table cells and decorator applications in module initialization. |
+| `unambiguous_registrations(idx)` | function | 1113 | (no docstring) |
+| `table_reads(idx, fn)` | function | 1119 | Exact direct subscript calls on a module-level name, with the literal key if available. |
+| `dispatch_gap_groups(gaps)` | function | 1139 | Count distinct root, owner, site and reason rows, ordered by frequency. |
+| `dispatch_context(idx, registrations, gaps)` | function | 1152 | Suggest v1 context only when a reachable lookup has a matching static registration. |
+| `declarations(context, idx, registrations)` | function | 1176 | (no docstring) |
+| `report(args)` | function | 1239 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules

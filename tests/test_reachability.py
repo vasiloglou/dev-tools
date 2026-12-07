@@ -623,6 +623,7 @@ def test_dispatch_context_examples_validate_same_reverse_query(tmp_path, name, h
     })
     assert sum(group["count"] for group in context["groups"]) == context["unique_gaps"]
     suggestion, = [row for row in context["suggestions"] if row["handler"] == target and row["root"] == entry]
+    assert suggestion["context"] == json.loads(example.with_suffix(".context.json").read_bytes())
     registrations, reads = suggestion["context"]["declarations"]
     assert registrations["callable"] == f"{name}:<module>"
     assert reads["callable"] == f"{name}:{read_owner}"
@@ -650,3 +651,62 @@ def test_dispatch_gap_counts_keep_distinct_reasons_at_one_span():
     groups = worker["dispatch_gap_groups"]([first, first, second, third])
     assert sum(row["count"] for row in groups) == 3
     assert {row["kind"]: row["count"] for row in groups} == {"unresolved call": 2, "dynamic getattr": 1}
+
+
+
+@pytest.mark.parametrize(
+    ("name", "original", "replacement"),
+    [
+        ("stage_table", "def dispatch(name, value):",
+         'STAGES["trim"] = uppercase\n\ndef dispatch(name, value):'),
+        ("decorator_registry", '@register("increment")', '@register("double")'),
+    ],
+)
+def test_dispatch_suggestions_withhold_ambiguous_registration(tmp_path, name, original, replacement):
+    example = (ROOT / "examples/dispatch-context" / f"{name}.py").read_text()
+    (tmp_path / f"{name}.py").write_text(example.replace(original, replacement))
+    report = run(tmp_path, "candidates", "--entry", f"{name}:run", "--suggest-context")
+    assert report["gaps"] and report["dispatch_context"]["suggestions"] == []
+
+
+
+@pytest.mark.parametrize(
+    ("name", "mutation"),
+    [
+        ("stage_table", 'alias = STAGES\nalias["trim"] = uppercase\n'),
+        ("stage_table", 'import extension\n'),
+        ("stage_table", 'dict.update(STAGES, trim=uppercase)\n'),
+        ("decorator_registry", 'register("double")(increment)\n'),
+        ("decorator_registry", 'class Plugins:\n    @register("double")\n    def triple(value):\n        return value * 3\n'),
+    ],
+)
+def test_dispatch_withholds_context_from_an_escaping_registration(tmp_path, name, mutation):
+    examples = ROOT / "examples/dispatch-context"
+    original = (examples / f"{name}.py").read_text()
+    (tmp_path / f"{name}.py").write_text(original + "\n" + mutation)
+    if mutation.startswith("import extension"):
+        (tmp_path / "extension.py").write_text(
+            'import stage_table\nstage_table.STAGES["trim"] = stage_table.uppercase\n')
+    expected = "trim" if name == "stage_table" else "double"
+    target = f"{name}:{expected}"
+    query = ("reverse", "--entry", f"{name}:run", "--target", target)
+    report = run(tmp_path, *query, "--suggest-context")
+    assert report["gaps"] and not report["dispatch_context"]["suggestions"]
+    shutil.copyfile(examples / f"{name}.context.json", tmp_path / "stale.json")
+    result = run(tmp_path, *query, "--context", "stale.json", code=2)
+    assert "unsupported module registration" in result["reason"]
+
+
+@pytest.mark.parametrize(
+    ("declaration", "reason"),
+    [
+        ({"operation": "read", "registry": "stages", "site": "source.py:1:0-1:4"},
+         "invalid fields for read declaration"),
+        ("read", "each declaration must be an object"),
+    ],
+)
+def test_dispatch_reports_invalid_declaration_fields(tmp_path, declaration, reason):
+    (tmp_path / "source.py").write_text("def run(): pass\n")
+    (tmp_path / "context.json").write_text(json.dumps({"version": 1, "declarations": [declaration]}))
+    result = run(tmp_path, "candidates", "--entry", "source:run", "--context", "context.json", code=2)
+    assert result["reason"] == reason
