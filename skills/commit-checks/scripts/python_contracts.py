@@ -1,7 +1,6 @@
 """Select and replay project-owned Python safety contracts on immutable Git input."""
 
 import argparse
-from configparser import Error as IniError, RawConfigParser
 from datetime import date
 import json
 import os
@@ -12,7 +11,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import tomllib
 from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent
@@ -29,10 +27,101 @@ PYTEST_CONFIG = ("pytest.toml", ".pytest.toml", "pytest.ini", ".pytest.ini", "py
 GLOBAL_INPUTS = (*PYTEST_CONFIG, "uv.lock", "requirements.txt", "requirements.lock",
                  ".python-version")
 MIXED_CONFIG = {"pyproject.toml", "tox.ini", "setup.cfg"}
-PYTEST_LAUNCH = (
-    "import sys; import pytest; "
-    "sys.path.insert(0, sys.argv[1]); raise SystemExit(pytest.main(sys.argv[2:]))"
-)
+# Runs under the adopter's test interpreter, which may differ from the driver.
+PYTEST_WORKER = r"""
+import json
+from pathlib import Path
+import sys
+
+import pytest
+from _pytest import config as pytest_config
+from _pytest.config import findpaths
+
+
+def read_settings(directory, names):
+    order = getattr(findpaths, "CONFIG_LOADERS_BY_NAME", names[2:])
+    settings = {}
+    selected = None
+    for name in order:
+        path = directory / name
+        if not path.is_file():
+            continue
+        values = findpaths.load_config_dict_from_file(path)
+        if values is not None:
+            if selected is None:
+                selected = name
+            settings[name] = {
+                key: [getattr(value, "mode", "ini"), getattr(value, "value", value)]
+                for key, value in values.items()
+            }
+    return {"selected": selected, "settings": settings}
+
+
+class SourceAudit:
+    def __init__(self):
+        self.import_roots = []
+
+    def pytest_configure(self, config):
+        self.import_roots = config.getini("pythonpath")
+
+
+def external_imports(project, roots, watched):
+    names = set()
+    for root in roots:
+        for path in watched:
+            try:
+                parts = (project / path).relative_to(root).with_suffix("").parts
+            except ValueError:
+                continue
+            if parts and parts[-1] == "__init__":
+                parts = parts[:-1]
+            if parts and all(part.isidentifier() for part in parts):
+                names.update(".".join(parts[:length]) for length in range(1, len(parts) + 1))
+
+    external = []
+    for name in sorted(names):
+        module = sys.modules.get(name)
+        if module is None:
+            continue
+        origin = getattr(module, "__file__", None)
+        locations = [origin] if origin else getattr(module, "__path__", ())
+        if not any(project in Path(path).resolve().parents for path in locations):
+            external.append(name)
+    return external
+
+
+def replay(project, pinned_config, diagnostic, watched, args):
+    determine_setup = pytest_config.determine_setup
+
+    def candidate_setup(*args, **kwargs):
+        root, inipath, *settings = determine_setup(*args, **kwargs)
+        if inipath == pinned_config:
+            # Keep pytest's parsed values, but resolve relative settings from
+            # the snapshot without overwriting the candidate's metadata.
+            inipath = project / pinned_config.name
+        return root, inipath, *settings
+
+    pytest_config.determine_setup = candidate_setup
+    roots = [project, project / "src"]
+    sys.path[:0] = [str(root) for root in roots if root.is_dir()]
+    audit = SourceAudit()
+    status = pytest.main(["-c", str(pinned_config), "--rootdir", str(project), *args],
+                         plugins=[audit])
+    outside = external_imports(project, [*roots, *audit.import_roots], watched)
+    if outside:
+        diagnostic.write_text("watched project module imported outside the candidate snapshot: "
+                              + ", ".join(outside), encoding="utf-8")
+        return pytest.ExitCode.USAGE_ERROR
+    return status
+
+
+mode, *args = sys.argv[1:]
+if mode == "settings":
+    print(json.dumps(read_settings(Path(args[0]), json.loads(args[1])), sort_keys=True))
+else:
+    project, config, diagnostic = map(Path, args[:3])
+    raise SystemExit(replay(project, config, diagnostic, json.loads(args[3]), args[4:]))
+"""
 CASE_FIELDS = {"id", "owner", "promise", "nodeid", "watch", "inputs", "required"}
 
 
@@ -107,28 +196,36 @@ def controls(case):
             *(str(parent / "conftest.py") for parent in path.parents)}
 
 
-def mixed_pytest_settings(name, raw):
-    """Read the settings pytest uses from a file shared with other tools."""
-    text = raw.decode("utf-8")
-    if name == "pyproject.toml":
-        return tomllib.loads(text).get("tool", {}).get("pytest") or None
-    # Pytest reads these sections without ConfigParser's DEFAULT inheritance.
-    parser = RawConfigParser(default_section="")
-    parser.optionxform = str
-    parser.read_string(text)
-    sections = ("tool:pytest", "pytest") if name == "setup.cfg" else ("pytest",)
-    return next(({section: dict(parser.items(section))} for section in sections
-                 if parser.has_section(section)), None)
+def pytest_environment(home, scratch):
+    return {"PATH": os.defpath, "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+            "HOME": str(home), "TMPDIR": str(scratch)}
 
 
-def pytest_input_digests(repo, tree):
-    settings = {}
-    for name in sorted(MIXED_CONFIG & tree.keys()):
-        mode, oid = tree[name]
-        if mode not in ("100644", "100755"):
-            raise ValueError(f"{name}: pytest configuration must be a tracked regular file")
-        settings[name] = mixed_pytest_settings(name, git(repo, "cat-file", "blob", oid))
-    return settings
+def pytest_worker(directory):
+    script = directory / "pytest-worker.py"
+    script.write_text(PYTEST_WORKER, encoding="utf-8")
+    return str(script)
+
+
+def pytest_configuration(repo, tree, python):
+    """Ask the selected pytest to interpret configuration from a Git tree."""
+    names = sorted(tree.keys() & set(PYTEST_CONFIG))
+    if not names:
+        return {"selected": None, "settings": {}}
+    with tempfile.TemporaryDirectory(prefix="python-contract-config-") as directory:
+        root = Path(directory).resolve()
+        for name in names:
+            mode, oid = tree[name]
+            if mode not in ("100644", "100755"):
+                raise ValueError(f"{name}: pytest configuration must be a tracked regular file")
+            (root / name).write_bytes(git(repo, "cat-file", "blob", oid))
+        result = subprocess.run(
+            [python, "-I", "-B", pytest_worker(root), "settings", str(root), json.dumps(PYTEST_CONFIG)],
+            cwd=root, env=pytest_environment(root, root), capture_output=True, text=True, timeout=10,
+        )
+        if result.returncode:
+            raise ValueError("pytest configuration could not be read: " + (result.stderr or result.stdout).strip())
+        return json.loads(result.stdout)
 
 
 def case_digest(case, tree, settings):
@@ -139,26 +236,11 @@ def case_digest(case, tree, settings):
     return digest([case, inputs])
 
 
-def replay_config(repo, revision, project):
-    # Match the protected file's parser and keep relative ini paths in the
-    # candidate root. A separate copy lets the product read its own metadata.
-    for name in PYTEST_CONFIG:
-        raw = blob(repo, revision, name)
-        if raw is None or (name in MIXED_CONFIG and mixed_pytest_settings(name, raw) is None):
-            continue
-        if name not in MIXED_CONFIG:
-            return project / name
-        if name == "pyproject.toml" and "pytest" in tomllib.loads(raw.decode("utf-8")):
-            # An arbitrary TOML filename would also enable the top-level table.
-            config = project / name
-            config.write_bytes(raw)
-            return config
-        with tempfile.NamedTemporaryFile(dir=project, prefix=".devtools-pytest-",
-                                         suffix=Path(name).suffix, delete=False) as config:
-            config.write(raw)
-        return Path(config.name)
-    config = project / "pytest.ini"
-    config.write_text("[pytest]\n", encoding="utf-8")
+def replay_config(repo, revision, area, name):
+    directory = area / "protected-config"
+    directory.mkdir()
+    config = directory / (name or "pytest.ini")
+    config.write_bytes(blob(repo, revision, name, True) if name else b"[pytest]\n")
     return config
 
 
@@ -172,18 +254,14 @@ def optional_prior(path):
     return bindings, data.get("head") if isinstance(data.get("head"), str) else None
 
 
-def replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area):
+def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
+           watched_source, config_name, python, area):
     """Use base-pinned test files and configuration with candidate product bytes."""
     started = time.monotonic()
     home, scratch = area / "home", area / "tmp"
     home.mkdir()
     scratch.mkdir()
-    environment = {
-        "PATH": os.defpath,
-        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
-        "HOME": str(home),
-        "TMPDIR": str(scratch),
-    }
+    environment = pytest_environment(home, scratch)
     args = []
     runtime = None
     try:
@@ -205,13 +283,18 @@ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
             if raw is not None:
                 item.parent.mkdir(parents=True, exist_ok=True)
                 item.write_bytes(raw)
-        config = replay_config(repo, accepted_rev, project)
+        config = replay_config(repo, accepted_rev, area, config_name)
+        diagnostic = area / "import-origin.txt"
         junit = area / "result.xml"
-        args = [python, "-I", "-B", "-c", PYTEST_LAUNCH, str(project), "-q", "-c", str(config),
-                "--confcutdir", str(project),
+        args = [python, "-I", "-B", pytest_worker(area), "replay", str(project), str(config),
+                str(diagnostic), json.dumps(watched_source), "-q", "--confcutdir", str(project),
                 "--junitxml", str(junit), "--", case["nodeid"]]
         result = subprocess.run(args, cwd=project, env=environment, stdin=subprocess.DEVNULL,
                                 capture_output=True, text=True, timeout=30)
+        if diagnostic.is_file():
+            return {"result": "unverified", "exit": result.returncode, "runtime": runtime,
+                    "command": args, "reason": diagnostic.read_text(encoding="utf-8"),
+                    "duration": round(time.monotonic() - started, 6)}
         tests = ElementTree.parse(junit).findall(".//testcase")
         _, _, selector = case["nodeid"].partition("::")
         qualifier, parameters, suffix = selector.partition("[")
@@ -250,11 +333,15 @@ def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base
     before, grants, waivers = policy(proposed if trial else raw)
     after, _, _ = policy(proposed)
     old_tree, new_tree = tree_files(repo, base), tree_files(repo, tip)
-    old_config, new_config = pytest_input_digests(repo, old_tree), pytest_input_digests(repo, new_tree)
+    old_config = pytest_configuration(repo, old_tree, python)
+    new_config = old_config if all(old_tree.get(name) == new_tree.get(name) for name in PYTEST_CONFIG) else (
+        pytest_configuration(repo, new_tree, python)
+    )
     if raw is not None and target_rev != base:
         target_tree = tree_files(repo, target_rev)
-        target_config = pytest_input_digests(repo, target_tree)
-        if any(case_digest(case, target_tree, target_config) != case_digest(case, old_tree, old_config)
+        target_config = pytest_configuration(repo, target_tree, python)
+        if any(case_digest(case, target_tree, target_config["settings"])
+               != case_digest(case, old_tree, old_config["settings"])
                for case in before.values()):
             return 2, report | {"status": "unverified", "reason": "target contract inputs changed; reconcile with target and rerun"}
     accepted_tree = new_tree if trial else old_tree
@@ -274,10 +361,11 @@ def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base
         snapshot = None
         for name, accepted in sorted(before.items()):
             candidate = after.get(name)
+            baseline_config = new_config if trial else old_config
             old_fingerprint = case_digest(
-                accepted, new_tree if trial else old_tree, new_config if trial else old_config
+                accepted, new_tree if trial else old_tree, baseline_config["settings"]
             )
-            new_fingerprint = case_digest(candidate, new_tree, new_config)
+            new_fingerprint = case_digest(candidate, new_tree, new_config["settings"])
             updated = old_fingerprint != new_fingerprint
             authorized = updated and candidate is not None and {
                 "id": name, "prior": old_fingerprint, "replacement": new_fingerprint,
@@ -305,7 +393,11 @@ def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base
                 control_paths = controls(accepted) | (controls(candidate) if candidate is not None else set())
                 directory = area / f"case-{len(report['cases'])}"
                 directory.mkdir()
-                row.update(replay(repo, snapshot.root, accepted_rev, pinned, control_paths, new_tree, python, directory))
+                approved_config = new_config if trial or authorized else old_config
+                watched_source = sorted(path for path in old_tree.keys() | new_tree.keys()
+                                        if path.endswith(".py") and within(path, pinned["watch"]))
+                row.update(replay(repo, snapshot.root, accepted_rev, pinned, control_paths, new_tree,
+                                  watched_source, approved_config["selected"], python, directory))
             waiver = waivers.get(name)
             if waiver:
                 row["waiver"] = waiver
@@ -428,7 +520,7 @@ def main(argv=None):
             code, result = compare(repo, args.target, args.head, python, args.prior, args.inspect)
         if args.output:
             write_report(repo / args.output, result)
-    except (OSError, ValueError, TypeError, KeyError, AttributeError, IniError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as error:
         code, result = 2, {"version": 1, "status": "unverified", "reason": str(error)}
     print(json.dumps(result, sort_keys=True))
     return code

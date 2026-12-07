@@ -381,3 +381,84 @@ def test_default_ini_values_do_not_authorize_a_pytest_setting(project, filename,
     save(repo)
     case = compare(repo, code=1)["cases"][0]
     assert (case["result"], case["policy_change"]) == ("satisfied", "unapproved")
+
+
+def test_bracketed_ini_comment_preserves_warning_policy(project):
+    repo, _ = project
+    (repo / "tox.ini").write_text("[pytest] # see [docs]\nfilterwarnings = error\n")
+    (repo / "app/helper.py").write_text("def run(): pass\n")
+    (repo / "tests/test_contract.py").write_text(
+        "from app.helper import run\ndef test_receipt_input(): run()\n"
+    )
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+    (repo / "app/helper.py").write_text(
+        'import warnings\ndef run(): warnings.warn("fixture warning")\n'
+    )
+    save(repo)
+    assert compare(repo, code=1)["cases"][0]["result"] == "violation"
+
+
+def test_utf8_bom_in_ini_configuration_is_accepted(project):
+    repo, _ = project
+    (repo / "tox.ini").write_bytes(b"\xef\xbb\xbf[pytest]\n")
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+    (repo / "app/helper.py").write_text("VALUE = 3  # candidate\n")
+    save(repo)
+    assert compare(repo)["cases"][0]["result"] == "satisfied"
+
+
+def test_protected_toml_settings_keep_candidate_metadata(project):
+    repo, _ = project
+    template = '[project]\nversion = "{version}"\n[tool.pytest.ini_options]\naddopts = ""\n[pytest]\n'
+    (repo / "pyproject.toml").write_text(template.format(version="1.0"))
+    (repo / "app/helper.py").write_text('VALUE = "1.0"\n')
+    (repo / "tests/test_contract.py").write_text(
+        "import tomllib\nfrom pathlib import Path\nfrom app.helper import VALUE\n"
+        "def test_receipt_input():\n"
+        '    assert tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"] == VALUE\n'
+    )
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+    (repo / "pyproject.toml").write_text(template.format(version="1.1"))
+    (repo / "app/helper.py").write_text('VALUE = "1.1"\n')
+    save(repo)
+    assert compare(repo)["cases"][0]["result"] == "satisfied"
+
+
+def test_replay_does_not_use_installed_copy_of_watched_source(project, tmp_path):
+    import venv
+
+    repo, contract = project
+    (repo / "src").mkdir()
+    (repo / "app").rename(repo / "src/app")
+    contract["watch"] = ["src/app"]
+    policy(repo, [contract])
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+
+    installed = tmp_path / "installed"
+    (installed / "app").mkdir(parents=True)
+    (installed / "app/helper.py").write_text("VALUE = 3\n")
+    env = tmp_path / "test-env"
+    venv.EnvBuilder(with_pip=False).create(env)
+    python = env / "bin/python"
+    packages = subprocess.check_output(
+        [python, "-c", "import site; print(site.getsitepackages()[0])"], text=True
+    ).strip()
+    dependencies = [entry for entry in sys.path if Path(entry).name == "site-packages"]
+    (Path(packages) / "editable-fixture.pth").write_text(
+        "\n".join([*dependencies, str(installed), ""])
+    )
+    subprocess.run([python, "-I", "-c", "import pytest, app.helper"], check=True)
+
+    helper = repo / "src/app/helper.py"
+    helper.write_text("VALUE = 4\n")
+    save(repo)
+    assert compare(repo, "--python", str(python), code=1)["cases"][0]["result"] == "violation"
+
+    helper.unlink()
+    save(repo)
+    row = compare(repo, "--python", str(python), code=2)["cases"][0]
+    assert row["result"] == "unverified" and "outside the candidate snapshot" in row["reason"]
