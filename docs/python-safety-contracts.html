@@ -477,7 +477,7 @@ python3 "$RUNNER" phase --target "$TARGET" \
     <p>The rename test seeds a regression and an incorrect checkpoint in a disposable project. It exercises steps 1–9 using the source-tree runner. To follow the sequence through correction with a trusted runner, prepare the <a href="#register">minimal project</a> on a branch named <code>base</code> and include the committed checker as described below.</p>
   </div>
   <h3>Prepare the protected base for a manual walkthrough</h3>
-  <p>From the root of the disposable project, add the checked-in manifest, helper and test files from the example above. Set <code>DEVTOOLS_RELEASE</code> to the absolute path of the trusted release, or set <code>INSTALLER</code> and <code>RUNNER</code> to their respective paths in a protected dev-tools source checkout. Run the following only in the disposable project. Commit the checker together with the manifest and fixture before recording the phase start on the work branch.</p>
+  <p>From the root of the disposable project, add the checked-in manifest, helper and test files from the example above. Set <code>DEVTOOLS_RELEASE</code> to the absolute root of the trusted release or a protected dev-tools source checkout. Both put the installer and runner under <code>skills/commit-checks/scripts/</code>. Run the following only in the disposable project. Commit the checker together with the manifest and fixture before recording the phase start on the work branch.</p>
 <pre class="code">INSTALLER="$DEVTOOLS_RELEASE/skills/commit-checks/scripts/install.py"
 RUNNER="$DEVTOOLS_RELEASE/skills/commit-checks/scripts/python_contracts.py"
 git switch -c base
@@ -497,7 +497,7 @@ python3 "$RUNNER" begin --target base \
     </li>
     <li>
       <h3>A helper is changed</h3>
-      <p><code>app/helper.py</code> becomes <code>VALUE = 4</code> and is committed. The test file is untouched. This stands for a later session editing shared code.</p>
+      <p><code>app/helper.py</code> becomes <code>VALUE = 4</code> on the work branch. Stage <code>app/helper.py</code> and <code>.planning/SAFETY-START.json</code> and commit them together. This is the revision with the shared helper edit and the original anchor file.</p>
     </li>
     <li>
       <h3>The phase check catches it</h3>
