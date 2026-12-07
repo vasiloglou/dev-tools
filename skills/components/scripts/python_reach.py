@@ -9,7 +9,6 @@ if sys.version_info < (3, 11):  # toolchain minimum
 import ast
 import builtins
 from collections import Counter, defaultdict
-from functools import lru_cache
 import hashlib
 from importlib.metadata import EntryPoint
 import importlib.util
@@ -1279,44 +1278,205 @@ class UnresolvedCleanup(ValueError):
     """The suppress arguments may fail before cleanup starts."""
 
 
-def module_bindings(tree):
-    """Names bound on straight-line completion of module initialization."""
-    bound = set()
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            bound.add(node.name)
-        elif isinstance(node, (ast.Import, ast.ImportFrom)):
-            bound.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
-        elif isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None:
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            bound.update(target.id for target in targets if isinstance(target, ast.Name))
+BOUND = ("bound",)
+
+
+def merge_bindings(paths):
+    """A name must exist on every path. Its value may differ across paths."""
+    result = {}
+    for key in set.intersection(*(set(path) for path in paths)):
+        values = {path[key] for path in paths}
+        result[key] = values.pop() if len(values) == 1 else BOUND
+    return result
+
+
+def assigned_names(target):
+    if isinstance(target, ast.Name):
+        yield target.id
+    elif isinstance(target, (ast.Tuple, ast.List)):
+        for item in target.elts:
+            yield from assigned_names(item)
+    elif isinstance(target, ast.Starred):
+        yield from assigned_names(target.value)
+
+
+def interrupted_bindings(env, statements):
+    """A failed reassignment can change identity, but deletion can unbind a name."""
+    affected = writes(statements)
+    removed = set()
+    for statement in statements:
+        for node in ast.walk(statement):
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Del):
+                removed.add(node.id)
+            if isinstance(node, ast.ExceptHandler) and node.name:
+                removed.add(node.name)
+    return {key: BOUND if key in affected else value for key, value in env.items() if key not in removed}
+
+
+class CleanupBindings:
+    """Definite bindings on completion and at entry to each suppress call."""
+
+    def __init__(self, index):
+        self.index = index
+        self.cache = {}
+        self.active = set()
+        self.at = {}
+
+    def namespace(self, name):
+        if name in self.cache:
+            return self.cache[name]
+        if name in self.active:
+            return {}, set()
+        self.active.add(name)
+        try:
+            result = self.read_namespace(name)
+        finally:
+            self.active.remove(name)
+        self.cache[name] = result
+        return result
+
+    def read_namespace(self, name):
+        root = name.split(".")[0]
+        if name in self.index.modules:
+            path, tree = self.index.modules[name]
+        elif root in self.index.modules or root not in sys.stdlib_module_names:
+            return {}, set()
         else:
-            bound.difference_update(writes([node]))
-    return bound
+            # multiprocessing builds its API from the interpreter's default
+            # context at import time. It has no static table of those attributes.
+            if name == "multiprocessing":
+                import multiprocessing
+            loaded = sys.modules.get(name)
+            if loaded is not None:
+                members = {key: BOUND for key in vars(loaded)}
+                public = vars(loaded).get("__all__", [k for k in members if not k.startswith("_")])
+                return members, set(public)
+            base = Path(sysconfig.get_path("stdlib")).joinpath(*name.split("."))
+            path = base.with_suffix(".py")
+            if not path.is_file():
+                path = base / "__init__.py"
+            if not path.is_file():
+                exports = set(native_stdlib_exports(name))
+                return dict.fromkeys(exports, BOUND), exports
+            tree = ast.parse(path.read_bytes())
+        package = name if path.stem == "__init__" else name.rpartition(".")[0]
+        members = self.suite(tree.body, {}, package)
+        public = {k for k in members if isinstance(k, str) and not k.startswith("_")}
+        if "__all__" in members:
+            export_list = members["__all__"]
+            public = set(export_list[1]) if export_list[0] == "exports" else set()
+        return members, public.intersection(members)
 
+    def suite(self, body, initial, package, observe=False):
+        env = initial.copy()
+        for node in body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                env[node.name] = BOUND
+            elif isinstance(node, ast.Import):
+                for item in node.names:
+                    top = item.name.split(".")[0]
+                    env[item.asname or top] = ("module", item.name if item.asname else top)
+                    parts = item.name.split(".")
+                    for i in range(2, len(parts) + 1):
+                        env[("imported", ".".join(parts[:i]))] = BOUND
+            elif isinstance(node, ast.ImportFrom):
+                try:
+                    origin = importlib.util.resolve_name("." * node.level + (node.module or ""), package)
+                except ImportError:
+                    continue
+                for item in node.names:
+                    if item.name == "*":
+                        members, public = self.namespace(origin)
+                        env.update({key: members[key] for key in public})
+                    else:
+                        env[item.asname or item.name] = ("symbol", origin + ":" + item.name)
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None:
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                for target in targets:
+                    if (isinstance(target, ast.Subscript) and isinstance(target.value, ast.Attribute)
+                            and target.value.attr == "modules" and isinstance(target.value.value, ast.Name)
+                            and env.get(target.value.value.id) == ("module", "sys")
+                            and isinstance(target.slice, ast.Name) and target.slice.id == "__name__"
+                            and isinstance(node.value, ast.Name)):
+                        replacement = env.get(node.value.id, UNKNOWN)
+                        if replacement[0] == "module":
+                            env = self.namespace(replacement[1])[0].copy()
+                    else:
+                        value = BOUND
+                        if isinstance(target, ast.Name) and target.id == "__all__" and isinstance(node.value, (ast.Tuple, ast.List)):
+                            if all(isinstance(item, ast.Constant) and isinstance(item.value, str) for item in node.value.elts):
+                                value = ("exports", tuple(item.value for item in node.value.elts))
+                        for key in assigned_names(target):
+                            env[key] = value
+            elif isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name):
+                if node.target.id in env:
+                    env[node.target.id] = BOUND
+            elif (isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
+                    and isinstance(node.value.func, ast.Attribute) and isinstance(node.value.func.value, ast.Name)
+                    and node.value.func.value.id == "__all__" and "__all__" in env):
+                env["__all__"] = BOUND
+            elif isinstance(node, ast.Delete):
+                for target in node.targets:
+                    for key in assigned_names(target):
+                        env.pop(key, None)
+            elif isinstance(node, ast.If):
+                paths = [self.suite(branch, env, package, observe) for branch in (node.body, node.orelse)]
+                env = merge_bindings(paths)
+            elif isinstance(node, ast.Try):
+                interrupted = interrupted_bindings(env, node.body)
+                normal = self.suite(node.body, env, package, observe)
+                exits = [self.suite(node.orelse, normal, package, observe)]
+                for handler in node.handlers:
+                    start = interrupted.copy()
+                    if handler.name:
+                        start[handler.name] = BOUND
+                    end = self.suite(handler.body, start, package, observe)
+                    end.pop(handler.name, None)
+                    exits.append(end)
+                normal = merge_bindings(exits)
+                if node.finalbody and observe:
+                    # A pending exception reaches finally before later assignments.
+                    interrupted = interrupted_bindings(env, [*node.body, *node.handlers, *node.orelse])
+                    self.suite(node.finalbody, interrupted, package, True)
+                env = self.suite(node.finalbody, normal, package)
+            elif isinstance(node, (ast.With, ast.AsyncWith)):
+                inside = env.copy()
+                for item in node.items:
+                    if observe:
+                        self.at[item.context_expr] = inside.copy()
+                    if item.optional_vars:
+                        inside.update(dict.fromkeys(assigned_names(item.optional_vars), BOUND))
+                end = self.suite(node.body, inside, package, observe)
+                # __exit__ can suppress an exception anywhere in the body.
+                invalid = writes(node.body)
+                env = {k:v for k,v in merge_bindings([inside, end]).items() if k not in invalid}
+            else:
+                for key in writes([node]):
+                    env.pop(key, None)
+        return env
 
-@lru_cache(maxsize=128)
-def stdlib_bindings(name):
-    """Inspect trusted stdlib definitions without executing Python source from the query."""
-    if name not in sys.stdlib_module_names:
-        return frozenset()
-    loaded = sys.modules.get(name)
-    if loaded is not None:
-        return vars(loaded).keys()
-    spec = importlib.util.find_spec(name)
-    if spec is None or not spec.origin:
-        return frozenset()
-    root = Path(sysconfig.get_path("stdlib")).resolve()
-    origin = Path(spec.origin).resolve()
-    if isinstance(spec.loader, importlib.machinery.SourceFileLoader) and origin.parent in (root, root / name):
-        tree = ast.parse(origin.read_bytes())
-        bound = module_bindings(tree)
-        for node in tree.body:
-            if isinstance(node, ast.ImportFrom) and node.level == 0 and any(a.name == "*" for a in node.names):
-                # Only expand native star exports. Never import a Python module to inspect it.
-                bound.update(native_stdlib_exports(node.module))
-        return bound
-    return native_stdlib_exports(name)
+    def ready(self, arg, env):
+        if isinstance(arg, ast.Name):
+            return arg.id in env or (arg.id not in self.locals and hasattr(builtins, arg.id))
+        if isinstance(arg, ast.Tuple):
+            return all(self.ready(item, env) for item in arg.elts)
+        if isinstance(arg, ast.Attribute):
+            parts = []
+            while isinstance(arg, ast.Attribute):
+                parts.append(arg.attr)
+                arg = arg.value
+            binding = env.get(arg.id, UNKNOWN) if isinstance(arg, ast.Name) else UNKNOWN
+            for attr in reversed(parts):
+                if binding[0] == "symbol":
+                    binding = ("module", binding[1].replace(":", "."))
+                if binding[0] != "module":
+                    return False
+                module = binding[1]
+                child = module + "." + attr
+                binding = (("module", child) if ("imported", child) in env
+                           else self.namespace(module)[0].get(attr, UNKNOWN))
+            return binding != UNKNOWN
+        return isinstance(arg, ast.Constant)
 
 
 def native_stdlib_exports(name):
@@ -1337,21 +1497,7 @@ def native_stdlib_exports(name):
     return vars(module).get("__all__", [key for key in vars(module) if not key.startswith("_")])
 
 
-def suppress_argument_ready(arg, names):
-    # suppress checks exception types on exit. Only evaluation before entry matters here.
-    if isinstance(arg, ast.Name):
-        binding = names.get(arg.id)
-        return binding != UNKNOWN if binding else hasattr(builtins, arg.id)
-    if isinstance(arg, ast.Attribute) and isinstance(arg.value, ast.Name):
-        binding = names.get(arg.value.id)
-        if binding and binding[0] == "module":
-            return arg.attr in stdlib_bindings(binding[1])
-    if isinstance(arg, ast.Tuple):
-        return all(suppress_argument_ready(item, names) for item in arg.elts)
-    return isinstance(arg, ast.Constant)
-
-
-def temporary_cleanup(body, aliases, names):
+def temporary_cleanup(body, aliases, names, bindings):
     # Only skip statements known to fall through without changing a cleanup alias.
     for statement in body:
         if isinstance(statement, ast.Pass):
@@ -1368,14 +1514,14 @@ def temporary_cleanup(body, aliases, names):
     else:
         return False
     if isinstance(statement, ast.Try):
-        return temporary_cleanup(statement.body, aliases, names)
+        return temporary_cleanup(statement.body, aliases, names, bindings)
     if isinstance(statement, ast.With) and len(statement.items) == 1:
         context = statement.items[0].context_expr
         if not isinstance(context, ast.Call) or safety_name(context.func, names) != "contextlib:suppress" or context.keywords:
             return False
-        if not temporary_cleanup(statement.body, aliases, names):
+        if not temporary_cleanup(statement.body, aliases, names, bindings):
             return False
-        if not all(suppress_argument_ready(arg, names) for arg in context.args):
+        if context not in bindings.at or not all(bindings.ready(arg, bindings.at[context]) for arg in context.args):
             raise UnresolvedCleanup("suppress arguments may fail before temporary cleanup")
         return True
     if isinstance(statement, ast.If):
@@ -1386,7 +1532,7 @@ def temporary_cleanup(body, aliases, names):
             and isinstance(test.comparators[0], ast.Constant)
             and test.comparators[0].value is None
             and matches_temporary_name(test.left, aliases, names)
-            and temporary_cleanup(statement.body, aliases, names)
+            and temporary_cleanup(statement.body, aliases, names, bindings)
         )
     if not isinstance(statement, ast.Expr) or not isinstance(statement.value, ast.Call):
         return False
@@ -1396,20 +1542,20 @@ def temporary_cleanup(body, aliases, names):
     return (isinstance(call.func, ast.Attribute) and call.func.attr == "unlink"
             and matches_temporary_name(call.func.value, aliases, names))
 
-def temporary_protected(node, parents, aliases, names, types):
+def temporary_protected(node, parents, aliases, names, types, bindings):
     exception_reaches_parent = True
     while node in parents:
         parent = parents[node]
         if isinstance(parent, (ast.With, ast.AsyncWith)):
             exception_reaches_parent = False
         elif isinstance(parent, ast.Try) and node in parent.body:
-            if temporary_cleanup(parent.finalbody, aliases, names):
+            if temporary_cleanup(parent.finalbody, aliases, names, bindings):
                 return True
             # An unmodeled inner handler can intercept part of the failure set.
             # Its enclosing finally still runs, but an outer except need not.
             if exception_reaches_parent:
                 for handler in parent.handlers:
-                    if matches_handler(handler, names, types) and temporary_cleanup(handler.body, aliases, names):
+                    if matches_handler(handler, names, types) and temporary_cleanup(handler.body, aliases, names, bindings):
                         return True
                     first = handler.body[0]
                     if not isinstance(first, ast.Raise) or first.exc is not None:
@@ -1457,7 +1603,7 @@ def unmodeled_temporary_use(function, acquire, parents, handle, aliases, names):
         return True
     return False
 
-def temporary_effect(function, acquire, parents, external, names):
+def temporary_effect(function, acquire, parents, external, names, bindings):
     if any(kw.arg is None for kw in acquire.keywords) or any(isinstance(arg, ast.Starred) for arg in acquire.args):
         return None, "temporary deletion options are supplied through dynamic arguments"
     positional_delete = acquire.args[7] if len(acquire.args) > 7 else None
@@ -1507,7 +1653,7 @@ def temporary_effect(function, acquire, parents, external, names):
     effect = gap = None
     for call, types in operations.items():
         try:
-            protected = temporary_protected(call, parents, aliases, names, types)
+            protected = temporary_protected(call, parents, aliases, names, types, bindings)
         except UnresolvedCleanup as error:
             gap = str(error)
         else:
@@ -1527,6 +1673,7 @@ def safety_report(args, root, dirs, revision, idx):
             or args["profile"] != "selected"):
         raise ValueError("safety requires explicit --entry and supports --source-dir only")
     findings, unresolved = [], []
+    bindings = CleanupBindings(idx)
     for entry in dict.fromkeys(args["entry"]):
         if entry not in idx.functions:
             raise ValueError(f"unknown root: {entry}")
@@ -1549,16 +1696,18 @@ def safety_report(args, root, dirs, revision, idx):
             parents = safety_nodes(idx.functions[owner])
             names = dict(idx.names[mod])
             function = idx.functions[owner]
-            for global_name in module_bindings(idx.modules[mod][1]):
-                if names.get(global_name, UNKNOWN) == UNKNOWN:
-                    names[global_name] = ("bound",)
+            globals_at_entry = bindings.namespace(mod)[0]
             argspec = function.args
             parameters = [*argspec.posonlyargs, *argspec.args, *argspec.kwonlyargs, argspec.vararg, argspec.kwarg]
-            names.update((param.arg, ("bound",)) for param in parameters if param is not None)
-            names.update(dict.fromkeys(writes(function.body), UNKNOWN))
-            # A local module takes precedence over the worker's standard library.
-            cleanup_names = {key: (("local-module", value[1]) if value[0] == "module" and
-                                  value[1].split(".")[0] in idx.modules else value) for key, value in names.items()}
+            bindings.locals = writes(function.body) | {p.arg for p in parameters if p is not None}
+            local = {k:v for k,v in globals_at_entry.items() if k not in bindings.locals}
+            local.update({p.arg: BOUND for p in parameters if p is not None})
+            bindings.suite(function.body, local, mod if path.stem == "__init__" else mod.rpartition(".")[0], True)
+            names.update(dict.fromkeys(bindings.locals, UNKNOWN))
+            cleanup_names = {k:v for k,v in names.items() if k in globals_at_entry or k in bindings.locals}
+            for key, value in list(cleanup_names.items()):
+                if value[0] in ("module", "symbol") and value[1].split(":")[0].split(".")[0] in idx.modules:
+                    cleanup_names[key] = UNKNOWN
             calls = {site(path, node): node for node in parents if isinstance(node, ast.Call)}
             external = {}
             for loc, call in calls.items():
@@ -1582,7 +1731,7 @@ def safety_report(args, root, dirs, revision, idx):
                 if name == "json:loads" and not handled and not decode_handled(call, parents, names, idx.classes):
                     findings.append(dict(rule=SAFETY_DECODE, root=entry, site=loc, path=[*prefix, loc]))
                 elif name == "tempfile:NamedTemporaryFile":
-                    effect, gap = temporary_effect(function, call, parents, external, cleanup_names)
+                    effect, gap = temporary_effect(function, call, parents, external, cleanup_names, bindings)
                     if gap:
                         unresolved.append(dict(rules=[SAFETY_TEMPORARY], root=entry, site=loc, reason=gap))
                     if effect:

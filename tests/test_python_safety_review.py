@@ -321,3 +321,42 @@ def test_nested_signature_parameter_cannot_guard_cleanup(tmp_path, signature):
                     os.unlink(handle.name)
         """)
     test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "unresolved")
+
+
+@pytest.mark.parametrize(("setup", "local", "argument", "expected"), [
+    ("import urllib.error", "", "urllib.error.URLError", "clear"),
+    ("import http.client as hc", "", "hc.HTTPException", "clear"),
+    ("import concurrent.futures", "", "concurrent.futures.TimeoutError", "clear"),
+    ("import queue, decimal, pickle", "", "(queue.Empty, decimal.InvalidOperation, pickle.PicklingError)", "clear"),
+    ("import asyncio, sqlite3, multiprocessing", "", "(asyncio.TimeoutError, sqlite3.Error, multiprocessing.TimeoutError)", "clear"),
+    ("ERRS = OSError\nif flag: ERRS = ValueError", "", "ERRS", "clear"),
+    ("try: ERRS = value()\nexcept Exception: ERRS = OSError", "", "ERRS", "clear"),
+    ("A, B = OSError, ValueError", "", "(A, B)", "clear"),
+    ("", "ERRS = (OSError,)", "ERRS", "clear"),
+    ("if flag: ERRS = ValueError", "", "ERRS", "unresolved"),
+    ("class E(Exception): pass\ndel E", "", "E", "unresolved"),
+    ("def helper(): pass\ndel helper", "", "helper", "unresolved"),
+    ("import socket\ndel socket", "", "socket.timeout", "unresolved"),
+    ("class E(Exception): pass\nif flag: del E", "", "E", "unresolved"),
+    ("", "ERRS = OSError\n    del ERRS", "ERRS", "unresolved"),
+    ("import urllib", "", "urllib.error.URLError", "unresolved"),
+])
+def test_cleanup_binding_paths(tmp_path, setup, local, argument, expected):
+    source = TEMP_IMPORTS + "from contextlib import suppress\n" + setup + "\n"
+    source += f"def entry(path):\n    {local}\n" + """    with tempfile.NamedTemporaryFile(delete=False) as handle:
+        pass
+    try:
+        os.replace(handle.name, path)
+    finally:
+""" + f"        with suppress({argument}):\n            os.unlink(handle.name)\n"
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, expected)
+
+
+@pytest.mark.parametrize(("argument", "expected"), [("exports.Kept", "clear"), ("exports.Hidden", "unresolved")])
+def test_checkout_relative_star_reexport(tmp_path, argument, expected):
+    package = tmp_path / "exports"
+    package.mkdir()
+    (package / "__init__.py").write_text("from .errors import *\n")
+    (package / "errors.py").write_text(
+        "__all__ = ['Kept']\nclass Kept(Exception): pass\nclass Hidden(Exception): pass\n")
+    test_cleanup_binding_paths(tmp_path, "import exports", "pass", argument, expected)
