@@ -587,3 +587,18 @@ def test_sync_advice_checks_delivered_release(project, tmp_path):
     assert '"keep": 1' in again.stdout
     assert "Reachability" not in again.stdout
     assert "Reachability partial" in action(repo, "advice")
+
+
+def test_upgrade_refreshes_both_known_workflow_copies(project):
+    repo, _ = project
+    official = "skills/commit-checks/references/components-check.yml"
+    old = subprocess.check_output(
+        ["git", "-C", ROOT, "show", f"plugins-v0.1.58:plugins/dvtm/{official}"]
+    )
+    paths = (".github/workflows/components-check.yml", ".github/workflows/renamed.yml")
+    for path in paths:
+        put(repo, path, old)
+    base = save(repo)
+    result = json.loads(action(repo, "enable", "--target", base, "--root", "demo", plugin=PLUGIN))
+    assert set(paths) <= set(result["written"])
+    assert all((repo / path).read_bytes() == (PLUGIN / official).read_bytes() for path in paths)

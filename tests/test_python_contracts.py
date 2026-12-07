@@ -351,3 +351,33 @@ def test_workflow_installs_pytest_for_trial_and_protected_removal(project):
             capture_output=True, text=True, check=True, timeout=10,
         )
         assert result.stdout == expected
+
+
+def test_empty_pyproject_pytest_table_preserves_tox_settings(project):
+    repo, contract = project
+    (repo / "src").mkdir()
+    (repo / "app").rename(repo / "src/app")
+    (repo / "pyproject.toml").write_text('[project]\nname = "demo"\n[tool.pytest]\n')
+    (repo / "tox.ini").write_text("[pytest]\npythonpath = src\n")
+    contract["watch"] = ["src/app"]
+    policy(repo, [contract])
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+    (repo / "src/app/helper.py").write_text("VALUE = 3  # candidate edit\n")
+    save(repo)
+    assert compare(repo)["cases"][0]["result"] == "satisfied"
+
+
+@pytest.mark.parametrize(("filename", "section"), [("tox.ini", "pytest"),
+                                                   ("setup.cfg", "tool:pytest")])
+def test_default_ini_values_do_not_authorize_a_pytest_setting(project, filename, section):
+    repo, _ = project
+    config = repo / filename
+    setting = "addopts = --deselect tests/test_contract.py::test_receipt_input\n"
+    config.write_text("[DEFAULT]\n" + setting + f"[{section}]\n")
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+    config.write_text(f"[{section}]\n" + setting)
+    save(repo)
+    case = compare(repo, code=1)["cases"][0]
+    assert (case["result"], case["policy_change"]) == ("satisfied", "unapproved")

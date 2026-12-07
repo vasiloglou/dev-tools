@@ -111,8 +111,9 @@ def mixed_pytest_settings(name, raw):
     """Read the settings pytest uses from a file shared with other tools."""
     text = raw.decode("utf-8")
     if name == "pyproject.toml":
-        return tomllib.loads(text).get("tool", {}).get("pytest")
-    parser = RawConfigParser()
+        return tomllib.loads(text).get("tool", {}).get("pytest") or None
+    # Pytest reads these sections without ConfigParser's DEFAULT inheritance.
+    parser = RawConfigParser(default_section="")
     parser.optionxform = str
     parser.read_string(text)
     sections = ("tool:pytest", "pytest") if name == "setup.cfg" else ("pytest",)

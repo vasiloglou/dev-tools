@@ -120,19 +120,21 @@ def companions(project, mapped, declined, previous, plugin, historic):
     workflow = mapped.get(WORKFLOW, ".github/workflows/components-check.yml")
     if Path(workflow).parent != Path(".github/workflows") or unit != ".devtools/commit-checks":
         raise ValueError(f"manual PR integration required for runner {unit} at {workflow}")
-    # Preserve an existing renamed range job. A customized range job needs its owner's review.
+    # Preserve the paths of known workflows. A customized range job needs its owner's review.
+    existing_workflows = []
     for path in sorted((project/".github/workflows").glob("*")):
         if path.suffix not in (".yml",".yaml"):
             continue
         raw = local(project, str(path.relative_to(project))).read_bytes()
         if matches_release(raw, plugin/template, previous/template if previous else None,
                            historic.get(template, ())):
-            workflow = str(path.relative_to(project))
+            existing_workflows.append(str(path.relative_to(project)))
             continue
         commands = [line for line in raw.splitlines() if not line.lstrip().startswith(b"#")]
         if any(re.search(rb"(?:check\.py|\$runner)[\x22\x27]?\s+--range(?:\s|=)", line) for line in commands):
             raise ValueError(f"manual PR integration required: {path.relative_to(project)}")
-    add(workflow, template, WORKFLOW)
+    for name in existing_workflows or [workflow]:
+        add(name, template, WORKFLOW)
     return wanted
 
 

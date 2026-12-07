@@ -179,18 +179,18 @@ Select and replay project-owned Python safety contracts on immutable Git input.
 | `within(name, roots)` | function | 100 | (no docstring) |
 | `controls(case)` | function | 104 | (no docstring) |
 | `mixed_pytest_settings(name, raw)` | function | 110 | Read the settings pytest uses from a file shared with other tools. |
-| `pytest_input_digests(repo, tree)` | function | 123 | (no docstring) |
-| `case_digest(case, tree, settings)` | function | 133 | (no docstring) |
-| `replay_config(repo, revision, project)` | function | 141 | (no docstring) |
-| `optional_prior(path)` | function | 164 | (no docstring) |
-| `replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area)` | function | 174 | Use base-pinned test files and configuration with candidate product bytes. |
-| `compare(repo, target, head, python, prior, inspect, *, phase_base)` | function | 235 | (no docstring) |
-| `changed_files(before, after)` | function | 328 | (no docstring) |
-| `within_changes(changed, case)` | function | 332 | (no docstring) |
-| `trustworthy_runner(repo, target, head, directory)` | function | 338 | Materialize the protected commit-checks unit, or use the adoption trial tool. |
-| `phase_compare(repo, target, state, python, prior, inspect)` | function | 353 | (no docstring) |
-| `write_report(path, result)` | function | 376 | (no docstring) |
-| `main(argv)` | function | 385 | (no docstring) |
+| `pytest_input_digests(repo, tree)` | function | 124 | (no docstring) |
+| `case_digest(case, tree, settings)` | function | 134 | (no docstring) |
+| `replay_config(repo, revision, project)` | function | 142 | (no docstring) |
+| `optional_prior(path)` | function | 165 | (no docstring) |
+| `replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area)` | function | 175 | Use base-pinned test files and configuration with candidate product bytes. |
+| `compare(repo, target, head, python, prior, inspect, *, phase_base)` | function | 236 | (no docstring) |
+| `changed_files(before, after)` | function | 329 | (no docstring) |
+| `within_changes(changed, case)` | function | 333 | (no docstring) |
+| `trustworthy_runner(repo, target, head, directory)` | function | 339 | Materialize the protected commit-checks unit, or use the adoption trial tool. |
+| `phase_compare(repo, target, state, python, prior, inspect)` | function | 354 | (no docstring) |
+| `write_report(path, result)` | function | 377 | (no docstring) |
+| `main(argv)` | function | 386 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_adopt — `skills/commit-checks/scripts/reach_adopt.py`
 Components: commits.install
@@ -206,14 +206,14 @@ Prepare reachability adoption in a disposable checkout before publishing verifie
 | `release_plugin(mapped)` | function | 81 | (no docstring) |
 | `matches_release(data, source, previous, digests)` | function | 91 | (no docstring) |
 | `companions(project, mapped, declined, previous, plugin, historic)` | function | 96 | (no docstring) |
-| `prepare(project, shadow, base, head, choices, previous)` | function | 139 | Only the disposable checkout receives the policy, managed files and refreshed index. |
-| `publish(project, shadow, names, prepared_from)` | function | 186 | Validate every preimage before the first replace. Completed writes are safe to retry. |
-| `snapshot(shadow, parent, names)` | function | 207 | Create an immutable comparison without touching a ref or the project's index. |
-| `overlay(project, shadow, names)` | function | 223 | (no docstring) |
-| `staged_overlap(project, names)` | function | 234 | (no docstring) |
-| `verify_base_tools(repo, base, previous)` | function | 246 | Check exactly the regular blobs the base resolver would execute. |
-| `enable(project, target, choices, extra, previous)` | function | 271 | (no docstring) |
-| `inspect_proposal(shadow, target, tip)` | function | 326 | (no docstring) |
+| `prepare(project, shadow, base, head, choices, previous)` | function | 141 | Only the disposable checkout receives the policy, managed files and refreshed index. |
+| `publish(project, shadow, names, prepared_from)` | function | 188 | Validate every preimage before the first replace. Completed writes are safe to retry. |
+| `snapshot(shadow, parent, names)` | function | 209 | Create an immutable comparison without touching a ref or the project's index. |
+| `overlay(project, shadow, names)` | function | 225 | (no docstring) |
+| `staged_overlap(project, names)` | function | 236 | (no docstring) |
+| `verify_base_tools(repo, base, previous)` | function | 248 | Check exactly the regular blobs the base resolver would execute. |
+| `enable(project, target, choices, extra, previous)` | function | 273 | (no docstring) |
+| `inspect_proposal(shadow, target, tip)` | function | 328 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
 Components: commits.check
