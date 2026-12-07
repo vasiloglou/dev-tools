@@ -372,6 +372,8 @@ def test_enabled_upgrade_refuses_invalid_backfill_before_publishing(project, tmp
     ("plugins-v0.1.54", "dvtm", "dvtm"),
     ("plugins-v0.1.58", "dvtp", "dvtp"),
     ("plugins-v0.1.58", "dvtm", "dvtm"),
+    ("plugins-v0.1.60", "dvtp", "dvtp"),
+    ("plugins-v0.1.60", "dvtm", "dvtm"),
 ])
 def test_upgrade_from_supported_releases(project, tmp_path, tag, old_name, new_name):
     repo, _ = project
@@ -384,7 +386,7 @@ def test_upgrade_from_supported_releases(project, tmp_path, tag, old_name, new_n
     put(repo, workflow, (release / "plugins" / old_name / reference).read_bytes())
     base = save(repo)
 
-    if tag == "plugins-v0.1.58":
+    if tag in ("plugins-v0.1.58", "plugins-v0.1.60"):
         private = tmp_path / "private"
         private.mkdir(mode=0o700)
         empty = tmp_path / "empty-trace-root"
@@ -401,7 +403,7 @@ def test_upgrade_from_supported_releases(project, tmp_path, tag, old_name, new_n
     plugin = ROOT / "plugins" / new_name
     result = json.loads(action(repo, "enable", "--target", base, "--root", "demo", plugin=plugin))
     assert result["evidence_ok"]
-    if tag == "plugins-v0.1.58":
+    if tag in ("plugins-v0.1.58", "plugins-v0.1.60"):
         backfill = result["token_backfill"]
         assert backfill["status"] == "verified"
         assert backfill["sources"] == {"claude": "not-configured", "codex": "no-matching-files"}

@@ -84,35 +84,35 @@ Recover bounded project token observations from authorized local traces.
 | `codex_observation(payload, metadata, issues)` | function | 153 | (no docstring) |
 | `claude_observation(row, issues)` | function | 178 | (no docstring) |
 | `normalized(harness, observation, at, basis)` | function | 199 | (no docstring) |
-| `read_file(harness, path, roots, mappings, start, end, issues)` | function | 217 | (no docstring) |
-| `review_patterns()` | function | 305 | (no docstring) |
-| `review_inventory(repo)` | function | 313 | (no docstring) |
-| `equivalent(first, second)` | function | 341 | (no docstring) |
-| `select_evidence(files, issues)` | function | 346 | (no docstring) |
-| `summarize(events)` | function | 361 | (no docstring) |
-| `read_capture_state(path)` | function | 368 | (no docstring) |
-| `resolve_capture_bindings(captured, issues)` | function | 384 | (no docstring) |
-| `merge_capture(journal, repo, roots, observations, start, end, issues)` | function | 399 | (no docstring) |
-| `build_snapshot(args)` | function | 446 | (no docstring) |
-| `report(snapshot)` | function | 475 | (no docstring) |
-| `write_private(path, snapshot)` | function | 505 | (no docstring) |
-| `shape(value, required, optional)` | function | 567 | (no docstring) |
-| `count_map(value, allowed)` | function | 573 | (no docstring) |
-| `validate_observations(rows, start, end)` | function | 579 | (no docstring) |
-| `read_snapshot(path, expected)` | function | 625 | (no docstring) |
-| `direct_model(provider, model)` | function | 674 | (no docstring) |
-| `ttl_minutes(ttl)` | function | 682 | (no docstring) |
-| `read_prices(path)` | function | 686 | (no docstring) |
-| `price_event(row, rates)` | function | 721 | (no docstring) |
-| `usd(amount)` | function | 747 | (no docstring) |
-| `price_summary(events, rates)` | function | 751 | (no docstring) |
-| `scope_totals(events, rates)` | function | 773 | (no docstring) |
-| `rollup(events, rates)` | function | 788 | (no docstring) |
-| `replay(args)` | function | 811 | (no docstring) |
-| `backfill_settings(repo, path)` | function | 832 | Read the owner's bounded settings outside every project worktree. |
-| `backfill_coverage(settings, verified_report)` | function | 867 | (no docstring) |
-| `verified_backfill(settings)` | function | 907 | Retain immutable backfill versions and replay using the saved digest. |
-| `main(argv) -> int` | function | 926 | (no docstring) |
+| `read_file(harness, path, roots, mappings, start, end, issues, *, window_fingerprint)` | function | 217 | (no docstring) |
+| `review_patterns()` | function | 311 | (no docstring) |
+| `review_inventory(repo)` | function | 319 | (no docstring) |
+| `equivalent(first, second)` | function | 347 | (no docstring) |
+| `select_evidence(files, issues)` | function | 352 | (no docstring) |
+| `summarize(events)` | function | 367 | (no docstring) |
+| `read_capture_state(path)` | function | 374 | (no docstring) |
+| `resolve_capture_bindings(captured, issues)` | function | 390 | (no docstring) |
+| `merge_capture(journal, repo, roots, observations, start, end, issues)` | function | 405 | (no docstring) |
+| `build_snapshot(args, *, window_fingerprints)` | function | 452 | (no docstring) |
+| `report(snapshot)` | function | 482 | (no docstring) |
+| `write_private(path, snapshot)` | function | 512 | (no docstring) |
+| `shape(value, required, optional)` | function | 574 | (no docstring) |
+| `count_map(value, allowed)` | function | 580 | (no docstring) |
+| `validate_observations(rows, start, end)` | function | 586 | (no docstring) |
+| `read_snapshot(path, expected)` | function | 632 | (no docstring) |
+| `direct_model(provider, model)` | function | 681 | (no docstring) |
+| `ttl_minutes(ttl)` | function | 689 | (no docstring) |
+| `read_prices(path)` | function | 693 | (no docstring) |
+| `price_event(row, rates)` | function | 728 | (no docstring) |
+| `usd(amount)` | function | 754 | (no docstring) |
+| `price_summary(events, rates)` | function | 758 | (no docstring) |
+| `scope_totals(events, rates)` | function | 780 | (no docstring) |
+| `rollup(events, rates)` | function | 795 | (no docstring) |
+| `replay(args)` | function | 818 | (no docstring) |
+| `backfill_settings(repo, path)` | function | 839 | Read the owner's bounded settings outside every project worktree. |
+| `backfill_coverage(settings, verified_report)` | function | 874 | (no docstring) |
+| `verified_backfill(settings)` | function | 925 | Retain immutable backfill versions and replay using the saved digest. |
+| `main(argv) -> int` | function | 942 | (no docstring) |
 
 ## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
 Components: coders.capture

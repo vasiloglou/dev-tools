@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import runpy
@@ -159,6 +160,59 @@ class HistoricalUsageTest(unittest.TestCase):
             saved = self.snapshot.parent / version["snapshot"]
             self.assertEqual(hashlib.sha256(saved.read_bytes()).hexdigest(),
                              version["report"]["snapshot_sha256"])
+
+    def test_backfill_reuses_pair_after_out_of_window_trace_appends(self):
+        codex = self.seed()
+        config = self.backfill_config()
+        settings = json.loads(config.read_text())
+        settings["claude_root"] = str(self.claude)
+        config.write_text(json.dumps(settings))
+        before = self.backfill(config)
+        self.assertEqual(before["report"]["coverage"]["observations"], 2)
+        artifacts = {path.name: path.read_bytes() for path in self.snapshot.parent.iterdir()}
+
+        claude, = self.claude.glob("projects/*/thread.jsonl")
+        for trace, row in ((codex, codex_usage(response="outside")),
+                           (claude, claude_message(self.repo, request="outside"))):
+            row["timestamp"] = "2026-12-07T00:00:00Z"
+            with trace.open("a") as stream:
+                stream.write(json.dumps(row) + "\n")
+            self.assertEqual(self.backfill(config), before)
+        self.assertEqual({path.name: path.read_bytes() for path in self.snapshot.parent.iterdir()},
+                         artifacts)
+
+        with claude.open("a") as stream:
+            stream.write(json.dumps(claude_message(self.repo, request="late-in-window")) + "\n")
+        changed = self.backfill(config)
+        self.assertEqual(changed["report"]["coverage"]["observations"], 3)
+        self.assertNotEqual(changed["snapshot"], before["snapshot"])
+
+    def test_backfill_supports_distinct_long_base_names_and_offline_replay(self):
+        self.seed()
+        limit = os.pathconf(self.base, "PC_NAME_MAX")
+        ascii_name = "x" * (limit - len(".json")) + ".json"
+        stem = "é" * ((limit - len("a.json")) // 2)
+        saved = []
+        for name in (ascii_name, stem + "a.json", stem + "b.json"):
+            self.snapshot = self.snapshot.parent / name
+            self.assertLessEqual(len(os.fsencode(self.snapshot.name)), limit)
+            config = self.backfill_config()
+            result = self.backfill(config)
+            self.assertEqual(self.backfill(config), result)
+            snapshot = self.snapshot.parent / result["snapshot"]
+            receipt = self.snapshot.parent / result["digest_receipt"]
+            for path in (snapshot, receipt):
+                self.assertLessEqual(len(os.fsencode(path.name)), limit)
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            saved.append((result, snapshot, receipt))
+        self.assertEqual(len({snapshot for _, snapshot, _ in saved}), 3)
+        shutil.rmtree(self.codex)
+        for result, snapshot, receipt in saved:
+            replay = subprocess.check_output([sys.executable, str(SCRIPT), "report",
+                                              "--snapshot", str(snapshot),
+                                              "--sha256", receipt.read_text().strip(), "--rollups"],
+                                             text=True)
+            self.assertEqual(json.loads(replay), result["report"])
 
     def test_backfill_refuses_future_end_and_accepts_current_utc_boundary(self):
         today = datetime.now(timezone.utc).date()
