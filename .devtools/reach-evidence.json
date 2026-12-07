@@ -68,6 +68,23 @@
         "stdout": ""
       }
     },
+    "193f92ea8db8be0ad06ca8e4021a77784f6ba0a91bfa07d99b6c97e45a0a824a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the affected script into both plugins. Its artifact check replays the packaging invocation. The focused review and capture fixtures exercise default and opted-in stream handling.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1b34fad941cefeefeb97837d2ac4affa6d13e0cab230d3502c7abd551fd89929": {
       "base": {
         "argv": [

@@ -60,10 +60,10 @@ Git supplies renamed paths, edit ranges and prior line ownership. A merge contri
 The scripts below live in this skill's `scripts/` directory in either plugin variant. Run them with Python 3.11 or newer.
 
 - `usage_accounting.py import` recovers observations for the specified Git project and UTC date window from owner-authorized local Claude Code and Codex traces. Put the private snapshot outside the project's worktrees. Add `--journal FILE` to include opted-in capture.
-- `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Use the installed harness lifecycle hooks or stream controller to supply turn evidence.
+- `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Use the documented App Server stdio or Claude bidirectional stream integration to supply turn evidence. Native terminal hooks need a local verification turn.
 - `usage_accounting.py report --snapshot FILE --sha256 DIGEST --rollups` replays the private snapshot and exposes project, milestone, phase and unassigned totals. Add `--prices FILE` for a dated API-equivalent USD scenario. Read the unpriced coverage alongside any amount.
 
-Follow the documented hook setup, privacy and replay guidance. [Development token accounting documentation](https://vasiloglou.github.io/dev-tools/coders.html#count-development-tokens)
+Follow the documented stream integration, privacy and replay guidance. [Development token accounting documentation](https://vasiloglou.github.io/dev-tools/coders.html#count-development-tokens)
 
 ## Agent versions
 

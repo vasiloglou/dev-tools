@@ -103,3 +103,12 @@ Later exact commands and thresholds are unresolved pending the relevant specs. C
 The review budget is two completed rounds for this plan, with the failed authentication launch excluded. After the Fable round, apply the project convergence rule and record any unreviewed amendments for the owner.
 
 Phase 1 records a supported collection path and witness for each required capability or documents the missing witness and the part of C3 it blocks.
+
+
+## Close amendment — 2026-12-06
+
+The [Phase 4 record](../005-phase-4.md) and its [first review disposition](reviews/phase-4-r1/FINDINGS.md) identify the exact direct-vendor pricing sources. Section 2 originally linked the OpenAI API pricing label to `https://openai.com/api/pricing/`. That address routes to product pricing. The dated fixture and report instead cite the official API developer standard-tier rate table. The Anthropic example uses its published direct API ID, `claude-opus-4-8`. The price basis, independent expected amounts and coverage obligation remain pinned in the phase corpus and its delegated amendment.
+
+The [question sweep](close-question-sweep.md) anchors the dispositions and local evidence boundaries for the close ruling.
+
+The [dated pricing-source observations](rate-scenario-sources.md) retain the vendor tiers, rates, check date and rate-card digest.
