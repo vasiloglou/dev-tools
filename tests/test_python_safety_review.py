@@ -1,0 +1,212 @@
+"""Independent review regressions for the advisory Python safety query."""
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+from textwrap import dedent
+
+import pytest
+
+CLI = Path(__file__).resolve().parents[1] / "skills/components/scripts/components_index.py"
+DECODE = "escaping-json-decode"
+TEMPORARY = "temporary-publication-leak"
+TEMP_IMPORTS = "import os, tempfile\nfrom pathlib import Path\n"
+
+
+@pytest.mark.parametrize(
+    ("source", "rule", "expected"),
+    [
+        ("""\
+        import json
+        def entry(lines):
+            return [json.loads(line) for line in lines]
+        """, DECODE, "unresolved"),
+        (TEMP_IMPORTS + dedent("""\
+        def publish(src, dst):
+            os.replace(src, dst)
+        def entry(path):
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                pass
+            publish(handle.name, path)
+        """), TEMPORARY, "unresolved"),
+        (TEMP_IMPORTS + dedent("""\
+        def entry(path):
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                name: str = handle.name
+            os.rename(name, path)
+        """), TEMPORARY, "finding"),
+        (TEMP_IMPORTS + dedent("""\
+        def entry(path):
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                pass
+            Path(handle.name).replace(path)
+        """), TEMPORARY, "unresolved"),
+        (TEMP_IMPORTS + dedent("""\
+        def entry(path):
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                pass
+            try:
+                try:
+                    os.replace(handle.name, path)
+                except OSError:
+                    return False
+            except Exception:
+                os.unlink(handle.name)
+                raise
+        """), TEMPORARY, "finding"),
+        ("""\
+        import json
+        def entry(raw):
+            try:
+                return json.loads(raw)
+            except json.decoder.JSONDecodeError as error:
+                print(error)
+                raise RuntimeError("invalid input") from error
+        """, DECODE, "clear"),
+        ("""\
+        from json import loads
+        from json.decoder import JSONDecodeError
+        def entry(raw):
+            try:
+                return loads(raw)
+            except JSONDecodeError:
+                return None
+        """, DECODE, "clear"),
+    ],
+    ids=["comprehension", "helper-transfer", "annotated-rename", "path-replace",
+         "swallowed-failure", "qualified-handler", "imported-handler"],
+)
+def test_reproduced_safety_review_findings(tmp_path, source, rule, expected):
+    (tmp_path / "app.py").write_text(dedent(source))
+    result = subprocess.run(
+        [sys.executable, str(CLI), "--root", str(tmp_path), "reach", "safety", "--entry", "app:entry"],
+        capture_output=True, text=True, timeout=20,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    report = json.loads(result.stdout)
+    observed = "clear"
+    if any(rule in row["rules"] for row in report["unresolved"]):
+        observed = "unresolved"
+    if any(rule == row["rule"] for row in report["findings"]):
+        observed = "finding"
+    assert observed == expected, report
+
+
+@pytest.mark.parametrize(
+    ("tail", "expected"),
+    [
+        ("""\
+        try:
+            try:
+                os.replace(handle.name, path)
+            except IsADirectoryError:
+                return False
+        except Exception:
+            os.unlink(handle.name)
+            raise
+        """, "finding"),
+        ("os.replace(src=handle.name, dst=path)", "finding"),
+        ("source, destination = handle.name, path\nos.replace(source, destination)", "unresolved"),
+        ('files = {"pending": handle.name}\nos.replace(files["pending"], path)', "unresolved"),
+        ("state.pending = handle.name\nos.replace(state.pending, path)", "unresolved"),
+        ("os.replace((source := handle.name), path)", "unresolved"),
+        ("publish = lambda: os.replace(handle.name, path)\npublish()", "unresolved"),
+    ],
+    ids=["subclass-intercept", "keyword-src", "tuple-alias", "mapping-alias",
+         "attribute-alias", "walrus-alias", "closure-capture"],
+)
+def test_reproduced_temporary_ownership_gaps(tmp_path, tail, expected):
+    from textwrap import indent
+
+    prefix = "def entry(path, state=None):\n    with tempfile.NamedTemporaryFile(delete=False) as handle:\n        pass\n"
+    source = TEMP_IMPORTS + prefix + indent(dedent(tail), "    ")
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, expected)
+
+
+def test_dynamic_temporary_keywords_are_unresolved(tmp_path):
+    test_reproduced_safety_review_findings(tmp_path, TEMP_IMPORTS + dedent("""\
+        def entry(path):
+            with tempfile.NamedTemporaryFile(**{"delete": False}) as handle:
+                pass
+            os.replace(handle.name, path)
+        """), TEMPORARY, "unresolved")
+
+
+def test_decode_alias_reraise_is_not_treated_as_handled(tmp_path):
+    test_reproduced_safety_review_findings(tmp_path, """\
+        import json
+        def entry(raw):
+            try:
+                return json.loads(raw)
+            except json.JSONDecodeError as error:
+                original = error
+                raise original
+        """, DECODE, "finding")
+
+
+@pytest.mark.parametrize("handler", ["os.error", "socket.error", "FAILURES"])
+def test_cleanup_does_not_assume_unknown_inner_handler_propagates(tmp_path, handler):
+    source = TEMP_IMPORTS + dedent(f"""\
+        import socket
+        FAILURES = (OSError,)
+        def entry(path):
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                pass
+            try:
+                try:
+                    os.replace(handle.name, path)
+                except {handler}:
+                    return False
+            except Exception:
+                os.unlink(handle.name)
+                raise
+        """)
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "finding")
+
+
+def test_cleanup_must_precede_early_exit_and_catch_suppress(tmp_path):
+    source = TEMP_IMPORTS + dedent("""\
+        import contextlib
+        def entry(path, flag):
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                pass
+            try:
+                with contextlib.suppress(OSError):
+                    os.replace(handle.name, path)
+                os.replace(handle.name, path)
+            except Exception:
+                if flag:
+                    return False
+                os.unlink(handle.name)
+                raise
+        """)
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "finding")
+
+
+@pytest.mark.parametrize(("arguments", "expected"), [
+    ('"w", -1, None, None, None, None, None, False', "finding"),
+    ('*options', "unresolved"),
+])
+def test_positional_or_dynamic_delete_is_not_reported_clear(tmp_path, arguments, expected):
+    source = TEMP_IMPORTS + dedent(f"""\
+        def entry(path, options=()):
+            with tempfile.NamedTemporaryFile({arguments}) as handle:
+                handle.write("fixture")
+            os.replace(handle.name, path)
+        """)
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, expected)
+
+
+@pytest.mark.parametrize("expression", ["saved[0]", "error if flag else error"])
+def test_unmodeled_reraise_is_not_treated_as_handled(tmp_path, expression):
+    source = dedent(f"""\
+        import json
+        def entry(raw, flag):
+            try:
+                return json.loads(raw)
+            except json.JSONDecodeError as error:
+                saved = [error]
+                raise {expression}
+        """)
+    test_reproduced_safety_review_findings(tmp_path, source, DECODE, "finding")

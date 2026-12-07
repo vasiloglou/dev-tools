@@ -136,6 +136,40 @@
         "stdout": ""
       }
     },
+    "22a6f21726f0ae54873d6526cb58e450dc1674b744b1a9cb5e6925fdb236ebb0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Recomputed cumulative receipts after the advisory repair changed the analyzer snapshot. The build root verifies packaged artifacts at both ends; focused Phase 1 sync tests exercise the marked arms.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "284ff5b1c2a1baf1551b56585310b79b51f7999a4ebabd706f1603a31c78cd27": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Recomputed cumulative receipts after the advisory repair changed the analyzer snapshot. The build root verifies packaged artifacts at both ends; focused Phase 1 sync tests exercise the marked arms.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2c40bdb1579187c0a839041f7de69077325072cf7b23d5c86cc99c3ecf78a830": {
       "base": {
         "argv": [
@@ -145,6 +179,23 @@
         "stdout": ""
       },
       "disposition": "The build root copies the review helper without launching reviewers. The wrapper preserves the default execution and delegates opted-in streams. Synthetic tests run both launch modes and verify the retained review digest.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "33791e1b7efefb6d4696f5a234ce36e59ac2f45935a3746626eeefaa8f67ad79": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Current advisory tool snapshot changes the cumulative binding. The build root verifies packaged artifacts at both revisions. Focused Phase 1 tests exercise the mark in sync.",
       "head": {
         "argv": [
           "--check"
@@ -391,6 +442,23 @@
         "stdout": ""
       }
     },
+    "5218d301afd4b4b21ed6409b06479066f3208d67940859f2739ed902c6146eca": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Current advisory tool snapshot changes the cumulative binding. The build root verifies packaged artifacts at both revisions. Focused Phase 1 tests exercise the mark in sync.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "553b2237225186cf0a20d645ffca239bb0af8afbda602e9ded29a3f74e9da81b": {
       "base": {
         "argv": [
@@ -417,6 +485,23 @@
         "stdout": ""
       },
       "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 249\u2013249.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5d47d2453a2e36d9688c55544d17568cf1e276dada274f54dcca656d724eb1c2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Recomputed cumulative receipts after the analyzer and plugin snapshot changed. The build root verifies packaging at both ends. Phase 1 tests exercise the affected sync arm and malformed receipt handling.",
       "head": {
         "argv": [
           "--check"
@@ -706,6 +791,23 @@
         "stdout": ""
       },
       "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic watcher tests verify both journal capture on supported Python and fallback to the plain reviewer on older Python.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "983289591971e2bb57b94d118ccf80cc9763176948a4c716a0c5054f5dddb7c3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Recomputed cumulative receipts after the analyzer and plugin snapshot changed. The build root verifies packaging at both ends. Phase 1 tests exercise the affected sync arm and malformed receipt handling.",
       "head": {
         "argv": [
           "--check"
@@ -1190,6 +1292,23 @@
         "stdout": ""
       }
     },
+    "e21cd54c3afee25da57f03e53f2ce99438f0568bf520862bfaf0e8e8cbbeef14": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Recomputed cumulative evidence at the final advisory analyzer snapshot. The build root verifies packaging at both ends and the Phase 1 focused tests cover the marked sync behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ea2f34314ab1b24fe4acaafafb24431a1506f2b085506190636e7f5e6165e248": {
       "base": {
         "argv": [
@@ -1199,6 +1318,23 @@
         "stdout": ""
       },
       "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "eb6ed0eea0cd3c3f9cda088063febb1dd532440bf62b0a794aac68234e98a0c2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Recomputed cumulative evidence at the final advisory analyzer snapshot. The build root verifies packaging at both ends and the Phase 1 focused tests cover the marked sync behaviour.",
       "head": {
         "argv": [
           "--check"

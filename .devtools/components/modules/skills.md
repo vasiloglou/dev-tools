@@ -405,43 +405,58 @@ Extract bounded Python source facts for a root-local GND reachability query.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `digest(raw)` | function | 19 | (no docstring) |
-| `site(path, node)` | function | 23 | (no docstring) |
-| `relative(path)` | function | 27 | (no docstring) |
-| `sources(root, dirs)` | function | 34 | (no docstring) |
-| `snapshot(data)` | function | 47 | (no docstring) |
-| `path_expr(node, env)` | function | 52 | (no docstring) |
-| `writes(suite)` | function | 73 | (no docstring) |
-| `Index` | class | 89 | (no docstring) |
-| `Index.bind_import(self, mod, node, env)` | method | 146 | (no docstring) |
-| `Index.import_chain(self, mod, name, value)` | method | 157 | (no docstring) |
-| `Index.positional_fields(self, key)` | method | 169 | Recognize the generated positional initializer when field order is unambiguous. |
-| `Index.resolve(self, val, initializing)` | method | 212 | (no docstring) |
-| `import_state(env)` | function | 229 | (no docstring) |
-| `PendingCall` | class(Exception) | 233 | Suspend this analysis until the callee's import effects are available. |
-| `Extraction` | class | 237 | (no docstring) |
-| `Extraction.edge(self, owner, target, locations)` | method | 253 | (no docstring) |
-| `Extraction.gap(self, owner, location, reason)` | method | 256 | (no docstring) |
-| `Extraction.context(self, binding)` | method | 259 | (no docstring) |
-| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 273 | (no docstring) |
-| `Extraction.execute(self, owner, env)` | method | 284 | (no docstring) |
-| `Extraction.call_globals(self, owner, mod, env)` | method | 303 | (no docstring) |
-| `Extraction.analyze(self, root)` | method | 310 | (no docstring) |
-| `Extraction.visit(self, binding)` | method | 344 | (no docstring) |
-| `Extraction.statement(self, owner, mod, node, env)` | method | 406 | (no docstring) |
-| `Extraction.merge_exits(env, exits)` | method | 564 | (no docstring) |
-| `Extraction.for_statement(self, owner, mod, node, env)` | method | 569 | (no docstring) |
-| `Extraction.literal_loop(node)` | method | 610 | (no docstring) |
-| `Extraction.suite(self, owner, mod, stmts, local)` | method | 614 | (no docstring) |
-| `Extraction.try_statement(self, owner, mod, node, env)` | method | 642 | (no docstring) |
-| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 692 | (no docstring) |
-| `Extraction.expr(self, owner, mod, node, env)` | method | 705 | (no docstring) |
-| `AnalysisLimit` | class(ValueError) | 831 | (no docstring) |
-| `certify(api, model, population, targets, directory)` | function | 837 | Recompute and kernel-replay positive rows against this exact population. |
-| `proof_target(relation, values)` | function | 863 | (no docstring) |
-| `infer(extraction, registries, reverse_target, audit)` | function | 867 | (no docstring) |
-| `declarations(context, idx)` | function | 949 | (no docstring) |
-| `report(args)` | function | 994 | (no docstring) |
+| `digest(raw)` | function | 20 | (no docstring) |
+| `site(path, node)` | function | 24 | (no docstring) |
+| `relative(path)` | function | 28 | (no docstring) |
+| `sources(root, dirs)` | function | 35 | (no docstring) |
+| `snapshot(data)` | function | 48 | (no docstring) |
+| `path_expr(node, env)` | function | 53 | (no docstring) |
+| `writes(suite)` | function | 74 | (no docstring) |
+| `Index` | class | 90 | (no docstring) |
+| `Index.bind_import(self, mod, node, env)` | method | 147 | (no docstring) |
+| `Index.import_chain(self, mod, name, value)` | method | 158 | (no docstring) |
+| `Index.positional_fields(self, key)` | method | 170 | Recognize the generated positional initializer when field order is unambiguous. |
+| `Index.resolve(self, val, initializing)` | method | 213 | (no docstring) |
+| `import_state(env)` | function | 230 | (no docstring) |
+| `PendingCall` | class(Exception) | 234 | Suspend this analysis until the callee's import effects are available. |
+| `Extraction` | class | 238 | (no docstring) |
+| `Extraction.edge(self, owner, target, locations)` | method | 254 | (no docstring) |
+| `Extraction.gap(self, owner, location, reason)` | method | 257 | (no docstring) |
+| `Extraction.context(self, binding)` | method | 260 | (no docstring) |
+| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 274 | (no docstring) |
+| `Extraction.execute(self, owner, env)` | method | 285 | (no docstring) |
+| `Extraction.call_globals(self, owner, mod, env)` | method | 304 | (no docstring) |
+| `Extraction.analyze(self, root)` | method | 311 | (no docstring) |
+| `Extraction.visit(self, binding)` | method | 345 | (no docstring) |
+| `Extraction.statement(self, owner, mod, node, env)` | method | 407 | (no docstring) |
+| `Extraction.merge_exits(env, exits)` | method | 565 | (no docstring) |
+| `Extraction.for_statement(self, owner, mod, node, env)` | method | 570 | (no docstring) |
+| `Extraction.literal_loop(node)` | method | 611 | (no docstring) |
+| `Extraction.suite(self, owner, mod, stmts, local)` | method | 615 | (no docstring) |
+| `Extraction.try_statement(self, owner, mod, node, env)` | method | 643 | (no docstring) |
+| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 693 | (no docstring) |
+| `Extraction.expr(self, owner, mod, node, env)` | method | 706 | (no docstring) |
+| `AnalysisLimit` | class(ValueError) | 832 | (no docstring) |
+| `certify(api, model, population, targets, directory)` | function | 838 | Recompute and kernel-replay positive rows against this exact population. |
+| `proof_target(relation, values)` | function | 864 | (no docstring) |
+| `infer(extraction, registries, reverse_target, audit)` | function | 868 | (no docstring) |
+| `declarations(context, idx)` | function | 950 | (no docstring) |
+| `safety_nodes(function)` | function | 999 | Index lexical parents without crossing into a nested definition. |
+| `protected_tries(node, parents)` | function | 1013 | Yield handlers covering this site, from the innermost out. |
+| `safety_name(node, names)` | function | 1022 | (no docstring) |
+| `matches_handler(handler, names, types)` | function | 1033 | (no docstring) |
+| `possibly_reraises_json(statement, names, classes)` | function | 1040 | (no docstring) |
+| `decode_handled(node, parents, names, classes)` | function | 1061 | (no docstring) |
+| `matches_temporary_name(node, aliases, names)` | function | 1073 | (no docstring) |
+| `temporary_aliases(handle, parents, acquire, names)` | function | 1086 | (no docstring) |
+| `temporary_cleanup(body, aliases, names)` | function | 1100 | (no docstring) |
+| `temporary_protected(node, parents, aliases, names, types)` | function | 1121 | (no docstring) |
+| `temporary_source(call)` | function | 1143 | (no docstring) |
+| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 1149 | (no docstring) |
+| `temporary_effect(function, acquire, parents, external, names)` | function | 1180 | (no docstring) |
+| `known_builtin_boundary(call, names)` | function | 1225 | (no docstring) |
+| `safety_report(args, root, dirs, revision, idx)` | function | 1232 | (no docstring) |
+| `report(args)` | function | 1295 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules

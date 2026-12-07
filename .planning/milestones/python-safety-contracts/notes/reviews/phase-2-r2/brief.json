@@ -1,0 +1,168 @@
+{
+  "base": "c55ee61",
+  "claims": [],
+  "created": "2026-12-07T05:08:11.497197+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-2-r2/diff.patch",
+      "sha256": "ff67a192cbb650a3e4393121023bd22db25445598f308dd6d2b51cb40d921e3e"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "6cbacae4b4c4fc3036b90e203b6e98a6600c8e0e57d19a2bd045ebcfb412a6c9"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "fa96ac7d63ebecab44443b41be6a5b6f8d264e7149e6d92e8d513726aa2989d1"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "6c75d1821b046eaac3802cfa8d99cb48aafa4c2c7e2fa1b3ed5653d5c182cace"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "98dd682010591634781b7c8b2bd1e630eb2d868deffe1526cbb03ac09dd6b366"
+    },
+    {
+      "path": "docs/components.html",
+      "sha256": "4aa5c09582e3bd93fc1a46f6c4fb1710179ba71b3b16d1a7b7f07b2764d72e92"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "c0cd708d622a8ade6e194146c0da143b55ca6f5f7534d355628583669fc7d5a4"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/SKILL.md",
+      "sha256": "c8f2c8325501550b8656ee63ec54aea9f00675087e91dbb51b86c989a73039d9"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/components_index.py",
+      "sha256": "3698c834b858281f190c5b53a6c6258d9e377dc2e81a880c7cad05508e26a1c1"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/python_reach.py",
+      "sha256": "555ec1897b9b197178cc9cfded8beb0cd8a97e9c483c03ce5a6b6f685ee1a061"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "fabea4fce7286c571fc4c1cc6d8ad528927c514265282ac4f9eff8763f9cf729"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/SKILL.md",
+      "sha256": "5e5f32add8ef21d477da7ce925dd5b5b299fd2276037da050ad2ab1235e43277"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/components_index.py",
+      "sha256": "3698c834b858281f190c5b53a6c6258d9e377dc2e81a880c7cad05508e26a1c1"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/python_reach.py",
+      "sha256": "555ec1897b9b197178cc9cfded8beb0cd8a97e9c483c03ce5a6b6f685ee1a061"
+    },
+    {
+      "path": "skills/components/SKILL.md",
+      "sha256": "37e067933d137e862f76ea34e961b47b71c49f3798c91be85cca4bcd1ec02372"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "3698c834b858281f190c5b53a6c6258d9e377dc2e81a880c7cad05508e26a1c1"
+    },
+    {
+      "path": "skills/components/scripts/python_reach.py",
+      "sha256": "555ec1897b9b197178cc9cfded8beb0cd8a97e9c483c03ce5a6b6f685ee1a061"
+    },
+    {
+      "path": "tests/test_python_safety_review.py",
+      "sha256": "09c98e0bc916476040a8c42cc1340f90f6c703502d4df20e7a2443f106df4dff"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-corpus/evaluation.json",
+      "sha256": "92c8615c0eeeaec4f78820923c2b8496f33c0dfa0ae27f2bcbc5631beb51d53e"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-corpus/fresh-evaluation.json",
+      "sha256": "afdf3b2e15d71c52ae5dd35585516c6f26bd2ad436ff88fceb731ec544965aa7"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-corpus/fresh-held-back-answers.json",
+      "sha256": "73c9b76db20ff017f7b86c133baba1b9f5f7b9da5312d162e1da986bc055de57"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-corpus/fresh-held-back.json",
+      "sha256": "84335fa41277c834d1cb0869d30882700504a10e7d6604d2fb7df0ffab632ff5"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-corpus/held-back-answers.json",
+      "sha256": "91898d05cfe6d3ea7f32429292c7cce64ebeacdabe145c3ec1ceec090c89fbb9"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-corpus/held-back.json",
+      "sha256": "2922fd987796e3d2f75970ffc2f769b4bd8ea937846fe1b225550cc8746ffe51"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-reach-report.json",
+      "sha256": "f242c194e02390e93318b8ed7a09fb3348e5c2683aaf42675b38ac5ab5a47d37"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-3-spec.md",
+      "sha256": "f15afb5a069796fcea7ff724e62a25b71f78b5dcfd08f14cca8582fda6d0b183"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-2-corpus-r2/review.md",
+      "sha256": "0763227e2cb23f8c5eda07cb289f99ac47cf6e161625ef378a4c8564d1944ca7"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-2-r1/BRIEF.md",
+      "sha256": "65418f67fff770226bf39505aca0fb8aa53d74c339ef93d7c3b7a6e16b51b347"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "15808dfd698fd35d2612e66856631d21608b85f2a01a72da8a53b311b49eace8"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-2-r1/brief.json",
+      "sha256": "cc6b43b31b53dd3f1224c0c801e6f80d494a64827a37f6b2a100075e3b5f5449"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "e03c7837eb62eb2305841a8cb5569858da4c6c75873711f18abdae46d06b0d1f"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-2-r1/review.md",
+      "sha256": "d9703b156d3f286dbe70144e98de8c1db2041d3b90e72af6d6767b0c2444c6c1"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-2-r1/run.json",
+      "sha256": "2902a14156b7cfbda2d3274ec64f524d5672f814c088f016b7959c4e51ee2aa0"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-spec.md",
+      "sha256": "ae9acda55cc6c23dcdd9983a6c6c244d1e8b9ae4a5d888cc2246d514cd3caf10"
+    }
+  ],
+  "head": "c55ee61d791438cb4d8fbff2d4af808b8bd3d8cf",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/python-safety-contracts/notes/phase-2-corpus/evaluation.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/phase-2-corpus/fresh-evaluation.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/phase-2-corpus/fresh-held-back-answers.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/phase-2-corpus/fresh-held-back.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/phase-2-corpus/held-back-answers.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/phase-2-corpus/held-back.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/phase-2-reach-report.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/phase-3-spec.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/phase-2-corpus-r2/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/phase-2-r1/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/phase-2-r1/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/phase-2-r1/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/phase-2-r1/diff.patch (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/phase-2-r1/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/phase-2-r1/run.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Focused repair review. Check the seven regressions in tests/test_python_safety_review.py, treatment of unresolved call and ownership paths, and original versus fresh holdback results. Do any previous findings still block the bounded advisory pilot? Judge only Phase 2 and avoid running the full suite.",
+  "subject": "phase",
+  "version": 1
+}

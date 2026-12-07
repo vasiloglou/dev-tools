@@ -339,3 +339,8 @@ check is a trial for project-specific rules. The hand-off workflow also uses the
   inventory picks up.
 
 The commit-check runner uses `changed --base PARENT --strict --index-only` for the component comparison when it judges the search requirement on a separate staged or revision-range view. For a combined working-tree check, run `changed --base BASE --strict`.
+
+
+## Advisory Python safety paths
+
+Run `components_index.py --root PROJECT reach safety --source-dir src --entry package.cli:main` to inspect selected entry points without importing the project. The JSON report gives a source snapshot, findings and unresolved paths. The initial rules model JSONDecodeError from resolved json.loads calls and temporary report names that may survive a failed publication. Dynamic call or ownership paths can remain unresolved. Use a runtime case to establish the public effect before changing code or enforcing a contract.

@@ -2720,7 +2720,7 @@ def main(argv: list[str] | None = None) -> int:
                         help='parse every source file, ignoring what earlier runs kept')
     commands = parser.add_subparsers(dest='command')
     reach = commands.add_parser('reach', help='query Python dependency paths using GND')
-    reach.add_argument('mode', choices=('forward', 'reverse', 'candidates'))
+    reach.add_argument('mode', choices=('forward', 'reverse', 'candidates', 'safety'))
     for flag in ('source-dir', 'entry', 'console', 'script'):
         reach.add_argument('--' + flag, action='append', default=[])
     reach.add_argument('--profile', default='selected')

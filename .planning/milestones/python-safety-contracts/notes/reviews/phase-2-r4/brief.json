@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T05:16:59.798457+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": "skills/components/scripts/python_reach.py",
+      "sha256": "c775e9ca0f3a662c44d7d93bf42b4dd9dd54e7c8bfc67a79b4a8ffd8035d5e3a"
+    },
+    {
+      "path": "tests/test_python_safety_review.py",
+      "sha256": "3c80a3d34323d626a1a3dad3b35f255f5a87cdd9afb22b0b056ba3a77bcf4c85"
+    }
+  ],
+  "head": "c55ee61d791438cb4d8fbff2d4af808b8bd3d8cf",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Final narrow repair confirmation only. Verify that the revised conservative treatment resolves the exact r3 failures (alias handlers and suppress; cleanup after early return; positional or unpacked delete; raised tuple or conditional). Use only those reproductions and state a short verdict. This is a bounded advisory analysis.",
+  "subject": "spec",
+  "version": 1
+}
