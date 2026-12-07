@@ -102,6 +102,23 @@
         "stdout": ""
       }
     },
+    "1786d5334f1ad2e6b0d0e3681870e70dc0b0d0b99ea80fcad9a9d2a9004f9ac2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the cumulative comparison after integrating main. The configured build root checks package consistency at both revisions; focused sync CLI cases verify the receipt behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "193f92ea8db8be0ad06ca8e4021a77784f6ba0a91bfa07d99b6c97e45a0a824a": {
       "base": {
         "argv": [
@@ -570,6 +587,23 @@
         "stdout": ""
       },
       "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 247\u2013247.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4f40d1c6a0993bec7c7d281647cf0373b2e3450d7b7711d21f9e628c1a44ed1a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the cumulative comparison after integrating main. The configured build root checks package consistency at both revisions; focused sync CLI cases verify the receipt behavior.",
       "head": {
         "argv": [
           "--check"
