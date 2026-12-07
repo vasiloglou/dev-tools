@@ -1,0 +1,99 @@
+Checkout: fa97d45c46ede322f01188a92d5d73b02870463c
+Command: uv run --offline --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest -n 12 --dist load -p no:cacheprovider tests -q -rs --tb=short
+Exit: 1
+Original output SHA-256: 5653834b82a2925fdcf5c79ce7b5f2d11dc286b602bb443c0014496f52235148
+
+WARN `--no-project` was provided, but no project was found
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 16%]
+........................................................................ [ 22%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 39%]
+...........F............................................................ [ 44%]
+........................................................................ [ 50%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 84%]
+.......................................................s...........s.s.. [ 89%]
+.................................................................F...... [ 95%]
+.......F....F...............................................             [100%]
+=================================== FAILURES ===================================
+_________________ test_the_index_shows_which_script_runs_which _________________
+[gw1] darwin -- Python 3.11.15 <home>/.cache/uv/builds-v0/.tmpoSDOci/bin/python
+tests/test_own_index.py:169: in test_the_index_shows_which_script_runs_which
+    assert sorted(found) == sorted([("skills/coders/scripts/coders_tool.py", "(coders.attribution)", "runs", False, True),
+E   AssertionError: ['skills/coders/scripts/coders_tool.py:155 (coders.attribution): runs', 'skills/commit-checks/scripts/check.py:357 (co...dopt.py:174 (commits.install): runs', 'skills/commit-checks/scripts/reach_evidence.py:257 (commits.check): loads', ...]
+E   assert [('skills/cod..., False), ...] == [('skills/cod..., False), ...]
+E
+E     Left contains one more item: ('skills/phase/process-phase/scripts/phase_tool.py', '(phase.state)', 'runs', False, True)
+E     Use -v to get more diff
+_______ test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd ________
+[gw5] darwin -- Python 3.11.15 <home>/.cache/uv/builds-v0/.tmpoSDOci/bin/python
+tests/test_tools.py:3329: in test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd
+    assert advances[0] == advances[1]
+E   AssertionError: assert [(0, {'ok': T..., ...}, ...})] == [(1, {'ok': F...oved'}, ...})]
+E
+E     At index 0 diff: (0, {'ok': True, 'tool': 'phase_tool.advance', 'version': '1.0.0', 'data': {'phase': '01', 'from': 'not_started', 'to': 'context_approved', 'active_step': 'specify', 'warnings': [], 'override': None}}) != (1, {'ok': False, 'tool': 'phase_tool.advance', 'version': '1.0.0', 'data': {'readiness': {'hook': {'state': 'missing', 'detail': 'commit-checks inspector not installed', 'fix': 'install the commit-checks skill and run its installer'}}}, 'error': {'code': 'HOOK_REQUIRED', 'message': 'commit hook is missing or ineffective', 'hint': 'install it or record...
+E
+E     ...Full output truncated, use '-vv' to show
+----------------------------- Captured stdout call -----------------------------
+applied: {"create": 67}
+after_apply: python3 scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `python3 scripts/components_index.py write`
+----------------------------- Captured stderr call -----------------------------
+warning: refs/tags/plugins-v0.1.9 e6c3336176601f3508dd10e89c9b3049b4aa81bb is not a commit!
+Note: switching to 'd8786310f73504f2a6c1b8635cb27ed98efbad6a'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+____ test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch _____
+[gw3] darwin -- Python 3.11.15 <home>/.cache/uv/builds-v0/.tmpoSDOci/bin/python
+tests/test_tools.py:3927: in test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch
+    assert outcomes[0] == outcomes[1], args
+E   AssertionError: ('status',)
+E   assert (0, b'{\n  "o...* verified\n') == (0, b'{\n  "o...* verified\n')
+E
+E     At index 1 diff: b'{\n  "ok": true,\n  "tool": "phase_tool.status",\n  "version": "1.0.0",\n  "data": {\n    "current_phase": "05",\n    "phase_status": "verified",\n    "active_step": null,\n    "next_step": "close",\n    "completed_phases": [],\n    "phase_dir": null,\n    "phase_title": "Local",\n    "missing": [\n      "05-CONTEXT.md",\n      "05-TESTLOCK.json",\n      "05-EVIDENCE/red.txt",\n      "05-MM-PLAN.md",\n      "05-MM-SUMMARY.md",\n      "05-VERIFICATION.md"\n    ],\n    "blockers": [],\n    "deps_complete": true,\n    "gates_applicable": [\n      "PG1",\...
+E
+E     ...Full output truncated, use '-vv' to show
+______ test_a_project_with_no_load_gets_the_files_the_last_release_wrote _______
+[gw5] darwin -- Python 3.11.15 <home>/.cache/uv/builds-v0/.tmpoSDOci/bin/python
+tests/test_tools.py:3639: in test_a_project_with_no_load_gets_the_files_the_last_release_wrote
+    assert document == old[name], f"facts ({name}): nothing but the declared types differs"
+E   AssertionError: facts (plain): nothing but the declared types differs
+E   assert {'evidence': ...1cbbcc7', ...} == {'evidence': ...1cbbcc7', ...}
+E
+E     Omitting 4 identical items, use -vv to show
+E     Differing items:
+E     {'types': {'facts': {'area_has_rank': {'reading': '{Area} has {Rank}', 'roles': [['area', 'area'], ['rank', 'rank']]},...', 'path']]}, ...}, 'values': {'area': 'String', 'attribute': 'String', 'component': 'String', 'path': 'String', ...}}} != {'types': {'facts': {'area_has_rank': {'reading': '{Area} has {Rank}', 'roles': [['area', 'area'], ['rank', 'rank']]},...path', 'path']]}, ...}, 'values': {'area': 'String', 'component': 'String', 'path': 'String', 'rank': 'Integer', ...}}}
+E     Use -v to get more diff
+---------------------------- Captured stdout setup -----------------------------
+applied: {"create": 101}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `<home>/.cache/uv/builds-v0/.tmpoSDOci/bin/python3 scripts/components_index.py write`
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_tools.py:2821: the file system refuses a name that is not UTF-8: [Errno 92] Illegal byte sequence: b'<pytest-temp>/popen-gw5/test_changed_runs_when_the_bas0/outer/bad\xff'
+SKIPPED [1] tests/test_tools.py:2871: the file system refuses a name that is not UTF-8: [Errno 92] Illegal byte sequence: b'<pytest-temp>/popen-gw5/test_changed_runs_in_a_project0/proj\xff'
+SKIPPED [1] tests/test_tools.py:2892: the file system refuses a name that is not UTF-8: [Errno 92] Illegal byte sequence: b'<pytest-temp>/popen-gw11/test_changed_prints_a_file_who0/widget/src/widget/caf\xe9.py'
+4 failed, 1277 passed, 3 skipped in 155.51s (0:02:35)
