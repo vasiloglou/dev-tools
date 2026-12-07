@@ -119,6 +119,23 @@
         "stdout": ""
       }
     },
+    "12cda5ec325867017a4b68990fd3092380e146795d9b61494cf402aefc63e595": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main. Rebind the same subject and scenarios after regenerating the plugin with pytest replay fixes.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "136c4a62343aea5bf72d6f4b4e581d528000bfadaee00331d6ecd152a6a5c099": {
       "base": {
         "argv": [
@@ -519,6 +536,23 @@
         "stdout": ""
       },
       "disposition": "Phase 4 refreshes the cumulative source binding. The configured build root verifies packaged artifacts at both revisions. The phase\u2019s focused tests cover the actual changed CLI behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3ecc7ede55a0ad5ce518e515b53ebad4b02437b598d00c8e6ddb714ca644366d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main. Rebind the same subject and scenarios after regenerating the plugin with pytest replay fixes.",
       "head": {
         "argv": [
           "--check"
@@ -1649,6 +1683,23 @@
         "stdout": ""
       }
     },
+    "b1263ef5504cbf3c8973946a141dc27bac30229b9e45714d7b99263d418c7a54": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main. Rebind the same subject and scenarios after regenerating the plugin with pytest replay fixes.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b4d03b1364803b29a5dd00d8abefc0c76883bcbe0e86a3ee765b8ef7a5529080": {
       "base": {
         "argv": [
@@ -1845,6 +1896,23 @@
         "stdout": ""
       },
       "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic watcher tests verify both journal capture on supported Python and fallback to the plain reviewer on older Python.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c5b6e3343626bcc600822b8c4c47eff5c93554728abbd924d8263c54776a6e47": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main. Rebind the same subject and scenarios after regenerating the plugin with pytest replay fixes.",
       "head": {
         "argv": [
           "--check"
@@ -2151,6 +2219,23 @@
         "stdout": ""
       },
       "disposition": "Recomputed cumulative evidence at the final advisory analyzer snapshot. The build root verifies packaging at both ends and the Phase 1 focused tests cover the marked sync behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ed397a719d60a813c72aa2e7cd01fe78d346a6100d344fdc48534624eba570c1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main. Rebind the same subject and scenarios after regenerating the plugin with pytest replay fixes.",
       "head": {
         "argv": [
           "--check"
