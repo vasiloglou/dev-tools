@@ -9,12 +9,13 @@ if sys.version_info < (3, 11):  # toolchain minimum
 import ast
 import builtins
 from collections import Counter, defaultdict
+from functools import lru_cache
 import hashlib
 from importlib.metadata import EntryPoint
 import importlib.util
-import os
+import importlib.machinery
 import posixpath
-import shutil
+import sysconfig
 import json
 from pathlib import Path
 import tempfile
@@ -1278,16 +1279,75 @@ class UnresolvedCleanup(ValueError):
     """The suppress arguments may fail before cleanup starts."""
 
 
+def module_bindings(tree):
+    """Names bound on straight-line completion of module initialization."""
+    bound = set()
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bound.add(node.name)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            bound.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None:
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            bound.update(target.id for target in targets if isinstance(target, ast.Name))
+        else:
+            bound.difference_update(writes([node]))
+    return bound
+
+
+@lru_cache(maxsize=128)
+def stdlib_bindings(name):
+    """Inspect trusted stdlib definitions without executing Python source from the query."""
+    if name not in sys.stdlib_module_names:
+        return frozenset()
+    loaded = sys.modules.get(name)
+    if loaded is not None:
+        return vars(loaded).keys()
+    spec = importlib.util.find_spec(name)
+    if spec is None or not spec.origin:
+        return frozenset()
+    root = Path(sysconfig.get_path("stdlib")).resolve()
+    origin = Path(spec.origin).resolve()
+    if isinstance(spec.loader, importlib.machinery.SourceFileLoader) and origin.parent in (root, root / name):
+        tree = ast.parse(origin.read_bytes())
+        bound = module_bindings(tree)
+        for node in tree.body:
+            if isinstance(node, ast.ImportFrom) and node.level == 0 and any(a.name == "*" for a in node.names):
+                # Only expand native star exports. Never import a Python module to inspect it.
+                bound.update(native_stdlib_exports(node.module))
+        return bound
+    return native_stdlib_exports(name)
+
+
+def native_stdlib_exports(name):
+    if name not in sys.stdlib_module_names:
+        return ()
+    spec = importlib.util.find_spec(name)
+    if spec is None:
+        return ()
+    native_dir = sysconfig.get_config_var("DESTSHARED") or Path(sys.base_prefix) / "DLLs"
+    if spec.origin != "built-in" and not (
+            isinstance(spec.loader, importlib.machinery.ExtensionFileLoader)
+            and Path(spec.origin).resolve().parent == Path(native_dir).resolve()):
+        return ()
+    try:
+        module = importlib.import_module(name)
+    except ImportError:
+        return ()
+    return vars(module).get("__all__", [key for key in vars(module) if not key.startswith("_")])
+
+
 def suppress_argument_ready(arg, names):
     # suppress checks exception types on exit. Only evaluation before entry matters here.
     if isinstance(arg, ast.Name):
         binding = names.get(arg.id)
-        return binding[0] in ("definition", "symbol", "module") if binding else hasattr(builtins, arg.id)
+        return binding != UNKNOWN if binding else hasattr(builtins, arg.id)
     if isinstance(arg, ast.Attribute) and isinstance(arg.value, ast.Name):
         binding = names.get(arg.value.id)
         if binding and binding[0] == "module":
-            module = {"os": os, "builtins": builtins, "shutil": shutil}.get(binding[1])
-            return module is not None and arg.attr in vars(module)
+            return arg.attr in stdlib_bindings(binding[1])
+    if isinstance(arg, ast.Tuple):
+        return all(suppress_argument_ready(item, names) for item in arg.elts)
     return isinstance(arg, ast.Constant)
 
 
@@ -1430,24 +1490,31 @@ def temporary_effect(function, acquire, parents, external, names):
     if not replacements:
         return None, None
     broad = {"Exception", "BaseException"}
-    for call in replacements:
-        if not temporary_protected(call, parents, aliases, names, broad | {"OSError"}):
-            return call, None
+    io_errors = broad | {"OSError"}
+    operations = dict.fromkeys(replacements, io_errors)
     for call in parents:
         if not isinstance(call, ast.Call) or (call.lineno, call.col_offset) <= (acquire.lineno, acquire.col_offset):
             continue
         method = call.func
         if (isinstance(method, ast.Attribute) and isinstance(method.value, ast.Name)
-                and method.value.id == handle and method.attr in {"write", "writelines", "flush", "fileno", "close"}
-                and not temporary_protected(call, parents, aliases, names, broad | {"OSError"})):
-            return call, None
+                and method.value.id == handle and method.attr in {"write", "writelines", "flush", "fileno", "close"}):
+            operations[call] = io_errors
     for call, name in external.items():
         if name == "json:dump" and len(call.args) >= 2:
             stream = call.args[1]
-            if (isinstance(stream, ast.Name) and stream.id == handle
-                    and not temporary_protected(call, parents, aliases, names, broad)):
-                return call, None
-    return None, None
+            if isinstance(stream, ast.Name) and stream.id == handle:
+                operations[call] = broad
+    effect = gap = None
+    for call, types in operations.items():
+        try:
+            protected = temporary_protected(call, parents, aliases, names, types)
+        except UnresolvedCleanup as error:
+            gap = str(error)
+        else:
+            if not protected and effect is None:
+                effect = call
+    return effect, gap
+
 
 def known_builtin_boundary(call, names):
     if not isinstance(call.func, ast.Name) or call.func.id in names:
@@ -1482,8 +1549,14 @@ def safety_report(args, root, dirs, revision, idx):
             parents = safety_nodes(idx.functions[owner])
             names = dict(idx.names[mod])
             function = idx.functions[owner]
+            for global_name in module_bindings(idx.modules[mod][1]):
+                if names.get(global_name, UNKNOWN) == UNKNOWN:
+                    names[global_name] = ("bound",)
+            names.update((node.arg, ("bound",)) for node in ast.walk(function.args) if isinstance(node, ast.arg))
             names.update(dict.fromkeys(writes(function.body), UNKNOWN))
-            names.update((node.arg, UNKNOWN) for node in ast.walk(function.args) if isinstance(node, ast.arg))
+            # A local module takes precedence over the worker's standard library.
+            cleanup_names = {key: (("local-module", value[1]) if value[0] == "module" and
+                                  value[1].split(".")[0] in idx.modules else value) for key, value in names.items()}
             calls = {site(path, node): node for node in parents if isinstance(node, ast.Call)}
             external = {}
             for loc, call in calls.items():
@@ -1507,10 +1580,7 @@ def safety_report(args, root, dirs, revision, idx):
                 if name == "json:loads" and not handled and not decode_handled(call, parents, names, idx.classes):
                     findings.append(dict(rule=SAFETY_DECODE, root=entry, site=loc, path=[*prefix, loc]))
                 elif name == "tempfile:NamedTemporaryFile":
-                    try:
-                        effect, gap = temporary_effect(function, call, parents, external, names)
-                    except UnresolvedCleanup as error:
-                        effect, gap = None, str(error)
+                    effect, gap = temporary_effect(function, call, parents, external, cleanup_names)
                     if gap:
                         unresolved.append(dict(rules=[SAFETY_TEMPORARY], root=entry, site=loc, reason=gap))
                     if effect:

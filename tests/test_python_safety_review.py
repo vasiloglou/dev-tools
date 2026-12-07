@@ -90,7 +90,11 @@ def test_reproduced_safety_review_findings(tmp_path, source, rule, expected):
         observed = "unresolved"
     if any(rule == row["rule"] for row in report["findings"]):
         observed = "finding"
-    assert observed == expected, report
+    if expected == "finding and unresolved":
+        assert any(rule in row["rules"] for row in report["unresolved"]), report
+        assert any(rule == row["rule"] for row in report["findings"]), report
+    else:
+        assert observed == expected, report
 
 
 @pytest.mark.parametrize(
@@ -275,3 +279,30 @@ def test_dynamic_suppress_arguments_leave_cleanup_unresolved(tmp_path):
                     os.unlink(handle.name)
         """)
     test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "unresolved")
+
+@pytest.mark.parametrize(("argument", "write", "expected"), [
+    ("*errors", "handle.write(b'x')", "finding and unresolved"),
+    ("subprocess.CalledProcessError", "pass", "clear"),
+    ("socket.timeout", "pass", "clear"),
+    ("ERRS", "pass", "clear"),
+    ("errors", "pass", "clear"),
+    ("(OSError, MyError)", "pass", "clear"),
+    ("socket.absent_attribute", "pass", "unresolved"),
+])
+def test_cleanup_argument_evaluation(tmp_path, argument, write, expected):
+    source = TEMP_IMPORTS + dedent(f"""\
+        import socket, subprocess
+        from contextlib import suppress
+        class MyError(Exception): pass
+        ERRS = (OSError,)
+        def entry(path, errors):
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                pass
+            {write}
+            try:
+                os.replace(handle.name, path)
+            finally:
+                with suppress({argument}):
+                    os.unlink(handle.name)
+        """)
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, expected)
