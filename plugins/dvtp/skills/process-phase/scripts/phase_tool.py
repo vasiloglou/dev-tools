@@ -2834,11 +2834,23 @@ def decision_cells(row):
 # A non-whitespace boundary keeps removed markup from joining tokens or changing
 # the opening and closing rules for an adjacent Markdown strike delimiter.
 APPROVAL_BOUNDARY = "\0"
-APPROVAL_SPANS = re.compile(
-    r"(?P<comment><!--.*?(?:--!?>|$))"
-    r"""|</?[A-Za-z][\w:-]*(?:[^<>"']|"[^"]*"|'[^']*')*>"""
-    r"|(?<!`)(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)"
+APPROVAL_TAG_NAME = r"[A-Za-z][A-Za-z0-9-]*"
+APPROVAL_ATTR = (
+    r"""[ \t]+[A-Za-z_:][A-Za-z0-9_.:-]*"""
+    r"""(?:[ \t]*=[ \t]*(?:[^\s"'=<>`]+|"[^"]*"|'[^']*'))?"""
 )
+APPROVAL_SPANS = re.compile(
+    r"(?P<escaped>\\[\\<`~!\[\]])"
+    r"|(?P<invisible><!--(?:>|->|.*?(?:--!?>|$))|<\?.*?\?>|<![A-Z]+[ \t]+[^>]*>|<!\[CDATA\[.*?\]\]>)"
+    rf"|</{APPROVAL_TAG_NAME}[ \t]*>|<{APPROVAL_TAG_NAME}(?:{APPROVAL_ATTR})*[ \t]*/?>"
+    r"|(?P<ticks>`+)(?!`)(?P<code>.*?(?<!`)(?P=ticks)(?!`))?"
+    r"|(?P<literal_lt><)"
+    r"|(?P<label>!?\[|\])"
+)
+APPROVAL_ANGLE_DESTINATION = re.compile(r"<(?:\\.|[^<>\\])*>")
+APPROVAL_DESTINATION_PART = re.compile(r"\\[!-/:-@\[-`{-~]|[^()\\\x00-\x20]+|\\")
+APPROVAL_TITLE = re.compile(r"""[ \t]+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\))""")
+APPROVAL_SPACES = re.compile(r"[ \t]*")
 APPROVAL_STRIKE = re.compile(r"(?<![\\~])(?P<strike>~~?)(?![\s~]).*?(?<![\s\\~])(?P=strike)(?!~)")
 
 
@@ -2872,18 +2884,79 @@ class ApprovalText(HTMLParser):
     handle_entityref = handle_charref = handle_comment
 
 
+def approval_link_end(cell, start):
+    """Return the end of a complete inline link target, including its optional title."""
+    if not cell.startswith("(", start):
+        return None
+    cursor = APPROVAL_SPACES.match(cell, start + 1).end()
+    if cell.startswith("<", cursor):
+        destination = APPROVAL_ANGLE_DESTINATION.match(cell, cursor)
+        if not destination:
+            return None
+        cursor = destination.end()
+    else:
+        depth = 0
+        while cursor < len(cell):
+            part = APPROVAL_DESTINATION_PART.match(cell, cursor)
+            if part:
+                cursor = part.end()
+                continue
+            char = cell[cursor]
+            if char == "(":
+                depth += 1
+            elif char == ")" and depth:
+                depth -= 1
+            else:
+                break
+            cursor += 1
+        if depth:
+            return None
+    title = APPROVAL_TITLE.match(cell, cursor)
+    if title:
+        cursor = title.end()
+    cursor = APPROVAL_SPACES.match(cell, cursor).end()
+    return cursor + 1 if cell.startswith(")", cursor) else None
+
+
+def approval_inline_text(cell):
+    """Protect literal code and omit Markdown link metadata before parsing HTML."""
+    parts = []
+    labels = []
+    cursor = 0
+    while span := APPROVAL_SPANS.search(cell, cursor):
+        parts.append(cell[cursor:span.start()])
+        cursor = span.end()
+        value = span[0]
+        # Consume backslashes in pairs before considering code or link openers.
+        if span["escaped"] or span["invisible"]:
+            value = APPROVAL_BOUNDARY
+        elif span["code"] is not None:
+            value = escape(value, quote=False).replace("~", APPROVAL_BOUNDARY)
+        elif span["literal_lt"]:
+            value = "&lt;"
+        elif span["label"] in {"[", "!["}:
+            labels.append((len(parts), value == "![", True))
+        elif span["label"] == "]" and labels:
+            begin, image, active = labels.pop()
+            end = approval_link_end(cell, cursor) if active else None
+            if end is not None:
+                cursor = end
+                if image:
+                    del parts[begin:]
+                else:
+                    # Markdown cannot render an anchor inside another anchor.
+                    labels = [(index, is_image, is_image) for index, is_image, _ in labels]
+                value = APPROVAL_BOUNDARY
+        parts.append(value)
+    parts.append(cell[cursor:])
+    return "".join(parts)
+
+
 def approval_markers(cell, pattern):
     """Recognize complete markers in visible, uncrossed text."""
-    def protect(span):
-        if span["comment"]:
-            return APPROVAL_BOUNDARY
-        if span["ticks"]:
-            return escape(span[0], quote=False).replace("~", APPROVAL_BOUNDARY)
-        return span[0]
-
     parser = ApprovalText()
     try:
-        parser.feed(APPROVAL_SPANS.sub(protect, cell))
+        parser.feed(approval_inline_text(cell))
         parser.close()
     except AssertionError:
         return []

@@ -3252,7 +3252,28 @@ def old_script(name):
                           capture_output=True, text=True).stdout
 
 
-def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, monkeypatch, capsys):
+VISIBLE_APPROVAL_FORMATS = (
+    "Proceed (`{}`).", "a<b; {}", "<!-->{}", r"\\`{}`",
+    '[{}](docs/page "Read more")',
+    '[details](docs/page "{}" unfinished)',
+    '`[details](docs/page "{}")`',
+    r'\[details](docs/page "{}")',
+)
+HIDDEN_APPROVAL_FORMATS = (
+    r"\`<!-- {} `-->",
+    r"\`<del>{}</del>`",
+    r"~~{} \`~~`",
+    r"\`x <s>{}</s> `",
+    '[details](docs/page "{}")',
+    "[details](<docs/page> '{}')",
+    '[details](docs/page(v2) ({}))',
+    '![details](diagram.png "{}")',
+    '![{}](diagram.png)',
+)
+
+
+@pytest.mark.parametrize("approval_format", VISIBLE_APPROVAL_FORMATS)
+def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, monkeypatch, capsys, approval_format):
     old = tmp_path / "dev-tools-0.1.9"
     subprocess.run([GIT, "clone", "-q", "--local", "--branch", OLD_TAG, str(ROOT), str(old)], check=True)
     project = tmp_path / "upgrade"
@@ -3330,10 +3351,13 @@ def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, mo
             assert code == 1 and refused["error"]["code"] == "HOOK_REQUIRED", refused
             assert (root / ".planning/STATE.md").read_bytes() == before
             decisions = root / ".planning/DECISIONS.md"
+            approval = approval_format.format("hook-exception 01")
+            hidden = {f"DEC-{num:03d}": fmt.format("hook-exception 01")
+                      for num, fmt in enumerate(HIDDEN_APPROVAL_FORMATS, 11)}
             decisions.write_text(
                 "| DEC-001 | 2026-01-01 | Approve logo change | Fixture | Owner |\n"
                 "| DEC-002 | 2026-01-01 | Proceed (hook-exception 10) | Fixture | Owner |\n"
-                "| DEC-003 | 2026-01-01 | Proceed (`hook-exception 01`). | Fixture | Owner |\n"
+                f"| DEC-003 | 2026-01-01 | {approval} | Fixture | Owner |\n"
                 "| DEC-004 | 2026-01-01 | Approve logo change | hook-exception 01 | Owner |\n"
                 "| DEC-005 | 2026-01-01 | ~~hook-exception 01~~ | Fixture | Owner |\n"
                 "| DEC-006 | 2026-01-01 | hook-exception 01 and hook-exception 10 | Fixture | Owner |\n"
@@ -3341,9 +3365,11 @@ def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, mo
                 "| DEC-008 | 2026-01-01 | <del><em>hook-exception 01</em></del> | Fixture | Owner |\n"
                 "| DEC-009 | 2026-01-01 | <s>hook-exception 01</s> | Fixture | Owner |\n"
                 "| DEC-010 | 2026-01-01 | ~~`a~~` hook-exception 01~~ | Fixture | Owner |\n"
+                + "".join(f"| {decision} | 2026-01-01 | {value} | Fixture | Owner |\n"
+                          for decision, value in hidden.items())
             )
             for unrelated in ("DEC-001", "DEC-002", "DEC-004", "DEC-005", "DEC-006",
-                              "DEC-007", "DEC-008", "DEC-009", "DEC-010"):
+                              "DEC-007", "DEC-008", "DEC-009", "DEC-010", *hidden):
                 code, refused = phase(root, "advance", "--to", "context_approved", "--allow-missing-hook", unrelated)
                 assert code == 1 and refused["error"]["code"] == "HOOK_EXCEPTION_SCOPE", refused
                 assert (root / ".planning/STATE.md").read_bytes() == before
@@ -4414,7 +4440,9 @@ def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(proj
     ("marker_format", "accepted"),
     [(None, True), ("{}", True), ("`{}`", True), ("Confirm ({}).", True),
      ("_{}_", True), ("~~{}~~", False), ("<!-- {} -->", False),
-     ("<del><em>{}</em></del>", False), ("<s>{}</s>", False), ("~~`a~~` {}~~", False)],
+     ("<del><em>{}</em></del>", False), ("<s>{}</s>", False), ("~~`a~~` {}~~", False),
+     *((fmt, True) for fmt in VISIBLE_APPROVAL_FORMATS[1:]),
+     *((fmt, False) for fmt in HIDDEN_APPROVAL_FORMATS)],
 )
 def test_parallel_wave_needs_individual_and_combined_evidence(project, marker_format, accepted):
     owner_override = marker_format is not None
