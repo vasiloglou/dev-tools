@@ -379,6 +379,9 @@ def test_upgrade_from_supported_releases(project, tmp_path, tag, old_name, new_n
     git(ROOT, "clone", "-q", "--shared", "--branch", tag, str(ROOT), str(release))
     installer = release / "plugins" / old_name / "skills/commit-checks/scripts/install.py"
     subprocess.run([sys.executable, installer, "--root", repo, "--prepare-manual"], check=True)
+    workflow = ".github/workflows/renamed-checks.yml"
+    reference = "skills/commit-checks/references/components-check.yml"
+    put(repo, workflow, (release / "plugins" / old_name / reference).read_bytes())
     base = save(repo)
 
     if tag == "plugins-v0.1.58":
@@ -410,6 +413,9 @@ def test_upgrade_from_supported_releases(project, tmp_path, tag, old_name, new_n
     else:
         assert result["token_backfill"] == {"status": "not-opted-in"}
     assert f"{UNIT}/plugin/.claude-plugin/plugin.json" in result["written"]
+    assert workflow in result["written"]
+    assert (repo / workflow).read_bytes() == (plugin / reference).read_bytes()
+    assert not (repo / ".github/workflows/components-check.yml").exists()
     bundle = repo / UNIT / "plugin"
     for path in bundle.rglob("*"):
         if path.is_file():

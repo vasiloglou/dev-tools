@@ -196,10 +196,11 @@ def test_receipt_input():
       <ul>
         <li>every file the branch has under <code>tests/</code> is removed from the copy;</li>
         <li>the contract's <code>inputs</code> are written back from the accepted revision;</li>
-        <li>so are the <code>conftest.py</code> files on the test's path and the pytest configuration files, where the accepted revision has them.</li>
+        <li>so are the <code>conftest.py</code> files on the test's path and the accepted pytest settings. In shared configuration files such as <code>pyproject.toml</code>, replay uses the protected pytest settings and the test can still read the candidate’s project metadata.</li>
       </ul>
       <p>A helper module or data file under <code>tests/</code> that the case needs and <code>inputs</code> does not list is therefore absent from the replay. List it.</p>
-      <p>The case then runs alone, in a child of the interpreter you named, with the copy's root on the import path, an empty home and temp folder, pytest plugin autoloading off, and a 30-second limit.</p>
+      <p>Version and build metadata edits still select cases, but they do not by themselves change accepted pytest inputs. Explicitly listing a shared configuration file in <code>inputs</code> binds all of its bytes.</p>
+      <p>The case then runs alone, in a child of the interpreter you named, with the copy's root on the import path, the accepted pytest <code>pythonpath</code> preserved (for example <code>src</code>), an empty home and temp folder, pytest plugin autoloading off, and a 30-second per-case limit.</p>
     </div>
     <div>
       <div class="table-scroll"><table aria-label="What selects a contract for replay">
@@ -220,7 +221,7 @@ def test_receipt_input():
   <ul>
     <li><strong>Choose the target ref.</strong> <code>--target</code> is required and has no default. Use the branch that merges are protected on, for example <code>origin/main</code>. The runner trusts the policy, test and inputs at the merge base of that ref and your head. Protecting the branch itself is the project's job.</li>
     <li><strong>Commit the test and its inputs.</strong> The runner reads Git objects, not the working tree. An input that is untracked, or a folder, is refused.</li>
-    <li><strong>Commit the runner with the policy.</strong> Once the base holds the policy, the workflows take the verifier scripts from that same revision. A base with the policy and no <code>commit-checks</code> scripts is refused with exit 2.</li>
+    <li><strong>Commit the runner with the policy.</strong> Once the base holds the policy, the workflows take the verifier scripts from that same revision. A base with the policy and no <code>commit-checks</code> scripts is refused with exit 2. If reachability already pins an older checker, first upgrade and merge the checker so the protected base can run the adoption trial.</li>
     <li><strong>Name the test interpreter.</strong> Pass the project's own Python with pytest installed through <code>--python</code>. A value with a path separator is resolved against the project root; a bare name is looked up on <code>PATH</code>.</li>
   </ul>
 </div></section>
@@ -353,7 +354,7 @@ python3 "$RUNNER" \
   --range BASE..HEAD \
   --safety-python .venv/bin/python</pre>
       <p class="caption">Command form. Without <code>--safety-python</code> the replay uses the interpreter that runs the check.</p>
-      <p>The delivered pull-request workflow starts <code>check.py</code> from a worktree of the protected revision when that revision holds the policy, so a branch cannot swap the checker either. A custom job should use the checker from its protected worktree and install the project's test dependencies before the range check. <a href="adopt.html#python-safety-contracts">Where the workflow comes from →</a></p>
+      <p>The delivered pull-request workflow starts <code>check.py</code> from a worktree of the protected revision when that revision holds the policy, so a branch cannot swap the checker either. The shipped workflow installs pytest when either PR revision holds a safety policy. Add the project’s own test dependencies before the range check. A custom job should run the checker from its protected worktree and can pass its prepared interpreter with <code>--safety-python</code>. <a href="adopt.html#python-safety-contracts">Where the workflow comes from →</a></p>
     </div>
   </div>
 
@@ -428,7 +429,7 @@ python3 "$RUNNER" \
   </table></div>
   <p>When 1 and 2 both apply, the exit is 2 and every row is kept.</p>
   <div class="callout">
-    <p><strong>Exit 1 is not always a product defect.</strong> A row with <code>"result": "satisfied"</code> and <code>"policy_change": "unapproved"</code> says the product still keeps the promise and the branch edited something the promise is judged by. Because <code>pyproject.toml</code> counts as pytest configuration, a branch that edits it in an enforced project gets this row for every required contract. A real violation may also be an intended change of behaviour. Both are settled the same way: through an <a href="#change">amendment in the protected base</a>, not by editing the test on the branch.</p>
+    <p><strong>Exit 1 is not always a product defect.</strong> A row with <code>"result": "satisfied"</code> and <code>"policy_change": "unapproved"</code> says the product still keeps the promise and the branch edited something the promise is judged by. Editing protected pytest settings can produce this row for every required contract. A project version bump can replay those contracts without requiring an amendment. A real violation may also be an intended change of behaviour. Both are settled the same way: through an <a href="#change">amendment in the protected base</a>, not by editing the test on the branch.</p>
   </div>
 </div></section>
 
@@ -446,7 +447,7 @@ python3 "$RUNNER" \
     <tr><td><code>"evidence": "matching hint"</code>, result <code>unverified</code> under <code>--inspect</code></td><td>The previous report matches the current inputs. It is still only a report, and the branch could have written it.</td><td>Run without <code>--inspect</code>.</td></tr>
     <tr><td>Reason <code>target contract policy changed</code> or <code>target contract inputs changed</code></td><td>The target moved on and its policy or accepted inputs differ from your merge base.</td><td>Merge or rebase onto the target, then run again.</td></tr>
     <tr><td>Reason <code>stage proposed evidence inputs: …</code></td><td><code>phase</code> judges the index, and a Python file is unstaged or untracked.</td><td>Stage the listed paths, or remove what should not ship.</td></tr>
-    <tr><td>A row <code>unverified</code> with a <code>reason</code> such as <code>FileNotFoundError</code> or <code>TimeoutExpired</code></td><td>The interpreter was not found, or the case passed 30 seconds.</td><td>Give <code>--python</code> the project's test interpreter. A case that needs longer than the limit is not a fit for a contract as written.</td></tr>
+    <tr><td>A row <code>unverified</code> with a <code>reason</code> such as <code>FileNotFoundError</code> or <code>TimeoutExpired</code></td><td>The interpreter was not found, or the case passed 30 seconds.</td><td>Give <code>--python</code> the project's test interpreter. Use focused cases that fit the 30-second per-case limit and the 180-second trusted comparison or 200-second phase budget.</td></tr>
     <tr><td>A row <code>unverified</code> after a rename or a move</td><td>The accepted test no longer collects against the new layout, for example because its import fails.</td><td>Decide whether the public promise moved. If it did, the test changes through an amendment.</td></tr>
     <tr><td>Reason <code>install the Python safety runner at the protected policy base</code></td><td>The base holds the policy and not the <code>commit-checks</code> scripts.</td><td>Commit the synced scripts to the protected branch.</td></tr>
   </table></div>

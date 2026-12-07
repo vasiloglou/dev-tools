@@ -1,6 +1,7 @@
 """Select and replay project-owned Python safety contracts on immutable Git input."""
 
 import argparse
+from configparser import Error as IniError, RawConfigParser
 from datetime import date
 import json
 import os
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent
@@ -26,6 +28,11 @@ POLICY = ".devtools/python-safety.json"
 PYTEST_CONFIG = ("pytest.toml", ".pytest.toml", "pytest.ini", ".pytest.ini", "pyproject.toml", "tox.ini", "setup.cfg")
 GLOBAL_INPUTS = (*PYTEST_CONFIG, "uv.lock", "requirements.txt", "requirements.lock",
                  ".python-version")
+MIXED_CONFIG = {"pyproject.toml", "tox.ini", "setup.cfg"}
+PYTEST_LAUNCH = (
+    "import sys; import pytest; "
+    "sys.path.insert(0, sys.argv[1]); raise SystemExit(pytest.main(sys.argv[2:]))"
+)
 CASE_FIELDS = {"id", "owner", "promise", "nodeid", "watch", "inputs", "required"}
 
 
@@ -100,10 +107,58 @@ def controls(case):
             *(str(parent / "conftest.py") for parent in path.parents)}
 
 
-def case_digest(case, tree):
+def mixed_pytest_settings(name, raw):
+    """Read the settings pytest uses from a file shared with other tools."""
+    text = raw.decode("utf-8")
+    if name == "pyproject.toml":
+        return tomllib.loads(text).get("tool", {}).get("pytest")
+    parser = RawConfigParser()
+    parser.optionxform = str
+    parser.read_string(text)
+    sections = ("tool:pytest", "pytest") if name == "setup.cfg" else ("pytest",)
+    return next(({section: dict(parser.items(section))} for section in sections
+                 if parser.has_section(section)), None)
+
+
+def pytest_input_digests(repo, tree):
+    settings = {}
+    for name in sorted(MIXED_CONFIG & tree.keys()):
+        mode, oid = tree[name]
+        if mode not in ("100644", "100755"):
+            raise ValueError(f"{name}: pytest configuration must be a tracked regular file")
+        settings[name] = mixed_pytest_settings(name, git(repo, "cat-file", "blob", oid))
+    return settings
+
+
+def case_digest(case, tree, settings):
     if case is None:
         return digest(None)
-    return digest([case, {name: tree.get(name) for name in controls(case)}])
+    inputs = {name: tree.get(name) for name in controls(case)}
+    inputs.update({name: settings.get(name) for name in MIXED_CONFIG if name not in case["inputs"]})
+    return digest([case, inputs])
+
+
+def replay_config(repo, revision, project):
+    # Match the protected file's parser and keep relative ini paths in the
+    # candidate root. A separate copy lets the product read its own metadata.
+    for name in PYTEST_CONFIG:
+        raw = blob(repo, revision, name)
+        if raw is None or (name in MIXED_CONFIG and mixed_pytest_settings(name, raw) is None):
+            continue
+        if name not in MIXED_CONFIG:
+            return project / name
+        if name == "pyproject.toml" and "pytest" in tomllib.loads(raw.decode("utf-8")):
+            # An arbitrary TOML filename would also enable the top-level table.
+            config = project / name
+            config.write_bytes(raw)
+            return config
+        with tempfile.NamedTemporaryFile(dir=project, prefix=".devtools-pytest-",
+                                         suffix=Path(name).suffix, delete=False) as config:
+            config.write(raw)
+        return Path(config.name)
+    config = project / "pytest.ini"
+    config.write_text("[pytest]\n", encoding="utf-8")
+    return config
 
 
 def optional_prior(path):
@@ -139,6 +194,8 @@ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
             if Path(path).parts[0] == "tests":
                 (project / safe(path)).unlink(missing_ok=True)
         for path in sorted(controls_to_replace):
+            if path in MIXED_CONFIG and path not in case["inputs"]:
+                continue
             item = project / safe(path)
             item.unlink(missing_ok=True)
             if path not in controls(case):
@@ -147,13 +204,10 @@ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
             if raw is not None:
                 item.parent.mkdir(parents=True, exist_ok=True)
                 item.write_bytes(raw)
-        config = next((project / name for name in PYTEST_CONFIG if (project / name).is_file()), None)
-        if config is None:
-            config = project / "pytest.ini"
-            config.write_text("[pytest]\n", encoding="utf-8")
+        config = replay_config(repo, accepted_rev, project)
         junit = area / "result.xml"
-        args = [python, "-I", "-B", "-m", "pytest", "-q", "-c", str(config),
-                "--confcutdir", str(project), "-o", f"pythonpath={project}",
+        args = [python, "-I", "-B", "-c", PYTEST_LAUNCH, str(project), "-q", "-c", str(config),
+                "--confcutdir", str(project),
                 "--junitxml", str(junit), "--", case["nodeid"]]
         result = subprocess.run(args, cwd=project, env=environment, stdin=subprocess.DEVNULL,
                                 capture_output=True, text=True, timeout=30)
@@ -195,9 +249,12 @@ def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base
     before, grants, waivers = policy(proposed if trial else raw)
     after, _, _ = policy(proposed)
     old_tree, new_tree = tree_files(repo, base), tree_files(repo, tip)
+    old_config, new_config = pytest_input_digests(repo, old_tree), pytest_input_digests(repo, new_tree)
     if raw is not None and target_rev != base:
         target_tree = tree_files(repo, target_rev)
-        if any(case_digest(case, target_tree) != case_digest(case, old_tree) for case in before.values()):
+        target_config = pytest_input_digests(repo, target_tree)
+        if any(case_digest(case, target_tree, target_config) != case_digest(case, old_tree, old_config)
+               for case in before.values()):
             return 2, report | {"status": "unverified", "reason": "target contract inputs changed; reconcile with target and rerun"}
     accepted_tree = new_tree if trial else old_tree
     for case in before.values():
@@ -216,8 +273,10 @@ def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base
         snapshot = None
         for name, accepted in sorted(before.items()):
             candidate = after.get(name)
-            old_fingerprint = case_digest(accepted, new_tree if trial else old_tree)
-            new_fingerprint = case_digest(candidate, new_tree)
+            old_fingerprint = case_digest(
+                accepted, new_tree if trial else old_tree, new_config if trial else old_config
+            )
+            new_fingerprint = case_digest(candidate, new_tree, new_config)
             updated = old_fingerprint != new_fingerprint
             authorized = updated and candidate is not None and {
                 "id": name, "prior": old_fingerprint, "replacement": new_fingerprint,
@@ -368,7 +427,7 @@ def main(argv=None):
             code, result = compare(repo, args.target, args.head, python, args.prior, args.inspect)
         if args.output:
             write_report(repo / args.output, result)
-    except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, IniError, subprocess.SubprocessError) as error:
         code, result = 2, {"version": 1, "status": "unverified", "reason": str(error)}
     print(json.dumps(result, sort_keys=True))
     return code

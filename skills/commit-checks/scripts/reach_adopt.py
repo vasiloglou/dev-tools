@@ -88,8 +88,12 @@ def release_plugin(mapped):
     return plugin
 
 
-def companions(project, mapped, declined, previous):
-    plugin = release_plugin(mapped)
+def matches_release(data, source, previous, digests):
+    return (data == source.read_bytes() or hashlib.sha256(data).hexdigest() in digests
+            or (previous is not None and previous.is_file() and data == previous.read_bytes()))
+
+
+def companions(project, mapped, declined, previous, plugin, historic):
     if plugin.resolve().is_relative_to(project):
         raise ValueError("run from a trusted dev-tools release outside the project")
     unit = mapped.get("skills/commit-checks", ".devtools/commit-checks")
@@ -121,7 +125,8 @@ def companions(project, mapped, declined, previous):
         if path.suffix not in (".yml",".yaml"):
             continue
         raw = local(project, str(path.relative_to(project))).read_bytes()
-        if raw == (plugin/template).read_bytes():
+        if matches_release(raw, plugin/template, previous/template if previous else None,
+                           historic.get(template, ())):
             workflow = str(path.relative_to(project))
             continue
         commands = [line for line in raw.splitlines() if not line.lstrip().startswith(b"#")]
@@ -138,17 +143,15 @@ def prepare(project, shadow, base, head, choices, previous=None):
         raise ValueError("project declined reachability; explicitly reconsider first")
     cfg, mapped = read_config(shadow)
     policy = select_policy(shadow, base, head, choices)
-    wanted = companions(project, mapped, cfg.get("declined", []), previous)
     plugin = release_plugin(mapped)
     historic = json.loads((plugin/"skills/commit-checks/references/upgrade-prior.json").read_bytes())
+    wanted = companions(project, mapped, cfg.get("declined", []), previous, plugin, historic)
     for dest, (src, old) in wanted.items():
         path = local(shadow, dest)
         current = local(project, dest)
-        if current.exists() and current.read_bytes() != src.read_bytes():
-            key = str(src.relative_to(plugin))
-            digest = hashlib.sha256(current.read_bytes()).hexdigest()
-            if digest not in historic.get(key, []) and (not old or not old.is_file() or current.read_bytes() != old.read_bytes()):
-                raise ValueError(f"{dest} differs from release; preserve and reconcile the local file")
+        key = str(src.relative_to(plugin))
+        if current.exists() and not matches_release(current.read_bytes(), src, old, historic.get(key, ())):
+            raise ValueError(f"{dest} differs from release; preserve and reconcile the local file")
         if current.exists() and current.stat().st_mode & 0o100 != src.stat().st_mode & 0o100:
             raise ValueError(f"{dest}: reconcile local executable mode")
         atomic(path, src.read_bytes(), src.stat().st_mode & 0o777)

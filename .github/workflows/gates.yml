@@ -35,6 +35,15 @@ jobs:
           cache-dependency-glob: ".github/workflows/gates.yml"
       - name: Install the pinned rule judge
         run: uv tool install --python 3.14 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+      - name: Install pytest when Python safety replay is enabled
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git cat-file -e "$BASE_SHA:.devtools/python-safety.json" 2>/dev/null ||
+             git cat-file -e "$HEAD_SHA:.devtools/python-safety.json" 2>/dev/null; then
+            python3 -m pip install pytest
+          fi
       - name: Check generated plugins
         run: python3 devtools/build_plugins.py --check
       - name: Check the component index

@@ -85,6 +85,9 @@ def test_one_line_helper_regression_is_observed(project):
     ("tests/test_contract.py", "import pytest\n@pytest.mark.skip\ndef test_receipt_input(): pass\n"),
     ("tests/data.txt", "candidate-only fixture contents\n"),
     ("pytest.ini", "[pytest]\naddopts = -k no_such_contract\n"),
+    ("pyproject.toml", '[tool.pytest.ini_options]\naddopts = "-k no_such_contract"\n'),
+    ("tox.ini", "[pytest]\naddopts = -k no_such_contract\n"),
+    ("setup.cfg", "[tool:pytest]\naddopts = -k no_such_contract\n"),
 ])
 def test_candidate_inputs_cannot_override_accepted_case(project, filename, contents):
     repo, _ = project
@@ -264,3 +267,87 @@ def test_target_fixture_cannot_be_bypassed_by_an_older_fork(project):
     save(repo)
     git(repo, "checkout", "fixture-fork")
     assert "target contract inputs changed" in compare(repo, target="main", code=2)["reason"]
+
+
+@pytest.mark.parametrize(("name", "metadata", "pytest_settings"), [
+    ("pyproject.toml", '[project]\nversion = "1.0"\n', '[tool.pytest.ini_options]\n'),
+    ("tox.ini", "[tox]\nversion = 1.0\n", "[pytest]\n"),
+    ("setup.cfg", "[metadata]\nversion = 1.0\n", "[tool:pytest]\n"),
+])
+def test_metadata_changes_are_replayed_without_amending_pytest_inputs(
+    project, name, metadata, pytest_settings
+):
+    repo, _ = project
+    config = repo / name
+    config.write_text(metadata + "\n" + pytest_settings)
+    case = repo / "tests/test_contract.py"
+    case.write_text(
+        "from pathlib import Path\n"
+        "def test_receipt_input():\n"
+        f"    assert '1.1' in Path({name!r}).read_text()\n"
+    )
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+    config.write_text(metadata.replace("1.0", "1.1") + "\n" + pytest_settings)
+    save(repo)
+    report = compare(repo)
+    assert report["selected"] == 1
+    assert report["cases"][0]["policy_change"] == "unchanged"
+    assert report["cases"][0]["result"] == "satisfied"
+
+
+def test_target_metadata_does_not_make_unchanged_fork_unverified(project):
+    repo, _ = project
+    config = repo / "pyproject.toml"
+    config.write_text('[project]\nversion = "1.0"\n')
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+    git(repo, "checkout", "-qb", "topic")
+    (repo / "README.md").write_text("Unrelated change")
+    save(repo)
+    git(repo, "checkout", "main")
+    config.write_text('[project]\nversion = "1.1"\n')
+    save(repo)
+    git(repo, "checkout", "topic")
+    assert compare(repo, target="main")["selected"] == 0
+
+
+def test_replay_preserves_pytest_src_import_path(project):
+    repo, contract = project
+    (repo / "src").mkdir()
+    (repo / "app").rename(repo / "src/app")
+    (repo / "pyproject.toml").write_text(
+        '[tool.pytest.ini_options]\npythonpath = ["src"]\n'
+    )
+    contract["watch"] = ["src/app"]
+    policy(repo, [contract])
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+    (repo / "src/app/helper.py").write_text("VALUE = 3  # candidate edit\n")
+    save(repo)
+    assert compare(repo)["cases"][0]["result"] == "satisfied"
+    (repo / "src/app/helper.py").write_text("VALUE = 4\n")
+    save(repo)
+    assert compare(repo, code=1)["cases"][0]["result"] == "violation"
+
+
+def test_workflow_installs_pytest_for_trial_and_protected_removal(project):
+    import os
+    import textwrap
+
+    repo, _ = project
+    protected = git(repo, "rev-parse", "HEAD")
+    git(repo, "rm", str(POLICY))
+    disabled = save(repo)
+    workflow = SCRIPT.parent.parent / "references/components-check.yml"
+    step = workflow.read_text().split("Install pytest when Python safety replay is enabled\n", 1)[1]
+    script = textwrap.dedent(step.split("        run: |\n", 1)[1].split("      #", 1)[0])
+    for target, head, expected in [(disabled, protected, "-m pip install pytest"),
+                                   (protected, disabled, "-m pip install pytest"),
+                                   (disabled, disabled, "")]:
+        result = subprocess.run(
+            ["bash", "-e", "-c", 'python3() { printf "%s" "$*"; };\n' + script],
+            cwd=repo, env=dict(os.environ, BASE_SHA=target, HEAD_SHA=head),
+            capture_output=True, text=True, check=True, timeout=10,
+        )
+        assert result.stdout == expected

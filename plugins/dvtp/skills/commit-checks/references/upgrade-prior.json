@@ -43,5 +43,8 @@
   ],
   "skills/process-phase/scripts/phase_tool.py": [
     "78d203e6ae6752717a5403cc746254e7fab1c1fdd186dfee2836484aa50220ee"
+  ],
+  "skills/commit-checks/references/components-check.yml": [
+    "d0ede0c38babb4852329351d3487fc6617f33992bd709e0063dec6f0d13a17cf"
   ]
 }
