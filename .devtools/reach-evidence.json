@@ -85,6 +85,23 @@
         "stdout": ""
       }
     },
+    "0d477125455ec8486f954574fe61408163b77a164e5ff86b865b93acbca86ce6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0fc4bd347a7f454f1bcacba1ce7373bfa05d23dc05d865440764c8f987ef132c": {
       "base": {
         "argv": [
@@ -884,6 +901,23 @@
         "stdout": ""
       }
     },
+    "5dfca230d7690624cc90689f0edcefba3cf94f698bb4f0248013fe0df3b848f0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "62354716d33167394e7384dfd9fbe6c4b4aac9ee990f6c85046c692aad42d6e8": {
       "base": {
         "argv": [
@@ -918,6 +952,23 @@
         "stdout": ""
       }
     },
+    "641de3c1e2f7856112db66f4906020dfeaa9aa3f62a6a5fcdf30474f5f495a36": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "659403a134c403da56215d75d60cc8c7ac4c3256d90a47966d4df64e2f3dbca8": {
       "base": {
         "argv": [
@@ -927,6 +978,23 @@
         "stdout": ""
       },
       "disposition": "The build root copies the affected script into both plugins. Its artifact check replays the packaging invocation. The focused capture fixtures exercise phase and milestone-only bindings, plus unrelated-worktree isolation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "65a53dcadcf4d9e4e136a06f926ed0c709e231885228ef14cece14317ddeb8ec": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main.",
       "head": {
         "argv": [
           "--check"
@@ -1199,6 +1267,23 @@
         "stdout": ""
       },
       "disposition": "The measure span at base lines 444\u2013445 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8e566ba882e031edec1937152c97d20f31a479e23c020ebaa76589a3558e24f0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main.",
       "head": {
         "argv": [
           "--check"
