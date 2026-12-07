@@ -24,7 +24,8 @@
       "model": "example-model",
       "phases": [
         "phase-1"
-      ]
+      ],
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -43,7 +44,8 @@
         "cached_input_tokens": 10,
         "output_tokens": 3,
         "reasoning_output_tokens": 0
-      }
+      },
+      "project_scope": true
     }
   ]
 }

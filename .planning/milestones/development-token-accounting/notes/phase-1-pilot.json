@@ -1,0 +1,79 @@
+{
+  "harnesses": {
+    "claude": {
+      "candidate_files": 20,
+      "excluded": {
+        "malformed_rows": 0,
+        "out_of_scope_files": 0,
+        "out_of_scope_rows": 0,
+        "unidentified_rows": 0,
+        "unreadable_files": 0,
+        "unrecognized_version_rows": 0
+      },
+      "sessions": {
+        "declared_model": 0,
+        "eligible": 16,
+        "native_usage_record": 0,
+        "paired_token_counts": 0,
+        "reasoning_inclusion_flag": 0,
+        "reported_model": 16,
+        "request_identity": 16,
+        "sampled": 16,
+        "with_counters": 16
+      },
+      "versions": [
+        "2.1.334"
+      ]
+    },
+    "codex": {
+      "candidate_files": 50,
+      "excluded": {
+        "malformed_rows": 0,
+        "out_of_scope_files": 27,
+        "out_of_scope_rows": 0,
+        "unidentified_rows": 0,
+        "unreadable_files": 0,
+        "unrecognized_version_rows": 0
+      },
+      "sessions": {
+        "declared_model": 15,
+        "eligible": 15,
+        "native_usage_record": 15,
+        "paired_token_counts": 15,
+        "reasoning_inclusion_flag": 15,
+        "reported_model": 0,
+        "request_identity": 0,
+        "sampled": 15,
+        "with_counters": 15
+      },
+      "versions": [
+        "0.174.0-alpha.17"
+      ]
+    }
+  },
+  "phase_binding_status": "unsupported",
+  "review_inventory": {
+    "claude": {
+      "completed": 62,
+      "ephemeral": 0,
+      "failed": 3,
+      "other": 0
+    },
+    "codex": {
+      "completed": 50,
+      "ephemeral": 50,
+      "failed": 0,
+      "other": 0
+    },
+    "unknown": {
+      "completed": 0,
+      "ephemeral": 0,
+      "failed": 0,
+      "other": 0
+    }
+  },
+  "review_usage_join_status": "not_attempted",
+  "snapshot_sha256": "416f6c8a8c9bf6cd17d68378f719aabf6df183f4cdf0d71e2ed225a504a90378",
+  "start_utc": "2026-12-06T00:00:00+00:00",
+  "stop_utc": "2026-12-07T00:00:00+00:00"
+}

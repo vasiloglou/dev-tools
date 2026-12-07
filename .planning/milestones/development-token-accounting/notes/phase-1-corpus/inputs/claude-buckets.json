@@ -20,7 +20,8 @@
       "model": "example-model",
       "phases": [
         "phase-1"
-      ]
+      ],
+      "project_scope": true
     }
   ]
 }

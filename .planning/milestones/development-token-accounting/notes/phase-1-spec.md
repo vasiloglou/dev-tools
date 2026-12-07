@@ -145,3 +145,17 @@ Estimated 3 planning artifacts with roughly 140–240 lines of prose and expecte
 ## Approval instrument
 
 The delegated gate binds this spec and the fixture corpus under `notes/phase-1-corpus/`. Its README gives the input entry point separately from the answer key. The ruling records exact digests before any runner or pilot code is written.
+
+## Implementation finding and delegated verification amendment
+
+The first capture used only usage-shaped events to establish an eligible identity and its version filter omitted the prerelease suffix on the matching Codex headers. Eligibility now includes identified sessions with any in-scope record inside the same UTC window. Counter availability is counted separately. The version allowlist accepts structured alpha, beta and rc suffixes. The original private snapshot is retained.
+
+Delegated amendment (auto=true), 2026-12-06, under the existing Phase 1 scope. Rerun the same capture, report and check commands against the same holdout and review base, with the amended snapshot name `phase-1-holdout-v2.json`. The pinned fixtures and expected outcome remain applicable.
+
+The duplicate-input negative control exposed a last-file-wins case map. Two files with one case ID could hide conflicting measurements. The runner now rejects a duplicate case ID in either the input directory or answer key. Regression evidence uses an independently copied input directory with one deliberately conflicting case. The original fixture bytes remain pinned.
+
+## Round 1 delegated amendment
+
+Delegated approval (auto=true), 2026-12-06. The original corpus and gate remain in local commit 10b5c75. The revised fixtures include supplied project scope and copy lineage, and key issues at the source event granularity. The pilot now marks unavailable measurements separately and counts source-shape presence. It uses the unchanged UTC bounds and review baseline with phase-1-holdout-v3.json. Earlier snapshots remain private.
+
+Run python3.12 "$notes/phase-1-corpus/review_controls.py" and expect exit 0. The same controls against the round 1 runner exited 1. The verifier's added --mutate codex, --mutate pricing and --mutate issue options each exit 1.

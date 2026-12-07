@@ -20,7 +20,8 @@
         "cached_input_tokens": 40,
         "output_tokens": 10,
         "reasoning_output_tokens": 5
-      }
+      },
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -39,7 +40,8 @@
         "cached_input_tokens": 40,
         "output_tokens": 10,
         "reasoning_output_tokens": 5
-      }
+      },
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -58,7 +60,8 @@
         "cached_input_tokens": 40,
         "output_tokens": 10,
         "reasoning_output_tokens": 5
-      }
+      },
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -72,7 +75,8 @@
         "output_tokens": 10,
         "reasoning_output_tokens": 5
       },
-      "synthetic": true
+      "synthetic": true,
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -85,7 +89,8 @@
         "cached_input_tokens": 0,
         "output_tokens": 1,
         "reasoning_output_tokens": 0
-      }
+      },
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -104,7 +109,33 @@
         "cached_input_tokens": 0,
         "output_tokens": 1,
         "reasoning_output_tokens": 0
-      }
+      },
+      "project_scope": true
+    },
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "a",
+      "run_id": "run-fork",
+      "session_id": "session-fork",
+      "segment": "segment-a",
+      "total": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5
+      },
+      "delta": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5
+      },
+      "project_scope": true,
+      "inherited_from": [
+        "session-a",
+        "segment-a",
+        "a"
+      ]
     }
   ]
 }

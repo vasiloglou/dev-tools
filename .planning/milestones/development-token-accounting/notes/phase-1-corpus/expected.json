@@ -64,7 +64,11 @@
     "issues": [
       {
         "event_id": "b",
-        "reason": "unavailable"
+        "reason": "unavailable",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "request_id": "request-b",
+        "message_id": "message-b"
       }
     ]
   },
@@ -226,7 +230,11 @@
     "issues": [
       {
         "event_id": "c",
-        "reason": "inherited"
+        "reason": "inherited",
+        "run_id": "run-a",
+        "session_id": "session-fork",
+        "request_id": "request-a",
+        "message_id": "message-a"
       }
     ]
   },
@@ -301,6 +309,31 @@
         "model_basis": "reported",
         "scope": "phase",
         "scope_basis": "explicit",
+        "usage_basis": "observed",
+        "tokens": {
+          "fresh_input": 60,
+          "cache_read": 40,
+          "cache_write": null,
+          "output": 10,
+          "reasoning_output": 5
+        }
+      },
+      {
+        "case": "codex-attribution",
+        "harness": "codex",
+        "provider": "openai",
+        "source_version": "synthetic-v1",
+        "timestamp": "2026-12-06T00:00:00Z",
+        "evidence_grade": "verified_fixture",
+        "issues": [],
+        "event_id": "d",
+        "run_id": "run-d",
+        "session_id": "session-d",
+        "phase_id": null,
+        "model": "example-model",
+        "model_basis": "reported",
+        "scope": "unknown",
+        "scope_basis": "unknown",
         "usage_basis": "observed",
         "tokens": {
           "fresh_input": 60,
@@ -456,16 +489,32 @@
     ],
     "issues": [
       {
+        "event_id": "a",
+        "reason": "inherited",
+        "run_id": "run-fork",
+        "session_id": "session-fork",
+        "segment": "segment-a"
+      },
+      {
         "event_id": "b",
-        "reason": "repeated_total"
+        "reason": "repeated_total",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "segment": "segment-a"
       },
       {
         "event_id": "c",
-        "reason": "synthetic"
+        "reason": "synthetic",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "segment": "segment-a"
       },
       {
         "event_id": "d",
-        "reason": "unreconciled_delta"
+        "reason": "unreconciled_delta",
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "segment": "segment-a"
       }
     ]
   }

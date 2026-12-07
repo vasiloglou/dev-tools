@@ -24,7 +24,8 @@
       "model": "example-model",
       "phases": [
         "phase-1"
-      ]
+      ],
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -48,7 +49,8 @@
       "phases": [
         "phase-2",
         "phase-3"
-      ]
+      ],
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -71,7 +73,30 @@
       "model": "second-model",
       "phases": [
         "phase-2"
-      ]
+      ],
+      "project_scope": true
+    },
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "d",
+      "run_id": "run-d",
+      "session_id": "session-d",
+      "segment": "segment-a",
+      "total": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5
+      },
+      "delta": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5
+      },
+      "model": "example-model",
+      "phases": [],
+      "project_scope": false
     }
   ]
 }

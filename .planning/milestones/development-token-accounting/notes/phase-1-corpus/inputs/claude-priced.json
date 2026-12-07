@@ -28,8 +28,10 @@
         "tier": "standard",
         "model": "example-model",
         "cache_write_ttl": "5m",
-        "basis": "synthetic USD per million"
-      }
+        "basis": "synthetic USD per million",
+        "provider": "anthropic"
+      },
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -55,8 +57,10 @@
         "tier": "standard",
         "model": "example-model",
         "cache_write_ttl": "5m",
-        "basis": "synthetic USD per million"
-      }
+        "basis": "synthetic USD per million",
+        "provider": "anthropic"
+      },
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -82,8 +86,10 @@
         "tier": "standard",
         "model": "example-model",
         "cache_write_ttl": "5m",
-        "basis": "synthetic USD per million"
-      }
+        "basis": "synthetic USD per million",
+        "provider": "anthropic"
+      },
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -109,8 +115,10 @@
         "tier": "standard",
         "model": "example-model",
         "cache_write_ttl": "5m",
-        "basis": "synthetic USD per million"
-      }
+        "basis": "synthetic USD per million",
+        "provider": "anthropic"
+      },
+      "project_scope": true
     }
   ]
 }

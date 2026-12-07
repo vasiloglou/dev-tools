@@ -16,7 +16,8 @@
         "cache_read_input_tokens": 40,
         "cache_creation_input_tokens": 10,
         "output_tokens": 1
-      }
+      },
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -31,7 +32,8 @@
         "cache_read_input_tokens": 40,
         "cache_creation_input_tokens": 10,
         "output_tokens": 10
-      }
+      },
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -47,7 +49,8 @@
         "cache_read_input_tokens": 40,
         "cache_creation_input_tokens": 10,
         "output_tokens": 10
-      }
+      },
+      "project_scope": true
     }
   ]
 }

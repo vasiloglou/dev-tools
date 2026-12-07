@@ -17,3 +17,21 @@ The implementability sweep checked that independent positive results and each de
 | [codex-buckets.json](phase-1-corpus/inputs/codex-buckets.json) | `448febb4331826cf2e6db77b4d93ae9282b777ef70e3e6d1d24cca4ddbd9f5c2` |
 | [codex-cache-write.json](phase-1-corpus/inputs/codex-cache-write.json) | `ff7190b85508a89c72c9e743b6be55dc24fd8fdecada776f67661b58bfcb1140` |
 | [codex-repeated.json](phase-1-corpus/inputs/codex-repeated.json) | `c33c2c1a7057e1cb271d48493f6fbb76ea06cadb97a0d431311bcacf8153e570` |
+
+## 2026-12-06 delegated review amendment
+
+Delegated approval (auto=true). Retain the original ruling for the original bytes in 10b5c75. The remaining authorized review round covers the revised scope.
+
+| Artifact | SHA-256 |
+|---|---|
+| [phase-1-spec.md](phase-1-spec.md) | 5f083aea231da1d4474667982dc26a029cecc93bad82fe5b420f30d35de1f11c |
+| [README.md](phase-1-corpus/README.md) | 4eabfbdb47c415eaf31867c47812a61c98f2efdd84aab2af4e7616407478cb7a |
+| [expected.json](phase-1-corpus/expected.json) | 1386e633d560ad242241a8ea5ff51fd58aa2dab34027524e1b1c145ce259f4ee |
+| [claude-buckets.json](phase-1-corpus/inputs/claude-buckets.json) | d79b8b9bc5e4caa33eef80ffa482c99358043661b807a6c8ad7d56f6fcbc66fa |
+| [claude-interrupted.json](phase-1-corpus/inputs/claude-interrupted.json) | c020458d3384255a5650f5764ef682fc614e847f0139dcc2f850c5e7bfca6308 |
+| [claude-priced.json](phase-1-corpus/inputs/claude-priced.json) | 2bba3076281fbe005446371156d5dfe4cd2ec738568208ccacb9862ba2a4ec57 |
+| [claude-repeated.json](phase-1-corpus/inputs/claude-repeated.json) | 475ac3018f54978e5fa23c9e8c278075f8e4f043f45c55a0349d21de74c88dae |
+| [codex-attribution.json](phase-1-corpus/inputs/codex-attribution.json) | 6cce54e1996ca9c8fa1c7a3438222bc83f65468e159cb27bc83a3c4678e08a5b |
+| [codex-buckets.json](phase-1-corpus/inputs/codex-buckets.json) | 02e308cf9b898661935fe7a969a1c091cab310ab855b859805f0fa218c8c2736 |
+| [codex-cache-write.json](phase-1-corpus/inputs/codex-cache-write.json) | 2582b09a6d7fedee446d455934264a77f18252cb47af8b235a5a0fbf8b7bd479 |
+| [codex-repeated.json](phase-1-corpus/inputs/codex-repeated.json) | 7182af45c5cd5a5871c0b795a342527d113a1bd4aad8c8b191b31c09e82ad05d |

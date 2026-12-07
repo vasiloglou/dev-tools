@@ -14,7 +14,8 @@
       "usage": {
         "input_tokens": 50,
         "output_tokens": 1
-      }
+      },
+      "project_scope": true
     },
     {
       "timestamp": "2026-12-06T00:00:00Z",
@@ -23,7 +24,8 @@
       "session_id": "session-a",
       "request_id": "request-b",
       "message_id": "message-b",
-      "terminal": false
+      "terminal": false,
+      "project_scope": true
     }
   ]
 }
