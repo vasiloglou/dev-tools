@@ -1853,19 +1853,21 @@ def merge_base(pl: Planning):
     return base, None
 
 
-def changed_paths(name_status: str):
-    """Paths in ``git diff --name-status -z`` output; a rename or copy yields both its old and new path."""
-    fields = [f for f in name_status.split("\0")]
+def diff_entries(name_status: str):
+    """Read NUL-delimited name-status records, preserving paired rename and copy paths."""
+    fields = name_status.split("\0")
     i = 0
     while i + 1 < len(fields):
         status = fields[i]
-        if status[:1] in "RC" and i + 2 < len(fields):
-            yield fields[i + 1]
-            yield fields[i + 2]
-            i += 3
-        else:
-            yield fields[i + 1]
-            i += 2
+        count = 2 if status[:1] in ("R", "C") else 1
+        yield status, fields[i + 1:i + 1 + count]
+        i += count + 1
+
+
+def changed_paths(name_status: str):
+    """Paths in a name-status diff, including each endpoint of a rename or copy."""
+    for _, paths in diff_entries(name_status):
+        yield from paths
 
 
 def check_rule_decs(pl: Planning) -> list:
@@ -2586,7 +2588,7 @@ def cmd_dedup_audit(pl, args):
         raise ToolError("AUDIT_FAILED", f"dedup: {exc}", exit_code=1) from exc
 
 
-def audit_verdict(pl, packet, unit, row, key, plans, unresolved):
+def audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain=()):
     verdict = row.get("verdict")
     dedup_require(verdict in ("ok", "move", "reuses", "duplicate", "parallel path"), f"invalid verdict for {key}")
     dedup_require(isinstance(row.get("reason"), str) and row["reason"].strip(), f"missing reason for {key}")
@@ -2604,8 +2606,9 @@ def audit_verdict(pl, packet, unit, row, key, plans, unresolved):
         for owner in owners:
             summary = pl.phase_dir(packet["scope"].split("-")[0]) / (owner + "-SUMMARY.md")
             pattern = r"^[ \t]*(?:[-*] )?dedup-retain: " + re.escape(packet["packet_sha256"] + "/" + key) + r" [^\s].*$"
-            if not summary.is_file() or not re.search(pattern, summary.read_text(), re.M):
-                unresolved.append(owner + ": " + key)
+            finding = owner + ": " + key
+            if finding in retain or not summary.is_file() or not re.search(pattern, summary.read_text(), re.M):
+                unresolved.append(dict(id=finding, verdict=verdict, counterpart=counterpart, reason=row["reason"]))
 
 
 def audit_answer(raw):
@@ -2616,7 +2619,7 @@ def audit_answer(raw):
     return answer
 
 
-def audit_check(pl, scope, base=None, candidate=None, frozen=False):
+def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=None, retain=()):
     nn, plans, home = audit_scope(pl, scope)
     folder = audit_round(home)
     path = folder / "packet.json"
@@ -2661,7 +2664,7 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False):
     for unit in packet["inventory"]:
         key = unit["id"]
         row = by_id[key]
-        audit_verdict(pl, packet, unit, row, key, plans, unresolved)
+        audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)
         if unit["symbol"] == "<file>":
             definitions = row.get("definitions")
             dedup_require(isinstance(definitions, list), "non-Python file needs explicit definitions")
@@ -2670,8 +2673,12 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False):
                 n = entry["line"]
                 dedup_require(isinstance(entry["symbol"], str) and entry["symbol"].strip() and type(n) is int and
                               src and 0 < n <= len(src[1].splitlines()), "invalid non-Python definition")
-                audit_verdict(pl, packet, dict(unit,line=n), entry, key + "." + str(pos+1), plans, unresolved)
-    dedup_require(not unresolved, f"unresolved duplicate or parallel path: {', '.join(unresolved)}")
+                audit_verdict(pl, packet, dict(unit,line=n), entry, key + "." + str(pos+1), plans, unresolved, retain)
+    refusal = "unresolved duplicate or parallel path: " + ", ".join(row["id"] for row in unresolved)
+    if findings is None:
+        dedup_require(not unresolved, refusal)
+    else:
+        findings.extend(dict(kind="audit", scope=scope, refusal=refusal, **row) for row in unresolved)
     return dict(scope=scope, base=packet["base"], candidate=packet["candidate"], rows=len(rows),
                 audit=dedup_digest((ident + run["review_sha256"]).encode()))
 
@@ -2741,17 +2748,106 @@ def wave_record(pl, folder, name):
     return result
 
 
-def wave_audits(pl, nn, w, names, base, tip, tracks, frozen=False):
-    audit_commit(pl.root,tip)
+def wave_decision(pl, nn, base, tip, dec):
+    """Verify the decision at the reviewed revision and permit only its own addition."""
+    dedup_require(DEC_ID.fullmatch(dec), "supply a DEC-NNN decision for the override")
+    register = rel(pl.root, pl.dir / "DECISIONS.md")
+    initial = dedup_source(pl.root, base, register)
+    proposed = dedup_source(pl.root, tip, register)
+    old = initial[1].decode() if initial else ""
+    new = proposed[1].decode() if proposed else ""
+    rows = [line for line in new.splitlines() if DEC_ROW.findall(line) == [dec]]
+    dedup_require(len(rows) == 1, f"{dec} must identify one decision in the candidate")
+    changed = old != new
+    if changed:
+        dedup_require(dec not in DEC_ROW.findall(old) and len(new.splitlines()) == len(old.splitlines()) + 1
+                      and register in wave_supervisor_paths(pl, nn, base, tip, {register}),
+                      f"candidate may only add the nominated decision: {register}")
+    return rows[0], register if changed else None
+
+
+def wave_planning_rename(pl, nn, pdir, base, tip, paths):
+    """Allow an exact Markdown rename inside one other phase, away from evidence."""
+    left, right = (pl.root / path for path in paths)
+    phases = pdir.parent
+    if not all(path.is_relative_to(phases) and not path.is_relative_to(pdir) and path.suffix == ".md"
+               for path in (left, right)):
+        return False
+    first, second = (path.relative_to(phases).parts for path in (left, right))
+    phase_pattern = re.fullmatch(r"(\d+(?:\.\d+){0,3})-.+", first[0])
+    reserved = re.compile(r"-((?:PLAN|SUMMARY|CONTEXT|TESTS|SPEC|VERIFICATION|DEFERRED|DISCUSSION-LOG)\.md)$",
+                          re.IGNORECASE)
+    if (len(first) < 2 or len(second) < 2 or first[0] != second[0] or not phase_pattern
+            or norm_phase(phase_pattern[1]) == nn
+            or any(part.casefold().endswith("-evidence") for path in (first, second) for part in path)
+            or any(reserved.search(path[-1]) for path in (first, second))):
+        return False
+    old, new = dedup_entry(pl.root, base, paths[0]), dedup_entry(pl.root, tip, paths[1])
+    return old == new and old is not None and old[:2] in (("100644", "blob"), ("100755", "blob"))
+
+
+def wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy=False):
     pdir = pl.phase_dir(nn)
-    changed = git(pl.root,"diff","--name-only","-z",base,tip,"--",rel(pl.root,pl.dir))
-    dedup_require(changed is not None, "cannot inspect candidate planning changes")
-    for filename in filter(None,changed.split("\0")):
-        path = pl.root / filename
-        dedup_require(path.is_relative_to(pdir/(nn+"-EVIDENCE")) and
-                      not path.is_relative_to(pdir/(nn+"-EVIDENCE/dedup")) or
-                      path.parent == pdir and re.fullmatch(re.escape(nn)+r"-\d+-SUMMARY\.md",path.name),
-                      f"candidate modifies supervisor-owned planning input: {filename}")
+    if legacy:
+        changed = git(pl.root, "diff", "--name-only", "-z", base, tip, "--", rel(pl.root, pl.dir))
+        dedup_require(changed is not None, "cannot inspect candidate planning changes")
+        records = (("", [path]) for path in changed.split("\0") if path)
+    else:
+        changed = git(pl.root, "diff", "--name-status", "-z", "--find-renames=100%", "-l0",
+                      base, tip, "--", rel(pl.root, pl.dir))
+        dedup_require(changed is not None, "cannot inspect candidate planning changes")
+        records = diff_entries(changed)
+    for status, paths in records:
+        if findings is not None and status == "R100" and wave_planning_rename(pl, nn, pdir, base, tip, paths):
+            findings.append(dict(kind="planning_rename", **{"from": paths[0], "to": paths[1]},
+                                 refusal=f"candidate modifies supervisor-owned planning input: {', '.join(paths)}"))
+            continue
+        for filename in paths:
+            path = pl.root / filename
+            dedup_require(filename == decision_path or
+                          path.is_relative_to(pdir / (nn + "-EVIDENCE")) and
+                          not path.is_relative_to(pdir / (nn + "-EVIDENCE/dedup")) or
+                          path.parent == pdir and re.fullmatch(re.escape(nn) + r"-\d+-SUMMARY\.md", path.name),
+                          f"candidate modifies supervisor-owned planning input: {filename}")
+
+
+def wave_override_scope(pl, nn, w, base, tip, findings):
+    """Bind the ruling to the admitted base and exact changed tree apart from the ruling row."""
+    register = rel(pl.root, pl.dir / "DECISIONS.md")
+    changed = git(pl.root, "diff", "--raw", "--no-abbrev", "--no-renames", "-z", base, tip, "--", ".",
+                  ":(exclude,literal)" + register)
+    tree = git(pl.root, "ls-tree", "-rz", "--full-tree", base)
+    dedup_require(changed is not None and tree is not None, "cannot fingerprint the admitted and candidate trees")
+    admitted = [entry for entry in tree.split("\0") if entry and entry.split("\t", 1)[1] != register]
+    identities = [{key: value for key, value in row.items() if key not in {"refusal", "reason"}} for row in findings]
+    value = json.dumps(dict(admitted=admitted, changes=changed, findings=identities), sort_keys=True)
+    return f"wave-override {nn} {w} {dedup_digest(value.encode())}"
+
+
+def wave_override_result(pl, nn, w, base, tip, findings, decision, row):
+    if findings is None:
+        return None
+    dedup_require(findings, "there is no eligible refusal to override")
+    scope = wave_override_scope(pl, nn, w, base, tip, findings)
+    result = dict(scope=scope, findings=findings)
+    if decision:
+        markers = re.findall(r"(?:^|[\s|])(wave-override \S+ \d+ [0-9a-f]{64})(?=[\s|]|$)", row)
+        dedup_require(markers == [scope], f"{decision} does not approve this exact refusal; required marker: {scope}")
+        result.update(decision=decision, decision_sha256=dedup_digest(row.encode()))
+    return result
+
+
+def wave_audits(pl, nn, w, names, base, tip, tracks, frozen=False, *,
+                decision=None, retained=(), propose=False, legacy=False):
+    audit_commit(pl.root,tip)
+    row, register = wave_decision(pl, nn, base, tip, decision) if decision else (None, None)
+    findings = [] if decision or propose else None
+    wave_planning_changes(pl, nn, base, tip, register, findings, legacy=legacy)
+
+    def checked(scope, candidate):
+        keep = {row["id"] for row in retained if row["kind"] == "audit" and row["scope"] == scope}
+        return audit_check(pl, scope, base, candidate, frozen, findings=findings, retain=keep)["audit"]
+
     expected = set(names)
     if len(names) == 1:
         dedup_require(not tracks or tracks == {names[0]:tip}, "solo wave requires exactly its candidate")
@@ -2771,11 +2867,11 @@ def wave_audits(pl, nn, w, names, base, tip, tracks, frozen=False):
             own = [f for plan in phase_plans(pl,nn).values() if plan["id"] == name for task in plan["tasks"] for f in task["files"]]
             dedup_require(packet and all(inside(f["path"],own + list(SETTINGS["shared_files"])) for f in packet["files"]),
                           f"track {name} contains another plan's product changes")
-        audits[name] = audit_check(pl,name,base,track,frozen)["audit"]
+        audits[name] = checked(name, track)
     if len(names) > 1:
         scope = nn + "-wave-" + str(w)
-        audits[scope] = audit_check(pl,scope,base,tip,frozen)["audit"]
-    return tracks, audits
+        audits[scope] = checked(scope, tip)
+    return tracks, audits, wave_override_result(pl, nn, w, base, tip, findings, decision, row)
 
 
 def wave_registration_only(before, after):
@@ -2885,6 +2981,18 @@ def wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later):
     return wave_unchanged(pl,nn,old,head,permitted)
 
 
+def wave_replay(pl, nn, w, names, accepted, folder):
+    """Re-derive waived findings and bind them to the integration's original result."""
+    saved = accepted.get("override")
+    tip = audit_commit(pl.root, accepted["candidate"])
+    original = dedup_read(pl.root, folder / "integrations" / (tip + ".json"))
+    if saved is not None or original and original.get("override") is not None:
+        dedup_require(original == accepted, "accepted override evidence changed")
+    return wave_audits(pl, nn, w, names, accepted["base"], tip, accepted["tracks"], True,
+                       decision=saved["decision"] if saved else None, retained=saved["findings"] if saved else (),
+                       legacy="planning_policy" not in accepted and saved is None)
+
+
 def wave_previous(pl, nn, plans, waves, home, until, head):
     ids = []
     last, previous_wave = None, 0
@@ -2896,8 +3004,9 @@ def wave_previous(pl, nn, plans, waves, home, until, head):
                       (last is None or wave_boundary(pl,nn,plans,waves,home,last,admission["base"],previous_wave,w)), "broken wave admission sequence")
         dedup_require(accepted["base"] == admission["base"] and accepted["ref"] == admission["ref"],
                       "accepted wave is not the admitted wave")
-        _, audits = wave_audits(pl,nn,w,waves[w],accepted["base"],accepted["candidate"],accepted["tracks"],True)
+        _, audits, override = wave_replay(pl, nn, w, waves[w], accepted, folder)
         dedup_require(accepted["audits"] == audits, "accepted audit evidence changed")
+        dedup_require(accepted.get("override") == override, "accepted override evidence changed")
         last, previous_wave = accepted["candidate"], w
         ids.append(dedup_digest(json.dumps(accepted,sort_keys=True).encode()))
     if last is not None:
@@ -3043,11 +3152,24 @@ def cmd_wave(pl, args):
                 name, sep, sha = item.partition("=")
                 dedup_require(sep and name not in tracks,"use one --track PLAN=COMMIT for each parallel plan")
                 tracks[name] = sha
-            tracks, audits = wave_audits(pl,nn,w,names,base,tip,tracks)
-            result = dict(version=1, phase=nn,wave=w,ref=ref,base=base,candidate=tip,tracks=tracks,audits=audits)
+            dedup_require(args.override == bool(args.dec), "use --override together with --dec DEC-NNN")
+            dedup_require(not (args.propose_override and args.override), "choose proposal or acceptance")
             pending_path = folder/"integrations"/(tip+".json")
             pending = dedup_read(pl.root,pending_path)
             done = dedup_read(pl.root,folder/"accepted.json")
+            prior = done or (pending if head != base else None) or {}
+            earlier = prior.get("override")
+            legacy = bool(prior) and "planning_policy" not in prior and earlier is None and not args.propose_override
+            retained = earlier["findings"] if earlier and earlier["decision"] == args.dec else ()
+            tracks, audits, override = wave_audits(pl, nn, w, names, base, tip, tracks, decision=args.dec,
+                                                  retained=retained, propose=args.propose_override, legacy=legacy)
+            result = dict(version=1, phase=nn, wave=w, ref=ref, base=base, candidate=tip, tracks=tracks, audits=audits)
+            if not legacy:
+                result["planning_policy"] = "both_endpoints"
+            if args.propose_override:
+                return {**result, "proposal": override}
+            if override is not None:
+                result["override"] = override
             if done:
                 dedup_require(done == result and wave_unchanged(pl,nn,tip,head), "accepted wave changed")
                 return result
@@ -4231,6 +4353,10 @@ def build_parser() -> Parser:
         if name == "wave-accept":
             p.add_argument("--candidate", required=True)
             p.add_argument("--track", action="append", default=[])
+            p.add_argument("--override", action="store_true")
+            p.add_argument("--dec")
+            p.add_argument("--propose-override", action="store_true",
+                           help="return the exact decision marker for verified refusals without accepting")
     p = sub.add_parser("dedup-audit", parents=[common])
     p.add_argument("scope")
     p.add_argument("--base", required=True)
