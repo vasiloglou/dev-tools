@@ -2125,6 +2125,23 @@
         "stdout": ""
       }
     },
+    "42d9b41ee92e8d7ac150f88f516e966192156a729917f99a9395843e77a4990b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build checks generated plugin artifacts at both comparison endpoints. Focused receipt validation, installer delivery, and phase safety workflow tests exercise the changed behavior directly.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "42e56cfdfb042d7532521503b706d917a1a4ad0a012cd2d97083df3ba337bd5b": {
       "base": {
         "argv": [
@@ -4658,6 +4675,23 @@
         "stdout": ""
       }
     },
+    "85ae0145e4d06e84c02419862f88116291b30955a6c79932d60715a627fdff00": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build checks generated plugin artifacts at both comparison endpoints. Focused receipt validation, installer delivery, and phase safety workflow tests exercise the changed behavior directly.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "85f83f3b62ecf1512cb7a349e7355f871402827d91d9bef2a4523588591f78b9": {
       "base": {
         "argv": [
@@ -5041,6 +5075,23 @@
         "stdout": ""
       },
       "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "910582a62eb8e4a228b10a63567fca76e3f15d86ae4588b424b4d9e5ff3796fe": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build checks generated plugin artifacts at both comparison endpoints. Focused receipt validation, installer delivery, and phase safety workflow tests exercise the changed behavior directly.",
       "head": {
         "argv": [
           "--check"
@@ -7667,6 +7718,23 @@
         "stdout": ""
       }
     },
+    "da67db968663954ef10a48d9b0ea6949d20fe98d410d3a78b546cad63b924211": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build checks generated plugin artifacts at both comparison endpoints. Focused receipt validation, installer delivery, and phase safety workflow tests exercise the changed behavior directly.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dabc92e2db7dcdee3d390a9d5c8f13c089c28f2fbbe2c186a7f48878bee9992d": {
       "base": {
         "argv": [
@@ -7999,6 +8067,23 @@
         "stdout": ""
       },
       "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e94985e6c00749ca5260df432a78e2e828bf04ce031f71a35d1db6d336ee38dd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build checks generated plugin artifacts at both comparison endpoints. Focused receipt validation, installer delivery, and phase safety workflow tests exercise the changed behavior directly.",
       "head": {
         "argv": [
           "--check"
