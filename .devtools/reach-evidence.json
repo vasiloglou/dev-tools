@@ -102,6 +102,23 @@
         "stdout": ""
       }
     },
+    "15c614b792191a0f7c42f3f38df59687365da298d3f5e9756ea2e07a65e35f3f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the PR 99 review repairs. The root checks package consistency at both revisions. The tagged-upgrade regressions exercise known renamed templates and the manual control preserves custom workflows.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1786d5334f1ad2e6b0d0e3681870e70dc0b0d0b99ea80fcad9a9d2a9004f9ac2": {
       "base": {
         "argv": [
@@ -213,6 +230,23 @@
         "stdout": ""
       },
       "disposition": "Recomputed cumulative receipts after the advisory repair changed the analyzer snapshot. The build root verifies packaged artifacts at both ends; focused Phase 1 sync tests exercise the marked arms.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2494bcfbd511bd73128903ebd7159ac77d33ea3146a13131e6c5fe01e8632371": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the PR 99 review repairs. The root checks package consistency at both revisions. Public sync receipt tests exercise the change.",
       "head": {
         "argv": [
           "--check"
@@ -748,6 +782,23 @@
         "stdout": ""
       }
     },
+    "56970adfed963530531054f9bff53a003f10f91af11c33c954f2e2073f1a5f4c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the PR 99 review repairs. The root checks package consistency at both revisions. The tagged-upgrade regressions exercise known renamed templates and the manual control preserves custom workflows.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "56b46febd51aa0abdd3429923ba39e119b2d2e3c8ef1e068eaa132221188b3eb": {
       "base": {
         "argv": [
@@ -978,6 +1029,23 @@
         "stdout": ""
       },
       "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic watcher tests verify both journal capture on supported Python and fallback to the plain reviewer on older Python.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7f05bdd30d4d1863028cf16228b7f8e12dca25c6f401dcd1f7b6d13f9ac4c5b3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the PR 99 review repairs. The root checks package consistency at both revisions. Public sync receipt tests exercise the change.",
       "head": {
         "argv": [
           "--check"
@@ -1607,6 +1675,23 @@
         "stdout": ""
       },
       "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic watcher tests verify both journal capture on supported Python and fallback to the plain reviewer on older Python.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c78a26bc89a5668f6c885261dc0b5eb84dd32c96e5c8f4d98cebb1918453acf5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Rebind the configured build root after the PR 99 review repairs. The root checks package consistency at both revisions. The tagged-upgrade regressions exercise known renamed templates and the manual control preserves custom workflows.",
       "head": {
         "argv": [
           "--check"
