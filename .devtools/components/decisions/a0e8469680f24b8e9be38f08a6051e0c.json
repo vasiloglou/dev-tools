@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend phase.state\u2019s shared approval marker matcher with standard HTML parsing and preserve Markdown code spans when reading strike delimiters.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "5ffc5e07d8844906a4424d685e18164b",
+    "0b84039ebe6c4159b81e3888294a33f9"
+  ],
+  "version": 1,
+  "id": "a0e8469680f24b8e9be38f08a6051e0c"
+}

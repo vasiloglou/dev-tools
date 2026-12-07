@@ -592,9 +592,13 @@ warnings: []</pre></div>
     <a class="btn" href="milestone.html">Compare with the milestone workflow</a>
   </div>
 </div></section>
-<p>Projects with reachability evidence enabled record the phase start and check the complete proposed source change before closing the phase. Substantial growth uses the configured threshold; deletions are investigated at base. The owner can inspect the witnesses, behavioral replay and remaining uncertainty. <a href="adopt.html">Reachability settings and evidence</a></p>
-<p>Phase entry checks the local commit hook with <code>install.py --phase-readiness --root . --target origin/main</code>. For an owner-approved exception, put <code>hook-exception NN</code> in the Decision cell for the exact phase ID and pass <code>--allow-missing-hook DEC-NNN</code>. Reachability status reports whether the gate is enabled or declined.</p>
-<p>Use <code>wave-accept --propose-override</code> to obtain the exact marker for the owner’s decision. Use a visible marker in prose, inline code, or emphasis. Retry with <code>--override --dec DEC-NNN</code> for an exact other-phase planning rename or a named duplicate finding. The receipt retains the original candidate, decision and audited findings. Each later wave supplies its own audits.</p>
+<section aria-label="Phase checks"><div class="wrap">
+  <div class="prose">
+    <p>Projects with reachability evidence enabled record the phase start and check the complete proposed source change before closing the phase. Substantial growth uses the configured threshold; deletions are investigated at base. The owner can inspect the witnesses, behavioral replay and remaining uncertainty. <a href="adopt.html#reachability-settings">Reachability settings and evidence</a></p>
+    <p>Phase entry checks the local commit hook with <code>install.py --phase-readiness --root . --target origin/main</code>. For an owner-approved exception, put <code>hook-exception NN</code> in the Decision cell for the exact phase ID and pass <code>--allow-missing-hook DEC-NNN</code>. Reachability status reports whether the gate is enabled or declined.</p>
+    <p>Use <code>wave-accept --propose-override</code> to obtain the exact marker for the owner’s decision. Use an uncrossed marker in visible prose, inline code, or emphasis. Retry with <code>--override --dec DEC-NNN</code> for an exact other-phase planning rename or a named duplicate finding. The receipt retains the original candidate, decision and audited findings. Each later wave supplies its own audits.</p>
+  </div>
+</div></section>
 </main>
 
 <footer><div class="wrap">

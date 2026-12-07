@@ -303,8 +303,12 @@ review_tool.py status notes/reviews</pre>
     <a class="btn" href="phase.html">See the phase workflow</a>
   </div>
 </div></section>
-<p>Projects with reachability evidence enabled record the phase start and check the complete proposed source change before closing the phase. Substantial growth uses the configured threshold; deletions are investigated at base. The owner can inspect the witnesses, behavioral replay and remaining uncertainty. <a href="adopt.html">Reachability settings and evidence</a></p>
-<p>Phase entry checks the local commit hook with <code>install.py --phase-readiness --root . --target origin/main</code>. A missing hook requires installation or a recorded phase exception. Reachability status reports whether the gate is enabled or declined.</p>
+<section aria-label="Phase checks"><div class="wrap">
+  <div class="prose">
+    <p>Projects with reachability evidence enabled record the phase start and check the complete proposed source change before closing the phase. Substantial growth uses the configured threshold; deletions are investigated at base. The owner can inspect the witnesses, behavioral replay and remaining uncertainty. <a href="adopt.html#reachability-settings">Reachability settings and evidence</a></p>
+    <p>Phase entry checks the local commit hook with <code>install.py --phase-readiness --root . --target origin/main</code>. A missing hook requires installation or a recorded phase exception. Reachability status reports whether the gate is enabled or declined.</p>
+  </div>
+</div></section>
 </main>
 
 <footer><div class="wrap">

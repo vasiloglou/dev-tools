@@ -3337,8 +3337,13 @@ def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, mo
                 "| DEC-004 | 2026-01-01 | Approve logo change | hook-exception 01 | Owner |\n"
                 "| DEC-005 | 2026-01-01 | ~~hook-exception 01~~ | Fixture | Owner |\n"
                 "| DEC-006 | 2026-01-01 | hook-exception 01 and hook-exception 10 | Fixture | Owner |\n"
+                "| DEC-007 | 2026-01-01 | Proceed. <!-- hook-exception 01 --> | Fixture | Owner |\n"
+                "| DEC-008 | 2026-01-01 | <del><em>hook-exception 01</em></del> | Fixture | Owner |\n"
+                "| DEC-009 | 2026-01-01 | <s>hook-exception 01</s> | Fixture | Owner |\n"
+                "| DEC-010 | 2026-01-01 | ~~`a~~` hook-exception 01~~ | Fixture | Owner |\n"
             )
-            for unrelated in ("DEC-001", "DEC-002", "DEC-004", "DEC-005", "DEC-006"):
+            for unrelated in ("DEC-001", "DEC-002", "DEC-004", "DEC-005", "DEC-006",
+                              "DEC-007", "DEC-008", "DEC-009", "DEC-010"):
                 code, refused = phase(root, "advance", "--to", "context_approved", "--allow-missing-hook", unrelated)
                 assert code == 1 and refused["error"]["code"] == "HOOK_EXCEPTION_SCOPE", refused
                 assert (root / ".planning/STATE.md").read_bytes() == before
@@ -4408,7 +4413,8 @@ def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(proj
 @pytest.mark.parametrize(
     ("marker_format", "accepted"),
     [(None, True), ("{}", True), ("`{}`", True), ("Confirm ({}).", True),
-     ("_{}_", True), ("~~{}~~", False)],
+     ("_{}_", True), ("~~{}~~", False), ("<!-- {} -->", False),
+     ("<del><em>{}</em></del>", False), ("<s>{}</s>", False), ("~~`a~~` {}~~", False)],
 )
 def test_parallel_wave_needs_individual_and_combined_evidence(project, marker_format, accepted):
     owner_override = marker_format is not None

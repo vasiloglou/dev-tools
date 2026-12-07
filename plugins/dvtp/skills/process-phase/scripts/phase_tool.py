@@ -53,6 +53,8 @@ import shlex
 import tempfile
 import uuid
 from contextlib import contextmanager
+from html import escape
+from html.parser import HTMLParser
 from pathlib import Path
 
 VERSION = "1.0.0"
@@ -2829,13 +2831,63 @@ def decision_cells(row):
     return re.split(r"(?<!\\)\|", row)[1:]
 
 
+# A non-whitespace boundary keeps removed markup from joining tokens or changing
+# the opening and closing rules for an adjacent Markdown strike delimiter.
+APPROVAL_BOUNDARY = "\0"
+APPROVAL_SPANS = re.compile(
+    r"(?P<comment><!--.*?(?:--!?>|$))"
+    r"""|</?[A-Za-z][\w:-]*(?:[^<>"']|"[^"]*"|'[^']*')*>"""
+    r"|(?<!`)(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)"
+)
+APPROVAL_STRIKE = re.compile(r"(?<![\\~])(?P<strike>~~?)(?![\s~]).*?(?<![\s\\~])(?P=strike)(?!~)")
+
+
+class ApprovalText(HTMLParser):
+    """Keep visible text and omit the contents of HTML strikethrough elements."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.parts = []
+        self.deleted = []
+
+    def handle_starttag(self, tag, attrs):
+        self.parts.append(APPROVAL_BOUNDARY)
+        if tag in {"del", "s", "strike"}:
+            self.deleted.append(tag)
+
+    handle_startendtag = handle_starttag
+
+    def handle_endtag(self, tag):
+        self.parts.append(APPROVAL_BOUNDARY)
+        if self.deleted and tag == self.deleted[-1]:
+            self.deleted.pop()
+
+    def handle_data(self, data):
+        if not self.deleted:
+            self.parts.append(data)
+
+    def handle_comment(self, data):
+        self.parts.append(APPROVAL_BOUNDARY)
+
+    handle_entityref = handle_charref = handle_comment
+
+
 def approval_markers(cell, pattern):
-    """Find complete approval markers outside struck-out Markdown."""
-    markup = (
-        r"(?<!`)(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)"
-        r"|(?<![\\~])(?P<strike>~~?)(?![\s~]).*?(?<![\s\\~])(?P=strike)(?!~)"
-    )
-    visible = re.sub(markup, lambda span: " " if span["strike"] else span[0], cell)
+    """Recognize complete markers in visible, uncrossed text."""
+    def protect(span):
+        if span["comment"]:
+            return APPROVAL_BOUNDARY
+        if span["ticks"]:
+            return escape(span[0], quote=False).replace("~", APPROVAL_BOUNDARY)
+        return span[0]
+
+    parser = ApprovalText()
+    try:
+        parser.feed(APPROVAL_SPANS.sub(protect, cell))
+        parser.close()
+    except AssertionError:
+        return []
+    visible = APPROVAL_STRIKE.sub(APPROVAL_BOUNDARY, "".join(parser.parts))
     return re.findall(rf"(?<![\w-])_*({pattern})_*(?![\w-]|\.[\w-])", visible)
 
 
