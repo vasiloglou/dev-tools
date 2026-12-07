@@ -1,0 +1,37 @@
+{
+  "claim": "The previously deferred truncated sync journal reaches an uncaught JSONDecodeError.",
+  "command_seconds": 0.09472,
+  "exit": 1,
+  "field_candidates": {
+    "confirmed": 0,
+    "dismissed": 0,
+    "median_triage_seconds": null,
+    "precision": null,
+    "reviewed": 0,
+    "unresolved": 0
+  },
+  "fixture": {
+    ".devtools-sync.journal": "{\"files\":",
+    ".devtools.toml": "[[sync]]\nsource = \"LICENSE\"\ndest = \"tools/LICENSE\"\n"
+  },
+  "fixture_setup": "Create an empty temporary directory, run git init -q there, and write the two files listed in fixture.",
+  "invocation_from_checkout": [
+    "python",
+    "devtools/sync.py",
+    "apply",
+    "--as-is",
+    "--dry-run",
+    "--source",
+    ".",
+    "--project",
+    "<temporary git project>"
+  ],
+  "observation": "JSONDecodeError traceback and no managed files created",
+  "prior_known": {
+    "confirmed": 1,
+    "dismissed": 0,
+    "reviewed": 1,
+    "unresolved": 0
+  },
+  "source": "f6fef04dfc3738efcb84a0221c00b19253f5f520"
+}
