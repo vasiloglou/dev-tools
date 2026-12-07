@@ -1656,10 +1656,10 @@ def test_synced_takeover_verifies_default_unit_with_relative_origin(repo):
     shutil.copyfile(SCRIPT, copy)
     dest = ".devtools/commit-checks"
     shutil.copytree(ROOT / "skills/commit-checks", repo / dest)
-    files = {name: {"origin": "skills/dev-handoff/scripts/handoff.py"}}
+    files = {"./" + name: {"origin": "skills/dev-handoff/scripts/handoff.py"}}
     for script in ("check.py", "install.py"):
         path = f"{dest}/scripts/{script}"
-        files[path] = {"origin": f"./skills/commit-checks//scripts/{script}",
+        files["./" + path] = {"origin": f"./skills/commit-checks//scripts/{script}",
                        "sha256": hashlib.sha256((repo / path).read_bytes()).hexdigest()}
     write(repo, ".devtools-receipt.json", json.dumps({"files": files}))
     done = run(repo, "takeover", "--json", script=copy)

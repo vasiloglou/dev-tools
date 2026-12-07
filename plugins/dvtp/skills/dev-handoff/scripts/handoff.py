@@ -991,7 +991,10 @@ def _commit_check_rows(root: Path, passive: bool) -> list[dict]:
                 receipt = ancestor / ".devtools-receipt.json"
                 if not receipt.is_file():
                     continue
-                files = json.loads(receipt.read_bytes())["files"]
+                records = json.loads(receipt.read_bytes())["files"]
+                files = {Path(name).as_posix(): record for name, record in records.items()}
+                if len(files) != len(records):
+                    raise ValueError("ambiguous file paths in sync receipt")
                 if Path(files.get(SCRIPT.relative_to(ancestor).as_posix(), {}).get("origin") or ".") != Path("skills/dev-handoff/scripts/handoff.py"):
                     continue
                 name = next((name for name, row in files.items()
