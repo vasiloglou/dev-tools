@@ -19,6 +19,7 @@
   "pid": 9683,
   "review_sha256": "95f16c9a9f4d1acc42d39ee397a21df8ff835ad6d52f9cb2b4e114a14cfb8997",
   "reviewer": "claude",
+  "sanitized_sha256": "06b918405c516bb9d119919b88b5805f9204f09bf1b835822ecd22d9d35e34e1",
   "started": "2026-12-07T05:53:15+00:00",
   "state": "done",
   "stdout": "review.md",
