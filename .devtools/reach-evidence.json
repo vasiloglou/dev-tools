@@ -1,5 +1,532 @@
 {
   "rows": {
+    "dba794319d76db3eb899a8739c00a47729cb6308414b963616d05182c542a06d": {
+      "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5cc7926d4b8f836030188d475f4f2aecbf1761067bb3293bf86dd47151bacd1e": {
+      "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f058d16aac8ea3a8249d64116fe8af3dcd48a71082f985f3e279889d1d5da8ef": {
+      "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d75a2e29aee6e8c945fad3112ef35f1c796014c8966571cfa7cf25ad6c3b7666": {
+      "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "42a5c3a0c87e4749917e7b7fee0bb3ce82fed8bc3a6db2ab42adfdff9fe1d8ca": {
+      "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "476c2d99780d8209ebec477c38e8d21057ccace99ab1bbc4190d2a4423c9dade": {
+      "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2eb40584772e277dc00171ad0257b9d4bf642813b68e8d429a55b4271c17d3b2": {
+      "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7d211fa4b17e726a6778ba4f79767ec00b9f7c906e09895cd7f4843ba1fb6ff5": {
+      "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b69f4996f3ba2ce2d8a0cfb48d39a21000a3bd5a6262858def69382d78986c64": {
+      "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fd7529b072e67a8928a093c97c0ec0ee20376058b92561c391d9c87db30e3b51": {
+      "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "77201a0c505d8a774f46081f2f25b66366a370adaf91136fccf618671db8c288": {
+      "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9c1dbcf15926cb46bada55b1c4ce0980515f3f2b1102059bbe176a6f11cab0ad": {
+      "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "72e87b7055eedee638e5fe55f9ae67a81e51237eec516a35975960c8523217e1": {
+      "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "494bc8ffe0f176bde5a439f1367f26dfcfce7b6fea18a5464203484d2686ee9f": {
+      "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e41056dd354da993445c127a1d6fc735949ca0e864dd7621b2def41835bac529": {
+      "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9bca25b694c1933c9e7911a1af094fd6b31bf36258ecc20d1e370b0bee1cd4b5": {
+      "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ab1cd151ba6464bcbb775272a8eab6b2a9534551d640902974e4b3aff8b11ef2": {
+      "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "cc5f849903b7e95c82a9f8813c8ea5a51f1fc99f8f1bae1720aceb10360a0cf4": {
+      "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5cf53ebeb93c3f8b248a5e7bf507867eea7918dc884c8f0b878b4b6117f03a8a": {
+      "disposition": "The builder judges the generated upgrade inspector on both endpoints. The dispatch-inspection, post-upgrade, and enable fixtures separately exercise the integrated command routing and token backfill behavior.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "959a9a9f933bb2f3ffc8f65fb72508a0ef59b24697633a082a9a3e2957e48220": {
+      "disposition": "The builder checks the packaged index in both snapshots. Component search fixtures exercise staged and historical comparisons separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "96d1e5c0b203f62956bb37b6df2ed81ed5d62e9c5702dd8024a186d9db85e60d": {
+      "disposition": "The builder checks the packaged index in both snapshots. Component search fixtures exercise staged and historical comparisons separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b544f94ca8af0a36713886def082f66ad9d05c51d96c5308c4070be042169f36": {
+      "disposition": "The builder checks the packaged index in both snapshots. Component search fixtures exercise staged and historical comparisons separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "73501d9659853b07709f8279de1c198ede9e93bda9f1e9c860448a9aad93f0d5": {
+      "disposition": "The builder checks the packaged analyzer in both snapshots. The reachability fixtures exercise dispatch behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f84e0473c4b4959a4939b66e4a1fff81a5f94c84c355858ad15f23061891efd4": {
+      "disposition": "The builder checks the packaged hand-off inspector in both snapshots. The hand-off fixtures exercise hook discovery separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3e39eebbb4a33e7a64d07decc9b958c86016c5e4e24a15c6cafad34266c7987f": {
+      "disposition": "The builder checks the packaged hand-off inspector in both snapshots. The hand-off fixtures exercise hook discovery separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "aa33b6131f295d4917f56da7a8631e15d3d7eb548c4d45440492edcfeabddb17": {
+      "disposition": "The builder checks the packaged phase driver at both snapshots. Separate phase-entry and wave-acceptance fixtures exercise the Decision column, formatted scope markers, and refusal of crossed-out approvals.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "079397c54e7d3272e08d02a3d405fcbd7bef9ceabb9d9a67b28b8144833a28ed": {
+      "disposition": "The builder checks the packaged phase driver at both snapshots. Separate phase-entry and wave-acceptance fixtures exercise the Decision column, formatted scope markers, and refusal of crossed-out approvals.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6bf3480b21438951fc8f59d79e4933ea87bd875c9e17bcea22066326073df30f": {
+      "disposition": "The builder checks the packaged phase driver at both snapshots. Separate phase-entry and wave-acceptance fixtures exercise the Decision column, formatted scope markers, and refusal of crossed-out approvals.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0cc3aab790b4d3ceba2f411120bfdfee20ef1e2379f3e7a6d8e203b751efb20f": {
+      "disposition": "The builder checks the packaged phase driver at both snapshots. Separate phase-entry and wave-acceptance fixtures exercise the Decision column, formatted scope markers, and refusal of crossed-out approvals.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "025aacf5db03eed5ac4636321e9f4b23c6e48ec4a8031e7a0368436a0741a92b": {
+      "disposition": "The builder checks the packaged phase driver at both snapshots. Separate phase-entry and wave-acceptance fixtures exercise the Decision column, formatted scope markers, and refusal of crossed-out approvals.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c92da04b134a35f1e91b1703917c61cf5375587ae449244a50beb42b3c36d676": {
+      "disposition": "The builder checks the packaged phase driver at both snapshots. Separate phase-entry and wave-acceptance fixtures exercise the Decision column, formatted scope markers, and refusal of crossed-out approvals.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "048ee7f68f7c218fee80e30c91cb67a1ddf8c514026fffd76e4da2bddcaf4379": {
       "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
       "base": {
@@ -3799,7 +4326,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "The measure span at base lines 413\u2013413 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "disposition": "The measure span at base lines 413–413 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
       "head": {
         "argv": [
           "--check"
@@ -3816,7 +4343,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "The measure span at base lines 415\u2013415 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "disposition": "The measure span at base lines 415–415 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
       "head": {
         "argv": [
           "--check"
@@ -3833,7 +4360,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "The measure span at base lines 417\u2013418 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "disposition": "The measure span at base lines 417–418 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
       "head": {
         "argv": [
           "--check"
@@ -3850,7 +4377,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "The measure span at base lines 440\u2013440 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "disposition": "The measure span at base lines 440–440 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
       "head": {
         "argv": [
           "--check"
@@ -3867,7 +4394,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "The measure span at base lines 442\u2013442 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "disposition": "The measure span at base lines 442–442 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
       "head": {
         "argv": [
           "--check"
@@ -3884,7 +4411,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "The measure span at base lines 444\u2013445 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "disposition": "The measure span at base lines 444–445 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
       "head": {
         "argv": [
           "--check"
@@ -4632,7 +5159,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 247\u2013247.",
+      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 247–247.",
       "head": {
         "argv": [
           "--check"
@@ -4649,7 +5176,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 249\u2013249.",
+      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 249–249.",
       "head": {
         "argv": [
           "--check"
@@ -4666,7 +5193,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 255\u2013255.",
+      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 255–255.",
       "head": {
         "argv": [
           "--check"
@@ -4683,7 +5210,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 257\u2013263.",
+      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 257–263.",
       "head": {
         "argv": [
           "--check"
@@ -5007,6 +5534,142 @@
         "stdout": ""
       },
       "disposition": "The build root copies the historian without running its provider adapter. The installed-writer and synthetic controls cover the expanded Codex version selection.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "02609e0c76e3a60994930e16ef3bc1a4a7243983e0165cc3f0f64eab8f059359": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "51dd14023bc2a6797177daa10d328e2e2361bdaa4f128d119f13c4765c2c3b06": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6a9b86da5424a27c0bd08d2996d58045b6ddbe1773be069440cb6a60082e1f69": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "82dafeb77e38e08c9f8e7bf158096859fb591436ee6ca47485b2551ff801b41a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "95dec9d1b3643f71ae27d7ed2de954b61ef5794e8b1424e67388f5e0a27214cd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c0cc93080672b2d3ee217e8d730b2cfe34a3fee9019a514fb50c514aa68bcf23": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d6d07dcdb99dae15c8f2efca79527de3a4892533678b4c870ddf5b2f5cd4afad": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f8062a4c940ea14010d12af8b08fb78257253201e4d85285e709477abf289b2e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin build packages the project upgrade dispatcher. The replay checks generated plugin bytes at each endpoint. The dispatcher retains its existing commands and adds post-upgrade. The project upgrade regressions exercise the existing enable path and the new verified backfill.",
       "head": {
         "argv": [
           "--check"

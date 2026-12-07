@@ -294,11 +294,85 @@ def action(repo, *args, code=0, plugin=PLUGIN, python=sys.executable):
     return done.stdout if code != 2 else done.stderr
 
 
+@pytest.mark.parametrize("name", ["dvtm", "dvtp"])
+def test_upgrade_backfill_is_local_and_replays_coverage(project, tmp_path, name):
+    repo, _ = project
+    plugin = ROOT / "plugins" / name
+    private = tmp_path / "private"
+    private.mkdir(mode=0o700)
+    config = private / "backfill.json"
+    snapshot = private / "snapshot.json"
+    trace_root = tmp_path / "codex"
+    trace = trace_root / "sessions/2026/12/05/rollout-synthetic.jsonl"
+    put(trace.parent, trace.name, "\n".join(map(json.dumps, [
+        {"type": "session_meta", "timestamp": "2026-12-05T10:00:00Z", "payload": {
+            "cwd": str(repo), "id": "fixture", "cli_version": "0.174.0-alpha.17",
+            "model_provider": "openai",
+        }},
+        {"type": "token_usage_record", "timestamp": "2026-12-05T10:01:00Z", "payload": {
+            "thread_id": "fixture", "turn_id": "turn", "response_id": "response",
+            "usage": {"input_tokens": 40, "cached_input_tokens": 10, "output_tokens": 5},
+            "content": "private fixture prompt",
+        }},
+    ])) + "\n")
+    config.write_text(json.dumps({
+        "start": "2026-12-05", "end": "2026-12-06", "snapshot": str(snapshot),
+        "codex_root": str(trace_root), "claude_root": str(tmp_path / "missing"),
+    }))
+    config.chmod(0o600)
+
+    put(repo, ".devtools/usage-backfill.json", config.read_bytes())
+    save(repo)
+    skipped = json.loads(action(repo, "post-upgrade", plugin=plugin))
+    assert skipped["token_backfill"] == {"status": "not-opted-in"}
+    assert list(private.iterdir()) == [config]
+
+    git(repo, "config", "--local", "devtools.usageBackfill", str(config))
+    completed = json.loads(action(repo, "post-upgrade", plugin=plugin))["token_backfill"]
+    assert completed["status"] == "verified"
+    assert completed["sources"] == {"claude": "unavailable", "codex": "observed"}
+    report = completed["report"]
+    snapshot = private / completed["snapshot"]
+    receipt = private / completed["digest_receipt"]
+    assert receipt.read_text().strip() == report["snapshot_sha256"]
+    assert report["totals"]["fresh_input"] == {"known": 30, "unknown_rows": 0}
+    assert report["totals"]["cache_write"]["unknown_rows"] == 1
+    assert report["coverage"]["project_history_completeness"] == "unknown"
+    assert report["coverage"]["unassigned_phase"] == 1
+    assert "private fixture prompt" not in snapshot.read_text()
+    assert str(trace_root) not in json.dumps(completed)
+    assert json.loads(action(repo, "post-upgrade", plugin=plugin))["token_backfill"] == completed
+
+    trace.unlink()
+    replay = subprocess.check_output([
+        sys.executable, plugin / "skills/coders/scripts/usage_accounting.py", "report",
+        "--snapshot", snapshot, "--sha256", receipt.read_text().strip(), "--rollups",
+    ], text=True)
+    assert json.loads(replay) == report
+
+
+def test_enabled_upgrade_refuses_invalid_backfill_before_publishing(project, tmp_path):
+    repo, base = project
+    private = tmp_path / "private"
+    private.mkdir(mode=0o700)
+    config = private / "backfill.json"
+    config.write_text("{}")
+    config.chmod(0o600)
+    git(repo, "config", "--local", "devtools.usageBackfill", str(config))
+    before = git(repo, "status", "--porcelain")
+    refused = action(repo, "enable", "--target", base, "--root", "demo", code=2)
+    assert "token accounting backfill" in refused
+    assert git(repo, "status", "--porcelain") == before
+    assert not (repo / POLICY).exists()
+
+
 @pytest.mark.parametrize(("tag", "old_name", "new_name"), [
     ("plugins-v0.1.53", "dvt-phase", "dvtp"),
     ("plugins-v0.1.53", "dvt-milestone", "dvtm"),
     ("plugins-v0.1.54", "dvtp", "dvtp"),
     ("plugins-v0.1.54", "dvtm", "dvtm"),
+    ("plugins-v0.1.58", "dvtp", "dvtp"),
+    ("plugins-v0.1.58", "dvtm", "dvtm"),
 ])
 def test_upgrade_from_supported_releases(project, tmp_path, tag, old_name, new_name):
     repo, _ = project
@@ -308,9 +382,34 @@ def test_upgrade_from_supported_releases(project, tmp_path, tag, old_name, new_n
     subprocess.run([sys.executable, installer, "--root", repo, "--prepare-manual"], check=True)
     base = save(repo)
 
+    if tag == "plugins-v0.1.58":
+        private = tmp_path / "private"
+        private.mkdir(mode=0o700)
+        empty = tmp_path / "empty-trace-root"
+        empty.mkdir()
+        config = private / "backfill.json"
+        config.write_text(json.dumps({
+            "start": "2026-12-05", "end": "2026-12-06", "snapshot": str(private / "snapshot.json"),
+            "codex_root": str(empty),
+        }))
+        config.chmod(0o600)
+        git(repo, "config", "--local", "devtools.usageBackfill", str(config))
+        initial = json.loads(action(repo, "post-upgrade", plugin=ROOT / "plugins" / new_name))["token_backfill"]
+        put(repo, ".planning/reviews/pr-1-r1/run.json", '{"reviewer":"claude","state":"done"}')
     plugin = ROOT / "plugins" / new_name
     result = json.loads(action(repo, "enable", "--target", base, "--root", "demo", plugin=plugin))
     assert result["evidence_ok"]
+    if tag == "plugins-v0.1.58":
+        backfill = result["token_backfill"]
+        assert backfill["status"] == "verified"
+        assert backfill["sources"] == {"claude": "not-configured", "codex": "no-matching-files"}
+        assert backfill["report"]["coverage"]["observations"] == 0
+        assert backfill["snapshot"] != initial["snapshot"]
+        for version in (initial, backfill):
+            assert (private / version["snapshot"]).is_file()
+            assert (private / version["digest_receipt"]).is_file()
+    else:
+        assert result["token_backfill"] == {"status": "not-opted-in"}
     assert f"{UNIT}/plugin/.claude-plugin/plugin.json" in result["written"]
     bundle = repo / UNIT / "plugin"
     for path in bundle.rglob("*"):

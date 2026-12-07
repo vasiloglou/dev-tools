@@ -332,9 +332,36 @@ def inspect_with_dispatch(project, target, command, python):
     return report
 
 
+def token_backfill(project):
+    """Require verified usage replay when the local owner opted in."""
+    selected = subprocess.run(
+        ["git", "-C", project, "config", "--local", "--no-includes", "--null", "--get-all",
+         "devtools.usageBackfill"],
+        capture_output=True, check=False,
+    )
+    if selected.returncode == 1 and not selected.stderr:
+        return {"status": "not-opted-in"}
+    if selected.returncode or selected.stdout.count(b"\0") != 1:
+        raise ValueError("token accounting backfill needs one Git-local devtools.usageBackfill setting")
+    config = os.fsdecode(selected.stdout[:-1])
+    script = RELEASE / "skills/coders/scripts/usage_accounting.py"
+    if not script.is_file():
+        raise ValueError("token accounting backfill requires the updated plugin or dev-tools checkout")
+    completed = subprocess.run(
+        [sys.executable, "-I", script, "backfill", "--repo", project, "--config", config],
+        capture_output=True, check=False,
+    )
+    if completed.returncode:
+        raise ValueError("token accounting backfill failed: " + os.fsdecode(completed.stderr).strip())
+    result = json.loads(completed.stdout)
+    if result.get("status") != "verified":
+        raise ValueError("token accounting backfill did not return a verified report")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["inspect","enable","decline","reconsider","advice"])
+    parser.add_argument("command", choices=["inspect","enable","decline","reconsider","advice","post-upgrade"])
     parser.add_argument("--project", type=Path, default=Path.cwd())
     parser.add_argument("--target")
     parser.add_argument("--dispatch-root", metavar="COMMAND", help="suggest dispatch context for a selected committed root")
@@ -371,7 +398,9 @@ def main():
                 location = "" if release == RELEASE else " from a checkout of the delivered release"
                 print(f"Reachability {report['state']}. Inspect entry points{location} with {sys.executable} {script} inspect --project {project} --target <remote/branch-or-full-SHA>.")
             return 0
-        if args.command in {"decline","reconsider"}:
+        if args.command == "post-upgrade":
+            result = {"token_backfill": token_backfill(project)}
+        elif args.command in {"decline","reconsider"}:
             result = set_declined(project, args.command == "decline")
         else:
             target = args.target

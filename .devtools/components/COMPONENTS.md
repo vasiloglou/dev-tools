@@ -409,12 +409,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration.
 
 ### coders.usage
-- does: Import bounded historical Claude Code and Codex token evidence, merge opted-in phase journals by observation window, reconcile identity and overlap, and write and replay a protected snapshot with sanitized token rollups and dated API-equivalent pricing (usage_accounting.py)
+- does: Import bounded historical Claude Code and Codex token evidence, merge opted-in phase journals by observation window, reconcile identity and overlap, and emit sanitized rollups from protected snapshots with optional dated API-equivalent pricing. Verify opted-in post-upgrade backfills for closed UTC windows by replaying immutable snapshot versions against retained digest receipts (usage_accounting.py)
 - verbs: import historical token usage, recover development tokens, token observations, duplicate response usage, historical usage coverage, review run census, normalized replay snapshot, API equivalent provider token pricing, milestone phase rollup
 - status: canonical
 - modules: skills/coders/scripts/usage_accounting.py
 - uses: (none)
 - used_by: (none)
+- run_by: commits.check
 - tests: tests/test_usage_accounting.py, tests/test_usage_reporting.py
 
 ### coders.capture
@@ -484,20 +485,20 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The component index
 
 ### commits.check
-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points (reach_upgrade.py) gnd_revision and public_gnd_source compare the configured local GND command with the tested commit using verified distribution metadata when available. reachability_status explains which revision enables the gate and reports disabled or declined policy. inspect_dispatch runs the shared analyzer on a selected committed root and reports source-bound context suggestions.
+- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points (reach_upgrade.py) gnd_revision and public_gnd_source compare the configured local GND command with the tested commit using verified distribution metadata when available. reachability_status explains which revision enables the gate and reports disabled or declined policy. inspect_dispatch runs the shared analyzer on a selected committed root and reports source-bound context suggestions. Runs the Git-local opt-in token backfill after a plugin update.
 - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
 - status: canonical
 - modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py, skills/commit-checks/scripts/reach_upgrade.py
 - uses: (none)
 - used_by: (none)
-- runs: components.index, components.rules, phase.state
+- runs: coders.usage, components.index, components.rules, phase.state
 - run_by: commits.install, sync.copies
 - also_runs: components.index, components.rules, phase.state
 - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py
 - reread: 2026-12-06. The upgrade inspector recognizes both current and former plugin IDs in project settings.
 
 ### commits.install
-- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync. Retain configured roots that resolve outside the growth scope, require explicit root choices before first adoption and prepare verified companion delivery, index refresh and an immutable GND trial in an isolated checkout (reach_adopt.py) Delivers the Python launcher with the installed Git hook and reports local GND revision provenance. readiness_report and report_hook observe the effective hook, configured project checks and reachability without changing the clone.
+- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync. Retain configured roots that resolve outside the growth scope, require explicit root choices before first adoption and prepare verified companion delivery, index refresh and an immutable GND trial in an isolated checkout (reach_adopt.py) Delivers the Python launcher with the installed Git hook and reports local GND revision provenance. readiness_report and report_hook observe the effective hook, configured project checks and reachability without changing the clone. Requires verified token backfill for opted-in projects before publishing an upgrade.
 - verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness
 - status: canonical
 - modules: skills/commit-checks/scripts/install.py, skills/commit-checks/scripts/reach_adopt.py

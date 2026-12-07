@@ -109,7 +109,10 @@ Recover bounded project token observations from authorized local traces.
 | `scope_totals(events, rates)` | function | 773 | (no docstring) |
 | `rollup(events, rates)` | function | 788 | (no docstring) |
 | `replay(args)` | function | 811 | (no docstring) |
-| `main(argv) -> int` | function | 832 | (no docstring) |
+| `backfill_settings(repo, path)` | function | 832 | Read the owner's bounded settings outside every project worktree. |
+| `backfill_coverage(settings, verified_report)` | function | 867 | (no docstring) |
+| `verified_backfill(settings)` | function | 907 | Retain immutable backfill versions and replay using the saved digest. |
+| `main(argv) -> int` | function | 926 | (no docstring) |
 
 ## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
 Components: coders.capture
@@ -192,7 +195,7 @@ Prepare reachability adoption in a disposable checkout before publishing verifie
 | `staged_overlap(project, names)` | function | 231 | (no docstring) |
 | `verify_base_tools(repo, base, previous)` | function | 243 | Check exactly the regular blobs the base resolver would execute. |
 | `enable(project, target, choices, extra, previous)` | function | 268 | (no docstring) |
-| `inspect_proposal(shadow, target, tip)` | function | 321 | (no docstring) |
+| `inspect_proposal(shadow, target, tip)` | function | 323 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
 Components: commits.check
@@ -282,7 +285,8 @@ Inspect a project's reachability installation using a trusted dev-tools release.
 | `inspect_project(project, target, release) -> dict` | function | 231 | (no docstring) |
 | `inspect_dispatch(project, inspection, command, python)` | function | 303 | Use the existing worker on a disposable snapshot of the inspected Git tree. |
 | `inspect_with_dispatch(project, target, command, python)` | function | 326 | (no docstring) |
-| `main()` | function | 335 | (no docstring) |
+| `token_backfill(project)` | function | 335 | Require verified usage replay when the local owner opted in. |
+| `main()` | function | 362 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index
