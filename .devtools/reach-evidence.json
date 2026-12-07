@@ -629,6 +629,23 @@
         "stdout": ""
       }
     },
+    "13caff053c008454b35f0ac1759d98645288ce33ef7db7a308e84a4572aeab06": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build checks generated plugin artifacts at both comparison endpoints. Focused sync tests exercise the receipt shape validation; adoption and upgrade controls exercise the committed workflow and delivered file behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "145ce266a35277251f64b4f776ca875048b0d3f6a1973b8118ef7b34e3dbdee1": {
       "base": {
         "argv": [
@@ -1879,6 +1896,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3c871965ecba5a8f979969b4aeba7617877caa3abfdd1511f1bc456ae95988f8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build checks generated plugin artifacts at both comparison endpoints. Focused sync tests exercise the receipt shape validation; adoption and upgrade controls exercise the committed workflow and delivered file behavior.",
       "head": {
         "argv": [
           "--check"
@@ -3383,6 +3417,23 @@
         "stdout": ""
       }
     },
+    "624a0979aa7ec6e087cc9bc88a22fb0b731580fd9b0e5f8dd0d6c0a1c9ae9f13": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build checks generated plugin artifacts at both comparison endpoints. Focused sync tests exercise the receipt shape validation; adoption and upgrade controls exercise the committed workflow and delivered file behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "626cc2f3d0df5f85258b94fc898146c88843b50934fc7f883c269d93a6931160": {
       "base": {
         "argv": [
@@ -3681,6 +3732,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "697c8a5150fdf6e5febe1ccfb82cf363e2298f5bd020d0fd4a2849ea1bbd2c8c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build checks generated plugin artifacts at both comparison endpoints. Focused sync tests exercise the receipt shape validation; adoption and upgrade controls exercise the committed workflow and delivered file behavior.",
       "head": {
         "argv": [
           "--check"
@@ -5194,6 +5262,23 @@
         "stdout": ""
       },
       "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "97b963862cc5a7d3bbb9c8b56067618dbd7d1a9b2549609c67e1abbe4297e449": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build checks generated plugin artifacts at both comparison endpoints. Focused sync tests exercise the receipt shape validation; adoption and upgrade controls exercise the committed workflow and delivered file behavior.",
       "head": {
         "argv": [
           "--check"
