@@ -207,13 +207,24 @@ The facts a rule can name (`${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN
 | `module_is_private` | `path` | The file's name, or a folder above it inside the package, starts with one `_` (`__init__.py` and `__main__.py` are not private) |
 | `module_runs` | `runner`, `run` | One file loads or starts another by its path, read from the code; a component holds each |
 
-The last four are facts about files (`facts --modules` prints them). `check` asks for them
+| `module_stores_attribute` | `path`, `attribute` | A Python module contains a direct attribute store, including augmented assignment |
+
+The module facts are facts about files (`facts --modules` prints them). `check` asks for them
 only when a rule it judges names one, so a project whose rules name no file is judged on
 the component facts alone, as before.
 
 After adding a rule, give it examples and run `test` ([Test a rule](#test-a-rule)), then run
 `check --format json` with no base and read what it reports: one that reports hundreds may
 say more than was meant.
+
+### Reserve an allocation counter
+
+The repository’s `examples/ledger-ownership.rules.json` shows a rule a project can put in its
+component catalog's `rules.json`. Assign the owning modules to `app.ledger` or change that
+component literal in the example. A statement such as `ledger.allocation_counter += 1` adds
+a `module_stores_attribute` fact for its source module, including a counted module without an owner. GND requires that module to belong
+to `app.ledger`. A read creates no store fact. The rule applies to a reserved attribute spelling
+and leaves receiver identity, reflective writes and computed attribute names outside its scope.
 
 ## Test a rule
 

@@ -341,3 +341,5 @@ check is a trial for project-specific rules. The hand-off workflow also uses the
   inventory picks up.
 
 The commit-check runner uses `changed --base PARENT --strict --index-only` for the component comparison when it judges the search requirement on a separate staged or revision-range view. For a combined working-tree check, run `changed --base BASE --strict`.
+
+When commit checks compare the index with a base, a changed public Python function or method can produce a capability lead from the prior catalog. Three shared terms after filtering boilerplate prompt a recorded reuse/adapt/reject decision. This lead is advisory. An explicit project rule may enforce an ownership invariant, such as the direct allocation counter store in [the rules reference](references/rules.md#reserve-an-allocation-counter).

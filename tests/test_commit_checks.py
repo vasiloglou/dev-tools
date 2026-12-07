@@ -364,14 +364,28 @@ def test_capability_lead_matches_staged_and_committed_counterpart(repo):
         '    return journal\n\n'
         'class Display:\n'
         '    def color(self):\n'
-        '        """Select the foreground color."""\n'
+        '        """Choose a foreground color as a default when the caller asks; return it."""\n'
         '        return "red"\n'
     )
     put(repo, ledger, previous)
     assign(repo, index, ledger)
+    put(repo, "src/app/page.py",
+        'def render_page(rows):\n'
+        '    """Render rows as a page when the caller asks, so that each one is kept; return them."""\n'
+        '    return rows\n')
+    put(repo, "src/app/settings.py",
+        'def load_settings(path):\n'
+        '    """Load the settings as a dictionary when the caller asks; return it."""\n'
+        '    return {}\n')
+    catalog = repo / "catalog/COMPONENTS.md"
+    with catalog.open("a") as stream:
+        stream.write("\n### app.output\n- does: Render pages and load settings.\n- verbs: render load\n"
+                     "- status: canonical\n- modules: src/app/page.py, src/app/settings.py\n")
+    run(repo, sys.executable, index, "write")
     base = commit(repo, "existing ledger operations")
     put(repo, ledger, previous
-        .replace("Return a pending batch.", "Serialize journal allocation entries.")
+        .replace("Return a pending batch.", "Serialize journal allocation entries when the caller asks, "
+                 "so that each one is kept; return them.")
         .replace('return "red"', 'return "blue"'))
     catalog = repo / "catalog/COMPONENTS.md"
     catalog.write_text(catalog.read_text().replace("Read a file.", "Read a file and serialize ledger entries."))
@@ -390,47 +404,35 @@ def test_capability_lead_matches_staged_and_committed_counterpart(repo):
     assert "Display.color" not in lead
 
 
-@pytest.mark.parametrize("unexpected_writer", [False, True])
-def test_gnd_ledger_ownership_rule_judges_direct_attribute_stores(repo, unexpected_writer):
+@pytest.mark.parametrize("location", ["ledger", "adapter", "loose"])
+def test_gnd_ledger_ownership_rule_judges_direct_attribute_stores(repo, location):
     assert shutil.which("gnd"), "the pinned GND command must be available"
     index = seed_index(repo)
     owner, other = "src/app/ledger.py", "src/app/adapter.py"
     put(repo, owner, '"""Own the ledger counter."""\n')
     put(repo, other, '"""Adapt ledger output."""\n')
+    put(repo, "src/app/loose.py", '"""Existing unassigned source."""\n')
     catalog = repo / "catalog/COMPONENTS.md"
     with catalog.open("a") as stream:
         stream.write(
             f"\n### app.ledger\n- does: Own allocation counter.\n- verbs: allocate\n- status: canonical\n- modules: {owner}\n"
             f"\n### app.adapter\n- does: Adapt ledger output.\n- verbs: adapt\n- status: canonical\n- modules: {other}\n"
         )
-    rule = {
-        "id": "ledger_allocation_owned",
-        "level": "must",
-        "remedy": "Put direct allocation counter writes in app.ledger.",
-        "type": "guarded",
-        "antecedent": [
-            {"fact_type": "module_stores_attribute",
-             "bind": {"path": "$writer", "attribute": "allocation_counter"}}
-        ],
-        "consequent": {
-            "atom": {"fact_type": "component_has_module",
-                     "bind": {"component": "app.ledger", "path": "$writer"}}
-        },
-    }
-    put(repo, "catalog/rules.json", {"rules": [rule]})
+    put(repo, "catalog/rules.json", (ROOT / "examples/ledger-ownership.rules.json").read_text())
     run(repo, sys.executable, index, "write")
     base = commit(repo, "ledger rule and ownership")
-    writer = other if unexpected_writer else owner
+    writer = f"src/app/{location}.py"
+    unexpected_writer = writer != owner
     (repo / writer).write_text((repo / writer).read_text() +
                                "\ndef allocate(ledger):\n    ledger.allocation_counter += 1\n")
     run(repo, sys.executable, index, "write")
     rules = ROOT / "skills/components/scripts/rules_check.py"
     result = json.loads(run(repo, sys.executable, rules, "--root", repo, "check", "--base", base,
                             "--format", "json", code=int(unexpected_writer)))
-    rows = result["results"]
+    rows = result["rows"]
     if unexpected_writer:
         row, = rows
         assert row["rule"] == "ledger_allocation_owned"
-        assert row["binding"] == {"writer": other}
+        assert row["binding"] == {"$writer": writer}
     else:
         assert rows == []

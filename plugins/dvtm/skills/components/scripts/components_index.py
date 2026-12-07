@@ -464,7 +464,8 @@ def tool_kind(node: ast.AST) -> str:
     return ''
 
 
-def symbols(tree: ast.AST, prefix: str = '', methods: bool = True, private: bool = False, hidden: bool = False):
+def symbols(tree: ast.AST, prefix: str = '', methods: bool = True, private: bool = False,
+            hidden: bool = False, *, shapes: bool = False):
     """Public definitions in source order; never descend into function bodies.
 
     With ``private``, also the definitions whose name starts with ``_`` and everything
@@ -486,10 +487,13 @@ def symbols(tree: ast.AST, prefix: str = '', methods: bool = True, private: bool
             kind = 'method' if prefix else ('async function' if isinstance(node, ast.AsyncFunctionDef) else 'function')
             label = signature(node, name)
         # `summary` (the first docstring line) is what the pages show; `doc` is what the search reads.
-        yield {'id': name, 'label': label, 'kind': kind + tool_kind(node),
+        row = {'id': name, 'label': label, 'kind': kind + tool_kind(node),
                'line': node.lineno, 'summary': summary(node), 'doc': docstring(node), 'private': own}
+        if shapes and not isinstance(node, ast.ClassDef):
+            row['shape'] = ast.dump(node)
+        yield row
         if isinstance(node, ast.ClassDef) and methods:
-            yield from symbols(node, name + '.', private=private, hidden=own)
+            yield from symbols(node, name + '.', private=private, hidden=own, shapes=shapes)
 
 
 def parse(path: Path) -> ast.Module:
@@ -501,11 +505,14 @@ def public_names(data: bytes | None, name: str) -> set[str]:
     return set() if data is None else {row['id'] for row in symbols(parse_source(data, name), methods=False)}
 
 
+CAMEL_BREAK = re.compile(r'(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])')
+
+
 def name_words(text: str) -> set[str]:
     """The words of an identifier, or of prose that may name one, as `tokens` reads them once the capital
     humps are apart: `run_guarded_cases`, `RunGuardedCases` and "run guarded cases" alike, and `HTTPServer`
     as "HTTP server"."""
-    return tokens(re.sub(r'(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])', ' ', text))
+    return tokens(CAMEL_BREAK.sub(' ', text))
 
 
 def source_text(data: bytes) -> str:
@@ -1461,13 +1468,7 @@ def search_inputs(root: Path, tree: str | None, settings: dict | None = None) ->
         path = Path(name)
         return any(path.is_relative_to(d) and counted_source(path.relative_to(d)) for d in directories)
     if tree is not None:
-        names = []
-        for field in git_bytes(root, 'ls-tree', '-rz', tree, '--', '.').split(b'\0'):
-            if field.startswith((b'100644 blob ', b'100755 blob ')):
-                name = os.fsdecode(field.split(b'\t', 1)[1])
-                if wanted(name):
-                    names.append(name)
-        return files_at(root, tree, names)
+        return files_at(root, tree, [name for name in tree_files(root, tree) if wanted(name)])
     names = set(git_paths(root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'))
     files = {}
     for name in names:
@@ -1835,7 +1836,7 @@ def write_record(root, kind, record):
 
 
 def search(root: Path, query: str, limit: int | None = 5, *,
-           entries=None, modules=None, external=None, cache: bool = True) -> list[dict]:
+           entries=None, modules=None, external=None, cache: bool = True, exclude_terms=()) -> list[dict]:
     """The hits that share a word with the query, best first, each with its ``matched`` words.
 
     A module hit also carries ``symbols``: the names, private ones included, whose
@@ -1854,7 +1855,7 @@ def search(root: Path, query: str, limit: int | None = 5, *,
     for hit in external:
         hit['text'] += ' ' + ' '.join(e.get('does', '') + ' ' + e.get('verbs', '')
                                      for e in entries if hit['id'] in values(e, 'external'))
-    words = tokens(query)
+    words = tokens(query).difference(exclude_terms)
     ranked = []
     for hit in hits + external + modules:
         hit['matched'] = sorted(words.intersection(SPLIT.get(hit['text']) or tokens(hit['text'])))
@@ -1991,6 +1992,13 @@ def git_paths(root: Path, *args: str) -> list[str]:
     UTF-8 stops the read. Each field is decoded as os.fsdecode does, so the name opens the file it names.
     """
     return [os.fsdecode(field) for field in git_bytes(root, *args).split(b'\0')]
+
+
+def tree_files(root: Path, tree: str):
+    """Regular blob paths at an immutable tree, relative to the project's root."""
+    for field in git_paths(root, 'ls-tree', '-rz', tree, '--', '.'):
+        if field.startswith(('100644 blob ', '100755 blob ')):
+            yield field.split('\t', 1)[1]
 
 
 def files_at(root: Path, commit: str, paths: list[str]) -> dict[str, bytes]:
@@ -2152,6 +2160,77 @@ def base_snapshot(root: Path, base: str) -> tuple[str, str, dict, list[dict], di
     return base, anchor, status, old_entries, overrides, said, blobs
 
 
+CAPABILITY_MIN_TERMS = 3
+CAPABILITY_FILLER = tokens(
+    'about above after again also am are as at be because been before below being both can could did do does '
+    'doing done down during each either else enough even every few further had has have having here how if '
+    'instead just least made make many may might more most much must near need neither never no nor not now '
+    'off once one only other ours out over own per quite rather really return s same seem shall should since '
+    'so some still such than that their them then there these they thing this those though through too under '
+    'until up use used using very via was way were what when where whether which while who whose will would you your'
+)
+
+
+def capability_functions(data: bytes | None, path: str) -> list[dict]:
+    """The public callable shapes and query text in an indexed Python module."""
+    if data is None:
+        return []
+    try:
+        definitions = symbols(parse_source(data, path), shapes=True)
+        result = []
+        for row in definitions:
+            if 'shape' in row:
+                name = CAMEL_BREAK.sub(' ', row['id'].rsplit('.', 1)[-1])
+                result.append(dict(row, text=name + ' ' + row['doc'], name_terms=tokens(name)))
+        return result
+    except (SyntaxError, UnicodeError, LookupError):
+        # The index's existing source diagnostics own invalid Python.
+        return []
+
+
+def prior_capabilities(root, anchor, entries):
+    """Read indexed module capabilities from the same base that the check judges."""
+    active = [entry for entry in entries if not subsystem(entry) and not is_retired(entry)]
+    owners = {path: matches for path in tree_files(root, anchor) if path.endswith('.py')
+              and (matches := sorted(entry['id'] for entry in active if covers(entry, path)))}
+    modules = []
+    for path, data in files_at(root, anchor, sorted(owners)).items():
+        rows = capability_functions(data, path)
+        if rows:
+            modules.append(dict(kind='module', id=path, text=' '.join(row['text'] for row in rows),
+                                symbols=rows, owners=owners[path]))
+    return modules
+
+
+def capability_leads(root, anchor, paths, entries, blobs):
+    """Rank the strongest prior counterpart for each changed public callable."""
+    queries = []
+    for path in sorted(paths):
+        source = root / path
+        if not source.is_file() or source.is_symlink():
+            continue
+        before = {(row['id'], row['shape']) for row in capability_functions(blobs.get(path), path)}
+        queries.extend((path, row) for row in capability_functions(source.read_bytes(), path)
+                       if (row['id'], row['shape']) not in before and len(tokens(row['text']) - CAPABILITY_FILLER) >= CAPABILITY_MIN_TERMS)
+    if not queries:
+        return
+    prior = prior_capabilities(root, anchor, entries)
+    for path, row in queries:
+        ranked = search(root, row['text'], limit=None, entries=[], modules=prior, external=[], cache=False,
+                        exclude_terms=CAPABILITY_FILLER)
+        matches = [(module, hit) for module in ranked for hit in module['symbols']
+                   if (module['id'], hit['id']) != (path, row['id']) and len(hit['matched']) >= CAPABILITY_MIN_TERMS]
+        if matches:
+            def order(pair):
+                module, hit = pair
+                names = row['name_terms'] | hit['name_terms']
+                return -len(names.intersection(hit['matched'])), -len(hit['matched']), module['id'], hit['id']
+
+            module, hit = min(matches, key=order)
+            yield (f"{path}:{row['id']} matches {', '.join(module['owners'])} / "
+                   f"{module['id']}:{hit['id']} ({', '.join(hit['matched'])}). Record reuse/adapt/reject.")
+
+
 def changed(root: Path, base: str, strict: bool) -> int:
     """Check the index against the files that differ from the merge base with `base`.
 
@@ -2287,6 +2366,8 @@ def changed(root: Path, base: str, strict: bool) -> int:
     for prefix, rows in (('fail', fails), ('warn', warns), ('reread', rereads + advisory), ('note', notes)):
         for row in rows:
             print(shown(f'{prefix}: {row}'))
+    for lead in capability_leads(root, anchor, package.intersection(status), old_entries, blobs):
+        print(shown(f'capability: {lead}'))
     of_them = f', {len(advisory)} of them subsystem(s)' if advisory else ''
     print(shown(f'changed against {base} ({anchor[:7]}): {len(status)} file(s) differ; '
                 f'{len(fails)} to fix, {len(warns)} warning(s), {len(rereads) + len(advisory)} to reread{of_them}'))
@@ -2295,7 +2376,7 @@ def changed(root: Path, base: str, strict: bool) -> int:
 
 # What `facts` writes: each value type, and each fact type as (reading, ((role, value type), ...)).
 VALUE_TYPES = {'component': 'String', 'status': 'String', 'area': 'String', 'path': 'String',
-               'subsystem': 'String', 'rank': 'Integer'}
+               'subsystem': 'String', 'rank': 'Integer', 'attribute': 'String'}
 FACT_TYPES = {
     'component_is_listed': ('{Component} is listed', (('component', 'component'),)),
     'component_has_status': ('{Component} has {Status}', (('component', 'component'), ('status', 'status'))),
@@ -2317,7 +2398,21 @@ MODULE_FACTS = {
     'module_imports': ('{Path} imports {Path}', (('importer', 'path'), ('imported', 'path'))),
     'module_is_private': ('{Path} is private', (('path', 'path'),)),
     'module_runs': ('{Path} runs {Path}', (('runner', 'path'), ('run', 'path'))),
+    'module_stores_attribute': ('{Path} stores {Attribute}', (('path', 'path'), ('attribute', 'attribute'))),
 }
+
+
+def attribute_stores(root, modules, base_blobs):
+    """Direct attribute stores in these modules, from the same bytes as the facts view."""
+    for path in modules:
+        raw = base_blobs[path] if path in base_blobs else (root / path).read_bytes()
+        try:
+            tree = parse_source(raw, path)
+        except (SyntaxError, UnicodeError, LookupError):
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
+                yield path, node.attr
 
 
 def facts(root: Path, base: str = '', modules: bool = False, notes: list | None = None) -> dict:
@@ -2340,9 +2435,9 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None 
     """
     entries = read_components(root)
     ranks, forbidden = layers_config(root, {e['id'].split('.')[0] for e in entries if not subsystem(e)})
-    overrides = None
+    overrides, base_blobs = None, {}
     if base:
-        _, revision, _, entries, overrides, said, _ = base_snapshot(root, base)
+        _, revision, _, entries, overrides, said, base_blobs = base_snapshot(root, base)
         if said and notes is not None:
             notes.append(said)
     else:
@@ -2377,6 +2472,10 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None 
         found['module_imports'] = [(path, target) for path, targets in imports.items()
                                    for target in targets if target in imports and target != path]
         found['module_is_private'] = [(path,) for path in imports if private(path)]
+        directories = (PACKAGE_DIR, *EXTRA_DIRS) if SETTINGS['count_extra_dirs'] else (PACKAGE_DIR,)
+        counted = {path for path in owners if any(Path(path).is_relative_to(directory)
+                   and counted_source(Path(path).relative_to(directory)) for directory in directories)}
+        found['module_stores_attribute'] = attribute_stores(root, counted | imports.keys(), base_blobs)
         found['module_runs'] = [(path, target) for path, targets in loads.items() for target in targets
                                 if target in imports]
     evidence = {'component_uses': [
