@@ -2376,7 +2376,7 @@ def changed(root: Path, base: str, strict: bool) -> int:
 
 # What `facts` writes: each value type, and each fact type as (reading, ((role, value type), ...)).
 VALUE_TYPES = {'component': 'String', 'status': 'String', 'area': 'String', 'path': 'String',
-               'subsystem': 'String', 'rank': 'Integer', 'attribute': 'String'}
+               'subsystem': 'String', 'rank': 'Integer'}
 FACT_TYPES = {
     'component_is_listed': ('{Component} is listed', (('component', 'component'),)),
     'component_has_status': ('{Component} has {Status}', (('component', 'component'), ('status', 'status'))),
@@ -2466,8 +2466,10 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None 
         'area_must_not_use': forbidden,
     }
     types = dict(FACT_TYPES)
+    value_types = dict(VALUE_TYPES)
     if modules:
         types.update(MODULE_FACTS)
+        value_types["attribute"] = "String"
         found['component_has_module'] = [(name, path) for path in imports for name in owners[path]]
         found['module_imports'] = [(path, target) for path, targets in imports.items()
                                    for target in targets if target in imports and target != path]
@@ -2490,7 +2492,7 @@ def facts(root: Path, base: str = '', modules: bool = False, notes: list | None 
     return {
         'format': 'devtools-facts/1',
         'revision': revision,
-        'types': {'values': VALUE_TYPES,
+        'types': {'values': value_types,
                   'facts': {name: {'reading': reading, 'roles': [list(role) for role in roles]}
                             for name, (reading, roles) in types.items()}},
         'facts': {name: [dict(zip((role for role, _ in types[name][1]), row)) for row in sorted(set(rows))]

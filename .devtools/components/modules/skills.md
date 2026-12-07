@@ -334,13 +334,13 @@ Generate and search the component catalog using source ASTs, never package impor
 | `changed(root, base, strict) -> int` | function | 2234 | Check the index against the files that differ from the merge base with `base`. |
 | `attribute_stores(root, modules, base_blobs)` | function | 2405 | Direct attribute stores in these modules, from the same bytes as the facts view. |
 | `facts(root, base, modules, notes) -> dict` | function | 2418 | The catalog, the import graph and the run-time loads as rows of facts, for a rule checker. |
-| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 2502 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
-| `is_retired(entry) -> bool` | function | 2535 | (no docstring) |
-| `outside_importers(root, package) -> dict[str, list[str]]` | function | 2539 | Package module -> the files in tests/ and the extra source directories that import it. |
-| `some(items, cap) -> str` | function | 2557 | (no docstring) |
-| `review(root, areas, everything) -> list[str]` | function | 2562 | Leads for a review of the index. Each one is a place to look, not a finding. |
-| `show(root, name) -> list[str]` | function | 2764 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
-| `main(argv) -> int` | function | 2820 | (no docstring) |
+| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 2504 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
+| `is_retired(entry) -> bool` | function | 2537 | (no docstring) |
+| `outside_importers(root, package) -> dict[str, list[str]]` | function | 2541 | Package module -> the files in tests/ and the extra source directories that import it. |
+| `some(items, cap) -> str` | function | 2559 | (no docstring) |
+| `review(root, areas, everything) -> list[str]` | function | 2564 | Leads for a review of the index. Each one is a place to look, not a finding. |
+| `show(root, name) -> list[str]` | function | 2766 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
+| `main(argv) -> int` | function | 2822 | (no docstring) |
 
 ## skills.components.scripts.python_reach — `skills/components/scripts/python_reach.py`
 Components: components.reach

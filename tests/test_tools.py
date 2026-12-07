@@ -3324,8 +3324,19 @@ def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, mo
             sample, "| " + " | ".join(method) + " |", 1))
         code, proved = phase(root, "check", "--prove", "1")
         assert code == 0 and proved["data"]["issues"] == [], proved
-        advances.append([phase(root, "advance", "--to", status)
-                         for status in ("context_approved", "tests_approved")])
+        if root == project:
+            before = (root / ".planning/STATE.md").read_bytes()
+            code, refused = phase(root, "advance", "--to", "context_approved")
+            assert code == 1 and refused["error"]["code"] == "HOOK_REQUIRED", refused
+            assert (root / ".planning/STATE.md").read_bytes() == before
+            (root / ".planning/DECISIONS.md").write_text("| DEC-001 | Owner approves a hookless fixture phase |\n")
+            code, admitted = phase(root, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-001")
+            assert code == 0 and admitted["data"].pop("hook_exception") == "DEC-001", admitted
+            assert admitted["data"].pop("readiness")["hook"]["state"] == "missing", admitted
+            assert "phase_hook_exception: DEC-001" in (root / ".planning/STATE.md").read_text()
+        else:
+            code, admitted = phase(root, "advance", "--to", "context_approved")
+        advances.append([(code, admitted), phase(root, "advance", "--to", "tests_approved")])
     assert advances[0] == advances[1]
     assert [code for code, _ in advances[1]] == [0, 1]
 
@@ -3632,10 +3643,13 @@ def test_a_project_with_no_load_gets_the_files_the_last_release_wrote(project):
         old = {name: facts(project, *args) for name, args in (("plain", ()), ("modules", ("--modules",)))}
     finally:
         script.write_text(kept)
-    for name, added in (("plain", ["component_runs"]), ("modules", ["component_runs", "module_runs"])):  # T12b
+    expected = {"plain": ["component_runs"], "modules": ["component_runs", "module_runs", "module_stores_attribute"]}
+    for name, added in expected.items():  # T12b
         document = new[name]
         for fact in added:
             assert document["facts"].pop(fact) == [] and document["types"]["facts"].pop(fact)["roles"]
+        if name == "modules":
+            assert document["types"]["values"].pop("attribute") == "String"
         assert document == old[name], f"facts ({name}): nothing but the declared types differs"
 
 
@@ -3922,7 +3936,16 @@ def test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch(tmp_pa
             state_file.write_text(state_text)
             result = subprocess.run([sys.executable, script, "--root", checkout, "--format", "json", *args],
                                     cwd=checkout, capture_output=True)
-            outcomes.append((result.returncode, result.stdout, result.stderr, state_file.read_bytes(),
+            envelope = json.loads(result.stdout)
+            if checkout == updated:
+                data = envelope["data"]
+                readiness = data.pop("readiness", None)
+                if readiness is not None:
+                    assert readiness["hook"]["state"] == "missing", envelope
+                assert data.pop("hook_exception", None) is None, envelope
+                if args == ("status",):
+                    assert readiness is not None, envelope
+            outcomes.append((result.returncode, envelope, result.stderr, state_file.read_bytes(),
                              (checkout / ".planning/ROADMAP.md").read_bytes()))
         assert outcomes[0] == outcomes[1], args
 
