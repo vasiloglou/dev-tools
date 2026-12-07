@@ -13,12 +13,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = "plugins/dvt-milestone/skills/components/scripts/components_index.py"
+SCRIPT = "plugins/dvtm/skills/components/scripts/components_index.py"
 INDEX = ".devtools/components"
 BASELINE = INDEX + "/unassigned-baseline.txt"
 # What the check reads: the index and its settings, the modules it counts, the test files
 # the entries name, and the plugin that holds the script.
-COPIED = (".devtools", "devtools", "skills", "tests", "plugins/dvt-milestone")
+COPIED = (".devtools", "devtools", "skills", "tests", "plugins/dvtm")
 HOW_TO_FIX = (
     "dev-tools' component index is out of date. For a `no component:` line, first add the "
     f"module to an entry of {INDEX}/COMPONENTS.md. Then run `python3 devtools/build_plugins.py` "

@@ -4094,7 +4094,7 @@ def test_function_rows_and_generated_plugin_share_synced_contract(project):
     assert phase(project, "dedup-init", "01")[0] == 0
     (project / ".devtools").mkdir(exist_ok=True)
     shutil.copy(project / "scripts/components_index.settings.json", project / ".devtools/components_index.settings.json")
-    plugin = str(ROOT / "plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py")
+    plugin = str(ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py")
     def codes():
         return (phase(project, "check", "--plan", str(plan))[0],
                 tool(project, "check", "--plan", str(plan), script=plugin)[0])
@@ -4533,7 +4533,7 @@ def test_plugin_audit_and_synced_audit_use_matching_config(project):
     commit(project)
     rev=subprocess.check_output(["git","rev-parse","HEAD"],cwd=project,text=True).strip()
     args=("dedup-audit","01-01","--base",rev,"--candidate",rev,"--driver","codex")
-    plugin=str(ROOT/"plugins/dvt-phase/skills/process-phase/scripts/phase_tool.py")
+    plugin=str(ROOT/"plugins/dvtp/skills/process-phase/scripts/phase_tool.py")
     code,out=tool(project,"--format","json",*args,script=plugin)
     assert code==0,out
     assert phase(project,"check","--dedup","01-01")[0]==0

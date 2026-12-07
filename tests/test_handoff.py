@@ -178,12 +178,12 @@ def test_a_note_for_another_assistant_must_be_complete_and_stand_alone(repo):
     fill(path, handoff.REQUIRED[1])
     commit(repo)
     assert by_check(repo, path)["handoff/unfilled"] == "major"
-    fill(path, handoff.HUMAN_SECTIONS, "run /process-phase 03, then /dvt-phase:process-phase 04; see docs/process-phase/x.md")
+    fill(path, handoff.HUMAN_SECTIONS, "run /process-phase 03, then /dvtp:process-phase 04; see docs/process-phase/x.md")
     commit(repo)
     found = {f["check"]: f for f in handoff.check_note(repo, path, base="base")}
     assert "handoff/unfilled" not in found
     assert found["handoff/claude-only"]["severity"] == "minor"  # slash commands codex cannot run
-    assert found["handoff/claude-only"]["detail"] == "/dvt-phase:process-phase, /process-phase"
+    assert found["handoff/claude-only"]["detail"] == "/dvtp:process-phase, /process-phase"
 
 
 def test_check_exits_1_while_a_major_finding_stands_and_write_does_not(repo):
@@ -533,16 +533,16 @@ def test_a_synced_copy_reads_the_settings_beside_it_and_refuses_an_unknown_key(r
 
 
 def test_a_plugin_install_reads_the_projects_settings(repo, tmp_path):
-    plugin = tmp_path / "cache" / "dvt-phase"
-    shutil.copytree(ROOT / "plugins/dvt-phase", plugin)
+    plugin = tmp_path / "cache" / "dvtp"
+    shutil.copytree(ROOT / "plugins/dvtp", plugin)
     tool = plugin / "skills/dev-handoff/scripts/handoff.py"
     write(repo, ".devtools/handoff.settings.json", json.dumps({"planning_dir": "plan", "base_branch": "base"}))
     done = run(repo, "write", "--to", "codex", script=tool)
     assert done.returncode == 0 and "wrote plan/handoffs/feature.md" in done.stderr
-    # A skill of the plugin is called as /dvt-phase:<skill>; a note for codex is told so.
+    # A skill of the plugin is called as /dvtp:<skill>; a note for codex is told so.
     note = repo / "plan/handoffs/feature.md"
-    fill(note, handoff.HUMAN_SECTIONS, "then /dvt-phase:dev-takeover")
-    assert "/dvt-phase:dev-takeover" in run(repo, "check", script=tool).stdout
+    fill(note, handoff.HUMAN_SECTIONS, "then /dvtp:dev-takeover")
+    assert "/dvtp:dev-takeover" in run(repo, "check", script=tool).stdout
 
 
 def test_outside_a_checkout_the_script_says_so(tmp_path):
@@ -1519,7 +1519,7 @@ def test_verified_prose_in_a_fresh_clone(repo, tmp_path, monkeypatch, schema_ver
             return
     assert original["waived_ignored"] == ["out 1/"] and not original["rules_error"]
     assert set(original["missing_ignored"]) == {"out 1/", "out%201/"} and not original["ready"]
-    installed = ROOT / "plugins/dvt-phase/skills/dev-handoff/scripts/handoff.py"
+    installed = ROOT / "plugins/dvtp/skills/dev-handoff/scripts/handoff.py"
     other = json.loads(run(clone, "takeover", "--json", script=installed).stdout)
     assert other["waived_ignored"] == original["waived_ignored"] and not other["rules_error"]
     assert not any("folder_count_matches: p=out%201/" in line for line in original["rule_findings"])

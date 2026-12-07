@@ -47,6 +47,8 @@ def test_the_plugins_are_what_a_build_writes():
 
 def test_the_marketplace_lists_each_plugin_folder():
     market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+    assert market["name"] == "dvt"
+    assert {p["name"] for p in market["plugins"]} == {"dvtm", "dvtp"}
     assert [p["source"] for p in market["plugins"]] == [f"./plugins/{name}" for name in build_plugins.PLUGINS]
     assert sorted(p.name for p in (ROOT / "plugins").iterdir() if p.is_dir()) == PLUGINS
     for entry in market["plugins"]:
@@ -93,7 +95,7 @@ def test_scripts_are_copied_byte_for_byte_with_their_mode():
 
 
 def test_phase_tool_in_a_plugin_reads_the_projects_settings(installed):
-    plugin, project = installed("dvt-phase")
+    plugin, project = installed("dvtp")
     (project / ".devtools/phase_tool.settings.json").write_text('{"planning_dir": "plan"}')
     done = run(project, plugin / "skills/process-phase/scripts/phase_tool.py", "setup", "--name", "demo")
     assert done.returncode == 0, done.stdout + done.stderr
@@ -105,7 +107,7 @@ def test_phase_tool_in_a_plugin_reads_the_projects_settings(installed):
 
 
 def test_phase_plugin_resolves_pr_review_without_the_milestone_plugin(installed):
-    plugin, project = installed("dvt-phase")
+    plugin, project = installed("dvtp")
     skill = plugin / "skills/review-pr/SKILL.md"
     assert skill.is_file()
     paths = re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/(skills/[\w./-]+\.(?:md|py))", skill.read_text())
@@ -133,7 +135,7 @@ def test_a_synced_copy_still_reads_the_settings_beside_it(tmp_path):
 
 
 def test_the_component_index_in_a_plugin_writes_into_the_project(installed):
-    plugin, project = installed("dvt-milestone")
+    plugin, project = installed("dvtm")
     (project / "src/demo").mkdir(parents=True)
     (project / "src/demo/__init__.py").write_text("")
     (project / "src/demo/mod.py").write_text("def f():\n    pass\n")
@@ -147,7 +149,7 @@ def test_the_component_index_in_a_plugin_writes_into_the_project(installed):
 
 
 def test_review_tool_in_a_plugin_reads_the_projects_settings(installed):
-    plugin, project = installed("dvt-milestone")
+    plugin, project = installed("dvtm")
     settings = project / ".devtools/review_tool.settings.json"
     settings.write_text('{"reviewer": "neither"}')
     done = run(project, plugin / "skills/process-phase/scripts/review_tool.py", "status", ".")
@@ -155,7 +157,7 @@ def test_review_tool_in_a_plugin_reads_the_projects_settings(installed):
 
 
 def test_rules_check_in_a_plugin_uses_the_plugins_own_scripts(installed):
-    plugin, project = installed("dvt-phase")
+    plugin, project = installed("dvtp")
     probe = ("import runpy, sys; sys.argv = ['rules_check']; "
              f"print(__import__('json').dumps(runpy.run_path({str(plugin / 'skills/components/scripts/rules_check.py')!r}, "
              "run_name='probe')['SETTINGS']))")
@@ -177,7 +179,7 @@ def test_claude_validates_the_plugins_and_the_marketplace(folder):
 
 
 def test_a_rule_change_in_a_plugin_project_needs_a_decision(installed):
-    plugin, project = installed("dvt-phase")
+    plugin, project = installed("dvtp")
     tool = plugin / "skills/process-phase/scripts/phase_tool.py"
     who = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
     subprocess.run(["git", "checkout", "-q", "-b", "main"], cwd=project, check=True)
@@ -190,8 +192,8 @@ def test_a_rule_change_in_a_plugin_project_needs_a_decision(installed):
     assert done.returncode == 1 and "rule-dec" in done.stdout and ".devtools/project.md" in done.stdout
 
 
-@pytest.mark.parametrize("example, plugin", [("examples/phase-project.devtools.toml", "dvt-phase"),
-                                             ("examples/milestone-project.devtools.toml", "dvt-milestone")])
+@pytest.mark.parametrize("example, plugin", [("examples/phase-project.devtools.toml", "dvtp"),
+                                             ("examples/milestone-project.devtools.toml", "dvtm")])
 def test_every_skill_a_project_syncs_is_in_its_workflows_plugin(example, plugin):
     import tomllib
     config = tomllib.loads((ROOT / example).read_text())
@@ -216,12 +218,12 @@ def test_starter_rules_pass_their_own_test_in_each_plugin(installed, plugin):
     done = run(project, scripts / "rules_check.py", "test")
     assert done.returncode == 0 and " 0 wrong" in done.stdout, done.stdout + done.stderr
     skipped = "skip: plan_names_the_components_it_touches: a rule about plans"
-    assert (skipped in done.stdout) == (plugin == "dvt-milestone"), done.stdout
+    assert (skipped in done.stdout) == (plugin == "dvtm"), done.stdout
 
 
-@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+@pytest.mark.parametrize(("workflow", "plugin_name"), [("phase", "dvtp"), ("milestone", "dvtm")])
 @pytest.mark.parametrize("layout", ["plugin", "sync"])
-def test_coder_commands_from_each_delivered_layout(tmp_path, monkeypatch, workflow, layout):
+def test_coder_commands_from_each_delivered_layout(tmp_path, monkeypatch, workflow, plugin_name, layout):
     project = tmp_path / "project"
     project.mkdir()
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "empty-config"))
@@ -233,7 +235,7 @@ def test_coder_commands_from_each_delivered_layout(tmp_path, monkeypatch, workfl
     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
     if layout == "plugin":
         skills = tmp_path / "cache" / "skills"
-        shutil.copytree(ROOT / "plugins" / ("dvt-" + workflow), skills.parent)
+        shutil.copytree(ROOT / "plugins" / plugin_name, skills.parent)
         assert (skills / "commit-checks/SKILL.md").is_file()
         hook = skills / "commit-checks/hooks/pre-commit"
         assert hook.read_bytes() == (ROOT / "skills/commit-checks/hooks/pre-commit").read_bytes()
@@ -269,7 +271,7 @@ def test_coder_commands_from_each_delivered_layout(tmp_path, monkeypatch, workfl
 
 
 def test_roadmap_auto_delegation_reaches_installed_specify_gate(installed):
-    plugin, _ = installed("dvt-phase")
+    plugin, _ = installed("dvtp")
     skills = plugin / "skills"
     phase = (skills / "process-phase/SKILL.md").read_text()
     assert "[auto=true|auto=false]" in phase.split("argument-hint:", 1)[1].splitlines()[0]

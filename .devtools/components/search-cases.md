@@ -5,7 +5,7 @@ component each should find. The index script ignores this file. Run each case fr
 repository root:
 
 ```bash
-python3 plugins/dvt-milestone/skills/components/scripts/components_index.py search --explain <query>
+python3 plugins/dvtm/skills/components/scripts/components_index.py search --explain <query>
 ```
 
 A case holds when its component is the first `component` line. When one misses, fix the

@@ -14,7 +14,7 @@ and whether the next session can carry on from it.
 A development process for coding agents (Claude Code and Codex), kept in this repository
 and taken by each project that uses it: skills, the scripts they run, and helper agents.
 A project takes them with the sync command (`devtools/sync.py`) or as a plugin
-(`dvt-phase` or `dvt-milestone`).
+(`dvtp` or `dvtm`).
 
 They make an agent agree on the goal, write the tests first, reuse what exists, stop for
 the owner's approval and leave a record. Each of those is held by a check that can
@@ -38,7 +38,7 @@ refuse, not by a sentence in a prompt.
 
 ## How it is developed
 
-With itself, since 2026-11-21: the milestone workflow, from the released `dvt-milestone`
+With itself, since 2026-11-21: the milestone workflow, from the released `dvtm`
 plugin. The project's rules for the skills are in `.devtools/project.md`, the words the
 work uses are in `AGENTS.md`, and each milestone is a folder under
 `.planning/milestones/`.
