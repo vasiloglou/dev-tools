@@ -314,7 +314,7 @@ def scenario(tmp_path, name="render", **changes):
     return path
 
 
-@pytest.mark.parametrize("name", ["render", "scan", "refusal"])
+@pytest.mark.parametrize("name", ["render", "scan", "refusal", "wrapped", "guarded-on", "guarded-off", "mixed"])
 def test_console_corpus_matches_reference(console_fixture, name):
     repo, revision = console_fixture
     case_path = CONSOLE_CORPUS / "scenarios" / f"{name}.json"

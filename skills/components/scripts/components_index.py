@@ -2854,6 +2854,7 @@ def run_reach_query(args):
     worker = Path(__file__).with_name("python_reach.py")
     payload = vars(args) | {"root": str(root)}
     ref, scenario_path, argv_json = (payload.pop(key) for key in ("revision", "scenario", "argv_json"))
+    failure_code = "invalid_input"
     try:
         if (scenario_path is not None or argv_json is not None) and args.mode == "safety":
             raise ValueError("console invocation arguments are unavailable for safety queries")
@@ -2865,6 +2866,7 @@ def run_reach_query(args):
             if len(args.console) != 1 or args.entry or args.script:
                 raise ValueError("explicit argv requires exactly one console")
             payload["argv"] = json.loads(argv_json)
+        failure_code = "infrastructure"
         with tempfile.TemporaryDirectory() if ref is not None else nullcontext() as view:
             if view is not None:
                 payload = pinned_reach_view(root, Path(view).resolve(), ref, payload)
@@ -2877,7 +2879,7 @@ def run_reach_query(args):
     except (OSError, ValueError) as error:
         reason = str(error)
     print(json.dumps({"version": 1, "status": "incomplete", "scope": str(root), "reason": reason,
-                      "failure_version": 1, "failure_scope": "query", "code": "infrastructure"}))
+                      "failure_version": 1, "failure_scope": "query", "code": failure_code}))
     return 2
 
 

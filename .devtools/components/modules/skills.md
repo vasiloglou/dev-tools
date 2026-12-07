@@ -456,7 +456,7 @@ Generate and search the component catalog using source ASTs, never package impor
 | `reach_relative(value)` | function | 2823 | (no docstring) |
 | `pinned_reach_view(root, dest, ref, payload)` | function | 2830 | Write the immutable inputs read by the source-only worker. |
 | `run_reach_query(args)` | function | 2852 | (no docstring) |
-| `main(argv) -> int` | function | 2884 | (no docstring) |
+| `main(argv) -> int` | function | 2886 | (no docstring) |
 
 ## skills.components.scripts.python_reach — `skills/components/scripts/python_reach.py`
 Components: components.reach

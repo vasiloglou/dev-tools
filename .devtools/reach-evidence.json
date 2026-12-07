@@ -1,5 +1,889 @@
 {
   "rows": {
+    "02f3537fddf7ff5eb915d17415f901b8bf22f20975a9e9dced890674ec868268": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0b4e290b06166671823c9bee99b1d5ed100aeb44eb2daf35f2a214e025588f68": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1ccfdd3182fdb852a4d8d6addbabe2aed870214576238f9208dc2d993a070f30": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1d6a291708228fea1ab00c4313b1bcb27d565ec2886da0609448fdaafe2a36fd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "266b5ab5518c1a2b1e96d5179d68a5b0321258a91571b517dbfab0e7086d21e7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "26c002ac0edbb3f00fe4f903cf609a616a6bba7a07c718cd498802e50b1782ac": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2a50a0be3d0ea47dd3e4d3c32190abab610904390067d3ac3a1f85a827987392": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2d2d06b66d29ac69ef6741ed3e63a2619edf7ddba5e1494eed73b3f2780631c4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2e0a5f58b4e9f8f24618ba4d760b0f10d1dc0d0610b0e9feeb062bafd1b7ddc9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2fd3b336309d571375755dd238ef85abaf9e82e6d84638b401a23bac1ba82e61": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3e1828cfbfad4577015809a0f1c62792e45a40a352fe3e425be6f728e3a237e6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "41ebf5ac8dc6b2828d10fd6864a49dbda2937493177b1cd1515143ed143fcd76": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "47f1e3b2430474a274b872231b8ea1158da776b1f634724117d9b2e9ce266613": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4a95c027d5e2ef7091f34044ba7c767c5d5e512946e04ce287a7a07bca53834d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "527efa31ebf06e27d8e5f60d401e25a8273b55244007ef40163d1feb9b5e9534": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "53aa249050ec2b23d5575362ce8b646f16c238b3ad6ea9317cbacc225b6488a1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5a9851a91a9f83ab64d748a8709998067f7b1cc05eb0a43ab9ad290941f4046d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.context. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5e90d6577b4a6252f363b42a27ad060e37a4d125415ee2a7949ee1e6fb30ae11": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6161cbf91be4a877691a183714e46b77bdcda5f747c9dab789d935e75f154620": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "651fb07501b90622df96b327d376d460720c94b8a1af8995232139d341375240": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "67e79299c4b1e4319f369ba77ef483df71977e32ebfa09e0932284e5c8c5b75c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "69dd5638bd054ab933fd0387051511df9f791917b174bed33b08240349050275": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6c19ead8120c65849dc997b5f4d425102d1aa867fa3c892bd286ea3180d830ea": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "70a411ecc9f76618db12b36ce44ac27301191f6acc510cd4460cf2a5d8d5a3d8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in infer. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "725b0e09219552f710a69b28ae9fe1959da05bffa4dd30de2f7e3f5b535df119": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "771c0a8bd18b9462b951f313156c9e0c66dc3058365fe514535043e0b29f9637": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in infer. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7b55fb2489d651a944d8d9b8338e21f010d4f174183491cf560f5dbde69780d3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7da42a461d7ad1fe0eefe3b06e157dae947d0d040ba1e0431d4897bf2b750e72": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8156d4d65af4127a3962734622c947f49d441d8ce3961221f1d9f50fe0151d7e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8ccc8a72ccae27403f862975c9e0eb4b427fd087816695adca33e2ca902dc8e9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "933dc43f695916b258479bbebbde50b82c35b385350ee997e1623cb04b714332": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9c52b9f51fa8cb4d53e8ddd0109c5b54eb76cc3f5bcb29580abd30d7c37192ac": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9df9960cf62911bde5ce3ba5ffb6754138b230f9908ffb9fe1118dc61655841f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "aa09aeb8134fb3012774daa51090328bf005d71db6719b22b0598de3d15a39d5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "abea291011194bb77e52062a505b03c8d8b43a09fc0bf58e2a2e38841e87de99": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b242f7160d0ac2530ef7a56344775de808ab494265ec51832ac793d7631d3857": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b49cbff78f99ab05ad9a73b0b26d63841383a4acd230288f3f5a2aea10be9163": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b4cb0e8fba66370dbe8bb9ac3a2ca47ee51f479600ba3fa8a26eaeb690bd7a24": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "cae0abeee5aec73938d3371f0a38cb8af3b04124347ba629ae756e071187b2e7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d075c53080f4a3f8374485f637760b07bab20521b886766103bb4ac39c04c094": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed lines obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d0908972a09f78a4df575ea1c003231762641801e5cfa4bd5947da65e4234ccb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d1197e0eac09308fd9b07c3bf5c94831e51e46084bd1c690d81ce396d270f09c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d85c8451f3846573ef1c0cf8519c7048659ea57e3270250c4a569f14a86584f2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ddd67fa9e1b0efaa2f92038219211539c1de8314bb77e861fb68f4ff128887f3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "de2d1f2682606cfabad89ce661d808520b871acfb9c97000b4f567f6e2e2b088": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "eb80e2f1e907c7ca5439f60f0ebce19eeced18523deac93ebe62cc8c18c95275": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f3c2e3c4c75e0403b1b0092d131425d23e2bc0edb8bdd2dabac5e707b197880e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f7c46dc495380828fd4cb41a6e193aed5b943f21ed010f53b90625920623d29f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f91fd781469578629d7c68a0d9ee2b0cd51d768f310184fef7458bbcc07d3f8d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fa9f12fce017d7c92e041ebd01b8b2babc1b1f6c3ebcbf3b94349f9bf83003b1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fdc9fe0728e1ea0f34b37d5597aca138345f0a2ab17f7068bf7e5d8a000c642a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ff10cb267bc6596724e4ce3bd9280177ec4ef7cf1e9589e7c94237982031fd2b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0341e32cf62613ce85004fab4afead37db088cd0b884b2819a7793e5f2822874": {
       "base": {
         "argv": [

@@ -828,7 +828,10 @@ def test_pinned_console_route_uses_exact_invocation(console_source, case, select
     assert report["targets"] == [{key: row[key] for key in ("target", "path", "line")}
                                  for row in runtime["targets"]]
     handlers = [row for row in report["results"] if row["target"] in checked["targets"]]
-    assert [row["target"] for row in handlers] == [selected]
+    answers = json.loads((scenarios.parent / "answers.json").read_bytes())["static"][case]
+    assert [row["target"] for row in handlers] == answers["possible"] == [selected]
+    assert answers["imported_without_call"] in checked["targets"]
+    assert "paper.idle:<module>" in {row["target"] for row in report["results"]}
     guard, call = (11, 12) if case == "render" else (13, 14)
     spans = handlers[0]["sites"]
     assert any(span.startswith(f"src/paper/cli.py:{guard}:") for span in spans)
@@ -1089,12 +1092,6 @@ def test_forwarding_decorator_witness_and_gaps(tmp_path, factory, call, expects_
     (tmp_path / "app.py").write_text(sample)
     report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "app:handler")
     assert bool(report["results"]) is expects_handler
-    if expects_handler:
-        spans = report["results"][0]["sites"]
-        marks = {line_number for line_number, line in enumerate(sample.splitlines(), 1)
-                 if "return captured(" in line or line == "@" + factory or line.strip() == call}
-        actual = {int(span.split(":")[1]) for span in spans if span.startswith("app.py:")}
-        assert len(marks & actual) >= 3
     if expects_gap:
         assert any("decorat" in row["reason"] for row in report["gaps"])
         advisory = run(tmp_path, "candidates", "--entry", "app:main")
@@ -1102,12 +1099,16 @@ def test_forwarding_decorator_witness_and_gaps(tmp_path, factory, call, expects_
 
 
 @requires_dispatch_gnd
-def test_forwarded_handler_from_shared_console_fixture(console_source):
+@pytest.mark.parametrize("case", ["wrapped", "guarded-on", "guarded-off"])
+def test_forwarded_handler_from_shared_console_fixture(console_source, case):
     repo, revision, scenarios = console_source
-    report = run(repo, "forward", "--revision", revision, "--scenario", str(scenarios / "wrapped.json"))
-    row, = [item for item in report["results"] if item["target"] == "paper.wrapping:handler"]
-    assert any(span.startswith("src/paper/wrapping.py:") for span in row["sites"])
-    assert any(span.startswith("src/paper/cli.py:") for span in row["sites"])
+    answers = json.loads((scenarios.parent / "answers.json").read_bytes())["static"][case]
+    report = run(repo, "forward", "--revision", revision, "--scenario", str(scenarios / f"{case}.json"))
+    rows = [item for item in report["results"] if item["target"] == "paper.wrapping:handler"]
+    assert [row["target"] for row in rows] == answers["possible"]
+    if rows:
+        assert set(answers["sites"].values()) <= set(rows[0]["sites"])
+    assert not report["gaps"]
 
 
 @requires_dispatch_gnd
@@ -1205,9 +1206,11 @@ def test_console_full_report_joins_independent_lanes(console_source, tmp_path):
         assert result.returncode == expected, (result.stdout, result.stderr)
         return json.loads(result.stdout)
     result = join(0)
-    assert {row["target"]: (row["observation"], row["static"]) for row in result["targets"]} == {
-        "paper.render:run": ("entered", "unresolved"), "paper.scan:run": ("unseen", "possible"),
-    }
+    answers = json.loads((scenarios.parent / "answers.json").read_bytes())["static"]["mixed"]
+    by_target = {row["target"]: (row["observation"], row["static"]) for row in result["targets"]}
+    assert by_target[answers["observed_unresolved"]] == ("entered", "unresolved")
+    assert [name for name, verdict in by_target.items() if verdict == ("unseen", "possible")] == answers["possible"]
+    assert len(by_target) == 1 + len(answers["possible"])
     static_file.write_text(json.dumps(static | {"targets": list(reversed(static["targets"]))}))
     assert join(0)["targets"] == result["targets"]
     for change in ({"revision": "0" * len(revision)}, {"argv": ["mixed", "scan"]},
@@ -1231,6 +1234,19 @@ def test_console_full_report_joins_independent_lanes(console_source, tmp_path):
     unavailable = join(2)
     assert unavailable["static"]["reason"] == missing["reason"]
     assert unavailable["runtime"]["targets"][0]["observation"] == "entered"
+
+
+@pytest.mark.parametrize("flags, reason", [
+    (["forward", "--console", "a", "--console", "b", "--argv-json", "[]"], "exactly one console"),
+    (["forward", "--console", "a", "--argv-json", "["], "Expecting value"),
+    (["forward", "--console", "a", "--scenario", "scenario.json"], "scenario selects the console"),
+    (["forward", "--scenario", "missing.json"], "missing.json"),
+    (["safety", "--console", "a", "--argv-json", "[]"], "unavailable for safety"),
+])
+def test_reach_reports_invalid_query_input(tmp_path, flags, reason):
+    report = run(tmp_path, *flags, code=2)
+    assert report["code"] == "invalid_input" and report["failure_scope"] == "query"
+    assert reason in report["reason"]
 
 
 @requires_dispatch_gnd

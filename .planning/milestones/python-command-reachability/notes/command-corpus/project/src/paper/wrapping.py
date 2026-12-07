@@ -43,3 +43,16 @@ def packaged(value, *, done=False):
 
 def wrapped_route():
     return packaged("sample", done=True)
+
+
+@guarded
+def conditionally_packaged(value, *, done=False):
+    handler()
+
+
+def guarded_on():
+    return conditionally_packaged("sample", done=True)
+
+
+def guarded_off():
+    return conditionally_packaged("sample", done=False)

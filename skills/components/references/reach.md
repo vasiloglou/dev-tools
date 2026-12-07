@@ -61,7 +61,7 @@ The standard-library `functools.wraps` pattern can preserve metadata on a suppor
 
 ## Explain a limit and join runtime with static evidence
 
-Add `--explain-limits` to request structured details on a bounded query. The context limit reports the ceiling, the admitted context count, the ten highest contributors in deterministic order, and the next attempted owner and source site when available. The GND output limit reports the limited relation, the shared output bound and measured row counts the engine returned. Missing engines and other infrastructure errors have a different code. An incomplete source query exits 2.
+Add `--explain-limits` to request structured details on a bounded query. The context limit reports the ceiling, the admitted context count, the ten highest contributors in deterministic order, and the next attempted owner and source site when available. The GND output limit reports the limited relation, the shared output bound and measured row counts the engine returned. Engine startup failures use `infrastructure`. Conflicting invocation options and unreadable or malformed scenario inputs rejected before analysis use `invalid_input`. An incomplete source query exits 2.
 
 Join the observation with an unfiltered forward analysis from the same pinned scenario:
 

@@ -16,5 +16,9 @@ def main():
         return import_module("paper.wrapping").wrapped_route()
     if sys.argv[1:2] == ["mixed"]:
         return import_module("paper.mixed").run()
+    if sys.argv[1:2] == ["guarded-on"]:
+        return import_module("paper.wrapping").guarded_on()
+    if sys.argv[1:2] == ["guarded-off"]:
+        return import_module("paper.wrapping").guarded_off()
     print(f"{sys.argv[0]} expects render or scan")
     raise SystemExit(7)
