@@ -477,3 +477,24 @@ def test_sync_advice_checks_delivered_release(project, tmp_path):
     assert '"keep": 1' in again.stdout
     assert "Reachability" not in again.stdout
     assert "Reachability partial" in action(repo, "advice")
+
+
+def test_dispatch_inspection_queries_only_the_selected_committed_root(project):
+    repo, base = project
+    sample = (ROOT / "examples/dispatch-context/stage_table.py").read_bytes()
+    put(repo, "src/demo/cli.py", sample)
+    put(repo, "pyproject.toml", '[project.scripts]\ndemo = "demo.cli:run"\n')
+    head = save(repo)
+    put(repo, "src/demo/cli.py", "def this working copy does not parse\n")
+    index = git(repo, "write-tree")
+    assert "demo" in inspect(repo, head)["dispatch_context_help"]["roots"]
+    plugin_script = PLUGIN / "skills/commit-checks/scripts/reach_upgrade.py"
+    result = subprocess.run([sys.executable, "-I", plugin_script, "inspect", "--project", repo, "--target", head,
+                             "--dispatch-root", "demo", "--json"], capture_output=True, text=True)
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    report = json.loads(result.stdout)["dispatch"]
+    assert report["revision"] == head and report["command"] == "demo"
+    assert {row["root"] for row in report["query"]["roots"]} == {"demo.cli:run"}
+    assert report["query"]["dispatch_context"]["suggestions"]
+    assert git(repo, "write-tree") == index
+    assert (repo / "src/demo/cli.py").read_text().startswith("def this working copy")

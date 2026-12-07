@@ -1,0 +1,83 @@
+{
+  "query": "inspect committed snapshot selected root reach worker",
+  "time": "2026-12-07T04:09:19.339845+00:00",
+  "head": "71073770b481262d8900a775f3a39da6e50558ad",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.snapshot",
+        "skills.dev-handoff.scripts.handoff._narrow",
+        "skills.dev-handoff.scripts.handoff.write_note",
+        "skills.dev-handoff.scripts.handoff._commit_check_rows",
+        "skills.dev-handoff.scripts.handoff.takeover"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "commits.check"
+    },
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/reach_evidence.py",
+      "symbols": [
+        "skills.commit-checks.scripts.reach_evidence.readiness",
+        "skills.commit-checks.scripts.reach_evidence.worker_path",
+        "skills.commit-checks.scripts.reach_evidence.Snapshot",
+        "skills.commit-checks.scripts.reach_evidence.Snapshot.__init__",
+        "skills.commit-checks.scripts.reach_evidence.Snapshot.runtime_copy"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.audit_product",
+        "skills.phase.process-phase.scripts.phase_tool.rehearsal_snapshot",
+        "skills.phase.process-phase.scripts.phase_tool.plugin_root",
+        "skills.phase.process-phase.scripts.phase_tool.checkout_root",
+        "skills.phase.process-phase.scripts.phase_tool.rel"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/check.py",
+      "symbols": [
+        "skills.commit-checks.scripts.check.gnd_revision",
+        "skills.commit-checks.scripts.check.reachability_status",
+        "skills.commit-checks.scripts.check.inside",
+        "skills.commit-checks.scripts.check.git",
+        "skills.commit-checks.scripts.check.locations"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "aabfba3490604d30bab40c4d43f822b0"
+}

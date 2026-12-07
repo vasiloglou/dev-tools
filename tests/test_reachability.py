@@ -603,3 +603,50 @@ def test_package_initializers_reuse_completed_siblings(tmp_path):
     assert not report["gaps"]
     assert list(report["candidates"].values()).count("reachable") == 13
     assert list(report["candidates"].values()).count("outside modeled paths") == 11
+
+
+@pytest.mark.parametrize(
+    ("name", "handler", "read_owner"),
+    [("stage_table", "trim", "dispatch"), ("decorator_registry", "double", "run")],
+)
+def test_dispatch_context_examples_validate_same_reverse_query(tmp_path, name, handler, read_owner):
+    example = ROOT / "examples/dispatch-context" / f"{name}.py"
+    shutil.copy(example, tmp_path / example.name)
+    target = f"{name}:{handler}"
+    entry = f"{name}:run"
+    options = ("reverse", "--entry", entry, "--target", target)
+    before = run(tmp_path, *options, "--suggest-context")
+    assert not before["results"]
+    context = before["dispatch_context"]
+    assert context["unique_gaps"] == len({
+        (row["root"], row["owner"], row["site"], row["reason"]) for row in before["gaps"]
+    })
+    assert sum(group["count"] for group in context["groups"]) == context["unique_gaps"]
+    suggestion, = [row for row in context["suggestions"] if row["handler"] == target and row["root"] == entry]
+    registrations, reads = suggestion["context"]["declarations"]
+    assert registrations["callable"] == f"{name}:<module>"
+    assert reads["callable"] == f"{name}:{read_owner}"
+    output = tmp_path / "context.json"
+    output.write_text(json.dumps(suggestion["context"]))
+    after = run(tmp_path, *options, "--context", "context.json", "--suggest-context")
+    proved, = after["results"]
+    assert proved["relationship"] == "conditionally-retained"
+    assert proved["declarations"] == [registrations["site"], reads["site"]]
+    assert any(row["owner"] == entry and "getattr" in row["reason"] for row in after["gaps"])
+    assert before["snapshot"] == after["snapshot"]
+    registrations["handler"] = f"{name}:run"
+    output.write_text(json.dumps(suggestion["context"]))
+    assert run(tmp_path, *options, "--context", "context.json", code=2)["status"] == "incomplete"
+
+
+def test_dispatch_gap_counts_keep_distinct_reasons_at_one_span():
+    import runpy
+
+    worker = runpy.run_path(str(CLI.with_name("python_reach.py")))
+    span = "sample.py:5:4-5:20"
+    first = {"root": "sample:run", "owner": "sample:run", "site": span, "reason": "unresolved call"}
+    second = dict(first, reason="dynamic getattr")
+    third = dict(first, root="sample:other")
+    groups = worker["dispatch_gap_groups"]([first, first, second, third])
+    assert sum(row["count"] for row in groups) == 3
+    assert {row["kind"]: row["count"] for row in groups} == {"unresolved call": 2, "dynamic getattr": 1}
