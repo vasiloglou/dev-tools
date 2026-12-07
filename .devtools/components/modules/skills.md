@@ -110,9 +110,9 @@ Recover bounded project token observations from authorized local traces.
 | `rollup(events, rates)` | function | 788 | (no docstring) |
 | `replay(args)` | function | 811 | (no docstring) |
 | `backfill_settings(repo, path)` | function | 832 | Read the owner's bounded settings outside every project worktree. |
-| `backfill_coverage(settings, verified_report)` | function | 863 | (no docstring) |
-| `verified_backfill(settings)` | function | 883 | Write the bounded snapshot, verify its bytes and replay its report. |
-| `main(argv) -> int` | function | 894 | (no docstring) |
+| `backfill_coverage(settings, verified_report)` | function | 867 | (no docstring) |
+| `verified_backfill(settings)` | function | 907 | Retain immutable backfill versions and replay using the saved digest. |
+| `main(argv) -> int` | function | 926 | (no docstring) |
 
 ## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
 Components: coders.capture

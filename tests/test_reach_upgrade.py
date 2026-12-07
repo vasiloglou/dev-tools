@@ -324,13 +324,16 @@ def test_upgrade_backfill_is_local_and_replays_coverage(project, tmp_path, name)
     save(repo)
     skipped = json.loads(action(repo, "post-upgrade", plugin=plugin))
     assert skipped["token_backfill"] == {"status": "not-opted-in"}
-    assert not snapshot.exists()
+    assert list(private.iterdir()) == [config]
 
     git(repo, "config", "--local", "devtools.usageBackfill", str(config))
     completed = json.loads(action(repo, "post-upgrade", plugin=plugin))["token_backfill"]
     assert completed["status"] == "verified"
     assert completed["sources"] == {"claude": "unavailable", "codex": "observed"}
     report = completed["report"]
+    snapshot = private / completed["snapshot"]
+    receipt = private / completed["digest_receipt"]
+    assert receipt.read_text().strip() == report["snapshot_sha256"]
     assert report["totals"]["fresh_input"] == {"known": 30, "unknown_rows": 0}
     assert report["totals"]["cache_write"]["unknown_rows"] == 1
     assert report["coverage"]["project_history_completeness"] == "unknown"
@@ -342,7 +345,7 @@ def test_upgrade_backfill_is_local_and_replays_coverage(project, tmp_path, name)
     trace.unlink()
     replay = subprocess.check_output([
         sys.executable, plugin / "skills/coders/scripts/usage_accounting.py", "report",
-        "--snapshot", snapshot, "--sha256", report["snapshot_sha256"], "--rollups",
+        "--snapshot", snapshot, "--sha256", receipt.read_text().strip(), "--rollups",
     ], text=True)
     assert json.loads(replay) == report
 
@@ -390,6 +393,8 @@ def test_upgrade_from_supported_releases(project, tmp_path, tag, old_name, new_n
         }))
         config.chmod(0o600)
         git(repo, "config", "--local", "devtools.usageBackfill", str(config))
+        initial = json.loads(action(repo, "post-upgrade", plugin=ROOT / "plugins" / new_name))["token_backfill"]
+        put(repo, ".planning/reviews/pr-1-r1/run.json", '{"reviewer":"claude","state":"done"}')
     plugin = ROOT / "plugins" / new_name
     result = json.loads(action(repo, "enable", "--target", base, "--root", "demo", plugin=plugin))
     assert result["evidence_ok"]
@@ -398,7 +403,10 @@ def test_upgrade_from_supported_releases(project, tmp_path, tag, old_name, new_n
         assert backfill["status"] == "verified"
         assert backfill["sources"] == {"claude": "not-configured", "codex": "no-matching-files"}
         assert backfill["report"]["coverage"]["observations"] == 0
-        assert (private / "snapshot.json").is_file()
+        assert backfill["snapshot"] != initial["snapshot"]
+        for version in (initial, backfill):
+            assert (private / version["snapshot"]).is_file()
+            assert (private / version["digest_receipt"]).is_file()
     else:
         assert result["token_backfill"] == {"status": "not-opted-in"}
     assert f"{UNIT}/plugin/.claude-plugin/plugin.json" in result["written"]

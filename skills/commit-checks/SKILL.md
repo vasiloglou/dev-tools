@@ -29,7 +29,7 @@ The range checker also judges cumulative reachability obligations when the merge
 
 After updating `dvtm` or `dvtp` in the harness, run `python3 <release>/skills/commit-checks/scripts/reach_upgrade.py post-upgrade --project .` from each project using the updated plugin. For a Python project running `enable` below, that command includes the same gate before it writes the upgrade.
 
-The gate skips projects without the Git-local `devtools.usageBackfill` setting. When the owner opts in, require a verified private snapshot and replay before reporting the project upgrade complete. Report missing sources, unsupported or unavailable rows, unknown counters and unassigned phases from the replay. A verified snapshot may still have incomplete coverage. [Opt-in settings and coverage](https://vasiloglou.github.io/dev-tools/token-accounting.html#post-upgrade).
+The gate skips projects without the Git-local `devtools.usageBackfill` setting. When the owner opts in, require a closed UTC window, a private snapshot and digest receipt, and verified replay before reporting the project upgrade complete. Changed evidence gets a new version under the same configured path. Report missing sources, unsupported or unavailable rows, unknown counters and unassigned phases from the replay. A verified snapshot may still have incomplete coverage. [Opt-in settings and coverage](https://vasiloglou.github.io/dev-tools/token-accounting.html#post-upgrade).
 
 ### Upgrade an existing Python project
 

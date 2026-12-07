@@ -857,6 +857,10 @@ def backfill_settings(repo, path):
     if (start >= end or start.isoformat() != settings["start"] or end.isoformat() != settings["end"]
             or not any(locations[key] for key in trace_keys)):
         raise ValueError("backfill needs an increasing YYYY-MM-DD UTC window and at least one trace root")
+    if end > datetime.now(timezone.utc).date():
+        raise ValueError("historical backfill cannot use a future UTC end date")
+    if locations["snapshot"].resolve() != locations["snapshot"]:
+        raise ValueError("backfill snapshot location must not use a symbolic link")
     return argparse.Namespace(repo=repo, start=start, end=end, historical_map=None, journal=None, **locations)
 
 
@@ -880,15 +884,43 @@ def backfill_coverage(settings, verified_report):
     return result
 
 
+def _write_digest_receipt(path, expected):
+    """Retain the importer digest and verify the receipt from disk without replacing it."""
+    record = (expected + "\n").encode("ascii")
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".usage-digest-") as pending:
+        pending.write(record)
+        pending.flush()
+        try:
+            os.link(pending.name, path)
+        except FileExistsError:
+            pass
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as source:
+        mode = os.fstat(source.fileno()).st_mode
+        if not stat.S_ISREG(mode) or mode & 0o077:
+            raise ValueError("digest receipt must be a private regular file")
+        stored = source.read(len(record) + 1)
+    if stored != record:
+        raise ValueError("snapshot digest receipt mismatch")
+    return stored[:-1].decode("ascii")
+
+
 def verified_backfill(settings):
-    """Write the bounded snapshot, verify its bytes and replay its report."""
-    expected = report(write_private(settings.snapshot, build_snapshot(settings)))
-    replayed = read_snapshot(settings.snapshot, expected["snapshot_sha256"])
+    """Retain immutable backfill versions and replay using the saved digest."""
+    snapshot = build_snapshot(settings)
+    evidence = {key: value for key, value in snapshot.items() if key != "capture_date"}
+    revision = digest(serialize(evidence))
+    configured = settings.snapshot
+    path = configured.with_name(f"{configured.stem}.{revision}{configured.suffix}")
+    receipt = path.with_name(path.name + ".sha256")
+    expected = report(write_private(path, snapshot))
+    saved_digest = _write_digest_receipt(receipt, expected["snapshot_sha256"])
+    replayed = read_snapshot(path, saved_digest)
     result = report(replayed)
     if result != expected:
         raise ValueError("snapshot replay differs from the imported report")
     result["rollups"] = rollup(replayed["observations"], None)
-    return {"status": "verified", "sources": backfill_coverage(settings, result), "report": result}
+    return {"status": "verified", "snapshot": path.name, "digest_receipt": receipt.name,
+            "sources": backfill_coverage(settings, result), "report": result}
 
 
 def main(argv: list[str] | None = None) -> int:
