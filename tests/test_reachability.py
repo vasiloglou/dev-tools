@@ -890,8 +890,14 @@ def test_console_prunes_before_context_allocation(console_source):
         "import sys\n" + leaves + "def selected(): pass\n"
         "def main():\n    if sys.argv[1:2] != ['light']:\n" + calls + "    selected()\n"
     )
-    wide = run(repo, "forward", "--console", "paper", code=2)
+    wide = run(repo, "forward", "--console", "paper", "--explain-limits", code=2)
     assert wide["code"] == "context_limit"
+    limit = wide["limit"]
+    assert limit["ceiling"] == limit["contexts"] == 1000
+    assert limit["contributors"] == sorted(limit["contributors"], key=lambda row: (-row["count"], row["owner"]))
+    assert all(row["count"] == 1 for row in limit["contributors"])
+    assert limit["next"]["owner"].startswith("paper.cli:leaf_")
+    assert limit["next"]["site"].startswith("src/paper/cli.py:")
     light = run(repo, "reverse", "--console", "paper", "--argv-json", '["light"]',
                 "--target", "paper.cli:selected")
     assert light["results"]
@@ -1162,3 +1168,51 @@ def test_unsupported_console_wrapper_keeps_legacy_body_and_gap(tmp_path):
     report = run(tmp_path, "reverse", "--console", "example", "--target", "app:handler")
     assert report["results"]
     assert any("decorat" in row["reason"] for row in report["gaps"])
+
+
+@requires_dispatch_gnd
+def test_console_full_report_joins_independent_lanes(console_source, tmp_path):
+    repo, revision, scenarios = console_source
+    scenario = scenarios / "mixed.json"
+    observe_tool = [sys.executable, str(ROOT / "skills/commit-checks/scripts/reach_evidence.py")]
+    runtime_file, static_file = tmp_path / "runtime.json", tmp_path / "static.json"
+    runtime = subprocess.run(observe_tool + ["--observe-console", "--trusted-base", revision, "--revision", revision,
+                                             "--scenario", str(scenario)], cwd=repo, capture_output=True)
+    assert runtime.returncode == 0, runtime.stdout
+    runtime_file.write_bytes(runtime.stdout)
+    static = run(repo, "forward", "--revision", revision, "--scenario", str(scenario))
+    static_file.write_text(json.dumps(static))
+    def join(expected):
+        result = subprocess.run(observe_tool + ["--join-console", "--observed", str(runtime_file),
+                                                "--analyzed", str(static_file)], cwd=repo, capture_output=True)
+        assert result.returncode == expected, (result.stdout, result.stderr)
+        return json.loads(result.stdout)
+    result = join(0)
+    assert {row["target"]: (row["observation"], row["static"]) for row in result["targets"]} == {
+        "paper.render:run": ("entered", "unresolved"), "paper.scan:run": ("unseen", "possible"),
+    }
+    for change in ({"revision": "0" * len(revision)}, {"argv": ["mixed", "scan"]}):
+        static_file.write_text(json.dumps(static | change))
+        assert join(2)["status"] == "incomplete"
+    without_engine = tmp_path / "without-gnd"
+    without_engine.write_text(f"#!/bin/sh\nexec '{sys.executable}' -S \"$@\"\n")
+    without_engine.chmod(0o755)
+    failed = run(repo, "forward", "--revision", revision, "--scenario", str(scenario),
+                 code=2, engine=without_engine)
+    assert failed["code"] == "infrastructure"
+    static_file.write_text(json.dumps(failed))
+    partial = join(2)
+    assert partial["status"] == "incomplete"
+    assert {row["observation"] for row in partial["targets"]} == {"entered", "unseen"}
+
+
+@requires_dispatch_gnd
+def test_reach_reports_actual_gnd_relation_limit(tmp_path):
+    (tmp_path / "app.py").write_text("def main():\n" + "    missing()\n" * 10001)
+    report = run(tmp_path, "forward", "--entry", "app:main", "--explain-limits", code=2)
+    assert report["code"] == "output_limit"
+    assert report["failure_scope"] == "subject"
+    limit = report["limit"]
+    assert limit["relation"] == "reachable_gap"
+    assert limit["bound"] == 10000
+    assert "relation_rows" not in limit

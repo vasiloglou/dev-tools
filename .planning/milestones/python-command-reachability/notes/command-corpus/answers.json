@@ -16,5 +16,9 @@
   ],
   "wrapped": [
     "entered"
+  ],
+  "mixed": [
+    "entered",
+    "unseen"
   ]
 }

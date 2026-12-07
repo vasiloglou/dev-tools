@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "console": "paper",
+  "argv": [
+    "mixed",
+    "render"
+  ],
+  "targets": [
+    "paper.render:run",
+    "paper.scan:run"
+  ],
+  "expect_exit": 0,
+  "expect_stdout": "rendered one two\n"
+}

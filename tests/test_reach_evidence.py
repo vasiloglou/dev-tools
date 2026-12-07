@@ -662,3 +662,27 @@ def test_console_report_distinguishes_trace_window_from_process_stdout(console_f
     assert report["trace_window"] == "project-import-call-and-registered-shutdown-callbacks"
     assert report["targets"][1]["observation"] == "unseen"
     assert "scanned 2 words" in report["stdout"]
+
+
+@pytest.mark.parametrize("code", ["context_limit", "output_limit"])
+def test_gate_preserves_bounded_routing_for_typed_analysis_limits(comparison, monkeypatch, code):
+    original = ev.execute
+    expected = {"code": code, "reason": "controlled limit", "failure_scope": "subject"}
+    seen = []
+
+    def execute(python, script, request, cwd, *flags):
+        if script.name == "python_reach.py":
+            return {"version": 1, "status": "incomplete", "failure_version": 1,
+                    "limit": {"ceiling": 1000}, **expected}
+        if flags == ("--judge",):
+            seen.append(request["facts"]["bounded"])
+        return original(python, script, request, cwd, *flags)
+
+    monkeypatch.setattr(ev, "execute", execute)
+    monkeypatch.setattr(ev, "readiness", lambda worker, root: None)
+    initial = ev.verify(*comparison)
+    rows = initial["obligations"]
+    assert rows and all(row["static"] == expected for row in rows)
+    evidence = receipts(rows, head={"args": [2], "expect": 3})
+    assert ev.verify(*comparison, evidence=evidence)["ok"]
+    assert seen[-1] and {row["id"] for row in seen[-1]} == {row["id"] for row in rows}
