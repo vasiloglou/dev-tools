@@ -1,13 +1,16 @@
 """Historical token-accounting contract through the standalone importer."""
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/coders/scripts/usage_accounting.py"
@@ -109,6 +112,100 @@ class HistoricalUsageTest(unittest.TestCase):
         self.assertNotIn("response-1", first.decode())
         self.assertNotIn(SECRET, json.dumps(report))
         self.assertEqual(self.snapshot.stat().st_mode & 0o777, 0o600)
+
+    def backfill_config(self, *, start="2026-12-06", end="2026-12-07"):
+        config = self.base / "backfill.json"
+        config.write_text(json.dumps({
+            "start": start, "end": end,
+            "snapshot": str(self.snapshot), "codex_root": str(self.codex),
+        }))
+        self.base.chmod(0o700)
+        config.chmod(0o600)
+        return config
+
+    def backfill(self, config, expected=0):
+        result = subprocess.run([sys.executable, str(SCRIPT), "backfill",
+                                 "--repo", str(self.repo), "--config", str(config)],
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode, expected, result.stderr)
+        return json.loads(result.stdout) if expected == 0 else result.stderr
+
+    def test_backfill_can_revise_snapshot_without_moving_configured_path(self):
+        trace = self.seed()
+        config = self.backfill_config()
+        first = self.backfill(config)
+        self.assertEqual(first, self.backfill(config))
+        linked = self.base / "linked"
+        git(self.repo, "worktree", "add", "--quiet", "--detach", str(linked))
+        relative = Path(".planning/reviews/pr-1-r1/run.json")
+        rows(linked / relative, {"reviewer": "claude", "state": "done"})
+        linked_result = subprocess.run([sys.executable, str(SCRIPT), "backfill",
+                                        "--repo", str(linked), "--config", str(config)],
+                                       text=True, capture_output=True)
+        self.assertEqual(linked_result.returncode, 0, linked_result.stderr)
+        with_review = json.loads(linked_result.stdout)
+        self.assertEqual(with_review["report"]["coverage"]["reviews"]["local_only"]
+                         ["pull_request"]["claude"]["completed"], 1)
+        self.assertEqual(first, self.backfill(config))
+
+        with trace.open("a") as stream:
+            stream.write(json.dumps(codex_usage(response="late-response")) + "\n")
+        with_trace = self.backfill(config)
+        self.assertEqual(with_trace["report"]["coverage"]["observations"], 2)
+        self.assertEqual(with_trace, self.backfill(config))
+        versions = (first, with_review, with_trace)
+        self.assertEqual(len({version["snapshot"] for version in versions}), 3)
+        for version in versions:
+            saved = self.snapshot.parent / version["snapshot"]
+            self.assertEqual(hashlib.sha256(saved.read_bytes()).hexdigest(),
+                             version["report"]["snapshot_sha256"])
+
+    def test_backfill_refuses_future_end_and_accepts_current_utc_boundary(self):
+        today = datetime.now(timezone.utc).date()
+        yesterday = (today - timedelta(days=1)).isoformat()
+        config = self.backfill_config(start=yesterday, end=(today + timedelta(days=1)).isoformat())
+        self.assertIn("future UTC end date", self.backfill(config, expected=1))
+        self.assertFalse(self.snapshot.parent.exists())
+        config = self.backfill_config(start=yesterday, end=today.isoformat())
+        result = self.backfill(config)
+        self.assertEqual(result["report"]["end_utc"], today.isoformat())
+
+    def test_backfill_persists_digest_and_refuses_to_replace_tampered_receipt(self):
+        self.seed()
+        config = self.backfill_config()
+        result = self.backfill(config)
+        receipts = list(self.snapshot.parent.glob("*.sha256"))
+        self.assertEqual(len(receipts), 1)
+        receipt, = receipts
+        self.assertEqual(receipt.name, result["digest_receipt"])
+        self.assertEqual(receipt.stat().st_mode & 0o777, 0o600)
+        saved = self.snapshot.parent / result["snapshot"]
+        self.assertEqual(receipt.read_text(), hashlib.sha256(saved.read_bytes()).hexdigest() + "\n")
+        receipt.unlink()
+        self.assertEqual(self.backfill(config), result)
+
+        wrong = "0" * 64 + "\n"
+        receipt.write_text(wrong)
+        self.assertIn("digest receipt mismatch", self.backfill(config, expected=1))
+        self.assertEqual(receipt.read_text(), wrong)
+
+    def test_backfill_refuses_snapshot_tampered_before_replay(self):
+        self.seed()
+        command = runpy.run_path(str(SCRIPT))["main"]
+        namespace = command.__globals__
+        original = namespace["write_private"]
+
+        def corrupt_after_write(path, snapshot):
+            imported = original(path, snapshot)
+            path.write_bytes(path.read_bytes() + b" ")
+            return imported
+
+        config = self.backfill_config()
+        with mock.patch.dict(namespace, {"write_private": corrupt_after_write}), \
+                mock.patch("sys.stdout") as stdout, mock.patch("sys.stderr") as stderr:
+            self.assertEqual(command(["backfill", "--repo", str(self.repo), "--config", str(config)]), 1)
+        stdout.buffer.write.assert_not_called()
+        self.assertIn("snapshot digest mismatch", stderr.write.call_args_list[0].args[0])
 
     def test_unknown_model_alias_does_not_publish_raw_value(self):
         opaque = "private-account-token-sentinel"
