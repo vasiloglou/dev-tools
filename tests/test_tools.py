@@ -4370,7 +4370,8 @@ def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(proj
     assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 1
 
 
-def test_parallel_wave_needs_individual_and_combined_evidence(project):
+@pytest.mark.parametrize("owner_override", [False, True])
+def test_parallel_wave_needs_individual_and_combined_evidence(project, owner_override):
     first, module = admitted_project(project, parallel=True)
     def g(*a):
         return subprocess.check_output(["git","-c","user.name=t","-c","user.email=t@e",*a],cwd=project,text=True).strip()
@@ -4408,12 +4409,22 @@ def test_parallel_wave_needs_individual_and_combined_evidence(project):
         assert phase(project,"branch","--register",track,"--phase","01")[0] == 0
     args=("wave-accept","01","1","--candidate",tip,"--track","01-01="+a,"--track","01-02="+b)
     assert phase(project,*args)[0] == 1 and g("rev-parse","main") == base
+    optional = ("--override", "--dec", "DEC-001")
+    if owner_override:
+        code, env = phase(project, *args, *optional)
+        assert code == 1 and g("rev-parse", "main") == base, env
     finding=audit("01-wave-1",tip,True)
     assert phase(project,*args)[0] == 1 and g("rev-parse","main") == base
     assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 1
-    first.with_name("01-02-SUMMARY.md").write_text("dedup-retain: "+finding+" Retain this synthetic compatibility route.\n")
-    code,env=phase(project,*args)
-    assert code == 0,env
+    if owner_override:
+        code, env = phase(project, *args, *optional)
+        assert code == 0, env
+        finding_rows = env["data"]["override"]["findings"]
+        assert any(row["scope"] == "01-wave-1" and finding.split("/")[-1] in row["id"] for row in finding_rows)
+    else:
+        first.with_name("01-02-SUMMARY.md").write_text("dedup-retain: "+finding+" Retain this synthetic compatibility route.\n")
+        code,env=phase(project,*args)
+        assert code == 0,env
     assert g("rev-parse","main") == tip
     g("add",".planning/STATE.md");g("commit","-qm","retain track registrations")
     assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 0
@@ -4724,3 +4735,94 @@ def test_phase_entry_uses_custom_commit_checks_destination(tmp_path, with_receip
     assert code == 0 and status["data"]["readiness"]["hook"]["state"] == "managed", status
     code, advanced = phase(root, "advance", "--to", "context_approved")
     assert code == 0, advanced
+
+
+
+@pytest.mark.parametrize("decision_in_candidate", [False, True])
+def test_recorded_owner_override_replays_cross_phase_rename(project, decision_in_candidate):
+    first, module = admitted_project(project)
+
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@e", *args], cwd=project, text=True
+        ).strip()
+
+    foreign = project / ".planning/phases/02-dupes"
+    foreign.mkdir()
+    before, after = foreign / "02-OLD-NOTES.md", foreign / "02-NOTES.md"
+    protected = foreign / "02-TESTLOCK.json"
+    before.write_text("# Existing planning notes\n")
+    protected.write_text("{}\n")
+    commit(project)
+    base = git("rev-parse", "HEAD")
+    start = ("wave-start", "01", "1")
+    code, admitted = phase(project, *start)
+    assert code == 0, admitted
+    integration = admitted["data"]["integration_branch"]
+    git("switch", "-q", integration)
+    git("mv", str(before), str(after))
+    register = project / ".planning/DECISIONS.md"
+    dec = "DEC-001"
+    if decision_in_candidate:
+        dec = "DEC-002"
+        register.write_text(register.read_text() + "| DEC-002 | Owner approves the planning-file rename |\n")
+    module.write_text("def run():\n    return 2\n")
+    git("add", str(module), str(register))
+    git("commit", "-qm", "candidate with cross-phase rename")
+    tip = git("rev-parse", "HEAD")
+    git("switch", "-q", "main")
+    args = ("wave-accept", "01", "1", "--candidate", tip)
+    override = ("--override", "--dec", dec)
+    accept_path = first.parent / "01-EVIDENCE/dedup/waves/1"
+    code, default = phase(project, *args)
+    assert code == 1 and "supervisor-owned planning input" in default["error"]["message"], default
+    assert git("rev-parse", "main") == base and not list(accept_path.glob("*/accepted.json"))
+    code, absent = phase(project, *args, *override)
+    assert code == 1 and "missing packet" in absent["error"]["message"], absent
+    assert phase(project, "dedup-audit", "01-01", "--base", base, "--candidate", tip, "--driver", "codex")[0] == 0
+    assert phase(project, *args, "--override")[0] == 1
+    assert phase(project, *args, "--override", "--dec", "DEC-999")[0] == 1
+    assert phase(project, "wave-accept", "01", "1", "--candidate", base, *override)[0] == 1
+    git("switch", "-q", integration)
+    protected.write_text('{"phase":"02"}\n')
+    git("add", str(protected))
+    git("commit", "-qm", "change protected test lock")
+    unsafe = git("rev-parse", "HEAD")
+    git("switch", "-q", "main")
+    code, rejected = phase(project, "wave-accept", "01", "1", "--candidate", unsafe, *override)
+    assert code == 1 and "02-TESTLOCK.json" in rejected["error"]["message"], rejected
+    assert git("rev-parse", "main") == base
+    git("update-ref", "refs/heads/" + integration, tip, unsafe)
+    code, accepted = phase(project, *args, *override)
+    assert code == 0, accepted
+    assert git("rev-parse", "main") == tip
+    data = accepted["data"]
+    retained = data["override"]
+    assert retained["decision"] == dec and len(retained["decision_sha256"]) == 64
+    finding, = retained["findings"]
+    assert finding["from"] == before.relative_to(project).as_posix()
+    assert finding["to"] == after.relative_to(project).as_posix()
+    assert data["tracks"] == {"01-01": tip} and set(data["audits"]) == {"01-01"}
+    receipt, = accept_path.glob("*/accepted.json")
+    raw = receipt.read_bytes()
+    receipt.unlink()
+    assert phase(project, *args, *override)[0] == 0 and receipt.read_bytes() == raw
+    data["override"]["decision_sha256"] = "0" * 64
+    receipt.write_text(json.dumps(data))
+    code, stale = phase(project, "wave-start", "01", "2")
+    assert code == 1 and "override evidence changed" in stale["error"]["message"], stale
+    receipt.write_bytes(raw)
+    code, next_wave = phase(project, "wave-start", "01", "2")
+    assert code == 0, next_wave
+    git("switch", "-q", next_wave["data"]["integration_branch"])
+    module.write_text("def run():\n    return 3\n")
+    git("add", str(module))
+    git("commit", "-qm", "successor candidate")
+    successor = git("rev-parse", "HEAD")
+    git("switch", "-q", "main")
+    successor_args = ("wave-accept", "01", "2", "--candidate", successor)
+    code, missing = phase(project, *successor_args)
+    assert code == 1 and "missing packet" in missing["error"]["message"], missing
+    assert phase(project, "dedup-audit", "01-02", "--base", tip, "--candidate", successor, "--driver", "codex")[0] == 0
+    assert phase(project, *successor_args)[0] == 0
+    assert git("rev-parse", "main") == successor
