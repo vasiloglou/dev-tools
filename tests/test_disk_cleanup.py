@@ -66,7 +66,10 @@ class Box:
         (self.bin / "python3").symlink_to(sys.executable)
         self.env = {"HOME": str(self.home), "PATH": str(self.bin), "TMPDIR": str(self.temp),
                     "GIT_CONFIG_NOSYSTEM": "1", "LANG": "C"}
+        # Fixture timestamps must not race a detached Git maintenance process.
         self.git_env = {**self.env, "PATH": os.pathsep.join([str(self.bin), "/usr/bin", "/bin"]),
+                        "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "maintenance.auto",
+                        "GIT_CONFIG_VALUE_0": "false",
                         "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
                         "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid",
                         "GIT_AUTHOR_DATE": "@1700000000 +0000", "GIT_COMMITTER_DATE": "@1700000000 +0000"}
