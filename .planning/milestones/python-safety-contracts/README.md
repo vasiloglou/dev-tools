@@ -13,8 +13,8 @@ Proposed on 2026-12-06. Claude Code recommends approval of the plan at SHA-256 `
 | 1 | Fix and preserve two public failure paths | Complete locally. See [Phase 1 record](005-phase-1.md) |
 | 2 | Find related exception and cleanup paths | Complete locally. See [Phase 2 record](007-phase-2.md) |
 | 3 | Register and replay safety contracts | Complete locally. See [Phase 3 record](009-phase-3.md) |
-| 4 | Carry decisions through phases, takeover and PR | Phase and PR integration spec |
-| 5 | Measure adoption, liveness and memory | Follows Phase 4 |
+| 4 | Carry decisions through phases, takeover and PR | Complete locally. See [Phase 4 record](011-phase-4.md) |
+| 5 | Measure adoption, liveness and memory | Trial corpus and spec gate |
 | 6 | Write the GitHub Pages guide with Claude Code Fable 5.2 | Follows Phase 5 |
 
 The milestone close follows Phase 6 and uses the close review, question sweep and owner ruling in the plan.

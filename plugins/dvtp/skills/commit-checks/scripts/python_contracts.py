@@ -1,6 +1,7 @@
 """Select and replay project-owned Python safety contracts on immutable Git input."""
 
 import argparse
+from datetime import date
 import json
 import os
 from pathlib import Path
@@ -18,7 +19,8 @@ if str(HERE) not in sys.path:
 
 from check import git
 from reach_evidence import Snapshot, digest, safe
-from reach_gate import blob, commit, merge_base
+from reach_changes import local_base
+from reach_gate import blob, checked_anchor, commit, merge_base, phase_tip, pinned_locations, run as begin_anchor
 
 POLICY = ".devtools/python-safety.json"
 PYTEST_CONFIG = ("pytest.toml", ".pytest.toml", "pytest.ini", ".pytest.ini", "pyproject.toml", "tox.ini", "setup.cfg")
@@ -30,10 +32,10 @@ CASE_FIELDS = {"id", "owner", "promise", "nodeid", "watch", "inputs", "required"
 def policy(raw):
     """Validate the entire policy before treating a missing case as a retirement."""
     if raw is None:
-        return {}, []
+        return {}, [], {}
     data = json.loads(raw)
     if (not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1
-            or set(data) - {"version", "contracts", "amendments"}):
+            or set(data) - {"version", "contracts", "amendments", "waivers"}):
         raise ValueError("expected Python safety policy version 1")
     cases, grants = data.get("contracts"), data.get("amendments", [])
     if not isinstance(cases, list) or not isinstance(grants, list):
@@ -64,7 +66,18 @@ def policy(raw):
                     not isinstance(grant[field], str) or not re.fullmatch("[0-9a-f]{64}", grant[field])
                     for field in ("prior", "replacement"))):
             raise ValueError("invalid protected amendment")
-    return accepted, grants
+    waiver_list = data.get("waivers", [])
+    if not isinstance(waiver_list, list):
+        raise ValueError("waivers must be an array")
+    waivers = {}
+    for waiver in waiver_list:
+        if (not isinstance(waiver, dict) or set(waiver) != {"id", "owner", "reason", "expires"}
+                or any(not isinstance(value, str) or not value.strip() for value in waiver.values())
+                or waiver["id"] not in accepted or waiver["id"] in waivers):
+            raise ValueError("invalid protected waiver")
+        date.fromisoformat(waiver["expires"])
+        waivers[waiver["id"]] = waiver
+    return accepted, grants, waivers
 
 
 def tree_files(repo, rev):
@@ -95,11 +108,12 @@ def case_digest(case, tree):
 
 def optional_prior(path):
     if path is None:
-        return {}
+        return {}, None
     data = json.loads(path.read_bytes())
     if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("cases"), list):
         raise ValueError("prior report is not a Python safety result")
-    return {row["id"]: row.get("binding") for row in data["cases"] if isinstance(row, dict) and "id" in row}
+    bindings = {row["id"]: row.get("binding") for row in data["cases"] if isinstance(row, dict) and "id" in row}
+    return bindings, data.get("head") if isinstance(data.get("head"), str) else None
 
 
 def replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area):
@@ -164,7 +178,7 @@ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
                 "command": args, "reason": type(error).__name__, "duration": round(time.monotonic() - started, 6)}
 
 
-def compare(repo, target, head, python, prior=None, inspect=False):
+def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base=None):
     tip = commit(repo, head)
     target_rev = commit(repo, target)
     base = merge_base(repo, target_rev, tip)
@@ -178,8 +192,8 @@ def compare(repo, target, head, python, prior=None, inspect=False):
         return 0, report | {"status": "disabled"}
     trial = raw is None
     report["policy"] = digest((proposed if trial else raw).decode())
-    before, grants = policy(proposed if trial else raw)
-    after, _ = policy(proposed)
+    before, grants, waivers = policy(proposed if trial else raw)
+    after, _, _ = policy(proposed)
     old_tree, new_tree = tree_files(repo, base), tree_files(repo, tip)
     if raw is not None and target_rev != base:
         target_tree = tree_files(repo, target_rev)
@@ -190,8 +204,10 @@ def compare(repo, target, head, python, prior=None, inspect=False):
         for name in case["inputs"]:
             if name not in accepted_tree or accepted_tree[name][0] not in ("100644", "100755"):
                 raise ValueError(f"{case['id']}: accepted input must be a tracked regular file: {name}")
-    changed = {name for name in old_tree.keys() | new_tree.keys() if old_tree.get(name) != new_tree.get(name)}
-    previous = optional_prior(prior)
+    changed = changed_files(old_tree, new_tree)
+    phase_changed = changed_files(tree_files(repo, phase_base), new_tree) if phase_base and phase_base != base else set()
+    previous, last_head = optional_prior(prior)
+    report["last_observed_head"] = last_head
     runner_digest = digest(Path(__file__).read_text())
     report["runner"] = runner_digest
     status = 0
@@ -206,7 +222,8 @@ def compare(repo, target, head, python, prior=None, inspect=False):
             authorized = updated and candidate is not None and {
                 "id": name, "prior": old_fingerprint, "replacement": new_fingerprint,
             } in grants
-            if not (trial or updated or within_changes(changed, accepted)):
+            cumulative = trial or updated or within_changes(changed, accepted)
+            if not cumulative and not within_changes(phase_changed, accepted):
                 continue
             pinned = candidate if authorized else accepted
             accepted_rev = tip if trial or authorized else base
@@ -214,7 +231,8 @@ def compare(repo, target, head, python, prior=None, inspect=False):
                               {p: oid for p, oid in new_tree.items() if within(p, pinned["watch"])
                                or p in GLOBAL_INPUTS or Path(p).name == Path(__file__).name}])
             inherited = previous.get(name)
-            row = {"id": name, "owner": pinned["owner"], "required": accepted["required"],
+            row = {"id": name, "owner": pinned["owner"], "promise": pinned["promise"], "required": accepted["required"],
+                   "comparison": "cumulative" if cumulative else "phase-local",
                    "nodeid": pinned["nodeid"], "binding": binding, "accepted_inputs": old_fingerprint,
                    "candidate_inputs": new_fingerprint,
                    "evidence": "unavailable" if inherited is None else "matching hint" if inherited == binding else "stale",
@@ -228,6 +246,10 @@ def compare(repo, target, head, python, prior=None, inspect=False):
                 directory = area / f"case-{len(report['cases'])}"
                 directory.mkdir()
                 row.update(replay(repo, snapshot.root, accepted_rev, pinned, control_paths, new_tree, python, directory))
+            waiver = waivers.get(name)
+            if waiver:
+                row["waiver"] = waiver
+                row["waiver_status"] = "active" if date.today() <= date.fromisoformat(waiver["expires"]) else "expired"
             report["cases"].append(row)
             report["collected"] += row.get("collected", 0)
             report["executed"] += row.get("executed", 0)
@@ -237,10 +259,15 @@ def compare(repo, target, head, python, prior=None, inspect=False):
                 status = 2
             elif row["required"]:
                 outcome = 2 if row["result"] == "unverified" else int(
-                    row["result"] == "violation" or row["policy_change"] == "unapproved")
+                    row["result"] == "violation" and row.get("waiver_status") != "active"
+                    or row["policy_change"] == "unapproved")
                 status = max(status, outcome)
     report["selected"] = len(report["cases"])
     return (0 if trial and status == 1 else status), report | {"status": "trial" if trial else "enforced"}
+
+
+def changed_files(before, after):
+    return {name for name in before.keys() | after.keys() if before.get(name) != after.get(name)}
 
 
 def within_changes(changed, case):
@@ -249,19 +276,98 @@ def within_changes(changed, case):
     )
 
 
+def trustworthy_runner(repo, target, head, directory):
+    """Materialize the protected commit-checks unit, or use the adoption trial tool."""
+    target_rev = commit(repo, target)
+    base = merge_base(repo, target_rev, commit(repo, head))
+    trusted = base if blob(repo, base, POLICY) is not None else target_rev
+    if blob(repo, trusted, POLICY) is None:
+        return HERE / "python_contracts.py"
+    unit, _ = pinned_locations(repo, trusted)
+    if unit is None:
+        raise ValueError("install the Python safety runner at the protected policy base")
+    for filename in ("python_contracts.py", "check.py", "reach_gate.py", "reach_changes.py", "reach_evidence.py"):
+        (directory / filename).write_bytes(blob(repo, trusted, f"{unit}/scripts/{filename}", True))
+    return directory / "python_contracts.py"
+
+
+def phase_compare(repo, target, state, python, prior, inspect):
+    base = merge_base(repo, commit(repo, target), commit(repo, "HEAD"))
+    current = commit(repo, "HEAD") if inspect else phase_tip(repo, blob(repo, base, ".devtools/reachability.json"))
+    start = phase_base = None
+    if (state.is_file() or blob(repo, base, POLICY) is not None
+            or blob(repo, commit(repo, target), POLICY) is not None):
+        anchor = checked_anchor(repo, state)
+        if anchor.get("version") != 1 or anchor.get("target") != target:
+            raise ValueError("restore the recorded phase target and begin ref")
+        start = commit(repo, anchor["start"])
+        initial_base = merge_base(repo, start, commit(repo, anchor["target_sha"]))
+        if initial_base != anchor["base"]:
+            raise ValueError("the phase anchor has an inconsistent original merge base")
+        phase_base = local_base(repo, start, initial_base, base)
+    missing_prior = prior is not None and not prior.is_file()
+    code, report = compare(repo, target, current, python, None if missing_prior else prior,
+                           inspect, phase_base=phase_base)
+    report.update(phase_start=start, phase_base=phase_base,
+                  next_step="Use the released phase workflow to replay this phase against its protected base.",
+                  checkpoint="missing" if missing_prior else "available" if prior else "unspecified")
+    return code, report
+
+
+def write_report(path, result):
+    path.parent.mkdir(exist_ok=True, parents=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as directory:
+        temp = Path(directory) / "report.json"
+        temp.write_text(json.dumps(result, sort_keys=True) + "\n")
+        temp.chmod(0o600)
+        temp.replace(path)
+
+
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    cmd = commands.add_parser("compare")
-    cmd.add_argument("--repo", type=Path, default=Path.cwd())
-    cmd.add_argument("--target", required=True)
-    cmd.add_argument("--head", default="HEAD")
-    cmd.add_argument("--python", default=sys.executable)
-    cmd.add_argument("--prior", type=Path)
-    cmd.add_argument("--inspect", action="store_true")
+    for name in ("compare", "begin", "phase"):
+        cmd = commands.add_parser(name, allow_abbrev=False)
+        cmd.add_argument("--repo", type=Path, default=Path.cwd())
+        cmd.add_argument("--target", required=True)
+        cmd.add_argument("--head", default="HEAD")
+        cmd.add_argument("--python", default=sys.executable)
+        cmd.add_argument("--prior", type=Path)
+        cmd.add_argument("--inspect", action="store_true")
+        cmd.add_argument("--trusted", action="store_true")
+        cmd.add_argument("--output", type=Path)
+        if name != "compare":
+            cmd.add_argument("--state", type=Path, required=True)
     args = parser.parse_args(argv)
+    repo = args.repo.resolve()
+    python = args.python
+    if os.sep in python:
+        python = str(repo / python)
+    else:
+        python = shutil.which(python) or python
     try:
-        code, result = compare(args.repo.resolve(), args.target, args.head, args.python, args.prior, args.inspect)
+        if args.trusted:
+            with tempfile.TemporaryDirectory(prefix="trusted-python-contracts-") as tmp:
+                runner = trustworthy_runner(repo, args.target, args.head, Path(tmp))
+                child = [sys.executable, "-I", str(runner), args.command, "--repo", str(repo),
+                         "--target", args.target, "--head", args.head, "--python", python]
+                if args.inspect:
+                    child.append("--inspect")
+                for key in ("state", "prior", "output"):
+                    value = getattr(args, key, None)
+                    if value is not None:
+                        child.extend(("--" + key, str(repo / value)))
+                return subprocess.run(child, cwd=repo, timeout=180).returncode
+        if args.command == "begin":
+            code, result = 0, begin_anchor(repo, "begin", args.target, args.head, repo / args.state)
+        elif args.command == "phase":
+            code, result = phase_compare(repo, args.target, repo / args.state,
+                                         python, args.prior, args.inspect)
+        else:
+            code, result = compare(repo, args.target, args.head, python, args.prior, args.inspect)
+        if args.output:
+            write_report(repo / args.output, result)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as error:
         code, result = 2, {"version": 1, "status": "unverified", "reason": str(error)}
     print(json.dumps(result, sort_keys=True))

@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T05:49:07.083151+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": "skills/commit-checks/scripts/python_contracts.py",
+      "sha256": "100ffcfa07f1893ac930ab64f63acde6eaad03a169b5e8818a7ca54090e75088"
+    },
+    {
+      "path": "skills/dev-handoff/scripts/handoff.py",
+      "sha256": "3e85a96027ce6345354d1dca11aa12810bdbcf96c042ef0cbfb952eaea184ab3"
+    },
+    {
+      "path": "tests/test_python_safety_workflow_review.py",
+      "sha256": "6b3a9d39e6defe57cebf86b2fe8554ed163005155a0e1133e1b777b10dab44b3"
+    }
+  ],
+  "head": "850bd4a9e010976defe84025d362393f83081ac3",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Verify only the two exact r3 findings: raw failed phase reports must not suggest executing the candidate launcher, and released takeover must use the caller-selected test interpreter. The two matching tests include actual invocation. Is either prior blocker unresolved?",
+  "subject": "spec",
+  "version": 1
+}

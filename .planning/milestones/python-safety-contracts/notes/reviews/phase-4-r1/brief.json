@@ -1,0 +1,156 @@
+{
+  "base": "850bd4a",
+  "claims": [],
+  "created": "2026-12-07T05:34:31.341462+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "b709a8994c5b0a27ca84e282482a3f9b08a9d261eb95004f9b5e0c00d55be03a"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "565af466f5f4053800a0158b9cefd77968062c578387207b77b4ed1830c07a5e"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "8548eb9bf687a4681bdc5d781e70cff5994f65ee2a5d6abf44d12fdcf0a67c0d"
+    },
+    {
+      "path": ".github/workflows/gates.yml",
+      "sha256": "8ccae95ff74b85d5f6e23fbe51233c7f931577753b561020bd804e4d22ce0a38"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "75656623888449f8704e532ea43ff9b999b8b6b6be2751817885d4b833fa0a09"
+    },
+    {
+      "path": "docs/handoff.html",
+      "sha256": "fe456ab75988beabb656d1e3eee7b2a992fd7e5ca1e819df265b7d7e64b3441f"
+    },
+    {
+      "path": "examples/components-check.yml",
+      "sha256": "eab5651c247116768448210b75ceda6502afa587d7f88a3bd1d8446688d8ce85"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "4f09d7b1ed0cfc2136434b3b419555227d1be3ce9f4f59b712cd8b1151da692c"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/SKILL.md",
+      "sha256": "0e04d9b2c92dd040dd1d894b4f6e43968f1f057c91fc9f3bdaadae93b92bc21d"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/components-check.yml",
+      "sha256": "eab5651c247116768448210b75ceda6502afa587d7f88a3bd1d8446688d8ce85"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "a6e610c596b1557afb5287ae9b5d0e7fb2a401e8c864c70a7b4775c5defba6dc"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/check.py",
+      "sha256": "dd595a58e2a300efc5d5c1cb0cb9b009c973ea7e7fd6fdaaf8a3dd93ad7b40df"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/python_contracts.py",
+      "sha256": "282dab24eb0663d6ebda5f698cea041a21999315508ecdcb1dd1e32fe00516f2"
+    },
+    {
+      "path": "plugins/dvtm/skills/dev-handoff/scripts/handoff.py",
+      "sha256": "032e89c0e0ea110f90ca4fc53ecee327533add04cd0025d83e5e1cb67a2d52a9"
+    },
+    {
+      "path": "plugins/dvtm/skills/dev-takeover/SKILL.md",
+      "sha256": "480300e137213fb421ced8650e5bafe2fe9b1ef18237710655576fa7fc9ffaea"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/SKILL.md",
+      "sha256": "6f1c3aafe8eacfd7fec6f4fcaa05101950480e8bd4ef53c833a6a395f07a8618"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "9b5a38795a2a09e5e756193417e400f8c32428aaf3d8c8698d2a2a1a0d6ddeb6"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/SKILL.md",
+      "sha256": "d49abd36a17554e52b490f8f5d3317f37b91bb59b45449a53aead5aa62e9c710"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/components-check.yml",
+      "sha256": "eab5651c247116768448210b75ceda6502afa587d7f88a3bd1d8446688d8ce85"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "a6e610c596b1557afb5287ae9b5d0e7fb2a401e8c864c70a7b4775c5defba6dc"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/check.py",
+      "sha256": "dd595a58e2a300efc5d5c1cb0cb9b009c973ea7e7fd6fdaaf8a3dd93ad7b40df"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/python_contracts.py",
+      "sha256": "282dab24eb0663d6ebda5f698cea041a21999315508ecdcb1dd1e32fe00516f2"
+    },
+    {
+      "path": "plugins/dvtp/skills/dev-handoff/scripts/handoff.py",
+      "sha256": "032e89c0e0ea110f90ca4fc53ecee327533add04cd0025d83e5e1cb67a2d52a9"
+    },
+    {
+      "path": "plugins/dvtp/skills/dev-takeover/SKILL.md",
+      "sha256": "41d300855d242606e115158db8b713a24d49bdb1cdbee4c84cc156c995573421"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "0e8b9d6df8183c6b5b8d4f7bc72da2d0aeecc59cfbbbb2d5236fcd1df2518100"
+    },
+    {
+      "path": "skills/commit-checks/SKILL.md",
+      "sha256": "6b5df3fb4807f604ca32ac5d055ea831217dce13f3b84ed40c646e28e2574002"
+    },
+    {
+      "path": "skills/commit-checks/references/components-check.yml",
+      "sha256": "eab5651c247116768448210b75ceda6502afa587d7f88a3bd1d8446688d8ce85"
+    },
+    {
+      "path": "skills/commit-checks/scripts/check.py",
+      "sha256": "dd595a58e2a300efc5d5c1cb0cb9b009c973ea7e7fd6fdaaf8a3dd93ad7b40df"
+    },
+    {
+      "path": "skills/commit-checks/scripts/python_contracts.py",
+      "sha256": "282dab24eb0663d6ebda5f698cea041a21999315508ecdcb1dd1e32fe00516f2"
+    },
+    {
+      "path": "skills/dev-handoff/scripts/handoff.py",
+      "sha256": "032e89c0e0ea110f90ca4fc53ecee327533add04cd0025d83e5e1cb67a2d52a9"
+    },
+    {
+      "path": "skills/dev-takeover/SKILL.md",
+      "sha256": "9d758c9d515a728a5886e9de97063feabf4a3760d1f58d151039e48fadb79dc8"
+    },
+    {
+      "path": "skills/milestone/process-phase/SKILL.md",
+      "sha256": "8241264cad144365fc2b4ccc80f0447ec37213395ced810542df8b66bf675761"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "0e8b9d6df8183c6b5b8d4f7bc72da2d0aeecc59cfbbbb2d5236fcd1df2518100"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-4-spec.md",
+      "sha256": "ee2fcf5a938bad6ce81396e3ccad8153ed0b9f12943698f54dfc8d04b81f2fd9"
+    },
+    {
+      "path": "tests/test_python_safety_workflow.py",
+      "sha256": "ac0dc91e5ca1288e9192c290916db8376f0fe23fbee59ab63e14ac152e127179"
+    }
+  ],
+  "head": "850bd4a9e010976defe84025d362393f83081ac3",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review Phase 4's installed phase, standalone PR and takeover routes. Prioritize reproducing a false green from missing phase history, expired waiver, forged checkpoint, untrusted candidate runner, or asymmetric cumulative obligations. Judge only this integration and use focused fixtures.",
+  "subject": "phase",
+  "version": 1
+}

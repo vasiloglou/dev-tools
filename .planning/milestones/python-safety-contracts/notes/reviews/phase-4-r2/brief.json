@@ -1,0 +1,32 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T05:43:12.411416+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "e2b158e5aa849a692f0ba10a6b7e8ff545d39eb4b332a6d3f884be00c2e56370"
+    },
+    {
+      "path": "skills/commit-checks/scripts/python_contracts.py",
+      "sha256": "947b634fb3416f1f035d7de212f471fc50c983cc5e10a3d2ec052d3ff517e9c7"
+    },
+    {
+      "path": "skills/dev-handoff/scripts/handoff.py",
+      "sha256": "dd2c12b24854b97e61507616ceb3b22d072e747ae32bb05997c969313a317913"
+    },
+    {
+      "path": "tests/test_python_safety_workflow_review.py",
+      "sha256": "a3b4f4ad73a373d1b5da56f4c48d9168563a5a5448b5ee2fb307fcb1c7683b9e"
+    }
+  ],
+  "head": "850bd4a9e010976defe84025d362393f83081ac3",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Short focused Phase 4 repair review. Confirm the exact prior reproductions: a staged candidate wrapper cannot bypass protected phase execution, a late adoption can trial, missing checkpoint is visible, --trust cannot recurse, and the selected test interpreter reaches replay. Use the four focused tests and report any approval blocker.",
+  "subject": "spec",
+  "version": 1
+}

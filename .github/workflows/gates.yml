@@ -46,7 +46,10 @@ jobs:
         run: |
           merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
           runner="skills/commit-checks/scripts/check.py"
-          if git cat-file -e "$merge_base:.devtools/reachability.json"; then
+          if git cat-file -e "$BASE_SHA:.devtools/python-safety.json" && ! git cat-file -e "$merge_base:.devtools/python-safety.json"; then
+            git worktree add --quiet --detach "$RUNNER_TEMP/safety-target" "$BASE_SHA"
+            runner="$RUNNER_TEMP/safety-target/$runner"
+          elif git cat-file -e "$merge_base:.devtools/reachability.json" || git cat-file -e "$merge_base:.devtools/python-safety.json"; then
             git worktree add --quiet --detach "$RUNNER_TEMP/reach-base" "$merge_base"
             runner="$RUNNER_TEMP/reach-base/$runner"
           fi

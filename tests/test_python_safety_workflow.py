@@ -49,7 +49,7 @@ def test_workflow_recovers_after_rename_without_believing_candidate_report(proje
     assert restored["phase_start"] == failed["phase_start"]
     assert restored["last_observed_head"] == edited["head"]
     assert restored["cases"][0]["result"] == "unverified"
-    assert restored["next_command"]
+    assert "released phase workflow" in restored["next_step"]
     replay = safety(fresh, "phase", "--state", fresh_state, "--prior", fresh_report, code=1)
     assert replay["cases"][0]["result"] == "violation"
     handoff = ROOT / "skills/dev-handoff/scripts/handoff.py"
