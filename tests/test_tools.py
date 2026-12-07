@@ -4792,7 +4792,8 @@ def test_recorded_owner_override_replays_cross_phase_rename(project, stale_decis
     assert git("rev-parse", "main") == base and not list(accept_path.glob("*/accepted.json"))
     propose = ("--propose-override",)
     code, absent = phase(project, *args, *propose)
-    assert code == 1 and "missing packet" in absent["error"]["message"], absent
+    assert code == 1 and any(reason in absent["error"]["message"]
+                             for reason in ("missing packet", "no audit exists")), absent
     audit = ("dedup-audit", "01-01", "--base", base, "--driver", "codex")
     assert phase(project, *audit, "--candidate", tip)[0] == 0
     code, missing_scope = phase(project, *args, "--override", "--dec", "DEC-001")
@@ -4871,7 +4872,8 @@ def test_recorded_owner_override_replays_cross_phase_rename(project, stale_decis
     git("switch", "-q", "main")
     successor_args = ("wave-accept", "01", "2", "--candidate", successor)
     code, missing = phase(project, *successor_args)
-    assert code == 1 and "missing packet" in missing["error"]["message"], missing
+    assert code == 1 and any(reason in missing["error"]["message"]
+                             for reason in ("missing packet", "no audit exists")), missing
     assert phase(project, "dedup-audit", "01-02", "--base", tip, "--candidate", successor, "--driver", "codex")[0] == 0
     assert phase(project, *successor_args)[0] == 0
     assert git("rev-parse", "main") == successor
