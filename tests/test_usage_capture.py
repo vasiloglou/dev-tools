@@ -108,13 +108,27 @@ class CaptureTest(unittest.TestCase):
         source.write_bytes(first.read_bytes())
         day = datetime.now(timezone.utc).date()
         from datetime import timedelta
-        report = json.loads(self.invoke(HISTORY, ["import", "--repo", self.repo,
-                            "--start", day.isoformat(), "--end", (day + timedelta(days=1)).isoformat(),
-                            "--snapshot", self.base/"private-replay"/"observations.json",
-                            "--codex-root", self.traces, "--journal", self.journal]))
+        snapshot = self.base / "private-replay" / "observations.json"
+        imported = self.invoke(HISTORY, ["import", "--repo", self.repo,
+                               "--start", day.isoformat(), "--end", (day + timedelta(days=1)).isoformat(),
+                               "--snapshot", snapshot, "--codex-root", self.traces, "--journal", self.journal])
+        report = json.loads(imported)
+        replayed = self.invoke(HISTORY, ["report", "--snapshot", snapshot,
+                              "--sha256", report["snapshot_sha256"]])
+        self.assertEqual(replayed, imported)
         self.assertEqual(report["coverage"]["observations"], 2)
         self.assertEqual(report["totals"]["fresh_input"]["known"], 80)
         self.assertEqual(report["coverage"]["assigned_by_phase"], {"phase-1": 1, "phase-2": 1})
+
+    def test_milestone_only_capture(self):
+        self.invoke(CAPTURE, ["arm", "--journal", self.journal, "--repo", self.repo,
+                              "--milestone", "fixture", "--role", "planning"])
+        self.hook("codex", "UserPromptSubmit")
+        trace = self.codex_trace("turn-a", "response-a", 40)
+        self.hook("codex", "Stop", path=trace)
+        observation = self.state()["runs"][0]["observations"][0]
+        self.assertEqual((observation["scope"], observation["milestone"], observation["phase"],
+                          observation["role"]), ("milestone", "fixture", None, "planning"))
 
     def test_conflicting_phase_bindings_remain_unassigned(self):
         self.arm("phase-1")

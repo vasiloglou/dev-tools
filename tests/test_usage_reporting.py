@@ -3,6 +3,7 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -22,11 +23,11 @@ def event(label, provider, model, *, milestone="accounting", phase="phase-1", ba
           tier="standard_short", ttl=None, tokens=(100, 40, 10, 20, 5)):
     return {
         "id": sha256(label.encode()).hexdigest(), "session": None,
-        "source_version": "synthetic-v1", "timestamp": "2026-12-06T12:00:00+00:00",
+        "source_version": "0.174.0-alpha.17" if provider == "openai" else "2.1.334", "timestamp": "2026-12-06T12:00:00+00:00",
         "harness": "codex" if provider == "openai" else "claude",
         "provider": provider, "model": model, "model_basis": basis, "tier": tier, "cache_write_ttl": ttl,
         "milestone": milestone, "phase": phase, "role": "implementation",
-        "scope": "phase" if phase else "project", "scope_basis": "explicit_binding",
+        "scope": "phase" if phase else "milestone" if milestone else "project", "scope_basis": "explicit_binding",
         "usage_basis": "observed",
         "tokens": dict(zip(("fresh_input","cache_read","cache_write","output","reasoning_output"), tokens)),
     }
@@ -40,16 +41,16 @@ class UsageReportTest(unittest.TestCase):
         self.snapshot = self.base / "snapshot.json"
         self.observations = [
             event("openai", "openai", "gpt-6.2-sol", ttl="30m"),
-            event("anthropic", "anthropic", "claude-opus-4.8", phase="phase-2", ttl="5m",
+            event("anthropic", "anthropic", "claude-opus-4-8", phase="phase-2", ttl="5m",
                   tokens=(50,40,10,10,3)),
-            event("unknown-ttl", "anthropic", "claude-opus-4.8", phase=None, milestone=None,
+            event("unknown-ttl", "anthropic", "claude-opus-4-8", phase=None, milestone=None,
                   tokens=(1,2,3,4,None)),
             event("unknown-tier", "openai", "gpt-6.2-sol", milestone="other", tier=None, ttl="30m",
                   tokens=(7,2,0,11,1)),
             event("declared", "openai", "gpt-6.2-sol", basis="declared", ttl="30m",
                   tokens=(5,0,0,3,1)),
             event("missing-rate", "openai", "gpt-6.2-terra", ttl="30m", tokens=(3,0,0,2,1)),
-            event("unknown-output", "anthropic", "claude-opus-4.8", ttl="5m",
+            event("unknown-output", "anthropic", "claude-opus-4-8", ttl="5m",
                   tokens=(2,0,0,None,None)),
         ]
         self.data = {"schema_version":1, "start_utc":"2026-12-06", "end_utc":"2026-12-07",
@@ -88,11 +89,64 @@ class UsageReportTest(unittest.TestCase):
         reference=self.call("--sha256",expected)
         self.assertEqual(reference.returncode,0,reference.stderr)
         for plugin in ("dvtm","dvtp"):
-            copy=ROOT/"plugins"/plugin/"skills/coders/scripts/usage_accounting.py"
+            installed = self.base / plugin / "skills/coders/scripts"
+            installed.mkdir(parents=True)
+            copy = installed / SCRIPT.name
+            shutil.copyfile(ROOT / "plugins" / plugin / "skills/coders/scripts" / SCRIPT.name, copy)
             output=self.call("--sha256",expected,script=copy)
             self.assertEqual(output.returncode,0,output.stderr)
             self.assertEqual(output.stdout,reference.stdout)
         self.assertEqual(self.call("--sha256","0"*64).returncode,1)
+
+    def test_milestone_only_rollup_and_no_price(self):
+        self.observations[:] = [
+            event("milestone", "openai", "gpt-6.2-sol", phase=None, tier=None),
+        ]
+        self.write()
+        outcome = self.call("--rollups", "--prices", RATES)
+        self.assertEqual(outcome.returncode, 0, outcome.stderr)
+        report = json.loads(outcome.stdout)
+        self.assertIsNone(report["pricing"]["estimated_usd"])
+        self.assertEqual(report["coverage"]["unassigned_phase"], 1)
+        rollups = report["rollups"]
+        self.assertEqual(rollups["milestones"][0]["unassigned_phase"]["observations"], 1)
+        self.assertEqual(rollups["unassigned"]["observations"], 0)
+        self.assertEqual(rollups["phases"], [])
+
+    def test_replay_timestamp_and_equivalent_cache_duration(self):
+        row = event("claude", "anthropic", "claude-opus-4-8", ttl="60m")
+        row["timestamp"] = "2026-12-06T12:00:00Z"
+        self.observations[:] = [row]
+        self.write()
+        outcome = self.call("--prices", RATES)
+        self.assertEqual(outcome.returncode, 0, outcome.stderr)
+        pricing = json.loads(outcome.stdout)["pricing"]
+        self.assertEqual(pricing["estimated_usd"], "0.00112")
+        row["cache_write_ttl"] = "10m"
+        self.write()
+        outcome = self.call("--prices", RATES)
+        self.assertEqual(json.loads(outcome.stdout)["pricing"]["unpriced"],
+                         {"missing_cache_write_rate": 1})
+
+    def test_wrong_provider_and_scope_bindings(self):
+        self.observations[:] = [event("wrong-provider", "anthropic", "gpt-6.2-sol", ttl="5m")]
+        self.write()
+        outcome = self.call("--prices", RATES)
+        self.assertEqual(outcome.returncode, 0, outcome.stderr)
+        pricing = json.loads(outcome.stdout)["pricing"]
+        self.assertEqual(pricing["unpriced"], {"unmeasured_model": 1})
+        self.assertEqual(pricing["unpriced_tokens"]["fresh_input"]["known"], 100)
+        self.observations[0]["scope"] = "project"
+        self.write()
+        self.assertEqual(self.call().returncode, 1)
+
+    def test_pending_capture_statuses_replay(self):
+        self.data["capture"] = {"statuses": {"open": 1, "superseded": 1},
+                                "unavailable": 2, "issues": {"ambiguous_start": 1}}
+        self.write()
+        outcome = self.call()
+        self.assertEqual(outcome.returncode, 0, outcome.stderr)
+        self.assertEqual(json.loads(outcome.stdout)["coverage"]["capture"], self.data["capture"])
 
     def test_invalid_privacy_and_counter_shapes_are_refused(self):
         self.observations[0]["tokens"]["output"]=-1

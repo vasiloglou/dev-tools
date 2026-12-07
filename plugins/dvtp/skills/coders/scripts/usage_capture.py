@@ -66,7 +66,7 @@ def transaction(location, worktree):
 
 
 def arm(location, repo, milestone, phase, role):
-    if not SLUG.fullmatch(milestone) or not PHASE.fullmatch(phase) or role not in ROLES:
+    if not SLUG.fullmatch(milestone) or (phase is not None and not PHASE.fullmatch(phase)) or role not in ROLES:
         raise ValueError("invalid milestone, phase or role")
     worktree = history.git_owner(repo.resolve())
     if worktree is None:
@@ -99,8 +99,8 @@ def start_run(state, key, harness, session, turn, at, role=None):
 
 
 def annotate(row, run, role=None):
-    return {**row, "milestone": run["milestone"], "phase": run["phase"], "scope": "phase",
-            "scope_basis": "explicit_binding", "role": role or run["role"], "run": run["id"]}
+    return {**row, "milestone": run["milestone"], "phase": run["phase"],
+            "scope": "phase" if run["phase"] else "milestone", "scope_basis": "explicit_binding", "role": role or run["role"], "run": run["id"]}
 
 
 def measure_trace(harness, raw_path, root, worktree, run, ended, event, child=False):
@@ -312,7 +312,7 @@ def main(argv=None):
     armer.add_argument("--journal", type=Path, required=True)
     armer.add_argument("--repo", type=Path, default=Path.cwd())
     armer.add_argument("--milestone", required=True)
-    armer.add_argument("--phase", required=True)
+    armer.add_argument("--phase", help="omit for work spanning the milestone")
     armer.add_argument("--role", choices=ROLES, default="implementation")
     observer = sub.add_parser("hook")
     observer.add_argument("--journal", type=Path, required=True)

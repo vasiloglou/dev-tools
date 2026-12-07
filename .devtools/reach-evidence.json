@@ -1,8 +1,6 @@
 {
-  "version": 1,
   "rows": {
-    "0931ed61d907fc9b2af7dd9bb5552716ed79a566fc90bb81e5a4f38a179dc1c7": {
-      "disposition": "Building plugins reads the shipped files. The installer copies the new reachability runtime; the fresh-clone fixture exercises that change.",
+    "067cf9a8827eaa4a2c3a64abea960435b56101ca23b8c1d9714a5b0f50d5ad7a": {
       "base": {
         "argv": [
           "--check"
@@ -10,482 +8,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "cbe7e9b0237dc43264bafcdbe0cdc5d3584a672dd4f9d148af3893c5e27e234c": {
-      "disposition": "Building plugins copies the analyzer without invoking inference. The focused analyzer tests and five published witness rows exercise the changed inference paths.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "ef4b8aa769bee1c6870127364b90796efbbc268869de1c52e8356e6116b810e6": {
-      "disposition": "Building plugins copies the analyzer without invoking inference. The focused analyzer tests and five published witness rows exercise the changed inference paths.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "33a9efeed76c7c8e47dd635bea148843c99532efb827ede9cb3c99d05a493809": {
-      "disposition": "The measure span at base lines 413\u2013413 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "62354716d33167394e7384dfd9fbe6c4b4aac9ee990f6c85046c692aad42d6e8": {
-      "disposition": "The measure span at base lines 415\u2013415 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "9de072f1ef9c72e6ba6ae36b5014f4a0d5b979b6a544a5093df3ef8cd4b41ea4": {
-      "disposition": "The measure span at base lines 417\u2013418 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "38febe9991d5de19c8ed3959b8d6b0b8944fd67b7e3f732461b82d092ce29123": {
-      "disposition": "The measure span at base lines 440\u2013440 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "c1fa8f0b6157831eb78f1ce7c81d2dbb7620f705c4244748c31110db5d69a037": {
-      "disposition": "The measure span at base lines 442\u2013442 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "8d0234aee441df8350c7fc396499f892fb93b36200893dafd429a696e1394de6": {
-      "disposition": "The measure span at base lines 444\u2013445 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "6702a50931202ceb1c6c22eb983837dc6d933bda8e70838b4bbc74e0d5429b29": {
-      "disposition": "The build root packages reach_gate.py; it does not invoke the verifier resolver. Both accepted locations and refusal on absence remain in pinned_verifier; real phase/PR checks exercise them in test_reach_gate.py.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "6d7c0e39c2531516da6e4ba753b86d055f76f5b52dd969b9f5d76a993eb2d475": {
-      "disposition": "The build root packages reach_gate.py; it does not invoke the verifier resolver. Both accepted locations and refusal on absence remain in pinned_verifier; real phase/PR checks exercise them in test_reach_gate.py.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "1b34fad941cefeefeb97837d2ac4affa6d13e0cab230d3502c7abd551fd89929": {
-      "disposition": "The build root packages reach_gate.py; it does not invoke the verifier resolver. Both accepted locations and refusal on absence remain in pinned_verifier; real phase/PR checks exercise them in test_reach_gate.py.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "8b7d24748f39b351deeb1b4e4a208863e76edd89efca0ad5b76fbe150989ea60": {
-      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "a5950c1616c580da257fa88ffe96b9b378905ed07a89069f40273ba204f7d670": {
-      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "d79ce132b4d9d1e347293e35bee32c3496c2a47f8ddd376214257f7857212623": {
-      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b64617ec1891543a337b36b67952d06d2168f0b57140772fecd7fb33085c0bd7": {
-      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "f1a72fb3425f116b7df045400f407ebde9c8b5f59c478c370499ab1be9dfda6c": {
-      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "943c241efc8ae9018b42bf3f324842fa1aca4c41e0e978c7884aee2d39914e23": {
-      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "136c4a62343aea5bf72d6f4b4e581d528000bfadaee00331d6ecd152a6a5c099": {
-      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "86ff7a99fc667b428851de85b4cc4569aa888c9a6c640ca500778fd6d478abb2": {
-      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b4d03b1364803b29a5dd00d8abefc0c76883bcbe0e86a3ee765b8ef7a5529080": {
-      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "a63dddf4210c766b97f5532c5d60a46367faf208c5bd7c5561dca2eaf2ee611f": {
-      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "3ed6a3605eac75a4d83fae490c366b53d3cb2229a680da80cb903e0d84f3d5e6": {
-      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b5038cebf743af50d571f1154a68dbe5099b215c9e0351389d457df4a46da0f2": {
-      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4d602a4cd54bf4aff42f63eb7e6e353626bfddaedc2ba3a4d06521b605654faf": {
-      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "85f83f3b62ecf1512cb7a349e7355f871402827d91d9bef2a4523588591f78b9": {
-      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "f5c887967ab2a1962a63d0b52296c8bb6f5cfe47e0cbe13d225fa782cf08169c": {
-      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "d933527c5b8e3ba43f4e6f157648fda8e8af3fe81b8922e79de33d48baceae08": {
-      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "a005c84e0587581e872d9d9bcbd9bd61558a3aa8b4e1324ab875f187f5c179d5": {
-      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
       "head": {
         "argv": [
           "--check"
@@ -495,14 +18,14 @@
       }
     },
     "086df8d973de3e676d7da80ae0b81359581ef7978301dca87a0babd259733a29": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
       "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
       "head": {
         "argv": [
           "--check"
@@ -511,8 +34,7 @@
         "stdout": ""
       }
     },
-    "42e56cfdfb042d7532521503b706d917a1a4ad0a012cd2d97083df3ba337bd5b": {
-      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+    "0931ed61d907fc9b2af7dd9bb5552716ed79a566fc90bb81e5a4f38a179dc1c7": {
       "base": {
         "argv": [
           "--check"
@@ -520,6 +42,7 @@
         "expect": 0,
         "stdout": ""
       },
+      "disposition": "Building plugins reads the shipped files. The installer copies the new reachability runtime; the fresh-clone fixture exercises that change.",
       "head": {
         "argv": [
           "--check"
@@ -528,8 +51,7 @@
         "stdout": ""
       }
     },
-    "553b2237225186cf0a20d645ffca239bb0af8afbda602e9ded29a3f74e9da81b": {
-      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+    "136c4a62343aea5bf72d6f4b4e581d528000bfadaee00331d6ecd152a6a5c099": {
       "base": {
         "argv": [
           "--check"
@@ -537,6 +59,7 @@
         "expect": 0,
         "stdout": ""
       },
+      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
       "head": {
         "argv": [
           "--check"
@@ -545,8 +68,7 @@
         "stdout": ""
       }
     },
-    "a6301f2eef5f353946ee3d8805d00cf89570f1fb9a9760931b623908e38be1cf": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+    "1b34fad941cefeefeb97837d2ac4affa6d13e0cab230d3502c7abd551fd89929": {
       "base": {
         "argv": [
           "--check"
@@ -554,6 +76,7 @@
         "expect": 0,
         "stdout": ""
       },
+      "disposition": "The build root packages reach_gate.py; it does not invoke the verifier resolver. Both accepted locations and refusal on absence remain in pinned_verifier; real phase/PR checks exercise them in test_reach_gate.py.",
       "head": {
         "argv": [
           "--check"
@@ -562,8 +85,7 @@
         "stdout": ""
       }
     },
-    "d6b67d7b905d9cf273ce5d72379b10827904906e99adf7c669885131dcb0897e": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+    "1e017f49b9895d0a613fe4fef94da9dc62aea0f07c107182085fb3916a4402e2": {
       "base": {
         "argv": [
           "--check"
@@ -571,380 +93,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "732ad506cc5aab126c40a205651c949853b4d96a89c7374eb16807bf72f9ced3": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "eefe6d953db6e52eb748f20db938965b6357315e0df9e5c74c0fc85803bdc722": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "067cf9a8827eaa4a2c3a64abea960435b56101ca23b8c1d9714a5b0f50d5ad7a": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "33a300821482ea103414d98773d0d01ce7e5fad904233e0f4532c3036859835f": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "f593df3e99724f98bb990dbc309b761f2e96696b3dcf8244fcdd2d90b5ecd6b3": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "9f351bca2dc5026739eb436a4846e4f5426741240ed158791d2e519a560a93e1": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4693c664dd18f464f25942caa7288a3c6326ff0d3018e88523e673ac6de39eaa": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "631b07c32a6cdd3ce84de1c1b5360b122fb8033eb8bdd3777d97354c4c0c4370": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "d5ab6fc3f98578b05e6a73af02473575bc1ffd21c5befdb9c695cfb3f0029527": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "476041d49f90d21a422d00c42b4fd71e9d98ce1e5c3e193453c36ff9b4ba1f21": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "9e7cdbf4d86f343b26cbbf33823a88d8e6268c4c023be152e070bc576a626116": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "dd4a8e07eefab52ded565b007770aaf1ec7d1b39bed569127be6576f7dd9792a": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "98cf0b3217ef7e03abd5a11d6764403362ed492e4daae2ef07046805c843710b": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "f192a3212bb07019b92907174520f6e3b93c55408e620a034478887cdaa63a78": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "c313ecd5b792b18dab86d82bd60e643c173722c21009e9b485e0eeab699b3ae6": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "47fb69f80166436a7cd247d6a205a9fce65389e6ea7feaf1867f40d2e4808e07": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "ea2f34314ab1b24fe4acaafafb24431a1506f2b085506190636e7f5e6165e248": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b5612c5cf851e83c3e97294bd23ce4d2dce1071de4e305c9389f4d1886e2673c": {
-      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4eb2f72f09afab38f8f8ce5b38e98aed7750355fcc6528b7a87126694d41d25a": {
-      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 247\u2013247.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "56b46febd51aa0abdd3429923ba39e119b2d2e3c8ef1e068eaa132221188b3eb": {
-      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 249\u2013249.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "418456c50626ede371538e3bb85754a18a0f429d3948cc39cc2969c6a217860e": {
-      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 255\u2013255.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "a53b583c973a80c255b0c58effb8d78e71c9188fbeb75f08ce9cad994ca104af": {
-      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 257\u2013263.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
+      "disposition": "The build root copies the affected script into both plugins. Its artifact check replays the packaging invocation. The focused review and capture fixtures exercise default and opted-in stream handling.",
       "head": {
         "argv": [
           "--check"
@@ -954,14 +103,14 @@
       }
     },
     "2c40bdb1579187c0a839041f7de69077325072cf7b23d5c86cc99c3ecf78a830": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
       "disposition": "The build root copies the review helper without launching reviewers. The wrapper preserves the default execution and delegates opted-in streams. Synthetic tests run both launch modes and verify the retained review digest.",
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
       "head": {
         "argv": [
           "--check"
@@ -970,8 +119,7 @@
         "stdout": ""
       }
     },
-    "d3859a898a9f747f69ec8f8f6a836c4d85197be89e805103279316ff13767839": {
-      "disposition": "The build root copies the historian without running its provider adapter. The installed-writer and synthetic controls cover the expanded Codex version selection.",
+    "33a300821482ea103414d98773d0d01ce7e5fad904233e0f4532c3036859835f": {
       "base": {
         "argv": [
           "--check"
@@ -979,6 +127,7 @@
         "expect": 0,
         "stdout": ""
       },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
       "head": {
         "argv": [
           "--check"
@@ -987,8 +136,7 @@
         "stdout": ""
       }
     },
-    "ab3bf1309bf543b72feb80d680c69990051abf325fde4d1585df87b1c7a46d59": {
-      "disposition": "The build root packages the historical command without invoking import. The same public command is exercised with and without opt-in journal evidence.",
+    "33a9efeed76c7c8e47dd635bea148843c99532efb827ede9cb3c99d05a493809": {
       "base": {
         "argv": [
           "--check"
@@ -996,6 +144,7 @@
         "expect": 0,
         "stdout": ""
       },
+      "disposition": "The measure span at base lines 413\u2013413 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
       "head": {
         "argv": [
           "--check"
@@ -1004,8 +153,7 @@
         "stdout": ""
       }
     },
-    "94f745fd989e4d016b41a6d4237c3467395e4f232570708c22a344bf898f9252": {
-      "disposition": "The build root copies the historian without opening transcripts. Historical and phase capture fixtures exercise the existing import and the new turn identity.",
+    "38febe9991d5de19c8ed3959b8d6b0b8944fd67b7e3f732461b82d092ce29123": {
       "base": {
         "argv": [
           "--check"
@@ -1013,6 +161,7 @@
         "expect": 0,
         "stdout": ""
       },
+      "disposition": "The measure span at base lines 440\u2013440 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
       "head": {
         "argv": [
           "--check"
@@ -1021,8 +170,7 @@
         "stdout": ""
       }
     },
-    "8ffd86ac5a4e6741139d4b9f5595045030b4052bdf6f4fca7afdc16739c62df7": {
-      "disposition": "The build root copies the historian without opening transcripts. Historical and phase capture fixtures exercise the existing import and the new turn identity.",
+    "3ed6a3605eac75a4d83fae490c366b53d3cb2229a680da80cb903e0d84f3d5e6": {
       "base": {
         "argv": [
           "--check"
@@ -1030,6 +178,92 @@
         "expect": 0,
         "stdout": ""
       },
+      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "418456c50626ede371538e3bb85754a18a0f429d3948cc39cc2969c6a217860e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 255\u2013255.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "42e56cfdfb042d7532521503b706d917a1a4ad0a012cd2d97083df3ba337bd5b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4693c664dd18f464f25942caa7288a3c6326ff0d3018e88523e673ac6de39eaa": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "476041d49f90d21a422d00c42b4fd71e9d98ce1e5c3e193453c36ff9b4ba1f21": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "47fb69f80166436a7cd247d6a205a9fce65389e6ea7feaf1867f40d2e4808e07": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
       "head": {
         "argv": [
           "--check"
@@ -1039,7 +273,6 @@
       }
     },
     "48695e1fc1fadab00acd6c3d0a94330f21fe2a946866977b22918e6e0047461e": {
-      "disposition": "The build root copies the review helper without launching reviewers. The wrapper preserves the default execution and delegates opted-in streams. Synthetic tests run both launch modes and verify the retained review digest.",
       "base": {
         "argv": [
           "--check"
@@ -1047,6 +280,806 @@
         "expect": 0,
         "stdout": ""
       },
+      "disposition": "The build root copies the review helper without launching reviewers. The wrapper preserves the default execution and delegates opted-in streams. Synthetic tests run both launch modes and verify the retained review digest.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4d602a4cd54bf4aff42f63eb7e6e353626bfddaedc2ba3a4d06521b605654faf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4eb2f72f09afab38f8f8ce5b38e98aed7750355fcc6528b7a87126694d41d25a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 247\u2013247.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "553b2237225186cf0a20d645ffca239bb0af8afbda602e9ded29a3f74e9da81b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "56b46febd51aa0abdd3429923ba39e119b2d2e3c8ef1e068eaa132221188b3eb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 249\u2013249.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "62354716d33167394e7384dfd9fbe6c4b4aac9ee990f6c85046c692aad42d6e8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The measure span at base lines 415\u2013415 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "631b07c32a6cdd3ce84de1c1b5360b122fb8033eb8bdd3777d97354c4c0c4370": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "659403a134c403da56215d75d60cc8c7ac4c3256d90a47966d4df64e2f3dbca8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the affected script into both plugins. Its artifact check replays the packaging invocation. The focused capture fixtures exercise phase and milestone-only bindings, plus unrelated-worktree isolation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6702a50931202ceb1c6c22eb983837dc6d933bda8e70838b4bbc74e0d5429b29": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root packages reach_gate.py; it does not invoke the verifier resolver. Both accepted locations and refusal on absence remain in pinned_verifier; real phase/PR checks exercise them in test_reach_gate.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6d7c0e39c2531516da6e4ba753b86d055f76f5b52dd969b9f5d76a993eb2d475": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root packages reach_gate.py; it does not invoke the verifier resolver. Both accepted locations and refusal on absence remain in pinned_verifier; real phase/PR checks exercise them in test_reach_gate.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "732ad506cc5aab126c40a205651c949853b4d96a89c7374eb16807bf72f9ced3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "85f83f3b62ecf1512cb7a349e7355f871402827d91d9bef2a4523588591f78b9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "86ff7a99fc667b428851de85b4cc4569aa888c9a6c640ca500778fd6d478abb2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8b7d24748f39b351deeb1b4e4a208863e76edd89efca0ad5b76fbe150989ea60": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8d0234aee441df8350c7fc396499f892fb93b36200893dafd429a696e1394de6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The measure span at base lines 444\u2013445 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8ffd86ac5a4e6741139d4b9f5595045030b4052bdf6f4fca7afdc16739c62df7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the historian without opening transcripts. Historical and phase capture fixtures exercise the existing import and the new turn identity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "943c241efc8ae9018b42bf3f324842fa1aca4c41e0e978c7884aee2d39914e23": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "94f745fd989e4d016b41a6d4237c3467395e4f232570708c22a344bf898f9252": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the historian without opening transcripts. Historical and phase capture fixtures exercise the existing import and the new turn identity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "98cf0b3217ef7e03abd5a11d6764403362ed492e4daae2ef07046805c843710b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9de072f1ef9c72e6ba6ae36b5014f4a0d5b979b6a544a5093df3ef8cd4b41ea4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The measure span at base lines 417\u2013418 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9e7cdbf4d86f343b26cbbf33823a88d8e6268c4c023be152e070bc576a626116": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9f351bca2dc5026739eb436a4846e4f5426741240ed158791d2e519a560a93e1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a005c84e0587581e872d9d9bcbd9bd61558a3aa8b4e1324ab875f187f5c179d5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a53b583c973a80c255b0c58effb8d78e71c9188fbeb75f08ce9cad994ca104af": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The plugin builder copies the upgrade inspector without executing inspect_project. A build check replays packaging on both revisions. test_enabled_plugin_takes_precedence_over_standalone exercises current and former plugin IDs for the phase-wiring decision covering base lines 257\u2013263.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a5950c1616c580da257fa88ffe96b9b378905ed07a89069f40273ba204f7d670": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a6301f2eef5f353946ee3d8805d00cf89570f1fb9a9760931b623908e38be1cf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a63dddf4210c766b97f5532c5d60a46367faf208c5bd7c5561dca2eaf2ee611f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ab3bf1309bf543b72feb80d680c69990051abf325fde4d1585df87b1c7a46d59": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root packages the historical command without invoking import. The same public command is exercised with and without opt-in journal evidence.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b4d03b1364803b29a5dd00d8abefc0c76883bcbe0e86a3ee765b8ef7a5529080": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b5038cebf743af50d571f1154a68dbe5099b215c9e0351389d457df4a46da0f2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b5612c5cf851e83c3e97294bd23ce4d2dce1071de4e305c9389f4d1886e2673c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b64617ec1891543a337b36b67952d06d2168f0b57140772fecd7fb33085c0bd7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c1fa8f0b6157831eb78f1ce7c81d2dbb7620f705c4244748c31110db5d69a037": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The measure span at base lines 442\u2013442 is unchanged. The plugin build copies the worker without walking disk entries. The disk-cleanup suite exercises the changed identity digest on Linux.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c313ecd5b792b18dab86d82bd60e643c173722c21009e9b485e0eeab699b3ae6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "cbe7e9b0237dc43264bafcdbe0cdc5d3584a672dd4f9d148af3893c5e27e234c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Building plugins copies the analyzer without invoking inference. The focused analyzer tests and five published witness rows exercise the changed inference paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d3859a898a9f747f69ec8f8f6a836c4d85197be89e805103279316ff13767839": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the historian without running its provider adapter. The installed-writer and synthetic controls cover the expanded Codex version selection.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d5ab6fc3f98578b05e6a73af02473575bc1ffd21c5befdb9c695cfb3f0029527": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d6b67d7b905d9cf273ce5d72379b10827904906e99adf7c669885131dcb0897e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d79ce132b4d9d1e347293e35bee32c3496c2a47f8ddd376214257f7857212623": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d933527c5b8e3ba43f4e6f157648fda8e8af3fe81b8922e79de33d48baceae08": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dd4a8e07eefab52ded565b007770aaf1ec7d1b39bed569127be6576f7dd9792a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ea2f34314ab1b24fe4acaafafb24431a1506f2b085506190636e7f5e6165e248": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "eefe6d953db6e52eb748f20db938965b6357315e0df9e5c74c0fc85803bdc722": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ef4b8aa769bee1c6870127364b90796efbbc268869de1c52e8356e6116b810e6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Building plugins copies the analyzer without invoking inference. The focused analyzer tests and five published witness rows exercise the changed inference paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f192a3212bb07019b92907174520f6e3b93c55408e620a034478887cdaa63a78": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f1a72fb3425f116b7df045400f407ebde9c8b5f59c478c370499ab1be9dfda6c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f593df3e99724f98bb990dbc309b761f2e96696b3dcf8244fcdd2d90b5ecd6b3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f5c887967ab2a1962a63d0b52296c8bb6f5cfe47e0cbe13d225fa782cf08169c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
       "head": {
         "argv": [
           "--check"
@@ -1055,5 +1088,6 @@
         "stdout": ""
       }
     }
-  }
+  },
+  "version": 1
 }

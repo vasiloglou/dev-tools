@@ -17,7 +17,7 @@
     },
     {
       "provider": "anthropic",
-      "model": "claude-opus-4.8",
+      "model": "claude-opus-4-8",
       "tier": "standard_short",
       "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "effective_as_of": "2026-12-06",

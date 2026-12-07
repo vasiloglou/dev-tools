@@ -4,12 +4,14 @@
 import argparse
 from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
+from decimal import Decimal, localcontext
 from functools import lru_cache
 from hashlib import sha256
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -527,6 +529,302 @@ def write_private(path, snapshot):
     return snapshot
 
 
+SNAPSHOT_ISSUES = {
+    "unusable_header", "unresolved_scope_files", "unreadable_or_malformed_source",
+    "malformed_rows", "unresolved_scope_rows", "invalid_usage", "snapshot_only",
+    "unsupported_cache_write", "unsupported_source", "unavailable_usage", "duplicate_rows",
+    "conflicting_identity", "conflicting_binding", "excluded_capture_runs", "overlap_suppressed",
+}
+CAPTURE_ISSUES = {
+    "missing_transcript", "unconfigured_trace_root", "outside_trace_root", "unconfirmed_child",
+    "no_matching_native_rows", "missing_review_usage", "invalid_review_usage", "ambiguous_start",
+    "late_child", "unmatched_lifecycle",
+}
+ROLE_VALUES = {
+    "unknown", "implementation", "planning", "verification", "repair", "orchestration",
+    "review", "trial", "subagent",
+}
+MODEL_BASES = {
+    "unknown", "reported", "declared", "pseudonymous_alias", "sampling_or_configured",
+    "transcript_model", "review_result_model",
+}
+PRICE_SOURCES = {
+    "openai": "https://developers.openai.com/api/docs/pricing?latest-pricing=standard",
+    "anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
+}
+LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}")
+PHASE = re.compile(r"phase-[0-9]+[a-z]?")
+TTL = re.compile(r"[1-9][0-9]{0,2}[mh]")
+VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.]+)?")
+AMOUNT = re.compile(r"(?:0|[1-9][0-9]{0,5})(?:\.[0-9]{1,8})?")
+BILLABLE_BUCKETS = BUCKETS[:4]
+
+
+def shape(value, required, optional=()):
+    if (not isinstance(value, dict) or not set(required) <= value.keys()
+            or value.keys() - set(required) - set(optional)):
+        raise ValueError("invalid object shape")
+
+
+def count_map(value, allowed):
+    shape(value, (), allowed)
+    if any(type(count) is not int or count < 0 for count in value.values()):
+        raise ValueError("invalid count")
+
+
+def validate_observations(rows, start, end):
+    required = ("id", "session", "harness", "source_version", "timestamp", "provider",
+                "model", "model_basis", "phase", "role", "scope", "scope_basis", "usage_basis", "tokens")
+    optional = ("milestone", "run", "turn", "tier", "cache_write_ttl")
+    versions = {"codex-exec-json-v1", "claude-stream-result-v1"}
+    if not isinstance(rows, list):
+        raise ValueError("invalid observations")
+    seen = set()
+    for row in rows:
+        shape(row, required, optional)
+        for key in ("id", "session", "run", "turn"):
+            value = row.get(key)
+            if (key == "id" or value is not None) and not SHA.fullmatch(value or ""):
+                raise ValueError("invalid private identifier")
+        if row["id"] in seen:
+            raise ValueError("duplicate observation")
+        seen.add(row["id"])
+        if (row["harness"] not in HARNESSES or row["provider"] not in (None, *PRICE_SOURCES)
+                or row["role"] not in ROLE_VALUES or row["model_basis"] not in MODEL_BASES
+                or row["scope"] not in ("project", "milestone", "phase")
+                or row["scope_basis"] not in ("worktree", "historical_file", "explicit_binding",
+                                              "review_launch", "conflicting_binding")
+                or row["usage_basis"] not in ("observed", "partial")
+                or wanted_time(row["timestamp"], start, end) is None
+                or not (VERSION.fullmatch(row["source_version"]) or row["source_version"] in versions)):
+            raise ValueError("invalid observation metadata")
+        for key, pattern in (("milestone", LABEL), ("phase", PHASE), ("tier", LABEL),
+                             ("cache_write_ttl", TTL)):
+            if row.get(key) is not None and not pattern.fullmatch(row[key]):
+                raise ValueError("invalid observation label")
+        model = row["model"]
+        if model is not None and not (MODEL.fullmatch(model) or re.fullmatch(r"alias-[0-9a-f]{24}", model)):
+            raise ValueError("invalid model")
+        scope_labels = (row.get("milestone") is not None, row["phase"] is not None)
+        if scope_labels != {"project": (False, False), "milestone": (True, False),
+                            "phase": (True, True)}[row["scope"]]:
+            raise ValueError("inconsistent scope binding")
+        tokens = row["tokens"]
+        shape(tokens, BUCKETS)
+        if any(value is not None and (type(value) is not int or value < 0) for value in tokens.values()):
+            raise ValueError("invalid token counter")
+        reasoning, output = tokens["reasoning_output"], tokens["output"]
+        if reasoning is not None and (output is None or reasoning > output):
+            raise ValueError("reasoning exceeds output")
+
+
+def read_snapshot(path, expected):
+    path = path.expanduser()
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as source:
+        mode = os.fstat(source.fileno()).st_mode
+        if not stat.S_ISREG(mode) or mode & 0o077:
+            raise ValueError("snapshot must be a private regular file")
+        raw = source.read()
+    if expected is not None and (not SHA.fullmatch(expected) or digest(raw) != expected):
+        raise ValueError("snapshot digest mismatch")
+    snapshot = decode(raw)
+    shape(snapshot, ("schema_version", "start_utc", "end_utc", "capture_date", "observations",
+                     "sources", "issues", "reviews"), ("capture",))
+    if type(snapshot["schema_version"]) is not int or snapshot["schema_version"] != 1 or raw != serialize(snapshot):
+        raise ValueError("invalid snapshot version or encoding")
+    start, end, captured = (date.fromisoformat(snapshot[key]) for key in
+                            ("start_utc", "end_utc", "capture_date"))
+    if (start >= end or (snapshot["start_utc"], snapshot["end_utc"], snapshot["capture_date"])
+            != (start.isoformat(), end.isoformat(), captured.isoformat())):
+        raise ValueError("invalid snapshot window")
+    validate_observations(snapshot["observations"], start, end)
+    count_map(snapshot["issues"], SNAPSHOT_ISSUES)
+    sources = snapshot["sources"]
+    shape(sources, (), HARNESSES)
+    for item in sources.values():
+        shape(item, ("writer", "fingerprints"))
+        if (not VERSION.fullmatch(item["writer"]) or not isinstance(item["fingerprints"], list)
+                or any(not SHA.fullmatch(value) for value in item["fingerprints"])):
+            raise ValueError("invalid source manifest")
+    reviews = snapshot["reviews"]
+    shape(reviews, ("usage_join_status",), ("local_only", "tracked"))
+    if reviews["usage_join_status"] != "not_attempted":
+        raise ValueError("invalid review join status")
+    for basis in ("local_only", "tracked"):
+        tree = reviews.get(basis, {})
+        shape(tree, (), ("milestone", "pull_request"))
+        for group in tree.values():
+            shape(group, (), (*HARNESSES, "unknown"))
+            for counts in group.values():
+                count_map(counts, ("completed", "failed", "other", "ephemeral", "unreadable"))
+    if "capture" in snapshot:
+        capture = snapshot["capture"]
+        shape(capture, ("statuses", "unavailable"), ("retired_worktree_runs", "issues"))
+        count_map(capture["statuses"], ("open", "superseded", "completed", "failed", "interrupted"))
+        count_map({name: capture[name] for name in ("unavailable", "retired_worktree_runs") if name in capture},
+                  ("unavailable", "retired_worktree_runs"))
+        count_map(capture.get("issues", {}), CAPTURE_ISSUES | SNAPSHOT_ISSUES)
+    return snapshot
+
+
+def direct_model(provider, model):
+    if not MODEL.fullmatch(model):
+        return False
+    if provider == "openai":
+        return model.startswith(("gpt-", "o1", "o2", "o3", "o4", "o5", "o6", "o7", "o8", "o9", "codex-"))
+    return provider == "anthropic" and model.startswith("claude-") and not re.search(r"[:@]", model)
+
+
+def ttl_minutes(ttl):
+    return int(ttl[:-1]) * (60 if ttl[-1] == "h" else 1)
+
+
+def read_prices(path):
+    raw = path.expanduser().read_bytes()
+    card = decode(raw)
+    shape(card, ("schema_version", "scenario_date", "currency", "unit", "rates"))
+    scenario = date.fromisoformat(card["scenario_date"])
+    if (type(card["schema_version"]) is not int or card["schema_version"] != 1
+            or card["currency"] != "USD" or card["unit"] != "per_million_tokens"
+            or card["scenario_date"] != scenario.isoformat() or not isinstance(card["rates"], list)):
+        raise ValueError("invalid pricing scenario")
+    rates = {}
+    for rate in card["rates"]:
+        shape(rate, ("provider", "model", "tier", "source_url", "effective_as_of",
+                     "fresh_input", "cache_read", "output", "cache_write_by_ttl"))
+        key = (rate["provider"], rate["model"], rate["tier"])
+        effective = date.fromisoformat(rate["effective_as_of"])
+        if (key in rates or PRICE_SOURCES.get(key[0]) != rate["source_url"] or rate["source_url"] is None
+                or not direct_model(key[0], key[1]) or not LABEL.fullmatch(key[2])
+                or rate["effective_as_of"] != effective.isoformat() or effective > scenario):
+            raise ValueError("invalid or duplicate rate identity")
+        writes = rate["cache_write_by_ttl"]
+        if (not isinstance(writes, dict) or any(not TTL.fullmatch(ttl) for ttl in writes)
+                or any(not AMOUNT.fullmatch(value) for value in
+                       (rate["fresh_input"], rate["cache_read"], rate["output"], *writes.values()))):
+            raise ValueError("invalid rate amount")
+        normalized_writes = {ttl_minutes(ttl): amount for ttl, amount in writes.items()}
+        if len(normalized_writes) != len(writes):
+            raise ValueError("duplicate cache-write duration")
+        rates[key] = {**rate, "cache_write_by_ttl": normalized_writes}
+    metadata = {key: card[key] for key in ("scenario_date", "currency", "unit")}
+    metadata.update(label="API-equivalent estimate", rate_card_sha256=digest(raw),
+                    sources=[{key: rate[key] for key in ("provider", "model", "tier", "source_url", "effective_as_of")}
+                             for _, rate in sorted(rates.items())])
+    return rates, metadata
+
+
+def price_event(row, rates):
+    if (not row["provider"] or not row["model"] or not direct_model(row["provider"], row["model"])
+            or row["model_basis"] not in {"reported", "transcript_model", "review_result_model"}):
+        return None, "unmeasured_model"
+    if row.get("tier") is None:
+        return None, "missing_tier"
+    rate = rates.get((row["provider"], row["model"], row["tier"]))
+    if rate is None:
+        return None, "missing_rate"
+    tokens = row["tokens"]
+    if any(tokens[bucket] is None for bucket in BILLABLE_BUCKETS):
+        return None, "unknown_tokens"
+    write = Decimal(0)
+    if tokens["cache_write"]:
+        ttl = row.get("cache_write_ttl")
+        if ttl is None:
+            return None, "missing_cache_write_ttl"
+        price = rate["cache_write_by_ttl"].get(ttl_minutes(ttl))
+        if price is None:
+            return None, "missing_cache_write_rate"
+        write = Decimal(price) * tokens["cache_write"]
+    subtotal = write + sum(Decimal(rate[bucket]) * tokens[bucket]
+                           for bucket in ("fresh_input", "cache_read", "output"))
+    return subtotal / 1_000_000, None
+
+
+def usd(amount):
+    return format(amount.normalize(), "f")
+
+
+def price_summary(events, rates):
+    by_provider, unpriced = defaultdict(Decimal), Counter()
+    priced = 0
+    unpriced_rows = []
+    # Precision covers an arbitrary-sized accepted counter, rate and aggregate.
+    digits = max((len(str(row["tokens"][name] or 0)) for row in events for name in BILLABLE_BUCKETS), default=1)
+    with localcontext() as context:
+        context.prec = digits + len(str(len(events))) + 16
+        for row in events:
+            amount, reason = price_event(row, rates)
+            if reason:
+                unpriced[reason] += 1
+                unpriced_rows.append(row)
+            else:
+                by_provider[row["provider"]] += amount
+                priced += 1
+        return {"estimated_usd": usd(sum(by_provider.values(), Decimal(0))) if priced else None,
+                "by_provider": {provider: usd(amount) for provider, amount in by_provider.items()},
+                "priced_observations": priced, "unpriced": dict(unpriced),
+                "unpriced_tokens": summarize(unpriced_rows)}
+
+
+def scope_totals(events, rates):
+    roles = defaultdict(list)
+    for row in events:
+        roles[(row["role"], row["harness"], row["provider"] or "unknown",
+               row["model"] or "unknown", row["model_basis"])].append(row)
+    result = {"observations": len(events), "tokens": summarize(events), "by_role_model": [
+        {"role": role, "harness": harness, "provider": provider, "model": model,
+         "model_basis": basis, "observations": len(rows), "tokens": summarize(rows)}
+        for (role, harness, provider, model, basis), rows in sorted(roles.items())
+    ]}
+    if rates is not None:
+        result["pricing"] = price_summary(events, rates)
+    return result
+
+
+def rollup(events, rates):
+    milestones, phases, unassigned = defaultdict(list), defaultdict(list), []
+    for row in events:
+        milestone, phase = row.get("milestone"), row["phase"]
+        if milestone is None:
+            unassigned.append(row)
+            continue
+        milestones[milestone].append(row)
+        if phase is not None:
+            phases[(milestone, phase)].append(row)
+    return {
+        "project": scope_totals(events, rates),
+        "milestones": [
+            {"milestone": name, **scope_totals(rows, rates),
+             "unassigned_phase": scope_totals([row for row in rows if row["phase"] is None], rates)}
+            for name, rows in sorted(milestones.items())
+        ],
+        "phases": [{"milestone": name, "phase": phase, **scope_totals(rows, rates)}
+                   for (name, phase), rows in sorted(phases.items())],
+        "unassigned": scope_totals(unassigned, rates),
+    }
+
+
+def replay(args):
+    try:
+        snapshot = read_snapshot(args.snapshot, args.sha256)
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        print("usage accounting: invalid private snapshot or digest", file=sys.stderr)
+        return 1
+    result = report(snapshot)
+    rates = None
+    if args.prices:
+        try:
+            rates, metadata = read_prices(args.prices)
+        except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+            print("usage accounting: invalid pricing scenario", file=sys.stderr)
+            return 1
+        result["pricing"] = {**metadata, **price_summary(snapshot["observations"], rates)}
+    if args.rollups:
+        result["rollups"] = rollup(snapshot["observations"], rates)
+    sys.stdout.buffer.write(serialize(result))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -539,7 +837,14 @@ def main(argv: list[str] | None = None) -> int:
     importer.add_argument("--claude-root", type=Path)
     importer.add_argument("--historical-map", type=Path)
     importer.add_argument("--journal", type=Path, help="merge opt-in phase capture from a private journal")
+    reader = commands.add_parser("report", help="replay a private usage snapshot")
+    reader.add_argument("--snapshot", type=Path, required=True)
+    reader.add_argument("--sha256", help="require the original snapshot digest")
+    reader.add_argument("--rollups", action="store_true", help="include milestone and phase totals")
+    reader.add_argument("--prices", type=Path, help="estimate a dated API-equivalent scenario")
     args = parser.parse_args(argv)
+    if args.command == "report":
+        return replay(args)
     if args.start >= args.end or not (args.codex_root or args.claude_root or args.journal):
         parser.error("specify an increasing UTC date window and at least one source root")
     try:

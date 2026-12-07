@@ -27,6 +27,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - allow baseline: components.index
 - allowlist: phase.codex_gate
 - also_runs: components.index
+- api equivalent provider token pricing: coders.usage
 - apply sync: sync.copies
 - archive gsd files: migrate.from_gsd
 - arm phase journal: coders.capture
@@ -213,6 +214,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - merge toml settings: phase.coder_pool
 - migrate gsd: migrate.from_gsd
 - migration check: phase.state
+- milestone phase rollup: coders.usage
 - minor version: plugins.release
 - missing judge: commits.check
 - module moved to another component: components.index
@@ -406,16 +408,16 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_coders.py, tests/test_plugins.py
 
 ### coders.usage
-- does: Import bounded historical Claude Code and Codex token evidence, merge opted-in phase journals, reconcile identity and overlap, and write a protected snapshot with sanitized coverage (usage_accounting.py)
-- verbs: import historical token usage, recover development tokens, token observations, duplicate response usage, historical usage coverage, review run census, normalized replay snapshot
+- does: Import bounded historical Claude Code and Codex token evidence, merge opted-in phase journals, reconcile identity and overlap, and write and replay a protected snapshot with sanitized token rollups and dated API-equivalent pricing (usage_accounting.py)
+- verbs: import historical token usage, recover development tokens, token observations, duplicate response usage, historical usage coverage, review run census, normalized replay snapshot, API equivalent provider token pricing, milestone phase rollup
 - status: canonical
 - modules: skills/coders/scripts/usage_accounting.py
 - uses: (none)
 - used_by: (none)
-- tests: tests/test_usage_accounting.py
+- tests: tests/test_usage_accounting.py, tests/test_usage_reporting.py
 
 ### coders.capture
-- does: Bind opted-in interactive turns and automated reviewer launches to a private worktree and phase journal, then retain allowlisted usage and lifecycle status (usage_capture.py)
+- does: Bind opted-in interactive turns and automated reviewer launches to a private worktree journal with milestone and optional phase bindings, then retain allowlisted usage and lifecycle status (usage_capture.py)
 - verbs: capture live token usage, arm phase journal, bind worktree phase, capture model responses, capture reviewer usage, record interrupted turn
 - status: canonical
 - modules: skills/coders/scripts/usage_capture.py

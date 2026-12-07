@@ -68,35 +68,48 @@ Recover bounded project token observations from authorized local traces.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `serialize(value)` | function | 31 | (no docstring) |
-| `digest(value)` | function | 35 | (no docstring) |
-| `git(repo, *args)` | function | 41 | (no docstring) |
-| `worktree_roots(repo)` | function | 45 | (no docstring) |
-| `project_identity(worktree)` | function | 53 | (no docstring) |
-| `historical_map(repo, path)` | function | 58 | (no docstring) |
-| `git_owner(folder)` | function | 79 | (no docstring) |
-| `scope(cwd, roots, mappings, checksum)` | function | 86 | (no docstring) |
-| `unresolved_local_scope(cwd, roots)` | function | 100 | (no docstring) |
-| `source_paths(harness, root, roots, mappings)` | function | 107 | (no docstring) |
-| `decode(raw)` | function | 124 | (no docstring) |
-| `wanted_time(value, start, end)` | function | 131 | (no docstring) |
-| `counter(usage, key)` | function | 144 | (no docstring) |
-| `codex_observation(payload, metadata, issues)` | function | 151 | (no docstring) |
-| `claude_observation(row, issues)` | function | 176 | (no docstring) |
-| `normalized(harness, observation, at, basis)` | function | 197 | (no docstring) |
-| `read_file(harness, path, roots, mappings, start, end, issues)` | function | 215 | (no docstring) |
-| `review_patterns()` | function | 303 | (no docstring) |
-| `review_inventory(repo)` | function | 311 | (no docstring) |
-| `equivalent(first, second)` | function | 339 | (no docstring) |
-| `select_evidence(files, issues)` | function | 344 | (no docstring) |
-| `summarize(events)` | function | 359 | (no docstring) |
-| `read_capture_state(path)` | function | 366 | (no docstring) |
-| `resolve_capture_bindings(captured, issues)` | function | 382 | (no docstring) |
-| `merge_capture(journal, repo, roots, observations, start, end, issues)` | function | 397 | (no docstring) |
-| `build_snapshot(args)` | function | 440 | (no docstring) |
-| `report(snapshot)` | function | 469 | (no docstring) |
-| `write_private(path, snapshot)` | function | 499 | (no docstring) |
-| `main(argv) -> int` | function | 530 | (no docstring) |
+| `serialize(value)` | function | 33 | (no docstring) |
+| `digest(value)` | function | 37 | (no docstring) |
+| `git(repo, *args)` | function | 43 | (no docstring) |
+| `worktree_roots(repo)` | function | 47 | (no docstring) |
+| `project_identity(worktree)` | function | 55 | (no docstring) |
+| `historical_map(repo, path)` | function | 60 | (no docstring) |
+| `git_owner(folder)` | function | 81 | (no docstring) |
+| `scope(cwd, roots, mappings, checksum)` | function | 88 | (no docstring) |
+| `unresolved_local_scope(cwd, roots)` | function | 102 | (no docstring) |
+| `source_paths(harness, root, roots, mappings)` | function | 109 | (no docstring) |
+| `decode(raw)` | function | 126 | (no docstring) |
+| `wanted_time(value, start, end)` | function | 133 | (no docstring) |
+| `counter(usage, key)` | function | 146 | (no docstring) |
+| `codex_observation(payload, metadata, issues)` | function | 153 | (no docstring) |
+| `claude_observation(row, issues)` | function | 178 | (no docstring) |
+| `normalized(harness, observation, at, basis)` | function | 199 | (no docstring) |
+| `read_file(harness, path, roots, mappings, start, end, issues)` | function | 217 | (no docstring) |
+| `review_patterns()` | function | 305 | (no docstring) |
+| `review_inventory(repo)` | function | 313 | (no docstring) |
+| `equivalent(first, second)` | function | 341 | (no docstring) |
+| `select_evidence(files, issues)` | function | 346 | (no docstring) |
+| `summarize(events)` | function | 361 | (no docstring) |
+| `read_capture_state(path)` | function | 368 | (no docstring) |
+| `resolve_capture_bindings(captured, issues)` | function | 384 | (no docstring) |
+| `merge_capture(journal, repo, roots, observations, start, end, issues)` | function | 399 | (no docstring) |
+| `build_snapshot(args)` | function | 442 | (no docstring) |
+| `report(snapshot)` | function | 471 | (no docstring) |
+| `write_private(path, snapshot)` | function | 501 | (no docstring) |
+| `shape(value, required, optional)` | function | 563 | (no docstring) |
+| `count_map(value, allowed)` | function | 569 | (no docstring) |
+| `validate_observations(rows, start, end)` | function | 575 | (no docstring) |
+| `read_snapshot(path, expected)` | function | 621 | (no docstring) |
+| `direct_model(provider, model)` | function | 670 | (no docstring) |
+| `ttl_minutes(ttl)` | function | 678 | (no docstring) |
+| `read_prices(path)` | function | 682 | (no docstring) |
+| `price_event(row, rates)` | function | 717 | (no docstring) |
+| `usd(amount)` | function | 743 | (no docstring) |
+| `price_summary(events, rates)` | function | 747 | (no docstring) |
+| `scope_totals(events, rates)` | function | 769 | (no docstring) |
+| `rollup(events, rates)` | function | 784 | (no docstring) |
+| `replay(args)` | function | 807 | (no docstring) |
+| `main(argv) -> int` | function | 828 | (no docstring) |
 
 ## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
 Components: coders.capture
