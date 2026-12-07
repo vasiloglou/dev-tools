@@ -1224,6 +1224,13 @@ def test_console_full_report_joins_independent_lanes(console_source, tmp_path):
     partial = join(2)
     assert partial["status"] == "incomplete"
     assert {row["observation"] for row in partial["targets"]} == {"entered", "unseen"}
+    missing = run(repo, "forward", "--revision", revision, "--scenario", str(scenario),
+                  code=2, engine=tmp_path / "missing-engine")
+    assert missing["code"] == "infrastructure" and missing["failure_scope"] == "query"
+    static_file.write_text(json.dumps(missing))
+    unavailable = join(2)
+    assert unavailable["static"]["reason"] == missing["reason"]
+    assert unavailable["runtime"]["targets"][0]["observation"] == "entered"
 
 
 @requires_dispatch_gnd

@@ -2876,7 +2876,8 @@ def run_reach_query(args):
         reason = result.stderr.strip() or "invalid GND worker response"
     except (OSError, ValueError) as error:
         reason = str(error)
-    print(json.dumps({"version": 1, "status": "incomplete", "scope": str(root), "reason": reason}))
+    print(json.dumps({"version": 1, "status": "incomplete", "scope": str(root), "reason": reason,
+                      "failure_version": 1, "failure_scope": "query", "code": "infrastructure"}))
     return 2
 
 

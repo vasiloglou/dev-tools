@@ -720,3 +720,27 @@ def test_join_retains_typed_failure_scope_and_version():
     assert report["static"]["failure_version"] == 1
     assert report["static"]["failure_scope"] == "subject"
     assert report["targets"][0]["observation"] == "entered"
+
+
+@pytest.mark.parametrize("lane", ["runtime", "static"])
+def test_join_preserves_diagnostics_for_unbound_lanes(lane):
+    identity = dict(revision="pinned", snapshot="source", console="paper", scenario_digest="case",
+                    source_dirs=["src"], argv=[])
+    target = dict(target="paper.render:run", path="src/paper/render.py", line=1)
+    observed = dict(version=1, status="complete", outcome_matches=True, **identity,
+                    targets=[dict(target, observation="entered")])
+    static = dict(version=1, status="complete", query_mode="forward", target_filter=None,
+                  results=[], gaps=[], targets=[target], **identity)
+    incomplete = dict(version=1, status="incomplete", code="infrastructure", reason="pre-binding failure")
+    if lane == "runtime":
+        observed = incomplete
+    else:
+        static = incomplete
+    report, exit_code = ev.join_console(observed, static)
+    assert exit_code == 2
+    assert report[lane]["reason"] == "pre-binding failure"
+    assert report[lane]["code"] == "infrastructure"
+    assert lane in report["reason"]
+    if lane == "static":
+        assert report["runtime"]["targets"][0]["observation"] == "entered"
+    assert not report["targets"]

@@ -69,7 +69,7 @@ Join the observation with an unfiltered forward analysis from the same pinned sc
 python /path/to/reach_evidence.py --join-console --observed observed.json --analyzed analyzed.json
 ```
 
-The join compares the resolved revision, source digest and directories, scenario digest, command, ordered arguments and each target’s source identity. Every row keeps its runtime and static verdicts. A source witness can make a call possible, while an observed entry can still have an unresolved source path. A matched incomplete source report retains the measured runtime targets and exits 2. An identity mismatch also exits 2. The runtime report supplies a boolean outcome verdict. A completed runtime outcome mismatch exits 1 after a successful join.
+The join compares the resolved revision, source digest and directories, scenario digest, command, ordered arguments and each target’s source identity. Every row keeps its runtime and static verdicts. A source witness can make a call possible, while an observed entry can still have an unresolved source path. A matched incomplete source report retains the measured runtime targets and exits 2. An identity mismatch also exits 2. When a lane cannot establish its invocation identity, the join returns the lane diagnostics and any usable separate evidence. The runtime report supplies a boolean outcome verdict. A completed runtime outcome mismatch exits 1 after a successful join.
 
 ## Dispatch context suggestions
 

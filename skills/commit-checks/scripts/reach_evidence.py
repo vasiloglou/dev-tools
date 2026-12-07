@@ -625,6 +625,41 @@ def joined_target_ids(report):
     return {name: (path, line) for name, path, line in ids}
 
 
+JOIN_TEXT_KEYS = ("revision", "snapshot", "console", "scenario_digest")
+JOIN_LIST_KEYS = ("source_dirs", "argv")
+JOIN_KEYS = JOIN_TEXT_KEYS + JOIN_LIST_KEYS
+
+
+def console_binding_available(report, key):
+    value = report.get(key)
+    if key in JOIN_TEXT_KEYS:
+        return isinstance(value, str) and bool(value)
+    return isinstance(value, list) and all(isinstance(part, str) for part in value)
+
+
+def unbound_console_report(report):
+    if report["status"] != "incomplete":
+        return False
+    if not all(console_binding_available(report, key) for key in JOIN_KEYS):
+        return True
+    try:
+        joined_target_ids(report)
+    except (ValueError, TypeError, KeyError):
+        return True
+    return False
+
+
+def console_lane_details(observed, analyzed):
+    return {
+        "runtime": {key: observed[key] for key in ("status", "scope", "trace_window", "trusted_base", "policy_digest",
+                                                    "runtime_snapshot", "interpreter", "exit", "stdout", "code",
+                                                    "stdout_base64", "outcome_matches", "reason") if key in observed},
+        "static": {key: analyzed[key] for key in ("status", "context", "metadata", "model", "extractor",
+                                                  "failure_version", "failure_scope", "code", "reason",
+                                                  "limit") if key in analyzed},
+    }
+
+
 def join_console(observed, analyzed):
     """Reconcile reports of the same pinned invocation without rerunning either lane."""
     if not all(isinstance(report, dict) and report.get("version") == 1
@@ -632,15 +667,17 @@ def join_console(observed, analyzed):
         raise ValueError("expected version 1 console reports")
     if observed["status"] == "complete" and type(observed.get("outcome_matches")) is not bool:
         raise ValueError("complete runtime report must include a boolean outcome_matches")
-    text_keys = ("revision", "snapshot", "console", "scenario_digest")
-    list_keys = ("source_dirs", "argv")
-    for key in (*text_keys, *list_keys):
-        value = observed.get(key)
-        if key in text_keys:
-            valid = isinstance(value, str) and bool(value)
-        else:
-            valid = isinstance(value, list) and all(isinstance(part, str) for part in value)
-        if not valid or value != analyzed.get(key):
+    details = console_lane_details(observed, analyzed)
+    unbound = [lane for lane, report in (("runtime", observed), ("static", analyzed))
+               if unbound_console_report(report)]
+    if unbound:
+        for lane, source in (("runtime", observed), ("static", analyzed)):
+            details[lane].update({key: source[key] for key in (*JOIN_KEYS, "targets", "results", "gaps")
+                                  if key in source})
+        reason = "invocation binding unavailable for " + " and ".join(unbound)
+        return dict(version=1, status="incomplete", reason=reason, targets=[], **details), 2
+    for key in JOIN_KEYS:
+        if not console_binding_available(observed, key) or observed[key] != analyzed.get(key):
             raise ValueError(f"console reports differ or are missing the binding: {key}")
     if analyzed.get("query_mode") != "forward" or "target_filter" not in analyzed or analyzed["target_filter"] is not None:
         raise ValueError("the static report must cover the unfiltered forward scenario")
@@ -672,16 +709,8 @@ def join_console(observed, analyzed):
         rows.append({**row, "static": status, "witnesses": evidence})
 
     complete = static_complete and observed["status"] == "complete"
-    details = {
-        "runtime": {key: observed[key] for key in ("status", "scope", "trace_window", "trusted_base", "policy_digest",
-                                                    "runtime_snapshot", "interpreter", "exit", "stdout",
-                                                    "stdout_base64", "outcome_matches", "reason") if key in observed},
-        "static": {key: analyzed[key] for key in ("status", "context", "metadata", "model", "extractor",
-                                                  "failure_version", "failure_scope", "code", "reason",
-                                                  "limit") if key in analyzed},
-    }
     report = dict(version=1, status="complete" if complete else "incomplete", targets=rows, **details)
-    report.update({key: observed[key] for key in (*text_keys, *list_keys)})
+    report.update({key: observed[key] for key in JOIN_KEYS})
     return report, (2 if not complete else 1 if observed.get("outcome_matches") is False else 0)
 
 

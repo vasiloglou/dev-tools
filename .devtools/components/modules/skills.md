@@ -273,8 +273,11 @@ Collect and verify revision-bound Python reachability evidence.
 | `observe_console(repo, *, trusted_base, revision, scenario)` | function | 512 | Observe one explicitly authorized console invocation at a pinned revision. |
 | `console_cli(argv)` | function | 596 | Run the opt-in observation command without changing the gate CLI. |
 | `joined_target_ids(report)` | function | 615 | Return ordered definition identities without their lane-specific verdicts. |
-| `join_console(observed, analyzed)` | function | 628 | Reconcile reports of the same pinned invocation without rerunning either lane. |
-| `join_console_cli(argv)` | function | 688 | (no docstring) |
+| `console_binding_available(report, key)` | function | 633 | (no docstring) |
+| `unbound_console_report(report)` | function | 640 | (no docstring) |
+| `console_lane_details(observed, analyzed)` | function | 652 | (no docstring) |
+| `join_console(observed, analyzed)` | function | 663 | Reconcile reports of the same pinned invocation without rerunning either lane. |
+| `join_console_cli(argv)` | function | 717 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_gate — `skills/commit-checks/scripts/reach_gate.py`
 Components: commits.check
@@ -453,7 +456,7 @@ Generate and search the component catalog using source ASTs, never package impor
 | `reach_relative(value)` | function | 2823 | (no docstring) |
 | `pinned_reach_view(root, dest, ref, payload)` | function | 2830 | Write the immutable inputs read by the source-only worker. |
 | `run_reach_query(args)` | function | 2852 | (no docstring) |
-| `main(argv) -> int` | function | 2883 | (no docstring) |
+| `main(argv) -> int` | function | 2884 | (no docstring) |
 
 ## skills.components.scripts.python_reach — `skills/components/scripts/python_reach.py`
 Components: components.reach
