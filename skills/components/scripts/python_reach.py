@@ -248,7 +248,6 @@ class Extraction:
         self.idx, self.loaders = index, loaders
         self.completed = {}
         self.active = set()
-        self.possible = {}
         self.contexts, self.owners = {}, {}
         self.circular = set()
         self.field_origins = {}
@@ -1314,14 +1313,26 @@ def interrupted_bindings(env, statements):
     return {key: BOUND if key in affected else value for key, value in env.items() if key not in removed}
 
 
-def possible_module_bindings(tree):
+def possible_module_bindings(tree, name, package):
     """Collect lexical module writes, including conditional ones, without entering inner scopes."""
     possible = set()
+    stars = set()
     pending = list(tree.body)
     while pending:
         node = pending.pop()
         if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
             possible.add(node.name)
+            continue
+        if isinstance(node, ast.ImportFrom):
+            try:
+                origin = importlib.util.resolve_name("." * node.level + (node.module or ""), package)
+            except ImportError:
+                continue
+            for item in node.names:
+                if item.name == "*":
+                    stars.add(origin)
+                elif origin != name or (item.asname and item.asname != item.name):
+                    possible.add(item.asname or item.name)
             continue
         if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
             possible.add(node.id)
@@ -1332,7 +1343,15 @@ def possible_module_bindings(tree):
         elif isinstance(node, ast.MatchMapping) and node.rest:
             possible.add(node.rest)
         pending.extend(ast.iter_child_nodes(node))
-    return possible
+    return possible, stars
+
+
+def forget_assignment_expressions(env, expressions):
+    """Evaluation may replace an existing binding, including on a short-circuited path."""
+    for expression in expressions:
+        for node in ast.walk(expression):
+            if isinstance(node, ast.NamedExpr) and node.target.id in env:
+                env[node.target.id] = BOUND
 
 
 class CleanupBindings:
@@ -1384,7 +1403,7 @@ class CleanupBindings:
                 return dict.fromkeys(exports, BOUND), exports
             tree = ast.parse(path.read_bytes())
         package = name if path.stem == "__init__" else name.rpartition(".")[0]
-        self.possible[name] = possible_module_bindings(tree)
+        self.possible[name] = possible_module_bindings(tree, name, package)
         members = self.suite(tree.body, {}, package)
         public = {k for k in members if isinstance(k, str) and not k.startswith("_")}
         if "__all__" in members:
@@ -1395,6 +1414,7 @@ class CleanupBindings:
     def suite(self, body, initial, package, observe=False):
         env = initial.copy()
         for node in body:
+            forget_assignment_expressions(env, (item for item in ast.iter_child_nodes(node) if isinstance(item, ast.expr)))
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 env[node.name] = BOUND
             elif isinstance(node, ast.Import):
@@ -1409,6 +1429,9 @@ class CleanupBindings:
                     origin = importlib.util.resolve_name("." * node.level + (node.module or ""), package)
                 except ImportError:
                     continue
+                parts = origin.split(".")
+                for length in range(2, len(parts) + 1):
+                    env[("imported", ".".join(parts[:length]))] = BOUND
                 for item in node.names:
                     if item.name == "*":
                         members, public = self.namespace(origin)
@@ -1462,6 +1485,8 @@ class CleanupBindings:
                 for case in node.cases:
                     matched = unmatched.copy()
                     matched.update(dict.fromkeys(writes([case.pattern]), BOUND))
+                    if case.guard:
+                        forget_assignment_expressions(matched, [case.guard])
                     paths.append(self.suite(case.body, matched, package, observe))
                     # Captures may already have run when a pattern or its guard fails.
                     changes = [case.pattern] + ([case.guard] if case.guard is not None else [])
@@ -1488,6 +1513,7 @@ class CleanupBindings:
             elif isinstance(node, (ast.With, ast.AsyncWith)):
                 inside = env.copy()
                 for item in node.items:
+                    forget_assignment_expressions(inside, [item.context_expr])
                     if observe:
                         self.at[item.context_expr] = inside.copy()
                     if item.optional_vars:
@@ -1500,6 +1526,44 @@ class CleanupBindings:
                 for key in writes([node]):
                     env.pop(key, None)
         return env
+
+    def possible_attribute(self, owner, member, seen, *, via_star=False):
+        if owner in seen:
+            return True
+        members, _ = self.namespace(owner)
+        names, stars = self.possible.get(owner, ((), ()))
+        if member in names:
+            return True
+        for source in stars:
+            exports, public = self.namespace(source)
+            if exports.get(member) in (("module", owner + "." + member), ("symbol", owner + ":" + member)):
+                continue
+            if member in public:
+                return True
+            explicit = exports.get("__all__")
+            if explicit and explicit[0] == "exports" and member not in explicit[1]:
+                continue
+            if member.startswith("_") and not explicit:
+                continue
+            if (not exports and source not in self.possible and source.split(".")[0] not in sys.stdlib_module_names):
+                return True
+            if self.possible_attribute(source, member, seen | {owner}, via_star=True):
+                return True
+        # A plain star import enumerates the module dictionary, without invoking __getattr__.
+        return (not via_star and "__getattr__" in names
+                and ("imported", owner + "." + member) not in members)
+
+    def package_attribute(self, owner, member, allow_submodule):
+        members, _ = self.namespace(owner)
+        binding = members.get(member)
+        child = owner + "." + member
+        if binding == ("symbol", owner + ":" + member):
+            return ("module", child)
+        if binding is not None:
+            return binding
+        if (allow_submodule or ("imported", child) in members) and not self.possible_attribute(owner, member, set()):
+            return ("module", child)
+        return UNKNOWN
 
     def ready(self, arg, env):
         if isinstance(arg, ast.Name):
@@ -1519,20 +1583,12 @@ class CleanupBindings:
                 while binding[0] == "symbol" and binding not in seen:
                     seen.add(binding)
                     owner, member = binding[1].split(":")
-                    exported = self.namespace(owner)[0].get(member)
-                    # from pkg import name prefers an existing package attribute.
-                    # Python tries a submodule only if the package lacks that name.
-                    possible = self.possible.get(owner, ())
-                    if exported is None and (member in possible or "*" in possible or "__getattr__" in possible):
-                        return False
-                    binding = (("module", owner + "." + member) if exported is None or exported == binding
-                               else exported)
+                    binding = self.package_attribute(owner, member, True)
                 if binding[0] != "module":
                     return False
                 module = binding[1]
                 child = module + "." + attr
-                binding = (("module", child) if ("imported", child) in env
-                           else self.namespace(module)[0].get(attr, UNKNOWN))
+                binding = self.package_attribute(module, attr, ("imported", child) in env)
             return binding != UNKNOWN
         return isinstance(arg, ast.Constant)
 

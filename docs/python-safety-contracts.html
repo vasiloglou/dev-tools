@@ -104,6 +104,7 @@
       <h2>Advisory queries</h2>
       <p>Name a public entry point. The query follows the calls it can resolve from there, without importing or running the project.</p>
       <p>The report is JSON. <code>findings</code> lists rows with a <code>rule</code>, the <code>root</code> entry, a source <code>site</code> and the <code>path</code> of call sites that leads to it. <code>unresolved</code> lists places the query could not model, each with a <code>reason</code>. A successful query carries <code>"advisory": true</code>. A query that cannot complete exits 2 with <code>status: incomplete</code> and a reason.</p>
+      <p>For cleanup guarded by <code>contextlib.suppress</code>, the query follows the exception name through package exports. If a package replaces a submodule attribute, or an assignment expression changes the module name before cleanup, the query reports the affected lookup as unresolved.</p>
       <div class="table-scroll"><table aria-label="The two advisory rules">
         <tr><th scope="col">Rule</th><th scope="col">What it reports</th></tr>
         <tr><td><code>escaping-json-decode</code></td><td>A resolved <code>json.loads</code> call whose <code>JSONDecodeError</code> no handler on the path catches.</td></tr>

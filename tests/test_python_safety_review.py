@@ -426,3 +426,59 @@ def entry(path):
                     os.unlink(handle.name)
 """
     test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "unresolved")
+
+
+@pytest.mark.parametrize("initializer", ["from .other import *", "try: from . import errors\nexcept ImportError: raise"])
+def test_unrelated_export_allows_real_child(tmp_path, initializer):
+    package = tmp_path / "exports"
+    package.mkdir()
+    (package / "__init__.py").write_text(initializer + "\n")
+    (package / "other.py").write_text("x = 1\n")
+    (package / "errors.py").write_text("class Hidden(Exception): pass\n")
+    test_cleanup_binding_paths(tmp_path, "from exports import errors", "pass", "errors.Hidden", "clear")
+
+
+@pytest.mark.parametrize(("setup", "argument"), [
+    ("from asyncio import exceptions", "exceptions.TimeoutError"),
+    ("from sqlite3 import dbapi2", "dbapi2.Error"),
+    ("from zoneinfo import _common", "_common.ZoneInfoNotFoundError"),
+    ("from tkinter import messagebox", "messagebox.Message"),
+    ("from curses import panel", "panel.error"),
+])
+def test_stdlib_child_with_reexports(tmp_path, setup, argument):
+    test_cleanup_binding_paths(tmp_path, setup, "pass", argument, "clear")
+
+
+@pytest.mark.parametrize("header", [
+    "if (socket := path): pass", "with (socket := path): pass",
+    "match (socket := path):\n        case _: pass",
+    "match path:\n        case _ if (socket := path): pass",
+])
+def test_header_assignment_changes_cleanup_binding(tmp_path, header):
+    test_cleanup_binding_paths(tmp_path, "", "import socket\n    " + header, "socket.timeout", "unresolved")
+
+
+def test_cached_dotted_import_keeps_package_shadow(tmp_path):
+    package = tmp_path / "exports"
+    package.mkdir()
+    (package / "__init__.py").write_text("from . import errors as _e\nerrors = None\n")
+    (package / "errors.py").write_text("class Hidden(Exception): pass\n")
+    test_cleanup_binding_paths(tmp_path, "import exports.errors", "pass", "exports.errors.Hidden", "unresolved")
+
+
+
+def test_cleanup_in_matching_walrus_guard(tmp_path):
+    source = TEMP_IMPORTS + """from contextlib import suppress
+def entry(path):
+    import socket
+    match path:
+        case _ if (socket := path):
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                pass
+            try:
+                os.replace(handle.name, path)
+            finally:
+                with suppress(socket.timeout):
+                    os.unlink(handle.name)
+"""
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "unresolved")
