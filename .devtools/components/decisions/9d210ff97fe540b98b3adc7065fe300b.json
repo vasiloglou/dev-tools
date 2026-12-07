@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend the existing plugins.build output and drift-check pipeline for executable launchers and materialized GND revision consumers.",
+  "files": [
+    "devtools/build_plugins.py"
+  ],
+  "receipts": [
+    "918330ff210c42ca9ed60ff8b17dec73"
+  ],
+  "version": 1,
+  "id": "9d210ff97fe540b98b3adc7065fe300b"
+}

@@ -391,9 +391,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: components.index, phase.coder_pool, phase.codex_gate, review.rounds
 - also_runs: components.index, phase.coder_pool, phase.codex_gate, review.rounds
 - tests: tests/test_coders.py, tests/test_plugins.py
+- reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration.
 
 ### plugins.build
-- does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
+- does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py) toolchain_outputs materializes the tested GND pin into shipped commands and docs, and ships the configurable Python launcher in both plugins.
 - verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files
 - status: canonical
 - modules: devtools/build_plugins.py
@@ -416,6 +417,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.release
 - tests: tests/test_release_plugins.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). bump starts from the higher of PLUGIN_VERSION and the last tag, and writes PLUGIN_VERSION before the build runs. Nothing leaves the machine without --push or --github; a failed push or gh call leaves the local tag made. It loads build_plugins.py with importlib when imported, and every command uses it (subsystem.release).
+- reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration.
 
 ## Taking the skills into a project
 
@@ -431,6 +433,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_sync.py
 - distinct_from: migrate.from_gsd
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Exit codes: 0 ok, 1 drift, 2 configuration, 3 refused (nothing written), 4 after_apply failed, 5 check --strict with something to report (milestone sync-reports). unit_report returns the rows and report_lines prints them; the receipt's shipped list is what makes a unit new. A refusal prints only the flag it needs. A journal lets an interrupted apply finish on the next run. after_apply runs the project's own commands, without a shell, only when a file changed. survey and compare write nothing; adopt-devtools is the skill that drives them. Its OTHER_PLANS list and search loop repeat from_gsd.py's (REVIEW.md suggestion 1).
+- reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration.
 
 ### migrate.from_gsd
 - does: Move a project's planning folder from GSD to the dev-tools phase workflow: survey says what a move would do and what to settle; convert archives GSD's files, rewrites STATE, ROADMAP and REQUIREMENTS, adds the missing planning files without overwriting any, and records the move in CONVERSION.md (from_gsd.py) Preserves nested phase IDs through four segments in converted roadmaps, requirements and state.
@@ -443,12 +446,12 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_from_gsd.py
 - distinct_from: plugins.release, plugins.build
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Its git calls only read, as its docstring says (since issue-sweep phase 3; it said "never calls git"). It refuses a folder that is not GSD's or is moved or half moved, workstreams not chosen, a git-ignored plan and an unknown base branch; --dry-run runs the same refusals. It reads the planning templates and sync.py's .devtools-receipt.json. move-from-gsd is the skill that drives it. Its Stop and git are its own, as each script's are; its build makes the conversion plan, not plugins. Loads sync.py by path for its list of other planning tools (OTHER_PLANS, other_plans); the index cannot see that load.
-- reread: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's sentence about git only); does and verbs still true
+- reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration. Previous note: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's sentence about git only); does and verbs still true
 
 ## The component index
 
 ### commits.check
-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points (reach_upgrade.py)
+- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points (reach_upgrade.py) gnd_revision and public_gnd_source compare the configured local GND command with the tested commit using verified distribution metadata when available.
 - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
 - status: canonical
 - modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py, skills/commit-checks/scripts/reach_upgrade.py
@@ -461,7 +464,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-06. The upgrade inspector recognizes both current and former plugin IDs in project settings.
 
 ### commits.install
-- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync. Retain configured roots that resolve outside the growth scope, require explicit root choices before first adoption and prepare verified companion delivery, index refresh and an immutable GND trial in an isolated checkout (reach_adopt.py)
+- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync. Retain configured roots that resolve outside the growth scope, require explicit root choices before first adoption and prepare verified companion delivery, index refresh and an immutable GND trial in an isolated checkout (reach_adopt.py) Delivers the Python launcher with the installed Git hook and reports local GND revision provenance.
 - verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness
 - status: canonical
 - modules: skills/commit-checks/scripts/install.py, skills/commit-checks/scripts/reach_adopt.py
@@ -486,7 +489,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: components.rules
 - tests: tests/test_tools.py, tests/test_index_cache.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). search and --check read a parse cache in $XDG_CACHE_HOME/components-index/, outside the checkout, and drop cache files older than 30 days. review's leads read from the modules (same names, docstrings, size, entry points) cover the counted modules, so count_extra_dirs reaches them; the import graph stays within package_dir. In a plugin install the settings come from the current folder's checkout, whatever --root says.
-- reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
+- reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration. Previous note: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file exits 2) and its review repairs at 43f6d83 (every value of the settings checked for its type, the loop inside the file branch); does and verbs still true
 
 ### components.reach
 - does: Extract Python source facts for selected entry points and use GND to explain possible call paths, file dependencies, conditional retention and gaps in removal evidence. Track callback reassignments across conditional branches and literal-loop iterations, and qualify global bindings that module-level control flow may change. Track module globals separately from class locals and retain suspended namespaces across circular imports. Reuse completed module initializers across imports and calls on each modeled path. Reconstruct and replay finite certificates and report typed limitations.
@@ -496,6 +499,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - tests: tests/test_reachability.py
+- reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration.
 
 ### components.rules
 - does: Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py) It also judges an observed hand-off population and verifies the three required rules against their examples. Judges search receipts, scoped overrides and briefs against a baseline with GND. Also judges the prove and rehearsal populations supplied by phase.state and exercises the rule examples. Judges phase work against explicit and trial branch registrations.
@@ -510,12 +514,12 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: components.index, phase.state
 - tests: tests/test_tools.py, tests/test_phase_branch_rules.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Without GND, check, test and suggest print skip: and exit 0 (1 with --require); a check that could not run exits 2. It runs components_index.py facts and phase_tool.py facts as subprocesses and loads phase_tool.py with importlib (subsystem.rule_check), and keeps its own copy of phase_tool's PLAN_KEYS. In a dvtm install its default phase_script is missing (that plugin ships no phase_tool.py), so check --phase cannot run there. check --base relays the index script's note: line when facts were read at the upstream of a base that is behind it.
-- reread: 2026-12-02. Search and phase rule diagnostics identify the tested GND source revision 391db8de.
+- reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration. Previous note: 2026-12-02. Search and phase rule diagnostics identify the tested GND source revision 391db8de.
 
 ## Moving work between assistants and machines
 
 ### handoff.notes
-- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py) The writer binds a byte-preserving inventory to the note. The receiver checks it and reports optional verified prose and GND findings.. Doctor reports installation of the commit checks in projects that take them, including an observed hook at a custom sync destination
+- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py) The writer binds a byte-preserving inventory to the note. The receiver checks it and reports optional verified prose and GND findings.. Doctor reports installation of the commit checks in projects that take them, including an observed hook at a custom sync destination Remote inventory uses Python selected on the receiving host.
 - verbs: hand off, handoff note, take over, takeover ready, continue on another machine, switch assistant, carry ignored files, pull ignored files, what would be lost, list handoffs, doctor, snapshot of the checkout, key files, ignored inventory, hand-off level, show note, secret in note, slash commands in note, paused phase, rsync over ssh, tracked files never replaced
 - status: canonical
 - modules: skills/dev-handoff/scripts/handoff.py
@@ -540,6 +544,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: handoff.notes
 - tests: tests/test_disk_cleanup.py, tests/test_sync.py
 - notes: Written in milestone disk-cleanup, phase 1. It runs handoff.py ignored --all --json as a subprocess for each checkout: the kind of an ignored path is a hint and the list of rebuild paths, never evidence that a row is safe. Every git command it starts, and every one the hand-off script starts under it, runs with no optional lock and the file-system monitor off. The machine (home, temp folder, user id, clock, process list, PATH, environment) is a parameter, so tests build their own. Removal is phase 2: the folders it unlinks in come from the machine, the settings and git, never from the report, and liveness is read again before each row. A repository whose index is split is not read (git sets the shared index's time when it reads it); a bare repository is found by its HEAD, objects and refs (review round phase-1-r1).
+- reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration.
 
 ## The milestone workflow
 
@@ -553,7 +558,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: coders.attribution, phase.state
 - tests: tests/test_review_tool.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
-- reread: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is a Stop, exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value of the settings checked for its type); does and verbs still true
+- reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration. Previous note: 2026-11-23, issue-sweep close: read beside phase 3's diff (a bad settings file is a Stop, exit 2; the docstring's exit codes) and its review repairs at 43f6d83 (every value of the settings checked for its type); does and verbs still true
 
 ## The phase workflow
 
@@ -570,7 +575,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: components.rules
 - tests: tests/test_tools.py, tests/test_phase_branches.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
-- reread: 2026-12-03. Restart checks the previous admission and recognizes a supervisor decision and test re-lock, including declared fixture directories. The audit and re-lock share one product classification. Audit packets represent links without following them and retain file review when Python parsing is unavailable. Qualified names are inventoried without recursion over the AST. Prior review: 2026-12-02. The outcomes reader documents its native schema. When phase fact judgment is unavailable, the recovery message names GND 0.7.1.
+- reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration. Previous note: 2026-12-03. Restart checks the previous admission and recognizes a supervisor decision and test re-lock, including declared fixture directories. The audit and re-lock share one product classification. Audit packets represent links without following them and retain file review when Python parsing is unavailable. Qualified names are inventoried without recursion over the AST. Prior review: 2026-12-02. The outcomes reader documents its native schema. When phase fact judgment is unavailable, the recovery message names GND 0.7.1.
 
 ### phase.coder_pool
 - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
@@ -583,7 +588,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.phase_status
 - tests: tests/test_tools.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). show exits 0 even with an empty pool (nothing on PATH gives effective_tracks 0); bad limits warn and use 4, bad TOML exits 1. A linked worktree without a local file of its own reads the main checkout's. It carries its own small TOML reader for a Python without tomllib. phase_tool.py runs show --json (subsystem.phase_status).
-- reread: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's fallback sentence only); does and verbs still true
+- reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration. Previous note: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's fallback sentence only); does and verbs still true
 
 ### phase.codex_gate
 - does: Check a coding round's changed paths and added-line budget, report counts and violations as JSON, run applicable project checks on the working tree and log their exits in phase evidence (codex_gate.py)
@@ -596,6 +601,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: coders.attribution
 - also_runs: components.index, components.rules
 - tests: tests/test_tools.py, tests/test_phase_round_checks.py
+- reread: 2026-12-06. Read beside the Python 3.11 startup guard and launcher integration.
 
 ### phase.test_selection
 - does: A pytest plugin that leaves out the acceptance tests of phases not yet complete, unless --phase NN or their path is named (phase_selection.py) Selects an exact phase ID of up to four numeric segments using underscore-separated package names.

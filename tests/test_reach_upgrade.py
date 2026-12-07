@@ -391,7 +391,7 @@ def test_sync_noop_reports_upgrade_and_decline(project):
 def test_synced_mapped_index_trial(project):
     repo, _ = project
     cfg = (ROOT/"examples/milestone-project.devtools.toml").read_text().replace(
-        'after_apply = ["python3 scripts/components_index.py write", "python3 .devtools/commit-checks/scripts/install.py --after-sync"]',
+        'after_apply = [".devtools/bin/dvt-python scripts/components_index.py write", ".devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync"]',
         "after_apply = []").replace("scripts/components_index.py\"", "tools/index.py\"")
     cfg = cfg.replace('source = "skills/components/tools/index.py"', 'source = "skills/components/scripts/components_index.py"')
     cfg = cfg.replace('exclude = ["tools/index.py"', 'exclude = ["scripts/components_index.py"')

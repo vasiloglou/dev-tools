@@ -23,12 +23,18 @@ Exit codes: 0 ok; 1 status found a release is due; 2 the step cannot run.
 """
 from __future__ import annotations
 
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
+
 import argparse
 import importlib.util
 import json
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,7 +44,8 @@ SPEC.loader.exec_module(build_plugins)
 PREFIX = "plugins-v"
 RELEASE_BRANCH = "main"
 # What a plugin is built from: a change here changes plugins/.
-SOURCES = ["plugins", "skills", "agents", "devtools/build_plugins.py", "devtools/PLUGIN_VERSION"]
+SOURCES = ["plugins", "skills", "agents", "devtools/build_plugins.py", "devtools/PLUGIN_VERSION",
+           "devtools/toolchain.json", "devtools/dvt-python"]
 
 
 class Stop(Exception):

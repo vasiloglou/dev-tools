@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """coder_pool.py: the coding assistants Implement may use, and how many at once (process-phase skill).
 
-Stdlib only; runs on the system python3 (3.9).
+Stdlib only; requires Python 3.11 or newer.
 
     coder_pool.py show [--json] [--root DIR]
 
@@ -34,12 +34,18 @@ file cannot be used, 2 usage error.
 
 from __future__ import annotations
 
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
+
 import argparse
 import json
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 try:

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-COPIED = ["devtools", "skills", "agents", "plugins", ".claude-plugin"]
+COPIED = ["devtools", "skills", "agents", "plugins", ".claude-plugin", "docs", "examples", ".github"]
 
 
 def git(repo: Path, *args: str) -> str:
@@ -18,10 +18,11 @@ def git(repo: Path, *args: str) -> str:
 @pytest.fixture
 def repo(tmp_path):
     for name in COPIED:
-        shutil.copytree(ROOT / name, tmp_path / name, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / name, tmp_path / name, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
     # The repository's own ignores, or the bytecode the script's imports write makes the tree dirty
     # wherever PYTHONDONTWRITEBYTECODE is not set.
-    shutil.copy2(ROOT / ".gitignore", tmp_path / ".gitignore")
+    for name in (".gitignore", "CONTRIBUTING.md"):
+        shutil.copy2(ROOT / name, tmp_path / name)
     # Start every test from 0.1.0 with no release, whatever version this repository is at.
     (tmp_path / "devtools/PLUGIN_VERSION").write_text("0.1.0\n")
     subprocess.run([sys.executable, str(tmp_path / "devtools/build_plugins.py")], cwd=tmp_path, check=True,
@@ -112,3 +113,29 @@ def test_nothing_to_release_without_a_plugin_change(repo):
     change_a_skill(repo)
     commit(repo, "Change review-pr")
     assert release(repo, "tag", "--dry-run").returncode == 0
+
+
+
+def test_toolchain_pin_regenerates_source_and_both_plugin_copies(repo):
+    import json
+    declaration = repo / "devtools/toolchain.json"
+    before = json.loads(declaration.read_text())
+    previous = before["gnd-revision"]
+    new = "a" * 40
+    docs = repo / "docs/rules.html"
+    docs.write_text(docs.read_text().replace(f"gnd-public@{previous}", f"gnd-public.git@{previous}"))
+    checker = repo / "skills/commit-checks/scripts/check.py"
+    checker.write_text(checker.read_text().replace(f'GND_REVISION = "{previous}"', f"GND_REVISION = '{previous}'"))
+    declaration.write_text(json.dumps({**before, "gnd-revision": new}))
+    builder = [sys.executable, "devtools/build_plugins.py"]
+    stale = subprocess.run([*builder, "--check"], cwd=repo, capture_output=True, text=True)
+    assert stale.returncode == 1
+    assert "stale: examples/components-check.yml" in stale.stdout
+    subprocess.run(builder, cwd=repo, check=True, capture_output=True)
+    subprocess.run([*builder, "--check"], cwd=repo, check=True, capture_output=True)
+    for prefix in ("", "plugins/dvtp/", "plugins/dvtm/"):
+        text = (repo / prefix / "skills/commit-checks/scripts/check.py").read_text()
+        assert new in text and previous not in text
+    for name in ("examples/components-check.yml", "docs/rules.html", "devtools/ci_local.sh", ".github/workflows/gates.yml"):
+        text = (repo / name).read_text()
+        assert new in text and previous not in text

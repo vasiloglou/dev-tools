@@ -1,4 +1,11 @@
 """Check the Git index before a commit or replay every commit in BASE..TIP."""
+
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
 import argparse
 import json
 import os
@@ -7,10 +14,12 @@ import re
 import shlex
 import shutil
 import subprocess
-import sys
 import tempfile
+from urllib.parse import urlsplit
 
-INSTALL = 'uv tool install "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"'
+GND_REVISION = "391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+GND_URL = "https://github.com/vasiloglou/gnd-public"
+INSTALL = f'uv tool install "get-nick-done[synth] @ git+{GND_URL}@{GND_REVISION}"'
 INDEX = "skills/components/scripts/components_index.py"
 RULES = "skills/components/scripts/rules_check.py"
 PHASE = "skills/phase/process-phase/scripts/phase_tool.py"
@@ -136,10 +145,94 @@ def requirements(root):
     return scripts, selected, settings, config, required, command
 
 
-def readiness(root, required, command, env, passive=False):
-    if not required:
+# Run metadata inspection in the selected installation, isolated from the project.
+# Match the entry script to the installed distribution's RECORD before using PEP 610.
+GND_METADATA = """
+import base64
+import hashlib
+import json
+import sys
+import sysconfig
+from importlib.metadata import distribution
+from pathlib import Path
+
+dist = distribution("get-nick-done")
+script = Path(sys.argv[1] or (Path(sysconfig.get_path("scripts")) / "gnd")).resolve()
+for entry in dist.files or ():
+    if entry.name != script.name or entry.locate().resolve() != script:
+        continue
+    digest = base64.urlsafe_b64encode(hashlib.sha256(script.read_bytes()).digest()).rstrip(b"=").decode()
+    if entry.hash is not None and entry.hash.mode == "sha256" and entry.hash.value == digest:
+        print(dist.read_text("direct_url.json") or "{}")
+    break
+"""
+
+
+def public_gnd_source(value):
+    """Match the public repository across the ordinary Git HTTPS and SSH spellings."""
+    if not isinstance(value, str):
+        return False
+    value = re.sub(r"^(git@github\.com):", r"ssh://\1/", value, flags=re.I)
+    url = urlsplit(value.removeprefix("git+"))
+    return (url.scheme in {"https", "ssh", "git"} and url.hostname == "github.com"
+            and url.path.rstrip("/").casefold().removesuffix(".git") == "/vasiloglou/gnd-public")
+
+
+def gnd_revision(root, command, env, passive):
+    """Resolve the selected entry point's VCS provenance, when it is observable."""
+    result = {"state": "unknown", "tested": GND_REVISION, "observed": None, "source": "unverified installation"}
+    if passive and command != ["gnd"]:
+        result["source"] = "passive inspection"
+        return result
+    try:
+        executable = shutil.which(command[0], path=env.get("PATH"))
+        if not executable:
+            result["source"] = "configured executable unavailable"
+            return result
+        if len(command) == 1:
+            wrapper = Path(executable).resolve()
+            # Console scripts have a direct interpreter shebang. Arbitrary wrappers
+            # cannot identify their own environment by a candidate Python on PATH.
+            with wrapper.open("rb") as stream:
+                first = os.fsdecode(stream.readline(4096)).strip()
+            if not first.startswith("#!"):
+                result["source"] = "no direct Python console-script shebang"
+                return result
+            python = Path(first[2:])
+            if not python.is_absolute() or not re.fullmatch(r"python(?:[0-9.]+)?", python.name):
+                result["source"] = "opaque launcher or indirect interpreter"
+                return result
+            argv = [str(python), "-I", "-c", GND_METADATA, str(wrapper)]
+        elif (len(command) == 4 and Path(command[0]).name == "uvx"
+              and command[1] == "--from" and command[3] == "gnd"):
+            argv = [executable, "--from", command[2], "python", "-I", "-c", GND_METADATA, ""]
+        else:
+            result["source"] = "custom command has no supported provenance probe"
+            return result
+        done = subprocess.run(argv, cwd=root, env=env, capture_output=True, timeout=30)
+        if done.returncode or not done.stdout.strip():
+            result["source"] = "selected entry script could not be matched to installed distribution metadata"
+            return result
+        metadata = json.loads(done.stdout)
+        vcs = metadata.get("vcs_info", {})
+        commit = vcs.get("commit_id")
+        if (vcs.get("vcs") == "git" and isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit)
+                and public_gnd_source(metadata.get("url"))):
+            result.update(state="match" if commit == GND_REVISION else "mismatch", observed=commit,
+                          source="installed distribution direct_url.json")
+        else:
+            result["source"] = "no Git revision from the public GND repository in installation metadata"
+    except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
+        pass
+    return result
+
+
+def readiness(root, required, command, env, passive=False, *, provenance=False):
+    if not (required or provenance):
         return {"required": False}
-    result = {"required": True, "ok": False, "fix": INSTALL}
+    result = {"required": required, "ok": False, "fix": INSTALL}
+    if provenance:
+        result["revision"] = gnd_revision(root, command, env, passive)
     if passive and command != ["gnd"]:
         result["detail"] = "custom GND command configured; run the installer with --doctor to check its version"
         return result
@@ -334,8 +427,10 @@ def main():
         env.update(GIT_AUTHOR_NAME="commit checks", GIT_AUTHOR_EMAIL="checks@invalid",
                    GIT_COMMITTER_NAME="commit checks", GIT_COMMITTER_EMAIL="checks@invalid", PYTHONDONTWRITEBYTECODE="1")
         if args.doctor_gnd:
-            *_, required, command = requirements(repo / prefix)
-            print(json.dumps(readiness(repo / prefix, required, command, env, args.passive)))
+            _, _, settings, _, required, command = requirements(repo / prefix)
+            provenance = required or "gnd_command" in settings[RULES]
+            print(json.dumps(readiness(repo / prefix, required, command, env, args.passive,
+                                       provenance=provenance)))
             return 0
         if args.staged:
             head = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "--quiet", "HEAD"],

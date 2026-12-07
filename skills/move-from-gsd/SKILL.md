@@ -32,8 +32,8 @@ ceremony, its many commands, and autonomous runs across phases.
 
 This skill is read from the dev-tools checkout, not copied into the project. Below,
 `<dev-tools>` is the checkout that holds this file, commands run from the project's
-root, `gsd` stands for `python3 <dev-tools>/devtools/from_gsd.py` and `sync` for
-`python3 <dev-tools>/devtools/sync.py` (Python 3.11 or newer for both).
+root, `gsd` stands for `<dev-tools>/devtools/dvt-python <dev-tools>/devtools/from_gsd.py` and `sync` for
+`<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py` (Python 3.11 or newer for both).
 
 | Command | What it does | Writes? |
 |---|---|---|
@@ -86,7 +86,7 @@ workflow" at the end of this file instead of steps 2 to 7.
 ## 1. Survey
 
 ```bash
-python3 <dev-tools>/devtools/from_gsd.py survey --project .
+<dev-tools>/devtools/dvt-python <dev-tools>/devtools/from_gsd.py survey --project .
 ```
 
 | Line | Meaning | What to do |
@@ -201,11 +201,11 @@ Copy `<dev-tools>/examples/phase-project.devtools.toml` to `.devtools.toml` and 
   `after_apply` line at the top, which runs the index script.
 
 ```bash
-python3 <dev-tools>/devtools/sync.py apply --project . --dry-run
+<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py apply --project . --dry-run
 ```
 
 ```bash
-python3 <dev-tools>/devtools/sync.py apply --project .
+<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py apply --project .
 ```
 
 A file the sync refuses already exists in the project. If it is GSD's, it goes in step
@@ -216,11 +216,11 @@ GSD planning folder.
 ## 4. Convert
 
 ```bash
-python3 <dev-tools>/devtools/from_gsd.py convert --project . --dry-run
+<dev-tools>/devtools/dvt-python <dev-tools>/devtools/from_gsd.py convert --project . --dry-run
 ```
 
 ```bash
-python3 <dev-tools>/devtools/from_gsd.py convert --project . --owner "<the user's name>"
+<dev-tools>/devtools/dvt-python <dev-tools>/devtools/from_gsd.py convert --project . --owner "<the user's name>"
 ```
 
 Add the answers of step 2. The script:
@@ -316,15 +316,15 @@ Only what is checked in to this repository; ask the user before removing anythin
 Stage the change first (`git add -A`): the phase tool reads what git tracks.
 
 ```bash
-python3 .claude/skills/process-phase/scripts/phase_tool.py check --all
+.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py check --all
 ```
 
 ```bash
-python3 .claude/skills/process-phase/scripts/phase_tool.py status
+.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py status
 ```
 
 ```bash
-python3 <dev-tools>/devtools/sync.py check --project .
+<dev-tools>/devtools/dvt-python <dev-tools>/devtools/sync.py check --project .
 ```
 
 - `check --all` is clean. A `roadmap … not contiguous` issue means `phase_gaps` is not

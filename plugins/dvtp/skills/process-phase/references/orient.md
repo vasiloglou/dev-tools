@@ -5,7 +5,7 @@ Orient always runs, even when the user asks for a specific step with `--step`. I
 ## 1. Ask phase_tool where you are
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py status --phase NN --format md
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py status --phase NN --format md
 ```
 
 Read these fields:
@@ -60,7 +60,7 @@ folder or a plan's declared files. If another branch holds valid work for this
 phase, register it and include the updated `STATE.md` in your phase changes.
 
 ```sh
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py branch --register topic/report --phase 02
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py branch --register topic/report --phase 02
 ```
 
 Registration keeps the checkout on its current branch. The phase's primary

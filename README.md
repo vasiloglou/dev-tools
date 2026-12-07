@@ -163,12 +163,12 @@ See `examples/phase-project.devtools.toml` for a complete project file
 `examples/components-check.yml` for a GitHub Actions job that checks the index on every
 pull request (`examples/rules-check.yml` does the same for a project's own rules). A new project on
 the phase workflow follows the first sync with
-`python3 .claude/skills/process-phase/scripts/phase_tool.py setup`. The milestone workflow has no
+`.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py setup`. The milestone workflow has no
 setup command: it needs the planning folder with a `PROJECT.md`, which the project's own
 scaffold step writes (its `references/project.md` names it).
 
-The sync command, the GSD converter and the component index need Python 3.11 or newer; the phase state tool,
-the review helper and the hand-off script run on 3.9.
+dev-tools requires Python 3.11 or newer.
+Set `DVT_PYTHON` to the executable name or path of the interpreter to use. The synced launcher is `.devtools/bin/dvt-python`, and each plugin ships it at `bin/dvt-python`. A single-script installation can invoke a supported interpreter directly.
 
 ## Or install it as a Claude Code plugin
 

@@ -42,7 +42,7 @@ project where every module has a component:
 | `docs/components/layers.toml` | Which areas may use which: a rank for each area and forbidden pairs. Optional; `facts` reads it (see "Project rules" below) | By hand |
 | `docs/components/unassigned-baseline.txt` | The package modules no component covers | Only with `stats --write-baseline` |
 
-Commands are written `python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py …`. Any Python 3.11 or newer
+Commands are written `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py …`. Any Python 3.11 or newer
 runs it; the script parses source files and never imports the project's package. A
 project that lists libraries in `external.toml` runs it with the interpreter those
 libraries are installed in (usually `.venv/bin/python`; in a worktree without `.venv`,
@@ -150,7 +150,7 @@ Do this for every capability you are about to build, not once per phase.
 1. **Name the capability by what it does**, as verbs and data: "format a byte count for
    display", "read orders from a file". Not by the name you would give your new class.
 2. **Search, twice with different words.**
-   `python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py search format size human readable` and again with
+   `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py search format size human readable` and again with
    synonyms (`render`, `humanize`, `display`). Read the top component entries in full.
 3. **Check the dependencies explicitly.** Read the external hits, and grep
    `docs/components/external/` for your verbs. The external list is a selection, not the
@@ -235,15 +235,15 @@ The index must change in the same commit as the code.
   should have found it do. The shipped script has no retrieval-case file or check; a
   project that keeps one (for example `retrieval-cases.toml`) describes it in its
   `.devtools/project.md`.
-- **Regenerate** after any change: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py` (writes the module
+- **Regenerate** after any change: `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py` (writes the module
   inventory, external pages, graph, generated lines and verb block), then
-  `python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py --check`. After a dependency upgrade the recorded
+  `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py --check`. After a dependency upgrade the recorded
   external page is kept (see `external.toml` above): remove it, regenerate, and review the
   diff for removed or renamed names.
 - **Before a PR.** Run the check against the branch the change will merge into:
 
   ```bash
-  python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py changed --base <base branch>
+  ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py changed --base <base branch>
   ```
 
   - `fail:` Fix each one: regenerate, correct the entry, or give the new module a
@@ -317,7 +317,7 @@ forbidden pairs of its areas in `docs/components/layers.toml`. Where the project
 `rules.json`, run this before a PR, after `changed`:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/rules_check.py check --base <base branch>
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/rules_check.py check --base <base branch>
 ```
 
 It reports only what the change added: fix each `fail:`, and fix or justify each `warn:`.

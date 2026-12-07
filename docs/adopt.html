@@ -535,11 +535,14 @@ next_step: discuss</pre></div>
 <section class="wrap"><h2>Inspect Python reachability after upgrading</h2><p>Run the inspector from the trusted dev-tools checkout or installed plugin. Supply a full commit ID for offline comparison, or a current remote-tracking branch. Existing policy roots and thresholds survive adoption. The upgrade prepares companion files and the component index in a disposable checkout before publishing them. The report lists committed prerequisites, local edits and entry points that resolve at both revisions.</p><pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --json</pre>
 <p>Choose a reported entry point. Use the Python interpreter from the project’s test environment to run the trial with the same target. A missing first-time selection exits 3 and returns the available choices as JSON.</p><pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND</pre>
 <p>Review the listed paths before committing. An adoption trial reports missing evidence separately. Future pull requests enforce the policy once the base contains it. Run <code>decline --project .</code> to defer reminders and <code>reconsider --project .</code> to resume them.</p></section>
+<p>Use Python 3.11 or newer for dev-tools and set <code>DVT_PYTHON</code> when <code>python3</code> selects an older runtime. For existing CI copies, see the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-gnd-pin-in-copied-ci-workflows">copied-workflow pin check</a>.</p>
 </main>
 
 <footer><div class="wrap">
   <span>dev-tools · development-process skills for Claude Code and Codex</span>
   <span><a href="why.html">Why it exists</a> · <a href="contribute.html">Contribute</a> · <a href="https://github.com/vasiloglou/dev-tools">Source on GitHub</a></span>
 </div></footer>
+
+
 </body>
 </html>

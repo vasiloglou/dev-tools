@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Install the local Git hook, or report this checkout's hook and GND readiness."""
+
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
 import argparse
 import json
 import os
@@ -7,7 +14,6 @@ from pathlib import Path
 import shlex
 import shutil
 import subprocess
-import sys
 import tempfile
 import tomllib
 
@@ -15,7 +21,7 @@ import tomllib
 UNIT = Path(__file__).resolve().parents[1]
 DEFAULT = Path(".devtools/commit-checks")
 ORIGIN = "skills/commit-checks"
-RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
+RUNTIME = ("hooks/pre-commit", "hooks/dvt-python", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
            "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py")
 
 
@@ -55,9 +61,15 @@ def gnd_rows(root, passive=False):
     if result.returncode:
         raise ValueError(result.stderr.strip() or result.stdout.strip() or "GND requirements could not be inspected")
     info = json.loads(result.stdout)
-    if not info["required"]:
+    revision = info.get("revision")
+    if not (info["required"] or revision):
         return []
-    return [{"name": "GND", "ok": info["ok"], "detail": info["detail"], "fix": info.get("fix", "")}]
+    detail = info["detail"]
+    if revision:
+        observed = revision["observed"] or "unknown"
+        detail += (f"; revision {revision['state']} (tested {revision['tested']}, observed {observed}, "
+                   f"{revision['source']})")
+    return [{"name": "GND", "ok": info["ok"], "detail": detail, "fix": info.get("fix", "")}]
 
 
 def delivery_sources(origin, adoption):
@@ -108,24 +120,39 @@ def install(root, *, doctor=False, passive=False, after_sync=False, prepare_manu
     uses_unit = configured is not None and active.resolve() == hooks
     hook = hooks / "pre-commit"
     checker = unit / "scripts/check.py"
-    line = shlex.join(["python3", str(checker.relative_to(top)), "--root", str(root.relative_to(top)), "--staged"]) + " || exit $?"
+    tail = [str(checker.relative_to(top)), "--root", str(root.relative_to(top)), "--staged"]
+    launcher = hooks / "dvt-python"
+    launcher_path = "./" + launcher.relative_to(top).as_posix()
+    line = shlex.join([launcher_path, *tail]) + " || exit $?"
+    legacy_line = shlex.join(["python3", *tail]) + " || exit $?"
+    python = shutil.which("python3")
+    legacy_works = False
+    if python:
+        legacy_works = subprocess.run([python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0
     existing = active / "pre-commit"
     conflict = not uses_unit and (configured is not None or (active.is_dir() and any(
         not h.name.endswith(".sample") and h.is_file() and os.access(h, os.X_OK) for h in active.iterdir())))
-    manual = (conflict and checker.is_file() and existing.is_file() and not existing.is_symlink() and os.access(existing, os.X_OK)
-              and os.fsencode(line) in existing.read_bytes().splitlines())
+    manual = False
+    outdated = False
+    if conflict and checker.is_file() and existing.is_file() and not existing.is_symlink() and os.access(existing, os.X_OK):
+        lines = existing.read_bytes().splitlines()
+        has_legacy = os.fsencode(legacy_line) in lines
+        outdated = has_legacy and not legacy_works
+        manual = not outdated and ((os.fsencode(line) in lines and os.access(launcher, os.X_OK)) or has_legacy)
     if doctor:
         rows = []
         if adoption:
             ok = uses_unit and hook.is_file() and os.access(hook, os.X_OK) and checker.is_file()
-            command = ["python3", str(unit.relative_to(top) / "scripts/install.py")]
+            command = [sys.executable, str(unit.relative_to(top) / "scripts/install.py")]
             if root != top:
                 command.extend(["--root", str(root.relative_to(top))])
             detail = "active" if ok else "not installed in this clone"
             fix = shlex.join(command)
             if conflict:
                 detail = "manual invocation present" if manual else f"existing Git hooks at {active}"
-                fix = f"add to {existing}: {line}"
+                fix = (f"replace the old invocation in {existing} with: {line}" if outdated
+                       else f"add to {existing}: {line}")
             rows.append({"name": "commit hook", "ok": ok or manual, "detail": detail, "fix": "" if ok or manual else fix})
         print(json.dumps(rows + gnd_rows(root, passive)))
         return 0
@@ -138,9 +165,12 @@ def install(root, *, doctor=False, passive=False, after_sync=False, prepare_manu
             print(f"The manual invocation is present in {existing}")
         else:
             if not checker.is_file():
-                print("Prepare the checker first: " + shlex.join(["python3", str(UNIT / "scripts/install.py"),
+                print("Prepare the checker first: " + shlex.join([sys.executable, str(UNIT / "scripts/install.py"),
                       "--root", str(root), "--prepare-manual"]))
-            print(f"Existing Git hooks at {active}. Add this line to your pre-commit hook:")
+            if outdated:
+                print(f"Replace the old Python invocation in {existing}:")
+            else:
+                print(f"Existing Git hooks at {active}. Add this line to your pre-commit hook:")
             print(line)
         if not manual and not after_sync:
             return 1
@@ -168,7 +198,7 @@ def main():
     try:
         return install(args.root.resolve(), doctor=args.doctor, passive=args.passive, after_sync=args.after_sync,
                        prepare_manual=args.prepare_manual)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, subprocess.TimeoutExpired) as exc:
         print(f"commit checks: {exc}", file=sys.stderr)
         return 2
 

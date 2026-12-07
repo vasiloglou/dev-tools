@@ -25,7 +25,7 @@ review is optional, not part of every write round. The validation policy in
 
 ### 1.1 Coder pool and limits
 
-Coders and parallelism are per developer. Resolve them once per Implement session with `python3 .claude/skills/process-phase/scripts/coder_pool.py show` (`--json` for a script). A project with neither file below gets the team defaults at the end of this list. The command merges the team file `.devtools/coders.toml` with the developer's local, gitignored `.devtools/coders.local.toml` (a worktree without one reads the main checkout's) and prints:
+Coders and parallelism are per developer. Resolve them once per Implement session with `.devtools/bin/dvt-python .claude/skills/process-phase/scripts/coder_pool.py show` (`--json` for a script). A project with neither file below gets the team defaults at the end of this list. The command merges the team file `.devtools/coders.toml` with the developer's local, gitignored `.devtools/coders.local.toml` (a worktree without one reads the main checkout's) and prints:
 
 - **`coders:`** the pool, one line per selected model and account, in preference order, with its `model`, `effort`, `risk` and `env`, and its `stuck_model` when it has one. Each line is a pool you can send tracks to. Prefix the account's `env` to every command of that pool, resume included; a track keeps its account for all its rounds.
 - **`parallel:`** `max_tracks`, `max_sessions_per_account`, `capacity` and `effective_tracks = min(max_tracks, capacity)`. Models on the same tool/account share its limit. At most `max_sessions_per_account` concurrent sessions per account and at most `effective_tracks` tracks in total.
@@ -89,7 +89,7 @@ below use the synced path. Projects with the check disabled or an older
 component index can invoke the coder directly with the same prompt file.
 
 ```bash
-python3 scripts/components_index.py brief --write <scratch>/NN-MM-Tk-round1.prompt.md \
+.devtools/bin/dvt-python scripts/components_index.py brief --write <scratch>/NN-MM-Tk-round1.prompt.md \
   --decision <decision-id> --file <project-relative-path>
 ```
 
@@ -102,7 +102,7 @@ Keep the pipeline's exit status with
 #### codex
 
 ```bash
-python3 scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round1.prompt.md --run codex exec -m <model> \
+.devtools/bin/dvt-python scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round1.prompt.md --run codex exec -m <model> \
   -c model_reasoning_effort=<effort> \
   -c sandbox_workspace_write.network_access=false \
   --approve-for-me \
@@ -111,7 +111,7 @@ python3 scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round1.prom
   - \
   | tee .planning/phases/NN-<slug>/NN-EVIDENCE/codex/NN-MM-Tk-round1.jsonl
 
-python3 scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round2.prompt.md --run codex exec resume --last -c model_reasoning_effort=<effort> \
+.devtools/bin/dvt-python scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round2.prompt.md --run codex exec resume --last -c model_reasoning_effort=<effort> \
   -c sandbox_workspace_write.network_access=false - \
   | tee .planning/phases/NN-<slug>/NN-EVIDENCE/codex/NN-MM-Tk-round2.jsonl
 ```
@@ -124,7 +124,7 @@ python3 scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round2.prom
 #### gemini
 
   ```bash
-  cd <track-worktree> && python3 scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round1.prompt.md --run gemini -m <model> --approval-mode yolo \
+  cd <track-worktree> && .devtools/bin/dvt-python scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round1.prompt.md --run gemini -m <model> --approval-mode yolo \
     -p '{brief}' \
     | tee .planning/phases/NN-<slug>/NN-EVIDENCE/gemini/NN-MM-Tk-round1.log
   ```
@@ -140,7 +140,7 @@ python3 scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round2.prom
 In the track worktree, use the selected provider's trusted environment for the OpenAI-compatible route (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` equal to the pool model). The prove runs set `QWEN_HOME` to an isolated directory for each coder. Set `brief` to this round's stamped prompt file. The guard supplies the checked bytes on standard input.
 
 ```sh
-python3 scripts/components_index.py brief --check "$brief" --run qwen --bare --auth-type openai -m "$model" --approval-mode auto-edit \
+.devtools/bin/dvt-python scripts/components_index.py brief --check "$brief" --run qwen --bare --auth-type openai -m "$model" --approval-mode auto-edit \
   --max-session-turns 8 --max-wall-time 240s --output-format stream-json \
   -p "Complete the brief on standard input." > "$transcript" 2>&1
 ```
@@ -152,7 +152,7 @@ This route ran with DeepSeek, Qwen and GLM models. Qwen reports exit 55 when its
 Run in the track worktree using the CLI's configured provider. Set `brief` to this round's stamped prompt file. The guard passes the complete checked prompt as one argument, including trailing newlines.
 
 ```sh
-python3 scripts/components_index.py brief --check "$brief" --run kimi --output-format stream-json -p '{brief}' > "$transcript" 2>&1 </dev/null
+.devtools/bin/dvt-python scripts/components_index.py brief --check "$brief" --run kimi --output-format stream-json -p '{brief}' > "$transcript" 2>&1 </dev/null
 ```
 
 The measured run used the configured default model. Use this invocation for a Kimi entry selecting the CLI default. A named Kimi model needs its own successful prove run before using that route. Record the actual model when reported, or `default` when unknown. Omit interactive approval flags in prompt mode. Use a fresh prompt containing the brief and failure for a corrective round. The CLI has network access. Check scope and run the task's tests before retaining the work.
@@ -160,13 +160,13 @@ The measured run used the configured default model. Use this invocation for a Ki
 #### Claude Code (fallback, or when configured)
 
 ```bash
-cd <track-worktree> && python3 scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round1.prompt.md --run claude -p --model <model> --effort <effort> \
+cd <track-worktree> && .devtools/bin/dvt-python scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round1.prompt.md --run claude -p --model <model> --effort <effort> \
   --permission-mode acceptEdits \
   --allowedTools "Read Edit Write Bash(.venv/bin/python -m pytest *) Bash(git status *) Bash(git diff *)" \
   --output-format json \
   | tee .planning/phases/NN-<slug>/NN-EVIDENCE/codex/claude-NN-MM-Tk-round1.json
 
-cd <track-worktree> && python3 scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round2.prompt.md --run claude -p --resume <session_id> --permission-mode acceptEdits \
+cd <track-worktree> && .devtools/bin/dvt-python scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round2.prompt.md --run claude -p --resume <session_id> --permission-mode acceptEdits \
   --allowedTools "…same…" --output-format json \
   | tee .planning/phases/NN-<slug>/NN-EVIDENCE/codex/claude-NN-MM-Tk-round2.json
 ```
@@ -189,7 +189,7 @@ Reuse the result while relevant code/inputs are unchanged; record command,
 result and tested diff/revision. Do not run whole phases, earlier phases or the
 full suite automatically after each task, merge or handoff.
 
-Before accepting a delegated fix, read the round's diff, including untracked files. Run `python3 .claude/skills/process-phase/scripts/codex_gate.py --base <round-start-commit> --allow <file> … --ignore '.planning/phases/NN-<slug>/NN-EVIDENCE/*' --max-added <budget>` in the track worktree. For a synced project in a subdirectory, run the gate from the project directory and give repository-relative allow and ignore patterns. The scope and line-budget checks honor those patterns (`*` also matches `/`). The component catalog, required searches and configured project rules check the working tree, including unstaged files. The gate prints their outcomes and appends the same line to the active phase's `NN-EVIDENCE/round-checks.log` when project checks apply. Then run `git status --short` and `check --testlock NN`. Preserve unrelated work.
+Before accepting a delegated fix, read the round's diff, including untracked files. Run `.devtools/bin/dvt-python .claude/skills/process-phase/scripts/codex_gate.py --base <round-start-commit> --allow <file> … --ignore '.planning/phases/NN-<slug>/NN-EVIDENCE/*' --max-added <budget>` in the track worktree. For a synced project in a subdirectory, run the gate from the project directory and give repository-relative allow and ignore patterns. The scope and line-budget checks honor those patterns (`*` also matches `/`). The component catalog, required searches and configured project rules check the working tree, including unstaged files. The gate prints their outcomes and appends the same line to the active phase's `NN-EVIDENCE/round-checks.log` when project checks apply. Then run `git status --short` and `check --testlock NN`. Preserve unrelated work.
 An unexpected edit needs inspection, not an indiscriminate reset or cleanup.
 The only full regression run belongs at the end of Verify, after focused fixes.
 

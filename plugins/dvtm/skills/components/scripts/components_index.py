@@ -40,6 +40,14 @@ and found again by a digest of the content. ``--no-cache`` before the command ig
 """
 from __future__ import annotations
 
+import sys
+import shlex
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
+
 import argparse
 import datetime
 import ast
@@ -53,7 +61,6 @@ from importlib import metadata, util
 import posixpath
 import re
 import subprocess
-import sys
 import time
 import tempfile
 import tokenize
@@ -223,7 +230,7 @@ Add one entry per component below this line, in this form (without the indentati
 def catalog(root: Path) -> Path:
     path = root / BASE / 'COMPONENTS.md'
     if not path.is_file():
-        raise ValueError(f'{BASE}COMPONENTS.md is missing: run `python3 {LABEL} init` to create a starter catalog')
+        raise ValueError(f'{BASE}COMPONENTS.md is missing: run `{shlex.quote(sys.executable)} {LABEL} init` to create a starter catalog')
     return path
 
 
@@ -399,7 +406,7 @@ def validate(root: Path, entries: list[dict], external_names: set[str]) -> list[
                     errors.append(f'{name}: unknown also_runs id: {other}')
             if name not in open_to:
                 errors.append(f'{name}: also_runs needs a run-time load the script cannot read in one of its '
-                              f'modules, and there is none (`python3 {LABEL} review` lists the ones it finds)')
+                              f'modules, and there is none (`{shlex.quote(sys.executable)} {LABEL} review` lists the ones it finds)')
     return errors
 
 
@@ -2160,7 +2167,7 @@ def changed(root: Path, base: str, strict: bool) -> int:
     entries = read_components(root)
     files, fails = build_index(root)
     fails = list(fails)
-    fails.extend(f'stale or missing: {name} (run `python3 {LABEL} write`)' for name in stale_files(root, files))
+    fails.extend(f'stale or missing: {name} (run `{shlex.quote(sys.executable)} {LABEL} write`)' for name in stale_files(root, files))
     package = set(counted_modules(root))
     for path in sorted(status):
         if status[path] == 'A' and path in package and not any(covers(e, path) for e in entries):
@@ -2823,7 +2830,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == 'init' or (not target.exists() and not args.check and args.command in (None, 'write')):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(STARTER.format(label=LABEL, package_dir=PACKAGE_DIR), encoding='utf-8')
-            print(f'wrote {BASE}COMPONENTS.md: add one entry per component, then run `python3 {LABEL} write`')
+            print(f'wrote {BASE}COMPONENTS.md: add one entry per component, then run `{shlex.quote(sys.executable)} {LABEL} write`')
             if args.command == 'init':
                 return 0
         if args.command == 'decision':

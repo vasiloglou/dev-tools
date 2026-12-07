@@ -12,9 +12,9 @@ The hook checks the staged tree for code added without a component and runs the 
 Run these commands from a project that synced the example configuration.
 
 ```sh
-python3 .devtools/commit-checks/scripts/install.py
-python3 .devtools/commit-checks/scripts/check.py --staged
-python3 .devtools/commit-checks/scripts/check.py --range BASE..TIP
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python .devtools/commit-checks/scripts/install.py
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python .devtools/commit-checks/scripts/check.py --staged
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python .devtools/commit-checks/scripts/check.py --range BASE..TIP
 ```
 
 The examples run the installer during the first sync. A fresh clone needs the install command again because Git keeps the hooks path in the clone's local configuration. `handoff.py doctor` reports that condition. If the project already uses hooks, the installer leaves them in place and prints the command to call from its existing pre-commit hook. Propagate the command's exit status.
@@ -22,6 +22,18 @@ The examples run the installer during the first sync. A fresh clone needs the in
 With an installed plugin, run its `skills/commit-checks/scripts/install.py --root PROJECT`. Commit the delivered `.devtools/commit-checks` directory, including its `plugin` folder. This gives fresh clones and the pull-request job the component and phase tools used for the commit. If the project already has hooks, follow the printed `--prepare-manual` command to deliver the tools and add the printed invocation to the executable pre-commit hook. Doctor reports when that exact line is present.
 
 The installer reports GND readiness when a project requirement needs it. An unavailable required check refuses the commit until its equipment is ready.
+
+## Check the GND pin in copied CI workflows
+
+Doctor compares the installed local GND with the revision tested by the selected dev-tools release.
+Open the PR workflow's actual GND install step and compare its commit with the tested revision.
+Follow any reusable workflow to the install step. For a tag or expression, use the resolved commit
+from the release configuration or Actions run before claiming a match.
+
+For a workflow still managed by sync, run ordinary sync against that release and inspect its diff.
+If sync refuses because the workflow has local edits, or you maintain the file manually, change
+the GND reference in the existing install step to the tested commit. Preserve the project steps,
+checkout and base-runner selection. Review the workflow diff and rerun the PR check.
 
 ## Reachability evidence
 
@@ -31,8 +43,8 @@ The range checker also judges cumulative reachability obligations when the merge
 
 After updating the plugin, run its trusted `skills/commit-checks/scripts/reach_upgrade.py` from the project. In a sync installation use the script in the updated dev-tools checkout. A successful sync reports missing wiring even on a no-op. A shared plugin update takes effect for each repository when its project upgrade is invoked.
 
-1. Run `python3 <release>/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main`. Substitute the actual PR target or a full offline commit. Show the maintainer each selectable command, source directory, scope and both endpoint bindings.
-2. Ask which roots to enable and whether to run the trial in this project's test environment. Run `python3 <release>/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND` after that choice. Repeat `--root` for additional commands. For manual selection use `--root logical=path.py:callable` or a trailing colon for a script. Omit roots for an existing policy. Use `--include-path PATH` for each additional uncommitted source or evidence file to include.
+1. Run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <release>/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main`. Substitute the actual PR target or a full offline commit. Show the maintainer each selectable command, source directory, scope and both endpoint bindings.
+2. Ask which roots to enable and whether to run the trial in this project's test environment. Run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <release>/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND` after that choice. Repeat `--root` for additional commands. For manual selection use `--root logical=path.py:callable` or a trailing colon for a script. Omit roots for an existing policy. Use `--include-path PATH` for each additional uncommitted source or evidence file to include.
 3. Report the proposed SHA, changed paths, obligation count and evidence status. Review and commit the reported project files through the usual workflow. A first adoption with missing receipts is advisory. On an enabled base, missing evidence exits 1. For an explicit deferral run `decline --project .`; use `reconsider --project .` to resume prompts. Preserve custom workflow and hook decisions.
 
 Invoke enable with the project's test Python (for example, .venv/bin/python) and the pinned GND executable on PATH. The enable invocation authorizes the replay in that environment. For automation, inspect returns next_actions. Enable with no existing policy and no selection exits 3 and lists selectable commands. Malformed configuration exits 2.

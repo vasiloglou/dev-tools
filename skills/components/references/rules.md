@@ -48,7 +48,7 @@ moved the catalog finds them there.
 2. Write the starter files (neither is overwritten if it exists):
 
    ```bash
-   python3 .claude/skills/components/scripts/rules_check.py init
+   .devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py init
    ```
 
 3. Say in `layers.toml` which areas may use which. An area is the first part of a
@@ -72,7 +72,7 @@ moved the catalog finds them there.
 4. Run the check on the whole project once and read what it prints:
 
    ```bash
-   python3 .claude/skills/components/scripts/rules_check.py check
+   .devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check
    ```
 
    An existing project will not be clean. That is expected: from here on the check runs
@@ -81,7 +81,7 @@ moved the catalog finds them there.
 ## Before a PR
 
 ```bash
-python3 .claude/skills/components/scripts/rules_check.py check --base <base branch>
+.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --base <base branch>
 ```
 
 - `fail: <rule id>: <the components> (<one import behind them>)`, then `remedy:` with
@@ -188,7 +188,7 @@ The component a line's import is read from is the first `component_uses` (or
 The full constraint language is in GND's own reference, section "Guarded constraints":
 <https://github.com/vasiloglou/gnd-public/blob/main/src/gnd/skills/gnd-orm-core/references/representation-format.md>.
 
-The facts a rule can name (`python3 scripts/components_index.py facts` prints them all):
+The facts a rule can name (`.devtools/bin/dvt-python scripts/components_index.py facts` prints them all):
 
 | Fact | Roles | Meaning |
 |---|---|---|
@@ -236,7 +236,7 @@ Each of `fails` and `passes` is one set of facts, `{fact type: [rows]}`, or a li
 A fact type the set leaves out has no rows. Then:
 
 ```bash
-python3 .claude/skills/components/scripts/rules_check.py test
+.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py test
 ```
 
 judges each rule alone on each set. `wrong:` a failing set that does not break the rule, a
@@ -281,7 +281,7 @@ meant: the examples do that.
 ## Suggest rules from the code
 
 ```bash
-python3 .claude/skills/components/scripts/rules_check.py suggest
+.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py suggest
 ```
 
 It reads the code, not the rules: GND's `guarded-join` discovery (`gnd discover`, GND
@@ -312,7 +312,7 @@ of task an area needs. They are judged while the plans can still be edited, befo
 plan gate:
 
 ```bash
-python3 .claude/skills/components/scripts/rules_check.py check --phase NN
+.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --phase NN
 ```
 
 - It judges the rules marked `"about": "plans"` and no others. There is no `--base`: a plan
@@ -453,3 +453,5 @@ An override is `<docs_dir>/overrides/<id>.json`. Record `version: 1`, a
 also record its decision id in `decision`. The check prints each applicable
 override. Commit it with the change. A scoped override excuses a missing or
 late search. Assignment and brief checks continue to apply.
+
+For existing adopter workflows, follow the [copied CI pin procedure](https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-gnd-pin-in-copied-ci-workflows).

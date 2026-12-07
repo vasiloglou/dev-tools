@@ -3,9 +3,9 @@
 Use Python 3.11+ for the command and an interpreter with the GND Python API for inference. The tested GND revision is 391db8dea8f0fd488d1e07fce7fae34d3579bb52. The worker parses checkout source without importing it. A catalog is optional.
 
 ```sh
-python scripts/components_index.py --root . reach forward --entry package.worker:main --gnd-python /path/to/gnd-env/bin/python
-python scripts/components_index.py --root . reach reverse --console my-command --target file:src/package/template.py --gnd-python /path/to/gnd-env/bin/python
-python scripts/components_index.py --root . reach candidates --profile production --gnd-python /path/to/gnd-env/bin/python
+.devtools/bin/dvt-python scripts/components_index.py --root . reach forward --entry package.worker:main --gnd-python /path/to/gnd-env/bin/python
+.devtools/bin/dvt-python scripts/components_index.py --root . reach reverse --console my-command --target file:src/package/template.py --gnd-python /path/to/gnd-env/bin/python
+.devtools/bin/dvt-python scripts/components_index.py --root . reach candidates --profile production --gnd-python /path/to/gnd-env/bin/python
 ```
 
 By default the worker reads Python under src/ if present, otherwise the checkout root. Repeat --source-dir to choose disjoint import roots. Use --entry module:function, --console NAME, or --script checkout/relative.py. The default entries come from project.scripts. Each root has its own GND population. A script query includes its main guard. Forward and reverse support --target, which is required for reverse. Use module:<module> for a module initializer. Sites use checkout-relative paths, one-based lines and zero-based UTF-8 byte columns.

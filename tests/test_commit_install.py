@@ -163,3 +163,23 @@ def test_plugin_install_delivers_the_component_and_phase_equipment(repo, tmp_pat
     assert install(owner, script=script).returncode == 0
     assert git(owner, "config", "--get", "core.hooksPath") == "skills/commit-checks/hooks"
     assert not (owner / "skills/commit-checks/plugin").exists()
+
+
+
+def test_old_legacy_manual_invocation_is_replaced_not_appended(repo, tmp_path, monkeypatch):
+    prepared = install(repo, "--prepare-manual")
+    assert prepared.returncode == 0, prepared.stderr
+    hook = repo / ".git/hooks/pre-commit"
+    old = "python3 .devtools/commit-checks/scripts/check.py --root . --staged || exit $?"
+    hook.write_text("#!/bin/sh\n" + old + "\n")
+    hook.chmod(0o755)
+    bin_dir = tmp_path / "old-bin"
+    bin_dir.mkdir()
+    old_python = bin_dir / "python3"
+    old_python.write_text("#!/bin/sh\nexit 2\n")
+    old_python.chmod(0o755)
+    monkeypatch.setenv("PATH", os.pathsep.join([str(bin_dir), os.environ["PATH"]]))
+    result = install(repo, "--doctor")
+    row = json.loads(result.stdout)[0]
+    assert not row["ok"] and "replace" in row["fix"].lower()
+    assert "dvt-python" in row["fix"] and old in hook.read_text()

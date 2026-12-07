@@ -1,4 +1,11 @@
 """Extract bounded Python source facts for a root-local GND reachability query."""
+
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
 import ast
 from collections import defaultdict
 import hashlib
@@ -7,7 +14,6 @@ import importlib.util
 import posixpath
 import json
 from pathlib import Path
-import sys
 import tempfile
 import tomllib
 

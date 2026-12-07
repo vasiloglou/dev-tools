@@ -1,4 +1,11 @@
 """Inspect a project's reachability installation using a trusted dev-tools release."""
+
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
 import argparse
 import hashlib
 import ast
@@ -6,7 +13,6 @@ import json
 import os
 from pathlib import Path
 import re
-import sys
 import shlex
 import tomllib
 

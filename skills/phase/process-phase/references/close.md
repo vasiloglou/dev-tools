@@ -5,7 +5,7 @@ Close turns a verified phase into a completed one. It updates the bookkeeping, c
 ## 1. Bookkeeping through phase_tool
 
 ```bash
-python3 .claude/skills/process-phase/scripts/phase_tool.py complete --phase NN
+.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py complete --phase NN
 ```
 
 `complete` is the only way to reach `complete`. It:
@@ -52,7 +52,7 @@ Compare the realized shape with `.planning/MANIFESTO.md`:
 Record on the phase branch that the work returns to the base branch, so the merge in §4 carries it and leaves the base branch clean:
 
 ```bash
-python3 .claude/skills/process-phase/scripts/phase_tool.py branch --set <base_branch>
+.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py branch --set <base_branch>
 git add .planning/ docs/components/
 git commit -m "docs(NN): complete phase — <one-line outcome>"
 ```

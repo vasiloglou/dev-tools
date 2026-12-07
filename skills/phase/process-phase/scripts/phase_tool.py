@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """phase_tool.py: owns phase state and the planning checks (process-phase skill).
 
-Stdlib only; runs on the system python3 (3.9). Every command prints exactly one JSON
+Stdlib only; requires Python 3.11 or newer. Every command prints exactly one JSON
 envelope with ``--format json`` or a short human summary with ``--format md`` (default).
 
     phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
@@ -27,6 +27,13 @@ Exit codes: 0 ok, 1 domain failure, 2 usage error or a settings file it cannot u
 
 from __future__ import annotations
 
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
+
 import ast
 import argparse
 import datetime
@@ -42,7 +49,6 @@ import runpy
 import subprocess
 import os
 import shlex
-import sys
 import tempfile
 import uuid
 from contextlib import contextmanager

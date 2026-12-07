@@ -8,59 +8,59 @@ Name the coder on a commit and count the lines attributed to each coder.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Refused` | class(ValueError) | 42 | A part of a coder trailer does not match the grammar. |
-| `git(root, *args)` | function | 46 | (no docstring) |
-| `load_settings(root)` | function | 54 | (no docstring) |
-| `parse_trailer(value, tools) -> dict` | function | 92 | (no docstring) |
-| `coder_name(parsed)` | function | 120 | (no docstring) |
-| `coder_of(trailers, coauthors, settings)` | function | 124 | (no docstring) |
-| `trailer_fields(block)` | function | 139 | (no docstring) |
-| `sibling_json(root, script, *args)` | function | 148 | (no docstring) |
-| `stamp(root, args, settings)` | function | 155 | (no docstring) |
-| `counted(path, settings)` | function | 203 | (no docstring) |
-| `zpaths(raw)` | function | 207 | (no docstring) |
-| `octopus_paths(root, commit, parents)` | function | 211 | (no docstring) |
-| `changed_paths(root, sha, parents)` | function | 223 | (no docstring) |
-| `check_rows(root, base, pending, settings, phase_tasks)` | function | 234 | (no docstring) |
-| `component_map(root, settings, required)` | function | 287 | (no docstring) |
-| `history_coders(root, head, settings)` | function | 304 | (no docstring) |
-| `who_rows(root, paths, by, settings)` | function | 315 | (no docstring) |
-| `repairs_field(value)` | function | 354 | (no docstring) |
-| `revisions(root, since)` | function | 360 | Select commit events while preserving access to older lines for attribution. |
-| `file_changes(root, before, after)` | function | 378 | Yield both pathnames and modes, including a detected rename. |
-| `blame_intervals(root, revision, path)` | function | 390 | (no docstring) |
-| `text_sizes(root, empty, revision, paths)` | function | 399 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
-| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 414 | (no docstring) |
-| `report_rows(root, since, by, settings)` | function | 427 | (no docstring) |
-| `print_report(report)` | function | 522 | (no docstring) |
-| `version_probe(command, timeout)` | function | 538 | (no docstring) |
-| `stamp_path(root)` | function | 548 | (no docstring) |
-| `write_answer(path, today, answer)` | function | 563 | (no docstring) |
-| `read_answer(path, today)` | function | 579 | (no docstring) |
-| `version_roles(root, driver, settings)` | function | 594 | (no docstring) |
-| `versions(root, args, settings)` | function | 619 | (no docstring) |
-| `task_id(value)` | function | 664 | (no docstring) |
-| `round_path(root, phase, settings)` | function | 670 | (no docstring) |
-| `validate_round(row, tools)` | function | 681 | (no docstring) |
-| `read_rounds(path, tools)` | function | 712 | (no docstring) |
-| `write_round(root, args, settings)` | function | 728 | (no docstring) |
-| `store_rounds(root, path, incoming, settings, replace, idempotent)` | function | 736 | (no docstring) |
-| `read_phase_rounds(root, phase, settings)` | function | 764 | (no docstring) |
-| `check_round_commits(root, phase, phase_tasks, settings)` | function | 773 | (no docstring) |
-| `round_report(phases)` | function | 818 | (no docstring) |
-| `print_round_report(report)` | function | 849 | (no docstring) |
-| `measured_outcome(cli, scope, test, gate_error)` | function | 864 | (no docstring) |
-| `trial_folder(phase, task, coder)` | function | 890 | (no docstring) |
-| `trial_candidates(policy, task, primary, request)` | function | 898 | (no docstring) |
-| `available_trials(root, phase, task, roster, cap, ledger, reserve)` | function | 909 | Serialize cap and duplicate checks across all tracks of this checkout family. |
-| `trial_argv(raw, label)` | function | 930 | (no docstring) |
-| `trial_process(argv, tree, env, data, timeout)` | function | 937 | Keep provider output private. Stop the process group when its time expires. |
-| `trial_git(tree, env, *args)` | function | 964 | (no docstring) |
-| `execute_trial(root, args, settings, base, command, test, brief, log_dir)` | function | 972 | (no docstring) |
-| `import_trial(root, phase, path, settings)` | function | 1037 | (no docstring) |
-| `trial(root, args, settings)` | function | 1071 | (no docstring) |
-| `trial_report(phases)` | function | 1145 | (no docstring) |
-| `main(argv)` | function | 1171 | (no docstring) |
+| `Refused` | class(ValueError) | 48 | A part of a coder trailer does not match the grammar. |
+| `git(root, *args)` | function | 52 | (no docstring) |
+| `load_settings(root)` | function | 60 | (no docstring) |
+| `parse_trailer(value, tools) -> dict` | function | 98 | (no docstring) |
+| `coder_name(parsed)` | function | 126 | (no docstring) |
+| `coder_of(trailers, coauthors, settings)` | function | 130 | (no docstring) |
+| `trailer_fields(block)` | function | 145 | (no docstring) |
+| `sibling_json(root, script, *args)` | function | 154 | (no docstring) |
+| `stamp(root, args, settings)` | function | 161 | (no docstring) |
+| `counted(path, settings)` | function | 209 | (no docstring) |
+| `zpaths(raw)` | function | 213 | (no docstring) |
+| `octopus_paths(root, commit, parents)` | function | 217 | (no docstring) |
+| `changed_paths(root, sha, parents)` | function | 229 | (no docstring) |
+| `check_rows(root, base, pending, settings, phase_tasks)` | function | 240 | (no docstring) |
+| `component_map(root, settings, required)` | function | 293 | (no docstring) |
+| `history_coders(root, head, settings)` | function | 310 | (no docstring) |
+| `who_rows(root, paths, by, settings)` | function | 321 | (no docstring) |
+| `repairs_field(value)` | function | 360 | (no docstring) |
+| `revisions(root, since)` | function | 366 | Select commit events while preserving access to older lines for attribution. |
+| `file_changes(root, before, after)` | function | 384 | Yield both pathnames and modes, including a detected rename. |
+| `blame_intervals(root, revision, path)` | function | 396 | (no docstring) |
+| `text_sizes(root, empty, revision, paths)` | function | 405 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
+| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 420 | (no docstring) |
+| `report_rows(root, since, by, settings)` | function | 433 | (no docstring) |
+| `print_report(report)` | function | 528 | (no docstring) |
+| `version_probe(command, timeout)` | function | 544 | (no docstring) |
+| `stamp_path(root)` | function | 554 | (no docstring) |
+| `write_answer(path, today, answer)` | function | 569 | (no docstring) |
+| `read_answer(path, today)` | function | 585 | (no docstring) |
+| `version_roles(root, driver, settings)` | function | 600 | (no docstring) |
+| `versions(root, args, settings)` | function | 625 | (no docstring) |
+| `task_id(value)` | function | 670 | (no docstring) |
+| `round_path(root, phase, settings)` | function | 676 | (no docstring) |
+| `validate_round(row, tools)` | function | 687 | (no docstring) |
+| `read_rounds(path, tools)` | function | 718 | (no docstring) |
+| `write_round(root, args, settings)` | function | 734 | (no docstring) |
+| `store_rounds(root, path, incoming, settings, replace, idempotent)` | function | 742 | (no docstring) |
+| `read_phase_rounds(root, phase, settings)` | function | 770 | (no docstring) |
+| `check_round_commits(root, phase, phase_tasks, settings)` | function | 779 | (no docstring) |
+| `round_report(phases)` | function | 824 | (no docstring) |
+| `print_round_report(report)` | function | 855 | (no docstring) |
+| `measured_outcome(cli, scope, test, gate_error)` | function | 870 | (no docstring) |
+| `trial_folder(phase, task, coder)` | function | 896 | (no docstring) |
+| `trial_candidates(policy, task, primary, request)` | function | 904 | (no docstring) |
+| `available_trials(root, phase, task, roster, cap, ledger, reserve)` | function | 915 | Serialize cap and duplicate checks across all tracks of this checkout family. |
+| `trial_argv(raw, label)` | function | 936 | (no docstring) |
+| `trial_process(argv, tree, env, data, timeout)` | function | 943 | Keep provider output private. Stop the process group when its time expires. |
+| `trial_git(tree, env, *args)` | function | 970 | (no docstring) |
+| `execute_trial(root, args, settings, base, command, test, brief, log_dir)` | function | 978 | (no docstring) |
+| `import_trial(root, phase, path, settings)` | function | 1043 | (no docstring) |
+| `trial(root, args, settings)` | function | 1077 | (no docstring) |
+| `trial_report(phases)` | function | 1151 | (no docstring) |
+| `main(argv)` | function | 1177 | (no docstring) |
 
 ## skills.commit-checks.scripts.check — `skills/commit-checks/scripts/check.py`
 Components: commits.check
@@ -68,17 +68,19 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `inside(root, name)` | function | 22 | (no docstring) |
-| `read_object(path)` | function | 29 | (no docstring) |
-| `git(root, *args, env, data)` | function | 38 | (no docstring) |
-| `locations(root)` | function | 46 | Find installed tools from the sync map, plugin settings or conventional destinations. |
-| `requirements(root)` | function | 125 | (no docstring) |
-| `readiness(root, required, command, env, passive)` | function | 139 | (no docstring) |
-| `run_check(root, env, label, argv)` | function | 162 | (no docstring) |
-| `command_overrides(root, paths, phase, planning)` | function | 176 | (no docstring) |
-| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 201 | (no docstring) |
-| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 284 | (no docstring) |
-| `main()` | function | 319 | (no docstring) |
+| `inside(root, name)` | function | 31 | (no docstring) |
+| `read_object(path)` | function | 38 | (no docstring) |
+| `git(root, *args, env, data)` | function | 47 | (no docstring) |
+| `locations(root)` | function | 55 | Find installed tools from the sync map, plugin settings or conventional destinations. |
+| `requirements(root)` | function | 134 | (no docstring) |
+| `public_gnd_source(value)` | function | 171 | Match the public repository across the ordinary Git HTTPS and SSH spellings. |
+| `gnd_revision(root, command, env, passive)` | function | 181 | Resolve the selected entry point's VCS provenance, when it is observable. |
+| `readiness(root, required, command, env, passive, *, provenance)` | function | 230 | (no docstring) |
+| `run_check(root, env, label, argv)` | function | 255 | (no docstring) |
+| `command_overrides(root, paths, phase, planning)` | function | 269 | (no docstring) |
+| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 294 | (no docstring) |
+| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 377 | (no docstring) |
+| `main()` | function | 412 | (no docstring) |
 
 ## skills.commit-checks.scripts.install — `skills/commit-checks/scripts/install.py`
 Components: commits.install
@@ -86,13 +88,13 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `git(root, *args, optional)` | function | 22 | (no docstring) |
-| `unit_location(root)` | function | 31 | The unit location and how the project acquired it. |
-| `gnd_rows(root, passive)` | function | 50 | (no docstring) |
-| `delivery_sources(origin, adoption)` | function | 63 | (no docstring) |
-| `deliver(unit, adoption)` | function | 81 | (no docstring) |
-| `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 100 | (no docstring) |
-| `main()` | function | 159 | (no docstring) |
+| `git(root, *args, optional)` | function | 28 | (no docstring) |
+| `unit_location(root)` | function | 37 | The unit location and how the project acquired it. |
+| `gnd_rows(root, passive)` | function | 56 | (no docstring) |
+| `delivery_sources(origin, adoption)` | function | 75 | (no docstring) |
+| `deliver(unit, adoption)` | function | 93 | (no docstring) |
+| `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 112 | (no docstring) |
+| `main()` | function | 189 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_adopt — `skills/commit-checks/scripts/reach_adopt.py`
 Components: commits.install
@@ -122,17 +124,17 @@ Classify immutable Python changes for the reachability evidence gate.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `local_base(repo, start, original_target, current_base)` | function | 20 | Carry the start snapshot forward across an upstream merge or rebase. |
-| `inventory(repo, revision)` | function | 35 | (no docstring) |
-| `scope(policy)` | function | 47 | (no docstring) |
-| `changes(repo, old, new)` | function | 69 | (no docstring) |
-| `Source` | class | 82 | (no docstring) |
-| `Source.visit(self, node, owner)` | method | 99 | (no docstring) |
-| `Source.anchors(self, changed, surviving)` | method | 113 | (no docstring) |
-| `arms(definition)` | function | 124 | (no docstring) |
-| `paired_paths(old, new)` | function | 153 | Map old paths to identical paths, unique exact renames or absence. |
-| `root_paths(repo, base, head, roots)` | function | 167 | Return path-level observations; symbol resolution belongs to the verifier. |
-| `classify_changes(repo, base, head, *, policy, declared_removals)` | function | 176 | (no docstring) |
+| `local_base(repo, start, original_target, current_base)` | function | 27 | Carry the start snapshot forward across an upstream merge or rebase. |
+| `inventory(repo, revision)` | function | 42 | (no docstring) |
+| `scope(policy)` | function | 54 | (no docstring) |
+| `changes(repo, old, new)` | function | 76 | (no docstring) |
+| `Source` | class | 89 | (no docstring) |
+| `Source.visit(self, node, owner)` | method | 106 | (no docstring) |
+| `Source.anchors(self, changed, surviving)` | method | 120 | (no docstring) |
+| `arms(definition)` | function | 131 | (no docstring) |
+| `paired_paths(old, new)` | function | 160 | Map old paths to identical paths, unique exact renames or absence. |
+| `root_paths(repo, base, head, roots)` | function | 174 | Return path-level observations; symbol resolution belongs to the verifier. |
+| `classify_changes(repo, base, head, *, policy, declared_removals)` | function | 183 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_evidence — `skills/commit-checks/scripts/reach_evidence.py`
 Components: commits.check
@@ -140,26 +142,26 @@ Collect and verify revision-bound Python reachability evidence.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `digest(value)` | function | 22 | (no docstring) |
-| `safe(path)` | function | 26 | (no docstring) |
-| `worker_path()` | function | 32 | (no docstring) |
-| `module_name(path, dirs)` | function | 41 | (no docstring) |
-| `Snapshot` | class | 49 | (no docstring) |
-| `Snapshot.runtime_copy(self, dest)` | method | 86 | (no docstring) |
-| `Snapshot.tree(self, path)` | method | 96 | (no docstring) |
-| `Snapshot.definition(self, entry)` | method | 101 | (no docstring) |
-| `Snapshot.resolve(self, entry)` | method | 112 | (no docstring) |
-| `python_for_gnd()` | function | 116 | (no docstring) |
-| `execute(python, script, request, cwd, *flags)` | function | 125 | (no docstring) |
-| `query(worker, snap, entry, target)` | function | 137 | (no docstring) |
-| `readiness(worker, root)` | function | 154 | (no docstring) |
-| `changed_calls(row, snap, old)` | function | 167 | Identify calls on added lines absent from the corresponding old function. |
-| `run_case(snap, entry, case, row)` | function | 230 | (no docstring) |
-| `judge(req)` | function | 248 | (no docstring) |
-| `replacement_anchored(old, new, before, after)` | function | 283 | (no docstring) |
-| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 300 | (no docstring) |
-| `retired_outcome(snap, entry)` | function | 468 | (no docstring) |
-| `literal_covers(snap, row, record, run)` | function | 476 | (no docstring) |
+| `digest(value)` | function | 28 | (no docstring) |
+| `safe(path)` | function | 32 | (no docstring) |
+| `worker_path()` | function | 38 | (no docstring) |
+| `module_name(path, dirs)` | function | 47 | (no docstring) |
+| `Snapshot` | class | 55 | (no docstring) |
+| `Snapshot.runtime_copy(self, dest)` | method | 92 | (no docstring) |
+| `Snapshot.tree(self, path)` | method | 102 | (no docstring) |
+| `Snapshot.definition(self, entry)` | method | 107 | (no docstring) |
+| `Snapshot.resolve(self, entry)` | method | 118 | (no docstring) |
+| `python_for_gnd()` | function | 122 | (no docstring) |
+| `execute(python, script, request, cwd, *flags)` | function | 131 | (no docstring) |
+| `query(worker, snap, entry, target)` | function | 143 | (no docstring) |
+| `readiness(worker, root)` | function | 160 | (no docstring) |
+| `changed_calls(row, snap, old)` | function | 173 | Identify calls on added lines absent from the corresponding old function. |
+| `run_case(snap, entry, case, row)` | function | 236 | (no docstring) |
+| `judge(req)` | function | 254 | (no docstring) |
+| `replacement_anchored(old, new, before, after)` | function | 289 | (no docstring) |
+| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 306 | (no docstring) |
+| `retired_outcome(snap, entry)` | function | 474 | (no docstring) |
+| `literal_covers(snap, row, record, run)` | function | 482 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_gate — `skills/commit-checks/scripts/reach_gate.py`
 Components: commits.check
@@ -167,17 +169,17 @@ Run cumulative PR and phase-local reachability evidence checks.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `commit(repo, ref)` | function | 22 | (no docstring) |
-| `merge_base(repo, left, right)` | function | 26 | (no docstring) |
-| `blob(repo, rev, path, required)` | function | 33 | (no docstring) |
-| `phase_tip(repo, raw)` | function | 48 | Freeze staged source, policy, receipts and behavioral inputs. |
-| `pinned_locations(repo, revision)` | function | 69 | Return the actual committed unit and worker used by the verifier. |
-| `pinned_verifier(repo, revision, temp)` | function | 86 | (no docstring) |
-| `compare(repo, program, base, head, policy, evidence, **options)` | function | 104 | (no docstring) |
-| `anchor_ref(repo, path)` | function | 113 | (no docstring) |
-| `checked_anchor(repo, path)` | function | 119 | (no docstring) |
-| `run(repo, mode, target, head, state_path)` | function | 130 | (no docstring) |
-| `main()` | function | 199 | (no docstring) |
+| `commit(repo, ref)` | function | 28 | (no docstring) |
+| `merge_base(repo, left, right)` | function | 32 | (no docstring) |
+| `blob(repo, rev, path, required)` | function | 39 | (no docstring) |
+| `phase_tip(repo, raw)` | function | 54 | Freeze staged source, policy, receipts and behavioral inputs. |
+| `pinned_locations(repo, revision)` | function | 75 | Return the actual committed unit and worker used by the verifier. |
+| `pinned_verifier(repo, revision, temp)` | function | 92 | (no docstring) |
+| `compare(repo, program, base, head, policy, evidence, **options)` | function | 110 | (no docstring) |
+| `anchor_ref(repo, path)` | function | 119 | (no docstring) |
+| `checked_anchor(repo, path)` | function | 125 | (no docstring) |
+| `run(repo, mode, target, head, state_path)` | function | 136 | (no docstring) |
+| `main()` | function | 205 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_probe — `skills/commit-checks/scripts/reach_probe.py`
 Components: commits.check
@@ -185,7 +187,7 @@ Execute one policy-approved Python scenario and collect file/line observations.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `run(request)` | function | 12 | (no docstring) |
+| `run(request)` | function | 18 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_upgrade — `skills/commit-checks/scripts/reach_upgrade.py`
 Components: commits.check
@@ -193,16 +195,16 @@ Inspect a project's reachability installation using a trusted dev-tools release.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `local(repo, name)` | function | 28 | (no docstring) |
-| `resolve_target(repo, target)` | function | 35 | (no docstring) |
-| `read_config(repo)` | function | 49 | (no docstring) |
-| `policy_for(repo, files)` | function | 69 | (no docstring) |
-| `root_report(repo, base, head, policy, files, *, retain_roots)` | function | 98 | (no docstring) |
-| `python_invocations(body)` | function | 171 | Literal one-command YAML run steps, including indented script blocks. |
-| `workflows(repo, rev)` | function | 198 | (no docstring) |
-| `check_files(repo, rev, name, pairs)` | function | 204 | (no docstring) |
-| `inspect_project(project, target, release) -> dict` | function | 223 | (no docstring) |
-| `main()` | function | 295 | (no docstring) |
+| `local(repo, name)` | function | 34 | (no docstring) |
+| `resolve_target(repo, target)` | function | 41 | (no docstring) |
+| `read_config(repo)` | function | 55 | (no docstring) |
+| `policy_for(repo, files)` | function | 75 | (no docstring) |
+| `root_report(repo, base, head, policy, files, *, retain_roots)` | function | 104 | (no docstring) |
+| `python_invocations(body)` | function | 177 | Literal one-command YAML run steps, including indented script blocks. |
+| `workflows(repo, rev)` | function | 204 | (no docstring) |
+| `check_files(repo, rev, name, pairs)` | function | 210 | (no docstring) |
+| `inspect_project(project, target, release) -> dict` | function | 229 | (no docstring) |
+| `main()` | function | 301 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index
@@ -210,123 +212,123 @@ Generate and search the component catalog using source ASTs, never package impor
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `settings_error(message)` | function | 89 | A settings file this script cannot use: say why on standard error and exit 2, the code for a command |
-| `read_settings_file(path) -> dict` | function | 96 | The settings a file holds, or `settings_error` when it is not a JSON object. |
-| `load_settings(path) -> dict` | function | 107 | (no docstring) |
-| `validated_settings(path, loaded) -> dict` | function | 112 | (no docstring) |
-| `plugin_root(script)` | function | 134 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 143 | The git checkout that holds the working directory, or the working directory. |
-| `configure_index(settings) -> None` | function | 156 | (no docstring) |
-| `working_settings()` | function | 168 | (no docstring) |
-| `catalog(root) -> Path` | function | 223 | (no docstring) |
-| `external_config(root) -> dict` | function | 230 | Libraries to index, from the optional external.toml. |
-| `layers_config(root, areas) -> tuple[dict[str, int], list[tuple[str, str]]]` | function | 236 | Area ranks and forbidden (from, to) area pairs, from the optional layers.toml. |
-| `read_components(root) -> list[dict]` | function | 262 | Read component headings and single-line fields, retaining duplicate ids. |
-| `parse_components(text) -> list[dict]` | function | 267 | The entries of a catalog (ENTRY): each field line as a key, with the three keys of NOT_FIELDS. |
-| `values(entry, key) -> list[str]` | function | 286 | (no docstring) |
-| `answered(old, entry) -> bool` | function | 290 | Whether an entry says it was read since `old`, the same entry at an earlier commit: one of its DATING |
-| `module_paths(modules) -> tuple[frozenset, tuple]` | function | 298 | A `modules:` value as (the files it names, the folders it names), each path in one spelling: |
-| `covers(entry, path) -> bool` | function | 306 | (no docstring) |
-| `counted_source(relative) -> bool` | function | 311 | (no docstring) |
-| `sources(root, directory)` | function | 317 | (no docstring) |
-| `counted_modules(root) -> list[str]` | function | 323 | The repo-relative paths every module must have a component for: the package's, and |
-| `counted_dirs() -> str` | function | 333 | (no docstring) |
-| `coverage(root, entries) -> tuple[list[str], int]` | function | 337 | (no docstring) |
-| `validate(root, entries, external_names) -> list[str]` | function | 342 | (no docstring) |
-| `validate_subsystem(entry, entries) -> list[str]` | function | 406 | (no docstring) |
-| `docstring(node) -> str` | function | 419 | The whole docstring, or '' when there is none; a docstring of spaces is none. |
-| `summary(node) -> str` | function | 424 | (no docstring) |
-| `shorten(text, length) -> str` | function | 428 | (no docstring) |
-| `signature(node, name) -> str` | function | 432 | (no docstring) |
-| `tool_kind(node) -> str` | function | 451 | (no docstring) |
-| `symbols(tree, prefix, methods, private, hidden)` | function | 460 | Public definitions in source order; never descend into function bodies. |
-| `parse(path) -> ast.Module` | function | 488 | (no docstring) |
-| `public_names(data, name) -> set[str]` | function | 492 | The public top-level names Python source defines; none for no source. |
-| `name_words(text) -> set[str]` | function | 497 | The words of an identifier, or of prose that may name one, as `tokens` reads them once the capital |
-| `source_text(data) -> str` | function | 504 | Python source as text, in the encoding it declares; bytes that are in no such encoding are kept as |
-| `parse_source(data, name) -> ast.Module` | function | 514 | (no docstring) |
-| `cell(text) -> str` | function | 529 | (no docstring) |
-| `table(rows) -> list[str]` | function | 533 | (no docstring) |
-| `module_inventory(root, entries, cache) -> tuple[dict, list[dict]]` | function | 540 | The generated module pages and one search hit per module. |
-| `file_facts(root, relative, trust) -> list` | function | 581 | [summary, has a docstring, public symbol rows, imports, whole docstring, private symbol rows, run-time |
-| `top_level(rows) -> list[dict]` | function | 614 | The symbol rows without the methods: what `symbols(tree, methods=False)` gives. |
-| `cache_path(root) -> Path` | function | 619 | Where the facts read from the source files are kept: outside the checkout, one file per checkout. |
-| `cache_stamp() -> list` | function | 625 | What the kept facts depend on besides the content of a file. |
-| `cache_state(root) -> dict` | function | 631 | What earlier runs kept for this checkout, read once per run. |
-| `save_caches() -> None` | function | 652 | (no docstring) |
-| `write_cache(root, state) -> None` | function | 659 | (no docstring) |
-| `external_source(dist, dotted) -> Path` | function | 677 | Locate metadata-owned source first, or probe only the top-level package spec. |
-| `external_inventory(root) -> tuple[dict, list[dict], dict, list[str]]` | function | 699 | (no docstring) |
-| `verb_block(entries) -> str` | function | 734 | (no docstring) |
-| `subsystem(entry) -> bool` | function | 745 | (no docstring) |
-| `import_nodes(tree)` | function | 749 | Walk runtime imports, excluding TYPE_CHECKING bodies but retaining else arms. |
-| `raw_imports(tree) -> list` | function | 761 | The runtime imports of a module as [level, module, names]; level -1 is a plain `import`. |
-| `text_imports(text, name) -> list` | function | 769 | The imports of source that is not a file here (a file as it was at another commit). |
-| `resolve_imports(tree, path, available) -> set[str]` | function | 774 | Resolve only the project's own modules; from-import symbols fall back to their base. |
-| `scope_parameters(scope) -> set[str]` | function | 821 | (no docstring) |
-| `bind_names(node, table) -> None` | function | 833 | Add to a scope's table what one node of its body binds: name -> [(kind, what)]. |
-| `run_loads(tree) -> list` | function | 890 | The scripts a module loads or runs by path: [line, how, steps], steps None when unread. |
-| `text_loads(text, name) -> list` | function | 1136 | The run-time loads of source that is not a file here (a file as it was at another commit). |
-| `resolve_loads(rows, path, available) -> tuple[dict[str, list], list]` | function | 1141 | (each module of `available` the rows reach from `path`, with the [line, how] of the calls that reach |
-| `module_graph(root, entries, overrides) -> tuple[dict, dict, dict, dict]` | function | 1177 | The files of the package, optionally at a base revision: the components that hold each |
-| `component_graph(root, entries, overrides, files) -> dict` | function | 1211 | Map component pairs to sorted module evidence, optionally at a base revision. |
-| `run_graph(root, entries, overrides, files) -> dict` | function | 1224 | Map component pairs to the run-time loads between them, optionally at a base revision: for each |
-| `private(path) -> bool` | function | 1246 | Whether a package file is private by its name: the file, or a folder above it inside the |
-| `relations(entries, edges, runs) -> dict` | function | 1253 | (no docstring) |
-| `direct_edges(edges) -> dict` | function | 1272 | The edges without the imports a package __init__ makes: re-exporting its own modules is not a tangle. |
-| `cycle_groups(pairs) -> list[list[str]]` | function | 1277 | The groups of two or more names that reach each other along (caller, callee) pairs, largest first. |
-| `listing(ids, cap) -> str` | function | 1312 | (no docstring) |
-| `rewrite(text, entries, edges, runs) -> str` | function | 1319 | Replace only generated fields, preserving the authored catalog content. |
-| `graph_text(entries, edges, runs) -> str` | function | 1344 | (no docstring) |
-| `components_text(root, entries, edges, runs) -> str` | function | 1369 | (no docstring) |
-| `build_index(root) -> tuple[dict[str, str], list[str]]` | function | 1381 | (no docstring) |
-| `tokens(text) -> set[str]` | function | 1392 | (no docstring) |
-| `recorded_external(root) -> tuple[list[dict], dict[str, str]]` | function | 1400 | Search the recorded catalog even without the dependency installed. |
-| `tree_search_settings(root, tree) -> dict` | function | 1421 | Configuration belongs to the same Git view as its module and evidence files. |
-| `search_inputs(root, tree, settings) -> dict[str, bytes]` | function | 1438 | Read counted modules and structured evidence from one tree, index tree, or checkout. |
-| `SearchFinding` | class(ValueError) | 1474 | A readable search record violates a mandatory requirement. |
-| `SearchInputError` | class(ValueError) | 1478 | The supplied evidence or rule document could not be read. |
-| `search_json(path, raw)` | function | 1482 | (no docstring) |
-| `project_search_rules(files, docs)` | function | 1489 | (no docstring) |
-| `validate_search_record(kind, identifier, row)` | function | 1499 | (no docstring) |
-| `search_records(files, kind, docs, *, baseline)` | function | 1521 | Only a complete valid record can supply evidence, even in the comparison's parent. |
-| `record_strings(record, key)` | function | 1539 | (no docstring) |
-| `view_file(root, tree, name) -> bytes \| None` | function | 1546 | (no docstring) |
-| `phase_register(root, tree)` | function | 1563 | (no docstring) |
-| `search_facts(root, files, revision, docs, *, tree, baseline)` | function | 1584 | (no docstring) |
-| `search_comparison(root, parent, tree, revision, label, staged)` | function | 1636 | (no docstring) |
-| `search_views(root, base, staged, revision_range)` | function | 1683 | (no docstring) |
-| `lead_names(data, path)` | function | 1706 | Optional duplicate leads can only use sources with readable definitions. |
-| `judge_search(root, comparisons, *, stdout)` | function | 1714 | (no docstring) |
-| `search_file_paths(root, names)` | function | 1731 | Give the two evidence writers the same project-relative spelling as Git. |
-| `check_search_brief(root, args)` | function | 1744 | (no docstring) |
-| `record_search(root, query, hits) -> str` | function | 1802 | Publish a complete receipt under an independent id for each explicit search. |
-| `write_record(root, kind, record)` | function | 1811 | (no docstring) |
-| `search(root, query, limit, *, entries, modules, external, cache) -> list[dict]` | function | 1830 | The hits that share a word with the query, best first, each with its ``matched`` words. |
-| `coverage_line(root, entries) -> str` | function | 1870 | (no docstring) |
-| `generated_paths(root) -> set[str]` | function | 1877 | (no docstring) |
-| `external_skips(root) -> dict[str, str]` | function | 1882 | Explain recorded inventories that cannot be reproduced by this installation. |
-| `generated_bytes(text) -> bytes` | function | 1899 | A generated file's text as it is written and checked: UTF-8, with a module name that is not UTF-8 (held as |
-| `stale_files(root, files) -> list[str]` | function | 1905 | Return sorted stale or missing index paths without writing or printing. |
-| `write_or_check(root, check, strict) -> int` | function | 1915 | (no docstring) |
-| `git(root, *args, check) -> str` | function | 1948 | Output of a git command run in `root`; '' when it fails and `check` is off. |
-| `shown(text) -> str` | function | 1961 | Text as one line of output or of a generated page holds it: a backslash doubled, and each character that is |
-| `git_bytes(root, *args) -> bytes` | function | 1969 | The output of a git command run in `root`, as the bytes git wrote: no newline translated, no name decoded. |
-| `git_paths(root, *args) -> list[str]` | function | 1980 | The fields of a git command run with -z, each a name as the file system spells it. |
-| `files_at(root, commit, paths) -> dict[str, bytes]` | function | 1989 | The bytes each path (relative to `root`) had at a commit, read with one git process. |
-| `package_imports(root) -> dict[str, set[str]]` | function | 2026 | Each package module -> the package modules it imports at run time. |
-| `draft(root, entries, only, by_importers) -> list[str]` | function | 2032 | Stub entries for the modules no component covers: a starting point, never a catalog. |
-| `resolve_base(root, base) -> tuple[str, str]` | function | 2091 | The ref to compare with for `base`, and a line to print when it is not the one asked for ('' otherwise). |
-| `base_snapshot(root, base) -> tuple[str, str, dict, list[dict], dict, str, dict]` | function | 2123 | The checkout as it was at the merge base with `base`. |
-| `changed(root, base, strict) -> int` | function | 2148 | Check the index against the files that differ from the merge base with `base`. |
-| `facts(root, base, modules, notes) -> dict` | function | 2316 | The catalog, the import graph and the run-time loads as rows of facts, for a rule checker. |
-| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 2396 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
-| `is_retired(entry) -> bool` | function | 2429 | (no docstring) |
-| `outside_importers(root, package) -> dict[str, list[str]]` | function | 2433 | Package module -> the files in tests/ and the extra source directories that import it. |
-| `some(items, cap) -> str` | function | 2451 | (no docstring) |
-| `review(root, areas, everything) -> list[str]` | function | 2456 | Leads for a review of the index. Each one is a place to look, not a finding. |
-| `show(root, name) -> list[str]` | function | 2658 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
-| `main(argv) -> int` | function | 2714 | (no docstring) |
+| `settings_error(message)` | function | 96 | A settings file this script cannot use: say why on standard error and exit 2, the code for a command |
+| `read_settings_file(path) -> dict` | function | 103 | The settings a file holds, or `settings_error` when it is not a JSON object. |
+| `load_settings(path) -> dict` | function | 114 | (no docstring) |
+| `validated_settings(path, loaded) -> dict` | function | 119 | (no docstring) |
+| `plugin_root(script)` | function | 141 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 150 | The git checkout that holds the working directory, or the working directory. |
+| `configure_index(settings) -> None` | function | 163 | (no docstring) |
+| `working_settings()` | function | 175 | (no docstring) |
+| `catalog(root) -> Path` | function | 230 | (no docstring) |
+| `external_config(root) -> dict` | function | 237 | Libraries to index, from the optional external.toml. |
+| `layers_config(root, areas) -> tuple[dict[str, int], list[tuple[str, str]]]` | function | 243 | Area ranks and forbidden (from, to) area pairs, from the optional layers.toml. |
+| `read_components(root) -> list[dict]` | function | 269 | Read component headings and single-line fields, retaining duplicate ids. |
+| `parse_components(text) -> list[dict]` | function | 274 | The entries of a catalog (ENTRY): each field line as a key, with the three keys of NOT_FIELDS. |
+| `values(entry, key) -> list[str]` | function | 293 | (no docstring) |
+| `answered(old, entry) -> bool` | function | 297 | Whether an entry says it was read since `old`, the same entry at an earlier commit: one of its DATING |
+| `module_paths(modules) -> tuple[frozenset, tuple]` | function | 305 | A `modules:` value as (the files it names, the folders it names), each path in one spelling: |
+| `covers(entry, path) -> bool` | function | 313 | (no docstring) |
+| `counted_source(relative) -> bool` | function | 318 | (no docstring) |
+| `sources(root, directory)` | function | 324 | (no docstring) |
+| `counted_modules(root) -> list[str]` | function | 330 | The repo-relative paths every module must have a component for: the package's, and |
+| `counted_dirs() -> str` | function | 340 | (no docstring) |
+| `coverage(root, entries) -> tuple[list[str], int]` | function | 344 | (no docstring) |
+| `validate(root, entries, external_names) -> list[str]` | function | 349 | (no docstring) |
+| `validate_subsystem(entry, entries) -> list[str]` | function | 413 | (no docstring) |
+| `docstring(node) -> str` | function | 426 | The whole docstring, or '' when there is none; a docstring of spaces is none. |
+| `summary(node) -> str` | function | 431 | (no docstring) |
+| `shorten(text, length) -> str` | function | 435 | (no docstring) |
+| `signature(node, name) -> str` | function | 439 | (no docstring) |
+| `tool_kind(node) -> str` | function | 458 | (no docstring) |
+| `symbols(tree, prefix, methods, private, hidden)` | function | 467 | Public definitions in source order; never descend into function bodies. |
+| `parse(path) -> ast.Module` | function | 495 | (no docstring) |
+| `public_names(data, name) -> set[str]` | function | 499 | The public top-level names Python source defines; none for no source. |
+| `name_words(text) -> set[str]` | function | 504 | The words of an identifier, or of prose that may name one, as `tokens` reads them once the capital |
+| `source_text(data) -> str` | function | 511 | Python source as text, in the encoding it declares; bytes that are in no such encoding are kept as |
+| `parse_source(data, name) -> ast.Module` | function | 521 | (no docstring) |
+| `cell(text) -> str` | function | 536 | (no docstring) |
+| `table(rows) -> list[str]` | function | 540 | (no docstring) |
+| `module_inventory(root, entries, cache) -> tuple[dict, list[dict]]` | function | 547 | The generated module pages and one search hit per module. |
+| `file_facts(root, relative, trust) -> list` | function | 588 | [summary, has a docstring, public symbol rows, imports, whole docstring, private symbol rows, run-time |
+| `top_level(rows) -> list[dict]` | function | 621 | The symbol rows without the methods: what `symbols(tree, methods=False)` gives. |
+| `cache_path(root) -> Path` | function | 626 | Where the facts read from the source files are kept: outside the checkout, one file per checkout. |
+| `cache_stamp() -> list` | function | 632 | What the kept facts depend on besides the content of a file. |
+| `cache_state(root) -> dict` | function | 638 | What earlier runs kept for this checkout, read once per run. |
+| `save_caches() -> None` | function | 659 | (no docstring) |
+| `write_cache(root, state) -> None` | function | 666 | (no docstring) |
+| `external_source(dist, dotted) -> Path` | function | 684 | Locate metadata-owned source first, or probe only the top-level package spec. |
+| `external_inventory(root) -> tuple[dict, list[dict], dict, list[str]]` | function | 706 | (no docstring) |
+| `verb_block(entries) -> str` | function | 741 | (no docstring) |
+| `subsystem(entry) -> bool` | function | 752 | (no docstring) |
+| `import_nodes(tree)` | function | 756 | Walk runtime imports, excluding TYPE_CHECKING bodies but retaining else arms. |
+| `raw_imports(tree) -> list` | function | 768 | The runtime imports of a module as [level, module, names]; level -1 is a plain `import`. |
+| `text_imports(text, name) -> list` | function | 776 | The imports of source that is not a file here (a file as it was at another commit). |
+| `resolve_imports(tree, path, available) -> set[str]` | function | 781 | Resolve only the project's own modules; from-import symbols fall back to their base. |
+| `scope_parameters(scope) -> set[str]` | function | 828 | (no docstring) |
+| `bind_names(node, table) -> None` | function | 840 | Add to a scope's table what one node of its body binds: name -> [(kind, what)]. |
+| `run_loads(tree) -> list` | function | 897 | The scripts a module loads or runs by path: [line, how, steps], steps None when unread. |
+| `text_loads(text, name) -> list` | function | 1143 | The run-time loads of source that is not a file here (a file as it was at another commit). |
+| `resolve_loads(rows, path, available) -> tuple[dict[str, list], list]` | function | 1148 | (each module of `available` the rows reach from `path`, with the [line, how] of the calls that reach |
+| `module_graph(root, entries, overrides) -> tuple[dict, dict, dict, dict]` | function | 1184 | The files of the package, optionally at a base revision: the components that hold each |
+| `component_graph(root, entries, overrides, files) -> dict` | function | 1218 | Map component pairs to sorted module evidence, optionally at a base revision. |
+| `run_graph(root, entries, overrides, files) -> dict` | function | 1231 | Map component pairs to the run-time loads between them, optionally at a base revision: for each |
+| `private(path) -> bool` | function | 1253 | Whether a package file is private by its name: the file, or a folder above it inside the |
+| `relations(entries, edges, runs) -> dict` | function | 1260 | (no docstring) |
+| `direct_edges(edges) -> dict` | function | 1279 | The edges without the imports a package __init__ makes: re-exporting its own modules is not a tangle. |
+| `cycle_groups(pairs) -> list[list[str]]` | function | 1284 | The groups of two or more names that reach each other along (caller, callee) pairs, largest first. |
+| `listing(ids, cap) -> str` | function | 1319 | (no docstring) |
+| `rewrite(text, entries, edges, runs) -> str` | function | 1326 | Replace only generated fields, preserving the authored catalog content. |
+| `graph_text(entries, edges, runs) -> str` | function | 1351 | (no docstring) |
+| `components_text(root, entries, edges, runs) -> str` | function | 1376 | (no docstring) |
+| `build_index(root) -> tuple[dict[str, str], list[str]]` | function | 1388 | (no docstring) |
+| `tokens(text) -> set[str]` | function | 1399 | (no docstring) |
+| `recorded_external(root) -> tuple[list[dict], dict[str, str]]` | function | 1407 | Search the recorded catalog even without the dependency installed. |
+| `tree_search_settings(root, tree) -> dict` | function | 1428 | Configuration belongs to the same Git view as its module and evidence files. |
+| `search_inputs(root, tree, settings) -> dict[str, bytes]` | function | 1445 | Read counted modules and structured evidence from one tree, index tree, or checkout. |
+| `SearchFinding` | class(ValueError) | 1481 | A readable search record violates a mandatory requirement. |
+| `SearchInputError` | class(ValueError) | 1485 | The supplied evidence or rule document could not be read. |
+| `search_json(path, raw)` | function | 1489 | (no docstring) |
+| `project_search_rules(files, docs)` | function | 1496 | (no docstring) |
+| `validate_search_record(kind, identifier, row)` | function | 1506 | (no docstring) |
+| `search_records(files, kind, docs, *, baseline)` | function | 1528 | Only a complete valid record can supply evidence, even in the comparison's parent. |
+| `record_strings(record, key)` | function | 1546 | (no docstring) |
+| `view_file(root, tree, name) -> bytes \| None` | function | 1553 | (no docstring) |
+| `phase_register(root, tree)` | function | 1570 | (no docstring) |
+| `search_facts(root, files, revision, docs, *, tree, baseline)` | function | 1591 | (no docstring) |
+| `search_comparison(root, parent, tree, revision, label, staged)` | function | 1643 | (no docstring) |
+| `search_views(root, base, staged, revision_range)` | function | 1690 | (no docstring) |
+| `lead_names(data, path)` | function | 1713 | Optional duplicate leads can only use sources with readable definitions. |
+| `judge_search(root, comparisons, *, stdout)` | function | 1721 | (no docstring) |
+| `search_file_paths(root, names)` | function | 1738 | Give the two evidence writers the same project-relative spelling as Git. |
+| `check_search_brief(root, args)` | function | 1751 | (no docstring) |
+| `record_search(root, query, hits) -> str` | function | 1809 | Publish a complete receipt under an independent id for each explicit search. |
+| `write_record(root, kind, record)` | function | 1818 | (no docstring) |
+| `search(root, query, limit, *, entries, modules, external, cache) -> list[dict]` | function | 1837 | The hits that share a word with the query, best first, each with its ``matched`` words. |
+| `coverage_line(root, entries) -> str` | function | 1877 | (no docstring) |
+| `generated_paths(root) -> set[str]` | function | 1884 | (no docstring) |
+| `external_skips(root) -> dict[str, str]` | function | 1889 | Explain recorded inventories that cannot be reproduced by this installation. |
+| `generated_bytes(text) -> bytes` | function | 1906 | A generated file's text as it is written and checked: UTF-8, with a module name that is not UTF-8 (held as |
+| `stale_files(root, files) -> list[str]` | function | 1912 | Return sorted stale or missing index paths without writing or printing. |
+| `write_or_check(root, check, strict) -> int` | function | 1922 | (no docstring) |
+| `git(root, *args, check) -> str` | function | 1955 | Output of a git command run in `root`; '' when it fails and `check` is off. |
+| `shown(text) -> str` | function | 1968 | Text as one line of output or of a generated page holds it: a backslash doubled, and each character that is |
+| `git_bytes(root, *args) -> bytes` | function | 1976 | The output of a git command run in `root`, as the bytes git wrote: no newline translated, no name decoded. |
+| `git_paths(root, *args) -> list[str]` | function | 1987 | The fields of a git command run with -z, each a name as the file system spells it. |
+| `files_at(root, commit, paths) -> dict[str, bytes]` | function | 1996 | The bytes each path (relative to `root`) had at a commit, read with one git process. |
+| `package_imports(root) -> dict[str, set[str]]` | function | 2033 | Each package module -> the package modules it imports at run time. |
+| `draft(root, entries, only, by_importers) -> list[str]` | function | 2039 | Stub entries for the modules no component covers: a starting point, never a catalog. |
+| `resolve_base(root, base) -> tuple[str, str]` | function | 2098 | The ref to compare with for `base`, and a line to print when it is not the one asked for ('' otherwise). |
+| `base_snapshot(root, base) -> tuple[str, str, dict, list[dict], dict, str, dict]` | function | 2130 | The checkout as it was at the merge base with `base`. |
+| `changed(root, base, strict) -> int` | function | 2155 | Check the index against the files that differ from the merge base with `base`. |
+| `facts(root, base, modules, notes) -> dict` | function | 2323 | The catalog, the import graph and the run-time loads as rows of facts, for a rule checker. |
+| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 2403 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
+| `is_retired(entry) -> bool` | function | 2436 | (no docstring) |
+| `outside_importers(root, package) -> dict[str, list[str]]` | function | 2440 | Package module -> the files in tests/ and the extra source directories that import it. |
+| `some(items, cap) -> str` | function | 2458 | (no docstring) |
+| `review(root, areas, everything) -> list[str]` | function | 2463 | Leads for a review of the index. Each one is a place to look, not a finding. |
+| `show(root, name) -> list[str]` | function | 2665 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
+| `main(argv) -> int` | function | 2721 | (no docstring) |
 
 ## skills.components.scripts.python_reach — `skills/components/scripts/python_reach.py`
 Components: components.reach
@@ -334,43 +336,43 @@ Extract bounded Python source facts for a root-local GND reachability query.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `digest(raw)` | function | 19 | (no docstring) |
-| `site(path, node)` | function | 23 | (no docstring) |
-| `relative(path)` | function | 27 | (no docstring) |
-| `sources(root, dirs)` | function | 34 | (no docstring) |
-| `snapshot(data)` | function | 47 | (no docstring) |
-| `path_expr(node, env)` | function | 52 | (no docstring) |
-| `writes(suite)` | function | 73 | (no docstring) |
-| `Index` | class | 89 | (no docstring) |
-| `Index.bind_import(self, mod, node, env)` | method | 146 | (no docstring) |
-| `Index.import_chain(self, mod, name, value)` | method | 157 | (no docstring) |
-| `Index.positional_fields(self, key)` | method | 169 | Recognize the generated positional initializer when field order is unambiguous. |
-| `Index.resolve(self, val, initializing)` | method | 212 | (no docstring) |
-| `import_state(env)` | function | 229 | (no docstring) |
-| `PendingCall` | class(Exception) | 233 | Suspend this analysis until the callee's import effects are available. |
-| `Extraction` | class | 237 | (no docstring) |
-| `Extraction.edge(self, owner, target, locations)` | method | 253 | (no docstring) |
-| `Extraction.gap(self, owner, location, reason)` | method | 256 | (no docstring) |
-| `Extraction.context(self, binding)` | method | 259 | (no docstring) |
-| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 273 | (no docstring) |
-| `Extraction.execute(self, owner, env)` | method | 284 | (no docstring) |
-| `Extraction.call_globals(self, owner, mod, env)` | method | 303 | (no docstring) |
-| `Extraction.analyze(self, root)` | method | 310 | (no docstring) |
-| `Extraction.visit(self, binding)` | method | 344 | (no docstring) |
-| `Extraction.statement(self, owner, mod, node, env)` | method | 406 | (no docstring) |
-| `Extraction.merge_exits(env, exits)` | method | 564 | (no docstring) |
-| `Extraction.for_statement(self, owner, mod, node, env)` | method | 569 | (no docstring) |
-| `Extraction.literal_loop(node)` | method | 610 | (no docstring) |
-| `Extraction.suite(self, owner, mod, stmts, local)` | method | 614 | (no docstring) |
-| `Extraction.try_statement(self, owner, mod, node, env)` | method | 642 | (no docstring) |
-| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 692 | (no docstring) |
-| `Extraction.expr(self, owner, mod, node, env)` | method | 705 | (no docstring) |
-| `AnalysisLimit` | class(ValueError) | 831 | (no docstring) |
-| `certify(api, model, population, targets, directory)` | function | 837 | Recompute and kernel-replay positive rows against this exact population. |
-| `proof_target(relation, values)` | function | 863 | (no docstring) |
-| `infer(extraction, registries, reverse_target, audit)` | function | 867 | (no docstring) |
-| `declarations(context, idx)` | function | 949 | (no docstring) |
-| `report(args)` | function | 994 | (no docstring) |
+| `digest(raw)` | function | 25 | (no docstring) |
+| `site(path, node)` | function | 29 | (no docstring) |
+| `relative(path)` | function | 33 | (no docstring) |
+| `sources(root, dirs)` | function | 40 | (no docstring) |
+| `snapshot(data)` | function | 53 | (no docstring) |
+| `path_expr(node, env)` | function | 58 | (no docstring) |
+| `writes(suite)` | function | 79 | (no docstring) |
+| `Index` | class | 95 | (no docstring) |
+| `Index.bind_import(self, mod, node, env)` | method | 152 | (no docstring) |
+| `Index.import_chain(self, mod, name, value)` | method | 163 | (no docstring) |
+| `Index.positional_fields(self, key)` | method | 175 | Recognize the generated positional initializer when field order is unambiguous. |
+| `Index.resolve(self, val, initializing)` | method | 218 | (no docstring) |
+| `import_state(env)` | function | 235 | (no docstring) |
+| `PendingCall` | class(Exception) | 239 | Suspend this analysis until the callee's import effects are available. |
+| `Extraction` | class | 243 | (no docstring) |
+| `Extraction.edge(self, owner, target, locations)` | method | 259 | (no docstring) |
+| `Extraction.gap(self, owner, location, reason)` | method | 262 | (no docstring) |
+| `Extraction.context(self, binding)` | method | 265 | (no docstring) |
+| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 279 | (no docstring) |
+| `Extraction.execute(self, owner, env)` | method | 290 | (no docstring) |
+| `Extraction.call_globals(self, owner, mod, env)` | method | 309 | (no docstring) |
+| `Extraction.analyze(self, root)` | method | 316 | (no docstring) |
+| `Extraction.visit(self, binding)` | method | 350 | (no docstring) |
+| `Extraction.statement(self, owner, mod, node, env)` | method | 412 | (no docstring) |
+| `Extraction.merge_exits(env, exits)` | method | 570 | (no docstring) |
+| `Extraction.for_statement(self, owner, mod, node, env)` | method | 575 | (no docstring) |
+| `Extraction.literal_loop(node)` | method | 616 | (no docstring) |
+| `Extraction.suite(self, owner, mod, stmts, local)` | method | 620 | (no docstring) |
+| `Extraction.try_statement(self, owner, mod, node, env)` | method | 648 | (no docstring) |
+| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 698 | (no docstring) |
+| `Extraction.expr(self, owner, mod, node, env)` | method | 711 | (no docstring) |
+| `AnalysisLimit` | class(ValueError) | 837 | (no docstring) |
+| `certify(api, model, population, targets, directory)` | function | 843 | Recompute and kernel-replay positive rows against this exact population. |
+| `proof_target(relation, values)` | function | 869 | (no docstring) |
+| `infer(extraction, registries, reverse_target, audit)` | function | 873 | (no docstring) |
+| `declarations(context, idx)` | function | 955 | (no docstring) |
+| `report(args)` | function | 1000 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules
@@ -378,52 +380,52 @@ Check the project's own rules about its components. Optional: it needs GND insta
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Problem` | class(Exception) | 215 | The check could not run. |
-| `SearchFinding` | class(Exception) | 219 | The facts command reported a mandatory search finding. |
-| `settings_error(message)` | function | 223 | A settings file this script cannot use: say why on standard error and exit 2, the code for a command |
-| `read_settings_file(path) -> dict` | function | 230 | The settings a file holds, or `settings_error` when it is not a JSON object. |
-| `load_settings(path) -> dict` | function | 241 | (no docstring) |
-| `plugin_root(script)` | function | 257 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 266 | The git checkout that holds the working directory, or the working directory. |
-| `places(root) -> tuple[str, str]` | function | 287 | The rules file and the layers file: beside the catalog, where the index script reads the layers. |
-| `load_rules(root) -> list[dict]` | function | 300 | (no docstring) |
-| `example_sets(rule)` | function | 334 | A rule's examples as [(kind, number, facts)], or None when they are not written as `test` reads them. |
-| `domains(types, facts) -> list[dict]` | function | 350 | The value lists the vocabulary fixes, for the roles the types have: a rule naming another value is a |
-| `model(types, rules, facts) -> dict` | function | 374 | The GND model: fact types as the facts file describes them, the project's rules, and the value |
-| `population(doc) -> dict` | function | 396 | (no docstring) |
-| `named_facts(value) -> set` | function | 402 | Every fact type a rule names, wherever in it. |
-| `run(command, what, **options) -> subprocess.CompletedProcess` | function | 409 | (no docstring) |
-| `read_facts(root, base, modules, view) -> dict` | function | 416 | (no docstring) |
-| `features(gnd, command, flags) -> set` | function | 436 | Which flags of GND 0.3.1 this one has, read from `gnd <command> --help`. |
-| `judge(gnd, folder, head, base, diagnose) -> dict` | function | 442 | The report of `gnd check` on the head facts, against the base facts when given. With `diagnose`, |
-| `findings(report, rules) -> tuple[list, list]` | function | 471 | What is broken, as (level, rule, binding, new), and the rules gnd could not decide, as (level, rule, why). |
-| `silent(report, rules) -> list[str]` | function | 498 | `reread:` notes for the rules a report shows judged nothing: an antecedent that no binding gets |
-| `outside(report, built, rules) -> list[str]` | function | 515 | `reread:` notes for a literal in a rule that no fact of its kind can hold, from GND's warnings. |
-| `hidden(comparison) -> list[str]` | function | 541 | `reread:` notes from `gnd check --baseline-model`: what the edited rules stop reporting on this code. |
-| `base_rules(root, revision) -> list[dict] \| None` | function | 568 | The rules about components as `rules.json` held them at a commit, or None when it had none. |
-| `compare(gnd, folder, head_model, base_model) -> dict` | function | 582 | `gnd check` of today's facts under today's rules, against the base edition of the rules. |
-| `used_pair(rule, binding) -> tuple \| None` | function | 594 | The (caller, callee) a broken rule is about: what its first `component_uses` atom binds. |
-| `describe(binding) -> str` | function | 603 | (no docstring) |
-| `changed_rules(root, commit) -> list[str]` | function | 609 | The rules files that differ from a commit, untracked ones included. |
-| `check(root, base, strict, require, as_json) -> int` | function | 620 | (no docstring) |
-| `read_plan_facts(root, phase) -> dict` | function | 693 | What the plans of a phase say, from the phase tool. |
-| `names(entry, path) -> bool` | function | 713 | Whether an entry of a task's files (a path, a folder ending in /, or a pattern with *) names a file. |
-| `plans_with_components(root, code, plans) -> dict` | function | 718 | One set of facts from the two: the component facts, the plan facts, and the JOINED ones. |
-| `bindings(report) -> dict` | function | 757 | {rule id: how many bindings its antecedent had}, for the guarded rules GND counted. |
-| `check_phase(root, phase, strict, require, as_json) -> int` | function | 765 | Judge the rules about plans over the plans of one phase. No base: a plan is judged as written. |
-| `vocabulary(root) -> dict` | function | 819 | Every fact type a rule can name: the component facts, the file facts, and, where the phase tool is |
-| `generated(gnd, types, rules, noted) -> list[tuple]` | function | 837 | What `gnd synth --guarded-cases` finds about the rules as written: a rule it could build no failing, |
-| `test(root, require, as_json) -> int` | function | 863 | Judge each rule alone on the examples it carries: each `fails` set must break it, each `passes` set |
-| `search_requirement(root, packet, as_json) -> int` | function | 956 | Judge each pair of populations in its view, or exercise the shipped examples. |
-| `judged_examples(rules, evaluate)` | function | 1028 | Exercise both judgments for every shipped rule against nonempty antecedent bindings. |
-| `trial_gnd_command()` | function | 1053 | The configured GND argument vector used by trial experiments and their rule checker. |
-| `phase_rules(kind, pop_path, as_json) -> int` | function | 1061 | Judge the supplied phase observations or exercise the installed rules' examples. |
-| `handoff_rules(pop_path, as_json) -> int` | function | 1109 | Judge observed hand-off facts or check every required rule on both its examples. |
-| `joined(gnd, head) -> dict` | function | 1144 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
-| `area_pair(constraint) -> tuple \| None` | function | 1167 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
-| `suggest(root, require, form) -> int` | function | 1179 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
-| `init(root, show) -> int` | function | 1255 | (no docstring) |
-| `main(argv) -> int` | function | 1270 | (no docstring) |
+| `Problem` | class(Exception) | 221 | The check could not run. |
+| `SearchFinding` | class(Exception) | 225 | The facts command reported a mandatory search finding. |
+| `settings_error(message)` | function | 232 | A settings file this script cannot use: say why on standard error and exit 2, the code for a command |
+| `read_settings_file(path) -> dict` | function | 239 | The settings a file holds, or `settings_error` when it is not a JSON object. |
+| `load_settings(path) -> dict` | function | 250 | (no docstring) |
+| `plugin_root(script)` | function | 266 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 275 | The git checkout that holds the working directory, or the working directory. |
+| `places(root) -> tuple[str, str]` | function | 296 | The rules file and the layers file: beside the catalog, where the index script reads the layers. |
+| `load_rules(root) -> list[dict]` | function | 309 | (no docstring) |
+| `example_sets(rule)` | function | 343 | A rule's examples as [(kind, number, facts)], or None when they are not written as `test` reads them. |
+| `domains(types, facts) -> list[dict]` | function | 359 | The value lists the vocabulary fixes, for the roles the types have: a rule naming another value is a |
+| `model(types, rules, facts) -> dict` | function | 383 | The GND model: fact types as the facts file describes them, the project's rules, and the value |
+| `population(doc) -> dict` | function | 405 | (no docstring) |
+| `named_facts(value) -> set` | function | 411 | Every fact type a rule names, wherever in it. |
+| `run(command, what, **options) -> subprocess.CompletedProcess` | function | 418 | (no docstring) |
+| `read_facts(root, base, modules, view) -> dict` | function | 425 | (no docstring) |
+| `features(gnd, command, flags) -> set` | function | 445 | Which flags of GND 0.3.1 this one has, read from `gnd <command> --help`. |
+| `judge(gnd, folder, head, base, diagnose) -> dict` | function | 451 | The report of `gnd check` on the head facts, against the base facts when given. With `diagnose`, |
+| `findings(report, rules) -> tuple[list, list]` | function | 480 | What is broken, as (level, rule, binding, new), and the rules gnd could not decide, as (level, rule, why). |
+| `silent(report, rules) -> list[str]` | function | 507 | `reread:` notes for the rules a report shows judged nothing: an antecedent that no binding gets |
+| `outside(report, built, rules) -> list[str]` | function | 524 | `reread:` notes for a literal in a rule that no fact of its kind can hold, from GND's warnings. |
+| `hidden(comparison) -> list[str]` | function | 550 | `reread:` notes from `gnd check --baseline-model`: what the edited rules stop reporting on this code. |
+| `base_rules(root, revision) -> list[dict] \| None` | function | 577 | The rules about components as `rules.json` held them at a commit, or None when it had none. |
+| `compare(gnd, folder, head_model, base_model) -> dict` | function | 591 | `gnd check` of today's facts under today's rules, against the base edition of the rules. |
+| `used_pair(rule, binding) -> tuple \| None` | function | 603 | The (caller, callee) a broken rule is about: what its first `component_uses` atom binds. |
+| `describe(binding) -> str` | function | 612 | (no docstring) |
+| `changed_rules(root, commit) -> list[str]` | function | 618 | The rules files that differ from a commit, untracked ones included. |
+| `check(root, base, strict, require, as_json) -> int` | function | 629 | (no docstring) |
+| `read_plan_facts(root, phase) -> dict` | function | 702 | What the plans of a phase say, from the phase tool. |
+| `names(entry, path) -> bool` | function | 722 | Whether an entry of a task's files (a path, a folder ending in /, or a pattern with *) names a file. |
+| `plans_with_components(root, code, plans) -> dict` | function | 727 | One set of facts from the two: the component facts, the plan facts, and the JOINED ones. |
+| `bindings(report) -> dict` | function | 766 | {rule id: how many bindings its antecedent had}, for the guarded rules GND counted. |
+| `check_phase(root, phase, strict, require, as_json) -> int` | function | 774 | Judge the rules about plans over the plans of one phase. No base: a plan is judged as written. |
+| `vocabulary(root) -> dict` | function | 828 | Every fact type a rule can name: the component facts, the file facts, and, where the phase tool is |
+| `generated(gnd, types, rules, noted) -> list[tuple]` | function | 846 | What `gnd synth --guarded-cases` finds about the rules as written: a rule it could build no failing, |
+| `test(root, require, as_json) -> int` | function | 872 | Judge each rule alone on the examples it carries: each `fails` set must break it, each `passes` set |
+| `search_requirement(root, packet, as_json) -> int` | function | 965 | Judge each pair of populations in its view, or exercise the shipped examples. |
+| `judged_examples(rules, evaluate)` | function | 1037 | Exercise both judgments for every shipped rule against nonempty antecedent bindings. |
+| `trial_gnd_command()` | function | 1062 | The configured GND argument vector used by trial experiments and their rule checker. |
+| `phase_rules(kind, pop_path, as_json) -> int` | function | 1070 | Judge the supplied phase observations or exercise the installed rules' examples. |
+| `handoff_rules(pop_path, as_json) -> int` | function | 1118 | Judge observed hand-off facts or check every required rule on both its examples. |
+| `joined(gnd, head) -> dict` | function | 1153 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
+| `area_pair(constraint) -> tuple \| None` | function | 1176 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
+| `suggest(root, require, form) -> int` | function | 1188 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
+| `init(root, show) -> int` | function | 1264 | (no docstring) |
+| `main(argv) -> int` | function | 1279 | (no docstring) |
 
 ## skills.dev-handoff.scripts.handoff — `skills/dev-handoff/scripts/handoff.py`
 Components: handoff.notes
@@ -431,32 +433,32 @@ handoff.py: hand a branch to another coding assistant, developer or machine, and
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `plugin_root(script)` | function | 48 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 57 | The git checkout that holds the working directory, or the working directory. |
-| `settings_error(message)` | function | 90 | A settings file this script cannot use: say why on standard error and exit 2, the code for a command |
-| `load_settings(path) -> dict` | function | 97 | (no docstring) |
-| `note_dir(root) -> Path` | function | 202 | (no docstring) |
-| `note_path(root, branch) -> Path` | function | 206 | (no docstring) |
-| `other_notes(root) -> list[str]` | function | 210 | (no docstring) |
-| `current_branch(root) -> str` | function | 214 | (no docstring) |
-| `base_ref(root, base) -> str` | function | 234 | The ref ``base`` names in this checkout, the local branch or origin's; '' when there is |
-| `default_base(root) -> str` | function | 243 | The branch work starts from: the setting, the phase workflow's, origin's default, main. |
-| `snapshot(root, base, *, ignored) -> dict` | function | 254 | What git and the planning folder say about the branch right now. ``ignored`` is an |
-| `branch_start(root, base) -> float \| None` | function | 312 | Commit time of the point where the branch left ``base``; None when unknown. |
-| `ignored_inventory(root, *, max_mb, since, include) -> list[dict]` | function | 397 | Files git ignores in this checkout: {path, kind, bytes, files}, largest first. |
-| `carry(root, dest, *, include, max_mb, with_keys, base, all_ages, yes) -> dict` | function | 587 | Copy the ignored files worth carrying to another checkout: a local path or host:path. |
-| `pull(root, source, *, include, max_mb, with_keys, base, all_ages, yes) -> dict` | function | 639 | ``carry`` in the other direction: fetch ignored files from the old checkout into this one. |
-| `level(sender, to, machine) -> int` | function | 671 | 1 same assistant and machine, 2 other assistant, 3 other machine (the default). |
-| `detect_sender() -> str` | function | 678 | The assistant running this process, when it says so in the environment. |
-| `HandoffError` | class(Exception) | 797 | The command cannot do what was asked; the message says why. |
-| `inventory_population(entries) -> dict` | function | 817 | Represent selected filesystem names in a GND v2 population without losing bytes. |
-| `write_note(root, *, base, today, sender, to, machine, snap) -> Path` | function | 861 | Create the branch's note, or refresh its snapshot, target and date; filled sections stay. |
-| `check_note(root, path, *, base, ignored) -> list[dict]` | function | 900 | What the next machine would not get: findings as dicts, most severe first. |
-| `doctor(root, *, home, passive) -> list[dict]` | function | 1042 | Can this machine continue the work? Rows of {name, ok, detail, fix}. |
-| `available(root) -> list[dict]` | function | 1097 | Hand-off notes that can be taken over, one per branch, newest first. |
-| `read_inventory(path, snapshot) -> tuple[list[dict], str, str]` | function | 1139 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
-| `takeover(root, *, home) -> dict` | function | 1312 | Everything the receiving side checks before continuing, in one report. |
-| `main(argv) -> int` | function | 1503 | (no docstring) |
+| `plugin_root(script)` | function | 54 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 63 | The git checkout that holds the working directory, or the working directory. |
+| `settings_error(message)` | function | 96 | A settings file this script cannot use: say why on standard error and exit 2, the code for a command |
+| `load_settings(path) -> dict` | function | 103 | (no docstring) |
+| `note_dir(root) -> Path` | function | 208 | (no docstring) |
+| `note_path(root, branch) -> Path` | function | 212 | (no docstring) |
+| `other_notes(root) -> list[str]` | function | 216 | (no docstring) |
+| `current_branch(root) -> str` | function | 220 | (no docstring) |
+| `base_ref(root, base) -> str` | function | 240 | The ref ``base`` names in this checkout, the local branch or origin's; '' when there is |
+| `default_base(root) -> str` | function | 249 | The branch work starts from: the setting, the phase workflow's, origin's default, main. |
+| `snapshot(root, base, *, ignored) -> dict` | function | 260 | What git and the planning folder say about the branch right now. ``ignored`` is an |
+| `branch_start(root, base) -> float \| None` | function | 318 | Commit time of the point where the branch left ``base``; None when unknown. |
+| `ignored_inventory(root, *, max_mb, since, include) -> list[dict]` | function | 403 | Files git ignores in this checkout: {path, kind, bytes, files}, largest first. |
+| `carry(root, dest, *, include, max_mb, with_keys, base, all_ages, yes) -> dict` | function | 593 | Copy the ignored files worth carrying to another checkout: a local path or host:path. |
+| `pull(root, source, *, include, max_mb, with_keys, base, all_ages, yes) -> dict` | function | 646 | ``carry`` in the other direction: fetch ignored files from the old checkout into this one. |
+| `level(sender, to, machine) -> int` | function | 678 | 1 same assistant and machine, 2 other assistant, 3 other machine (the default). |
+| `detect_sender() -> str` | function | 685 | The assistant running this process, when it says so in the environment. |
+| `HandoffError` | class(Exception) | 804 | The command cannot do what was asked; the message says why. |
+| `inventory_population(entries) -> dict` | function | 824 | Represent selected filesystem names in a GND v2 population without losing bytes. |
+| `write_note(root, *, base, today, sender, to, machine, snap) -> Path` | function | 868 | Create the branch's note, or refresh its snapshot, target and date; filled sections stay. |
+| `check_note(root, path, *, base, ignored) -> list[dict]` | function | 907 | What the next machine would not get: findings as dicts, most severe first. |
+| `doctor(root, *, home, passive) -> list[dict]` | function | 1059 | Can this machine continue the work? Rows of {name, ok, detail, fix}. |
+| `available(root) -> list[dict]` | function | 1114 | Hand-off notes that can be taken over, one per branch, newest first. |
+| `read_inventory(path, snapshot) -> tuple[list[dict], str, str]` | function | 1156 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
+| `takeover(root, *, home) -> dict` | function | 1329 | Everything the receiving side checks before continuing, in one report. |
+| `main(argv) -> int` | function | 1520 | (no docstring) |
 
 ## skills.disk-cleanup.scripts.disk_cleanup — `skills/disk-cleanup/scripts/disk_cleanup.py`
 Components: cleanup.scan
@@ -464,87 +466,87 @@ disk_cleanup.py: say what coding agents have left on the disk, and what removing
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `plugin_root(script)` | function | 71 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 80 | The git checkout that holds the working directory, or the working directory. |
-| `Machine` | class | 140 | Everything the scan reads of the machine. A test builds one under its own folder (S0.7). |
-| `real_machine() -> Machine` | function | 155 | This machine. The only function that reads the real home, temp folder, user id, clock, |
-| `settings_error(message)` | function | 170 | A settings file this script cannot use: say why on standard error and exit 2. |
-| `load_settings(path) -> dict` | function | 176 | (no docstring) |
-| `tool_env(machine) -> "dict[str, str]"` | function | 198 | The environment every command of the scan runs in. Git, whoever starts it (the hand-off |
-| `git(machine, cwd, *args, timeout)` | function | 210 | Run git in cwd; None when it cannot start. Every git command of the scan goes through here: |
-| `git_out(machine, cwd, *args)` | function | 225 | git's standard output as bytes, or None when it failed. |
-| `git_error(machine, cwd, *args) -> str` | function | 231 | (no docstring) |
-| `run_tool(machine, argv, seconds) -> "tuple[int \| None, bytes, bytes, bool]"` | function | 239 | Run a package tool in the home folder: (exit, output, error output, stopped at the limit). |
-| `ask(machine, argv, seconds)` | function | 259 | Run a package tool's lookup command; its output, or None when it fails or does not answer in |
-| `live_cwds(*, uid, path, proc) -> "tuple[frozenset[str] \| None, str]"` | function | 268 | The working directories of running processes, and where they came from: ``lsof`` where it is |
-| `is_live(path, cwds) -> bool` | function | 318 | Some working directory is the path or under it, compared as path parts. |
-| `live(path, machine) -> bool` | function | 324 | A process sits in the path. The script's own folder counts, even when liveness is unknown. |
-| `place_path(place, machine, repo) -> "Path \| None"` | function | 331 | (no docstring) |
-| `places(what) -> "list[dict]"` | function | 342 | (no docstring) |
-| `real_dir(path) -> bool` | function | 346 | A folder, not a link, and reached through no link: its resolved path is itself (r2 F10). |
-| `children(folder) -> "list[Path]"` | function | 355 | (no docstring) |
-| `has_git(path) -> bool` | function | 362 | (no docstring) |
-| `bare_shape(names) -> bool` | function | 370 | A folder's entries are those of a bare repository: HEAD, objects and refs (phase-1-r1 F4). |
-| `is_repository(path) -> bool` | function | 375 | A checkout (an entry named .git) or a bare repository. |
-| `agent_of(path, machine, repos) -> str` | function | 385 | (no docstring) |
-| `measure(path, *, max_files, skip) -> dict` | function | 396 | Walk a path without following links or opening a file: the blocks it holds (a file with |
-| `member(path, measured) -> dict` | function | 454 | What phase 2 compares before it unlinks a path (S0.3). |
-| `ago(seconds) -> str` | function | 465 | (no docstring) |
-| `size(count) -> str` | function | 470 | (no docstring) |
-| `parse_worktrees(out) -> "list[dict]"` | function | 481 | ``git worktree list --porcelain -z``: one dict per worktree, the main checkout first. |
-| `listing(machine, folder) -> "list[dict] \| None"` | function | 497 | (no docstring) |
-| `main_checkout(machine, folder) -> "Path \| None"` | function | 502 | The repository's first listed worktree: its main checkout, or the bare repository itself, |
-| `repositories(machine, settings, extra) -> "list[Path]"` | function | 511 | The main checkouts to scan, each once: the one that holds the script's working directory, |
-| `registered(repos, machine) -> "frozenset[Path]"` | function | 552 | Every worktree path git lists for the repositories, main checkouts included. |
-| `unreached(machine, cwd, heads) -> "int \| None"` | function | 562 | How many commits the heads reach that no branch, tag or remote-tracking ref holds; None when |
-| `one_line(out) -> "str \| None"` | function | 578 | A path git or a file gives as its whole answer: only the one line end is taken off, so a |
-| `reflog(machine, cwd, ref) -> "list[str] \| None"` | function | 586 | (no docstring) |
-| `registration_name(machine, main, path) -> "str \| None"` | function | 591 | The folder under the common git folder's worktrees/ whose gitdir file names the worktree. |
-| `parse_status(out) -> "tuple[list[str], list[str]]"` | function | 610 | ``status --porcelain=v1 -z``: (changed or untracked paths, ignored paths). |
-| `split_index(machine, checkout) -> bool` | function | 631 | The repository keeps a shared index (``sharedindex.*`` in its git folder or its common one), |
-| `holds_registered(path, taken) -> "frozenset[Path]"` | function | 643 | (no docstring) |
-| `ignored_entries(machine, worktree, rels, taken) -> "list[dict]"` | function | 647 | W9: the ignored paths that count. One that is another registered worktree does not; one that |
-| `worktree_row(machine, settings, main, record, taken, repos) -> dict` | function | 670 | (no docstring) |
-| `worktree_rows(machine, settings, repos) -> "list[dict]"` | function | 806 | (no docstring) |
-| `ignored_kinds(checkout, machine) -> "dict[str, str] \| None"` | function | 819 | Each ignored path's kind from ``handoff.py ignored --all --json``, or None when the script is |
-| `scratch_folders(machine, settings, repos) -> "list[tuple[Path, str, bool, bool]]"` | function | 840 | (folder, agent, is an agent's own scratch place, only entries holding no checkout). |
-| `scratch_entry(machine, settings, path, agent, is_own) -> "dict \| None"` | function | 858 | (no docstring) |
-| `scratch_rows(machine, settings, taken, repos) -> "list[dict]"` | function | 901 | (no docstring) |
-| `sessions(place, machine) -> "list[dict]"` | function | 934 | Each session of one history place: a regular file at exactly its pattern's depth whose name |
-| `history_row(machine, settings, place) -> "dict \| None"` | function | 982 | One history place's row: always review; its members are the sessions older than the cut. |
-| `history_rows(machine, settings) -> "list[dict]"` | function | 1002 | (no docstring) |
-| `package_row(machine, entry, seen, *, ask_seconds) -> "dict \| None"` | function | 1009 | X1 for one package tool of PACKAGE_TOOLS: its cache folder's row, or None (X2). A folder in |
-| `build_row(machine, checkout, taken) -> "dict \| None"` | function | 1066 | X3 for one checkout: the ignored paths the hand-off script calls rebuild, or None. |
-| `cache_rows(machine, settings, checkouts, taken, *, ask_seconds) -> "list[dict]"` | function | 1093 | (no docstring) |
-| `display(path, machine) -> str` | function | 1111 | The path with the temp folder written <temp> and the home ~, for ids. |
-| `gathered(row) -> bool` | function | 1119 | (no docstring) |
-| `id_key(row, machine) -> "tuple[str, str]"` | function | 1123 | The kind and the full digest a row's id is cut from. |
-| `id_fits(row, machine) -> bool` | function | 1129 | The row's id is one row_ids could give it: its kind, then at least ID_DIGITS digits of its key, |
-| `row_ids(rows, machine, digits) -> None` | function | 1137 | Give each row its id: its kind and the first digits of the SHA-256 of its path (home ~, temp |
-| `scan(machine, settings, *, kinds, repos) -> dict` | function | 1159 | The report: rows of each kind asked for, each with its tier, evidence and what removing it |
-| `escaped(text) -> str` | function | 1186 | One line: a control character is written escaped. |
-| `shown_path(path, home) -> str` | function | 1191 | A path as the printed report shows it: the home folder as ~, on one line. |
-| `render(report) -> "list[str]"` | function | 1198 | The printed report: the free space and the liveness source, then per tier a heading with its |
-| `plan_error(message)` | function | 1236 | A plan file or arguments remove cannot use: say why on standard error and exit 2. |
-| `whole(value) -> bool` | function | 1242 | An int that is not a bool: JSON's true is no count (phase-2-r1 F8). |
-| `scan_row_shape(row) -> bool` | function | 1247 | The fields remove reads, with their types. A row of a kind that lists members (scratch, |
-| `read_plan(path) -> dict` | function | 1266 | The report scan wrote, checked: version 1, every row of a scan row's shape, no id twice. Exit 2 |
-| `unique(paths) -> "list[Path]"` | function | 1287 | (no docstring) |
-| `place_repos(folder, machine) -> "list[Path]"` | function | 1295 | The repository whose <repo>/... worktrees place of AGENT_PLACES the folder is, when git says |
-| `lists_checkout(machine, checkout) -> "Path \| None"` | function | 1310 | The main checkout of the repository git says the checkout belongs to, when git lists it. |
-| `judge_scratch(machine, settings, row) -> "tuple[dict \| None, str]"` | function | 1319 | (no docstring) |
-| `package_named(machine, path) -> "dict \| None"` | function | 1351 | The package cache row the scan would give the folder now, every tool asked in the scan's |
-| `judge_again(machine, settings, row) -> "tuple[dict \| None, str]"` | function | 1363 | The row as the scan would make it now, or None and why it cannot be made. From the report it |
-| `differences(row, fresh, machine, settings) -> "list[str]"` | function | 1409 | The fields in which the fresh row is not the scan's (6.3 of the phase 2 spec). Evidence and |
-| `open_failure(part, folder_fd, exc) -> str` | function | 1437 | (no docstring) |
-| `clear_folder(fd, where, removed, uid) -> "str \| None"` | function | 1446 | Unlink everything in the open folder, depth first, every folder opened from its parent's |
-| `unlink_member(root, member, machine, removed) -> "str \| None"` | function | 1474 | Unlink one member of a row inside its root: reached through no link from the root, the same |
-| `how(row) -> str` | function | 1539 | What removing the row runs, for its printed line. |
-| `act(machine, row, fresh, clean_seconds) -> "tuple[str, str]"` | function | 1552 | Remove a row that was judged again and found the same: (result, reason). What runs comes from |
-| `remove_rows(machine, settings, plan, ids, reviewed, *, yes, probe, free, clean_seconds) -> "list[di…` | function | 1588 | One result per named id, in the order named: would remove, removed, removed in part or |
-| `render_removal(results, *, yes, before, after, home, taken_at) -> "list[str]"` | function | 1641 | The printed lines of remove: a heading, one line per named row, and the free space. |
-| `main_remove(parser, args, *, machine, probe, free) -> int` | function | 1657 | (no docstring) |
-| `main(argv, *, machine, probe, free) -> int` | function | 1683 | (no docstring) |
+| `plugin_root(script)` | function | 77 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 86 | The git checkout that holds the working directory, or the working directory. |
+| `Machine` | class | 146 | Everything the scan reads of the machine. A test builds one under its own folder (S0.7). |
+| `real_machine() -> Machine` | function | 161 | This machine. The only function that reads the real home, temp folder, user id, clock, |
+| `settings_error(message)` | function | 176 | A settings file this script cannot use: say why on standard error and exit 2. |
+| `load_settings(path) -> dict` | function | 182 | (no docstring) |
+| `tool_env(machine) -> "dict[str, str]"` | function | 204 | The environment every command of the scan runs in. Git, whoever starts it (the hand-off |
+| `git(machine, cwd, *args, timeout)` | function | 216 | Run git in cwd; None when it cannot start. Every git command of the scan goes through here: |
+| `git_out(machine, cwd, *args)` | function | 231 | git's standard output as bytes, or None when it failed. |
+| `git_error(machine, cwd, *args) -> str` | function | 237 | (no docstring) |
+| `run_tool(machine, argv, seconds) -> "tuple[int \| None, bytes, bytes, bool]"` | function | 245 | Run a package tool in the home folder: (exit, output, error output, stopped at the limit). |
+| `ask(machine, argv, seconds)` | function | 265 | Run a package tool's lookup command; its output, or None when it fails or does not answer in |
+| `live_cwds(*, uid, path, proc) -> "tuple[frozenset[str] \| None, str]"` | function | 274 | The working directories of running processes, and where they came from: ``lsof`` where it is |
+| `is_live(path, cwds) -> bool` | function | 324 | Some working directory is the path or under it, compared as path parts. |
+| `live(path, machine) -> bool` | function | 330 | A process sits in the path. The script's own folder counts, even when liveness is unknown. |
+| `place_path(place, machine, repo) -> "Path \| None"` | function | 337 | (no docstring) |
+| `places(what) -> "list[dict]"` | function | 348 | (no docstring) |
+| `real_dir(path) -> bool` | function | 352 | A folder, not a link, and reached through no link: its resolved path is itself (r2 F10). |
+| `children(folder) -> "list[Path]"` | function | 361 | (no docstring) |
+| `has_git(path) -> bool` | function | 368 | (no docstring) |
+| `bare_shape(names) -> bool` | function | 376 | A folder's entries are those of a bare repository: HEAD, objects and refs (phase-1-r1 F4). |
+| `is_repository(path) -> bool` | function | 381 | A checkout (an entry named .git) or a bare repository. |
+| `agent_of(path, machine, repos) -> str` | function | 391 | (no docstring) |
+| `measure(path, *, max_files, skip) -> dict` | function | 402 | Walk a path without following links or opening a file: the blocks it holds (a file with |
+| `member(path, measured) -> dict` | function | 460 | What phase 2 compares before it unlinks a path (S0.3). |
+| `ago(seconds) -> str` | function | 471 | (no docstring) |
+| `size(count) -> str` | function | 476 | (no docstring) |
+| `parse_worktrees(out) -> "list[dict]"` | function | 487 | ``git worktree list --porcelain -z``: one dict per worktree, the main checkout first. |
+| `listing(machine, folder) -> "list[dict] \| None"` | function | 503 | (no docstring) |
+| `main_checkout(machine, folder) -> "Path \| None"` | function | 508 | The repository's first listed worktree: its main checkout, or the bare repository itself, |
+| `repositories(machine, settings, extra) -> "list[Path]"` | function | 517 | The main checkouts to scan, each once: the one that holds the script's working directory, |
+| `registered(repos, machine) -> "frozenset[Path]"` | function | 558 | Every worktree path git lists for the repositories, main checkouts included. |
+| `unreached(machine, cwd, heads) -> "int \| None"` | function | 568 | How many commits the heads reach that no branch, tag or remote-tracking ref holds; None when |
+| `one_line(out) -> "str \| None"` | function | 584 | A path git or a file gives as its whole answer: only the one line end is taken off, so a |
+| `reflog(machine, cwd, ref) -> "list[str] \| None"` | function | 592 | (no docstring) |
+| `registration_name(machine, main, path) -> "str \| None"` | function | 597 | The folder under the common git folder's worktrees/ whose gitdir file names the worktree. |
+| `parse_status(out) -> "tuple[list[str], list[str]]"` | function | 616 | ``status --porcelain=v1 -z``: (changed or untracked paths, ignored paths). |
+| `split_index(machine, checkout) -> bool` | function | 637 | The repository keeps a shared index (``sharedindex.*`` in its git folder or its common one), |
+| `holds_registered(path, taken) -> "frozenset[Path]"` | function | 649 | (no docstring) |
+| `ignored_entries(machine, worktree, rels, taken) -> "list[dict]"` | function | 653 | W9: the ignored paths that count. One that is another registered worktree does not; one that |
+| `worktree_row(machine, settings, main, record, taken, repos) -> dict` | function | 676 | (no docstring) |
+| `worktree_rows(machine, settings, repos) -> "list[dict]"` | function | 812 | (no docstring) |
+| `ignored_kinds(checkout, machine) -> "dict[str, str] \| None"` | function | 825 | Each ignored path's kind from ``handoff.py ignored --all --json``, or None when the script is |
+| `scratch_folders(machine, settings, repos) -> "list[tuple[Path, str, bool, bool]]"` | function | 846 | (folder, agent, is an agent's own scratch place, only entries holding no checkout). |
+| `scratch_entry(machine, settings, path, agent, is_own) -> "dict \| None"` | function | 864 | (no docstring) |
+| `scratch_rows(machine, settings, taken, repos) -> "list[dict]"` | function | 907 | (no docstring) |
+| `sessions(place, machine) -> "list[dict]"` | function | 940 | Each session of one history place: a regular file at exactly its pattern's depth whose name |
+| `history_row(machine, settings, place) -> "dict \| None"` | function | 988 | One history place's row: always review; its members are the sessions older than the cut. |
+| `history_rows(machine, settings) -> "list[dict]"` | function | 1008 | (no docstring) |
+| `package_row(machine, entry, seen, *, ask_seconds) -> "dict \| None"` | function | 1015 | X1 for one package tool of PACKAGE_TOOLS: its cache folder's row, or None (X2). A folder in |
+| `build_row(machine, checkout, taken) -> "dict \| None"` | function | 1072 | X3 for one checkout: the ignored paths the hand-off script calls rebuild, or None. |
+| `cache_rows(machine, settings, checkouts, taken, *, ask_seconds) -> "list[dict]"` | function | 1099 | (no docstring) |
+| `display(path, machine) -> str` | function | 1117 | The path with the temp folder written <temp> and the home ~, for ids. |
+| `gathered(row) -> bool` | function | 1125 | (no docstring) |
+| `id_key(row, machine) -> "tuple[str, str]"` | function | 1129 | The kind and the full digest a row's id is cut from. |
+| `id_fits(row, machine) -> bool` | function | 1135 | The row's id is one row_ids could give it: its kind, then at least ID_DIGITS digits of its key, |
+| `row_ids(rows, machine, digits) -> None` | function | 1143 | Give each row its id: its kind and the first digits of the SHA-256 of its path (home ~, temp |
+| `scan(machine, settings, *, kinds, repos) -> dict` | function | 1165 | The report: rows of each kind asked for, each with its tier, evidence and what removing it |
+| `escaped(text) -> str` | function | 1192 | One line: a control character is written escaped. |
+| `shown_path(path, home) -> str` | function | 1197 | A path as the printed report shows it: the home folder as ~, on one line. |
+| `render(report) -> "list[str]"` | function | 1204 | The printed report: the free space and the liveness source, then per tier a heading with its |
+| `plan_error(message)` | function | 1242 | A plan file or arguments remove cannot use: say why on standard error and exit 2. |
+| `whole(value) -> bool` | function | 1248 | An int that is not a bool: JSON's true is no count (phase-2-r1 F8). |
+| `scan_row_shape(row) -> bool` | function | 1253 | The fields remove reads, with their types. A row of a kind that lists members (scratch, |
+| `read_plan(path) -> dict` | function | 1272 | The report scan wrote, checked: version 1, every row of a scan row's shape, no id twice. Exit 2 |
+| `unique(paths) -> "list[Path]"` | function | 1293 | (no docstring) |
+| `place_repos(folder, machine) -> "list[Path]"` | function | 1301 | The repository whose <repo>/... worktrees place of AGENT_PLACES the folder is, when git says |
+| `lists_checkout(machine, checkout) -> "Path \| None"` | function | 1316 | The main checkout of the repository git says the checkout belongs to, when git lists it. |
+| `judge_scratch(machine, settings, row) -> "tuple[dict \| None, str]"` | function | 1325 | (no docstring) |
+| `package_named(machine, path) -> "dict \| None"` | function | 1357 | The package cache row the scan would give the folder now, every tool asked in the scan's |
+| `judge_again(machine, settings, row) -> "tuple[dict \| None, str]"` | function | 1369 | The row as the scan would make it now, or None and why it cannot be made. From the report it |
+| `differences(row, fresh, machine, settings) -> "list[str]"` | function | 1415 | The fields in which the fresh row is not the scan's (6.3 of the phase 2 spec). Evidence and |
+| `open_failure(part, folder_fd, exc) -> str` | function | 1443 | (no docstring) |
+| `clear_folder(fd, where, removed, uid) -> "str \| None"` | function | 1452 | Unlink everything in the open folder, depth first, every folder opened from its parent's |
+| `unlink_member(root, member, machine, removed) -> "str \| None"` | function | 1480 | Unlink one member of a row inside its root: reached through no link from the root, the same |
+| `how(row) -> str` | function | 1545 | What removing the row runs, for its printed line. |
+| `act(machine, row, fresh, clean_seconds) -> "tuple[str, str]"` | function | 1558 | Remove a row that was judged again and found the same: (result, reason). What runs comes from |
+| `remove_rows(machine, settings, plan, ids, reviewed, *, yes, probe, free, clean_seconds) -> "list[di…` | function | 1594 | One result per named id, in the order named: would remove, removed, removed in part or |
+| `render_removal(results, *, yes, before, after, home, taken_at) -> "list[str]"` | function | 1647 | The printed lines of remove: a heading, one line per named row, and the free space. |
+| `main_remove(parser, args, *, machine, probe, free) -> int` | function | 1663 | (no docstring) |
+| `main(argv, *, machine, probe, free) -> int` | function | 1689 | (no docstring) |
 
 ## skills.milestone.process-phase.scripts.review_tool — `skills/milestone/process-phase/scripts/review_tool.py`
 Components: review.rounds
@@ -552,47 +554,47 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `plugin_root(script)` | function | 68 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 77 | The git checkout that holds the working directory, or the working directory. |
-| `Stop` | class(Exception) | 145 | The command cannot run; exit 2 with this message. |
-| `load_settings(path) -> dict` | function | 149 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
-| `now(precise) -> str` | function | 173 | (no docstring) |
-| `sha256(path) -> str` | function | 179 | (no docstring) |
-| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 183 | (no docstring) |
-| `repo_root() -> Path` | function | 188 | (no docstring) |
-| `looks_secret(path) -> bool` | function | 196 | (no docstring) |
-| `write_json(path, data) -> None` | function | 200 | (no docstring) |
-| `read_json(path) -> dict` | function | 206 | (no docstring) |
-| `shown(root, path) -> str` | function | 210 | A path as a brief names it: relative to the repository when inside it. |
-| `unquote(path) -> str` | function | 218 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
-| `strip_prefix(path) -> str` | function | 238 | (no docstring) |
-| `header_paths(line) -> list[str]` | function | 242 | Both paths of a 'diff --git' line, quoted or not. |
-| `split_diff(text) -> list[tuple[list[str], str]]` | function | 255 | (paths, block) for each file of a unified git diff. The paths come from the block's |
-| `without_secrets(text) -> tuple[str, list[str]]` | function | 280 | The diff without any block that names a credential file on either side, and every |
-| `cmd_brief(args, settings) -> int` | function | 294 | (no docstring) |
-| `brief_text(root, out, brief) -> str` | function | 406 | (no docstring) |
-| `ledger_text(out) -> str` | function | 473 | (no docstring) |
-| `load_brief(path) -> tuple[Path, dict]` | function | 492 | (no docstring) |
-| `changed_files(root, out, brief) -> list[str]` | function | 500 | (no docstring) |
-| `pick_reviewer(args, settings) -> str` | function | 511 | (no docstring) |
-| `cmd_reviewer(args, settings) -> int` | function | 525 | Print the effective reviewer role without starting a reviewer. |
-| `command(name, settings) -> tuple[list[str], str]` | function | 536 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
-| `preconditions(name) -> list[str]` | function | 550 | (no docstring) |
-| `cmd_run(args, settings) -> int` | function | 561 | (no docstring) |
-| `watch(root, out) -> int` | function | 592 | (no docstring) |
-| `rounds(paths) -> list[Path]` | function | 627 | (no docstring) |
-| `alive(pid) -> bool` | function | 639 | (no docstring) |
-| `run_state(run) -> str` | function | 647 | (no docstring) |
-| `split_row(line) -> list[str]` | function | 654 | The cells of a table row, with or without its outer pipes. |
-| `ledger_rows(text) -> list[dict]` | function | 662 | The rows of the findings table: from its Id header to the next heading or table, |
-| `says_none(text) -> bool` | function | 687 | (no docstring) |
-| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 691 | (no docstring) |
-| `cmd_status(args, settings) -> int` | function | 731 | (no docstring) |
-| `run_gh(args) -> str` | function | 803 | (no docstring) |
-| `pr_view(number) -> dict` | function | 813 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 819 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 864 | (no docstring) |
-| `main(argv) -> int` | function | 894 | (no docstring) |
+| `plugin_root(script)` | function | 74 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 83 | The git checkout that holds the working directory, or the working directory. |
+| `Stop` | class(Exception) | 151 | The command cannot run; exit 2 with this message. |
+| `load_settings(path) -> dict` | function | 155 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
+| `now(precise) -> str` | function | 179 | (no docstring) |
+| `sha256(path) -> str` | function | 184 | (no docstring) |
+| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 188 | (no docstring) |
+| `repo_root() -> Path` | function | 193 | (no docstring) |
+| `looks_secret(path) -> bool` | function | 201 | (no docstring) |
+| `write_json(path, data) -> None` | function | 205 | (no docstring) |
+| `read_json(path) -> dict` | function | 211 | (no docstring) |
+| `shown(root, path) -> str` | function | 215 | A path as a brief names it: relative to the repository when inside it. |
+| `unquote(path) -> str` | function | 223 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
+| `strip_prefix(path) -> str` | function | 243 | (no docstring) |
+| `header_paths(line) -> list[str]` | function | 247 | Both paths of a 'diff --git' line, quoted or not. |
+| `split_diff(text) -> list[tuple[list[str], str]]` | function | 260 | (paths, block) for each file of a unified git diff. The paths come from the block's |
+| `without_secrets(text) -> tuple[str, list[str]]` | function | 285 | The diff without any block that names a credential file on either side, and every |
+| `cmd_brief(args, settings) -> int` | function | 299 | (no docstring) |
+| `brief_text(root, out, brief) -> str` | function | 411 | (no docstring) |
+| `ledger_text(out) -> str` | function | 478 | (no docstring) |
+| `load_brief(path) -> tuple[Path, dict]` | function | 497 | (no docstring) |
+| `changed_files(root, out, brief) -> list[str]` | function | 505 | (no docstring) |
+| `pick_reviewer(args, settings) -> str` | function | 516 | (no docstring) |
+| `cmd_reviewer(args, settings) -> int` | function | 530 | Print the effective reviewer role without starting a reviewer. |
+| `command(name, settings) -> tuple[list[str], str]` | function | 541 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
+| `preconditions(name) -> list[str]` | function | 555 | (no docstring) |
+| `cmd_run(args, settings) -> int` | function | 566 | (no docstring) |
+| `watch(root, out) -> int` | function | 597 | (no docstring) |
+| `rounds(paths) -> list[Path]` | function | 632 | (no docstring) |
+| `alive(pid) -> bool` | function | 644 | (no docstring) |
+| `run_state(run) -> str` | function | 652 | (no docstring) |
+| `split_row(line) -> list[str]` | function | 659 | The cells of a table row, with or without its outer pipes. |
+| `ledger_rows(text) -> list[dict]` | function | 667 | The rows of the findings table: from its Id header to the next heading or table, |
+| `says_none(text) -> bool` | function | 692 | (no docstring) |
+| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 696 | (no docstring) |
+| `cmd_status(args, settings) -> int` | function | 736 | (no docstring) |
+| `run_gh(args) -> str` | function | 808 | (no docstring) |
+| `pr_view(number) -> dict` | function | 818 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 824 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 869 | (no docstring) |
+| `main(argv) -> int` | function | 899 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
 Components: phase.coder_pool
@@ -600,35 +602,35 @@ coder_pool.py: the coding assistants Implement may use, and how many at once (pr
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `plugin_root(script)` | function | 50 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 59 | The git checkout that holds the working directory, or the working directory. |
-| `load_settings(path) -> dict` | function | 78 | (no docstring) |
-| `SubsetReader` | class | 105 | Reads the part of TOML these files use, for a Python with no tomllib (before 3.11): |
-| `SubsetReader.fail(self, message)` | method | 122 | (no docstring) |
-| `SubsetReader.peek(self) -> str` | method | 126 | (no docstring) |
-| `SubsetReader.skip(self, newlines) -> None` | method | 129 | Move past blanks and comments, and past line ends when asked. |
-| `SubsetReader.expect(self, token) -> None` | method | 141 | (no docstring) |
-| `SubsetReader.end_of_line(self) -> None` | method | 146 | (no docstring) |
-| `SubsetReader.string(self) -> str` | method | 151 | (no docstring) |
-| `SubsetReader.key(self) -> list` | method | 180 | One key as its parts: a.b."c d" gives ['a', 'b', 'c d']. |
-| `SubsetReader.value(self)` | method | 198 | (no docstring) |
-| `SubsetReader.array(self) -> list` | method | 220 | (no docstring) |
-| `SubsetReader.inline_table(self) -> dict` | method | 235 | (no docstring) |
-| `SubsetReader.pair(self, table) -> None` | method | 250 | Read `key = value` into table; a dotted key makes the tables on its way. |
-| `SubsetReader.header(self) -> None` | method | 263 | [a.b] opens a table; [[a.b]] adds one to an array of tables. |
-| `SubsetReader.read(self) -> dict` | method | 288 | (no docstring) |
-| `load_toml(path) -> dict` | function | 300 | The file's contents, or {} when there is no such file. |
-| `deep_merge(base, override) -> dict` | function | 316 | Tables merge recursively; scalars and lists in ``override`` replace. |
-| `find_root(explicit) -> Path` | function | 327 | The checkout holding the working directory (a linked worktree is its own root). |
-| `local_config_path(root) -> Path` | function | 338 | The developer's file: this checkout's, or the main checkout's for a linked worktree |
-| `load_config(root) -> dict` | function | 354 | (no docstring) |
-| `table(config, *names) -> dict` | function | 368 | config[a][b]..., which must be a table; {} when it is absent. |
-| `detect(which) -> dict` | function | 380 | Map each known tool to its PATH location (None when absent). |
-| `coder_accounts(config, tool, model) -> list` | function | 385 | One pool entry per account of a coder. A coder with no model or effort of its own |
-| `trial_policy(config)` | function | 410 | (no docstring) |
-| `resolve(config, installed) -> dict` | function | 430 | The coder pool and its parallel limits, with what was dropped or replaced as warnings. |
-| `render(resolved) -> str` | function | 483 | (no docstring) |
-| `main(argv) -> int` | function | 504 | (no docstring) |
+| `plugin_root(script)` | function | 56 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 65 | The git checkout that holds the working directory, or the working directory. |
+| `load_settings(path) -> dict` | function | 84 | (no docstring) |
+| `SubsetReader` | class | 111 | Reads the part of TOML these files use, for a Python with no tomllib (before 3.11): |
+| `SubsetReader.fail(self, message)` | method | 128 | (no docstring) |
+| `SubsetReader.peek(self) -> str` | method | 132 | (no docstring) |
+| `SubsetReader.skip(self, newlines) -> None` | method | 135 | Move past blanks and comments, and past line ends when asked. |
+| `SubsetReader.expect(self, token) -> None` | method | 147 | (no docstring) |
+| `SubsetReader.end_of_line(self) -> None` | method | 152 | (no docstring) |
+| `SubsetReader.string(self) -> str` | method | 157 | (no docstring) |
+| `SubsetReader.key(self) -> list` | method | 186 | One key as its parts: a.b."c d" gives ['a', 'b', 'c d']. |
+| `SubsetReader.value(self)` | method | 204 | (no docstring) |
+| `SubsetReader.array(self) -> list` | method | 226 | (no docstring) |
+| `SubsetReader.inline_table(self) -> dict` | method | 241 | (no docstring) |
+| `SubsetReader.pair(self, table) -> None` | method | 256 | Read `key = value` into table; a dotted key makes the tables on its way. |
+| `SubsetReader.header(self) -> None` | method | 269 | [a.b] opens a table; [[a.b]] adds one to an array of tables. |
+| `SubsetReader.read(self) -> dict` | method | 294 | (no docstring) |
+| `load_toml(path) -> dict` | function | 306 | The file's contents, or {} when there is no such file. |
+| `deep_merge(base, override) -> dict` | function | 322 | Tables merge recursively; scalars and lists in ``override`` replace. |
+| `find_root(explicit) -> Path` | function | 333 | The checkout holding the working directory (a linked worktree is its own root). |
+| `local_config_path(root) -> Path` | function | 344 | The developer's file: this checkout's, or the main checkout's for a linked worktree |
+| `load_config(root) -> dict` | function | 360 | (no docstring) |
+| `table(config, *names) -> dict` | function | 374 | config[a][b]..., which must be a table; {} when it is absent. |
+| `detect(which) -> dict` | function | 386 | Map each known tool to its PATH location (None when absent). |
+| `coder_accounts(config, tool, model) -> list` | function | 391 | One pool entry per account of a coder. A coder with no model or effort of its own |
+| `trial_policy(config)` | function | 416 | (no docstring) |
+| `resolve(config, installed) -> dict` | function | 436 | The coder pool and its parallel limits, with what was dropped or replaced as warnings. |
+| `render(resolved) -> str` | function | 489 | (no docstring) |
+| `main(argv) -> int` | function | 510 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.codex_gate — `skills/phase/process-phase/scripts/codex_gate.py`
 Components: phase.codex_gate
@@ -636,13 +638,13 @@ Check a coding round's changed paths and added-line budget.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `git_environment()` | function | 20 | Suppress optional writes and diff's separate stat-cache refresh in every child. |
-| `git(*args)` | function | 27 | (no docstring) |
-| `read_object(path)` | function | 31 | (no docstring) |
-| `base_file(root, path, revision, read)` | function | 40 | Look up a project-relative file in the round's base, including a nested project. |
-| `project_checks(checkout, revision)` | function | 50 | Find installed tools and their project-local configuration, including relocated syncs. |
-| `run_project_checks(root, revision, commands, log, scope_code)` | function | 115 | (no docstring) |
-| `main()` | function | 146 | (no docstring) |
+| `git_environment()` | function | 26 | Suppress optional writes and diff's separate stat-cache refresh in every child. |
+| `git(*args)` | function | 33 | (no docstring) |
+| `read_object(path)` | function | 37 | (no docstring) |
+| `base_file(root, path, revision, read)` | function | 46 | Look up a project-relative file in the round's base, including a nested project. |
+| `project_checks(checkout, revision)` | function | 56 | Find installed tools and their project-local configuration, including relocated syncs. |
+| `run_project_checks(root, revision, commands, log, scope_code)` | function | 121 | (no docstring) |
+| `main()` | function | 152 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.phase_tool — `skills/phase/process-phase/scripts/phase_tool.py`
 Components: phase.state
@@ -650,195 +652,195 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `plugin_root(script)` | function | 58 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 67 | The git checkout that holds the working directory, or the working directory. |
-| `validate_paid_entries(entries)` | function | 113 | (no docstring) |
-| `load_settings(path) -> dict` | function | 141 | The settings; ValueError with the reason for a file this script cannot use. |
-| `ToolError` | class(Exception) | 235 | A domain (exit 1) or usage (exit 2) failure reported in the envelope. |
-| `Parser` | class(argparse.ArgumentParser) | 244 | ArgumentParser that raises instead of printing and exiting. |
-| `Parser.error(self, message)` | method | 247 | (no docstring) |
-| `today() -> str` | function | 254 | (no docstring) |
-| `norm_phase(value) -> str` | function | 258 | Normalise up to four numeric segments, padding the first to at least two digits. |
-| `phase_key(value) -> tuple` | function | 267 | Numeric segment ordering, with each parent before its insertions. |
-| `rel(root, path) -> str` | function | 272 | (no docstring) |
-| `issue(file, line, rule, message) -> dict` | function | 279 | (no docstring) |
-| `git(root, *args, env)` | function | 283 | Run git in root; return stdout or None when git is unavailable or fails. |
-| `find_root(explicit) -> Path` | function | 295 | (no docstring) |
-| `split_frontmatter(text)` | function | 308 | Return (frontmatter lines, body) or (None, text) when there is no frontmatter. |
-| `parse_frontmatter(text) -> dict` | function | 320 | (no docstring) |
-| `format_value(key, value) -> str` | function | 331 | (no docstring) |
-| `update_frontmatter(path, updates) -> None` | function | 337 | Rewrite flat keys in place, appending missing keys at the end of the block. |
-| `phase_list(raw) -> list` | function | 360 | (no docstring) |
-| `Planning` | class | 367 | Lazy accessors over the .planning/ directory of a repo root. |
-| `Planning.require(self) -> None` | method | 376 | (no docstring) |
-| `Planning.state(self) -> dict` | method | 381 | (no docstring) |
-| `Planning.roadmap_text(self) -> str` | method | 397 | (no docstring) |
-| `Planning.phases(self) -> list` | method | 401 | (no docstring) |
-| `Planning.phase(self, nn)` | method | 404 | (no docstring) |
-| `Planning.phase_dir(self, nn)` | method | 410 | (no docstring) |
-| `Planning.ensure_phase_dir(self, nn) -> Path` | method | 415 | (no docstring) |
-| `parse_roadmap(text) -> list` | function | 426 | Parse numbered roadmap sections and their '- **Field:** value' bullets. |
-| `public_phase(phase) -> dict` | function | 458 | (no docstring) |
-| `parse_requirements(text)` | function | 462 | Return (u_ids {id: line}, reqs [{id, u, phases, status, line, raw}]). |
-| `load_gates() -> dict` | function | 484 | (no docstring) |
-| `gates_for(nn) -> list` | function | 491 | (no docstring) |
-| `missing_artifacts(pl, nn, status) -> list` | function | 501 | (no docstring) |
-| `finished_elsewhere(phase, status) -> bool` | function | 527 | A complete phase whose roadmap block says it has no acceptance tests ("none: finished |
-| `open_phases(pl, completed) -> list` | function | 534 | Roadmap phases that are not complete, lowest first; those that can start come before blocked ones. |
-| `next_phase(pl, state) -> str` | function | 541 | Lowest incomplete roadmap phase whose dependencies are complete (else the lowest incomplete one). |
-| `cmd_status(pl, args) -> dict` | function | 547 | (no docstring) |
-| `cmd_setup(pl, args) -> dict` | function | 613 | Create the planning files a new project needs; never overwrites an existing file. |
-| `cmd_init(pl, args) -> dict` | function | 658 | (no docstring) |
-| `cmd_roadmap(pl, args) -> dict` | function | 698 | (no docstring) |
-| `check_top_level(pl) -> list` | function | 716 | (no docstring) |
-| `check_state(pl) -> list` | function | 721 | (no docstring) |
-| `check_roadmap(pl) -> list` | function | 735 | (no docstring) |
-| `coverage(pl) -> dict` | function | 786 | (no docstring) |
-| `check_requirements(pl) -> list` | function | 800 | (no docstring) |
-| `check_docs(pl) -> list` | function | 821 | (no docstring) |
-| `check_ignored(pl) -> list` | function | 836 | (no docstring) |
-| `check_skill(root, skill_dir) -> list` | function | 853 | (no docstring) |
-| `check_skills(pl) -> list` | function | 881 | (no docstring) |
-| `hashable(path) -> bool` | function | 904 | (no docstring) |
-| `acceptance_files(root, nn) -> dict` | function | 909 | Hash acceptance files belonging to this exact phase. |
-| `fixture_files(root, declared) -> dict` | function | 922 | sha256 of declared fixture files; a directory entry expands to every file under it. |
-| `current_fixture_hashes(root, locked) -> dict` | function | 937 | (no docstring) |
-| `check_testlock(pl, nn) -> list` | function | 941 | (no docstring) |
-| `check_all_testlocks(pl) -> list` | function | 972 | (no docstring) |
-| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 980 | (no docstring) |
-| `dedup_require(test, message)` | function | 996 | (no docstring) |
-| `dedup_revision(root, value, explicit)` | function | 1001 | (no docstring) |
-| `dedup_path(value)` | function | 1010 | (no docstring) |
-| `dedup_digest(data)` | function | 1016 | (no docstring) |
-| `dedup_publish(root, path, data)` | function | 1020 | Link a complete temporary file into place. Existing identities can only be retried. |
-| `dedup_read(root, path)` | function | 1037 | (no docstring) |
-| `dedup_locations(pl, nn)` | function | 1057 | (no docstring) |
-| `dedup_init(pl, nn, approved, plan, base)` | function | 1063 | (no docstring) |
-| `dedup_lock(pl)` | function | 1093 | (no docstring) |
-| `cmd_dedup_init(pl, args)` | function | 1100 | (no docstring) |
-| `dedup_legacy(root, contract, path)` | function | 1109 | (no docstring) |
-| `dedup_unit(row)` | function | 1116 | (no docstring) |
-| `dedup_declarations(plan)` | function | 1123 | (no docstring) |
-| `dedup_dependency(plans, consumer, producer)` | function | 1138 | (no docstring) |
-| `dedup_entry(root, rev, path)` | function | 1153 | Read a Git entry without resolving link targets or opening a submodule. |
-| `dedup_source(root, rev, path, entry)` | function | 1162 | (no docstring) |
-| `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 1172 | (no docstring) |
-| `plan_index_settings_path(root)` | function | 1265 | Find the installed component index settings for plugin or synced delivery. |
-| `plan_index_settings(root)` | function | 1281 | (no docstring) |
-| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 1286 | Require component search evidence only for an explicitly checked plan. |
-| `scalar(text) -> str` | function | 1341 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
-| `frontmatter_list(text, key) -> list` | function | 1350 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
-| `listed(value, pattern) -> list` | function | 1370 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
-| `parse_plan(text) -> dict` | function | 1382 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
-| `phase_plans(pl, nn) -> dict` | function | 1415 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
-| `overlap(a, b) -> bool` | function | 1425 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
-| `index_paths() -> tuple` | function | 1445 | The component index as (files, folders): the catalog and what is generated beside it. |
-| `inside(entry, entries) -> bool` | function | 1452 | Whether everything an entry names is named by one of `entries` too. |
-| `track_cap(root)` | function | 1458 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
-| `plan_order(nn, plans) -> tuple` | function | 1473 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
-| `wave_shared_paths()` | function | 1507 | Index outputs, the capabilities file and configured paths shared by plans. |
-| `check_plan_order(pl, nn, plans) -> tuple` | function | 1513 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
-| `traceability(text) -> tuple` | function | 1566 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
-| `test_path(folder, name) -> str` | function | 1579 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
-| `check_plans(pl, nn) -> tuple` | function | 1585 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
-| `check_scope(pl, nn, base) -> tuple` | function | 1645 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
-| `check_capabilities(pl) -> list` | function | 1698 | Compare generated capability bytes without loading the product or writing files. |
-| `heading_words(title) -> set` | function | 1729 | (no docstring) |
-| `template_sections(path)` | function | 1733 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
-| `citation_words(rest)` | function | 1744 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
-| `check_template_citations(pl) -> list` | function | 1753 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
-| `merge_base(pl)` | function | 1783 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
-| `changed_paths(name_status)` | function | 1796 | Paths in ``git diff --name-status -z`` output; a rename or copy yields both its old and new path. |
-| `check_rule_decs(pl) -> list` | function | 1811 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
-| `markdown_tables(text) -> list` | function | 1843 | Return pipe tables as lists of (line number, cells), excluding separators. |
-| `trial_home(pl, nn)` | function | 1867 | (no docstring) |
-| `read_trials(home)` | function | 1880 | (no docstring) |
-| `trial_registration(pl, nn, trial_id)` | function | 1913 | (no docstring) |
-| `trial_gnd(pl)` | function | 1921 | Use the same configured command for experiments, status and rule judgments. |
-| `experiment_call(pl, *args)` | function | 1945 | (no docstring) |
-| `experiment_list(pl, home)` | function | 1956 | (no docstring) |
-| `experiment_outcomes(pl, folder)` | function | 1961 | Read individual experiment outcomes from GND's native schema. |
-| `trial_directory(home, ident)` | function | 1991 | (no docstring) |
-| `trial_folders(home)` | function | 1996 | Match GND's recursive experiment inventory, without descending directory links. |
-| `conclusions_digest(folder)` | function | 2006 | (no docstring) |
-| `is_trial_branch(name, nn)` | function | 2020 | (no docstring) |
-| `trial_branches(pl, nn)` | function | 2024 | (no docstring) |
-| `trial_branch(row, native, nn)` | function | 2031 | (no docstring) |
-| `trial_metadata(home, row, native)` | function | 2036 | (no docstring) |
-| `trial_status(pl, nn)` | function | 2050 | (no docstring) |
-| `literal_cell(cell)` | function | 2086 | The literal value of a plain cell or a complete Markdown inline code span. |
-| `trial_facts(pl, nn, methods)` | function | 2095 | (no docstring) |
-| `registration_lock(lock, error)` | function | 2175 | Keep the lock stable across replacements of a registration file. |
-| `save_trials(home, rows)` | function | 2191 | (no docstring) |
-| `cmd_trial(pl, args)` | function | 2202 | (no docstring) |
-| `method_table(text)` | function | 2288 | (no docstring) |
-| `check_prove(pl, nn, notes) -> list` | function | 2294 | (no docstring) |
-| `audit_scope(pl, scope)` | function | 2347 | (no docstring) |
-| `audit_definitions(data)` | function | 2359 | All definitions, including private, nested and conditional functions, with qualified names. |
-| `audit_commit(root, rev)` | function | 2373 | (no docstring) |
-| `audit_source_roots(pl, revision)` | function | 2381 | (no docstring) |
-| `audit_product(pl, roots, name)` | function | 2387 | Classify a committed path consistently for audit packets and wave boundaries. |
-| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 2401 | (no docstring) |
-| `audit_round(home, number)` | function | 2494 | (no docstring) |
-| `cmd_dedup_audit(pl, args)` | function | 2501 | (no docstring) |
-| `audit_verdict(pl, packet, unit, row, key, plans, unresolved)` | function | 2529 | (no docstring) |
-| `audit_answer(raw)` | function | 2551 | (no docstring) |
-| `audit_check(pl, scope, base, candidate, frozen)` | function | 2559 | (no docstring) |
-| `wave_layout(pl, nn)` | function | 2619 | (no docstring) |
-| `wave_home(home, plans, waves, w)` | function | 2664 | (no docstring) |
-| `wave_attempt(home, restart)` | function | 2670 | (no docstring) |
-| `wave_record(pl, folder, name)` | function | 2678 | (no docstring) |
-| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen)` | function | 2684 | (no docstring) |
-| `wave_registration_only(before, after)` | function | 2721 | (no docstring) |
-| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 2731 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
-| `wave_unchanged(pl, nn, old, current, permitted)` | function | 2791 | (no docstring) |
-| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 2810 | (no docstring) |
-| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 2828 | (no docstring) |
-| `wave_context(pl, nn)` | function | 2848 | (no docstring) |
-| `wave_producers(pl, names, plans, head)` | function | 2860 | (no docstring) |
-| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 2896 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
-| `cmd_wave(pl, args)` | function | 2925 | (no docstring) |
-| `cmd_check(pl, args) -> dict` | function | 3012 | (no docstring) |
-| `cmd_req_coverage(pl, args) -> dict` | function | 3081 | (no docstring) |
-| `require_dec(pl, dec) -> str` | function | 3093 | A DEC id that exists as a row in DECISIONS.md (used by re-locks and gate overrides). |
-| `cmd_testlock(pl, args) -> dict` | function | 3106 | (no docstring) |
-| `set_roadmap_status(pl, nn, status) -> bool` | function | 3147 | (no docstring) |
-| `evidence_problems(pl, nn) -> list` | function | 3159 | (no docstring) |
-| `gate_problems(pl, nn, target, accepted) -> list` | function | 3167 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
-| `cmd_advance(pl, args) -> dict` | function | 3232 | (no docstring) |
-| `advance_locked(pl, args) -> dict` | function | 3239 | (no docstring) |
-| `phase_registrations(state)` | function | 3306 | Explicit local branches by phase, including the single name in older state files. |
-| `switched_phase_branches(state, nn)` | function | 3326 | Save the departing phase's primary registration before an enabled project advances. |
-| `branch_facts(pl, nn, state, trials)` | function | 3335 | Observe local commits relative to the base and the phase's other registered heads. |
-| `check_phase_branches(pl, nn, state, trials)` | function | 3411 | (no docstring) |
-| `require_phase_branches(pl, nn, state)` | function | 3417 | (no docstring) |
-| `cmd_branch(pl, args) -> dict` | function | 3425 | Show the primary branch, set it, or register an existing local branch for the phase. |
-| `phase_branch_command(pl, args)` | function | 3437 | (no docstring) |
-| `validate_requirements(pl, completed) -> int` | function | 3472 | (no docstring) |
-| `cmd_activate(pl, args) -> dict` | function | 3488 | (no docstring) |
-| `phase_reach_evidence(pl, nn, state, mode)` | function | 3506 | Capture the reach baseline on entry and verify it before marking completion. |
-| `cmd_complete(pl, args) -> dict` | function | 3552 | (no docstring) |
-| `module_name(token)` | function | 3599 | (no docstring) |
-| `cmd_migration_check(pl, args) -> dict` | function | 3609 | (no docstring) |
-| `golden_base(pl, state, explicit)` | function | 3638 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
-| `rehearsal_json(value) -> str` | function | 3652 | (no docstring) |
-| `rehearsal_store(path, value) -> None` | function | 3656 | Publish a completed receipt or probe result without exposing a partial write. |
-| `rehearsal_folder(pl, nn) -> Path` | function | 3669 | (no docstring) |
-| `rehearsal_snapshot(root, paths) -> tuple` | function | 3679 | Hash tracked and nonignored untracked files, including Git's executable mode. |
-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 3714 | Only committed, unmodified records for this exact launch are potential overrides. |
-| `cmd_rehearsal(pl, args) -> dict` | function | 3739 | (no docstring) |
-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 3818 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 3863 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
-| `probe_rehearsals(pl, nn) -> list` | function | 3914 | (no docstring) |
-| `check_rehearsal_probes(pl, nn) -> list` | function | 3918 | (no docstring) |
-| `cmd_golden_diff(pl, args) -> dict` | function | 3922 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
-| `cmd_evidence_check(pl, args) -> dict` | function | 3942 | (no docstring) |
-| `trial_checker(pl) -> Path` | function | 3987 | (no docstring) |
-| `judge_phase_facts(pl, facts, family) -> list` | function | 4004 | (no docstring) |
-| `cmd_facts(pl, args) -> dict` | function | 4029 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
-| `build_parser() -> Parser` | function | 4095 | (no docstring) |
-| `render_md(env) -> str` | function | 4192 | (no docstring) |
-| `main(argv) -> int` | function | 4212 | (no docstring) |
+| `plugin_root(script)` | function | 64 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 73 | The git checkout that holds the working directory, or the working directory. |
+| `validate_paid_entries(entries)` | function | 119 | (no docstring) |
+| `load_settings(path) -> dict` | function | 147 | The settings; ValueError with the reason for a file this script cannot use. |
+| `ToolError` | class(Exception) | 241 | A domain (exit 1) or usage (exit 2) failure reported in the envelope. |
+| `Parser` | class(argparse.ArgumentParser) | 250 | ArgumentParser that raises instead of printing and exiting. |
+| `Parser.error(self, message)` | method | 253 | (no docstring) |
+| `today() -> str` | function | 260 | (no docstring) |
+| `norm_phase(value) -> str` | function | 264 | Normalise up to four numeric segments, padding the first to at least two digits. |
+| `phase_key(value) -> tuple` | function | 273 | Numeric segment ordering, with each parent before its insertions. |
+| `rel(root, path) -> str` | function | 278 | (no docstring) |
+| `issue(file, line, rule, message) -> dict` | function | 285 | (no docstring) |
+| `git(root, *args, env)` | function | 289 | Run git in root; return stdout or None when git is unavailable or fails. |
+| `find_root(explicit) -> Path` | function | 301 | (no docstring) |
+| `split_frontmatter(text)` | function | 314 | Return (frontmatter lines, body) or (None, text) when there is no frontmatter. |
+| `parse_frontmatter(text) -> dict` | function | 326 | (no docstring) |
+| `format_value(key, value) -> str` | function | 337 | (no docstring) |
+| `update_frontmatter(path, updates) -> None` | function | 343 | Rewrite flat keys in place, appending missing keys at the end of the block. |
+| `phase_list(raw) -> list` | function | 366 | (no docstring) |
+| `Planning` | class | 373 | Lazy accessors over the .planning/ directory of a repo root. |
+| `Planning.require(self) -> None` | method | 382 | (no docstring) |
+| `Planning.state(self) -> dict` | method | 387 | (no docstring) |
+| `Planning.roadmap_text(self) -> str` | method | 403 | (no docstring) |
+| `Planning.phases(self) -> list` | method | 407 | (no docstring) |
+| `Planning.phase(self, nn)` | method | 410 | (no docstring) |
+| `Planning.phase_dir(self, nn)` | method | 416 | (no docstring) |
+| `Planning.ensure_phase_dir(self, nn) -> Path` | method | 421 | (no docstring) |
+| `parse_roadmap(text) -> list` | function | 432 | Parse numbered roadmap sections and their '- **Field:** value' bullets. |
+| `public_phase(phase) -> dict` | function | 464 | (no docstring) |
+| `parse_requirements(text)` | function | 468 | Return (u_ids {id: line}, reqs [{id, u, phases, status, line, raw}]). |
+| `load_gates() -> dict` | function | 490 | (no docstring) |
+| `gates_for(nn) -> list` | function | 497 | (no docstring) |
+| `missing_artifacts(pl, nn, status) -> list` | function | 507 | (no docstring) |
+| `finished_elsewhere(phase, status) -> bool` | function | 533 | A complete phase whose roadmap block says it has no acceptance tests ("none: finished |
+| `open_phases(pl, completed) -> list` | function | 540 | Roadmap phases that are not complete, lowest first; those that can start come before blocked ones. |
+| `next_phase(pl, state) -> str` | function | 547 | Lowest incomplete roadmap phase whose dependencies are complete (else the lowest incomplete one). |
+| `cmd_status(pl, args) -> dict` | function | 553 | (no docstring) |
+| `cmd_setup(pl, args) -> dict` | function | 619 | Create the planning files a new project needs; never overwrites an existing file. |
+| `cmd_init(pl, args) -> dict` | function | 664 | (no docstring) |
+| `cmd_roadmap(pl, args) -> dict` | function | 704 | (no docstring) |
+| `check_top_level(pl) -> list` | function | 722 | (no docstring) |
+| `check_state(pl) -> list` | function | 727 | (no docstring) |
+| `check_roadmap(pl) -> list` | function | 741 | (no docstring) |
+| `coverage(pl) -> dict` | function | 792 | (no docstring) |
+| `check_requirements(pl) -> list` | function | 806 | (no docstring) |
+| `check_docs(pl) -> list` | function | 827 | (no docstring) |
+| `check_ignored(pl) -> list` | function | 842 | (no docstring) |
+| `check_skill(root, skill_dir) -> list` | function | 859 | (no docstring) |
+| `check_skills(pl) -> list` | function | 887 | (no docstring) |
+| `hashable(path) -> bool` | function | 910 | (no docstring) |
+| `acceptance_files(root, nn) -> dict` | function | 915 | Hash acceptance files belonging to this exact phase. |
+| `fixture_files(root, declared) -> dict` | function | 928 | sha256 of declared fixture files; a directory entry expands to every file under it. |
+| `current_fixture_hashes(root, locked) -> dict` | function | 943 | (no docstring) |
+| `check_testlock(pl, nn) -> list` | function | 947 | (no docstring) |
+| `check_all_testlocks(pl) -> list` | function | 978 | (no docstring) |
+| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 986 | (no docstring) |
+| `dedup_require(test, message)` | function | 1002 | (no docstring) |
+| `dedup_revision(root, value, explicit)` | function | 1007 | (no docstring) |
+| `dedup_path(value)` | function | 1016 | (no docstring) |
+| `dedup_digest(data)` | function | 1022 | (no docstring) |
+| `dedup_publish(root, path, data)` | function | 1026 | Link a complete temporary file into place. Existing identities can only be retried. |
+| `dedup_read(root, path)` | function | 1043 | (no docstring) |
+| `dedup_locations(pl, nn)` | function | 1063 | (no docstring) |
+| `dedup_init(pl, nn, approved, plan, base)` | function | 1069 | (no docstring) |
+| `dedup_lock(pl)` | function | 1099 | (no docstring) |
+| `cmd_dedup_init(pl, args)` | function | 1106 | (no docstring) |
+| `dedup_legacy(root, contract, path)` | function | 1115 | (no docstring) |
+| `dedup_unit(row)` | function | 1122 | (no docstring) |
+| `dedup_declarations(plan)` | function | 1129 | (no docstring) |
+| `dedup_dependency(plans, consumer, producer)` | function | 1144 | (no docstring) |
+| `dedup_entry(root, rev, path)` | function | 1159 | Read a Git entry without resolving link targets or opening a submodule. |
+| `dedup_source(root, rev, path, entry)` | function | 1168 | (no docstring) |
+| `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 1178 | (no docstring) |
+| `plan_index_settings_path(root)` | function | 1271 | Find the installed component index settings for plugin or synced delivery. |
+| `plan_index_settings(root)` | function | 1287 | (no docstring) |
+| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 1292 | Require component search evidence only for an explicitly checked plan. |
+| `scalar(text) -> str` | function | 1347 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
+| `frontmatter_list(text, key) -> list` | function | 1356 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
+| `listed(value, pattern) -> list` | function | 1376 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
+| `parse_plan(text) -> dict` | function | 1388 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
+| `phase_plans(pl, nn) -> dict` | function | 1421 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
+| `overlap(a, b) -> bool` | function | 1431 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
+| `index_paths() -> tuple` | function | 1451 | The component index as (files, folders): the catalog and what is generated beside it. |
+| `inside(entry, entries) -> bool` | function | 1458 | Whether everything an entry names is named by one of `entries` too. |
+| `track_cap(root)` | function | 1464 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
+| `plan_order(nn, plans) -> tuple` | function | 1479 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
+| `wave_shared_paths()` | function | 1513 | Index outputs, the capabilities file and configured paths shared by plans. |
+| `check_plan_order(pl, nn, plans) -> tuple` | function | 1519 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
+| `traceability(text) -> tuple` | function | 1572 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
+| `test_path(folder, name) -> str` | function | 1585 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
+| `check_plans(pl, nn) -> tuple` | function | 1591 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
+| `check_scope(pl, nn, base) -> tuple` | function | 1651 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
+| `check_capabilities(pl) -> list` | function | 1704 | Compare generated capability bytes without loading the product or writing files. |
+| `heading_words(title) -> set` | function | 1735 | (no docstring) |
+| `template_sections(path)` | function | 1739 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
+| `citation_words(rest)` | function | 1750 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
+| `check_template_citations(pl) -> list` | function | 1759 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
+| `merge_base(pl)` | function | 1789 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
+| `changed_paths(name_status)` | function | 1802 | Paths in ``git diff --name-status -z`` output; a rename or copy yields both its old and new path. |
+| `check_rule_decs(pl) -> list` | function | 1817 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
+| `markdown_tables(text) -> list` | function | 1849 | Return pipe tables as lists of (line number, cells), excluding separators. |
+| `trial_home(pl, nn)` | function | 1873 | (no docstring) |
+| `read_trials(home)` | function | 1886 | (no docstring) |
+| `trial_registration(pl, nn, trial_id)` | function | 1919 | (no docstring) |
+| `trial_gnd(pl)` | function | 1927 | Use the same configured command for experiments, status and rule judgments. |
+| `experiment_call(pl, *args)` | function | 1951 | (no docstring) |
+| `experiment_list(pl, home)` | function | 1962 | (no docstring) |
+| `experiment_outcomes(pl, folder)` | function | 1967 | Read individual experiment outcomes from GND's native schema. |
+| `trial_directory(home, ident)` | function | 1997 | (no docstring) |
+| `trial_folders(home)` | function | 2002 | Match GND's recursive experiment inventory, without descending directory links. |
+| `conclusions_digest(folder)` | function | 2012 | (no docstring) |
+| `is_trial_branch(name, nn)` | function | 2026 | (no docstring) |
+| `trial_branches(pl, nn)` | function | 2030 | (no docstring) |
+| `trial_branch(row, native, nn)` | function | 2037 | (no docstring) |
+| `trial_metadata(home, row, native)` | function | 2042 | (no docstring) |
+| `trial_status(pl, nn)` | function | 2056 | (no docstring) |
+| `literal_cell(cell)` | function | 2092 | The literal value of a plain cell or a complete Markdown inline code span. |
+| `trial_facts(pl, nn, methods)` | function | 2101 | (no docstring) |
+| `registration_lock(lock, error)` | function | 2181 | Keep the lock stable across replacements of a registration file. |
+| `save_trials(home, rows)` | function | 2197 | (no docstring) |
+| `cmd_trial(pl, args)` | function | 2208 | (no docstring) |
+| `method_table(text)` | function | 2294 | (no docstring) |
+| `check_prove(pl, nn, notes) -> list` | function | 2300 | (no docstring) |
+| `audit_scope(pl, scope)` | function | 2353 | (no docstring) |
+| `audit_definitions(data)` | function | 2365 | All definitions, including private, nested and conditional functions, with qualified names. |
+| `audit_commit(root, rev)` | function | 2379 | (no docstring) |
+| `audit_source_roots(pl, revision)` | function | 2387 | (no docstring) |
+| `audit_product(pl, roots, name)` | function | 2393 | Classify a committed path consistently for audit packets and wave boundaries. |
+| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 2407 | (no docstring) |
+| `audit_round(home, number)` | function | 2500 | (no docstring) |
+| `cmd_dedup_audit(pl, args)` | function | 2507 | (no docstring) |
+| `audit_verdict(pl, packet, unit, row, key, plans, unresolved)` | function | 2535 | (no docstring) |
+| `audit_answer(raw)` | function | 2557 | (no docstring) |
+| `audit_check(pl, scope, base, candidate, frozen)` | function | 2565 | (no docstring) |
+| `wave_layout(pl, nn)` | function | 2625 | (no docstring) |
+| `wave_home(home, plans, waves, w)` | function | 2670 | (no docstring) |
+| `wave_attempt(home, restart)` | function | 2676 | (no docstring) |
+| `wave_record(pl, folder, name)` | function | 2684 | (no docstring) |
+| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen)` | function | 2690 | (no docstring) |
+| `wave_registration_only(before, after)` | function | 2727 | (no docstring) |
+| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 2737 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
+| `wave_unchanged(pl, nn, old, current, permitted)` | function | 2797 | (no docstring) |
+| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 2816 | (no docstring) |
+| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 2834 | (no docstring) |
+| `wave_context(pl, nn)` | function | 2854 | (no docstring) |
+| `wave_producers(pl, names, plans, head)` | function | 2866 | (no docstring) |
+| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 2902 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
+| `cmd_wave(pl, args)` | function | 2931 | (no docstring) |
+| `cmd_check(pl, args) -> dict` | function | 3018 | (no docstring) |
+| `cmd_req_coverage(pl, args) -> dict` | function | 3087 | (no docstring) |
+| `require_dec(pl, dec) -> str` | function | 3099 | A DEC id that exists as a row in DECISIONS.md (used by re-locks and gate overrides). |
+| `cmd_testlock(pl, args) -> dict` | function | 3112 | (no docstring) |
+| `set_roadmap_status(pl, nn, status) -> bool` | function | 3153 | (no docstring) |
+| `evidence_problems(pl, nn) -> list` | function | 3165 | (no docstring) |
+| `gate_problems(pl, nn, target, accepted) -> list` | function | 3173 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+| `cmd_advance(pl, args) -> dict` | function | 3238 | (no docstring) |
+| `advance_locked(pl, args) -> dict` | function | 3245 | (no docstring) |
+| `phase_registrations(state)` | function | 3312 | Explicit local branches by phase, including the single name in older state files. |
+| `switched_phase_branches(state, nn)` | function | 3332 | Save the departing phase's primary registration before an enabled project advances. |
+| `branch_facts(pl, nn, state, trials)` | function | 3341 | Observe local commits relative to the base and the phase's other registered heads. |
+| `check_phase_branches(pl, nn, state, trials)` | function | 3417 | (no docstring) |
+| `require_phase_branches(pl, nn, state)` | function | 3423 | (no docstring) |
+| `cmd_branch(pl, args) -> dict` | function | 3431 | Show the primary branch, set it, or register an existing local branch for the phase. |
+| `phase_branch_command(pl, args)` | function | 3443 | (no docstring) |
+| `validate_requirements(pl, completed) -> int` | function | 3478 | (no docstring) |
+| `cmd_activate(pl, args) -> dict` | function | 3494 | (no docstring) |
+| `phase_reach_evidence(pl, nn, state, mode)` | function | 3512 | Capture the reach baseline on entry and verify it before marking completion. |
+| `cmd_complete(pl, args) -> dict` | function | 3558 | (no docstring) |
+| `module_name(token)` | function | 3605 | (no docstring) |
+| `cmd_migration_check(pl, args) -> dict` | function | 3615 | (no docstring) |
+| `golden_base(pl, state, explicit)` | function | 3644 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+| `rehearsal_json(value) -> str` | function | 3658 | (no docstring) |
+| `rehearsal_store(path, value) -> None` | function | 3662 | Publish a completed receipt or probe result without exposing a partial write. |
+| `rehearsal_folder(pl, nn) -> Path` | function | 3675 | (no docstring) |
+| `rehearsal_snapshot(root, paths) -> tuple` | function | 3685 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 3720 | Only committed, unmodified records for this exact launch are potential overrides. |
+| `cmd_rehearsal(pl, args) -> dict` | function | 3745 | (no docstring) |
+| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 3824 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 3869 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+| `probe_rehearsals(pl, nn) -> list` | function | 3920 | (no docstring) |
+| `check_rehearsal_probes(pl, nn) -> list` | function | 3924 | (no docstring) |
+| `cmd_golden_diff(pl, args) -> dict` | function | 3928 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+| `cmd_evidence_check(pl, args) -> dict` | function | 3948 | (no docstring) |
+| `trial_checker(pl) -> Path` | function | 3993 | (no docstring) |
+| `judge_phase_facts(pl, facts, family) -> list` | function | 4010 | (no docstring) |
+| `cmd_facts(pl, args) -> dict` | function | 4035 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+| `build_parser() -> Parser` | function | 4101 | (no docstring) |
+| `render_md(env) -> str` | function | 4198 | (no docstring) |
+| `main(argv) -> int` | function | 4218 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.review_tool — `skills/phase/process-phase/scripts/review_tool.py`
 Components: review.rounds
@@ -846,47 +848,47 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `plugin_root(script)` | function | 68 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 77 | The git checkout that holds the working directory, or the working directory. |
-| `Stop` | class(Exception) | 145 | The command cannot run; exit 2 with this message. |
-| `load_settings(path) -> dict` | function | 149 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
-| `now(precise) -> str` | function | 173 | (no docstring) |
-| `sha256(path) -> str` | function | 179 | (no docstring) |
-| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 183 | (no docstring) |
-| `repo_root() -> Path` | function | 188 | (no docstring) |
-| `looks_secret(path) -> bool` | function | 196 | (no docstring) |
-| `write_json(path, data) -> None` | function | 200 | (no docstring) |
-| `read_json(path) -> dict` | function | 206 | (no docstring) |
-| `shown(root, path) -> str` | function | 210 | A path as a brief names it: relative to the repository when inside it. |
-| `unquote(path) -> str` | function | 218 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
-| `strip_prefix(path) -> str` | function | 238 | (no docstring) |
-| `header_paths(line) -> list[str]` | function | 242 | Both paths of a 'diff --git' line, quoted or not. |
-| `split_diff(text) -> list[tuple[list[str], str]]` | function | 255 | (paths, block) for each file of a unified git diff. The paths come from the block's |
-| `without_secrets(text) -> tuple[str, list[str]]` | function | 280 | The diff without any block that names a credential file on either side, and every |
-| `cmd_brief(args, settings) -> int` | function | 294 | (no docstring) |
-| `brief_text(root, out, brief) -> str` | function | 406 | (no docstring) |
-| `ledger_text(out) -> str` | function | 473 | (no docstring) |
-| `load_brief(path) -> tuple[Path, dict]` | function | 492 | (no docstring) |
-| `changed_files(root, out, brief) -> list[str]` | function | 500 | (no docstring) |
-| `pick_reviewer(args, settings) -> str` | function | 511 | (no docstring) |
-| `cmd_reviewer(args, settings) -> int` | function | 525 | Print the effective reviewer role without starting a reviewer. |
-| `command(name, settings) -> tuple[list[str], str]` | function | 536 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
-| `preconditions(name) -> list[str]` | function | 550 | (no docstring) |
-| `cmd_run(args, settings) -> int` | function | 561 | (no docstring) |
-| `watch(root, out) -> int` | function | 592 | (no docstring) |
-| `rounds(paths) -> list[Path]` | function | 627 | (no docstring) |
-| `alive(pid) -> bool` | function | 639 | (no docstring) |
-| `run_state(run) -> str` | function | 647 | (no docstring) |
-| `split_row(line) -> list[str]` | function | 654 | The cells of a table row, with or without its outer pipes. |
-| `ledger_rows(text) -> list[dict]` | function | 662 | The rows of the findings table: from its Id header to the next heading or table, |
-| `says_none(text) -> bool` | function | 687 | (no docstring) |
-| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 691 | (no docstring) |
-| `cmd_status(args, settings) -> int` | function | 731 | (no docstring) |
-| `run_gh(args) -> str` | function | 803 | (no docstring) |
-| `pr_view(number) -> dict` | function | 813 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 819 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 864 | (no docstring) |
-| `main(argv) -> int` | function | 894 | (no docstring) |
+| `plugin_root(script)` | function | 74 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 83 | The git checkout that holds the working directory, or the working directory. |
+| `Stop` | class(Exception) | 151 | The command cannot run; exit 2 with this message. |
+| `load_settings(path) -> dict` | function | 155 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
+| `now(precise) -> str` | function | 179 | (no docstring) |
+| `sha256(path) -> str` | function | 184 | (no docstring) |
+| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 188 | (no docstring) |
+| `repo_root() -> Path` | function | 193 | (no docstring) |
+| `looks_secret(path) -> bool` | function | 201 | (no docstring) |
+| `write_json(path, data) -> None` | function | 205 | (no docstring) |
+| `read_json(path) -> dict` | function | 211 | (no docstring) |
+| `shown(root, path) -> str` | function | 215 | A path as a brief names it: relative to the repository when inside it. |
+| `unquote(path) -> str` | function | 223 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
+| `strip_prefix(path) -> str` | function | 243 | (no docstring) |
+| `header_paths(line) -> list[str]` | function | 247 | Both paths of a 'diff --git' line, quoted or not. |
+| `split_diff(text) -> list[tuple[list[str], str]]` | function | 260 | (paths, block) for each file of a unified git diff. The paths come from the block's |
+| `without_secrets(text) -> tuple[str, list[str]]` | function | 285 | The diff without any block that names a credential file on either side, and every |
+| `cmd_brief(args, settings) -> int` | function | 299 | (no docstring) |
+| `brief_text(root, out, brief) -> str` | function | 411 | (no docstring) |
+| `ledger_text(out) -> str` | function | 478 | (no docstring) |
+| `load_brief(path) -> tuple[Path, dict]` | function | 497 | (no docstring) |
+| `changed_files(root, out, brief) -> list[str]` | function | 505 | (no docstring) |
+| `pick_reviewer(args, settings) -> str` | function | 516 | (no docstring) |
+| `cmd_reviewer(args, settings) -> int` | function | 530 | Print the effective reviewer role without starting a reviewer. |
+| `command(name, settings) -> tuple[list[str], str]` | function | 541 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
+| `preconditions(name) -> list[str]` | function | 555 | (no docstring) |
+| `cmd_run(args, settings) -> int` | function | 566 | (no docstring) |
+| `watch(root, out) -> int` | function | 597 | (no docstring) |
+| `rounds(paths) -> list[Path]` | function | 632 | (no docstring) |
+| `alive(pid) -> bool` | function | 644 | (no docstring) |
+| `run_state(run) -> str` | function | 652 | (no docstring) |
+| `split_row(line) -> list[str]` | function | 659 | The cells of a table row, with or without its outer pipes. |
+| `ledger_rows(text) -> list[dict]` | function | 667 | The rows of the findings table: from its Id header to the next heading or table, |
+| `says_none(text) -> bool` | function | 692 | (no docstring) |
+| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 696 | (no docstring) |
+| `cmd_status(args, settings) -> int` | function | 736 | (no docstring) |
+| `run_gh(args) -> str` | function | 808 | (no docstring) |
+| `pr_view(number) -> dict` | function | 818 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 824 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 869 | (no docstring) |
+| `main(argv) -> int` | function | 899 | (no docstring) |
 
 ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
 Components: phase.test_selection

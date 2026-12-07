@@ -45,6 +45,13 @@ Needs Python 3.11 or newer.
 """
 from __future__ import annotations
 
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
+
 import argparse
 import ast
 import difflib
@@ -56,7 +63,6 @@ import shlex
 import shutil
 import stat
 import subprocess
-import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 
@@ -1161,6 +1167,8 @@ def starter_config(source_root: Path, project: Path, result: dict) -> list[str]:
     skill_roots = sorted({str(Path(hit["path"]).parent) for unit in result["units"] if unit["kind"] == "skill"
                           for hit in result["found"][unit["source"]]})
     agents = [hit["path"] for hit in result["found"].get("agents", [])]
+    if skill_roots and (source_root / "devtools/dvt-python").is_file():
+        lines += ["[[sync]]", 'source = "devtools/dvt-python"', 'dest = ".devtools/bin/dvt-python"', ""]
     delivered: set[str] = set()
     # A token's value read in one of the project's copies serves the copies that do not show it.
     readings = {(unit["source"], hit["path"]): token_values(source_root / unit["source"], project / hit["path"])

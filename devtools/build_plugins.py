@@ -22,11 +22,17 @@ Scripts are copied byte for byte. plugins/ is generated: change the skills, then
 """
 from __future__ import annotations
 
+import sys
+
+if sys.version_info < (3, 11):  # toolchain minimum
+    sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+    raise SystemExit(2)
+
+
 import argparse
 import hashlib
 import json
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,6 +134,7 @@ REWRITES = [
     (r"`project\.md`", f"`{PROJECT_RULES}`"),
     (r"`(\w+)\.settings\.json`(\s+)beside the script", r"`.devtools/\1.settings.json`\2in the project"),
     (r"(?:\.claude/skills/[\w-]+/)?(?<![\w.}-])scripts/(\w+)\.settings\.json", r".devtools/\1.settings.json"),
+    (r"\.devtools/bin/dvt-python", r"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python"),
     (r"skills/phase/pytest/phase_selection\.py", "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/pytest/phase_selection.py"),
     (r"\.claude/skills/(process-phase|phase-tests|components|coders|start-milestone|process-milestone|review-pr|handle-issue|dev-handoff|dev-takeover|disk-cleanup)\b",
      r"${CLAUDE_PLUGIN_ROOT}/skills/\1"),
@@ -175,13 +182,13 @@ def shipped(folder: Path):
             yield path, relative
 
 
-def build_plugin(name: str, spec: dict, hits: dict) -> dict[str, bytes]:
+def build_plugin(name: str, spec: dict, hits: dict, toolchain_files: dict[Path, bytes]) -> dict[str, bytes]:
     phase_tool = ROOT / "skills/phase/process-phase/scripts/phase_tool.py"
     files = {"skills/commit-checks/references/phase_tool.sha256": hashlib.sha256(phase_tool.read_bytes()).hexdigest().encode()}
 
     def add(dest: str, source: Path, skill: bool = False) -> None:
-        data = source.read_bytes()
-        if source.suffix == ".md":
+        data = toolchain_files.get(source, source.read_bytes())
+        if source.suffix == ".md" or source.name == "gates.json":
             text = rewrite(data.decode("utf-8"), name, str(source.relative_to(ROOT)), hits)
             if skill and source.name == "SKILL.md":
                 head = FRONTMATTER.match(text)
@@ -192,6 +199,7 @@ def build_plugin(name: str, spec: dict, hits: dict) -> dict[str, bytes]:
         files[dest] = data
         MODES[OUT / name / dest] = source.stat().st_mode & 0o777
 
+    add("bin/dvt-python", ROOT / "skills/commit-checks/hooks/dvt-python")
     for skill, source in spec["skills"].items():
         for path, relative in shipped(ROOT / source):
             add(f"skills/{skill}/{relative.as_posix()}", path, skill=relative.as_posix() == "SKILL.md")
@@ -206,11 +214,57 @@ def build_plugin(name: str, spec: dict, hits: dict) -> dict[str, bytes]:
     return files
 
 
+# Materialized values keep workflows and individually synced scripts self-contained.
+# Only the revision token on these maintained surfaces belongs to the generator.
+GND_CONSUMERS = (
+    ".github/workflows/gates.yml", "devtools/ci_local.sh", "CONTRIBUTING.md",
+    "docs/adopt.html", "docs/rules.html", "examples/components-check.yml",
+    "examples/rules-check.yml", "examples/phase-project.devtools.toml",
+    "skills/commit-checks/references/components-check.yml",
+    "skills/commit-checks/scripts/check.py", "skills/components/scripts/rules_check.py",
+    "skills/components/references/rules.md", "skills/components/references/reach.md",
+)
+
+
+def toolchain_outputs() -> dict[Path, bytes]:
+    declaration = ROOT / "devtools/toolchain.json"
+    shipped_declaration = ROOT / "skills/commit-checks/references/toolchain.json"
+    if not declaration.is_file():
+        declaration = shipped_declaration
+    settings = json.loads(declaration.read_bytes())
+    revision = settings["gnd-revision"]
+    if not re.fullmatch(r"[0-9a-f]{40}", revision) or settings["requires-python"] != ">=3.11":
+        raise SystemExit("toolchain.json needs a full GND commit and requires-python >=3.11")
+    out = {shipped_declaration: declaration.read_bytes()}
+    shipped_launcher = ROOT / "skills/commit-checks/hooks/dvt-python"
+    launcher = ROOT / "devtools/dvt-python"
+    if not launcher.is_file():
+        launcher = shipped_launcher
+    out[shipped_launcher] = launcher.read_bytes()
+    MODES[shipped_launcher] = launcher.stat().st_mode & 0o777
+    revision_token = re.compile(
+        r'(?<=gnd-public@)[0-9a-f]{40}|(?<=gnd-public\.git@)[0-9a-f]{40}'
+        r"""|(?<=GND_REVISION = ")[0-9a-f]{40}|(?<=GND_REVISION = ')[0-9a-f]{40}"""
+        r'|(?<=tested GND revision is )[0-9a-f]{40}'
+    )
+    for name in GND_CONSUMERS:
+        path = ROOT / name
+        # The trusted reachability replay snapshots the shipped skills and plugin
+        # inputs. Repository-only documentation and CI can be absent there.
+        if not path.is_file() and not name.startswith("skills/") and not (ROOT / ".git").exists():
+            continue
+        rendered, count = revision_token.subn(revision, path.read_text(encoding="utf-8"))
+        if not count:
+            raise SystemExit(f"{name}: no materialized GND revision")
+        out[path] = rendered.encode("utf-8")
+    return out
+
+
 def build() -> dict[Path, bytes]:
     hits: dict[str, int] = {}
-    out: dict[Path, bytes] = {}
+    out = toolchain_outputs()
     for name, spec in PLUGINS.items():
-        for dest, data in build_plugin(name, spec, hits).items():
+        for dest, data in build_plugin(name, spec, hits, out).items():
             out[OUT / name / dest] = data
     every = REWRITES + [rule for spec in PLUGINS.values() for rule in spec["rewrites"]]
     unused = [pattern for pattern, _ in every if not hits.get(pattern)]
@@ -229,7 +283,7 @@ def build() -> dict[Path, bytes]:
 
 def stale(wanted: dict[Path, bytes]) -> list[str]:
     present = {p for p in OUT.rglob("*") if p.is_file() and not SKIP & set(p.parts)} if OUT.is_dir() else set()
-    names = [p for p in wanted if not p.is_file() or p.read_bytes() != wanted[p]
+    names = [p for p in wanted if p.is_symlink() or not p.is_file() or p.read_bytes() != wanted[p]
              or (p in MODES and p.stat().st_mode & 0o777 != MODES[p])]
     return sorted(str(p.relative_to(ROOT)) for p in names + sorted(present - set(wanted)))
 
@@ -251,6 +305,8 @@ def main(argv=None) -> int:
             path.unlink()
     for path, data in wanted.items():
         path.parent.mkdir(parents=True, exist_ok=True)
+        if path.is_symlink():
+            path.unlink()
         if not path.is_file() or path.read_bytes() != data:
             path.write_bytes(data)
         if path in MODES and path.stat().st_mode & 0o777 != MODES[path]:

@@ -12,7 +12,7 @@ Follow the `phase-tests` skill exactly. Its review checklist is `${CLAUDE_PLUGIN
 ## Inputs you receive
 - **Phase id and slug**, for example `02` / `reports` → directory `tests/acceptance/p02_reports/`.
 - **`NN-EVIDENCE/prove.md` §5, the smallest outcome contract and its method record**, first: one test per row asserting its metric on the real-shaped asset or pinned prove fixture, failing when a previously passing item is lost.
-- **The ROADMAP block** (`python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py roadmap get NN`) and the approved `NN-CONTEXT.md` (LOCKED CX rows).
+- **The ROADMAP block** (`${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py roadmap get NN`) and the approved `NN-CONTEXT.md` (LOCKED CX rows).
 - **Relevant normative docs** in `.planning/docs/`.
 
 ## What you write

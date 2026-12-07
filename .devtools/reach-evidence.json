@@ -1,6 +1,159 @@
 {
   "version": 1,
   "rows": {
+    "0c77229eecc75769c42e27d33aa24bc4b006eceab9dca944a7eb10c9eab8ab9f": {
+      "disposition": "Both edition builds retain their generated-file check. The approved pin-change and stale-consumer tests separately exercise the materializer, file modes and launcher assets.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ab725fd74853e5fd4c46db58ecfecb02be0a870ad66c8e684446ab7ed5b560e1": {
+      "disposition": "Both edition builds retain their generated-file check. The approved pin-change and stale-consumer tests separately exercise the materializer, file modes and launcher assets.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "068bae9e89525c104d519ec32f052361c4583e4f3441eed638eadbd40f3c3884": {
+      "disposition": "Both edition builds retain their generated-file check. The approved pin-change and stale-consumer tests separately exercise the materializer, file modes and launcher assets.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ddb1a9b644cede08533c49ec08f806857975ac2587f586a8f753f4e50d3616c0": {
+      "disposition": "Both edition builds retain their generated-file check. The approved pin-change and stale-consumer tests separately exercise the materializer, file modes and launcher assets.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1203198ad8aa4e8821975e8ca69cce90fd0c70b6a1c07bc6fc8c9f40f871b4ee": {
+      "disposition": "Doctor can report an explicitly configured command even when no required gate uses it. The builder copies this script without invoking doctor. Independent local fixtures exercise the provenance states and required-GND refusal.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fb390e6dc27bafd7d280b7f4f67c0b3124bd9b773230cb12191b26b9efb060fc": {
+      "disposition": "The build copies the installer without applying hooks. Managed hooks, manual custom-path hooks and an unsupported legacy interpreter use real Git fixtures.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fc7075cf5a5db4a0b85d55494e64c33321f2bc2cc0d5af67ace694e084128297": {
+      "disposition": "The build copies the installer without applying hooks. Managed hooks, manual custom-path hooks and an unsupported legacy interpreter use real Git fixtures.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "be0fd487c3b43cf9c6251e1b91ceb0b2370ef04201ecf52afe37380f290ab7d2": {
+      "disposition": "The build copies the inspector without executing takeover. The custom destination test demonstrates both managed and manually chained inspection without running a receipt-selected program.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7736f5fc8a15670c8bca4c6ec1015ece180c288a4034f36e765e8e34464ad4d4": {
+      "disposition": "The build copies the inspector without executing takeover. The custom destination test demonstrates both managed and manually chained inspection without running a receipt-selected program.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0931ed61d907fc9b2af7dd9bb5552716ed79a566fc90bb81e5a4f38a179dc1c7": {
       "disposition": "Building plugins reads the shipped files. The installer copies the new reachability runtime; the fresh-clone fixture exercises that change.",
       "base": {
