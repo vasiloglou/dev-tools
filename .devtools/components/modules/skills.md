@@ -249,26 +249,31 @@ Collect and verify revision-bound Python reachability evidence.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `digest(value)` | function | 28 | (no docstring) |
-| `safe(path)` | function | 32 | (no docstring) |
-| `worker_path()` | function | 38 | (no docstring) |
-| `module_name(path, dirs)` | function | 47 | (no docstring) |
-| `Snapshot` | class | 55 | (no docstring) |
-| `Snapshot.runtime_copy(self, dest)` | method | 92 | (no docstring) |
-| `Snapshot.tree(self, path)` | method | 102 | (no docstring) |
-| `Snapshot.definition(self, entry)` | method | 107 | (no docstring) |
-| `Snapshot.resolve(self, entry)` | method | 118 | (no docstring) |
-| `python_for_gnd()` | function | 122 | (no docstring) |
-| `execute(python, script, request, cwd, *flags)` | function | 131 | (no docstring) |
-| `query(worker, snap, entry, target)` | function | 143 | (no docstring) |
-| `readiness(worker, root)` | function | 160 | (no docstring) |
-| `changed_calls(row, snap, old)` | function | 173 | Identify calls on added lines absent from the corresponding old function. |
-| `run_case(snap, entry, case, row)` | function | 236 | (no docstring) |
-| `judge(req)` | function | 254 | (no docstring) |
-| `replacement_anchored(old, new, before, after)` | function | 289 | (no docstring) |
-| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 306 | (no docstring) |
-| `retired_outcome(snap, entry)` | function | 474 | (no docstring) |
-| `literal_covers(snap, row, record, run)` | function | 482 | (no docstring) |
+| `digest(value)` | function | 29 | (no docstring) |
+| `safe(path)` | function | 33 | (no docstring) |
+| `worker_path()` | function | 39 | (no docstring) |
+| `module_name(path, dirs)` | function | 48 | (no docstring) |
+| `Snapshot` | class | 56 | (no docstring) |
+| `Snapshot.runtime_copy(self, dest)` | method | 93 | (no docstring) |
+| `Snapshot.tree(self, path)` | method | 103 | (no docstring) |
+| `Snapshot.definition(self, entry)` | method | 108 | (no docstring) |
+| `Snapshot.resolve(self, entry)` | method | 119 | (no docstring) |
+| `python_for_gnd()` | function | 123 | (no docstring) |
+| `execute(python, script, request, cwd, *flags)` | function | 132 | (no docstring) |
+| `query(worker, snap, entry, target)` | function | 144 | (no docstring) |
+| `readiness(worker, root)` | function | 161 | (no docstring) |
+| `changed_calls(row, snap, old)` | function | 174 | Identify calls on added lines absent from the corresponding old function. |
+| `run_case(snap, entry, case, row)` | function | 237 | (no docstring) |
+| `load_worker(path)` | function | 255 | Load the trusted source worker without importing GND. |
+| `judge(req)` | function | 263 | (no docstring) |
+| `replacement_anchored(old, new, before, after)` | function | 296 | (no docstring) |
+| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 313 | (no docstring) |
+| `retired_outcome(snap, entry)` | function | 481 | (no docstring) |
+| `literal_covers(snap, row, record, run)` | function | 489 | (no docstring) |
+| `console_scenario(scenario)` | function | 510 | Validate the shared console observation scenario. |
+| `console_definition(index, target)` | function | 535 | Describe a synchronous definition and its corresponding trace identity. |
+| `observe_console(repo, *, trusted_base, revision, scenario)` | function | 547 | Observe one explicitly authorized console invocation at a pinned revision. |
+| `console_cli(argv)` | function | 629 | Run the opt-in observation command without changing the gate CLI. |
 
 ## skills.commit-checks.scripts.reach_gate — `skills/commit-checks/scripts/reach_gate.py`
 Components: commits.check
@@ -294,7 +299,8 @@ Execute one policy-approved Python scenario and collect file/line observations.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `run(request)` | function | 18 | (no docstring) |
+| `run(request)` | function | 21 | (no docstring) |
+| `run_console(request, result_path)` | function | 77 | Trace exact function entries through project shutdown callbacks. |
 
 ## skills.commit-checks.scripts.reach_upgrade — `skills/commit-checks/scripts/reach_upgrade.py`
 Components: commits.check
@@ -531,7 +537,9 @@ Extract bounded Python source facts for a root-local GND reachability query.
 | `known_builtin_boundary(call, names)` | function | 1803 | (no docstring) |
 | `safety_report(args, root, dirs, revision, idx)` | function | 1809 | (no docstring) |
 | `declarations(context, idx, registrations)` | function | 1896 | (no docstring) |
-| `report(args)` | function | 1959 | (no docstring) |
+| `console_entries(root)` | function | 1959 | Read the project script mapping and the bytes that define it. |
+| `console_target(name, entries)` | function | 1966 | Resolve a console script to an indexed module-level function. |
+| `report(args)` | function | 1974 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules

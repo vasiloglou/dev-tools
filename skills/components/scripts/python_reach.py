@@ -1956,6 +1956,21 @@ def declarations(context, idx, registrations=()):
     return pairs, loaders
 
 
+def console_entries(root):
+    """Read the project script mapping and the bytes that define it."""
+    metadata = root / "pyproject.toml"
+    raw = metadata.read_bytes() if metadata.is_file() else b""
+    return raw, tomllib.loads(raw.decode()).get("project", {}).get("scripts", {})
+
+
+def console_target(name, entries):
+    """Resolve a console script to an indexed module-level function."""
+    ep = EntryPoint(name=name, value=entries[name], group="console_scripts")
+    if not ep.attr or "." in ep.attr:
+        raise ValueError(f"console {name} requires a module-level function: {ep.value}")
+    return f"{ep.module}:{ep.attr}"
+
+
 def report(args):
     root = Path(args["root"])
     dirs = [relative(d) for d in args["source_dir"]] or [Path("src") if (root / "src").is_dir() else Path(".")]
@@ -1965,8 +1980,7 @@ def report(args):
     if args["mode"] == "safety":
         return safety_report(args, root, dirs, revision, idx)
     metadata = root / "pyproject.toml"
-    pyproject = metadata.read_bytes() if metadata.is_file() else b""
-    consoles = tomllib.loads(pyproject.decode()).get("project", {}).get("scripts", {})
+    pyproject, consoles = console_entries(root)
     raw = (root / args["context"]).read_bytes() if args["context"] else b'{"version":1}'
     ctx = json.loads(raw)
     if not isinstance(ctx, dict) or any(not isinstance(ctx.get(k, []), list) for k in ("profiles", "declarations", "observations")):
@@ -1983,10 +1997,7 @@ def report(args):
         name = str(relative(path))
         selected.append(("script:" + name, idx.paths[name] + ":<script>"))
     for name in args["console"] or ([] if selected else sorted(consoles)):
-        ep = EntryPoint(name=name, value=consoles[name], group="console_scripts")
-        if not ep.attr or "." in ep.attr:
-            raise ValueError(f"console {name} requires a module-level function: {ep.value}")
-        selected.append(("console:" + name, f"{ep.module}:{ep.attr}"))
+        selected.append(("console:" + name, console_target(name, consoles)))
     if not selected:
         raise ValueError("no entry points selected or discovered")
     profiles = [(args["profile"], selected)]

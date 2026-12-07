@@ -8,6 +8,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
 
 import argparse
 import ast
+import base64
 import hashlib
 import importlib.util
 import tomllib
@@ -251,12 +252,18 @@ def run_case(snap, entry, case, row):
     return result
 
 
+def load_worker(path):
+    """Load the trusted source worker without importing GND."""
+    spec = importlib.util.spec_from_file_location("trusted_reach", path)
+    reach = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reach)
+    return reach
+
+
 def judge(req):
     from gnd import api
     worker = Path(req["worker"])
-    spec = importlib.util.spec_from_file_location("trusted_reach", worker)
-    reach = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(reach)
+    reach = load_worker(worker)
     model = HERE / "reach_evidence.orm.json"
     data = req["facts"]
     pop = dict(format_version=2, instances={}, facts=data, population=dict(
@@ -500,8 +507,148 @@ def literal_covers(snap,row,record,run):
     return False
 
 
+def console_scenario(scenario):
+    """Validate the shared console observation scenario."""
+    required = {"version", "console", "argv", "targets", "expect_exit"}
+    if not isinstance(scenario, dict) or not required <= scenario.keys() <= required | {"expect_stdout"}:
+        raise ValueError("expected a console scenario with version, console, argv, targets and expect_exit")
+    if type(scenario["version"]) is not int or scenario["version"] != 1:
+        raise ValueError("expected console scenario version 1")
+    if not isinstance(scenario["console"], str) or not scenario["console"]:
+        raise ValueError("console must be a nonempty command name")
+    argv = scenario["argv"]
+    if not isinstance(argv, list) or any(not isinstance(arg, str) or "\0" in arg for arg in argv):
+        raise ValueError("argv must contain strings without NUL")
+    targets = scenario["targets"]
+    if (not isinstance(targets, list) or not targets
+            or any(not isinstance(target, str) or not target for target in targets)
+            or len(set(targets)) != len(targets)):
+        raise ValueError("targets must contain unique target names")
+    code = scenario["expect_exit"]
+    if type(code) is not int or not 0 <= code <= 255:
+        raise ValueError("expect_exit must be an integer from 0 to 255")
+    if "expect_stdout" in scenario and not isinstance(scenario["expect_stdout"], str):
+        raise ValueError("expect_stdout must be a string")
+    return scenario
+
+
+def console_definition(index, target):
+    """Describe a synchronous definition and its corresponding trace identity."""
+    definition = index.functions.get(target)
+    if not isinstance(definition, ast.FunctionDef):
+        raise ValueError(f"unknown or unsupported synchronous function: {target}")
+    module, name = target.split(":")
+    path = str(index.modules[module][0])
+    first_line = min([definition.lineno, *(item.lineno for item in definition.decorator_list)])
+    return dict(target=target, module=module, name=name, path=path,
+                line=definition.lineno, first_line=first_line)
+
+
+def observe_console(repo, *, trusted_base, revision, scenario):
+    """Observe one explicitly authorized console invocation at a pinned revision."""
+    from reach_gate import POLICY, blob, commit
+
+    report = dict(version=1, status="incomplete", scope="main-process-main-thread", targets=[])
+    try:
+        case = console_scenario(scenario)
+        report["targets"] = [dict(target=target, observation="unknown") for target in case["targets"]]
+        base, head = commit(repo, trusted_base), commit(repo, revision)
+        policy_bytes = blob(repo, base, POLICY, required=True)
+        policy = json.loads(policy_bytes)
+        if not isinstance(policy, dict) or policy.get("version") != 1 or policy.get("runtime") is not True:
+            raise ValueError("version 1 trusted base policy must enable runtime observation")
+        dirs, roots = policy["source_dirs"], policy["roots"]
+        inputs = policy.get("runtime_inputs", [])
+        if (not isinstance(dirs, list) or not dirs or not isinstance(roots, dict)
+                or not roots or not isinstance(inputs, list)):
+            raise ValueError("trusted policy needs source directories, roots and a list of runtime inputs")
+        dirs = [safe(directory) for directory in dirs]
+        inputs = [safe(item) for item in inputs]
+        worker = load_worker(worker_path())
+        console = case["console"]
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary).resolve()
+            old = Snapshot(repo, base, directory / "base", dirs, ())
+            selected = Snapshot(repo, head, directory / "revision", dirs, inputs)
+            old_sources = worker.sources(old.root, dirs)
+            new_sources = worker.sources(selected.root, dirs)
+            old_entry = console_definition(
+                worker.Index(old_sources, dirs), worker.console_target(console, worker.console_entries(old.root)[1]))
+            index = worker.Index(new_sources, dirs)
+            entry = console_definition(index, worker.console_target(console, worker.console_entries(selected.root)[1]))
+            authorized = dict(path=old_entry["path"], name=old_entry["name"])
+            if authorized not in roots.values() or (entry["target"], entry["path"]) != (
+                    old_entry["target"], old_entry["path"]):
+                raise ValueError("console entry must match the same configured root in both revisions")
+            targets = [console_definition(index, target) for target in case["targets"]]
+            source_dirs = [str(path) for path in dirs]
+            report.update(trusted_base=base, revision=head, policy_digest=hashlib.sha256(policy_bytes).hexdigest(),
+                          snapshot=worker.snapshot(new_sources), runtime_snapshot=selected.binding,
+                          scenario_digest=digest(case), source_dirs=source_dirs, console=console, argv=case["argv"])
+            for row, identity in zip(report["targets"], targets):
+                row.update(path=identity["path"], line=identity["line"])
+            runtime = directory / "runtime"
+            selected.runtime_copy(runtime)
+            reply = directory / "observation.json"
+            modules = {name: str(path) for name, (path, _) in index.modules.items()
+                       if name.split(".", 1)[0] not in sys.stdlib_module_names}
+            request = dict(entry=entry, targets=targets, dirs=source_dirs, console=console,
+                           argv=case["argv"], modules=modules)
+            result = subprocess.run(
+                [sys.executable, "-I", "-B", str(HERE / "reach_probe.py"), "--console", str(reply)],
+                input=json.dumps(request).encode(), capture_output=True,
+                cwd=runtime, timeout=120,
+            )
+            if not reply.is_file() or result.returncode < 0:
+                detail = result.stderr.decode("utf-8", errors="replace").strip().splitlines()
+                reason = detail[-1] if detail else f"exit {result.returncode}"
+                raise ValueError(f"console probe did not complete: {reason}")
+            try:
+                stdout = result.stdout.decode("utf-8")
+            except UnicodeDecodeError:
+                stdout = None
+                report["stdout_base64"] = base64.b64encode(result.stdout).decode("ascii")
+            observation = json.loads(reply.read_bytes())
+            interpreter, entries = observation["interpreter"], observation["entered"]
+            if (not isinstance(interpreter, dict) or set(interpreter) != {"implementation", "version", "executable"}
+                    or not all(isinstance(value, str) for value in interpreter.values())
+                    or not isinstance(entries, list) or any(item not in case["targets"] for item in entries)):
+                raise ValueError("invalid console probe reply")
+            report.update(status="complete", interpreter=interpreter, exit=result.returncode, stdout=stdout)
+            for row in report["targets"]:
+                row["observation"] = "entered" if row["target"] in entries else "unseen"
+            matches = result.returncode == case["expect_exit"] and (
+                "expect_stdout" not in case or stdout == case["expect_stdout"])
+            return report, 0 if matches else 1
+    except (ValueError, TypeError, KeyError, OSError, SyntaxError, AttributeError, RecursionError,
+            subprocess.TimeoutExpired) as error:
+        report["reason"] = str(error)
+        return report, 2
+
+
+def console_cli(argv):
+    """Run the opt-in observation command without changing the gate CLI."""
+    parser = argparse.ArgumentParser(description=observe_console.__doc__)
+    parser.add_argument("--trusted-base", required=True)
+    parser.add_argument("--revision", required=True)
+    parser.add_argument("--scenario", required=True, type=Path)
+    args = parser.parse_args(argv)
+    try:
+        case = json.loads(args.scenario.read_bytes())
+    except (ValueError, OSError) as error:
+        report, code = dict(version=1, status="incomplete", scope="main-process-main-thread",
+                            reason=str(error), targets=[]), 2
+    else:
+        report, code = observe_console(Path.cwd(), trusted_base=args.trusted_base, revision=args.revision,
+                                       scenario=case)
+    print(json.dumps(report, sort_keys=True))
+    return code
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--gate-input"]:
+    if sys.argv[1:2] == ["--observe-console"]:
+        sys.exit(console_cli(sys.argv[2:]))
+    elif sys.argv[1:] == ["--gate-input"]:
         try:
             request = json.load(sys.stdin)
             request["repo"] = Path(request["repo"])

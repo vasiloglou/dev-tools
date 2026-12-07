@@ -1,5 +1,22 @@
 {
   "rows": {
+    "a78a687b5af6ec1c7ac2f52f87a1db6e5af4f75c95ca6bb2c042f152443d71ee": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the enclosing policy root on both snapshots. The public static console control separately exercises the relocated metadata parser without importing project code.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "00f28a0f18b0e2f387474cb02b9df755ff7a51cc7cd7a6c1f54128228841fb5d": {
       "base": {
         "argv": [

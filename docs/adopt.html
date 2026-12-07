@@ -555,6 +555,14 @@ next_step: discuss</pre></div>
     <p>Review the listed paths before committing. An adoption trial reports missing evidence separately. Future pull requests enforce the policy once the base contains it. Run <code>decline --project .</code> to defer reminders and <code>reconsider --project .</code> to resume them.</p>
     <p>Use Python 3.11 or newer for dev-tools and set <code>DVT_PYTHON</code> when <code>python3</code> selects an older runtime. For existing CI copies, see the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-gnd-pin-in-copied-ci-workflows">copied-workflow pin check</a>.</p>
     <p>Phase entry checks the local commit hook with <code>install.py --phase-readiness --root . --target origin/main</code>. A missing hook requires installation or a recorded phase exception. Reachability status reports whether the gate is enabled or declined.</p>
+    <h3 id="observe-console">Observe a console invocation</h3>
+    <p>From the project’s Git root, run the observer with the project’s Python 3.11+ interpreter. The trusted base policy must enable runtime observation and configure the console entry as a root. The scenario lists a console command, its arguments, the target bodies and the expected exit. An optional stdout field checks exact output.</p>
+    <pre>/path/to/project-env/bin/python &lt;release&gt;/skills/commit-checks/scripts/reach_evidence.py --observe-console --trusted-base BASE --revision REV --scenario scenario.json</pre>
+    <p>In the checked-in fixture, the render route enters one handler. The other targets are unseen in that execution.</p>
+    <pre>paper.render:run  entered
+paper.scan:run  unseen
+paper.idle:run  unseen</pre>
+    <p>The command records the revision, runtime inputs and invocation that were observed. The measurements cover the main process and main thread. GND is optional for this command.</p>
     <h3>Review dispatch gaps for a selected root</h3>
     <p>Add <code>--dispatch-root COMMAND</code> to the inspector to analyze the committed project at the selected root. The report counts distinct gaps and offers source-spanned declarations for matching stage tables and decorator registries. Reuse the suggested context in the same reachability query to check its conditional relationship.</p>
     <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --dispatch-root COMMAND --json</pre>

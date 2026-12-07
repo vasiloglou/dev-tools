@@ -6,6 +6,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
     sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
     raise SystemExit(2)
 
+import atexit
 from contextlib import redirect_stdout
 import importlib
 import inspect
@@ -13,6 +14,8 @@ import io
 import json
 from pathlib import Path
 import runpy
+import site
+from _thread import get_ident
 
 
 def run(request):
@@ -71,9 +74,88 @@ def run(request):
             "hits":{str(Path(p).relative_to(root)):sorted(v) for p,v in hits.items()}}
 
 
+def run_console(request, result_path):
+    """Trace exact function entries through project shutdown callbacks."""
+    root = Path.cwd().resolve()
+    entry, targets = request["entry"], request["targets"]
+
+    def key(row):
+        return str(root / row["path"]), row["name"], row["first_line"]
+
+    root_key = key(entry)
+    tracked = {key(row): row["target"] for row in targets}
+    modules = dict(request["modules"])
+    modules.update((row["module"], row["path"]) for row in [entry, *targets])
+    entered = set()
+    root_entered = False
+    trace_changed = False
+    completed = False
+    wrong_origins = set()
+    thread = get_ident()
+
+    def audit(event, _):
+        nonlocal trace_changed
+        if event == "sys.settrace" and get_ident() == thread:
+            trace_changed = True
+
+    def trace(frame, event, _):
+        nonlocal root_entered
+        if event == "call":
+            code = frame.f_code
+            identity = code.co_filename, code.co_qualname, code.co_firstlineno
+            if identity == root_key:
+                root_entered = True
+            if identity in tracked:
+                entered.add(tracked[identity])
+            if code.co_name == "<module>":
+                module_name = frame.f_globals.get("__name__")
+                if module_name in modules and Path(code.co_filename).resolve() != root / modules[module_name]:
+                    wrong_origins.add(module_name)
+        return None
+
+    def check_origins():
+        for name, path in modules.items():
+            module = sys.modules.get(name)
+            origin = getattr(module, "__file__", None)
+            if module is not None and (not isinstance(origin, str) or Path(origin).resolve() != root / path):
+                wrong_origins.add(name)
+        if wrong_origins:
+            raise ValueError(f"console module resolved outside the pinned revision: {min(wrong_origins)}")
+
+    def finish():
+        if not completed:
+            return
+        check_origins()
+        if trace_changed or sys.gettrace() is not trace or not root_entered:
+            raise ValueError("console entry was not traced to completion")
+        interpreter = dict(implementation=sys.implementation.name, version=sys.version, executable=sys.executable)
+        result_path.write_text(json.dumps(dict(entered=sorted(entered), interpreter=interpreter)), encoding="utf-8")
+
+    # Project callbacks registered during import or invocation run before this one.
+    atexit.register(finish)
+    installed = {Path(path).resolve() for path in site.getsitepackages()}
+    at = next((i for i, path in enumerate(sys.path) if Path(path).resolve() in installed), len(sys.path))
+    sys.path[at:at] = [str(root / directory) for directory in request["dirs"]]
+    sys.argv = [request["console"], *request["argv"]]
+    check_origins()
+    sys.settrace(trace)
+    sys.addaudithook(audit)
+    module = importlib.import_module(entry["module"])
+    check_origins()
+    root_entered = False
+    try:
+        outcome = getattr(module, entry["name"])()
+    except SystemExit as error:
+        outcome = error.code
+    completed = True
+    return outcome
+
+
 if __name__ == "__main__":
     request = json.load(sys.stdin)
-    if sys.argv[1:] == ["--retired"]:
+    if sys.argv[1:2] == ["--console"]:
+        sys.exit(run_console(request, Path(sys.argv[2])))
+    elif sys.argv[1:] == ["--retired"]:
         entry = request["entry"]
         sys.path[:0] = [str(Path.cwd() / d) for d in request["dirs"]]
         if entry["name"]:

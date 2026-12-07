@@ -130,3 +130,16 @@ The [plan record](../001-plan.md) and [verification selections](plan-gate-checks
 - Changed product paths are the worker and evidence and probe scripts, reach reference, adoption guide and its captured output, tests, generated plugin and component deliveries, any necessary reach evidence and the milestone records. The canonical user contract lives in the reach reference.
 
 The implementability sweep verified that the closed child process has an unambiguous exit, a separate completion channel and a usable pinned file identity. An independent wrapper can run the same checked-in fixture under the selected environment. The source worker can compute the same snapshot directly from the pinned copy without running project code. Each unresolved or mismatched outcome has a distinct expected observer exit.
+
+## Implementation findings
+
+- The pinned corpus exited 1 at the missing mode on the predecessor and exited 0 once the public observer was wired.
+- A byte-level stdout control exposed newline translation in text-mode process capture. The observation now decodes captured bytes after process completion. The comparison covers descriptor output, Python’s buffered stream, and an inherited child stream.
+- An interruption control disables and restores the trace during the same call. An audit event records the interruption and the observer exits 2 with unknown target rows.
+- The staged reachability gate requested a replay for the worker’s relocated metadata branch. The first gate exited 1 with that obligation missing. The committed-evidence candidate specifies the policy root’s check on both sides, and the rerun exited 0 with one obligation covered in each comparison.
+
+## Delegated repair decisions · December 7, 2026
+
+The plan’s runtime evidence scope includes main-thread callbacks registered by the observed project. Treat hooks that were in place before the invocation as part of the trusted interpreter environment. Preserve standard-library priority and refuse a tracked project module from a foreign origin. If process stdout is not UTF-8, retain it as `stdout_base64` and use null for `stdout`. An explicit text expectation cannot match binary output. The source binding, report version, observer exit meanings and policy gate are unchanged.
+
+The six negative controls for phase-1-r1 exited 1 before repair. Both NUL cases and the shutdown, origin, standard-library, and binary stdout cases failed at their observation assertions. The repaired console selection exited 0 with 32 tests. The repaired reachability evidence ID replaces the staged pre-review ID, and both policy-root replays exited 0.

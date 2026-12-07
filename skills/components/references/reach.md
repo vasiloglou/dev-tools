@@ -16,6 +16,30 @@ Candidate reports include `"advisory": true`. Review the source and the reported
 
 Supply --context FILE for project-specific declarations. The JSON object has version 1 and optional arrays. A profile has name and entries (module:function identifiers). An observation has definition and snapshot (the exact source digest from a report). Each declaration identifies a callable and site inside it in the report's source-span format. Register and read declarations have operation and registry, and register also names handler. A loader declaration has operation equal to loader, a zero-based integer path_parameter and a boolean executes_python.
 
+## Observe a console invocation
+
+From the project’s Git root, use its Python 3.11+ interpreter and the script from a trusted dev-tools installation. The trusted policy revision must commit `.devtools/reachability.json` with `runtime: true`, a configured root that matches the console entry, and the source directories and runtime inputs that the project authorizes.
+
+```sh
+/path/to/project-env/bin/python /path/to/reach_evidence.py --observe-console \
+  --trusted-base BASE --revision REV --scenario scenario.json
+```
+
+```json
+{
+  "version": 1,
+  "console": "paper",
+  "argv": ["render", "inputs/sample.txt"],
+  "targets": ["paper.render:run", "paper.scan:run"],
+  "expect_exit": 0,
+  "expect_stdout": "rendered one two\n"
+}
+```
+
+The command resolves the entry from `[project.scripts]` in both revisions. It runs once in a disposable copy of the selected revision, with the declared inputs and the invocation interpreter’s installed dependencies. The command name is `sys.argv[0]`. The remaining arguments preserve their order, including an empty vector. Targets identify synchronous module-level Python function bodies. The report records source and runtime snapshot digests, the resolved commits, scenario and policy digests, the interpreter, and the actual exit and stdout of a completed run. UTF-8 output is stored in `stdout`. Other output uses `stdout_base64` with `stdout` set to null.
+
+`entered` records an exact body entry on the main thread during project import, the command, or its registered shutdown callbacks. `unseen` is scoped to that execution. Imports can run without entering a requested handler. An incomplete observation leaves the target verdicts `unknown`. Exit 0 means the measured exit and any specified stdout match. Exit 1 retains a complete observation with a different outcome. Exit 2 means the observation could not complete. GND is optional for runtime observation. Keep the policy revision, candidate and selected Python environment within the project’s trust boundary.
+
 ## Dispatch context suggestions
 
 Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
