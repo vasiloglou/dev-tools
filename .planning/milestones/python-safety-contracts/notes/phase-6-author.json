@@ -1,0 +1,14 @@
+{
+  "authoring_result": "success",
+  "draft_sha256": {
+    "docs/adopt.html": "794a2cdb5df716681cdbb387856d24c9b771c4a5d1acda19bb87ec7cb3d95cf5",
+    "docs/components.html": "b0b52854ed07a85c5b967cc7a8c55f9e60ae288e647fc5c2adb5eac35ee69012",
+    "docs/handoff.html": "22582da0fc4fb95c3196b63deb27461def945c94539abdd0195bcd6cf6219b4c",
+    "docs/index.html": "bbe67c2977f78fd50c05ca14f85ac32c1b7e627532a75c881f00cb5f62b7991a",
+    "docs/milestone.html": "e64b401c265d2b4d4c482426ff90ba4ddb89004b842f0180aa557ad0ad49dc96",
+    "docs/python-safety-contracts.html": "d8b5255caa44cc63e9efaa6ae9c49e7a2c39be163e8e3944fa14418b00baec7e"
+  },
+  "harness": "Claude Code 2.1.334",
+  "reported_model": "claude-fable-5-2",
+  "requested_model": "claude-fable-5-2"
+}

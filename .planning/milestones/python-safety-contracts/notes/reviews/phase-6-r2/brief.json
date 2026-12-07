@@ -1,0 +1,44 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T06:13:56.797719+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": "docs/python-safety-contracts.html",
+      "sha256": "200d57d89a3ef1ff1073f18937bcab5c2b93902c6f7adf169f1818b60716db44"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-6-r1/BRIEF.md",
+      "sha256": "347f2bb20230bb8ab17e6ae21d2de26f1196894a2be825f49f4649f1e26e868b"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-6-r1/review.md",
+      "sha256": "4ae0a4254165f16507586722165850437fbc4eb38df1880aa152a5f3ba235839"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-6-r1/FINDINGS.md",
+      "sha256": "0fcae88c6eb6ca6ef8343ef06b7582edbbe3078a0c0f1536e68758113b1bf803"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-6-spec.md",
+      "sha256": "674e37cc2b45ca5f5eeb12b86a8f4cc0c0e277e2973d8bbdfbc1dfcef462c1e5"
+    },
+    {
+      "path": "skills/commit-checks/scripts/python_contracts.py",
+      "sha256": "100ffcfa07f1893ac930ab64f63acde6eaad03a169b5e8818a7ca54090e75088"
+    },
+    {
+      "path": "tests/test_python_safety_workflow.py",
+      "sha256": "eb4100e9d1f961596c68e9077bc941b4d081a07b90c23dc8ff67d494b87e7502"
+    }
+  ],
+  "head": "44f92264a92853babdd8227dde6f5ec28383bc0f",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently re-review the Phase 6 documentation diff at 44f9226, focused on whether the six round 1 findings are resolved and whether any documented C6 acceptance blocker remains. The repair names a trusted external launcher and a staged fix that changes candidate bytes from the base so the case is selected; review exact claims and code/workflow constraints.",
+  "subject": "spec",
+  "version": 1
+}

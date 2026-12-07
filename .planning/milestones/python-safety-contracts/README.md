@@ -15,7 +15,7 @@ Proposed on 2026-12-06. Claude Code recommends approval of the plan at SHA-256 `
 | 3 | Register and replay safety contracts | Complete locally. See [Phase 3 record](009-phase-3.md) |
 | 4 | Carry decisions through phases, takeover and PR | Complete locally. See [Phase 4 record](011-phase-4.md) |
 | 5 | Measure adoption, liveness and memory | Complete locally. See [Phase 5 record](013-phase-5.md) |
-| 6 | Write the GitHub Pages guide with Claude Code Fable 5.2 | Follows Phase 5 |
+| 6 | Write the GitHub Pages guide with Claude Code Fable 5.2 | Complete locally. See [Phase 6 record](015-phase-6.md) |
 
 The milestone close follows Phase 6 and uses the close review, question sweep and owner ruling in the plan.
 
