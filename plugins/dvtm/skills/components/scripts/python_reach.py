@@ -1552,7 +1552,9 @@ def safety_report(args, root, dirs, revision, idx):
             for global_name in module_bindings(idx.modules[mod][1]):
                 if names.get(global_name, UNKNOWN) == UNKNOWN:
                     names[global_name] = ("bound",)
-            names.update((node.arg, ("bound",)) for node in ast.walk(function.args) if isinstance(node, ast.arg))
+            argspec = function.args
+            parameters = [*argspec.posonlyargs, *argspec.args, *argspec.kwonlyargs, argspec.vararg, argspec.kwarg]
+            names.update((param.arg, ("bound",)) for param in parameters if param is not None)
             names.update(dict.fromkeys(writes(function.body), UNKNOWN))
             # A local module takes precedence over the worker's standard library.
             cleanup_names = {key: (("local-module", value[1]) if value[0] == "module" and

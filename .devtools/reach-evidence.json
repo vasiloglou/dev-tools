@@ -34,6 +34,23 @@
         "stdout": ""
       }
     },
+    "012a2b4256bba9e07d6bb00b0d67c9232c9caf5e8a07e9de6af0d8aa19c07c47": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.install:unit_location directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "02244988858a7b83f581643c0dc9e45b90b6e5c61c45abc8c0052600c9e28ce1": {
       "base": {
         "argv": [
@@ -1471,6 +1488,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute sync:cmd_apply directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "27fa3baf26b49bdfd50def39b37cfe7448f568c4dd8b4ca1984b601b35ba69d6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.install:unit_location directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
       "head": {
         "argv": [
           "--check"
@@ -3451,6 +3485,23 @@
         "stdout": ""
       }
     },
+    "54bed898ee0dc2fca12cd57f656dc4670b50317452d0f40fe19ef7bec0c96108": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "54dccffe328a35d0668523d3299829db09033a6593607f9971e500fcb1d6bedd": {
       "base": {
         "argv": [
@@ -3477,6 +3528,23 @@
         "stdout": ""
       },
       "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "55cec1624975c10c23dfc159e0f467923b9f48e869a18ce3f86752587240d963": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build does not execute sync:cmd_apply directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
       "head": {
         "argv": [
           "--check"
@@ -4658,6 +4726,23 @@
         "stdout": ""
       }
     },
+    "6d0b0160d9b84db86f9573c2b71c4f4a0c26129989d68ce26613e7f0fa02c5a6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6d7c0e39c2531516da6e4ba753b86d055f76f5b52dd969b9f5d76a993eb2d475": {
       "base": {
         "argv": [
@@ -5134,6 +5219,23 @@
         "stdout": ""
       }
     },
+    "78f71f7c2b746a505e646259cff348205b1a8505985c7e1fa8361a0185f2473f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:prepare directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "78fb9806a98e13374118b09954d544b1ec1b91ba7faf19d92f97f67d7e780192": {
       "base": {
         "argv": [
@@ -5228,6 +5330,23 @@
         "stdout": ""
       },
       "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7a6107e6d65cb18cb26b561c27e44cdeb51dd6ecd0c3b1767b83b61d25ab561d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:companions directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
       "head": {
         "argv": [
           "--check"
@@ -5483,6 +5602,23 @@
         "stdout": ""
       },
       "disposition": "Rebind the configured build root after the PR 99 review repairs. The root checks package consistency at both revisions. Public sync receipt tests exercise the change.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7f146c0ef07d15dd7c648cb710f0d7c89c2b4176dc265150d4cf987966737fb4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:prepare directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
       "head": {
         "argv": [
           "--check"
@@ -7259,6 +7395,23 @@
         "stdout": ""
       }
     },
+    "afeac4fc82d7e9f63faede696b9f539427308ea4eac53a4b3383014ab548290c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_gate:pinned_locations directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b1263ef5504cbf3c8973946a141dc27bac30229b9e45714d7b99263d418c7a54": {
       "base": {
         "argv": [
@@ -8228,6 +8381,23 @@
         "stdout": ""
       }
     },
+    "c7ec04e072b471ca2fc522cfdd17471736c6385012f702839d9d2709a7ebb019": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c81eb5ff2562030f304a5fdd11f4869458e2b072e38e03ec58d4183b5b1125d3": {
       "base": {
         "argv": [
@@ -8364,6 +8534,23 @@
         "stdout": ""
       }
     },
+    "ca3a15981acc5db234dacde22a58e09868a42244fb576e26922e6d51dbff98fb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build does not execute sync:cmd_apply directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ca702bbf437c80284a5f65422bc54b08dfd8e9fc61e2b8d14bccb7f71e1196c7": {
       "base": {
         "argv": [
@@ -8424,6 +8611,23 @@
         "stdout": ""
       },
       "disposition": "Building plugins copies the analyzer without invoking inference. The focused analyzer tests and five published witness rows exercise the changed inference paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "cc4eee2048f8904ef1b8de216393a4c74e265fe2574e34913aeb57c018a7a3d2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
       "head": {
         "argv": [
           "--check"
@@ -10379,6 +10583,23 @@
         "stdout": ""
       },
       "disposition": "The build copies the installer without applying hooks. Managed hooks, manual custom-path hooks and an unsupported legacy interpreter use real Git fixtures.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fbce152ef1541464467203c70811ef0b71fa03f5755f1f39c947d0efd21f99f6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_gate:pinned_locations directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
       "head": {
         "argv": [
           "--check"

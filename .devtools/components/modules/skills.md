@@ -520,8 +520,8 @@ Extract bounded Python source facts for a root-local GND reachability query.
 | `temporary_effect(function, acquire, parents, external, names)` | function | 1460 | (no docstring) |
 | `known_builtin_boundary(call, names)` | function | 1519 | (no docstring) |
 | `safety_report(args, root, dirs, revision, idx)` | function | 1525 | (no docstring) |
-| `declarations(context, idx, registrations)` | function | 1599 | (no docstring) |
-| `report(args)` | function | 1662 | (no docstring) |
+| `declarations(context, idx, registrations)` | function | 1601 | (no docstring) |
+| `report(args)` | function | 1664 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules

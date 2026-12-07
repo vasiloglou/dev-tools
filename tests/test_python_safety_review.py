@@ -306,3 +306,18 @@ def test_cleanup_argument_evaluation(tmp_path, argument, write, expected):
                     os.unlink(handle.name)
         """)
     test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, expected)
+
+@pytest.mark.parametrize("signature", ["key=lambda inner: inner", "key: (lambda inner: inner) = None"])
+def test_nested_signature_parameter_cannot_guard_cleanup(tmp_path, signature):
+    source = TEMP_IMPORTS + dedent(f"""\
+        from contextlib import suppress
+        def entry(path, {signature}):
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                pass
+            try:
+                os.replace(handle.name, path)
+            finally:
+                with suppress(inner):
+                    os.unlink(handle.name)
+        """)
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "unresolved")
