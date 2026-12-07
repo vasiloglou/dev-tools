@@ -187,6 +187,23 @@
         "stdout": ""
       }
     },
+    "395d542abfa44421ba92e65524fc98c870fef0020c6a6ab609be4b806a9f67bb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic watcher tests verify both journal capture on supported Python and fallback to the plain reviewer on older Python.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3ed6a3605eac75a4d83fae490c366b53d3cb2229a680da80cb903e0d84f3d5e6": {
       "base": {
         "argv": [
@@ -340,6 +357,23 @@
         "stdout": ""
       }
     },
+    "4f73cf8416812cb22ddd0a8f699b7aec5b66424aa8638a28c8972712ff8013cf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic watcher tests verify both journal capture on supported Python and fallback to the plain reviewer on older Python.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "553b2237225186cf0a20d645ffca239bb0af8afbda602e9ded29a3f74e9da81b": {
       "base": {
         "argv": [
@@ -459,6 +493,23 @@
         "stdout": ""
       }
     },
+    "6e7d97fee62e3629d32983969319c31829837288955c123e03344fa210d2497f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic watcher tests verify both journal capture on supported Python and fallback to the plain reviewer on older Python.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "732ad506cc5aab126c40a205651c949853b4d96a89c7374eb16807bf72f9ced3": {
       "base": {
         "argv": [
@@ -468,6 +519,23 @@
         "stdout": ""
       },
       "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "78670006a05438b7eb6a34d0527d155b31b6fdb0090200890d88babe73d9df93": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic watcher tests verify both journal capture on supported Python and fallback to the plain reviewer on older Python.",
       "head": {
         "argv": [
           "--check"
@@ -595,6 +663,23 @@
         "stdout": ""
       }
     },
+    "9576c98f55ffd3d414ce32e8d19018c50e9ad56e4d42384ffb7ef48e76a61773": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic watcher tests verify both journal capture on supported Python and fallback to the plain reviewer on older Python.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "98cf0b3217ef7e03abd5a11d6764403362ed492e4daae2ef07046805c843710b": {
       "base": {
         "argv": [
@@ -604,6 +689,23 @@
         "stdout": ""
       },
       "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "98f2b1367d334e99d0bc8b00d87a90e1979f1446026ba2b7c5e08c16d2b3bf69": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic capture and import test checks that the in-window observation survives a run that started on the previous day.",
       "head": {
         "argv": [
           "--check"
@@ -740,6 +842,23 @@
         "stdout": ""
       },
       "disposition": "Plugin build packages the installer and gate. The delivery-source extraction preserves install paths, and pinned_locations preserves verifier selection. The base and proposed build witnesses exercise packaging; the focused install and reach-gate tests exercise these routines.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a63ed5b2449e3674dc87a11cbd4b8f341a68ccae07bf80aff136634b23b3db55": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic capture and import test checks that the in-window observation survives a run that started on the previous day.",
       "head": {
         "argv": [
           "--check"
@@ -893,6 +1012,23 @@
         "stdout": ""
       },
       "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c54c9c41687ae556d4722de0dd9043b4c171509e62bcc44dfd0b8e7ad89342ba": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic watcher tests verify both journal capture on supported Python and fallback to the plain reviewer on older Python.",
       "head": {
         "argv": [
           "--check"
