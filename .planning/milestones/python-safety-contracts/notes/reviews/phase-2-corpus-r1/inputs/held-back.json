@@ -1,0 +1,26 @@
+[
+  {
+    "id": "decode-mismatched-handler",
+    "rule": "escaping-json-decode",
+    "expected": "finding",
+    "source": "import json as codec\ndef entry(raw):\n    try:\n        return codec.loads(raw)\n    except TypeError:\n        return None\n"
+  },
+  {
+    "id": "decode-tuple-handler",
+    "rule": "escaping-json-decode",
+    "expected": "clear",
+    "source": "from json import JSONDecodeError, loads as decode\ndef parse(raw):\n    return decode(raw)\ndef entry(raw):\n    try:\n        return parse(raw)\n    except (TypeError, JSONDecodeError):\n        return {}\n"
+  },
+  {
+    "id": "temporary-early-return",
+    "rule": "temporary-publication-leak",
+    "expected": "finding",
+    "source": "import tempfile as tmp\ndef entry(flag):\n    with tmp.NamedTemporaryFile(delete=False) as stream:\n        if flag:\n            return False\n    return stream.name\n"
+  },
+  {
+    "id": "temporary-owned-by-caller",
+    "rule": "temporary-publication-leak",
+    "expected": "clear",
+    "source": "from tempfile import NamedTemporaryFile as temporary_file\ndef entry():\n    with temporary_file(delete=False) as output:\n        result = output.name\n    return result\n"
+  }
+]

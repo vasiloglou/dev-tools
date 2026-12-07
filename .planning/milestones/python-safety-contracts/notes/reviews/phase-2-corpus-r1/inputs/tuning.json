@@ -1,0 +1,62 @@
+[
+  {
+    "id": "decode-direct",
+    "rule": "escaping-json-decode",
+    "expected": "finding",
+    "source": "import json\ndef entry(raw):\n    return json.loads(raw)\n"
+  },
+  {
+    "id": "decode-helper",
+    "rule": "escaping-json-decode",
+    "expected": "finding",
+    "source": "from json import loads\ndef parse(raw):\n    return loads(raw)\ndef entry(raw):\n    return parse(raw)\n"
+  },
+  {
+    "id": "decode-catch",
+    "rule": "escaping-json-decode",
+    "expected": "clear",
+    "source": "import json\ndef entry(raw):\n    try:\n        return json.loads(raw)\n    except json.JSONDecodeError:\n        return None\n"
+  },
+  {
+    "id": "decode-helper-catch",
+    "rule": "escaping-json-decode",
+    "expected": "clear",
+    "source": "from json import loads\ndef parse(raw):\n    return loads(raw)\ndef entry(raw):\n    try:\n        return parse(raw)\n    except ValueError:\n        return None\n"
+  },
+  {
+    "id": "decode-dynamic",
+    "rule": "escaping-json-decode",
+    "expected": "unresolved",
+    "source": "def entry(callback, raw):\n    return callback(raw)\n"
+  },
+  {
+    "id": "temporary-direct",
+    "rule": "temporary-publication-leak",
+    "expected": "finding",
+    "source": "import json\nimport os\nimport tempfile\ndef entry(data, path):\n    with tempfile.NamedTemporaryFile(\"w\", delete=False) as out:\n        json.dump(data, out)\n    os.replace(out.name, path)\n"
+  },
+  {
+    "id": "temporary-helper",
+    "rule": "temporary-publication-leak",
+    "expected": "finding",
+    "source": "from tempfile import NamedTemporaryFile\nfrom os import replace\ndef publish(path):\n    with NamedTemporaryFile(delete=False) as out:\n        temp_name = out.name\n    replace(temp_name, path)\ndef entry(path):\n    publish(path)\n"
+  },
+  {
+    "id": "temporary-managed",
+    "rule": "temporary-publication-leak",
+    "expected": "clear",
+    "source": "import tempfile\ndef entry():\n    with tempfile.NamedTemporaryFile() as out:\n        out.write(b\"content\")\n"
+  },
+  {
+    "id": "temporary-finally",
+    "rule": "temporary-publication-leak",
+    "expected": "clear",
+    "source": "import json\nimport os\nimport tempfile\ndef entry(data, path):\n    with tempfile.NamedTemporaryFile(\"w\", delete=False) as out:\n        try:\n            json.dump(data, out)\n            os.replace(out.name, path)\n        finally:\n            os.unlink(out.name)\n"
+  },
+  {
+    "id": "temporary-dynamic",
+    "rule": "temporary-publication-leak",
+    "expected": "unresolved",
+    "source": "import tempfile\ndef entry(delete):\n    with tempfile.NamedTemporaryFile(delete=delete) as out:\n        return out.name\n"
+  }
+]

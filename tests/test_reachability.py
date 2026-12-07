@@ -603,3 +603,82 @@ def test_package_initializers_reuse_completed_siblings(tmp_path):
     assert not report["gaps"]
     assert list(report["candidates"].values()).count("reachable") == 13
     assert list(report["candidates"].values()).count("outside modeled paths") == 11
+
+
+SAFETY_CORPUS = (Path(__file__).resolve().parents[1] / ".planning/milestones"
+                 / "python-safety-contracts/notes/phase-2-corpus")
+
+
+def safety_query(root, entry="app:entry", cli=None):
+    cli = cli or Path(__file__).resolve().parents[1] / "skills/components/scripts/components_index.py"
+    return subprocess.run(
+        [sys.executable, str(cli), "--root", str(root), "reach", "safety",
+         "--source-dir", ".", "--entry", entry],
+        capture_output=True, text=True, timeout=20,
+    )
+
+
+SAFETY_ANSWERS = json.loads((SAFETY_CORPUS / "tuning-answers.json").read_text())
+
+
+@pytest.mark.parametrize("case", json.loads((SAFETY_CORPUS / "tuning.json").read_text()),
+                         ids=lambda case: case["id"])
+def test_python_safety_tuning(tmp_path, case):
+    (tmp_path / "app.py").write_text(case["source"])
+    result = safety_query(tmp_path)
+    assert result.returncode == 0, result.stdout + result.stderr
+    report = json.loads(result.stdout)
+    assert report["advisory"] is True
+    assert report["version"] == 1
+    answer = SAFETY_ANSWERS[case["id"]]
+    findings = [row for row in report["findings"] if row["rule"] == answer["rule"]]
+    gaps = [row for row in report["unresolved"] if answer["rule"] in row["rules"]]
+    if answer["expected"] == "finding":
+        assert findings and all(row["root"] == "app:entry" and row["path"] for row in findings)
+    elif answer["expected"] == "unresolved":
+        assert not findings and gaps
+    else:
+        assert not findings and not gaps
+
+
+def test_python_safety_refuses_unknown_entry(tmp_path):
+    (tmp_path / "app.py").write_text("def entry(): pass")
+    result = safety_query(tmp_path, "app:missing")
+    assert result.returncode == 2 and "unknown root" in result.stdout
+
+
+@pytest.mark.parametrize("layout", ["dvtm", "dvtp"])
+def test_delivered_python_safety(tmp_path, layout):
+    root = Path(__file__).resolve().parents[1]
+    cli = root / "plugins" / layout / "skills/components/scripts/components_index.py"
+    (tmp_path / "app.py").write_text("import json\ndef entry(raw): return json.loads(raw)\n")
+    result = safety_query(tmp_path, cli=cli)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert json.loads(result.stdout)["findings"][0]["rule"] == "escaping-json-decode"
+
+
+@pytest.mark.parametrize("revision,expected", [("0dd174e50b1c579e3f7db61429f16511613d39e7", True),
+                                              ("ccfb31defb19b6ab5235ca8f0015d1d237e599e0", False)])
+def test_python_safety_phase_one_history(tmp_path, revision, expected):
+    source = tmp_path / "src"
+    source.mkdir()
+    for name in ("devtools/sync.py", "skills/commit-checks/scripts/reach_gate.py"):
+        raw = subprocess.check_output(["git", "show", f"{revision}:{name}"], cwd=ROOT)
+        (source / Path(name).name).write_bytes(raw)
+    decoded = safety_query(source, "sync:cmd_check")
+    leaked = safety_query(source, "reach_gate:main")
+    assert decoded.returncode == leaked.returncode == 0, (decoded.stdout, leaked.stdout)
+    sync_result = [row for row in json.loads(decoded.stdout)["findings"]
+                   if row["rule"] == "escaping-json-decode"]
+    raw_sync = (source / "sync.py").read_text().splitlines()
+    receipt_call = next(i for i, line in enumerate(raw_sync, 1)
+                        if "receipt = read_" in line and i > 550)
+    direct_prefix = f"sync.py:{receipt_call}:"
+    assert any(row["path"][0].startswith(direct_prefix) for row in sync_result) == expected
+    if not expected:
+        journal_line = next(i for i, line in enumerate(raw_sync, 1)
+                            if "read_json(project / JOURNAL)" in line)
+        assert any(any(span.startswith(f"sync.py:{journal_line}:") for span in row["path"])
+                   for row in sync_result), sync_result
+    assert bool([row for row in json.loads(leaked.stdout)["findings"]
+                 if row["rule"] == "temporary-publication-leak"]) == expected
