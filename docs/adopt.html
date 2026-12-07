@@ -42,6 +42,17 @@
   </div>
 </div></section>
 
+<section id="what-the-checks-protect"><div class="wrap">
+  <div class="prose">
+    <h2>What the checks protect</h2>
+    <ul>
+      <li><strong>Commit checks.</strong> A local Git hook checks staged files against the project's enabled rules. The pull request workflow checks each commit against its parent. In the phase workflow, the first advance requires an effective hook. If the hook is missing, install it or record the owner's approval to proceed without it for that phase.</li>
+      <li><strong>Owner decisions.</strong> A wave is a batch of plans within a phase. When a wave is refused for an eligible reason such as an exact planning rename, the owner can accept it with a recorded decision. The receipt ties the ruling to the candidate and its audit findings. Later waves supply their own audits.</li>
+      <li><strong>Reachability evidence.</strong> When a project enables reachability evidence, checks ask for evidence about substantial additions to existing Python functions and about deletions. Suppose a handler is registered through a decorator and the analyzer cannot trace it from an entry point. The gap marks a path the analyzer could not establish. The handler may still be in use. Review any context the report suggests before drawing a conclusion.</li>
+    </ul>
+  </div>
+</div></section>
+
 <section class="band"><div class="wrap">
   <div class="section-head"><h2>Three steps</h2></div>
   <p>To inspect Python changes between two Git revisions, run <code>python3 .devtools/commit-checks/scripts/reach_changes.py BASE HEAD</code> in the checkout. It reports growth of 30 or more added code lines in an existing function, deleted definitions or modules, removed control-flow arms, and substantial line removals. Each row identifies the revision side and source span to investigate. Set a positive threshold with <code>--policy '{"threshold": 10}'</code>. These observations help a maintainer investigate changes. Dead-code findings remain advisory.</p>
