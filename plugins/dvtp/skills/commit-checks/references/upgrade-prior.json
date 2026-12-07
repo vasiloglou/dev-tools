@@ -1,9 +1,11 @@
 {
   "skills/commit-checks/scripts/install.py": [
-    "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9"
+    "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9",
+    "d4550a62295b2d4ac1fba859ea269fdcbcf86add496aefbb92080061715f26b1"
   ],
   "skills/commit-checks/scripts/reach_gate.py": [
-    "31242b7e1d54426bbd044a1c1af286276dbaffb299a09b12af99b76c6289521f"
+    "31242b7e1d54426bbd044a1c1af286276dbaffb299a09b12af99b76c6289521f",
+    "99c46e6261833853edb84d1b21c245307f828154457e8f20e4b9a194b374df14"
   ],
   ".claude-plugin/plugin.json": [
     "2227148db676f427d85facc759ec9094b399c037e914ab31e9e323a7c582f070",
@@ -29,5 +31,17 @@
   ],
   "skills/process-phase/scripts/review_tool.py": [
     "674070ebc9a8b5437520dfc047ebd69d61a4310a0a56a0d4dab749ba9ef299d6"
+  ],
+  "skills/commit-checks/scripts/check.py": [
+    "870703f38119086515c068cbefef4d810ddbd1ed9c10c648d94f293320476f74"
+  ],
+  "skills/components/scripts/python_reach.py": [
+    "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa"
+  ],
+  "skills/components/scripts/components_index.py": [
+    "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7"
+  ],
+  "skills/process-phase/scripts/phase_tool.py": [
+    "78d203e6ae6752717a5403cc746254e7fab1c1fdd186dfee2836484aa50220ee"
   ]
 }
