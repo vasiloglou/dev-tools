@@ -349,3 +349,88 @@ def test_range_reports_disabled_and_declined_reachability(repo):
     put(repo, ".devtools/reach-upgrade.json", {"declined": True})
     commit(repo, "decline reachability")
     assert "reachability: declined" in check(repo, "--range", base + "..HEAD")
+
+
+def test_capability_lead_matches_staged_and_committed_counterpart(repo):
+    index = seed_index(repo)
+    ledger = "src/app/ledger.py"
+    previous = (
+        '"""Ledger serialization."""\n\n'
+        'def serialize_entries(journal):\n'
+        '    """Serialize journal allocation entries."""\n'
+        '    return list(journal)\n\n'
+        'def marshal_pending(journal):\n'
+        '    """Return a pending batch."""\n'
+        '    return journal\n\n'
+        'class Display:\n'
+        '    def color(self):\n'
+        '        """Select the foreground color."""\n'
+        '        return "red"\n'
+    )
+    put(repo, ledger, previous)
+    assign(repo, index, ledger)
+    base = commit(repo, "existing ledger operations")
+    put(repo, ledger, previous
+        .replace("Return a pending batch.", "Serialize journal allocation entries.")
+        .replace('return "red"', 'return "blue"'))
+    catalog = repo / "catalog/COMPONENTS.md"
+    catalog.write_text(catalog.read_text().replace("Read a file.", "Read a file and serialize ledger entries."))
+    run(repo, sys.executable, index, "write")
+    git(repo, "add", ".")
+    # Select the same Git bytes even when the working copy has a different docstring.
+    put(repo, ledger, previous)
+    staged = check(repo, "--staged")
+    git(repo, "commit", "-qm", "staged capability edit")
+    committed = check(repo, "--range", base + "..HEAD")
+    leads = [line for line in staged.splitlines() if line.startswith("capability: ")]
+    assert leads == [line for line in committed.splitlines() if line.startswith("capability: ")]
+    lead, = leads
+    assert "marshal_pending" in lead and "app.reader" in lead and "serialize_entries" in lead
+    assert all(term in lead for term in ("allocation", "entry", "journal", "serialize", "reuse/adapt/reject"))
+    assert "Display.color" not in lead
+
+
+@pytest.mark.parametrize("unexpected_writer", [False, True])
+def test_gnd_ledger_ownership_rule_judges_direct_attribute_stores(repo, unexpected_writer):
+    assert shutil.which("gnd"), "the pinned GND command must be available"
+    index = seed_index(repo)
+    owner, other = "src/app/ledger.py", "src/app/adapter.py"
+    put(repo, owner, '"""Own the ledger counter."""\n')
+    put(repo, other, '"""Adapt ledger output."""\n')
+    catalog = repo / "catalog/COMPONENTS.md"
+    with catalog.open("a") as stream:
+        stream.write(
+            f"\n### app.ledger\n- does: Own allocation counter.\n- verbs: allocate\n- status: canonical\n- modules: {owner}\n"
+            f"\n### app.adapter\n- does: Adapt ledger output.\n- verbs: adapt\n- status: canonical\n- modules: {other}\n"
+        )
+    rule = {
+        "id": "ledger_allocation_owned",
+        "level": "must",
+        "remedy": "Put direct allocation counter writes in app.ledger.",
+        "type": "guarded",
+        "antecedent": [
+            {"fact_type": "module_stores_attribute",
+             "bind": {"path": "$writer", "attribute": "allocation_counter"}}
+        ],
+        "consequent": {
+            "atom": {"fact_type": "component_has_module",
+                     "bind": {"component": "app.ledger", "path": "$writer"}}
+        },
+    }
+    put(repo, "catalog/rules.json", {"rules": [rule]})
+    run(repo, sys.executable, index, "write")
+    base = commit(repo, "ledger rule and ownership")
+    writer = other if unexpected_writer else owner
+    (repo / writer).write_text((repo / writer).read_text() +
+                               "\ndef allocate(ledger):\n    ledger.allocation_counter += 1\n")
+    run(repo, sys.executable, index, "write")
+    rules = ROOT / "skills/components/scripts/rules_check.py"
+    result = json.loads(run(repo, sys.executable, rules, "--root", repo, "check", "--base", base,
+                            "--format", "json", code=int(unexpected_writer)))
+    rows = result["results"]
+    if unexpected_writer:
+        row, = rows
+        assert row["rule"] == "ledger_allocation_owned"
+        assert row["binding"] == {"writer": other}
+    else:
+        assert rows == []
