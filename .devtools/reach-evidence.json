@@ -952,6 +952,108 @@
         "expect": 0,
         "stdout": ""
       }
+    },
+    "2c40bdb1579187c0a839041f7de69077325072cf7b23d5c86cc99c3ecf78a830": {
+      "disposition": "The build root copies the review helper without launching reviewers. The wrapper preserves the default execution and delegates opted-in streams. Synthetic tests run both launch modes and verify the retained review digest.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d3859a898a9f747f69ec8f8f6a836c4d85197be89e805103279316ff13767839": {
+      "disposition": "The build root copies the historian without running its provider adapter. The installed-writer and synthetic controls cover the expanded Codex version selection.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ab3bf1309bf543b72feb80d680c69990051abf325fde4d1585df87b1c7a46d59": {
+      "disposition": "The build root packages the historical command without invoking import. The same public command is exercised with and without opt-in journal evidence.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "94f745fd989e4d016b41a6d4237c3467395e4f232570708c22a344bf898f9252": {
+      "disposition": "The build root copies the historian without opening transcripts. Historical and phase capture fixtures exercise the existing import and the new turn identity.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8ffd86ac5a4e6741139d4b9f5595045030b4052bdf6f4fca7afdc16739c62df7": {
+      "disposition": "The build root copies the historian without opening transcripts. Historical and phase capture fixtures exercise the existing import and the new turn identity.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "48695e1fc1fadab00acd6c3d0a94330f21fe2a946866977b22918e6e0047461e": {
+      "disposition": "The build root copies the review helper without launching reviewers. The wrapper preserves the default execution and delegates opted-in streams. Synthetic tests run both launch modes and verify the retained review digest.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
     }
   }
 }

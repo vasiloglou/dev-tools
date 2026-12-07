@@ -29,9 +29,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: components.index
 - apply sync: sync.copies
 - archive gsd files: migrate.from_gsd
+- arm phase journal: coders.capture
 - as-is: sync.copies
 - bare repository shape: cleanup.scan
 - base behind its upstream: components.index
+- bind worktree phase: coders.capture
 - branch registration: phase.state
 - build output: cleanup.scan
 - build plugins: plugins.build
@@ -42,6 +44,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - callback target: components.reach
 - canonical component has a test: components.rules
 - capabilities stale: phase.state
+- capture live token usage: coders.capture
+- capture model responses: coders.capture
+- capture reviewer usage: coders.capture
 - carry ignored files: handoff.notes
 - changed paths: phase.codex_gate
 - changed since base: components.index
@@ -273,6 +278,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - rebuild plugins: plugins.build
 - receipt: sync.copies
 - receipt only: sync.copies
+- record interrupted turn: coders.capture
 - record rounds: coders.attribution
 - recover development tokens: coders.usage
 - refuse a baseline: components.index
@@ -400,13 +406,22 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_coders.py, tests/test_plugins.py
 
 ### coders.usage
-- does: Import bounded historical Claude Code and Codex token evidence, reconcile native response identities and copies, and write a protected snapshot plus a sanitized coverage report (usage_accounting.py)
+- does: Import bounded historical Claude Code and Codex token evidence, merge opted-in phase journals, reconcile identity and overlap, and write a protected snapshot with sanitized coverage (usage_accounting.py)
 - verbs: import historical token usage, recover development tokens, token observations, duplicate response usage, historical usage coverage, review run census, normalized replay snapshot
 - status: canonical
 - modules: skills/coders/scripts/usage_accounting.py
 - uses: (none)
 - used_by: (none)
 - tests: tests/test_usage_accounting.py
+
+### coders.capture
+- does: Bind opted-in interactive turns and automated reviewer launches to a private worktree and phase journal, then retain allowlisted usage and lifecycle status (usage_capture.py)
+- verbs: capture live token usage, arm phase journal, bind worktree phase, capture model responses, capture reviewer usage, record interrupted turn
+- status: canonical
+- modules: skills/coders/scripts/usage_capture.py
+- uses: (none)
+- used_by: (none)
+- tests: tests/test_usage_capture.py
 
 ### plugins.build
 - does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
@@ -560,7 +575,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The milestone workflow
 
 ### review.rounds
-- does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only or Claude Code in plan mode with the brief as its prompt, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py)
+- does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only or Claude Code in plan mode with the brief as its prompt and optionally records usage in an armed journal, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py)
 - verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/review_tool.py, skills/phase/process-phase/scripts/review_tool.py

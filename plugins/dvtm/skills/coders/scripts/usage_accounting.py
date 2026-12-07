@@ -17,6 +17,7 @@ import tempfile
 HARNESSES = ("codex", "claude")
 BUCKETS = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
 WRITERS = {"codex": "0.174.0-alpha.17", "claude": "2.1.334"}
+CODEX_WRITERS = {"0.173.0", WRITERS["codex"]}
 SHA = re.compile(r"[0-9a-f]{64}")
 MODEL = re.compile(
     r"(?:(?:openai/)?(?:gpt-[0-9][A-Za-z0-9_.-]{0,91}|o[1-9](?:-[A-Za-z0-9_.-]{1,90})?|"
@@ -47,6 +48,11 @@ def worktree_roots(repo):
         Path(os.fsdecode(item[9:])).resolve()
         for item in raw.split(b"\0") if item.startswith(b"worktree ")
     }
+
+
+def project_identity(worktree):
+    common = git(worktree, "rev-parse", "--path-format=absolute", "--git-common-dir").decode().strip()
+    return digest(str(Path(common).resolve()))
 
 
 def historical_map(repo, path):
@@ -143,7 +149,7 @@ def counter(usage, key):
 
 
 def codex_observation(payload, metadata, issues):
-    if metadata.get("cli_version") != WRITERS["codex"] or metadata.get("model_provider") != "openai":
+    if metadata.get("cli_version") not in CODEX_WRITERS or metadata.get("model_provider") != "openai":
         issues["unsupported_source"] += 1
         return None
     response_id, usage = payload.get("response_id"), payload.get("usage")
@@ -282,7 +288,13 @@ def read_file(harness, path, roots, mappings, start, end, issues):
             issues["invalid_usage"] += 1
             continue
         if observation:
-            observations.append(normalized(harness, observation, at, basis))
+            item = normalized(harness, observation, at, basis)
+            if harness == "codex":
+                item["source_version"] = metadata["cli_version"]
+                turn = payload.get("root_turn_id") or payload.get("turn_id")
+                if isinstance(turn, str) and turn:
+                    item["turn"] = digest(harness + ":" + turn)
+            observations.append(item)
     if had_snapshot and not had_native:
         issues["snapshot_only"] += 1
     return checksum if matched_activity else None, observations
@@ -351,6 +363,80 @@ def summarize(events):
     } for bucket in BUCKETS}
 
 
+def read_capture_state(path):
+    path = path.expanduser().absolute()
+    if path.is_symlink() or path.parent.resolve() != path.parent:
+        raise ValueError("usage journal must not use a symbolic link")
+    try:
+        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as source:
+            if os.fstat(source.fileno()).st_mode & 0o077:
+                raise ValueError("usage journal must be private")
+            state = decode(source.read())
+    except FileNotFoundError:
+        return {"version": 1, "worktrees": {}, "runs": []}
+    if state.get("version") != 1 or not isinstance(state.get("worktrees"), dict) or not isinstance(state.get("runs"), list):
+        raise ValueError("unsupported usage journal")
+    return state
+
+
+def resolve_capture_bindings(captured, issues):
+    bindings = defaultdict(set)
+    for row in captured:
+        bindings[row["id"]].add((row["milestone"], row["phase"], row["role"]))
+    conflicted = {identity for identity, scopes in bindings.items() if len(scopes) > 1}
+    if conflicted:
+        issues["conflicting_binding"] += len(conflicted)
+    return [
+        {**row, "milestone": None, "phase": None, "role": "unknown", "scope": "project",
+         "scope_basis": "conflicting_binding", "run": None}
+        if row["id"] in conflicted else row
+        for row in captured
+    ]
+
+
+def merge_capture(journal, repo, roots, observations, start, end, issues):
+    state = read_capture_state(journal)
+    authorized = {digest(str(root)) for root in roots}
+    project = project_identity(repo)
+    dated = [run for run in state["runs"] if wanted_time(run["started"], start, end)]
+    runs = [run for run in dated if run.get("project") == project
+            or (run.get("project") is None and run["worktree"] in authorized)]
+    if len(dated) > len(runs):
+        issues["excluded_capture_runs"] += len(dated) - len(runs)
+    retired = sum(run["worktree"] not in authorized for run in runs)
+    captured = [row for run in runs for row in run["observations"]
+                if wanted_time(row["timestamp"], start, end)]
+    summaries = defaultdict(list)
+    for run in runs:
+        if run["summary"] and run["session"] and any(
+            wanted_time(row["timestamp"], start, end) for row in run["observations"]
+        ):
+            summaries[run["harness"], run["session"]].append((run["started"], run["ended"]))
+    captured = resolve_capture_bindings(captured, issues)
+    by_id = {row["id"]: row for row in captured}
+    selection = []
+    for row in observations:
+        overlap = by_id.get(row["id"])
+        intervals = summaries.get((row["harness"], row["session"]), ())
+        covered = any(begin <= row["timestamp"] <= end for begin, end in intervals)
+        if covered or overlap and equivalent(row, overlap):
+            issues["overlap_suppressed"] += 1
+        else:
+            selection.append(row)
+    selection.extend(captured)
+    statuses = Counter(run["status"] for run in runs)
+    missing = sum(run["measurement"] == "unavailable" for run in runs)
+    reasons = Counter()
+    for run in runs:
+        reasons.update(run.get("issues", {}))
+    for event in state.get("orphan_events", []):
+        if wanted_time(event["timestamp"], start, end) and (event.get("project") == project
+                or event.get("project") is None and event["worktree"] in authorized):
+            reasons[event["reason"]] += 1
+    return selection, {"statuses": dict(statuses), "unavailable": missing,
+                       "retired_worktree_runs": retired, "issues": dict(reasons)}
+
+
 def build_snapshot(args):
     repo = Path(os.fsdecode(git(args.repo, "rev-parse", "--show-toplevel")).strip()).resolve()
     roots, mappings = worktree_roots(repo), historical_map(repo, args.historical_map)
@@ -371,8 +457,11 @@ def build_snapshot(args):
             observations.extend(observed)
         sources[harness] = {"writer": WRITERS[harness], "fingerprints": sorted(manifest)}
         issues.update(source_issues)
+    capture = None
+    if args.journal:
+        observations, capture = merge_capture(args.journal, repo, roots, observations, args.start, args.end, issues)
     selected = select_evidence(observations, issues)
-    return {"schema_version": 1, "start_utc": args.start.isoformat(), "end_utc": args.end.isoformat(),
+    return {"schema_version": 1, **({"capture": capture} if capture is not None else {}), "start_utc": args.start.isoformat(), "end_utc": args.end.isoformat(),
             "capture_date": datetime.now(timezone.utc).date().isoformat(), "sources": sources,
             "observations": selected, "issues": dict(sorted(issues.items())), "reviews": review_inventory(repo)}
 
@@ -396,6 +485,8 @@ def report(snapshot):
         ],
         "coverage": {
             "observations": len(events), "unassigned_phase": sum(row["phase"] is None for row in events),
+            **({"assigned_by_phase": dict(sorted(Counter(row["phase"] for row in events if row["phase"]).items())),
+                "capture": snapshot["capture"]} if "capture" in snapshot else {}),
             "project_history_completeness": "unknown", "issues": snapshot["issues"],
             "issue_units": "Raw rows except conflicting identities, snapshot-only files and source failures.",
             "sources": {name: {"writer": item["writer"], "matched_files": len(item["fingerprints"])}
@@ -447,8 +538,9 @@ def main(argv: list[str] | None = None) -> int:
     importer.add_argument("--codex-root", type=Path)
     importer.add_argument("--claude-root", type=Path)
     importer.add_argument("--historical-map", type=Path)
+    importer.add_argument("--journal", type=Path, help="merge opt-in phase capture from a private journal")
     args = parser.parse_args(argv)
-    if args.start >= args.end or not (args.codex_root or args.claude_root):
+    if args.start >= args.end or not (args.codex_root or args.claude_root or args.journal):
         parser.error("specify an increasing UTC date window and at least one source root")
     try:
         snapshot = build_snapshot(args)

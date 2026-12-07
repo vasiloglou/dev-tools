@@ -68,31 +68,57 @@ Recover bounded project token observations from authorized local traces.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `serialize(value)` | function | 30 | (no docstring) |
-| `digest(value)` | function | 34 | (no docstring) |
-| `git(repo, *args)` | function | 40 | (no docstring) |
-| `worktree_roots(repo)` | function | 44 | (no docstring) |
-| `historical_map(repo, path)` | function | 52 | (no docstring) |
-| `git_owner(folder)` | function | 73 | (no docstring) |
-| `scope(cwd, roots, mappings, checksum)` | function | 80 | (no docstring) |
-| `unresolved_local_scope(cwd, roots)` | function | 94 | (no docstring) |
-| `source_paths(harness, root, roots, mappings)` | function | 101 | (no docstring) |
-| `decode(raw)` | function | 118 | (no docstring) |
-| `wanted_time(value, start, end)` | function | 125 | (no docstring) |
-| `counter(usage, key)` | function | 138 | (no docstring) |
-| `codex_observation(payload, metadata, issues)` | function | 145 | (no docstring) |
-| `claude_observation(row, issues)` | function | 170 | (no docstring) |
-| `normalized(harness, observation, at, basis)` | function | 191 | (no docstring) |
-| `read_file(harness, path, roots, mappings, start, end, issues)` | function | 209 | (no docstring) |
-| `review_patterns()` | function | 291 | (no docstring) |
-| `review_inventory(repo)` | function | 299 | (no docstring) |
-| `equivalent(first, second)` | function | 327 | (no docstring) |
-| `select_evidence(files, issues)` | function | 332 | (no docstring) |
-| `summarize(events)` | function | 347 | (no docstring) |
-| `build_snapshot(args)` | function | 354 | (no docstring) |
-| `report(snapshot)` | function | 380 | (no docstring) |
-| `write_private(path, snapshot)` | function | 408 | (no docstring) |
-| `main(argv) -> int` | function | 439 | (no docstring) |
+| `serialize(value)` | function | 31 | (no docstring) |
+| `digest(value)` | function | 35 | (no docstring) |
+| `git(repo, *args)` | function | 41 | (no docstring) |
+| `worktree_roots(repo)` | function | 45 | (no docstring) |
+| `project_identity(worktree)` | function | 53 | (no docstring) |
+| `historical_map(repo, path)` | function | 58 | (no docstring) |
+| `git_owner(folder)` | function | 79 | (no docstring) |
+| `scope(cwd, roots, mappings, checksum)` | function | 86 | (no docstring) |
+| `unresolved_local_scope(cwd, roots)` | function | 100 | (no docstring) |
+| `source_paths(harness, root, roots, mappings)` | function | 107 | (no docstring) |
+| `decode(raw)` | function | 124 | (no docstring) |
+| `wanted_time(value, start, end)` | function | 131 | (no docstring) |
+| `counter(usage, key)` | function | 144 | (no docstring) |
+| `codex_observation(payload, metadata, issues)` | function | 151 | (no docstring) |
+| `claude_observation(row, issues)` | function | 176 | (no docstring) |
+| `normalized(harness, observation, at, basis)` | function | 197 | (no docstring) |
+| `read_file(harness, path, roots, mappings, start, end, issues)` | function | 215 | (no docstring) |
+| `review_patterns()` | function | 303 | (no docstring) |
+| `review_inventory(repo)` | function | 311 | (no docstring) |
+| `equivalent(first, second)` | function | 339 | (no docstring) |
+| `select_evidence(files, issues)` | function | 344 | (no docstring) |
+| `summarize(events)` | function | 359 | (no docstring) |
+| `read_capture_state(path)` | function | 366 | (no docstring) |
+| `resolve_capture_bindings(captured, issues)` | function | 382 | (no docstring) |
+| `merge_capture(journal, repo, roots, observations, start, end, issues)` | function | 397 | (no docstring) |
+| `build_snapshot(args)` | function | 440 | (no docstring) |
+| `report(snapshot)` | function | 469 | (no docstring) |
+| `write_private(path, snapshot)` | function | 499 | (no docstring) |
+| `main(argv) -> int` | function | 530 | (no docstring) |
+
+## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
+Components: coders.capture
+Bind and retain opt-in local usage for interactive turns and reviews.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `JournalSetupError` | class(ValueError) | 26 | A reviewer has not started because its optional journal could not be opened. |
+| `now()` | function | 30 | (no docstring) |
+| `private_path(path, worktree)` | function | 34 | (no docstring) |
+| `transaction(location, worktree)` | function | 44 | (no docstring) |
+| `arm(location, repo, milestone, phase, role)` | function | 68 | (no docstring) |
+| `identifier(harness, value)` | function | 81 | (no docstring) |
+| `start_run(state, key, harness, session, turn, at, role)` | function | 85 | (no docstring) |
+| `annotate(row, run, role)` | function | 101 | (no docstring) |
+| `measure_trace(harness, raw_path, root, worktree, run, ended, event, child)` | function | 106 | (no docstring) |
+| `hook(location, harness, event, trace_root)` | function | 140 | (no docstring) |
+| `review_argv(argv, harness)` | function | 202 | (no docstring) |
+| `stream_events(stream)` | function | 209 | (no docstring) |
+| `review_result(events, run, declared_model, sink)` | function | 218 | (no docstring) |
+| `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout)` | function | 269 | Run the opted-in reviewer without passing its free-form stream into the journal. |
+| `main(argv)` | function | 308 | (no docstring) |
 
 ## skills.commit-checks.scripts.check — `skills/commit-checks/scripts/check.py`
 Components: commits.check
@@ -611,20 +637,21 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | `command(name, settings) -> tuple[list[str], str]` | function | 536 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
 | `preconditions(name) -> list[str]` | function | 550 | (no docstring) |
 | `cmd_run(args, settings) -> int` | function | 561 | (no docstring) |
-| `watch(root, out) -> int` | function | 592 | (no docstring) |
-| `rounds(paths) -> list[Path]` | function | 627 | (no docstring) |
-| `alive(pid) -> bool` | function | 639 | (no docstring) |
-| `run_state(run) -> str` | function | 647 | (no docstring) |
-| `split_row(line) -> list[str]` | function | 654 | The cells of a table row, with or without its outer pipes. |
-| `ledger_rows(text) -> list[dict]` | function | 662 | The rows of the findings table: from its Id header to the next heading or table, |
-| `says_none(text) -> bool` | function | 687 | (no docstring) |
-| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 691 | (no docstring) |
-| `cmd_status(args, settings) -> int` | function | 731 | (no docstring) |
-| `run_gh(args) -> str` | function | 803 | (no docstring) |
-| `pr_view(number) -> dict` | function | 813 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 819 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 864 | (no docstring) |
-| `main(argv) -> int` | function | 894 | (no docstring) |
+| `reviewer_command(argv, root, journal, run, sink, log)` | function | 594 | (no docstring) |
+| `watch(root, out, journal) -> int` | function | 618 | (no docstring) |
+| `rounds(paths) -> list[Path]` | function | 652 | (no docstring) |
+| `alive(pid) -> bool` | function | 664 | (no docstring) |
+| `run_state(run) -> str` | function | 672 | (no docstring) |
+| `split_row(line) -> list[str]` | function | 679 | The cells of a table row, with or without its outer pipes. |
+| `ledger_rows(text) -> list[dict]` | function | 687 | The rows of the findings table: from its Id header to the next heading or table, |
+| `says_none(text) -> bool` | function | 712 | (no docstring) |
+| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 716 | (no docstring) |
+| `cmd_status(args, settings) -> int` | function | 756 | (no docstring) |
+| `run_gh(args) -> str` | function | 828 | (no docstring) |
+| `pr_view(number) -> dict` | function | 838 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 844 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 889 | (no docstring) |
+| `main(argv) -> int` | function | 919 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
 Components: phase.coder_pool
@@ -905,20 +932,21 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | `command(name, settings) -> tuple[list[str], str]` | function | 536 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
 | `preconditions(name) -> list[str]` | function | 550 | (no docstring) |
 | `cmd_run(args, settings) -> int` | function | 561 | (no docstring) |
-| `watch(root, out) -> int` | function | 592 | (no docstring) |
-| `rounds(paths) -> list[Path]` | function | 627 | (no docstring) |
-| `alive(pid) -> bool` | function | 639 | (no docstring) |
-| `run_state(run) -> str` | function | 647 | (no docstring) |
-| `split_row(line) -> list[str]` | function | 654 | The cells of a table row, with or without its outer pipes. |
-| `ledger_rows(text) -> list[dict]` | function | 662 | The rows of the findings table: from its Id header to the next heading or table, |
-| `says_none(text) -> bool` | function | 687 | (no docstring) |
-| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 691 | (no docstring) |
-| `cmd_status(args, settings) -> int` | function | 731 | (no docstring) |
-| `run_gh(args) -> str` | function | 803 | (no docstring) |
-| `pr_view(number) -> dict` | function | 813 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 819 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 864 | (no docstring) |
-| `main(argv) -> int` | function | 894 | (no docstring) |
+| `reviewer_command(argv, root, journal, run, sink, log)` | function | 594 | (no docstring) |
+| `watch(root, out, journal) -> int` | function | 618 | (no docstring) |
+| `rounds(paths) -> list[Path]` | function | 652 | (no docstring) |
+| `alive(pid) -> bool` | function | 664 | (no docstring) |
+| `run_state(run) -> str` | function | 672 | (no docstring) |
+| `split_row(line) -> list[str]` | function | 679 | The cells of a table row, with or without its outer pipes. |
+| `ledger_rows(text) -> list[dict]` | function | 687 | The rows of the findings table: from its Id header to the next heading or table, |
+| `says_none(text) -> bool` | function | 712 | (no docstring) |
+| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 716 | (no docstring) |
+| `cmd_status(args, settings) -> int` | function | 756 | (no docstring) |
+| `run_gh(args) -> str` | function | 828 | (no docstring) |
+| `pr_view(number) -> dict` | function | 838 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 844 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 889 | (no docstring) |
+| `main(argv) -> int` | function | 919 | (no docstring) |
 
 ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
 Components: phase.test_selection

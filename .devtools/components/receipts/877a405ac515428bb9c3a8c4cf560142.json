@@ -1,0 +1,63 @@
+{
+  "query": "review launch phase session hook",
+  "time": "2026-12-07T01:10:13.742712+00:00",
+  "head": "1610c6314ea38f5964690f0d11fbaa4f7c091291",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/disk-cleanup/scripts/disk_cleanup.py",
+      "symbols": [
+        "skills.disk-cleanup.scripts.disk_cleanup.history_row",
+        "skills.disk-cleanup.scripts.disk_cleanup.bare_shape",
+        "skills.disk-cleanup.scripts.disk_cleanup.measure",
+        "skills.disk-cleanup.scripts.disk_cleanup.member",
+        "skills.disk-cleanup.scripts.disk_cleanup.main_checkout"
+      ]
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.rule_check"
+    },
+    {
+      "kind": "component",
+      "id": "cleanup.scan"
+    },
+    {
+      "kind": "component",
+      "id": "handoff.notes"
+    },
+    {
+      "kind": "component",
+      "id": "migrate.from_gsd"
+    }
+  ],
+  "version": 1,
+  "id": "877a405ac515428bb9c3a8c4cf560142"
+}

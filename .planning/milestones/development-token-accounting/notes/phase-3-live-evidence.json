@@ -1,0 +1,90 @@
+{
+  "claude": {
+    "automated_review": {
+      "exit": 0,
+      "observations": 1,
+      "phase": "phase-3",
+      "review_sha256": "4517e5c91f494493e08e7e714b920924052f1cfa9e4bbfe03adf48ea20e49dd0",
+      "review_sha256_verified": true,
+      "usage_journal_sha256": "54b9504c35bf00e40eb42f42c24f8bf1ad87bdfb3cf3d6c4ed0196b08d1dbe5c"
+    },
+    "interactive_invocations": 2,
+    "interactive_journal_sha256": "b76f035c50e4a8614adc5997a6de71600604dde85b1ecf883c2828b5dc5b2bac",
+    "interactive_route": "bidirectional_stream",
+    "interactive_sessions": 1,
+    "interactive_turns": [
+      {
+        "measurement": "observed",
+        "model_basis": [
+          "transcript_model"
+        ],
+        "observations": 1,
+        "phase": "phase-1",
+        "status": "completed"
+      },
+      {
+        "measurement": "observed",
+        "model_basis": [
+          "transcript_model"
+        ],
+        "observations": 1,
+        "phase": "phase-2",
+        "status": "completed"
+      },
+      {
+        "measurement": "observed",
+        "model_basis": [
+          "transcript_model"
+        ],
+        "observations": 1,
+        "phase": "phase-3",
+        "status": "completed"
+      }
+    ],
+    "resumed_at_phase": "phase-3"
+  },
+  "codex": {
+    "automated_review": {
+      "exit": 0,
+      "observations": 1,
+      "phase": "phase-3",
+      "review_sha256": "e386b1fe43982f6e94e7859c6f727cbc53e82b8f9ee608c6cfb1cd3fa94d8d32",
+      "review_sha256_verified": true,
+      "usage_journal_sha256": "764ce006ca5e76abce6abfbc2c1d4f98d9501edaad5fdfd7637341d4b1c6c78f"
+    },
+    "interactive_invocations": 2,
+    "interactive_journal_sha256": "94848e150492fda38462b4dc5604078bdcd83e54ada4eb9f9ddefa2494c6c397",
+    "interactive_route": "app_server_stdio",
+    "interactive_sessions": 1,
+    "interactive_turns": [
+      {
+        "measurement": "observed",
+        "model_basis": [
+          "unknown"
+        ],
+        "observations": 1,
+        "phase": "phase-1",
+        "status": "completed"
+      },
+      {
+        "measurement": "observed",
+        "model_basis": [
+          "unknown"
+        ],
+        "observations": 1,
+        "phase": "phase-2",
+        "status": "completed"
+      },
+      {
+        "measurement": "observed",
+        "model_basis": [
+          "unknown"
+        ],
+        "observations": 1,
+        "phase": "phase-3",
+        "status": "completed"
+      }
+    ],
+    "resumed_at_phase": "phase-3"
+  }
+}
