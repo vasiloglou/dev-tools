@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the extraction call binder, module definitions and guard-aware witness sites for a source-visible wrapper.",
+  "files": [
+    "skills/components/scripts/python_reach.py"
+  ],
+  "receipts": [
+    "2f5973e5483b49a0b34f290bae68eb7c",
+    "25854bebf47b49f88bab8110d626ea73"
+  ],
+  "version": 1,
+  "id": "e958c1020d7c411b843b591d139ab236"
+}

@@ -1,0 +1,61 @@
+{
+  "query": "call binding proof witness guard",
+  "time": "2026-12-07T21:18:49.063561+00:00",
+  "head": "a6d85a0ae68492be7b5cd7bd0f8dc7ab84d86c70",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "components.reach"
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/python_reach.py",
+      "symbols": [
+        "skills.components.scripts.python_reach.CleanupBindings",
+        "skills.components.scripts.python_reach.frame_bindings",
+        "skills.components.scripts.python_reach.Extraction.context",
+        "skills.components.scripts.python_reach.Extraction.call",
+        "skills.components.scripts.python_reach.Extraction.call_globals"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.traceability",
+        "skills.phase.process-phase.scripts.phase_tool.experiment_call"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "25854bebf47b49f88bab8110d626ea73"
+}

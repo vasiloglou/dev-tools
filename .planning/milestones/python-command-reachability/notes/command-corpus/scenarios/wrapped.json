@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "console": "paper",
+  "argv": [
+    "wrapped"
+  ],
+  "targets": [
+    "paper.wrapping:handler"
+  ],
+  "expect_exit": 0,
+  "expect_stdout": ""
+}

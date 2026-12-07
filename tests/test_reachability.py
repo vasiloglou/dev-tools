@@ -1045,3 +1045,71 @@ def test_literal_import_invalidates_loader_after_cross_module_patch(tmp_path):
     report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "driver:run")
     assert not report["results"]
     assert report["gaps"]
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("factory, call, expects_handler, expects_gap", [
+    ("relay", "routed('input', done=True)", True, False),
+    ("guarded", "routed('input', done=True)", True, False),
+    ("guarded", "routed('input', done=False)", False, False),
+    ("never", "routed('input', done=True)", False, False),
+    ("rebound", "routed('input', done=True)", False, True),
+    ("relay\n@relay", "routed('input', done=True)", False, True),
+])
+def test_forwarding_decorator_witness_and_gaps(tmp_path, factory, call, expects_handler, expects_gap):
+    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
+    sample = source.read_text() + (
+        f"\n@{factory}\ndef routed(message, *, done=False):\n    handler()\n"
+        f"\ndef main():\n    {call}\n"
+    )
+    (tmp_path / "app.py").write_text(sample)
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "app:handler")
+    assert bool(report["results"]) is expects_handler
+    if expects_handler:
+        spans = report["results"][0]["sites"]
+        marks = {line_number for line_number, line in enumerate(sample.splitlines(), 1)
+                 if "return captured(" in line or line == "@" + factory or line.strip() == call}
+        actual = {int(span.split(":")[1]) for span in spans if span.startswith("app.py:")}
+        assert len(marks & actual) >= 3
+    if expects_gap:
+        assert any("decorat" in row["reason"] for row in report["gaps"])
+        advisory = run(tmp_path, "candidates", "--entry", "app:main")
+        assert advisory["candidates"]["app:handler"] == "gap-qualified"
+
+
+@requires_dispatch_gnd
+def test_forwarded_handler_from_shared_console_fixture(console_source):
+    repo, revision, scenarios = console_source
+    report = run(repo, "forward", "--revision", revision, "--scenario", str(scenarios / "wrapped.json"))
+    row, = [item for item in report["results"] if item["target"] == "paper.wrapping:handler"]
+    assert any(span.startswith("src/paper/wrapping.py:") for span in row["sites"])
+    assert any(span.startswith("src/paper/cli.py:") for span in row["sites"])
+
+
+@requires_dispatch_gnd
+def test_forwarding_decorator_passes_positional_and_keyword_bindings(tmp_path):
+    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
+    (tmp_path / "app.py").write_text(source.read_text() + """
+def first(): pass
+def second(): pass
+
+@relay
+def consume(callback, *, alternate):
+    callback()
+    alternate()
+
+def main():
+    consume(first, alternate=second)
+""")
+    report = run(tmp_path, "forward", "--entry", "app:main")
+    assert {"app:first", "app:second"} <= {row["target"] for row in report["results"]}
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("factory, reaches", [("relay", True), ("never", False), ("guarded", False)])
+def test_selected_decorated_console_root_respects_wrapper(tmp_path, factory, reaches):
+    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
+    (tmp_path / "app.py").write_text(source.read_text() + f"\n@{factory}\ndef main():\n    handler()\n")
+    (tmp_path / "pyproject.toml").write_text('[project.scripts]\nexample = "app:main"\n')
+    report = run(tmp_path, "reverse", "--console", "example", "--target", "app:handler")
+    assert bool(report["results"]) is reaches
