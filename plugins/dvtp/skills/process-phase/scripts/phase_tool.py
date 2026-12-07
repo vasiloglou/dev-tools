@@ -2835,14 +2835,21 @@ def decision_cells(row):
 # the opening and closing rules for an adjacent Markdown strike delimiter.
 APPROVAL_BOUNDARY = "\0"
 APPROVAL_TAG_NAME = r"[A-Za-z][A-Za-z0-9-]*"
+APPROVAL_HTML_SPACE = r"[ \t\r\n\f]"
 APPROVAL_ATTR = (
-    r"""[ \t]+[A-Za-z_:][A-Za-z0-9_.:-]*"""
-    r"""(?:[ \t]*=[ \t]*(?:[^ \t\r\n"'=<>`]+|"[^"]*"|'[^']*'))?"""
+    rf"{APPROVAL_HTML_SPACE}+[A-Za-z_:][A-Za-z0-9_.:-]*"
+    rf"""(?:{APPROVAL_HTML_SPACE}*={APPROVAL_HTML_SPACE}*(?:[^ \t\r\n\f"'=<>`]+|"[^"]*"|'[^']*'))?"""
+)
+# GitHub escapes these GFM tags but still renders markup between them.
+APPROVAL_FILTERED_TAG = re.compile(
+    rf"</?(?:iframe|noembed|noframes|plaintext|script|style|textarea|title|xmp)(?={APPROVAL_HTML_SPACE}|/?>)",
+    re.IGNORECASE,
 )
 APPROVAL_SPANS = re.compile(
     r"(?P<escaped>\\[\\<`~!\[\]])"
     r"|(?P<invisible><!--(?:>|->|.*?(?:--!?>|$))|<\?.*?\?>|<![A-Z]+[ \t]+[^>]*>|<!\[CDATA\[.*?\]\]>)"
-    rf"|</{APPROVAL_TAG_NAME}[ \t]*>|<{APPROVAL_TAG_NAME}(?:{APPROVAL_ATTR})*[ \t]*/?>"
+    rf"|(?P<html_tag></{APPROVAL_TAG_NAME}{APPROVAL_HTML_SPACE}*>"
+    rf"|<{APPROVAL_TAG_NAME}(?:{APPROVAL_ATTR})*{APPROVAL_HTML_SPACE}*/?>)"
     r"|(?P<ticks>`+)(?!`)(?P<code>.*?(?<!`)(?P=ticks)(?!`))?"
     r"|(?P<literal_lt><)"
     r"|(?P<label>!?\[|\])"
@@ -2857,9 +2864,6 @@ APPROVAL_STRIKE = re.compile(r"(?<![\\~])(?P<strike>~~?)(?![\s~]).*?(?<![\s\\~])
 
 class ApprovalText(HTMLParser):
     """Keep visible text and omit the contents of HTML strikethrough elements."""
-
-    # GitHub escapes script and style tags and still renders markup between them.
-    CDATA_CONTENT_ELEMENTS = ()
 
     def __init__(self):
         super().__init__(convert_charrefs=False)
@@ -2932,7 +2936,8 @@ def approval_inline_text(cell, marker):
         cursor = span.end()
         value = span[0]
         # Consume backslashes in pairs before considering code or link openers.
-        if span["escaped"] or span["invisible"]:
+        if (span["escaped"] or span["invisible"]
+                or (span["html_tag"] and APPROVAL_FILTERED_TAG.match(value))):
             value = APPROVAL_BOUNDARY
         elif span["code"] is not None:
             value = escape(value, quote=False).replace("~", APPROVAL_BOUNDARY)

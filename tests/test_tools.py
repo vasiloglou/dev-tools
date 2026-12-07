@@ -3277,7 +3277,24 @@ HIDDEN_APPROVAL_FORMATS = (
     '<a href="docs/page" data-note=a\u00a0b title="{}">Details</a>',
     "[details][{}]",
     "![{}][diagram]",
+    "<title><del>{}</del></title>",
+    "<plaintext><s>{}</s>",
 )
+
+
+def test_approval_markers_respect_strike_inside_filtered_html_tags():
+    spec = importlib.util.spec_from_file_location("phase_tool", ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
+    phase_tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(phase_tool)
+    marker = "hook-exception 01"
+    pattern = r"hook-exception \d+"
+    for tag in ("iframe", "noembed", "noframes", "plaintext", "script", "style", "textarea", "title", "xmp"):
+        opening = f'<{tag.upper()} data-note="fixture">'
+        closing = "" if tag == "plaintext" else f"</{tag}>"
+        assert phase_tool.approval_markers(opening + marker + closing, pattern) == [marker], tag
+        assert phase_tool.approval_markers(opening + f"<del>{marker}</del>" + closing, pattern) == [], tag
+    assert phase_tool.approval_markers(f"<del\x0cdata-note>{marker}</del>", pattern) == []
+    assert phase_tool.approval_markers(f"<del\x0bdata-note>{marker}</del>", pattern) == [marker]
 
 
 @pytest.mark.parametrize("approval_format", VISIBLE_APPROVAL_FORMATS)
