@@ -151,6 +151,7 @@ class Index:
 
         if "functools" in self.modules:
             self.cached.clear()  # A checkout-local module can shadow the standard library.
+        self.forwarders = forwarding_wrappers(self)
 
     def bind_import(self, mod, node, env):
         package = mod if self.modules[mod][0].stem == "__init__" else mod.rpartition(".")[0]
@@ -233,6 +234,155 @@ class Index:
         if val[0] == "definition" and initializing is None:
             return ("symbol", val[1])
         return val
+
+
+def suite_without_docstring(body):
+    if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
+        if isinstance(body[0].value.value, str):
+            return body[1:]
+    return body
+
+
+def wrapper_guard(test, keywords_name, supplied):
+    if isinstance(test, ast.Constant) and (test.value is None or type(test.value) is bool):
+        return bool(test.value)
+    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+        answer = wrapper_guard(test.operand, keywords_name, supplied)
+        return None if answer is None else not answer
+    if (isinstance(test, ast.Call) and isinstance(test.func, ast.Attribute)
+            and isinstance(test.func.value, ast.Name) and test.func.value.id == keywords_name
+            and test.func.attr == "get" and not test.keywords and len(test.args) in (1, 2)
+            and isinstance(test.args[0], ast.Constant) and isinstance(test.args[0].value, str)):
+        default = test.args[1] if len(test.args) == 2 else ast.Constant(None)
+        if isinstance(default, ast.Constant) and (default.value is None or type(default.value) is bool):
+            return None if supplied is None else supplied.get(test.args[0].value, bool(default.value))
+    raise ValueError("unmodeled wrapper guard")
+
+
+def forwarding_paths(body, captured, args_name, kwargs_name, supplied, *, validate=False, guards=()):
+    """Collect the guarded calls made by a small, side-effect-free wrapper suite."""
+    for position, stmt in enumerate(body):
+        if isinstance(stmt, ast.Pass):
+            continue
+        if isinstance(stmt, ast.If):
+            guard = wrapper_guard(stmt.test, kwargs_name, supplied)
+            branches = (stmt.body, stmt.orelse) if validate or guard is None else (stmt.body if guard else stmt.orelse,)
+            return [edge for branch in branches
+                    for edge in forwarding_paths(branch + body[position + 1:], captured, args_name, kwargs_name,
+                                                 supplied, validate=validate, guards=(*guards, stmt.test))]
+        if isinstance(stmt, ast.Return):
+            node = stmt.value
+            if node is None or isinstance(node, ast.Constant):
+                return []
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == captured
+                    and len(node.args) == len(node.keywords) == 1 and isinstance(node.args[0], ast.Starred)
+                    and isinstance(node.args[0].value, ast.Name) and node.args[0].value.id == args_name
+                    and node.keywords[0].arg is None and isinstance(node.keywords[0].value, ast.Name)
+                    and node.keywords[0].value.id == kwargs_name):
+                return [(*guards, node)]
+        raise ValueError("unmodeled forwarding wrapper")
+    return []
+
+
+def stable_binding(tree, name):
+    """Return the single module-level statement that can bind a name."""
+    match = None
+    for stmt in tree.body:
+        names = writes([stmt])
+        if "*" in names:
+            return None
+        if name in names:
+            if match is not None:
+                return None
+            match = stmt
+    return match
+
+
+def wraps_metadata(index, mod, tree, expression, captured, before):
+    if ("functools" in index.modules or not isinstance(expression, ast.Call)
+            or expression.keywords or len(expression.args) != 1 or not isinstance(expression.args[0], ast.Name)
+            or expression.args[0].id != captured):
+        return False
+    callee = expression.func
+    if isinstance(callee, ast.Name):
+        name, expected = callee.id, ("symbol", "functools:wraps")
+    elif isinstance(callee, ast.Attribute) and callee.attr == "wraps" and isinstance(callee.value, ast.Name):
+        name, expected = callee.value.id, ("module", "functools")
+    else:
+        return False
+    binding = stable_binding(tree, name)
+    return (isinstance(binding, (ast.Import, ast.ImportFrom)) and binding.lineno < before
+            and name != captured and index.names[mod].get(name) == expected)
+
+
+def wrapper_shape(index, mod, tree, factory, application):
+    names = factory.args
+    parameters = names.posonlyargs + names.args
+    if (factory.decorator_list or len(parameters) != 1 or names.vararg or names.kwarg or names.kwonlyargs
+            or names.defaults or factory.returns or parameters[0].annotation):
+        return None
+    captured = parameters[0].arg
+    body = suite_without_docstring(factory.body)
+    if (len(body) != 2 or not isinstance(body[0], ast.FunctionDef) or not isinstance(body[1], ast.Return)
+            or not isinstance(body[1].value, ast.Name) or body[1].value.id != body[0].name):
+        return None
+    wrapper = body[0]
+    formals = wrapper.args
+    if (wrapper.name == captured or wrapper.returns or not formals.vararg or not formals.kwarg
+            or formals.posonlyargs or formals.args or formals.kwonlyargs
+            or formals.vararg.annotation or formals.kwarg.annotation
+            or captured in {formals.vararg.arg, formals.kwarg.arg}):
+        return None
+    decorators = wrapper.decorator_list
+    if decorators and (len(decorators) != 1
+                       or not wraps_metadata(index, mod, tree, decorators[0], captured, application.lineno)
+                       or any(isinstance(part, ast.Name) and part.id == wrapper.name for part in ast.walk(decorators[0]))):
+        return None
+    body = suite_without_docstring(wrapper.body)
+    if sum(isinstance(part, ast.If) for stmt in body for part in ast.walk(stmt)) > 4:
+        return None
+    params = captured, formals.vararg.arg, formals.kwarg.arg
+    try:
+        forwarding_paths(body, *params, None, validate=True)
+    except ValueError:
+        return None
+    return body, params
+
+
+def forwarding_wrappers(index):
+    wrappers = {}
+    for key, definition in index.functions.items():
+        if not isinstance(definition, ast.FunctionDef) or len(definition.decorator_list) != 1:
+            continue
+        application = definition.decorator_list[0]
+        if not isinstance(application, ast.Name):
+            continue
+        mod = key.split(":", 1)[0]
+        path, tree = index.modules[mod]
+        factory = stable_binding(tree, application.id)
+        if not isinstance(factory, ast.FunctionDef) or factory.lineno >= definition.lineno:
+            continue
+        shape = wrapper_shape(index, mod, tree, factory, application)
+        if shape is not None:
+            wrappers[key] = path, application, *shape
+    return wrappers
+
+
+def missing_forwarded_arguments(definition, positional_count, provided_keywords):
+    formals = definition.args
+    positional = formals.posonlyargs + formals.args
+    required = {param.arg for param in positional[:len(positional) - len(formals.defaults)]}
+    required.update(param.arg for param, default in zip(formals.kwonlyargs, formals.kw_defaults) if default is None)
+    received = {param.arg for param in positional[:positional_count]} | set(provided_keywords)
+    return bool(required - received)
+
+
+def forwarding_sites(wrapper, supplied):
+    path, application, body, params = wrapper
+    choices = forwarding_paths(body, *params, supplied)
+    if not choices:
+        return []
+    return [site(path, part) for part in (application, *choices[0])]
 
 
 ARGV_STATE = "<console argv>"
@@ -417,7 +567,23 @@ class Extraction:
                 self.gap(owner, loc, "conditional import cache state")
             env[marker] = ("loaded",)
 
-    def analyze(self, root, argv=None):
+    def console_entry(self, root, loaded):
+        """Give a wrapped entry its own invocation node before following its body."""
+        definition = self.idx.functions[root]
+        wrapper = self.idx.forwarders.get(root)
+        if wrapper is None:
+            return self.execute(root, loaded)
+        entry = self.context((root, ("<decorated console>",), (), ()))
+        self.edges.pop((entry, "", root))
+        locations = forwarding_sites(wrapper, {})
+        if locations:
+            if missing_forwarded_arguments(definition, 0, ()):
+                self.gap(entry, locations[-1], "unmodeled argument binding")
+            else:
+                self.edge(entry, self.execute(root, loaded), locations)
+        return entry
+
+    def analyze(self, root, argv=None, console=False):
         loaded = {} if argv is None else {ARGV_STATE: ("argv", tuple(argv))}
         initializers = []
         # A function entry presupposes import-time execution of its package and module.
@@ -434,7 +600,7 @@ class Extraction:
                 if marker not in loaded:
                     initializers.append((self.execute(initial, loaded), anchor))
                     loaded[marker] = ("loaded",)
-        self.entry = self.execute(root, loaded)
+        self.entry = self.console_entry(root, loaded) if console else self.execute(root, loaded)
         for initial, anchor in initializers:
             self.edge(self.entry, initial, [anchor])
         # The worklist explores alternative import paths without a process-wide
@@ -542,7 +708,12 @@ class Extraction:
                 for annotation in [node.returns, *(a.annotation for a in ast.walk(node.args) if isinstance(a, ast.arg))]:
                     if annotation is not None:
                         self.expr(owner, mod, annotation, env)
-            if node.decorator_list:
+            key = f"{mod}:{node.name}"
+            modeled_wrapper = key in self.idx.forwarders and self.idx.functions.get(key) is node
+            if modeled_wrapper:
+                application = node.decorator_list[0]
+                self.edge(owner, f"{mod}:{application.id}", [site(path, application)])
+            elif node.decorator_list:
                 lose_argv(env)
                 self.gap(owner, loc, "definition-time decorator dispatch")
             if isinstance(node, ast.ClassDef) and (node.bases or node.keywords):
@@ -907,12 +1078,21 @@ class Extraction:
         if key in self.idx.functions:
             definition = self.idx.functions[key]
             cache_site = self.idx.cached.get(key)
-            if (definition.decorator_list and not cache_site) or isinstance(definition, ast.AsyncFunctionDef) or any(
+            wrapper = self.idx.forwarders.get(key)
+            if (definition.decorator_list and not cache_site and wrapper is None) or isinstance(definition, ast.AsyncFunctionDef) or any(
                     isinstance(n, (ast.Yield, ast.YieldFrom)) for n in ast.walk(definition)):
                 lose_argv(env)
                 self.deferred_calls[key].add((owner, loc))
                 self.gap(owner, loc, "decorated or deferred callable")
                 return UNKNOWN
+            forwarded = []
+            if wrapper is not None:
+                supplied = {kw.arg: bool(kw.value.value) if isinstance(kw.value, ast.Constant)
+                            and (kw.value.value is None or type(kw.value.value) is bool) else None
+                            for kw in node.keywords}
+                forwarded = forwarding_sites(wrapper, None if None in supplied else supplied)
+                if not forwarded:
+                    return UNKNOWN
             positional = definition.args.posonlyargs + definition.args.args
             formals = [a.arg for a in positional + definition.args.kwonlyargs]
             if (any(isinstance(a, ast.Starred) for a in node.args) or len(values) > len(positional)
@@ -920,8 +1100,13 @@ class Extraction:
                        for k in keywords)):
                 stale_module_arguments(env, (*values, *keywords.values()))
                 self.gap(owner, loc, "unmodeled argument binding")
+                if wrapper is not None:
+                    return UNKNOWN
                 arguments = ()
             else:
+                if wrapper is not None and missing_forwarded_arguments(definition, len(values), keywords):
+                    self.gap(owner, loc, "unmodeled argument binding")
+                    return UNKNOWN
                 arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
             # During initialization a queued invocation must read the bindings
             # at this call site, including through calls into another module.
@@ -932,13 +1117,13 @@ class Extraction:
                 origin = creation, dest
                 binding = self.field_origins.setdefault(origin, f"@field{len(self.field_origins)}")
                 self.field_calls.add((owner, invocation, binding, declaration))
-                self.field_conditions[owner, invocation, binding, declaration] = tuple(self.conditions + ([cache_site] if cache_site else []) + proof)
+                self.field_conditions[owner, invocation, binding, declaration] = tuple(self.conditions + forwarded + ([cache_site] if cache_site else []) + proof)
                 self.field_bindings.add((binding, declaration, dest))
             else:
                 if isinstance(node.func, ast.Name):
                     name = node.func.id
                     proof = self.idx.import_chain(mod, name, env.get(name)) + proof
-                self.edge(owner, dest, ([cache_site] if cache_site else []) + proof)
+                self.edge(owner, dest, forwarded + ([cache_site] if cache_site else []) + proof)
         elif key in self.idx.classes:
             lose_argv(env)
             fields = self.idx.positional_fields(key)
@@ -2234,7 +2419,7 @@ def report(args):
                 raise ValueError(f"unknown root: {entry}")
             extraction = Extraction(idx, loaders)
             invocation = [label.removeprefix("console:"), *argv] if argv is not None and label.startswith("console:") else None
-            extraction.analyze(entry, argv=invocation)
+            extraction.analyze(entry, argv=invocation, console=label.startswith("console:"))
             paths, unresolved, retained = infer(
                 extraction, registries, target if args["mode"] == "reverse" else None, audit)
             reached_gap_sites = {(extraction.owners.get(node, node), loc) for node, loc in unresolved}

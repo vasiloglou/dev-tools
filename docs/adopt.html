@@ -572,6 +572,17 @@ paper.idle:run  unseen</pre>
   src/paper/cli.py:12:15-12:44
   src/paper/cli.py:12:15-12:67
 unresolved literal importlib.import_module target at src/paper/cli.py:12:15-12:52</pre>
+    <h3 id="forwarding-wrapper">Read a forwarding-wrapper witness</h3>
+    <p>A supported wrapper’s evidence includes the decorator application and the captured function call. A separate query through a stacked decorator keeps its unresolved call gap.</p>
+    <pre>paper.wrapping:handler
+  src/paper/cli.py:15:7-15:35
+  src/paper/cli.py:16:15-16:46
+  src/paper/cli.py:16:15-16:62
+  src/paper/wrapping.py:39:1-39:6
+  src/paper/wrapping.py:13:15-13:40
+  src/paper/wrapping.py:45:11-45:40
+  src/paper/wrapping.py:41:4-41:13
+decorated or deferred callable at src/paper/unsupported.py:5:13-5:22</pre>
     <h3>Review dispatch gaps for a selected root</h3>
     <p>Add <code>--dispatch-root COMMAND</code> to the inspector to analyze the committed project at the selected root. The report counts distinct gaps and offers source-spanned declarations for matching stage tables and decorator registries. Reuse the suggested context in the same reachability query to check its conditional relationship.</p>
     <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --dispatch-root COMMAND --json</pre>

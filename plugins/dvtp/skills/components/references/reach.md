@@ -53,6 +53,12 @@ The revision-named form reads regular source files, package metadata and any rel
 
 A direct equality or inequality test on a known `sys.argv` index or integer slice can select a branch before the worker schedules its calls. A write or escape that makes the argument vector uncertain preserves alternative paths. The worker follows an unambiguous, bound `importlib.import_module` call with a literal absolute module name. A named call on that value cites the import and call spans. An import without a call establishes only initialization. Computed names and shadowed or ambiguous bindings preserve gaps.
 
+## Follow a source-visible forwarding wrapper
+
+The query recognizes a small synchronous decorator shape. A module-local factory accepts a function, defines a variadic wrapper and returns it. A supported wrapper forwards its positional and keyword arguments to the unchanged captured function. The witness identifies the decorator application, the call of the wrapper and the call of the captured function. If forwarding is guarded, the guard span stays in the witness. An ordinary argument mismatch remains unresolved.
+
+The standard-library `functools.wraps` pattern can preserve metadata on a supported wrapper. The call witness comes from the forwarding statement. A wrapper can return early without a handler witness. Rebinding, wildcard imports, unsupported effects and decorator stacks retain a dispatch gap. A selected console root with an unsupported wrapper retains its legacy body query and that gap. When the console entry itself is wrapped, the selected invocation supplies no Python call arguments.
+
 ## Dispatch context suggestions
 
 Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each

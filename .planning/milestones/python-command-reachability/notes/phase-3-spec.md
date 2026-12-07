@@ -33,3 +33,9 @@ Use the corpus-first approval gate and keep the literal argument and decorator r
 The milestone intake supplies the delegated spec approval and the one-initial and one-repair Claude Opus review budget. Adopt the guarded variadic wrapper grammar above. The approval instrument is the shared fixture with separately checked route expectations and eleven executable selectors. The predecessor corpus exited 1 with six failures and five matching controls. The missing cases cover actual forwarding and misattributed decorated roots.
 
 The reuse decision is `e958c1020d7c411b843b591d139ab236` from receipts `2f5973e5483b49a0b34f290bae68eb7c` and `25854bebf47b49f88bab8110d626ea73`. The implementability sweep verified that the existing call binder can receive original arguments and that the witness can carry decorator, guard and invocation spans without admitting a new public definition type. A console entry supplies no Python positional or keyword arguments.
+
+## Implementation findings
+
+The shared wrapped route now produces a handler witness in the shipped CLI. Known early returns and metadata-only wrappers produce no captured handler witness, including at selected console roots. Rebinding and stacked decorators retain named gaps. Original positional and keyword callbacks enter only through supported binding. Both delivered plugins and sync reproduce the route. The selected suite exited 0 with 239 passed. The staged replay gate covered all 49 cumulative and 10 phase-local obligations.
+
+The first review oracles reproduced four failures. A supported factory now has an explicit definition-time witness. Wildcard imports make the factory and wraps bindings uncertain. A console entry with an unsupported wrapper retains the legacy body query with a definition-time gap. These repairs keep the declared Phase 3 source grammar and legacy boundaries.

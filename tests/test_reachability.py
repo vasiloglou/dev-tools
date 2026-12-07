@@ -927,7 +927,8 @@ def test_console_locally_bound_alias_negative_index_and_inequality(console_sourc
 
 @requires_dispatch_gnd
 @pytest.mark.parametrize("layout", ["dvtm", "dvtp", "sync"])
-def test_pinned_static_scenario_through_delivery(console_source, layout):
+@pytest.mark.parametrize("case, target", [("render", "paper.render:run"), ("wrapped", "paper.wrapping:handler")])
+def test_pinned_static_scenario_through_delivery(console_source, layout, case, target):
     repo, revision, scenarios = console_source
     if layout == "sync":
         (repo / ".devtools.toml").write_text("""
@@ -949,9 +950,9 @@ dest = "scripts/python_reach.orm.json"
         cli = repo / "scripts/components_index.py"
     else:
         cli = ROOT / "plugins" / layout / "skills/components/scripts/components_index.py"
-    report = run(repo, "forward", "--revision", revision, "--scenario", str(scenarios / "render.json"), cli=cli)
+    report = run(repo, "forward", "--revision", revision, "--scenario", str(scenarios / f"{case}.json"), cli=cli)
     assert report["revision"] == revision
-    assert "paper.render:run" in {row["target"] for row in report["results"]}
+    assert target in {row["target"] for row in report["results"]}
 
 
 @requires_dispatch_gnd
@@ -1113,3 +1114,51 @@ def test_selected_decorated_console_root_respects_wrapper(tmp_path, factory, rea
     (tmp_path / "pyproject.toml").write_text('[project.scripts]\nexample = "app:main"\n')
     report = run(tmp_path, "reverse", "--console", "example", "--target", "app:handler")
     assert bool(report["results"]) is reaches
+
+
+@requires_dispatch_gnd
+def test_forwarding_wrong_arity_does_not_cite_body(tmp_path):
+    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
+    (tmp_path / "app.py").write_text(source.read_text() + """
+@relay
+def consume(required):
+    handler()
+
+def main():
+    consume()
+""")
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "app:handler")
+    assert not report["results"]
+    assert any("argument binding" in row["reason"] for row in report["gaps"])
+
+
+@requires_dispatch_gnd
+def test_forwarding_factory_has_definition_time_witness(tmp_path):
+    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
+    (tmp_path / "app.py").write_text(source.read_text() + "\ndef main():\n    packaged('x')\n")
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "app:relay")
+    witness, = report["results"]
+    line = (tmp_path / "app.py").read_text().splitlines().index("@relay") + 1
+    assert any(span.startswith(f"app.py:{line}:") for span in witness["sites"])
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("binding", ["relay", "wraps"])
+def test_forwarder_binding_after_star_import_stays_unknown(tmp_path, binding):
+    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
+    (tmp_path / "other.py").write_text(f"def {binding}(fn): return lambda *args, **kwargs: None\n")
+    (tmp_path / "app.py").write_text(source.read_text().replace("@relay\ndef packaged",
+        "from other import *\n\n@relay\ndef packaged") + "\ndef main(): packaged('x')\n")
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "app:handler")
+    assert not report["results"]
+    assert any("decorat" in row["reason"] for row in report["gaps"])
+
+
+@requires_dispatch_gnd
+def test_unsupported_console_wrapper_keeps_legacy_body_and_gap(tmp_path):
+    (tmp_path / "app.py").write_text(
+        "import click\ndef handler(): pass\n@click.command()\ndef main(): handler()\n")
+    (tmp_path / "pyproject.toml").write_text('[project.scripts]\nexample = "app:main"\n')
+    report = run(tmp_path, "reverse", "--console", "example", "--target", "app:handler")
+    assert report["results"]
+    assert any("decorat" in row["reason"] for row in report["gaps"])
