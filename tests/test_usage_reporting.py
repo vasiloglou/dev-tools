@@ -1,0 +1,108 @@
+"""Verify replay, independently calculated price scenarios and installed scripts."""
+
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "skills/coders/scripts/usage_accounting.py"
+RATES = ROOT / "examples/token-accounting-api-rates.json"
+
+
+def canonical(obj):
+    return (json.dumps(obj, indent=2, sort_keys=True) + "\n").encode()
+
+
+def event(label, provider, model, *, milestone="accounting", phase="phase-1", basis="reported",
+          tier="standard_short", ttl=None, tokens=(100, 40, 10, 20, 5)):
+    return {
+        "id": sha256(label.encode()).hexdigest(), "session": None,
+        "source_version": "synthetic-v1", "timestamp": "2026-12-06T12:00:00+00:00",
+        "harness": "codex" if provider == "openai" else "claude",
+        "provider": provider, "model": model, "model_basis": basis, "tier": tier, "cache_write_ttl": ttl,
+        "milestone": milestone, "phase": phase, "role": "implementation",
+        "scope": "phase" if phase else "project", "scope_basis": "explicit_binding",
+        "usage_basis": "observed",
+        "tokens": dict(zip(("fresh_input","cache_read","cache_write","output","reasoning_output"), tokens)),
+    }
+
+
+class UsageReportTest(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.base = Path(self.directory.name)
+        self.snapshot = self.base / "snapshot.json"
+        self.observations = [
+            event("openai", "openai", "gpt-6.2-sol", ttl="30m"),
+            event("anthropic", "anthropic", "claude-opus-4.8", phase="phase-2", ttl="5m",
+                  tokens=(50,40,10,10,3)),
+            event("unknown-ttl", "anthropic", "claude-opus-4.8", phase=None, milestone=None,
+                  tokens=(1,2,3,4,None)),
+            event("unknown-tier", "openai", "gpt-6.2-sol", milestone="other", tier=None, ttl="30m",
+                  tokens=(7,2,0,11,1)),
+            event("declared", "openai", "gpt-6.2-sol", basis="declared", ttl="30m",
+                  tokens=(5,0,0,3,1)),
+            event("missing-rate", "openai", "gpt-6.2-terra", ttl="30m", tokens=(3,0,0,2,1)),
+            event("unknown-output", "anthropic", "claude-opus-4.8", ttl="5m",
+                  tokens=(2,0,0,None,None)),
+        ]
+        self.data = {"schema_version":1, "start_utc":"2026-12-06", "end_utc":"2026-12-07",
+                     "capture_date":"2026-12-07", "sources":{}, "observations":self.observations,
+                     "issues":{}, "reviews":{"usage_join_status":"not_attempted"}}
+        self.write()
+
+    def write(self):
+        self.snapshot.write_bytes(canonical(self.data))
+        self.snapshot.chmod(0o600)
+
+    def call(self, *args, script=SCRIPT):
+        return subprocess.run([sys.executable,str(script),"report","--snapshot",str(self.snapshot),
+                               *map(str,args)], cwd=self.base, capture_output=True, text=True)
+
+    def test_api_equivalent_arithmetic_and_coverage(self):
+        outcome = self.call("--rollups","--prices",RATES)
+        self.assertEqual(outcome.returncode,0,outcome.stderr)
+        report=json.loads(outcome.stdout)
+        amounts=report["pricing"]
+        self.assertEqual(amounts["estimated_usd"],"0.0010115")
+        self.assertEqual(amounts["by_provider"],{"anthropic":"0.0005825","openai":"0.000429"})
+        self.assertEqual(amounts["priced_observations"],2)
+        self.assertEqual(amounts["unpriced"],{"missing_cache_write_ttl":1,"missing_rate":1,
+                                            "missing_tier":1,"unknown_tokens":1,"unmeasured_model":1})
+        self.assertEqual(report["totals"]["fresh_input"],{"known":168,"unknown_rows":0})
+        self.assertEqual(report["totals"]["output"],{"known":50,"unknown_rows":1})
+        rollups=report["rollups"]
+        self.assertEqual(rollups["project"]["observations"],7)
+        self.assertEqual(rollups["unassigned"]["observations"],1)
+        self.assertEqual([(row["milestone"],row["phase"],row["observations"]) for row in rollups["phases"]],
+                         [("accounting","phase-1",4),("accounting","phase-2",1),("other","phase-1",1)])
+
+    def test_identical_replay_from_both_installed_copies(self):
+        expected=sha256(self.snapshot.read_bytes()).hexdigest()
+        reference=self.call("--sha256",expected)
+        self.assertEqual(reference.returncode,0,reference.stderr)
+        for plugin in ("dvtm","dvtp"):
+            copy=ROOT/"plugins"/plugin/"skills/coders/scripts/usage_accounting.py"
+            output=self.call("--sha256",expected,script=copy)
+            self.assertEqual(output.returncode,0,output.stderr)
+            self.assertEqual(output.stdout,reference.stdout)
+        self.assertEqual(self.call("--sha256","0"*64).returncode,1)
+
+    def test_invalid_privacy_and_counter_shapes_are_refused(self):
+        self.observations[0]["tokens"]["output"]=-1
+        self.write()
+        invalid=self.call("--rollups")
+        self.assertEqual(invalid.returncode,1)
+        self.assertEqual(invalid.stdout,"")
+        self.observations[0]["tokens"]["output"]=20
+        self.data["issues"]["PRIVATE-SYNTHETIC-MARKER"]="/fixture/private/raw"
+        self.write()
+        leaked=self.call()
+        self.assertEqual(leaked.returncode,1)
+        self.assertNotIn("PRIVATE-SYNTHETIC-MARKER",leaked.stdout+leaked.stderr)
