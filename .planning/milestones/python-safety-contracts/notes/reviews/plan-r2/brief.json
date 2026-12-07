@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T04:24:41.676740+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/python-safety-contracts-plan.md",
+      "sha256": "82f05a2a77beb5fee5f58ff3856a9e3c7cb34e06a4f575fe77de6b74c5dafea3"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-1-spec.md",
+      "sha256": "d4ba7044bd8793f6938243d0b52808f2031413881ac0ad84c388051ffd5984e1"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/check-catalog.md",
+      "sha256": "ba09473413705ffc55b30a958cb2365f977995b149dd26251ab5a34d19bd366f"
+    }
+  ],
+  "head": "314499028d906e3ef41633959ef3b7af95fc7f5d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Which requirements, if any, are ambiguous, infeasible or missing a falsifiable acceptance case, especially when an agent resumes from a fresh checkout or changes the accepted tests together with the product? Verify against relevant repository files and cite specific consequences.",
+  "subject": "plan",
+  "version": 1
+}

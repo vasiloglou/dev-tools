@@ -1,0 +1,5 @@
+# Phase 3 review correction
+
+Delegated amendment under the recorded auto=true invocation, 2026-12-07. The Phase 3 review demonstrated a false green when the target adopted a required contract after the merge base. Keep enforcement anchored at the merge base, and require reconciliation before replay when a target policy or its trusted fixture bytes have since changed. This is an infrastructure/authority refusal with exit 2. It preserves a first adoption trial when both the target and the merge base are disabled.
+
+Reject directory inputs early, compare the reported pytest result name with the registered node, isolate the child home and bind the actual runner bytes independently of the adoption path. The pytest subprocess is a test tool operating inside the adopter’s trust boundary. A product deliberately impersonating the selected test or modifying the runner’s process remains a sandbox concern. Pytest config files are accepted as whole files. Semantic exemptions for unrelated config keys are deferred until there is an adopter with a compatible parser and corpus.

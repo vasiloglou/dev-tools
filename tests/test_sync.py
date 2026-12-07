@@ -1834,3 +1834,75 @@ def test_behind_checkout_delivers_the_launcher_from_its_upstream(behind, capsys)
     assert code == 0 and revision[:7] in err
     assert json.loads((project / ".devtools-receipt.json").read_text())["source"]["commit"] == revision
     assert (project / ".devtools/bin/dvt-python").stat().st_mode & 0o111
+
+@pytest.mark.parametrize(
+    ("data", "diagnostic"),
+    [(b'{"files":', "invalid JSON"), (b"\xff", "invalid UTF-8")],
+    ids=["truncated", "utf8"],
+)
+def test_safety_contract_bad_receipt_cli(project, data, diagnostic):
+    receipt = project / sync.RECEIPT
+    receipt.write_bytes(data)
+    result = subprocess.run(
+        [sys.executable, sync.__file__, "check", "--project", str(project), "--receipt-only"],
+        capture_output=True, text=True, timeout=10,
+    )
+    assert result.returncode == 2, result.stderr
+    assert str(receipt) in result.stderr and diagnostic + " in sync receipt" in result.stderr
+    assert "Traceback" not in result.stderr
+    assert receipt.read_bytes() == data
+
+@pytest.mark.parametrize("verb", ["apply", "survey", "compare"])
+def test_safety_contract_bad_receipt_consumers(source, project, capsys, verb):
+    receipt = project / sync.RECEIPT
+    receipt.write_bytes(b'{"files":')
+    before = {path.relative_to(project): path.read_bytes()
+              for path in project.rglob("*") if path.is_file()}
+    args = ["--dry-run"] if verb == "apply" else []
+    assert run(verb, "--project", project, "--source", source, "--as-is", *args) == 2
+    assert "invalid JSON in sync receipt" in capsys.readouterr().err
+    assert {path.relative_to(project): path.read_bytes()
+            for path in project.rglob("*") if path.is_file()} == before
+
+def test_safety_contract_receipt_controls(source, project, capsys):
+    assert run("check", "--project", project, "--receipt-only") == 2
+    receipt = project / sync.RECEIPT
+    receipt.write_text('{"files":{}}')
+    assert run("check", "--project", project, "--receipt-only") == 0
+    assert apply(source, project) == 0
+    (project / "tools/one.py").write_text("changed")
+    assert run("check", "--project", project, "--receipt-only") == 1
+    assert "tools/one.py: differs from the receipt" in capsys.readouterr().out
+
+@pytest.mark.parametrize("raw", [
+    "[]", "null", '\"x\"', "[1]", '{"files":[]}', '{"files":{"x":null}}',
+    '{"files":{"x":{}}}', '{"files":{"../outside":{"sha256":"' + "0" * 64 + '","mode":"0o644"}}}',
+    '{"shipped":{}}', '{"source":[]}',
+])
+def test_check_rejects_receipts_with_the_wrong_json_shape(project, capsys, raw):
+    receipt = project / sync.RECEIPT
+    receipt.write_text(raw)
+
+    assert run("check", "--project", project, "--receipt-only") == 2
+    error = capsys.readouterr().err
+    assert str(receipt) in error
+    assert "invalid sync receipt" in error
+    assert "Traceback" not in error
+
+@pytest.mark.parametrize("raw", [
+    b"[" * 5000 + b"]" * 5000,
+    b'{"files":{},"large":' + b"9" * 5000 + b"}",
+    b'{"files":{"a\\ud800":{"sha256":"' + b"0" * 64 + b'","mode":"0o644"}}}',
+], ids=["deep-json", "large-integer", "surrogate-path"])
+def test_receipt_parser_limits_are_controlled(project, raw):
+    receipt = project / sync.RECEIPT
+    receipt.write_bytes(raw)
+    result = subprocess.run(
+        [sys.executable, sync.__file__, "check", "--project", str(project), "--receipt-only"],
+        capture_output=True, text=True, timeout=10,
+    )
+    assert result.returncode == 2, result.stderr
+    assert "Traceback" not in result.stderr
+    assert str(receipt) in result.stderr
+    assert "invalid" in result.stderr
+    assert receipt.read_bytes() == raw

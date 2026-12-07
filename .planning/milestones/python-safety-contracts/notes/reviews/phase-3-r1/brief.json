@@ -1,0 +1,104 @@
+{
+  "base": "a8af3dc",
+  "claims": [],
+  "created": "2026-12-07T05:23:02.470335+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "76166d77d83bc3a8dc186eb5faec7bb64c9f159a3ba280c9de0b1b4dd39498a3"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "fb91cb44db7ec99cc455e14455dc36dff5d99d2406048b590b1e35bffb117d53"
+    },
+    {
+      "path": ".devtools/components/decisions/d328ed3916104954a442d861d535b24d.json",
+      "sha256": "047dc3624229c8065377b53cabee809e6330382bbeff1c53b75da23dd1e3b252"
+    },
+    {
+      "path": ".devtools/components/decisions/e957a74594e346649ec4acf5ed767b2e.json",
+      "sha256": "5d7d5cf9906a3fe6c72d385fb5e1371fbcb550b1194c2ee344c88d04a4f3c5f3"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "f2bce080af0c0a97b68ab9eaf4ab38e497588f142547d5f74b81faa79f73f53a"
+    },
+    {
+      "path": ".devtools/components/receipts/1fe53240afd3440eb378d316a43a2d99.json",
+      "sha256": "cf0f2cc6776eb8771799841cf70faa0260cd4a44cade71fc286284efd303bff0"
+    },
+    {
+      "path": ".devtools/components/receipts/468a57733d5e42a999f10f18ab314678.json",
+      "sha256": "37719f8da9feefcbe299caa771374ef4856dc51ce93b2171d4520d46ad4a30b6"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "32f3a386c6a95001218decab8b003509273439f064ffffc6ddd18e78318d10a3"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "0c354ac9a1ba2e3b1d3d290fed88973844d1247e6944c3372bc863ca572673c2"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "12c9dc46f102ee8c1da0e353c44f0f7468503e3c271f151ec9ed692add9519b0"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/SKILL.md",
+      "sha256": "d380401220a2ab8c23446842dc090f79511686e64508a7f44228baa5d3bca5b5"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/install.py",
+      "sha256": "0309767fbf3cabc85f764f4dfcd4bf8548f453781b43b71586afbce44a4dfc51"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/python_contracts.py",
+      "sha256": "2772956f71a6057e08a82d906e316d0bce062807545960dd4e9121cf944e4f52"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "da9fa79f86548851b7c5d333ea07adc92579e84d67f7c6c8d59b6a5eef1a1f00"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/SKILL.md",
+      "sha256": "a33699c3062b5e072f577879c8d91ee0506660d3b6410b0b42691eec3e0653bd"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/install.py",
+      "sha256": "0309767fbf3cabc85f764f4dfcd4bf8548f453781b43b71586afbce44a4dfc51"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/python_contracts.py",
+      "sha256": "2772956f71a6057e08a82d906e316d0bce062807545960dd4e9121cf944e4f52"
+    },
+    {
+      "path": "skills/commit-checks/SKILL.md",
+      "sha256": "515a82813e4b912cd6fbee03f0c4c8c0f52e9cde13e977f866df587d6d7be959"
+    },
+    {
+      "path": "skills/commit-checks/scripts/install.py",
+      "sha256": "0309767fbf3cabc85f764f4dfcd4bf8548f453781b43b71586afbce44a4dfc51"
+    },
+    {
+      "path": "skills/commit-checks/scripts/python_contracts.py",
+      "sha256": "2772956f71a6057e08a82d906e316d0bce062807545960dd4e9121cf944e4f52"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-3-spec.md",
+      "sha256": "88d045b207b1d615c76dcca911575a666d58cf9ee09fd8ff69cbd7d767ebff18"
+    },
+    {
+      "path": "tests/test_python_contracts.py",
+      "sha256": "b920b2107d0d3524b4b9e838358ffb22250d930a0156f7efde13bad7de8eb693"
+    }
+  ],
+  "head": "a8af3dc630bbe852a3708baef930cff873a147be",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the standalone Python safety contract replay against Phase 3 and the locked tests. Look for a proposed branch weakening its own expectation, stale or fake evidence treated as green, or an actual regression hidden at the public CLI. Reproduce material findings with small disposable inputs only. Focus on this phase and report separately anything that belongs to integration.",
+  "subject": "phase",
+  "version": 1
+}

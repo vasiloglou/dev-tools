@@ -223,9 +223,16 @@ def main():
                 git(repo,"update-ref",ref,result["head"])
                 result["head_ref"] = ref
             args.output.parent.mkdir(parents=True,exist_ok=True)
-            with tempfile.NamedTemporaryFile("w",dir=args.output.parent,delete=False) as out:
-                json.dump(result,out,sort_keys=True)
-            os.replace(out.name,args.output)
+            temporary = None
+            try:
+                with tempfile.NamedTemporaryFile("w",dir=args.output.parent,delete=False) as out:
+                    temporary = Path(out.name)
+                    json.dump(result,out,sort_keys=True)
+                os.replace(temporary,args.output)
+                temporary = None
+            finally:
+                if temporary is not None:
+                    temporary.unlink(missing_ok=True)
         if args.summary and "cumulative" in result:
             for key in ("cumulative","local"):
                 if key in result and "obligations" in result[key]:

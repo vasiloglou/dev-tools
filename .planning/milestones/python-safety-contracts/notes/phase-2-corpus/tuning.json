@@ -1,0 +1,42 @@
+[
+  {
+    "id": "decode-direct",
+    "source": "import json\ndef entry(raw):\n    return json.loads(raw)\n"
+  },
+  {
+    "id": "decode-helper",
+    "source": "from json import loads\ndef parse(raw):\n    return loads(raw)\ndef entry(raw):\n    return parse(raw)\n"
+  },
+  {
+    "id": "decode-catch",
+    "source": "import json\ndef entry(raw):\n    try:\n        return json.loads(raw)\n    except json.JSONDecodeError:\n        return None\n"
+  },
+  {
+    "id": "decode-helper-catch",
+    "source": "from json import loads\ndef parse(raw):\n    return loads(raw)\ndef entry(raw):\n    try:\n        return parse(raw)\n    except ValueError:\n        return None\n"
+  },
+  {
+    "id": "decode-dynamic",
+    "source": "def entry(callback, raw):\n    return callback(raw)\n"
+  },
+  {
+    "id": "temporary-direct",
+    "source": "import json\nimport os\nimport tempfile\ndef entry(data, path):\n    with tempfile.NamedTemporaryFile(\"w\", delete=False) as out:\n        json.dump(data, out)\n    os.replace(out.name, path)\n"
+  },
+  {
+    "id": "temporary-helper",
+    "source": "from tempfile import NamedTemporaryFile\nfrom os import replace\ndef publish(path):\n    with NamedTemporaryFile(delete=False) as out:\n        temp_name = out.name\n    replace(temp_name, path)\ndef entry(path):\n    publish(path)\n"
+  },
+  {
+    "id": "temporary-managed",
+    "source": "import os\nimport tempfile\nfrom pathlib import Path\ndef entry(path):\n    with tempfile.NamedTemporaryFile(delete=False) as out:\n        temp_name = Path(out.name)\n    try:\n        os.replace(temp_name, path)\n    finally:\n        temp_name.unlink(missing_ok=True)\n"
+  },
+  {
+    "id": "temporary-finally",
+    "source": "import json\nimport os\nimport tempfile\nfrom pathlib import Path\ndef entry(data, path):\n    temporary = None\n    try:\n        with tempfile.NamedTemporaryFile(\"w\", delete=False) as output:\n            temporary = Path(output.name)\n            json.dump(data, output)\n        os.replace(temporary, path)\n        temporary = None\n    finally:\n        if temporary is not None:\n            temporary.unlink(missing_ok=True)\n"
+  },
+  {
+    "id": "temporary-dynamic",
+    "source": "import tempfile\ndef entry(publish):\n    with tempfile.NamedTemporaryFile(delete=False) as output:\n        name = output.name\n    return publish(name)\n"
+  }
+]

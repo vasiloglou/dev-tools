@@ -609,3 +609,17 @@ def test_dispatch_inspection_queries_only_the_selected_committed_root(project):
     assert report["query"]["dispatch_context"]["suggestions"]
     assert git(repo, "write-tree") == index
     assert (repo / "src/demo/cli.py").read_text().startswith("def this working copy")
+
+def test_upgrade_refreshes_both_known_workflow_copies(project):
+    repo, _ = project
+    official = "skills/commit-checks/references/components-check.yml"
+    old = subprocess.check_output(
+        ["git", "-C", ROOT, "show", f"plugins-v0.1.58:plugins/dvtm/{official}"]
+    )
+    paths = (".github/workflows/components-check.yml", ".github/workflows/renamed.yml")
+    for path in paths:
+        put(repo, path, old)
+    base = save(repo)
+    refused = action(repo, "enable", "--target", base, "--root", "demo", plugin=PLUGIN, code=2)
+    assert "manual PR integration required" in refused
+    assert all((repo / path).read_bytes() == old for path in paths)

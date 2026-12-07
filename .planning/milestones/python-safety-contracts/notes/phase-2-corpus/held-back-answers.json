@@ -1,0 +1,22 @@
+{
+  "hb-decode-reraise": {
+    "rule": "escaping-json-decode",
+    "expected": "finding",
+    "why": "The helper's handler matches JSONDecodeError but its body is a bare raise, so the error leaves read(). The caller's except KeyError does not match it. Path: entry -> read -> json.loads. Ran in memory: entry('{bad') raises JSONDecodeError. This tests that a matching handler whose body re-raises is not treated as handling the error."
+  },
+  "hb-decode-convert": {
+    "rule": "escaping-json-decode",
+    "expected": "clear",
+    "why": "Both names come in through from-import aliases (loads as parse_json, JSONDecodeError as BadJson), with one local helper. The entry's lexical handler catches the error and raises RuntimeError from it, so no JSONDecodeError escapes; it survives only as __cause__. This is the same shape as the Phase 1 read_receipt repair. Ran in memory: raises RuntimeError whose cause is JSONDecodeError. A TypeError from non-str input is out of scope (JSON syntax only)."
+  },
+  "hb-temporary-swallowed": {
+    "rule": "temporary-publication-leak",
+    "expected": "finding",
+    "why": "This is a failed publication through a module alias (NamedTemporaryFile as scratch), a name alias (staged = handle.name) and one helper. When os.replace raises OSError (for example, the destination is a directory), the handler returns False and never removes staged, so the file survives. No exception escapes, so a checker that reports a leak only when an exception escapes will miss this case. The baseline reach_gate:main has the same shape (its outer except at reach_gate.py:233 catches OSError and TypeError at 0dd174e)."
+  },
+  "hb-temporary-transfer": {
+    "rule": "temporary-publication-leak",
+    "expected": "clear",
+    "why": "stage() hands ownership of the delete=False name to its named caller by an explicit return, before any write. The caller does the whole publication (open, json.dump, os.replace) inside try/except BaseException, which unlinks the name and re-raises. On success the name has been replaced away. Every failure after ownership passes is cleaned. This is the same pattern as write_atomic in devtools/sync.py:274-283. No unknown callback receives the name, so unresolved is wrong."
+  }
+}

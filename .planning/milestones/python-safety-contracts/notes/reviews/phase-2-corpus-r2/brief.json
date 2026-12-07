@@ -1,0 +1,32 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T04:54:21.796763+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-spec.md",
+      "sha256": "e4680931c01fa1a86608e6a6ed33242341169bea3a29d95c0175a4adcc27aceb"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-corpus/README.md",
+      "sha256": "36576609f498985a040bafa7a2a738014f567b625bf9cede6e91840de5831579"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-corpus/tuning.json",
+      "sha256": "b728d7daabe6bd21cf813942615c9ce55b860afdd8a0bd5757070c768c5f733c"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-2-corpus/tuning-answers.json",
+      "sha256": "5a50b90e2aa04a59ffffd6a5b4fb8c1c36530e05f75e530d0be11f94828da7a1"
+    }
+  ],
+  "head": "ccfb31defb19b6ab5235ca8f0015d1d237e599e0",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Validate these revised Phase 2 corpus labels and the narrow historical controls. As the independent reviewer, supply a replacement sealed holdback in exactly one fenced JSON block with keys sources and answers, as further specified in the question. sources must be four objects id and source, each containing standalone app.py for app:entry. answers must map each id to an object with rule and expected. Include one finding and one clear control per family. Use supported direct imports, aliases/one local helper, lexical handlers, simple cleanup or explicit ownership transfer. Respect the JSON syntax-only and failed-publication rule bounds. Keep all new source, expected answers and case discussion inside that JSON block so the author can see the verdict without reading the holdback. Outside it, give findings on the tuning corpus only, and a verdict line.",
+  "subject": "spec",
+  "version": 1
+}

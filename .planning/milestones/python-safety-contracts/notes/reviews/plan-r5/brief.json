@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T04:42:07.299633+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/python-safety-contracts-plan.md",
+      "sha256": "7e8650360f444a8c78cf17b6120b9575e0726f41c0998a05609e90ae7086b648"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/002-plan.md",
+      "sha256": "45fdf3f08faf42bd5cc61e0e8460a8fb4f4c6d01cf972dac916e63103fd742cc"
+    }
+  ],
+  "head": "0dd174e50b1c579e3f7db61429f16511613d39e7",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Is the owner-directed Phase 6 addition implementable with the previous five phases and the repository's publication rules? Check whether any change to phases 1\u20135 is required. Review only the amendment and its effect on close.",
+  "subject": "plan",
+  "version": 1
+}

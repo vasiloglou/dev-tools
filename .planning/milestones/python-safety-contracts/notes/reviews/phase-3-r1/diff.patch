@@ -1,0 +1,1165 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 15ffb67..92230dd 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -481,20 +481,20 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The component index
+ 
+ ### commits.check
+-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Remove temporary report output when publication fails and preserve the previous destination. Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points (reach_upgrade.py)
++- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Remove temporary report output when publication fails and preserve the previous destination. Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points (reach_upgrade.py) Select registered Python safety contracts from Git changes and replay the protected pytest cases against candidate product bytes (python_contracts.py).
+ - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
+ - status: canonical
+-- modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py, skills/commit-checks/scripts/reach_upgrade.py
++- modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py, skills/commit-checks/scripts/reach_upgrade.py, skills/commit-checks/scripts/python_contracts.py
+ - uses: (none)
+ - used_by: (none)
+ - runs: components.index, components.rules, phase.state
+ - run_by: commits.install, sync.copies
+ - also_runs: components.index, components.rules, phase.state
+-- tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py
++- tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py, tests/test_python_contracts.py
+ - reread: 2026-12-06. The upgrade inspector recognizes both current and former plugin IDs in project settings.
+ 
+ ### commits.install
+-- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync. Retain configured roots that resolve outside the growth scope, require explicit root choices before first adoption and prepare verified companion delivery, index refresh and an immutable GND trial in an isolated checkout (reach_adopt.py)
++- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver the plugin companions, including the reachability gate, classifier, verifier, probe and GND models, and report manual integration during sync. Retain configured roots that resolve outside the growth scope, require explicit root choices before first adoption and prepare verified companion delivery, index refresh and an immutable GND trial in an isolated checkout (reach_adopt.py) Deliver the standalone Python safety contract runner with the installed gate tools.
+ - verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness
+ - status: canonical
+ - modules: skills/commit-checks/scripts/install.py, skills/commit-checks/scripts/reach_adopt.py
+diff --git a/.devtools/components/decisions/d328ed3916104954a442d861d535b24d.json b/.devtools/components/decisions/d328ed3916104954a442d861d535b24d.json
+new file mode 100644
+index 0000000..656bc88
+--- /dev/null
++++ b/.devtools/components/decisions/d328ed3916104954a442d861d535b24d.json
+@@ -0,0 +1,12 @@
++{
++  "action": "adapt",
++  "reason": "Reuse the commit-checks Git view, path validation and reachability Snapshot. The existing evidence judge runs call probes rather than accepted pytest cases, so add a separate contract command in commits.check.",
++  "files": [
++    "skills/commit-checks/scripts/python_contracts.py"
++  ],
++  "receipts": [
++    "468a57733d5e42a999f10f18ab314678"
++  ],
++  "version": 1,
++  "id": "d328ed3916104954a442d861d535b24d"
++}
+diff --git a/.devtools/components/decisions/e957a74594e346649ec4acf5ed767b2e.json b/.devtools/components/decisions/e957a74594e346649ec4acf5ed767b2e.json
+new file mode 100644
+index 0000000..299d9c1
+--- /dev/null
++++ b/.devtools/components/decisions/e957a74594e346649ec4acf5ed767b2e.json
+@@ -0,0 +1,12 @@
++{
++  "action": "adapt",
++  "reason": "Use Snapshot and revision helpers without changing their reachability semantics. Select base-pinned public tests and materialize current product alongside accepted inputs.",
++  "files": [
++    "skills/commit-checks/scripts/python_contracts.py"
++  ],
++  "receipts": [
++    "1fe53240afd3440eb378d316a43a2d99"
++  ],
++  "version": 1,
++  "id": "e957a74594e346649ec4acf5ed767b2e"
++}
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 2db5161..807e120 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -157,13 +157,30 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `git(root, *args, optional)` | function | 22 | (no docstring) |
+-| `unit_location(root)` | function | 31 | The unit location and how the project acquired it. |
+-| `gnd_rows(root, passive)` | function | 50 | (no docstring) |
+-| `delivery_sources(origin, adoption)` | function | 63 | (no docstring) |
+-| `deliver(unit, adoption)` | function | 81 | (no docstring) |
+-| `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 100 | (no docstring) |
+-| `main()` | function | 159 | (no docstring) |
++| `git(root, *args, optional)` | function | 23 | (no docstring) |
++| `unit_location(root)` | function | 32 | The unit location and how the project acquired it. |
++| `gnd_rows(root, passive)` | function | 51 | (no docstring) |
++| `delivery_sources(origin, adoption)` | function | 64 | (no docstring) |
++| `deliver(unit, adoption)` | function | 82 | (no docstring) |
++| `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 101 | (no docstring) |
++| `main()` | function | 160 | (no docstring) |
++
++## skills.commit-checks.scripts.python_contracts — `skills/commit-checks/scripts/python_contracts.py`
++Components: commits.check
++Select and replay project-owned Python safety contracts on immutable Git input.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `policy(raw)` | function | 30 | Validate the entire policy before treating a missing case as a retirement. |
++| `tree_files(repo, rev)` | function | 70 | (no docstring) |
++| `within(name, roots)` | function | 80 | (no docstring) |
++| `controls(case)` | function | 84 | (no docstring) |
++| `case_digest(case, tree)` | function | 90 | (no docstring) |
++| `optional_prior(path)` | function | 96 | (no docstring) |
++| `replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area)` | function | 105 | Use base-pinned test files and configuration with candidate product bytes. |
++| `compare(repo, target, head, python, prior, inspect)` | function | 159 | (no docstring) |
++| `within_changes(changed, case)` | function | 224 | (no docstring) |
++| `main(argv)` | function | 230 | (no docstring) |
+ 
+ ## skills.commit-checks.scripts.reach_adopt — `skills/commit-checks/scripts/reach_adopt.py`
+ Components: commits.install
+diff --git a/.devtools/components/receipts/1fe53240afd3440eb378d316a43a2d99.json b/.devtools/components/receipts/1fe53240afd3440eb378d316a43a2d99.json
+new file mode 100644
+index 0000000..1c03f6e
+--- /dev/null
++++ b/.devtools/components/receipts/1fe53240afd3440eb378d316a43a2d99.json
+@@ -0,0 +1,77 @@
++{
++  "query": "snapshot git policy contract",
++  "time": "2026-12-07T05:21:02.079530+00:00",
++  "head": "79e57507e399d164242fa26a6d56ce7716aefc6d",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "module",
++      "id": "skills/coders/scripts/coders_tool.py",
++      "symbols": [
++        "skills.coders.scripts.coders_tool.text_sizes",
++        "skills.coders.scripts.coders_tool.git",
++        "skills.coders.scripts.coders_tool.trial_candidates",
++        "skills.coders.scripts.coders_tool.trial_git"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/phase_tool.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.phase_tool.rehearsal_snapshot",
++        "skills.phase.process-phase.scripts.phase_tool.checkout_root",
++        "skills.phase.process-phase.scripts.phase_tool.git",
++        "skills.phase.process-phase.scripts.phase_tool.dedup_legacy",
++        "skills.phase.process-phase.scripts.phase_tool.dedup_entry"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/coders/scripts/usage_accounting.py",
++      "symbols": [
++        "skills.coders.scripts.usage_accounting.git",
++        "skills.coders.scripts.usage_accounting.git_owner",
++        "skills.coders.scripts.usage_accounting.build_snapshot",
++        "skills.coders.scripts.usage_accounting.report",
++        "skills.coders.scripts.usage_accounting.write_private"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/commit-checks/scripts/check.py",
++      "symbols": [
++        "skills.commit-checks.scripts.check.git",
++        "skills.commit-checks.scripts.check.snapshot"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "1fe53240afd3440eb378d316a43a2d99"
++}
+diff --git a/.devtools/components/receipts/468a57733d5e42a999f10f18ab314678.json b/.devtools/components/receipts/468a57733d5e42a999f10f18ab314678.json
+new file mode 100644
+index 0000000..bc6f532
+--- /dev/null
++++ b/.devtools/components/receipts/468a57733d5e42a999f10f18ab314678.json
+@@ -0,0 +1,72 @@
++{
++  "query": "pinned test replay staged revision",
++  "time": "2026-12-07T05:21:01.231513+00:00",
++  "head": "79e57507e399d164242fa26a6d56ce7716aefc6d",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "module",
++      "id": "skills/commit-checks/scripts/reach_gate.py",
++      "symbols": [
++        "skills.commit-checks.scripts.reach_gate.pinned_locations",
++        "skills.commit-checks.scripts.reach_gate.pinned_verifier",
++        "skills.commit-checks.scripts.reach_gate.phase_tip"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/components_index.py",
++      "symbols": [
++        "skills.components.scripts.components_index.search_comparison",
++        "skills.components.scripts.components_index.search_views",
++        "skills.components.scripts.components_index.module_graph",
++        "skills.components.scripts.components_index.component_graph",
++        "skills.components.scripts.components_index.run_graph"
++      ]
++    },
++    {
++      "kind": "component",
++      "id": "commits.check"
++    },
++    {
++      "kind": "module",
++      "id": "skills/coders/scripts/coders_tool.py",
++      "symbols": [
++        "skills.coders.scripts.coders_tool.revisions",
++        "skills.coders.scripts.coders_tool.blame_intervals",
++        "skills.coders.scripts.coders_tool.text_sizes",
++        "skills.coders.scripts.coders_tool.measured_outcome",
++        "skills.coders.scripts.coders_tool.execute_trial"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "468a57733d5e42a999f10f18ab314678"
++}
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 1ec9b0b..a2d633d 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.60
++0.1.61
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 3317855..b73cb4e 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -537,6 +537,12 @@ next_step: discuss</pre></div>
+ <section class="wrap"><h2>Inspect Python reachability after upgrading</h2><p>Run the inspector from the trusted dev-tools checkout or installed plugin. Supply a full commit ID for offline comparison, or a current remote-tracking branch. Existing policy roots and thresholds survive adoption. The upgrade prepares companion files and the component index in a disposable checkout before publishing them. The report lists committed prerequisites, local edits and entry points that resolve at both revisions.</p><pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --json</pre>
+ <p>Choose a reported entry point. Use the Python interpreter from the project’s test environment to run the trial with the same target. A missing first-time selection exits 3 and returns the available choices as JSON.</p><pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND</pre>
+ <p>Review the listed paths before committing. An adoption trial reports missing evidence separately. Future pull requests enforce the policy once the base contains it. Run <code>decline --project .</code> to defer reminders and <code>reconsider --project .</code> to resume them.</p></section>
++  <section id="python-safety-contracts">
++    <h2>Replay registered Python contracts</h2>
++    <p>Use a version 1 <code>.devtools/python-safety.json</code> policy to associate a public promise with a pytest case and the paths that can invalidate it. The runner compares Git revisions and replays the accepted test and fixtures against candidate product bytes. Try this on a disposable project with its test interpreter.</p>
++    <pre><code>python3 .devtools/commit-checks/scripts/python_contracts.py compare --target origin/main --head HEAD --python .venv/bin/python</code></pre>
++    <p>The first enabling revision reports a trial. With a required contract in the protected base, exit 1 identifies a violation or unapproved test change, while exit 2 identifies a required result that was not verified.</p>
++  </section>
+ </main>
+ 
+ <footer><div class="wrap">
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 1599387..11df6ea 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.60",
++  "version": "0.1.61",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/SKILL.md b/plugins/dvtm/skills/commit-checks/SKILL.md
+index 58fdcb9..d8a5129 100644
+--- a/plugins/dvtm/skills/commit-checks/SKILL.md
++++ b/plugins/dvtm/skills/commit-checks/SKILL.md
+@@ -36,3 +36,8 @@ After updating the plugin, run its trusted `skills/commit-checks/scripts/reach_u
+ 3. Report the proposed SHA, changed paths, obligation count and evidence status. Review and commit the reported project files through the usual workflow. A first adoption with missing receipts is advisory. On an enabled base, missing evidence exits 1. For an explicit deferral run `decline --project .`; use `reconsider --project .` to resume prompts. Preserve custom workflow and hook decisions.
+ 
+ Invoke enable with the project's test Python (for example, .venv/bin/python) and the pinned GND executable on PATH. The enable invocation authorizes the replay in that environment. For automation, inspect returns next_actions. Enable with no existing policy and no selection exits 3 and lists selectable commands. Malformed configuration exits 2.
++
++
++## Standalone Python safety contracts
++
++Run `python_contracts.py compare --repo PROJECT --target TARGET --head HEAD --python TEST_PYTHON` beside the delivered commit-checks scripts. A version 1 `.devtools/python-safety.json` lists contracts, each with its stable ID, owner, promise, pytest node, watched source paths, accepted input paths and required flag. Only protected-base policy is enforced. On first adoption the comparison reports a trial. Use `--inspect` to compute selection without executing target code. A prior JSON result is a hint; run the selected case for current evidence.
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/install.py b/plugins/dvtm/skills/commit-checks/scripts/install.py
+index 2202668..3050138 100644
+--- a/plugins/dvtm/skills/commit-checks/scripts/install.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/install.py
+@@ -16,7 +16,8 @@ UNIT = Path(__file__).resolve().parents[1]
+ DEFAULT = Path(".devtools/commit-checks")
+ ORIGIN = "skills/commit-checks"
+ RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
+-           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py")
++           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py",
++           "scripts/python_contracts.py")
+ 
+ 
+ def git(root, *args, optional=False):
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/python_contracts.py b/plugins/dvtm/skills/commit-checks/scripts/python_contracts.py
+new file mode 100644
+index 0000000..1ca42ac
+--- /dev/null
++++ b/plugins/dvtm/skills/commit-checks/scripts/python_contracts.py
+@@ -0,0 +1,250 @@
++"""Select and replay project-owned Python safety contracts on immutable Git input."""
++
++import argparse
++import json
++import os
++from pathlib import Path
++import re
++import shutil
++import subprocess
++import sys
++import tempfile
++import time
++from xml.etree import ElementTree
++
++HERE = Path(__file__).resolve().parent
++if str(HERE) not in sys.path:
++    sys.path.insert(0, str(HERE))
++
++from check import git
++from reach_evidence import Snapshot, digest, safe
++from reach_gate import blob, commit, merge_base
++
++POLICY = ".devtools/python-safety.json"
++PYTEST_CONFIG = ("pytest.toml", ".pytest.toml", "pytest.ini", ".pytest.ini", "pyproject.toml", "tox.ini", "setup.cfg")
++GLOBAL_INPUTS = (*PYTEST_CONFIG, "uv.lock", "requirements.txt", "requirements.lock",
++                 ".python-version", "skills/commit-checks/scripts/python_contracts.py")
++CASE_FIELDS = {"id", "owner", "promise", "nodeid", "watch", "inputs", "required"}
++
++
++def policy(raw):
++    """Validate the entire policy before treating a missing case as a retirement."""
++    if raw is None:
++        return {}, []
++    data = json.loads(raw)
++    if (not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1
++            or set(data) - {"version", "contracts", "amendments"}):
++        raise ValueError("expected Python safety policy version 1")
++    cases, grants = data.get("contracts"), data.get("amendments", [])
++    if not isinstance(cases, list) or not isinstance(grants, list):
++        raise ValueError("contracts and amendments must be arrays")
++    accepted = {}
++    for case in cases:
++        if not isinstance(case, dict) or set(case) != CASE_FIELDS:
++            raise ValueError("invalid contract fields")
++        for field in ("id", "owner", "promise", "nodeid"):
++            if not isinstance(case[field], str) or not case[field].strip():
++                raise ValueError(f"missing contract {field}")
++        if case["id"] in accepted or type(case["required"]) is not bool:
++            raise ValueError(f"duplicate ID or invalid requirement: {case['id']}")
++        file, _, test = case["nodeid"].partition("::")
++        if not test or not safe(file).is_relative_to("tests") or Path(file).suffix != ".py":
++            raise ValueError("nodeid must name an explicit pytest case under tests/")
++        for field in ("watch", "inputs"):
++            values = case[field]
++            if (not isinstance(values, list) or not values or
++                    any(str(safe(item)) != item for item in values) or len(set(values)) != len(values)):
++                raise ValueError(f"{field} must list unique normalized repository-relative paths")
++        if file not in case["inputs"]:
++            raise ValueError("the pytest case file must be an accepted input")
++        accepted[case["id"]] = case
++    for grant in grants:
++        if (not isinstance(grant, dict) or set(grant) != {"id", "prior", "replacement"}
++                or grant["id"] not in accepted or any(
++                    not isinstance(grant[field], str) or not re.fullmatch("[0-9a-f]{64}", grant[field])
++                    for field in ("prior", "replacement"))):
++            raise ValueError("invalid protected amendment")
++    return accepted, grants
++
++
++def tree_files(repo, rev):
++    files = {}
++    for entry in git(repo, "ls-tree", "-rz", rev).split(b"\0"):
++        if entry:
++            meta, raw = entry.split(b"\t", 1)
++            mode, _, oid = meta.decode().split()
++            files[os.fsdecode(raw)] = (mode, oid)
++    return files
++
++
++def within(name, roots):
++    return any(Path(name).is_relative_to(root) for root in roots)
++
++
++def controls(case):
++    path = Path(case["nodeid"].partition("::")[0])
++    return {*case["inputs"], *PYTEST_CONFIG,
++            *(str(parent / "conftest.py") for parent in path.parents)}
++
++
++def case_digest(case, tree):
++    if case is None:
++        return digest(None)
++    return digest([case, {name: tree.get(name) for name in controls(case)}])
++
++
++def optional_prior(path):
++    if path is None:
++        return {}
++    data = json.loads(path.read_bytes())
++    if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("cases"), list):
++        raise ValueError("prior report is not a Python safety result")
++    return {row["id"]: row.get("binding") for row in data["cases"] if isinstance(row, dict) and "id" in row}
++
++
++def replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area):
++    """Use base-pinned test files and configuration with candidate product bytes."""
++    started = time.monotonic()
++    environment = {
++        "PATH": os.defpath,
++        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
++        "TMPDIR": str(area),
++    }
++    args = []
++    runtime = None
++    try:
++        runtime = subprocess.run([python, "-I", "--version"], capture_output=True, text=True,
++                                 env=environment, timeout=10, check=True).stdout.strip()
++        project = area / "project"
++        shutil.copytree(source, project)
++        for path in product_files:
++            if Path(path).parts[0] == "tests":
++                (project / safe(path)).unlink(missing_ok=True)
++        for path in sorted(controls_to_replace):
++            item = project / safe(path)
++            item.unlink(missing_ok=True)
++            if path not in controls(case):
++                continue
++            raw = blob(repo, accepted_rev, path, path in case["inputs"])
++            if raw is not None:
++                item.parent.mkdir(parents=True, exist_ok=True)
++                item.write_bytes(raw)
++        config = next((project / name for name in PYTEST_CONFIG if (project / name).is_file()), None)
++        if config is None:
++            config = project / "pytest.ini"
++            config.write_text("[pytest]\n", encoding="utf-8")
++        junit = area / "result.xml"
++        args = [python, "-I", "-B", "-m", "pytest", "-q", "-c", str(config),
++                "--confcutdir", str(project), "-o", f"pythonpath={project}",
++                "--junitxml", str(junit), "--", case["nodeid"]]
++        result = subprocess.run(args, cwd=project, env=environment, stdin=subprocess.DEVNULL,
++                                capture_output=True, text=True, timeout=30)
++        tests = ElementTree.parse(junit).findall(".//testcase")
++        if len(tests) != 1 or tests[0].find("skipped") is not None or tests[0].find("error") is not None:
++            verdict = "unverified"
++        elif result.returncode == 0 and tests[0].find("failure") is None:
++            verdict = "satisfied"
++        elif result.returncode == 1 and tests[0].find("failure") is not None:
++            verdict = "violation"
++        else:
++            verdict = "unverified"
++        return {"result": verdict, "exit": result.returncode, "runtime": runtime, "command": args,
++                "collected": len(tests), "executed": int(verdict in ("satisfied", "violation")),
++                "duration": round(time.monotonic() - started, 6)}
++    except (OSError, ValueError, ElementTree.ParseError, subprocess.SubprocessError) as error:
++        return {"result": "unverified", "exit": getattr(error, "returncode", None), "runtime": runtime,
++                "command": args, "reason": type(error).__name__, "duration": round(time.monotonic() - started, 6)}
++
++
++def compare(repo, target, head, python, prior=None, inspect=False):
++    tip = commit(repo, head)
++    base = merge_base(repo, commit(repo, target), tip)
++    raw = blob(repo, base, POLICY)
++    proposed = blob(repo, tip, POLICY)
++    report = {"version": 1, "base": base, "head": tip, "selected": 0, "cases": [],
++              "collected": 0, "executed": 0, "violations": 0, "unverified": 0}
++    if raw is None and proposed is None:
++        return 0, report | {"status": "disabled"}
++    trial = raw is None
++    report["policy"] = digest((proposed if trial else raw).decode())
++    before, grants = policy(proposed if trial else raw)
++    after, _ = policy(proposed)
++    old_tree, new_tree = tree_files(repo, base), tree_files(repo, tip)
++    changed = {name for name in old_tree.keys() | new_tree.keys() if old_tree.get(name) != new_tree.get(name)}
++    previous = optional_prior(prior)
++    status = 0
++    with tempfile.TemporaryDirectory(prefix="python-contracts-") as temporary:
++        area = Path(temporary).resolve()
++        snapshot = None
++        for name, accepted in sorted(before.items()):
++            candidate = after.get(name)
++            old_fingerprint = case_digest(accepted, new_tree if trial else old_tree)
++            new_fingerprint = case_digest(candidate, new_tree)
++            updated = old_fingerprint != new_fingerprint
++            authorized = updated and candidate is not None and {
++                "id": name, "prior": old_fingerprint, "replacement": new_fingerprint,
++            } in grants
++            if not (trial or updated or within_changes(changed, accepted)):
++                continue
++            pinned = candidate if authorized else accepted
++            accepted_rev = tip if trial or authorized else base
++            binding = digest([pinned, None if raw is None else raw.decode(), old_fingerprint, new_fingerprint, python,
++                              {p: oid for p, oid in new_tree.items() if within(p, pinned["watch"])
++                               or p in GLOBAL_INPUTS}])
++            inherited = previous.get(name)
++            row = {"id": name, "owner": pinned["owner"], "required": accepted["required"],
++                   "nodeid": pinned["nodeid"], "binding": binding, "accepted_inputs": old_fingerprint,
++                   "candidate_inputs": new_fingerprint,
++                   "evidence": "unavailable" if inherited is None else "matching hint" if inherited == binding else "stale",
++                   "policy_change": "approved" if authorized else "unapproved" if updated else "unchanged"}
++            if inspect:
++                row.update(result="unverified", reason="current replay required")
++            else:
++                if snapshot is None:
++                    snapshot = Snapshot(repo, tip, area / "candidate", [], [Path(".")])
++                control_paths = controls(accepted) | (controls(candidate) if candidate is not None else set())
++                directory = area / f"case-{len(report['cases'])}"
++                directory.mkdir()
++                row.update(replay(repo, snapshot.root, accepted_rev, pinned, control_paths, new_tree, python, directory))
++            report["cases"].append(row)
++            report["collected"] += row.get("collected", 0)
++            report["executed"] += row.get("executed", 0)
++            report["violations"] += int(row["result"] == "violation")
++            report["unverified"] += int(row["result"] == "unverified")
++            if trial and row["result"] == "unverified":
++                status = 2
++            elif row["required"]:
++                outcome = 2 if row["result"] == "unverified" else int(
++                    row["result"] == "violation" or row["policy_change"] == "unapproved")
++                status = max(status, outcome)
++    report["selected"] = len(report["cases"])
++    return (0 if trial and status == 1 else status), report | {"status": "trial" if trial else "enforced"}
++
++
++def within_changes(changed, case):
++    return bool(changed.intersection((*GLOBAL_INPUTS, *controls(case)))) or any(
++        within(path, case["watch"]) for path in changed
++    )
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    commands = parser.add_subparsers(dest="command", required=True)
++    cmd = commands.add_parser("compare")
++    cmd.add_argument("--repo", type=Path, default=Path.cwd())
++    cmd.add_argument("--target", required=True)
++    cmd.add_argument("--head", default="HEAD")
++    cmd.add_argument("--python", default=sys.executable)
++    cmd.add_argument("--prior", type=Path)
++    cmd.add_argument("--inspect", action="store_true")
++    args = parser.parse_args(argv)
++    try:
++        code, result = compare(args.repo.resolve(), args.target, args.head, args.python, args.prior, args.inspect)
++    except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as error:
++        code, result = 2, {"version": 1, "status": "unverified", "reason": str(error)}
++    print(json.dumps(result, sort_keys=True))
++    return code
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 8a5cc53..333d21b 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.60",
++  "version": "0.1.61",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/SKILL.md b/plugins/dvtp/skills/commit-checks/SKILL.md
+index 5ca75f2..4ec97bb 100644
+--- a/plugins/dvtp/skills/commit-checks/SKILL.md
++++ b/plugins/dvtp/skills/commit-checks/SKILL.md
+@@ -36,3 +36,8 @@ After updating the plugin, run its trusted `skills/commit-checks/scripts/reach_u
+ 3. Report the proposed SHA, changed paths, obligation count and evidence status. Review and commit the reported project files through the usual workflow. A first adoption with missing receipts is advisory. On an enabled base, missing evidence exits 1. For an explicit deferral run `decline --project .`; use `reconsider --project .` to resume prompts. Preserve custom workflow and hook decisions.
+ 
+ Invoke enable with the project's test Python (for example, .venv/bin/python) and the pinned GND executable on PATH. The enable invocation authorizes the replay in that environment. For automation, inspect returns next_actions. Enable with no existing policy and no selection exits 3 and lists selectable commands. Malformed configuration exits 2.
++
++
++## Standalone Python safety contracts
++
++Run `python_contracts.py compare --repo PROJECT --target TARGET --head HEAD --python TEST_PYTHON` beside the delivered commit-checks scripts. A version 1 `.devtools/python-safety.json` lists contracts, each with its stable ID, owner, promise, pytest node, watched source paths, accepted input paths and required flag. Only protected-base policy is enforced. On first adoption the comparison reports a trial. Use `--inspect` to compute selection without executing target code. A prior JSON result is a hint; run the selected case for current evidence.
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/install.py b/plugins/dvtp/skills/commit-checks/scripts/install.py
+index 2202668..3050138 100644
+--- a/plugins/dvtp/skills/commit-checks/scripts/install.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/install.py
+@@ -16,7 +16,8 @@ UNIT = Path(__file__).resolve().parents[1]
+ DEFAULT = Path(".devtools/commit-checks")
+ ORIGIN = "skills/commit-checks"
+ RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
+-           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py")
++           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py",
++           "scripts/python_contracts.py")
+ 
+ 
+ def git(root, *args, optional=False):
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/python_contracts.py b/plugins/dvtp/skills/commit-checks/scripts/python_contracts.py
+new file mode 100644
+index 0000000..1ca42ac
+--- /dev/null
++++ b/plugins/dvtp/skills/commit-checks/scripts/python_contracts.py
+@@ -0,0 +1,250 @@
++"""Select and replay project-owned Python safety contracts on immutable Git input."""
++
++import argparse
++import json
++import os
++from pathlib import Path
++import re
++import shutil
++import subprocess
++import sys
++import tempfile
++import time
++from xml.etree import ElementTree
++
++HERE = Path(__file__).resolve().parent
++if str(HERE) not in sys.path:
++    sys.path.insert(0, str(HERE))
++
++from check import git
++from reach_evidence import Snapshot, digest, safe
++from reach_gate import blob, commit, merge_base
++
++POLICY = ".devtools/python-safety.json"
++PYTEST_CONFIG = ("pytest.toml", ".pytest.toml", "pytest.ini", ".pytest.ini", "pyproject.toml", "tox.ini", "setup.cfg")
++GLOBAL_INPUTS = (*PYTEST_CONFIG, "uv.lock", "requirements.txt", "requirements.lock",
++                 ".python-version", "skills/commit-checks/scripts/python_contracts.py")
++CASE_FIELDS = {"id", "owner", "promise", "nodeid", "watch", "inputs", "required"}
++
++
++def policy(raw):
++    """Validate the entire policy before treating a missing case as a retirement."""
++    if raw is None:
++        return {}, []
++    data = json.loads(raw)
++    if (not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1
++            or set(data) - {"version", "contracts", "amendments"}):
++        raise ValueError("expected Python safety policy version 1")
++    cases, grants = data.get("contracts"), data.get("amendments", [])
++    if not isinstance(cases, list) or not isinstance(grants, list):
++        raise ValueError("contracts and amendments must be arrays")
++    accepted = {}
++    for case in cases:
++        if not isinstance(case, dict) or set(case) != CASE_FIELDS:
++            raise ValueError("invalid contract fields")
++        for field in ("id", "owner", "promise", "nodeid"):
++            if not isinstance(case[field], str) or not case[field].strip():
++                raise ValueError(f"missing contract {field}")
++        if case["id"] in accepted or type(case["required"]) is not bool:
++            raise ValueError(f"duplicate ID or invalid requirement: {case['id']}")
++        file, _, test = case["nodeid"].partition("::")
++        if not test or not safe(file).is_relative_to("tests") or Path(file).suffix != ".py":
++            raise ValueError("nodeid must name an explicit pytest case under tests/")
++        for field in ("watch", "inputs"):
++            values = case[field]
++            if (not isinstance(values, list) or not values or
++                    any(str(safe(item)) != item for item in values) or len(set(values)) != len(values)):
++                raise ValueError(f"{field} must list unique normalized repository-relative paths")
++        if file not in case["inputs"]:
++            raise ValueError("the pytest case file must be an accepted input")
++        accepted[case["id"]] = case
++    for grant in grants:
++        if (not isinstance(grant, dict) or set(grant) != {"id", "prior", "replacement"}
++                or grant["id"] not in accepted or any(
++                    not isinstance(grant[field], str) or not re.fullmatch("[0-9a-f]{64}", grant[field])
++                    for field in ("prior", "replacement"))):
++            raise ValueError("invalid protected amendment")
++    return accepted, grants
++
++
++def tree_files(repo, rev):
++    files = {}
++    for entry in git(repo, "ls-tree", "-rz", rev).split(b"\0"):
++        if entry:
++            meta, raw = entry.split(b"\t", 1)
++            mode, _, oid = meta.decode().split()
++            files[os.fsdecode(raw)] = (mode, oid)
++    return files
++
++
++def within(name, roots):
++    return any(Path(name).is_relative_to(root) for root in roots)
++
++
++def controls(case):
++    path = Path(case["nodeid"].partition("::")[0])
++    return {*case["inputs"], *PYTEST_CONFIG,
++            *(str(parent / "conftest.py") for parent in path.parents)}
++
++
++def case_digest(case, tree):
++    if case is None:
++        return digest(None)
++    return digest([case, {name: tree.get(name) for name in controls(case)}])
++
++
++def optional_prior(path):
++    if path is None:
++        return {}
++    data = json.loads(path.read_bytes())
++    if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("cases"), list):
++        raise ValueError("prior report is not a Python safety result")
++    return {row["id"]: row.get("binding") for row in data["cases"] if isinstance(row, dict) and "id" in row}
++
++
++def replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area):
++    """Use base-pinned test files and configuration with candidate product bytes."""
++    started = time.monotonic()
++    environment = {
++        "PATH": os.defpath,
++        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
++        "TMPDIR": str(area),
++    }
++    args = []
++    runtime = None
++    try:
++        runtime = subprocess.run([python, "-I", "--version"], capture_output=True, text=True,
++                                 env=environment, timeout=10, check=True).stdout.strip()
++        project = area / "project"
++        shutil.copytree(source, project)
++        for path in product_files:
++            if Path(path).parts[0] == "tests":
++                (project / safe(path)).unlink(missing_ok=True)
++        for path in sorted(controls_to_replace):
++            item = project / safe(path)
++            item.unlink(missing_ok=True)
++            if path not in controls(case):
++                continue
++            raw = blob(repo, accepted_rev, path, path in case["inputs"])
++            if raw is not None:
++                item.parent.mkdir(parents=True, exist_ok=True)
++                item.write_bytes(raw)
++        config = next((project / name for name in PYTEST_CONFIG if (project / name).is_file()), None)
++        if config is None:
++            config = project / "pytest.ini"
++            config.write_text("[pytest]\n", encoding="utf-8")
++        junit = area / "result.xml"
++        args = [python, "-I", "-B", "-m", "pytest", "-q", "-c", str(config),
++                "--confcutdir", str(project), "-o", f"pythonpath={project}",
++                "--junitxml", str(junit), "--", case["nodeid"]]
++        result = subprocess.run(args, cwd=project, env=environment, stdin=subprocess.DEVNULL,
++                                capture_output=True, text=True, timeout=30)
++        tests = ElementTree.parse(junit).findall(".//testcase")
++        if len(tests) != 1 or tests[0].find("skipped") is not None or tests[0].find("error") is not None:
++            verdict = "unverified"
++        elif result.returncode == 0 and tests[0].find("failure") is None:
++            verdict = "satisfied"
++        elif result.returncode == 1 and tests[0].find("failure") is not None:
++            verdict = "violation"
++        else:
++            verdict = "unverified"
++        return {"result": verdict, "exit": result.returncode, "runtime": runtime, "command": args,
++                "collected": len(tests), "executed": int(verdict in ("satisfied", "violation")),
++                "duration": round(time.monotonic() - started, 6)}
++    except (OSError, ValueError, ElementTree.ParseError, subprocess.SubprocessError) as error:
++        return {"result": "unverified", "exit": getattr(error, "returncode", None), "runtime": runtime,
++                "command": args, "reason": type(error).__name__, "duration": round(time.monotonic() - started, 6)}
++
++
++def compare(repo, target, head, python, prior=None, inspect=False):
++    tip = commit(repo, head)
++    base = merge_base(repo, commit(repo, target), tip)
++    raw = blob(repo, base, POLICY)
++    proposed = blob(repo, tip, POLICY)
++    report = {"version": 1, "base": base, "head": tip, "selected": 0, "cases": [],
++              "collected": 0, "executed": 0, "violations": 0, "unverified": 0}
++    if raw is None and proposed is None:
++        return 0, report | {"status": "disabled"}
++    trial = raw is None
++    report["policy"] = digest((proposed if trial else raw).decode())
++    before, grants = policy(proposed if trial else raw)
++    after, _ = policy(proposed)
++    old_tree, new_tree = tree_files(repo, base), tree_files(repo, tip)
++    changed = {name for name in old_tree.keys() | new_tree.keys() if old_tree.get(name) != new_tree.get(name)}
++    previous = optional_prior(prior)
++    status = 0
++    with tempfile.TemporaryDirectory(prefix="python-contracts-") as temporary:
++        area = Path(temporary).resolve()
++        snapshot = None
++        for name, accepted in sorted(before.items()):
++            candidate = after.get(name)
++            old_fingerprint = case_digest(accepted, new_tree if trial else old_tree)
++            new_fingerprint = case_digest(candidate, new_tree)
++            updated = old_fingerprint != new_fingerprint
++            authorized = updated and candidate is not None and {
++                "id": name, "prior": old_fingerprint, "replacement": new_fingerprint,
++            } in grants
++            if not (trial or updated or within_changes(changed, accepted)):
++                continue
++            pinned = candidate if authorized else accepted
++            accepted_rev = tip if trial or authorized else base
++            binding = digest([pinned, None if raw is None else raw.decode(), old_fingerprint, new_fingerprint, python,
++                              {p: oid for p, oid in new_tree.items() if within(p, pinned["watch"])
++                               or p in GLOBAL_INPUTS}])
++            inherited = previous.get(name)
++            row = {"id": name, "owner": pinned["owner"], "required": accepted["required"],
++                   "nodeid": pinned["nodeid"], "binding": binding, "accepted_inputs": old_fingerprint,
++                   "candidate_inputs": new_fingerprint,
++                   "evidence": "unavailable" if inherited is None else "matching hint" if inherited == binding else "stale",
++                   "policy_change": "approved" if authorized else "unapproved" if updated else "unchanged"}
++            if inspect:
++                row.update(result="unverified", reason="current replay required")
++            else:
++                if snapshot is None:
++                    snapshot = Snapshot(repo, tip, area / "candidate", [], [Path(".")])
++                control_paths = controls(accepted) | (controls(candidate) if candidate is not None else set())
++                directory = area / f"case-{len(report['cases'])}"
++                directory.mkdir()
++                row.update(replay(repo, snapshot.root, accepted_rev, pinned, control_paths, new_tree, python, directory))
++            report["cases"].append(row)
++            report["collected"] += row.get("collected", 0)
++            report["executed"] += row.get("executed", 0)
++            report["violations"] += int(row["result"] == "violation")
++            report["unverified"] += int(row["result"] == "unverified")
++            if trial and row["result"] == "unverified":
++                status = 2
++            elif row["required"]:
++                outcome = 2 if row["result"] == "unverified" else int(
++                    row["result"] == "violation" or row["policy_change"] == "unapproved")
++                status = max(status, outcome)
++    report["selected"] = len(report["cases"])
++    return (0 if trial and status == 1 else status), report | {"status": "trial" if trial else "enforced"}
++
++
++def within_changes(changed, case):
++    return bool(changed.intersection((*GLOBAL_INPUTS, *controls(case)))) or any(
++        within(path, case["watch"]) for path in changed
++    )
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    commands = parser.add_subparsers(dest="command", required=True)
++    cmd = commands.add_parser("compare")
++    cmd.add_argument("--repo", type=Path, default=Path.cwd())
++    cmd.add_argument("--target", required=True)
++    cmd.add_argument("--head", default="HEAD")
++    cmd.add_argument("--python", default=sys.executable)
++    cmd.add_argument("--prior", type=Path)
++    cmd.add_argument("--inspect", action="store_true")
++    args = parser.parse_args(argv)
++    try:
++        code, result = compare(args.repo.resolve(), args.target, args.head, args.python, args.prior, args.inspect)
++    except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as error:
++        code, result = 2, {"version": 1, "status": "unverified", "reason": str(error)}
++    print(json.dumps(result, sort_keys=True))
++    return code
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/skills/commit-checks/SKILL.md b/skills/commit-checks/SKILL.md
+index cd519e0..6aeedf4 100644
+--- a/skills/commit-checks/SKILL.md
++++ b/skills/commit-checks/SKILL.md
+@@ -34,3 +34,8 @@ After updating the plugin, run its trusted `skills/commit-checks/scripts/reach_u
+ 3. Report the proposed SHA, changed paths, obligation count and evidence status. Review and commit the reported project files through the usual workflow. A first adoption with missing receipts is advisory. On an enabled base, missing evidence exits 1. For an explicit deferral run `decline --project .`; use `reconsider --project .` to resume prompts. Preserve custom workflow and hook decisions.
+ 
+ Invoke enable with the project's test Python (for example, .venv/bin/python) and the pinned GND executable on PATH. The enable invocation authorizes the replay in that environment. For automation, inspect returns next_actions. Enable with no existing policy and no selection exits 3 and lists selectable commands. Malformed configuration exits 2.
++
++
++## Standalone Python safety contracts
++
++Run `python_contracts.py compare --repo PROJECT --target TARGET --head HEAD --python TEST_PYTHON` beside the delivered commit-checks scripts. A version 1 `.devtools/python-safety.json` lists contracts, each with its stable ID, owner, promise, pytest node, watched source paths, accepted input paths and required flag. Only protected-base policy is enforced. On first adoption the comparison reports a trial. Use `--inspect` to compute selection without executing target code. A prior JSON result is a hint; run the selected case for current evidence.
+diff --git a/skills/commit-checks/scripts/install.py b/skills/commit-checks/scripts/install.py
+index 2202668..3050138 100644
+--- a/skills/commit-checks/scripts/install.py
++++ b/skills/commit-checks/scripts/install.py
+@@ -16,7 +16,8 @@ UNIT = Path(__file__).resolve().parents[1]
+ DEFAULT = Path(".devtools/commit-checks")
+ ORIGIN = "skills/commit-checks"
+ RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
+-           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py")
++           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py",
++           "scripts/python_contracts.py")
+ 
+ 
+ def git(root, *args, optional=False):
+diff --git a/skills/commit-checks/scripts/python_contracts.py b/skills/commit-checks/scripts/python_contracts.py
+new file mode 100644
+index 0000000..1ca42ac
+--- /dev/null
++++ b/skills/commit-checks/scripts/python_contracts.py
+@@ -0,0 +1,250 @@
++"""Select and replay project-owned Python safety contracts on immutable Git input."""
++
++import argparse
++import json
++import os
++from pathlib import Path
++import re
++import shutil
++import subprocess
++import sys
++import tempfile
++import time
++from xml.etree import ElementTree
++
++HERE = Path(__file__).resolve().parent
++if str(HERE) not in sys.path:
++    sys.path.insert(0, str(HERE))
++
++from check import git
++from reach_evidence import Snapshot, digest, safe
++from reach_gate import blob, commit, merge_base
++
++POLICY = ".devtools/python-safety.json"
++PYTEST_CONFIG = ("pytest.toml", ".pytest.toml", "pytest.ini", ".pytest.ini", "pyproject.toml", "tox.ini", "setup.cfg")
++GLOBAL_INPUTS = (*PYTEST_CONFIG, "uv.lock", "requirements.txt", "requirements.lock",
++                 ".python-version", "skills/commit-checks/scripts/python_contracts.py")
++CASE_FIELDS = {"id", "owner", "promise", "nodeid", "watch", "inputs", "required"}
++
++
++def policy(raw):
++    """Validate the entire policy before treating a missing case as a retirement."""
++    if raw is None:
++        return {}, []
++    data = json.loads(raw)
++    if (not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1
++            or set(data) - {"version", "contracts", "amendments"}):
++        raise ValueError("expected Python safety policy version 1")
++    cases, grants = data.get("contracts"), data.get("amendments", [])
++    if not isinstance(cases, list) or not isinstance(grants, list):
++        raise ValueError("contracts and amendments must be arrays")
++    accepted = {}
++    for case in cases:
++        if not isinstance(case, dict) or set(case) != CASE_FIELDS:
++            raise ValueError("invalid contract fields")
++        for field in ("id", "owner", "promise", "nodeid"):
++            if not isinstance(case[field], str) or not case[field].strip():
++                raise ValueError(f"missing contract {field}")
++        if case["id"] in accepted or type(case["required"]) is not bool:
++            raise ValueError(f"duplicate ID or invalid requirement: {case['id']}")
++        file, _, test = case["nodeid"].partition("::")
++        if not test or not safe(file).is_relative_to("tests") or Path(file).suffix != ".py":
++            raise ValueError("nodeid must name an explicit pytest case under tests/")
++        for field in ("watch", "inputs"):
++            values = case[field]
++            if (not isinstance(values, list) or not values or
++                    any(str(safe(item)) != item for item in values) or len(set(values)) != len(values)):
++                raise ValueError(f"{field} must list unique normalized repository-relative paths")
++        if file not in case["inputs"]:
++            raise ValueError("the pytest case file must be an accepted input")
++        accepted[case["id"]] = case
++    for grant in grants:
++        if (not isinstance(grant, dict) or set(grant) != {"id", "prior", "replacement"}
++                or grant["id"] not in accepted or any(
++                    not isinstance(grant[field], str) or not re.fullmatch("[0-9a-f]{64}", grant[field])
++                    for field in ("prior", "replacement"))):
++            raise ValueError("invalid protected amendment")
++    return accepted, grants
++
++
++def tree_files(repo, rev):
++    files = {}
++    for entry in git(repo, "ls-tree", "-rz", rev).split(b"\0"):
++        if entry:
++            meta, raw = entry.split(b"\t", 1)
++            mode, _, oid = meta.decode().split()
++            files[os.fsdecode(raw)] = (mode, oid)
++    return files
++
++
++def within(name, roots):
++    return any(Path(name).is_relative_to(root) for root in roots)
++
++
++def controls(case):
++    path = Path(case["nodeid"].partition("::")[0])
++    return {*case["inputs"], *PYTEST_CONFIG,
++            *(str(parent / "conftest.py") for parent in path.parents)}
++
++
++def case_digest(case, tree):
++    if case is None:
++        return digest(None)
++    return digest([case, {name: tree.get(name) for name in controls(case)}])
++
++
++def optional_prior(path):
++    if path is None:
++        return {}
++    data = json.loads(path.read_bytes())
++    if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("cases"), list):
++        raise ValueError("prior report is not a Python safety result")
++    return {row["id"]: row.get("binding") for row in data["cases"] if isinstance(row, dict) and "id" in row}
++
++
++def replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area):
++    """Use base-pinned test files and configuration with candidate product bytes."""
++    started = time.monotonic()
++    environment = {
++        "PATH": os.defpath,
++        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
++        "TMPDIR": str(area),
++    }
++    args = []
++    runtime = None
++    try:
++        runtime = subprocess.run([python, "-I", "--version"], capture_output=True, text=True,
++                                 env=environment, timeout=10, check=True).stdout.strip()
++        project = area / "project"
++        shutil.copytree(source, project)
++        for path in product_files:
++            if Path(path).parts[0] == "tests":
++                (project / safe(path)).unlink(missing_ok=True)
++        for path in sorted(controls_to_replace):
++            item = project / safe(path)
++            item.unlink(missing_ok=True)
++            if path not in controls(case):
++                continue
++            raw = blob(repo, accepted_rev, path, path in case["inputs"])
++            if raw is not None:
++                item.parent.mkdir(parents=True, exist_ok=True)
++                item.write_bytes(raw)
++        config = next((project / name for name in PYTEST_CONFIG if (project / name).is_file()), None)
++        if config is None:
++            config = project / "pytest.ini"
++            config.write_text("[pytest]\n", encoding="utf-8")
++        junit = area / "result.xml"
++        args = [python, "-I", "-B", "-m", "pytest", "-q", "-c", str(config),
++                "--confcutdir", str(project), "-o", f"pythonpath={project}",
++                "--junitxml", str(junit), "--", case["nodeid"]]
++        result = subprocess.run(args, cwd=project, env=environment, stdin=subprocess.DEVNULL,
++                                capture_output=True, text=True, timeout=30)
++        tests = ElementTree.parse(junit).findall(".//testcase")
++        if len(tests) != 1 or tests[0].find("skipped") is not None or tests[0].find("error") is not None:
++            verdict = "unverified"
++        elif result.returncode == 0 and tests[0].find("failure") is None:
++            verdict = "satisfied"
++        elif result.returncode == 1 and tests[0].find("failure") is not None:
++            verdict = "violation"
++        else:
++            verdict = "unverified"
++        return {"result": verdict, "exit": result.returncode, "runtime": runtime, "command": args,
++                "collected": len(tests), "executed": int(verdict in ("satisfied", "violation")),
++                "duration": round(time.monotonic() - started, 6)}
++    except (OSError, ValueError, ElementTree.ParseError, subprocess.SubprocessError) as error:
++        return {"result": "unverified", "exit": getattr(error, "returncode", None), "runtime": runtime,
++                "command": args, "reason": type(error).__name__, "duration": round(time.monotonic() - started, 6)}
++
++
++def compare(repo, target, head, python, prior=None, inspect=False):
++    tip = commit(repo, head)
++    base = merge_base(repo, commit(repo, target), tip)
++    raw = blob(repo, base, POLICY)
++    proposed = blob(repo, tip, POLICY)
++    report = {"version": 1, "base": base, "head": tip, "selected": 0, "cases": [],
++              "collected": 0, "executed": 0, "violations": 0, "unverified": 0}
++    if raw is None and proposed is None:
++        return 0, report | {"status": "disabled"}
++    trial = raw is None
++    report["policy"] = digest((proposed if trial else raw).decode())
++    before, grants = policy(proposed if trial else raw)
++    after, _ = policy(proposed)
++    old_tree, new_tree = tree_files(repo, base), tree_files(repo, tip)
++    changed = {name for name in old_tree.keys() | new_tree.keys() if old_tree.get(name) != new_tree.get(name)}
++    previous = optional_prior(prior)
++    status = 0
++    with tempfile.TemporaryDirectory(prefix="python-contracts-") as temporary:
++        area = Path(temporary).resolve()
++        snapshot = None
++        for name, accepted in sorted(before.items()):
++            candidate = after.get(name)
++            old_fingerprint = case_digest(accepted, new_tree if trial else old_tree)
++            new_fingerprint = case_digest(candidate, new_tree)
++            updated = old_fingerprint != new_fingerprint
++            authorized = updated and candidate is not None and {
++                "id": name, "prior": old_fingerprint, "replacement": new_fingerprint,
++            } in grants
++            if not (trial or updated or within_changes(changed, accepted)):
++                continue
++            pinned = candidate if authorized else accepted
++            accepted_rev = tip if trial or authorized else base
++            binding = digest([pinned, None if raw is None else raw.decode(), old_fingerprint, new_fingerprint, python,
++                              {p: oid for p, oid in new_tree.items() if within(p, pinned["watch"])
++                               or p in GLOBAL_INPUTS}])
++            inherited = previous.get(name)
++            row = {"id": name, "owner": pinned["owner"], "required": accepted["required"],
++                   "nodeid": pinned["nodeid"], "binding": binding, "accepted_inputs": old_fingerprint,
++                   "candidate_inputs": new_fingerprint,
++                   "evidence": "unavailable" if inherited is None else "matching hint" if inherited == binding else "stale",
++                   "policy_change": "approved" if authorized else "unapproved" if updated else "unchanged"}
++            if inspect:
++                row.update(result="unverified", reason="current replay required")
++            else:
++                if snapshot is None:
++                    snapshot = Snapshot(repo, tip, area / "candidate", [], [Path(".")])
++                control_paths = controls(accepted) | (controls(candidate) if candidate is not None else set())
++                directory = area / f"case-{len(report['cases'])}"
++                directory.mkdir()
++                row.update(replay(repo, snapshot.root, accepted_rev, pinned, control_paths, new_tree, python, directory))
++            report["cases"].append(row)
++            report["collected"] += row.get("collected", 0)
++            report["executed"] += row.get("executed", 0)
++            report["violations"] += int(row["result"] == "violation")
++            report["unverified"] += int(row["result"] == "unverified")
++            if trial and row["result"] == "unverified":
++                status = 2
++            elif row["required"]:
++                outcome = 2 if row["result"] == "unverified" else int(
++                    row["result"] == "violation" or row["policy_change"] == "unapproved")
++                status = max(status, outcome)
++    report["selected"] = len(report["cases"])
++    return (0 if trial and status == 1 else status), report | {"status": "trial" if trial else "enforced"}
++
++
++def within_changes(changed, case):
++    return bool(changed.intersection((*GLOBAL_INPUTS, *controls(case)))) or any(
++        within(path, case["watch"]) for path in changed
++    )
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    commands = parser.add_subparsers(dest="command", required=True)
++    cmd = commands.add_parser("compare")
++    cmd.add_argument("--repo", type=Path, default=Path.cwd())
++    cmd.add_argument("--target", required=True)
++    cmd.add_argument("--head", default="HEAD")
++    cmd.add_argument("--python", default=sys.executable)
++    cmd.add_argument("--prior", type=Path)
++    cmd.add_argument("--inspect", action="store_true")
++    args = parser.parse_args(argv)
++    try:
++        code, result = compare(args.repo.resolve(), args.target, args.head, args.python, args.prior, args.inspect)
++    except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as error:
++        code, result = 2, {"version": 1, "status": "unverified", "reason": str(error)}
++    print(json.dumps(result, sort_keys=True))
++    return code
++
++
++if __name__ == "__main__":
++    sys.exit(main())

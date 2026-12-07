@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T05:13:07.456010+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": "skills/components/scripts/python_reach.py",
+      "sha256": "fecb98ca6c9ebd6daa67d086d194ed518b5ea8c524105d1ba9850c29b1036507"
+    },
+    {
+      "path": "tests/test_python_safety_review.py",
+      "sha256": "9a13a2fb3515692eeeda2cb7ce5a805f1a7ff2f561f1e3b7b4326ab0f4645e37"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-2-r2/FINDINGS.md",
+      "sha256": "3838e247c53107ebc7c41cd26040bf0453e0a031c53b3e47fe736b924cadb105"
+    }
+  ],
+  "head": "c55ee61d791438cb4d8fbff2d4af808b8bd3d8cf",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Short focused re-review of the Phase 2 product repairs. Check whether r2 F1\u2013F6 are resolved or exposed as unresolved as intended, and whether any verified blocker remains within the already approved limited advisory contract. Do not review unrelated files or run the full suite.",
+  "subject": "spec",
+  "version": 1
+}

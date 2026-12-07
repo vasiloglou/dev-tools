@@ -448,6 +448,7 @@ def main():
     group.add_argument("--range", dest="revisions", metavar="BASE..TIP")
     group.add_argument("--doctor-gnd", action="store_true")
     parser.add_argument("--passive", action="store_true")
+    parser.add_argument("--safety-python", default=sys.executable)
     args = parser.parse_args()
     try:
         repo = Path(os.fsdecode(git(args.root, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve()
@@ -492,6 +493,14 @@ def main():
                                    [sys.executable,"-I",gate,"pr","--target",start,"--head",stop,"--summary"])
             else:
                 print(report["detail"])
+            safety = ".devtools/python-safety.json"
+            if any(git(repo,"ls-tree",ref,"--",safety) for ref in [*common,start,stop]):
+                runner = Path(__file__).with_name("python_contracts.py")
+                if not runner.is_file():
+                    raise ValueError("enabled Python safety policy needs the commit-checks runner")
+                status = max(status, run_check(repo,env,"cumulative Python safety",
+                    [sys.executable,"-I",runner,"compare","--repo",repo,"--target",start,
+                     "--head",stop,"--python",args.safety_python,"--trusted"]))
         for sha, parent, merge in comparisons:
             print("checking", sha or "staged tree", flush=True)
             with tempfile.TemporaryDirectory(prefix="commit-checks-") as directory:

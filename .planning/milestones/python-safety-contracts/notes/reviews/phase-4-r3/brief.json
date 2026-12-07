@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T05:46:51.530095+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": "skills/dev-handoff/scripts/handoff.py",
+      "sha256": "8573b4db2c7d71674bda1688582e7fd390c5106ac5bca88956e96281272b8b38"
+    },
+    {
+      "path": "tests/test_python_safety_workflow_review.py",
+      "sha256": "f5dd8a2dd01656b18210d93e180b1b4db6b11559615deaae6f73df6ab3dd6331"
+    }
+  ],
+  "head": "850bd4a9e010976defe84025d362393f83081ac3",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Confirm just the two Phase 4 follow-up repairs: recovery must not direct the owner to the staged green candidate launcher, and an alternate interpreter must appear in the actual replay. Check the two named tests and give the concise verdict.",
+  "subject": "spec",
+  "version": 1
+}

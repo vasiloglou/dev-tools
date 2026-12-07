@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T04:29:30.771069+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/python-safety-contracts-plan.md",
+      "sha256": "2b3208905381e576b76e6c442fb13a78a9c95181a94fe6b15037de3275cc3000"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-1-spec.md",
+      "sha256": "4a85c43a2d66c4856f4b7b7de9b0c5f9c8addade3d4c6e25ab691d7a89b7dd87"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/check-catalog.md",
+      "sha256": "ba09473413705ffc55b30a958cb2365f977995b149dd26251ab5a34d19bd366f"
+    }
+  ],
+  "head": "314499028d906e3ef41633959ef3b7af95fc7f5d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Is this revised working-tree plan ready for the owner plan gate? Judge the files by their brief digests. Check whether the prior findings in notes/reviews/plan-r2/FINDINGS.md are resolved, whether the phase gates are implementable, and whether any remaining issue would change a concrete outcome. Distinguish planning from future implementation.",
+  "subject": "plan",
+  "version": 1
+}

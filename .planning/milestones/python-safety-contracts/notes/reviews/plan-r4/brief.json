@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T04:32:17.604942+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/python-safety-contracts-plan.md",
+      "sha256": "85cd7e9d16919ba826f74f2b74ebbca3e05d521af60dc8447231ef06ccbbba8f"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-1-spec.md",
+      "sha256": "b0128f4943a9783b41fdcde39cb4b3d3132b0b5c39a6cbd07d4c9868e95d9fd3"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/check-catalog.md",
+      "sha256": "ba09473413705ffc55b30a958cb2365f977995b149dd26251ab5a34d19bd366f"
+    }
+  ],
+  "head": "314499028d906e3ef41633959ef3b7af95fc7f5d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the exact corrected working-tree draft for the owner plan gate. In particular, do base-pinned replay, candidate-written checkpoint handling and individual baseline cases resolve the three findings from plan-r3, and is any concrete approval blocker left?",
+  "subject": "plan",
+  "version": 1
+}

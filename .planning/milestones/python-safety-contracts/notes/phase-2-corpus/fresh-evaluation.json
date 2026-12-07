@@ -1,0 +1,226 @@
+[
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "tuning",
+    "id": "decode-direct",
+    "rule": "escaping-json-decode",
+    "expected": "finding",
+    "observed": "finding"
+  },
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "tuning",
+    "id": "decode-helper",
+    "rule": "escaping-json-decode",
+    "expected": "finding",
+    "observed": "finding"
+  },
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "tuning",
+    "id": "decode-catch",
+    "rule": "escaping-json-decode",
+    "expected": "clear",
+    "observed": "clear"
+  },
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "tuning",
+    "id": "decode-helper-catch",
+    "rule": "escaping-json-decode",
+    "expected": "clear",
+    "observed": "clear"
+  },
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "tuning",
+    "id": "decode-dynamic",
+    "rule": "escaping-json-decode",
+    "expected": "unresolved",
+    "observed": "unresolved"
+  },
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "tuning",
+    "id": "temporary-direct",
+    "rule": "temporary-publication-leak",
+    "expected": "finding",
+    "observed": "finding"
+  },
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "tuning",
+    "id": "temporary-helper",
+    "rule": "temporary-publication-leak",
+    "expected": "finding",
+    "observed": "finding"
+  },
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "tuning",
+    "id": "temporary-managed",
+    "rule": "temporary-publication-leak",
+    "expected": "clear",
+    "observed": "clear"
+  },
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "tuning",
+    "id": "temporary-finally",
+    "rule": "temporary-publication-leak",
+    "expected": "clear",
+    "observed": "clear"
+  },
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "tuning",
+    "id": "temporary-dynamic",
+    "rule": "temporary-publication-leak",
+    "expected": "unresolved",
+    "observed": "unresolved"
+  },
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "fresh holdback",
+    "id": "hb2-decode-else-clause",
+    "rule": "escaping-json-decode",
+    "expected": "finding",
+    "observed": "finding"
+  },
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "fresh holdback",
+    "id": "hb2-decode-through-finally",
+    "rule": "escaping-json-decode",
+    "expected": "clear",
+    "observed": "clear"
+  },
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "fresh holdback",
+    "id": "hb2-temporary-unguarded-dump",
+    "rule": "temporary-publication-leak",
+    "expected": "finding",
+    "observed": "finding"
+  },
+  {
+    "checker_tree": "d6a9368abfed8b915b332a05c1b46943d6cf2d2b",
+    "partition": "fresh holdback",
+    "id": "hb2-temporary-handler-remove",
+    "rule": "temporary-publication-leak",
+    "expected": "clear",
+    "observed": "clear"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "tuning",
+    "id": "decode-direct",
+    "rule": "escaping-json-decode",
+    "expected": "finding",
+    "observed": "finding"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "tuning",
+    "id": "decode-helper",
+    "rule": "escaping-json-decode",
+    "expected": "finding",
+    "observed": "finding"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "tuning",
+    "id": "decode-catch",
+    "rule": "escaping-json-decode",
+    "expected": "clear",
+    "observed": "clear"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "tuning",
+    "id": "decode-helper-catch",
+    "rule": "escaping-json-decode",
+    "expected": "clear",
+    "observed": "clear"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "tuning",
+    "id": "decode-dynamic",
+    "rule": "escaping-json-decode",
+    "expected": "unresolved",
+    "observed": "unresolved"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "tuning",
+    "id": "temporary-direct",
+    "rule": "temporary-publication-leak",
+    "expected": "finding",
+    "observed": "finding"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "tuning",
+    "id": "temporary-helper",
+    "rule": "temporary-publication-leak",
+    "expected": "finding",
+    "observed": "finding"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "tuning",
+    "id": "temporary-managed",
+    "rule": "temporary-publication-leak",
+    "expected": "clear",
+    "observed": "clear"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "tuning",
+    "id": "temporary-finally",
+    "rule": "temporary-publication-leak",
+    "expected": "clear",
+    "observed": "clear"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "tuning",
+    "id": "temporary-dynamic",
+    "rule": "temporary-publication-leak",
+    "expected": "unresolved",
+    "observed": "unresolved"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "fresh holdback",
+    "id": "hb2-decode-else-clause",
+    "rule": "escaping-json-decode",
+    "expected": "finding",
+    "observed": "finding"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "fresh holdback",
+    "id": "hb2-decode-through-finally",
+    "rule": "escaping-json-decode",
+    "expected": "clear",
+    "observed": "clear"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "fresh holdback",
+    "id": "hb2-temporary-unguarded-dump",
+    "rule": "temporary-publication-leak",
+    "expected": "finding",
+    "observed": "finding"
+  },
+  {
+    "checker_tree": "ff15ead77a5afc10d3b6ab3085950104496d9b90",
+    "partition": "fresh holdback",
+    "id": "hb2-temporary-handler-remove",
+    "rule": "temporary-publication-leak",
+    "expected": "clear",
+    "observed": "clear"
+  }
+]

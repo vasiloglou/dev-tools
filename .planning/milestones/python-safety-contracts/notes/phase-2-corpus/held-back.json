@@ -1,0 +1,18 @@
+[
+  {
+    "id": "hb-decode-reraise",
+    "source": "import json\ndef read(text):\n    try:\n        return json.loads(text)\n    except json.JSONDecodeError:\n        raise\ndef entry(text):\n    try:\n        return read(text)\n    except KeyError:\n        return None\n"
+  },
+  {
+    "id": "hb-decode-convert",
+    "source": "from json import loads as parse_json, JSONDecodeError as BadJson\ndef load(text):\n    return parse_json(text)\ndef entry(text):\n    try:\n        return load(text)\n    except BadJson as error:\n        raise RuntimeError(\"invalid settings\") from error\n"
+  },
+  {
+    "id": "hb-temporary-swallowed",
+    "source": "import os\nfrom tempfile import NamedTemporaryFile as scratch\ndef publish(text, path):\n    with scratch(\"w\", delete=False) as handle:\n        handle.write(text)\n        staged = handle.name\n    try:\n        os.replace(staged, path)\n    except OSError:\n        return False\n    return True\ndef entry(text, path):\n    return publish(text, path)\n"
+  },
+  {
+    "id": "hb-temporary-transfer",
+    "source": "import json\nimport os\nimport tempfile\ndef stage(folder):\n    with tempfile.NamedTemporaryFile(dir=folder, delete=False) as handle:\n        return handle.name\ndef entry(data, folder, path):\n    staged = stage(folder)\n    try:\n        with open(staged, \"w\") as out:\n            json.dump(data, out)\n        os.replace(staged, path)\n    except BaseException:\n        os.unlink(staged)\n        raise\n"
+  }
+]

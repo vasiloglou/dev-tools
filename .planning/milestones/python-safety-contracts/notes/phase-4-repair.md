@@ -1,0 +1,3 @@
+# Phase 4 recovery result amendment
+
+Delegated approval (auto=true), 2026-12-07, under the milestone intake. The approved workflow expected the next local replay command. Independent review showed that the raw phase failure report could suggest a changed, candidate-authored launcher. Amend the result contract so a raw phase report gives a safe next step. Passive takeover supplies a runnable command only when it has a launcher outside the target source tree. The original recovery assertions remain, with the raw report checking guidance and the passive view checking an actual trusted replay. Takeover also accepts the explicitly selected project test interpreter.

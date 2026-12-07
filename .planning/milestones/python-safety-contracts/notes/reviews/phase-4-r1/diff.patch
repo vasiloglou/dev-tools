@@ -1,0 +1,1493 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 92230dd..f417c7f 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -481,7 +481,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The component index
+ 
+ ### commits.check
+-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Remove temporary report output when publication fails and preserve the previous destination. Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points (reach_upgrade.py) Select registered Python safety contracts from Git changes and replay the protected pytest cases against candidate product bytes (python_contracts.py).
++- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Remove temporary report output when publication fails and preserve the previous destination. Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points (reach_upgrade.py) Select registered Python safety contracts from Git changes and replay the protected pytest cases against candidate product bytes (python_contracts.py). Run the protected Python safety comparison over cumulative PR and staged phase input, and carry typed waiver and checkpoint observations.
+ - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge
+ - status: canonical
+ - modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py, skills/commit-checks/scripts/reach_upgrade.py, skills/commit-checks/scripts/python_contracts.py
+@@ -548,7 +548,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## Moving work between assistants and machines
+ 
+ ### handoff.notes
+-- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py) The writer binds a byte-preserving inventory to the note. The receiver checks it and reports optional verified prose and GND findings.. Doctor reports installation of the commit checks in projects that take them, including an observed hook at a custom sync destination
++- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py) The writer binds a byte-preserving inventory to the note. The receiver checks it and reports optional verified prose and GND findings.. Doctor reports installation of the commit checks in projects that take them, including an observed hook at a custom sync destination Inspect a Python safety checkpoint and report a replay command without running product tests.
+ - verbs: hand off, handoff note, take over, takeover ready, continue on another machine, switch assistant, carry ignored files, pull ignored files, what would be lost, list handoffs, doctor, snapshot of the checkout, key files, ignored inventory, hand-off level, show note, secret in note, slash commands in note, paused phase, rsync over ssh, tracked files never replaced
+ - status: canonical
+ - modules: skills/dev-handoff/scripts/handoff.py
+@@ -591,7 +591,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The phase workflow
+ 
+ ### phase.state
+-- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete. Admits isolated waves and conditionally fast-forwards the registered branch after individual and combined checks. Inventories product changes for independent duplication reviews and checks their dispositions. Pins the planning base and verifies proposed capabilities against definitions, negative searches or earlier producer declarations. Orders up to four numeric phase segments and locks each phase’s own acceptance files. Capture the phase reachability baseline and require evidence before completing an enabled phase.
++- does: Own a phase's state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check, facts (phase_tool.py) When search is required, the plan reuse check resolves the receipt ids in its searched field. Registers trials, observes their GND experiments, and checks receipts and probe evidence before paid launches. Registers local phase branches, reports their relevant Git history and checks branch ownership before advance and complete. Admits isolated waves and conditionally fast-forwards the registered branch after individual and combined checks. Inventories product changes for independent duplication reviews and checks their dispositions. Pins the planning base and verifies proposed capabilities against definitions, negative searches or earlier producer declarations. Orders up to four numeric phase segments and locks each phase’s own acceptance files. Capture the phase reachability baseline and require evidence before completing an enabled phase. Check staged Python safety cases at the phase boundaries using the original phase anchor.
+ - verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/phase_tool.py
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 7b89960..a010c46 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -171,16 +171,20 @@ Select and replay project-owned Python safety contracts on immutable Git input.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `policy(raw)` | function | 30 | Validate the entire policy before treating a missing case as a retirement. |
+-| `tree_files(repo, rev)` | function | 70 | (no docstring) |
+-| `within(name, roots)` | function | 80 | (no docstring) |
+-| `controls(case)` | function | 84 | (no docstring) |
+-| `case_digest(case, tree)` | function | 90 | (no docstring) |
+-| `optional_prior(path)` | function | 96 | (no docstring) |
+-| `replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area)` | function | 105 | Use base-pinned test files and configuration with candidate product bytes. |
+-| `compare(repo, target, head, python, prior, inspect)` | function | 167 | (no docstring) |
+-| `within_changes(changed, case)` | function | 246 | (no docstring) |
+-| `main(argv)` | function | 252 | (no docstring) |
++| `policy(raw)` | function | 33 | Validate the entire policy before treating a missing case as a retirement. |
++| `tree_files(repo, rev)` | function | 84 | (no docstring) |
++| `within(name, roots)` | function | 94 | (no docstring) |
++| `controls(case)` | function | 98 | (no docstring) |
++| `case_digest(case, tree)` | function | 104 | (no docstring) |
++| `optional_prior(path)` | function | 110 | (no docstring) |
++| `replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area)` | function | 120 | Use base-pinned test files and configuration with candidate product bytes. |
++| `compare(repo, target, head, python, prior, inspect, *, phase_base)` | function | 182 | (no docstring) |
++| `changed_files(before, after)` | function | 270 | (no docstring) |
++| `within_changes(changed, case)` | function | 274 | (no docstring) |
++| `trustworthy_runner(repo, target, head, directory)` | function | 280 | Materialize the protected commit-checks unit, or use the adoption trial tool. |
++| `phase_compare(repo, target, state, python, prior, inspect)` | function | 295 | (no docstring) |
++| `write_report(path, result)` | function | 320 | (no docstring) |
++| `main(argv)` | function | 329 | (no docstring) |
+ 
+ ## skills.commit-checks.scripts.reach_adopt — `skills/commit-checks/scripts/reach_adopt.py`
+ Components: commits.install
+@@ -559,7 +563,8 @@ handoff.py: hand a branch to another coding assistant, developer or machine, and
+ | `available(root) -> list[dict]` | function | 1097 | Hand-off notes that can be taken over, one per branch, newest first. |
+ | `read_inventory(path, snapshot) -> tuple[list[dict], str, str]` | function | 1139 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
+ | `takeover(root, *, home) -> dict` | function | 1312 | Everything the receiving side checks before continuing, in one report. |
+-| `main(argv) -> int` | function | 1503 | (no docstring) |
++| `inspect_python_safety(root, target, state, checkpoint)` | function | 1503 | Read a phase checkpoint as a hint without executing a candidate test. |
++| `main(argv) -> int` | function | 1523 | (no docstring) |
+ 
+ ## skills.disk-cleanup.scripts.disk_cleanup — `skills/disk-cleanup/scripts/disk_cleanup.py`
+ Components: cleanup.scan
+@@ -920,29 +925,30 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
+ | `phase_branch_command(pl, args)` | function | 3437 | (no docstring) |
+ | `validate_requirements(pl, completed) -> int` | function | 3472 | (no docstring) |
+ | `cmd_activate(pl, args) -> dict` | function | 3488 | (no docstring) |
+-| `phase_reach_evidence(pl, nn, state, mode)` | function | 3506 | Capture the reach baseline on entry and verify it before marking completion. |
+-| `cmd_complete(pl, args) -> dict` | function | 3552 | (no docstring) |
+-| `module_name(token)` | function | 3599 | (no docstring) |
+-| `cmd_migration_check(pl, args) -> dict` | function | 3609 | (no docstring) |
+-| `golden_base(pl, state, explicit)` | function | 3638 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+-| `rehearsal_json(value) -> str` | function | 3652 | (no docstring) |
+-| `rehearsal_store(path, value) -> None` | function | 3656 | Publish a completed receipt or probe result without exposing a partial write. |
+-| `rehearsal_folder(pl, nn) -> Path` | function | 3669 | (no docstring) |
+-| `rehearsal_snapshot(root, paths) -> tuple` | function | 3679 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 3714 | Only committed, unmodified records for this exact launch are potential overrides. |
+-| `cmd_rehearsal(pl, args) -> dict` | function | 3739 | (no docstring) |
+-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 3818 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 3863 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+-| `probe_rehearsals(pl, nn) -> list` | function | 3914 | (no docstring) |
+-| `check_rehearsal_probes(pl, nn) -> list` | function | 3918 | (no docstring) |
+-| `cmd_golden_diff(pl, args) -> dict` | function | 3922 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+-| `cmd_evidence_check(pl, args) -> dict` | function | 3942 | (no docstring) |
+-| `trial_checker(pl) -> Path` | function | 3987 | (no docstring) |
+-| `judge_phase_facts(pl, facts, family) -> list` | function | 4004 | (no docstring) |
+-| `cmd_facts(pl, args) -> dict` | function | 4029 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+-| `build_parser() -> Parser` | function | 4095 | (no docstring) |
+-| `render_md(env) -> str` | function | 4192 | (no docstring) |
+-| `main(argv) -> int` | function | 4212 | (no docstring) |
++| `phase_safety_contracts(pl, nn, target, mode)` | function | 3506 | Use the shared comparison at regular phase entry and completion. |
++| `phase_reach_evidence(pl, nn, state, mode)` | function | 3530 | Capture the reach baseline on entry and verify it before marking completion. |
++| `cmd_complete(pl, args) -> dict` | function | 3577 | (no docstring) |
++| `module_name(token)` | function | 3624 | (no docstring) |
++| `cmd_migration_check(pl, args) -> dict` | function | 3634 | (no docstring) |
++| `golden_base(pl, state, explicit)` | function | 3663 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
++| `rehearsal_json(value) -> str` | function | 3677 | (no docstring) |
++| `rehearsal_store(path, value) -> None` | function | 3681 | Publish a completed receipt or probe result without exposing a partial write. |
++| `rehearsal_folder(pl, nn) -> Path` | function | 3694 | (no docstring) |
++| `rehearsal_snapshot(root, paths) -> tuple` | function | 3704 | Hash tracked and nonignored untracked files, including Git's executable mode. |
++| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 3739 | Only committed, unmodified records for this exact launch are potential overrides. |
++| `cmd_rehearsal(pl, args) -> dict` | function | 3764 | (no docstring) |
++| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 3843 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
++| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 3888 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
++| `probe_rehearsals(pl, nn) -> list` | function | 3939 | (no docstring) |
++| `check_rehearsal_probes(pl, nn) -> list` | function | 3943 | (no docstring) |
++| `cmd_golden_diff(pl, args) -> dict` | function | 3947 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
++| `cmd_evidence_check(pl, args) -> dict` | function | 3967 | (no docstring) |
++| `trial_checker(pl) -> Path` | function | 4012 | (no docstring) |
++| `judge_phase_facts(pl, facts, family) -> list` | function | 4029 | (no docstring) |
++| `cmd_facts(pl, args) -> dict` | function | 4054 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
++| `build_parser() -> Parser` | function | 4120 | (no docstring) |
++| `render_md(env) -> str` | function | 4217 | (no docstring) |
++| `main(argv) -> int` | function | 4237 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.review_tool — `skills/phase/process-phase/scripts/review_tool.py`
+ Components: review.rounds
+diff --git a/.github/workflows/gates.yml b/.github/workflows/gates.yml
+index aa71276..fffed29 100644
+--- a/.github/workflows/gates.yml
++++ b/.github/workflows/gates.yml
+@@ -46,9 +46,12 @@ jobs:
+         run: |
+           merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+           runner="skills/commit-checks/scripts/check.py"
+-          if git cat-file -e "$merge_base:.devtools/reachability.json"; then
++          if git cat-file -e "$merge_base:.devtools/reachability.json" || git cat-file -e "$merge_base:.devtools/python-safety.json"; then
+             git worktree add --quiet --detach "$RUNNER_TEMP/reach-base" "$merge_base"
+             runner="$RUNNER_TEMP/reach-base/$runner"
++          elif git cat-file -e "$BASE_SHA:.devtools/python-safety.json"; then
++            git worktree add --quiet --detach "$RUNNER_TEMP/safety-target" "$BASE_SHA"
++            runner="$RUNNER_TEMP/safety-target/$runner"
+           fi
+           python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"
+ 
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index a2d633d..fbde3d5 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.61
++0.1.62
+diff --git a/docs/handoff.html b/docs/handoff.html
+index b44045d..bb64016 100644
+--- a/docs/handoff.html
++++ b/docs/handoff.html
+@@ -216,6 +216,10 @@ Compare the saved result.</pre></div>
+     <a class="btn" href="phase.html">See the phase workflow</a>
+   </div>
+ </div></section>
++  <section id="python-safety-recovery">
++    <h2>Recover a Python safety check</h2>
++    <p>Carry the original phase-start ref and its matching file with the branch. Pass that file and the previous report to takeover to see which revision was observed and which case needs replay. A previous report helps the next session resume. The verifier still runs the accepted case against the current proposal.</p>
++  </section>
+ </main>
+ 
+ <footer><div class="wrap">
+diff --git a/examples/components-check.yml b/examples/components-check.yml
+index 665d997..9f8f6a0 100644
+--- a/examples/components-check.yml
++++ b/examples/components-check.yml
+@@ -30,8 +30,11 @@ jobs:
+         run: |
+           merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+           runner=".devtools/commit-checks/scripts/check.py"
+-          if git cat-file -e "$merge_base:.devtools/reachability.json"; then
++          if git cat-file -e "$merge_base:.devtools/reachability.json" || git cat-file -e "$merge_base:.devtools/python-safety.json"; then
+             git worktree add --quiet --detach "$RUNNER_TEMP/reach-base" "$merge_base"
+             runner="$RUNNER_TEMP/reach-base/$runner"
++          elif git cat-file -e "$BASE_SHA:.devtools/python-safety.json"; then
++            git worktree add --quiet --detach "$RUNNER_TEMP/safety-target" "$BASE_SHA"
++            runner="$RUNNER_TEMP/safety-target/$runner"
+           fi
+           python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 11df6ea..c1c9886 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.61",
++  "version": "0.1.62",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/SKILL.md b/plugins/dvtm/skills/commit-checks/SKILL.md
+index d8a5129..fa725e6 100644
+--- a/plugins/dvtm/skills/commit-checks/SKILL.md
++++ b/plugins/dvtm/skills/commit-checks/SKILL.md
+@@ -41,3 +41,5 @@ Invoke enable with the project's test Python (for example, .venv/bin/python) and
+ ## Standalone Python safety contracts
+ 
+ Run `python_contracts.py compare --repo PROJECT --target TARGET --head HEAD --python TEST_PYTHON` beside the delivered commit-checks scripts. A version 1 `.devtools/python-safety.json` lists contracts, each with its stable ID, owner, promise, pytest node, watched source paths, accepted input paths and required flag. Only protected-base policy is enforced. On first adoption the comparison reports a trial. Use `--inspect` to compute selection without executing target code. A prior JSON result is a hint; run the selected case for current evidence.
++
++When the protected base has enabled Python safety policy, the range command runs the same verifier against committed PR bytes. Use `--safety-python` for the project's test interpreter. Preserve the workflow's protected base runner selection. A hostile product can impersonate test output in an unrestricted process, so the project's execution isolation defines that authority boundary.
+diff --git a/plugins/dvtm/skills/commit-checks/references/components-check.yml b/plugins/dvtm/skills/commit-checks/references/components-check.yml
+index 665d997..9f8f6a0 100644
+--- a/plugins/dvtm/skills/commit-checks/references/components-check.yml
++++ b/plugins/dvtm/skills/commit-checks/references/components-check.yml
+@@ -30,8 +30,11 @@ jobs:
+         run: |
+           merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+           runner=".devtools/commit-checks/scripts/check.py"
+-          if git cat-file -e "$merge_base:.devtools/reachability.json"; then
++          if git cat-file -e "$merge_base:.devtools/reachability.json" || git cat-file -e "$merge_base:.devtools/python-safety.json"; then
+             git worktree add --quiet --detach "$RUNNER_TEMP/reach-base" "$merge_base"
+             runner="$RUNNER_TEMP/reach-base/$runner"
++          elif git cat-file -e "$BASE_SHA:.devtools/python-safety.json"; then
++            git worktree add --quiet --detach "$RUNNER_TEMP/safety-target" "$BASE_SHA"
++            runner="$RUNNER_TEMP/safety-target/$runner"
+           fi
+           python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"
+diff --git a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+index 58f4812..73ed364 100644
+--- a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-78d203e6ae6752717a5403cc746254e7fab1c1fdd186dfee2836484aa50220ee
+\ No newline at end of file
++0e8b9d6df8183c6b5b8d4f7bc72da2d0aeecc59cfbbbb2d5236fcd1df2518100
+\ No newline at end of file
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/check.py b/plugins/dvtm/skills/commit-checks/scripts/check.py
+index 7aa224c..6f1fe58 100644
+--- a/plugins/dvtm/skills/commit-checks/scripts/check.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/check.py
+@@ -324,6 +324,7 @@ def main():
+     group.add_argument("--range", dest="revisions", metavar="BASE..TIP")
+     group.add_argument("--doctor-gnd", action="store_true")
+     parser.add_argument("--passive", action="store_true")
++    parser.add_argument("--safety-python", default=sys.executable)
+     args = parser.parse_args()
+     try:
+         repo = Path(os.fsdecode(git(args.root, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve()
+@@ -363,6 +364,14 @@ def main():
+                     raise ValueError("enabled reachability policy requires the commit-checks gate companion")
+                 status = run_check(repo,env,"cumulative reachability",
+                                    [sys.executable,"-I",gate,"pr","--target",start,"--head",stop,"--summary"])
++            safety = ".devtools/python-safety.json"
++            if any(git(repo,"ls-tree",ref,"--",safety) for ref in [*common,start,stop]):
++                runner = Path(__file__).with_name("python_contracts.py")
++                if not runner.is_file():
++                    raise ValueError("enabled Python safety policy needs the commit-checks runner")
++                status = max(status, run_check(repo,env,"cumulative Python safety",
++                    [sys.executable,"-I",runner,"compare","--repo",repo,"--target",start,
++                     "--head",stop,"--python",args.safety_python,"--trusted"]))
+         for sha, parent, merge in comparisons:
+             print("checking", sha or "staged tree", flush=True)
+             with tempfile.TemporaryDirectory(prefix="commit-checks-") as directory:
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/python_contracts.py b/plugins/dvtm/skills/commit-checks/scripts/python_contracts.py
+index a0bed77..878e892 100644
+--- a/plugins/dvtm/skills/commit-checks/scripts/python_contracts.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/python_contracts.py
+@@ -1,10 +1,12 @@
+ """Select and replay project-owned Python safety contracts on immutable Git input."""
+ 
+ import argparse
++from datetime import date
+ import json
+ import os
+ from pathlib import Path
+ import re
++import shlex
+ import shutil
+ import subprocess
+ import sys
+@@ -18,7 +20,8 @@ if str(HERE) not in sys.path:
+ 
+ from check import git
+ from reach_evidence import Snapshot, digest, safe
+-from reach_gate import blob, commit, merge_base
++from reach_changes import local_base
++from reach_gate import blob, checked_anchor, commit, merge_base, phase_tip, pinned_locations, run as begin_anchor
+ 
+ POLICY = ".devtools/python-safety.json"
+ PYTEST_CONFIG = ("pytest.toml", ".pytest.toml", "pytest.ini", ".pytest.ini", "pyproject.toml", "tox.ini", "setup.cfg")
+@@ -30,10 +33,10 @@ CASE_FIELDS = {"id", "owner", "promise", "nodeid", "watch", "inputs", "required"
+ def policy(raw):
+     """Validate the entire policy before treating a missing case as a retirement."""
+     if raw is None:
+-        return {}, []
++        return {}, [], {}
+     data = json.loads(raw)
+     if (not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1
+-            or set(data) - {"version", "contracts", "amendments"}):
++            or set(data) - {"version", "contracts", "amendments", "waivers"}):
+         raise ValueError("expected Python safety policy version 1")
+     cases, grants = data.get("contracts"), data.get("amendments", [])
+     if not isinstance(cases, list) or not isinstance(grants, list):
+@@ -64,7 +67,18 @@ def policy(raw):
+                     not isinstance(grant[field], str) or not re.fullmatch("[0-9a-f]{64}", grant[field])
+                     for field in ("prior", "replacement"))):
+             raise ValueError("invalid protected amendment")
+-    return accepted, grants
++    waiver_list = data.get("waivers", [])
++    if not isinstance(waiver_list, list):
++        raise ValueError("waivers must be an array")
++    waivers = {}
++    for waiver in waiver_list:
++        if (not isinstance(waiver, dict) or set(waiver) != {"id", "owner", "reason", "expires"}
++                or any(not isinstance(value, str) or not value.strip() for value in waiver.values())
++                or waiver["id"] not in accepted or waiver["id"] in waivers):
++            raise ValueError("invalid protected waiver")
++        date.fromisoformat(waiver["expires"])
++        waivers[waiver["id"]] = waiver
++    return accepted, grants, waivers
+ 
+ 
+ def tree_files(repo, rev):
+@@ -95,11 +109,12 @@ def case_digest(case, tree):
+ 
+ def optional_prior(path):
+     if path is None:
+-        return {}
++        return {}, None
+     data = json.loads(path.read_bytes())
+     if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("cases"), list):
+         raise ValueError("prior report is not a Python safety result")
+-    return {row["id"]: row.get("binding") for row in data["cases"] if isinstance(row, dict) and "id" in row}
++    bindings = {row["id"]: row.get("binding") for row in data["cases"] if isinstance(row, dict) and "id" in row}
++    return bindings, data.get("head") if isinstance(data.get("head"), str) else None
+ 
+ 
+ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area):
+@@ -164,7 +179,7 @@ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
+                 "command": args, "reason": type(error).__name__, "duration": round(time.monotonic() - started, 6)}
+ 
+ 
+-def compare(repo, target, head, python, prior=None, inspect=False):
++def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base=None):
+     tip = commit(repo, head)
+     target_rev = commit(repo, target)
+     base = merge_base(repo, target_rev, tip)
+@@ -178,8 +193,8 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+         return 0, report | {"status": "disabled"}
+     trial = raw is None
+     report["policy"] = digest((proposed if trial else raw).decode())
+-    before, grants = policy(proposed if trial else raw)
+-    after, _ = policy(proposed)
++    before, grants, waivers = policy(proposed if trial else raw)
++    after, _, _ = policy(proposed)
+     old_tree, new_tree = tree_files(repo, base), tree_files(repo, tip)
+     if raw is not None and target_rev != base:
+         target_tree = tree_files(repo, target_rev)
+@@ -190,8 +205,10 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+         for name in case["inputs"]:
+             if name not in accepted_tree or accepted_tree[name][0] not in ("100644", "100755"):
+                 raise ValueError(f"{case['id']}: accepted input must be a tracked regular file: {name}")
+-    changed = {name for name in old_tree.keys() | new_tree.keys() if old_tree.get(name) != new_tree.get(name)}
+-    previous = optional_prior(prior)
++    changed = changed_files(old_tree, new_tree)
++    phase_changed = changed_files(tree_files(repo, phase_base), new_tree) if phase_base and phase_base != base else set()
++    previous, last_head = optional_prior(prior)
++    report["last_observed_head"] = last_head
+     runner_digest = digest(Path(__file__).read_text())
+     report["runner"] = runner_digest
+     status = 0
+@@ -206,7 +223,8 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+             authorized = updated and candidate is not None and {
+                 "id": name, "prior": old_fingerprint, "replacement": new_fingerprint,
+             } in grants
+-            if not (trial or updated or within_changes(changed, accepted)):
++            cumulative = trial or updated or within_changes(changed, accepted)
++            if not cumulative and not within_changes(phase_changed, accepted):
+                 continue
+             pinned = candidate if authorized else accepted
+             accepted_rev = tip if trial or authorized else base
+@@ -214,7 +232,8 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+                               {p: oid for p, oid in new_tree.items() if within(p, pinned["watch"])
+                                or p in GLOBAL_INPUTS or Path(p).name == Path(__file__).name}])
+             inherited = previous.get(name)
+-            row = {"id": name, "owner": pinned["owner"], "required": accepted["required"],
++            row = {"id": name, "owner": pinned["owner"], "promise": pinned["promise"], "required": accepted["required"],
++                   "comparison": "cumulative" if cumulative else "phase-local",
+                    "nodeid": pinned["nodeid"], "binding": binding, "accepted_inputs": old_fingerprint,
+                    "candidate_inputs": new_fingerprint,
+                    "evidence": "unavailable" if inherited is None else "matching hint" if inherited == binding else "stale",
+@@ -228,6 +247,10 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+                 directory = area / f"case-{len(report['cases'])}"
+                 directory.mkdir()
+                 row.update(replay(repo, snapshot.root, accepted_rev, pinned, control_paths, new_tree, python, directory))
++            waiver = waivers.get(name)
++            if waiver:
++                row["waiver"] = waiver
++                row["waiver_status"] = "active" if date.today() <= date.fromisoformat(waiver["expires"]) else "expired"
+             report["cases"].append(row)
+             report["collected"] += row.get("collected", 0)
+             report["executed"] += row.get("executed", 0)
+@@ -237,31 +260,111 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+                 status = 2
+             elif row["required"]:
+                 outcome = 2 if row["result"] == "unverified" else int(
+-                    row["result"] == "violation" or row["policy_change"] == "unapproved")
++                    row["result"] == "violation" and row.get("waiver_status") != "active"
++                    or row["policy_change"] == "unapproved")
+                 status = max(status, outcome)
+     report["selected"] = len(report["cases"])
+     return (0 if trial and status == 1 else status), report | {"status": "trial" if trial else "enforced"}
+ 
+ 
++def changed_files(before, after):
++    return {name for name in before.keys() | after.keys() if before.get(name) != after.get(name)}
++
++
+ def within_changes(changed, case):
+     return bool(changed.intersection((*GLOBAL_INPUTS, *controls(case)))) or any(
+         within(path, case["watch"]) or Path(path).name == Path(__file__).name for path in changed
+     )
+ 
+ 
++def trustworthy_runner(repo, target, head, directory):
++    """Materialize the protected commit-checks unit, or use the adoption trial tool."""
++    target_rev = commit(repo, target)
++    base = merge_base(repo, target_rev, commit(repo, head))
++    trusted = base if blob(repo, base, POLICY) is not None else target_rev
++    if blob(repo, trusted, POLICY) is None:
++        return HERE / "python_contracts.py"
++    unit, _ = pinned_locations(repo, trusted)
++    if unit is None:
++        raise ValueError("install the Python safety runner at the protected policy base")
++    for filename in ("python_contracts.py", "check.py", "reach_gate.py", "reach_changes.py", "reach_evidence.py"):
++        (directory / filename).write_bytes(blob(repo, trusted, f"{unit}/scripts/{filename}", True))
++    return directory / "python_contracts.py"
++
++
++def phase_compare(repo, target, state, python, prior, inspect):
++    anchor = checked_anchor(repo, state)
++    if anchor.get("version") != 1 or anchor.get("target") != target:
++        raise ValueError("restore the recorded phase target and begin ref")
++    start = commit(repo, anchor["start"])
++    initial_base = merge_base(repo, start, commit(repo, anchor["target_sha"]))
++    if initial_base != anchor["base"]:
++        raise ValueError("the phase anchor has an inconsistent original merge base")
++    base = merge_base(repo, commit(repo, target), commit(repo, "HEAD"))
++    current = commit(repo, "HEAD") if inspect else phase_tip(repo, blob(repo, base, ".devtools/reachability.json"))
++    phase_base = local_base(repo, start, initial_base, base)
++    missing_prior = prior is not None and not prior.is_file()
++    code, report = compare(repo, target, current, python, None if missing_prior else prior,
++                           inspect, phase_base=phase_base)
++    unit, _ = pinned_locations(repo, base)
++    runner = repo / unit / "scripts/python_contracts.py" if unit else HERE / "python_contracts.py"
++    command = [sys.executable, str(runner), "phase", "--repo", str(repo),
++               "--target", target, "--state", str(state), "--python", python, "--trusted"]
++    if prior is not None:
++        command.extend(("--prior", str(prior)))
++    report.update(phase_start=start, phase_base=phase_base, next_command=shlex.join(command),
++                  checkpoint="missing" if missing_prior else "available" if prior else "unspecified")
++    return code, report
++
++
++def write_report(path, result):
++    path.parent.mkdir(exist_ok=True, parents=True)
++    with tempfile.TemporaryDirectory(dir=path.parent) as directory:
++        temp = Path(directory) / "report.json"
++        temp.write_text(json.dumps(result, sort_keys=True) + "\n")
++        temp.chmod(0o600)
++        temp.replace(path)
++
++
+ def main(argv=None):
++    argv = list(sys.argv[1:] if argv is None else argv)
+     parser = argparse.ArgumentParser(description=__doc__)
+     commands = parser.add_subparsers(dest="command", required=True)
+-    cmd = commands.add_parser("compare")
+-    cmd.add_argument("--repo", type=Path, default=Path.cwd())
+-    cmd.add_argument("--target", required=True)
+-    cmd.add_argument("--head", default="HEAD")
+-    cmd.add_argument("--python", default=sys.executable)
+-    cmd.add_argument("--prior", type=Path)
+-    cmd.add_argument("--inspect", action="store_true")
++    for name in ("compare", "begin", "phase"):
++        cmd = commands.add_parser(name)
++        cmd.add_argument("--repo", type=Path, default=Path.cwd())
++        cmd.add_argument("--target", required=True)
++        cmd.add_argument("--head", default="HEAD")
++        cmd.add_argument("--python", default=sys.executable)
++        cmd.add_argument("--prior", type=Path)
++        cmd.add_argument("--inspect", action="store_true")
++        cmd.add_argument("--trusted", action="store_true")
++        cmd.add_argument("--output", type=Path)
++        if name != "compare":
++            cmd.add_argument("--state", type=Path, required=True)
+     args = parser.parse_args(argv)
++    repo = args.repo.resolve()
++    python = args.python
++    if os.sep in python:
++        python = str(repo / python)
++    else:
++        python = shutil.which(python) or python
+     try:
+-        code, result = compare(args.repo.resolve(), args.target, args.head, args.python, args.prior, args.inspect)
++        if args.trusted:
++            with tempfile.TemporaryDirectory(prefix="trusted-python-contracts-") as tmp:
++                runner = trustworthy_runner(repo, args.target, args.head, Path(tmp))
++                return subprocess.run([sys.executable, "-I", str(runner),
++                                       *(arg for arg in argv if arg != "--trusted")],
++                                      cwd=repo, timeout=180).returncode
++        if args.command == "begin":
++            code, result = 0, begin_anchor(repo, "begin", args.target, args.head, repo / args.state)
++        elif args.command == "phase":
++            code, result = phase_compare(repo, args.target, repo / args.state,
++                                         python, args.prior, args.inspect)
++        else:
++            code, result = compare(repo, args.target, args.head, python, args.prior, args.inspect)
++        if args.output:
++            write_report(repo / args.output, result)
+     except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as error:
+         code, result = 2, {"version": 1, "status": "unverified", "reason": str(error)}
+     print(json.dumps(result, sort_keys=True))
+diff --git a/plugins/dvtm/skills/dev-handoff/scripts/handoff.py b/plugins/dvtm/skills/dev-handoff/scripts/handoff.py
+index fe198c4..05e2bb1 100755
+--- a/plugins/dvtm/skills/dev-handoff/scripts/handoff.py
++++ b/plugins/dvtm/skills/dev-handoff/scripts/handoff.py
+@@ -1500,12 +1500,35 @@ def _render_doctor(rows: list[dict]) -> str:
+     return "\n".join(lines)
+ 
+ 
++def inspect_python_safety(root, target, state, checkpoint):
++    """Read a phase checkpoint as a hint without executing a candidate test."""
++    candidates = [Path(__file__).resolve().parents[2] / "commit-checks/scripts/python_contracts.py",
++                  root / ".devtools/commit-checks/scripts/python_contracts.py",
++                  root / "skills/commit-checks/scripts/python_contracts.py"]
++    tool = next((path for path in candidates if path.is_file()), None)
++    if tool is None:
++        return {"status": "unverified", "reason": "install the Python safety contract runner"}
++    cmd = [sys.executable, "-I", str(tool), "phase", "--repo", str(root),
++           "--target", target, "--state", state, "--inspect"]
++    if checkpoint:
++        cmd.extend(("--prior", checkpoint))
++    try:
++        done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=60)
++        result = json.loads(done.stdout)
++        return result if isinstance(result, dict) else {"status": "unverified"}
++    except (OSError, ValueError, subprocess.SubprocessError):
++        return {"status": "unverified", "reason": "checkpoint inspection could not complete"}
++
++
+ def main(argv: list[str] | None = None) -> int:
+     parser = argparse.ArgumentParser(prog="handoff.py", description=__doc__.splitlines()[0])
+     parser.add_argument("command", choices=("write", "check", "show", "doctor", "ignored", "carry",
+                                             "pull", "takeover", "list"))
+     parser.add_argument("--base", default=None, help="base branch (default: the project's, see the settings)")
+     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
++    parser.add_argument("--safety-target", help="takeover: original Python safety target")
++    parser.add_argument("--safety-state", help="takeover: original Python safety phase anchor")
++    parser.add_argument("--safety-checkpoint", help="takeover: previous Python safety report")
+     parser.add_argument("--repo", default=None, help="repository root (default: this checkout)")
+     parser.add_argument("--to", choices=RECEIVERS, default=None, help="write: who continues (default: any)")
+     parser.add_argument("--from", dest="sender", default=None, help="write: who is leaving (default: detected)")
+@@ -1543,7 +1566,16 @@ def main(argv: list[str] | None = None) -> int:
+         return out(notes, _render_available(notes))
+     if args.command == "takeover":
+         report = takeover(root)
+-        return out(report, _render_takeover(report))
++        if args.safety_state:
++            report["python_safety"] = inspect_python_safety(
++                root, args.safety_target or args.base or "main", args.safety_state, args.safety_checkpoint)
++        rendered = _render_takeover(report)
++        if args.safety_state:
++            safety = report["python_safety"]
++            rendered += "\nPython safety: " + _one_line(safety.get("reason") or safety.get("status", "unverified"))
++            if safety.get("next_command"):
++                rendered += "\n  " + _one_line(safety["next_command"])
++        return out(report, rendered)
+     if args.command == "doctor":
+         rows = doctor(root)
+         return out(rows, _render_doctor(rows))
+diff --git a/plugins/dvtm/skills/dev-takeover/SKILL.md b/plugins/dvtm/skills/dev-takeover/SKILL.md
+index 607d37d..de379f7 100644
+--- a/plugins/dvtm/skills/dev-takeover/SKILL.md
++++ b/plugins/dvtm/skills/dev-takeover/SKILL.md
+@@ -113,3 +113,5 @@ Both can be said in plain words ("take over the cache work from the build machin
+   fresh one from the plan and the note.
+ - A preference that should hold for every assistant from now on belongs in the
+   project's instruction file (`AGENTS.md`), with the user's approval.
++
++For a Python safety phase, pass `--safety-target TARGET --safety-state PHASE-SAFETY-START.json --safety-checkpoint PHASE-SAFETY-REPORT.json` to takeover. Transfer the original start ref along with its recorded file. The view reports the previous revision as a hint and supplies the replay command. Execute the current case before accepting a required result.
+diff --git a/plugins/dvtm/skills/process-phase/SKILL.md b/plugins/dvtm/skills/process-phase/SKILL.md
+index ef3921c..b73eff0 100644
+--- a/plugins/dvtm/skills/process-phase/SKILL.md
++++ b/plugins/dvtm/skills/process-phase/SKILL.md
+@@ -37,6 +37,12 @@ Use the project's commit-checks companion when the cumulative base enables `.dev
+ 
+ A growing existing function requires head evidence at the configured threshold (30 added code lines by default). Investigate deleted definitions, modules and changed function arms at base. Supply a disposition and behavioral replay for each required relationship. Use the verifier's returned obligation IDs. Missing or stale evidence refuses phase completion. Reachability gaps and dead-code candidates inform the owner's decision. The standalone PR uses the same cumulative obligations; phase-local removals also need the recorded phase-start comparison.
+ 
++## Python safety contract evidence
++
++For projects with an enabled `.devtools/python-safety.json`, run the delivered `python_contracts.py begin --target TARGET --state PHASE-SAFETY-START.json --trusted` before edits. Retain the exact start file and its Git ref with the phase. Stage the intended product and verification inputs before `python_contracts.py phase --target TARGET --state PHASE-SAFETY-START.json --output PHASE-SAFETY-REPORT.json --trusted`. Use the project test interpreter through `--python`. List this command and its exit in the phase record.
++
++A previous report is a recovery hint. A fresh checkout can inspect it with `--inspect --prior REPORT`; inspection does not execute the cases and cannot satisfy the phase gate. Restore a missing start ref from the originating checkout. A standalone PR uses its own cumulative merge base.
++
+ ## Summary
+ 
+ **What:** one phase of a milestone, executed end to end under the plan's
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 333d21b..117bdec 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.61",
++  "version": "0.1.62",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/SKILL.md b/plugins/dvtp/skills/commit-checks/SKILL.md
+index 4ec97bb..14695bb 100644
+--- a/plugins/dvtp/skills/commit-checks/SKILL.md
++++ b/plugins/dvtp/skills/commit-checks/SKILL.md
+@@ -41,3 +41,5 @@ Invoke enable with the project's test Python (for example, .venv/bin/python) and
+ ## Standalone Python safety contracts
+ 
+ Run `python_contracts.py compare --repo PROJECT --target TARGET --head HEAD --python TEST_PYTHON` beside the delivered commit-checks scripts. A version 1 `.devtools/python-safety.json` lists contracts, each with its stable ID, owner, promise, pytest node, watched source paths, accepted input paths and required flag. Only protected-base policy is enforced. On first adoption the comparison reports a trial. Use `--inspect` to compute selection without executing target code. A prior JSON result is a hint; run the selected case for current evidence.
++
++When the protected base has enabled Python safety policy, the range command runs the same verifier against committed PR bytes. Use `--safety-python` for the project's test interpreter. Preserve the workflow's protected base runner selection. A hostile product can impersonate test output in an unrestricted process, so the project's execution isolation defines that authority boundary.
+diff --git a/plugins/dvtp/skills/commit-checks/references/components-check.yml b/plugins/dvtp/skills/commit-checks/references/components-check.yml
+index 665d997..9f8f6a0 100644
+--- a/plugins/dvtp/skills/commit-checks/references/components-check.yml
++++ b/plugins/dvtp/skills/commit-checks/references/components-check.yml
+@@ -30,8 +30,11 @@ jobs:
+         run: |
+           merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+           runner=".devtools/commit-checks/scripts/check.py"
+-          if git cat-file -e "$merge_base:.devtools/reachability.json"; then
++          if git cat-file -e "$merge_base:.devtools/reachability.json" || git cat-file -e "$merge_base:.devtools/python-safety.json"; then
+             git worktree add --quiet --detach "$RUNNER_TEMP/reach-base" "$merge_base"
+             runner="$RUNNER_TEMP/reach-base/$runner"
++          elif git cat-file -e "$BASE_SHA:.devtools/python-safety.json"; then
++            git worktree add --quiet --detach "$RUNNER_TEMP/safety-target" "$BASE_SHA"
++            runner="$RUNNER_TEMP/safety-target/$runner"
+           fi
+           python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"
+diff --git a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+index 58f4812..73ed364 100644
+--- a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-78d203e6ae6752717a5403cc746254e7fab1c1fdd186dfee2836484aa50220ee
+\ No newline at end of file
++0e8b9d6df8183c6b5b8d4f7bc72da2d0aeecc59cfbbbb2d5236fcd1df2518100
+\ No newline at end of file
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/check.py b/plugins/dvtp/skills/commit-checks/scripts/check.py
+index 7aa224c..6f1fe58 100644
+--- a/plugins/dvtp/skills/commit-checks/scripts/check.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/check.py
+@@ -324,6 +324,7 @@ def main():
+     group.add_argument("--range", dest="revisions", metavar="BASE..TIP")
+     group.add_argument("--doctor-gnd", action="store_true")
+     parser.add_argument("--passive", action="store_true")
++    parser.add_argument("--safety-python", default=sys.executable)
+     args = parser.parse_args()
+     try:
+         repo = Path(os.fsdecode(git(args.root, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve()
+@@ -363,6 +364,14 @@ def main():
+                     raise ValueError("enabled reachability policy requires the commit-checks gate companion")
+                 status = run_check(repo,env,"cumulative reachability",
+                                    [sys.executable,"-I",gate,"pr","--target",start,"--head",stop,"--summary"])
++            safety = ".devtools/python-safety.json"
++            if any(git(repo,"ls-tree",ref,"--",safety) for ref in [*common,start,stop]):
++                runner = Path(__file__).with_name("python_contracts.py")
++                if not runner.is_file():
++                    raise ValueError("enabled Python safety policy needs the commit-checks runner")
++                status = max(status, run_check(repo,env,"cumulative Python safety",
++                    [sys.executable,"-I",runner,"compare","--repo",repo,"--target",start,
++                     "--head",stop,"--python",args.safety_python,"--trusted"]))
+         for sha, parent, merge in comparisons:
+             print("checking", sha or "staged tree", flush=True)
+             with tempfile.TemporaryDirectory(prefix="commit-checks-") as directory:
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/python_contracts.py b/plugins/dvtp/skills/commit-checks/scripts/python_contracts.py
+index a0bed77..878e892 100644
+--- a/plugins/dvtp/skills/commit-checks/scripts/python_contracts.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/python_contracts.py
+@@ -1,10 +1,12 @@
+ """Select and replay project-owned Python safety contracts on immutable Git input."""
+ 
+ import argparse
++from datetime import date
+ import json
+ import os
+ from pathlib import Path
+ import re
++import shlex
+ import shutil
+ import subprocess
+ import sys
+@@ -18,7 +20,8 @@ if str(HERE) not in sys.path:
+ 
+ from check import git
+ from reach_evidence import Snapshot, digest, safe
+-from reach_gate import blob, commit, merge_base
++from reach_changes import local_base
++from reach_gate import blob, checked_anchor, commit, merge_base, phase_tip, pinned_locations, run as begin_anchor
+ 
+ POLICY = ".devtools/python-safety.json"
+ PYTEST_CONFIG = ("pytest.toml", ".pytest.toml", "pytest.ini", ".pytest.ini", "pyproject.toml", "tox.ini", "setup.cfg")
+@@ -30,10 +33,10 @@ CASE_FIELDS = {"id", "owner", "promise", "nodeid", "watch", "inputs", "required"
+ def policy(raw):
+     """Validate the entire policy before treating a missing case as a retirement."""
+     if raw is None:
+-        return {}, []
++        return {}, [], {}
+     data = json.loads(raw)
+     if (not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1
+-            or set(data) - {"version", "contracts", "amendments"}):
++            or set(data) - {"version", "contracts", "amendments", "waivers"}):
+         raise ValueError("expected Python safety policy version 1")
+     cases, grants = data.get("contracts"), data.get("amendments", [])
+     if not isinstance(cases, list) or not isinstance(grants, list):
+@@ -64,7 +67,18 @@ def policy(raw):
+                     not isinstance(grant[field], str) or not re.fullmatch("[0-9a-f]{64}", grant[field])
+                     for field in ("prior", "replacement"))):
+             raise ValueError("invalid protected amendment")
+-    return accepted, grants
++    waiver_list = data.get("waivers", [])
++    if not isinstance(waiver_list, list):
++        raise ValueError("waivers must be an array")
++    waivers = {}
++    for waiver in waiver_list:
++        if (not isinstance(waiver, dict) or set(waiver) != {"id", "owner", "reason", "expires"}
++                or any(not isinstance(value, str) or not value.strip() for value in waiver.values())
++                or waiver["id"] not in accepted or waiver["id"] in waivers):
++            raise ValueError("invalid protected waiver")
++        date.fromisoformat(waiver["expires"])
++        waivers[waiver["id"]] = waiver
++    return accepted, grants, waivers
+ 
+ 
+ def tree_files(repo, rev):
+@@ -95,11 +109,12 @@ def case_digest(case, tree):
+ 
+ def optional_prior(path):
+     if path is None:
+-        return {}
++        return {}, None
+     data = json.loads(path.read_bytes())
+     if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("cases"), list):
+         raise ValueError("prior report is not a Python safety result")
+-    return {row["id"]: row.get("binding") for row in data["cases"] if isinstance(row, dict) and "id" in row}
++    bindings = {row["id"]: row.get("binding") for row in data["cases"] if isinstance(row, dict) and "id" in row}
++    return bindings, data.get("head") if isinstance(data.get("head"), str) else None
+ 
+ 
+ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area):
+@@ -164,7 +179,7 @@ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
+                 "command": args, "reason": type(error).__name__, "duration": round(time.monotonic() - started, 6)}
+ 
+ 
+-def compare(repo, target, head, python, prior=None, inspect=False):
++def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base=None):
+     tip = commit(repo, head)
+     target_rev = commit(repo, target)
+     base = merge_base(repo, target_rev, tip)
+@@ -178,8 +193,8 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+         return 0, report | {"status": "disabled"}
+     trial = raw is None
+     report["policy"] = digest((proposed if trial else raw).decode())
+-    before, grants = policy(proposed if trial else raw)
+-    after, _ = policy(proposed)
++    before, grants, waivers = policy(proposed if trial else raw)
++    after, _, _ = policy(proposed)
+     old_tree, new_tree = tree_files(repo, base), tree_files(repo, tip)
+     if raw is not None and target_rev != base:
+         target_tree = tree_files(repo, target_rev)
+@@ -190,8 +205,10 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+         for name in case["inputs"]:
+             if name not in accepted_tree or accepted_tree[name][0] not in ("100644", "100755"):
+                 raise ValueError(f"{case['id']}: accepted input must be a tracked regular file: {name}")
+-    changed = {name for name in old_tree.keys() | new_tree.keys() if old_tree.get(name) != new_tree.get(name)}
+-    previous = optional_prior(prior)
++    changed = changed_files(old_tree, new_tree)
++    phase_changed = changed_files(tree_files(repo, phase_base), new_tree) if phase_base and phase_base != base else set()
++    previous, last_head = optional_prior(prior)
++    report["last_observed_head"] = last_head
+     runner_digest = digest(Path(__file__).read_text())
+     report["runner"] = runner_digest
+     status = 0
+@@ -206,7 +223,8 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+             authorized = updated and candidate is not None and {
+                 "id": name, "prior": old_fingerprint, "replacement": new_fingerprint,
+             } in grants
+-            if not (trial or updated or within_changes(changed, accepted)):
++            cumulative = trial or updated or within_changes(changed, accepted)
++            if not cumulative and not within_changes(phase_changed, accepted):
+                 continue
+             pinned = candidate if authorized else accepted
+             accepted_rev = tip if trial or authorized else base
+@@ -214,7 +232,8 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+                               {p: oid for p, oid in new_tree.items() if within(p, pinned["watch"])
+                                or p in GLOBAL_INPUTS or Path(p).name == Path(__file__).name}])
+             inherited = previous.get(name)
+-            row = {"id": name, "owner": pinned["owner"], "required": accepted["required"],
++            row = {"id": name, "owner": pinned["owner"], "promise": pinned["promise"], "required": accepted["required"],
++                   "comparison": "cumulative" if cumulative else "phase-local",
+                    "nodeid": pinned["nodeid"], "binding": binding, "accepted_inputs": old_fingerprint,
+                    "candidate_inputs": new_fingerprint,
+                    "evidence": "unavailable" if inherited is None else "matching hint" if inherited == binding else "stale",
+@@ -228,6 +247,10 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+                 directory = area / f"case-{len(report['cases'])}"
+                 directory.mkdir()
+                 row.update(replay(repo, snapshot.root, accepted_rev, pinned, control_paths, new_tree, python, directory))
++            waiver = waivers.get(name)
++            if waiver:
++                row["waiver"] = waiver
++                row["waiver_status"] = "active" if date.today() <= date.fromisoformat(waiver["expires"]) else "expired"
+             report["cases"].append(row)
+             report["collected"] += row.get("collected", 0)
+             report["executed"] += row.get("executed", 0)
+@@ -237,31 +260,111 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+                 status = 2
+             elif row["required"]:
+                 outcome = 2 if row["result"] == "unverified" else int(
+-                    row["result"] == "violation" or row["policy_change"] == "unapproved")
++                    row["result"] == "violation" and row.get("waiver_status") != "active"
++                    or row["policy_change"] == "unapproved")
+                 status = max(status, outcome)
+     report["selected"] = len(report["cases"])
+     return (0 if trial and status == 1 else status), report | {"status": "trial" if trial else "enforced"}
+ 
+ 
++def changed_files(before, after):
++    return {name for name in before.keys() | after.keys() if before.get(name) != after.get(name)}
++
++
+ def within_changes(changed, case):
+     return bool(changed.intersection((*GLOBAL_INPUTS, *controls(case)))) or any(
+         within(path, case["watch"]) or Path(path).name == Path(__file__).name for path in changed
+     )
+ 
+ 
++def trustworthy_runner(repo, target, head, directory):
++    """Materialize the protected commit-checks unit, or use the adoption trial tool."""
++    target_rev = commit(repo, target)
++    base = merge_base(repo, target_rev, commit(repo, head))
++    trusted = base if blob(repo, base, POLICY) is not None else target_rev
++    if blob(repo, trusted, POLICY) is None:
++        return HERE / "python_contracts.py"
++    unit, _ = pinned_locations(repo, trusted)
++    if unit is None:
++        raise ValueError("install the Python safety runner at the protected policy base")
++    for filename in ("python_contracts.py", "check.py", "reach_gate.py", "reach_changes.py", "reach_evidence.py"):
++        (directory / filename).write_bytes(blob(repo, trusted, f"{unit}/scripts/{filename}", True))
++    return directory / "python_contracts.py"
++
++
++def phase_compare(repo, target, state, python, prior, inspect):
++    anchor = checked_anchor(repo, state)
++    if anchor.get("version") != 1 or anchor.get("target") != target:
++        raise ValueError("restore the recorded phase target and begin ref")
++    start = commit(repo, anchor["start"])
++    initial_base = merge_base(repo, start, commit(repo, anchor["target_sha"]))
++    if initial_base != anchor["base"]:
++        raise ValueError("the phase anchor has an inconsistent original merge base")
++    base = merge_base(repo, commit(repo, target), commit(repo, "HEAD"))
++    current = commit(repo, "HEAD") if inspect else phase_tip(repo, blob(repo, base, ".devtools/reachability.json"))
++    phase_base = local_base(repo, start, initial_base, base)
++    missing_prior = prior is not None and not prior.is_file()
++    code, report = compare(repo, target, current, python, None if missing_prior else prior,
++                           inspect, phase_base=phase_base)
++    unit, _ = pinned_locations(repo, base)
++    runner = repo / unit / "scripts/python_contracts.py" if unit else HERE / "python_contracts.py"
++    command = [sys.executable, str(runner), "phase", "--repo", str(repo),
++               "--target", target, "--state", str(state), "--python", python, "--trusted"]
++    if prior is not None:
++        command.extend(("--prior", str(prior)))
++    report.update(phase_start=start, phase_base=phase_base, next_command=shlex.join(command),
++                  checkpoint="missing" if missing_prior else "available" if prior else "unspecified")
++    return code, report
++
++
++def write_report(path, result):
++    path.parent.mkdir(exist_ok=True, parents=True)
++    with tempfile.TemporaryDirectory(dir=path.parent) as directory:
++        temp = Path(directory) / "report.json"
++        temp.write_text(json.dumps(result, sort_keys=True) + "\n")
++        temp.chmod(0o600)
++        temp.replace(path)
++
++
+ def main(argv=None):
++    argv = list(sys.argv[1:] if argv is None else argv)
+     parser = argparse.ArgumentParser(description=__doc__)
+     commands = parser.add_subparsers(dest="command", required=True)
+-    cmd = commands.add_parser("compare")
+-    cmd.add_argument("--repo", type=Path, default=Path.cwd())
+-    cmd.add_argument("--target", required=True)
+-    cmd.add_argument("--head", default="HEAD")
+-    cmd.add_argument("--python", default=sys.executable)
+-    cmd.add_argument("--prior", type=Path)
+-    cmd.add_argument("--inspect", action="store_true")
++    for name in ("compare", "begin", "phase"):
++        cmd = commands.add_parser(name)
++        cmd.add_argument("--repo", type=Path, default=Path.cwd())
++        cmd.add_argument("--target", required=True)
++        cmd.add_argument("--head", default="HEAD")
++        cmd.add_argument("--python", default=sys.executable)
++        cmd.add_argument("--prior", type=Path)
++        cmd.add_argument("--inspect", action="store_true")
++        cmd.add_argument("--trusted", action="store_true")
++        cmd.add_argument("--output", type=Path)
++        if name != "compare":
++            cmd.add_argument("--state", type=Path, required=True)
+     args = parser.parse_args(argv)
++    repo = args.repo.resolve()
++    python = args.python
++    if os.sep in python:
++        python = str(repo / python)
++    else:
++        python = shutil.which(python) or python
+     try:
+-        code, result = compare(args.repo.resolve(), args.target, args.head, args.python, args.prior, args.inspect)
++        if args.trusted:
++            with tempfile.TemporaryDirectory(prefix="trusted-python-contracts-") as tmp:
++                runner = trustworthy_runner(repo, args.target, args.head, Path(tmp))
++                return subprocess.run([sys.executable, "-I", str(runner),
++                                       *(arg for arg in argv if arg != "--trusted")],
++                                      cwd=repo, timeout=180).returncode
++        if args.command == "begin":
++            code, result = 0, begin_anchor(repo, "begin", args.target, args.head, repo / args.state)
++        elif args.command == "phase":
++            code, result = phase_compare(repo, args.target, repo / args.state,
++                                         python, args.prior, args.inspect)
++        else:
++            code, result = compare(repo, args.target, args.head, python, args.prior, args.inspect)
++        if args.output:
++            write_report(repo / args.output, result)
+     except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as error:
+         code, result = 2, {"version": 1, "status": "unverified", "reason": str(error)}
+     print(json.dumps(result, sort_keys=True))
+diff --git a/plugins/dvtp/skills/dev-handoff/scripts/handoff.py b/plugins/dvtp/skills/dev-handoff/scripts/handoff.py
+index fe198c4..05e2bb1 100755
+--- a/plugins/dvtp/skills/dev-handoff/scripts/handoff.py
++++ b/plugins/dvtp/skills/dev-handoff/scripts/handoff.py
+@@ -1500,12 +1500,35 @@ def _render_doctor(rows: list[dict]) -> str:
+     return "\n".join(lines)
+ 
+ 
++def inspect_python_safety(root, target, state, checkpoint):
++    """Read a phase checkpoint as a hint without executing a candidate test."""
++    candidates = [Path(__file__).resolve().parents[2] / "commit-checks/scripts/python_contracts.py",
++                  root / ".devtools/commit-checks/scripts/python_contracts.py",
++                  root / "skills/commit-checks/scripts/python_contracts.py"]
++    tool = next((path for path in candidates if path.is_file()), None)
++    if tool is None:
++        return {"status": "unverified", "reason": "install the Python safety contract runner"}
++    cmd = [sys.executable, "-I", str(tool), "phase", "--repo", str(root),
++           "--target", target, "--state", state, "--inspect"]
++    if checkpoint:
++        cmd.extend(("--prior", checkpoint))
++    try:
++        done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=60)
++        result = json.loads(done.stdout)
++        return result if isinstance(result, dict) else {"status": "unverified"}
++    except (OSError, ValueError, subprocess.SubprocessError):
++        return {"status": "unverified", "reason": "checkpoint inspection could not complete"}
++
++
+ def main(argv: list[str] | None = None) -> int:
+     parser = argparse.ArgumentParser(prog="handoff.py", description=__doc__.splitlines()[0])
+     parser.add_argument("command", choices=("write", "check", "show", "doctor", "ignored", "carry",
+                                             "pull", "takeover", "list"))
+     parser.add_argument("--base", default=None, help="base branch (default: the project's, see the settings)")
+     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
++    parser.add_argument("--safety-target", help="takeover: original Python safety target")
++    parser.add_argument("--safety-state", help="takeover: original Python safety phase anchor")
++    parser.add_argument("--safety-checkpoint", help="takeover: previous Python safety report")
+     parser.add_argument("--repo", default=None, help="repository root (default: this checkout)")
+     parser.add_argument("--to", choices=RECEIVERS, default=None, help="write: who continues (default: any)")
+     parser.add_argument("--from", dest="sender", default=None, help="write: who is leaving (default: detected)")
+@@ -1543,7 +1566,16 @@ def main(argv: list[str] | None = None) -> int:
+         return out(notes, _render_available(notes))
+     if args.command == "takeover":
+         report = takeover(root)
+-        return out(report, _render_takeover(report))
++        if args.safety_state:
++            report["python_safety"] = inspect_python_safety(
++                root, args.safety_target or args.base or "main", args.safety_state, args.safety_checkpoint)
++        rendered = _render_takeover(report)
++        if args.safety_state:
++            safety = report["python_safety"]
++            rendered += "\nPython safety: " + _one_line(safety.get("reason") or safety.get("status", "unverified"))
++            if safety.get("next_command"):
++                rendered += "\n  " + _one_line(safety["next_command"])
++        return out(report, rendered)
+     if args.command == "doctor":
+         rows = doctor(root)
+         return out(rows, _render_doctor(rows))
+diff --git a/plugins/dvtp/skills/dev-takeover/SKILL.md b/plugins/dvtp/skills/dev-takeover/SKILL.md
+index 1451a9b..aea38c6 100644
+--- a/plugins/dvtp/skills/dev-takeover/SKILL.md
++++ b/plugins/dvtp/skills/dev-takeover/SKILL.md
+@@ -113,3 +113,5 @@ Both can be said in plain words ("take over the cache work from the build machin
+   fresh one from the plan and the note.
+ - A preference that should hold for every assistant from now on belongs in the
+   project's instruction file (`AGENTS.md`), with the user's approval.
++
++For a Python safety phase, pass `--safety-target TARGET --safety-state PHASE-SAFETY-START.json --safety-checkpoint PHASE-SAFETY-REPORT.json` to takeover. Transfer the original start ref along with its recorded file. The view reports the previous revision as a hint and supplies the replay command. Execute the current case before accepting a required result.
+diff --git a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+index 9fb9361..c05773c 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+@@ -3503,12 +3503,37 @@ def cmd_activate(pl: Planning, args) -> dict:
+     return {"phase": nn, "dec": dec, "phase_status": "not_started"}
+ 
+ 
++def phase_safety_contracts(pl, nn, target, mode):
++    """Use the shared comparison at regular phase entry and completion."""
++    name = ".devtools/python-safety.json"
++    base = (git(pl.root,"merge-base",target,"HEAD") or "").strip()
++    revisions = [target, "HEAD", *([base] if base else [])]
++    if not (pl.root / name).is_file() and not any(git(pl.root,"ls-tree",revision,"--",name) for revision in revisions):
++        return
++    candidates = [pl.root / ".devtools/commit-checks/scripts/python_contracts.py",
++                  pl.root / "skills/commit-checks/scripts/python_contracts.py",
++                  Path(__file__).resolve().parents[2] / "commit-checks/scripts/python_contracts.py"]
++    tool = next((path for path in candidates if path.is_file()), None)
++    if tool is None:
++        raise ToolError("PYTHON_SAFETY", "install the Python safety commit-checks runner")
++    anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-SAFETY-START.json")
++    command = [sys.executable, "-I", str(tool), mode, "--repo", str(pl.root),
++               "--target", target, "--state", str(anchor), "--trusted"]
++    if mode == "phase":
++        command.extend(("--output", str(anchor.with_name(nn + "-SAFETY-REPORT.json"))))
++    result = subprocess.run(command, cwd=pl.root, capture_output=True, text=True, timeout=200)
++    if result.returncode:
++        raise ToolError("PYTHON_SAFETY", (result.stderr or result.stdout).strip(),
++                        "resolve the selected Python safety case and replay the phase")
++
++
+ def phase_reach_evidence(pl, nn, state, mode):
+     """Capture the reach baseline on entry and verify it before marking completion."""
+     config = ".devtools/reachability.json"
+     branch = state.get("base_branch") or "main"
+     remote = "origin/" + branch
+     target = remote if git(pl.root,"rev-parse","--verify","--quiet",remote+"^{commit}") else branch
++    phase_safety_contracts(pl, nn, target, mode)
+     anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-REACH-START.json")
+     if anchor.is_file() and json.loads(anchor.read_bytes()).get("target") != target:
+         raise ToolError("REACH_EVIDENCE","restore the phase target recorded at entry")
+diff --git a/skills/commit-checks/SKILL.md b/skills/commit-checks/SKILL.md
+index 6aeedf4..a2526c7 100644
+--- a/skills/commit-checks/SKILL.md
++++ b/skills/commit-checks/SKILL.md
+@@ -39,3 +39,5 @@ Invoke enable with the project's test Python (for example, .venv/bin/python) and
+ ## Standalone Python safety contracts
+ 
+ Run `python_contracts.py compare --repo PROJECT --target TARGET --head HEAD --python TEST_PYTHON` beside the delivered commit-checks scripts. A version 1 `.devtools/python-safety.json` lists contracts, each with its stable ID, owner, promise, pytest node, watched source paths, accepted input paths and required flag. Only protected-base policy is enforced. On first adoption the comparison reports a trial. Use `--inspect` to compute selection without executing target code. A prior JSON result is a hint; run the selected case for current evidence.
++
++When the protected base has enabled Python safety policy, the range command runs the same verifier against committed PR bytes. Use `--safety-python` for the project's test interpreter. Preserve the workflow's protected base runner selection. A hostile product can impersonate test output in an unrestricted process, so the project's execution isolation defines that authority boundary.
+diff --git a/skills/commit-checks/references/components-check.yml b/skills/commit-checks/references/components-check.yml
+index 665d997..9f8f6a0 100644
+--- a/skills/commit-checks/references/components-check.yml
++++ b/skills/commit-checks/references/components-check.yml
+@@ -30,8 +30,11 @@ jobs:
+         run: |
+           merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+           runner=".devtools/commit-checks/scripts/check.py"
+-          if git cat-file -e "$merge_base:.devtools/reachability.json"; then
++          if git cat-file -e "$merge_base:.devtools/reachability.json" || git cat-file -e "$merge_base:.devtools/python-safety.json"; then
+             git worktree add --quiet --detach "$RUNNER_TEMP/reach-base" "$merge_base"
+             runner="$RUNNER_TEMP/reach-base/$runner"
++          elif git cat-file -e "$BASE_SHA:.devtools/python-safety.json"; then
++            git worktree add --quiet --detach "$RUNNER_TEMP/safety-target" "$BASE_SHA"
++            runner="$RUNNER_TEMP/safety-target/$runner"
+           fi
+           python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"
+diff --git a/skills/commit-checks/scripts/check.py b/skills/commit-checks/scripts/check.py
+index 7aa224c..6f1fe58 100644
+--- a/skills/commit-checks/scripts/check.py
++++ b/skills/commit-checks/scripts/check.py
+@@ -324,6 +324,7 @@ def main():
+     group.add_argument("--range", dest="revisions", metavar="BASE..TIP")
+     group.add_argument("--doctor-gnd", action="store_true")
+     parser.add_argument("--passive", action="store_true")
++    parser.add_argument("--safety-python", default=sys.executable)
+     args = parser.parse_args()
+     try:
+         repo = Path(os.fsdecode(git(args.root, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve()
+@@ -363,6 +364,14 @@ def main():
+                     raise ValueError("enabled reachability policy requires the commit-checks gate companion")
+                 status = run_check(repo,env,"cumulative reachability",
+                                    [sys.executable,"-I",gate,"pr","--target",start,"--head",stop,"--summary"])
++            safety = ".devtools/python-safety.json"
++            if any(git(repo,"ls-tree",ref,"--",safety) for ref in [*common,start,stop]):
++                runner = Path(__file__).with_name("python_contracts.py")
++                if not runner.is_file():
++                    raise ValueError("enabled Python safety policy needs the commit-checks runner")
++                status = max(status, run_check(repo,env,"cumulative Python safety",
++                    [sys.executable,"-I",runner,"compare","--repo",repo,"--target",start,
++                     "--head",stop,"--python",args.safety_python,"--trusted"]))
+         for sha, parent, merge in comparisons:
+             print("checking", sha or "staged tree", flush=True)
+             with tempfile.TemporaryDirectory(prefix="commit-checks-") as directory:
+diff --git a/skills/commit-checks/scripts/python_contracts.py b/skills/commit-checks/scripts/python_contracts.py
+index a0bed77..878e892 100644
+--- a/skills/commit-checks/scripts/python_contracts.py
++++ b/skills/commit-checks/scripts/python_contracts.py
+@@ -1,10 +1,12 @@
+ """Select and replay project-owned Python safety contracts on immutable Git input."""
+ 
+ import argparse
++from datetime import date
+ import json
+ import os
+ from pathlib import Path
+ import re
++import shlex
+ import shutil
+ import subprocess
+ import sys
+@@ -18,7 +20,8 @@ if str(HERE) not in sys.path:
+ 
+ from check import git
+ from reach_evidence import Snapshot, digest, safe
+-from reach_gate import blob, commit, merge_base
++from reach_changes import local_base
++from reach_gate import blob, checked_anchor, commit, merge_base, phase_tip, pinned_locations, run as begin_anchor
+ 
+ POLICY = ".devtools/python-safety.json"
+ PYTEST_CONFIG = ("pytest.toml", ".pytest.toml", "pytest.ini", ".pytest.ini", "pyproject.toml", "tox.ini", "setup.cfg")
+@@ -30,10 +33,10 @@ CASE_FIELDS = {"id", "owner", "promise", "nodeid", "watch", "inputs", "required"
+ def policy(raw):
+     """Validate the entire policy before treating a missing case as a retirement."""
+     if raw is None:
+-        return {}, []
++        return {}, [], {}
+     data = json.loads(raw)
+     if (not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1
+-            or set(data) - {"version", "contracts", "amendments"}):
++            or set(data) - {"version", "contracts", "amendments", "waivers"}):
+         raise ValueError("expected Python safety policy version 1")
+     cases, grants = data.get("contracts"), data.get("amendments", [])
+     if not isinstance(cases, list) or not isinstance(grants, list):
+@@ -64,7 +67,18 @@ def policy(raw):
+                     not isinstance(grant[field], str) or not re.fullmatch("[0-9a-f]{64}", grant[field])
+                     for field in ("prior", "replacement"))):
+             raise ValueError("invalid protected amendment")
+-    return accepted, grants
++    waiver_list = data.get("waivers", [])
++    if not isinstance(waiver_list, list):
++        raise ValueError("waivers must be an array")
++    waivers = {}
++    for waiver in waiver_list:
++        if (not isinstance(waiver, dict) or set(waiver) != {"id", "owner", "reason", "expires"}
++                or any(not isinstance(value, str) or not value.strip() for value in waiver.values())
++                or waiver["id"] not in accepted or waiver["id"] in waivers):
++            raise ValueError("invalid protected waiver")
++        date.fromisoformat(waiver["expires"])
++        waivers[waiver["id"]] = waiver
++    return accepted, grants, waivers
+ 
+ 
+ def tree_files(repo, rev):
+@@ -95,11 +109,12 @@ def case_digest(case, tree):
+ 
+ def optional_prior(path):
+     if path is None:
+-        return {}
++        return {}, None
+     data = json.loads(path.read_bytes())
+     if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("cases"), list):
+         raise ValueError("prior report is not a Python safety result")
+-    return {row["id"]: row.get("binding") for row in data["cases"] if isinstance(row, dict) and "id" in row}
++    bindings = {row["id"]: row.get("binding") for row in data["cases"] if isinstance(row, dict) and "id" in row}
++    return bindings, data.get("head") if isinstance(data.get("head"), str) else None
+ 
+ 
+ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area):
+@@ -164,7 +179,7 @@ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
+                 "command": args, "reason": type(error).__name__, "duration": round(time.monotonic() - started, 6)}
+ 
+ 
+-def compare(repo, target, head, python, prior=None, inspect=False):
++def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base=None):
+     tip = commit(repo, head)
+     target_rev = commit(repo, target)
+     base = merge_base(repo, target_rev, tip)
+@@ -178,8 +193,8 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+         return 0, report | {"status": "disabled"}
+     trial = raw is None
+     report["policy"] = digest((proposed if trial else raw).decode())
+-    before, grants = policy(proposed if trial else raw)
+-    after, _ = policy(proposed)
++    before, grants, waivers = policy(proposed if trial else raw)
++    after, _, _ = policy(proposed)
+     old_tree, new_tree = tree_files(repo, base), tree_files(repo, tip)
+     if raw is not None and target_rev != base:
+         target_tree = tree_files(repo, target_rev)
+@@ -190,8 +205,10 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+         for name in case["inputs"]:
+             if name not in accepted_tree or accepted_tree[name][0] not in ("100644", "100755"):
+                 raise ValueError(f"{case['id']}: accepted input must be a tracked regular file: {name}")
+-    changed = {name for name in old_tree.keys() | new_tree.keys() if old_tree.get(name) != new_tree.get(name)}
+-    previous = optional_prior(prior)
++    changed = changed_files(old_tree, new_tree)
++    phase_changed = changed_files(tree_files(repo, phase_base), new_tree) if phase_base and phase_base != base else set()
++    previous, last_head = optional_prior(prior)
++    report["last_observed_head"] = last_head
+     runner_digest = digest(Path(__file__).read_text())
+     report["runner"] = runner_digest
+     status = 0
+@@ -206,7 +223,8 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+             authorized = updated and candidate is not None and {
+                 "id": name, "prior": old_fingerprint, "replacement": new_fingerprint,
+             } in grants
+-            if not (trial or updated or within_changes(changed, accepted)):
++            cumulative = trial or updated or within_changes(changed, accepted)
++            if not cumulative and not within_changes(phase_changed, accepted):
+                 continue
+             pinned = candidate if authorized else accepted
+             accepted_rev = tip if trial or authorized else base
+@@ -214,7 +232,8 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+                               {p: oid for p, oid in new_tree.items() if within(p, pinned["watch"])
+                                or p in GLOBAL_INPUTS or Path(p).name == Path(__file__).name}])
+             inherited = previous.get(name)
+-            row = {"id": name, "owner": pinned["owner"], "required": accepted["required"],
++            row = {"id": name, "owner": pinned["owner"], "promise": pinned["promise"], "required": accepted["required"],
++                   "comparison": "cumulative" if cumulative else "phase-local",
+                    "nodeid": pinned["nodeid"], "binding": binding, "accepted_inputs": old_fingerprint,
+                    "candidate_inputs": new_fingerprint,
+                    "evidence": "unavailable" if inherited is None else "matching hint" if inherited == binding else "stale",
+@@ -228,6 +247,10 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+                 directory = area / f"case-{len(report['cases'])}"
+                 directory.mkdir()
+                 row.update(replay(repo, snapshot.root, accepted_rev, pinned, control_paths, new_tree, python, directory))
++            waiver = waivers.get(name)
++            if waiver:
++                row["waiver"] = waiver
++                row["waiver_status"] = "active" if date.today() <= date.fromisoformat(waiver["expires"]) else "expired"
+             report["cases"].append(row)
+             report["collected"] += row.get("collected", 0)
+             report["executed"] += row.get("executed", 0)
+@@ -237,31 +260,111 @@ def compare(repo, target, head, python, prior=None, inspect=False):
+                 status = 2
+             elif row["required"]:
+                 outcome = 2 if row["result"] == "unverified" else int(
+-                    row["result"] == "violation" or row["policy_change"] == "unapproved")
++                    row["result"] == "violation" and row.get("waiver_status") != "active"
++                    or row["policy_change"] == "unapproved")
+                 status = max(status, outcome)
+     report["selected"] = len(report["cases"])
+     return (0 if trial and status == 1 else status), report | {"status": "trial" if trial else "enforced"}
+ 
+ 
++def changed_files(before, after):
++    return {name for name in before.keys() | after.keys() if before.get(name) != after.get(name)}
++
++
+ def within_changes(changed, case):
+     return bool(changed.intersection((*GLOBAL_INPUTS, *controls(case)))) or any(
+         within(path, case["watch"]) or Path(path).name == Path(__file__).name for path in changed
+     )
+ 
+ 
++def trustworthy_runner(repo, target, head, directory):
++    """Materialize the protected commit-checks unit, or use the adoption trial tool."""
++    target_rev = commit(repo, target)
++    base = merge_base(repo, target_rev, commit(repo, head))
++    trusted = base if blob(repo, base, POLICY) is not None else target_rev
++    if blob(repo, trusted, POLICY) is None:
++        return HERE / "python_contracts.py"
++    unit, _ = pinned_locations(repo, trusted)
++    if unit is None:
++        raise ValueError("install the Python safety runner at the protected policy base")
++    for filename in ("python_contracts.py", "check.py", "reach_gate.py", "reach_changes.py", "reach_evidence.py"):
++        (directory / filename).write_bytes(blob(repo, trusted, f"{unit}/scripts/{filename}", True))
++    return directory / "python_contracts.py"
++
++
++def phase_compare(repo, target, state, python, prior, inspect):
++    anchor = checked_anchor(repo, state)
++    if anchor.get("version") != 1 or anchor.get("target") != target:
++        raise ValueError("restore the recorded phase target and begin ref")
++    start = commit(repo, anchor["start"])
++    initial_base = merge_base(repo, start, commit(repo, anchor["target_sha"]))
++    if initial_base != anchor["base"]:
++        raise ValueError("the phase anchor has an inconsistent original merge base")
++    base = merge_base(repo, commit(repo, target), commit(repo, "HEAD"))
++    current = commit(repo, "HEAD") if inspect else phase_tip(repo, blob(repo, base, ".devtools/reachability.json"))
++    phase_base = local_base(repo, start, initial_base, base)
++    missing_prior = prior is not None and not prior.is_file()
++    code, report = compare(repo, target, current, python, None if missing_prior else prior,
++                           inspect, phase_base=phase_base)
++    unit, _ = pinned_locations(repo, base)
++    runner = repo / unit / "scripts/python_contracts.py" if unit else HERE / "python_contracts.py"
++    command = [sys.executable, str(runner), "phase", "--repo", str(repo),
++               "--target", target, "--state", str(state), "--python", python, "--trusted"]
++    if prior is not None:
++        command.extend(("--prior", str(prior)))
++    report.update(phase_start=start, phase_base=phase_base, next_command=shlex.join(command),
++                  checkpoint="missing" if missing_prior else "available" if prior else "unspecified")
++    return code, report
++
++
++def write_report(path, result):
++    path.parent.mkdir(exist_ok=True, parents=True)
++    with tempfile.TemporaryDirectory(dir=path.parent) as directory:
++        temp = Path(directory) / "report.json"
++        temp.write_text(json.dumps(result, sort_keys=True) + "\n")
++        temp.chmod(0o600)
++        temp.replace(path)
++
++
+ def main(argv=None):
++    argv = list(sys.argv[1:] if argv is None else argv)
+     parser = argparse.ArgumentParser(description=__doc__)
+     commands = parser.add_subparsers(dest="command", required=True)
+-    cmd = commands.add_parser("compare")
+-    cmd.add_argument("--repo", type=Path, default=Path.cwd())
+-    cmd.add_argument("--target", required=True)
+-    cmd.add_argument("--head", default="HEAD")
+-    cmd.add_argument("--python", default=sys.executable)
+-    cmd.add_argument("--prior", type=Path)
+-    cmd.add_argument("--inspect", action="store_true")
++    for name in ("compare", "begin", "phase"):
++        cmd = commands.add_parser(name)
++        cmd.add_argument("--repo", type=Path, default=Path.cwd())
++        cmd.add_argument("--target", required=True)
++        cmd.add_argument("--head", default="HEAD")
++        cmd.add_argument("--python", default=sys.executable)
++        cmd.add_argument("--prior", type=Path)
++        cmd.add_argument("--inspect", action="store_true")
++        cmd.add_argument("--trusted", action="store_true")
++        cmd.add_argument("--output", type=Path)
++        if name != "compare":
++            cmd.add_argument("--state", type=Path, required=True)
+     args = parser.parse_args(argv)
++    repo = args.repo.resolve()
++    python = args.python
++    if os.sep in python:
++        python = str(repo / python)
++    else:
++        python = shutil.which(python) or python
+     try:
+-        code, result = compare(args.repo.resolve(), args.target, args.head, args.python, args.prior, args.inspect)
++        if args.trusted:
++            with tempfile.TemporaryDirectory(prefix="trusted-python-contracts-") as tmp:
++                runner = trustworthy_runner(repo, args.target, args.head, Path(tmp))
++                return subprocess.run([sys.executable, "-I", str(runner),
++                                       *(arg for arg in argv if arg != "--trusted")],
++                                      cwd=repo, timeout=180).returncode
++        if args.command == "begin":
++            code, result = 0, begin_anchor(repo, "begin", args.target, args.head, repo / args.state)
++        elif args.command == "phase":
++            code, result = phase_compare(repo, args.target, repo / args.state,
++                                         python, args.prior, args.inspect)
++        else:
++            code, result = compare(repo, args.target, args.head, python, args.prior, args.inspect)
++        if args.output:
++            write_report(repo / args.output, result)
+     except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as error:
+         code, result = 2, {"version": 1, "status": "unverified", "reason": str(error)}
+     print(json.dumps(result, sort_keys=True))
+diff --git a/skills/dev-handoff/scripts/handoff.py b/skills/dev-handoff/scripts/handoff.py
+index fe198c4..05e2bb1 100755
+--- a/skills/dev-handoff/scripts/handoff.py
++++ b/skills/dev-handoff/scripts/handoff.py
+@@ -1500,12 +1500,35 @@ def _render_doctor(rows: list[dict]) -> str:
+     return "\n".join(lines)
+ 
+ 
++def inspect_python_safety(root, target, state, checkpoint):
++    """Read a phase checkpoint as a hint without executing a candidate test."""
++    candidates = [Path(__file__).resolve().parents[2] / "commit-checks/scripts/python_contracts.py",
++                  root / ".devtools/commit-checks/scripts/python_contracts.py",
++                  root / "skills/commit-checks/scripts/python_contracts.py"]
++    tool = next((path for path in candidates if path.is_file()), None)
++    if tool is None:
++        return {"status": "unverified", "reason": "install the Python safety contract runner"}
++    cmd = [sys.executable, "-I", str(tool), "phase", "--repo", str(root),
++           "--target", target, "--state", state, "--inspect"]
++    if checkpoint:
++        cmd.extend(("--prior", checkpoint))
++    try:
++        done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=60)
++        result = json.loads(done.stdout)
++        return result if isinstance(result, dict) else {"status": "unverified"}
++    except (OSError, ValueError, subprocess.SubprocessError):
++        return {"status": "unverified", "reason": "checkpoint inspection could not complete"}
++
++
+ def main(argv: list[str] | None = None) -> int:
+     parser = argparse.ArgumentParser(prog="handoff.py", description=__doc__.splitlines()[0])
+     parser.add_argument("command", choices=("write", "check", "show", "doctor", "ignored", "carry",
+                                             "pull", "takeover", "list"))
+     parser.add_argument("--base", default=None, help="base branch (default: the project's, see the settings)")
+     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
++    parser.add_argument("--safety-target", help="takeover: original Python safety target")
++    parser.add_argument("--safety-state", help="takeover: original Python safety phase anchor")
++    parser.add_argument("--safety-checkpoint", help="takeover: previous Python safety report")
+     parser.add_argument("--repo", default=None, help="repository root (default: this checkout)")
+     parser.add_argument("--to", choices=RECEIVERS, default=None, help="write: who continues (default: any)")
+     parser.add_argument("--from", dest="sender", default=None, help="write: who is leaving (default: detected)")
+@@ -1543,7 +1566,16 @@ def main(argv: list[str] | None = None) -> int:
+         return out(notes, _render_available(notes))
+     if args.command == "takeover":
+         report = takeover(root)
+-        return out(report, _render_takeover(report))
++        if args.safety_state:
++            report["python_safety"] = inspect_python_safety(
++                root, args.safety_target or args.base or "main", args.safety_state, args.safety_checkpoint)
++        rendered = _render_takeover(report)
++        if args.safety_state:
++            safety = report["python_safety"]
++            rendered += "\nPython safety: " + _one_line(safety.get("reason") or safety.get("status", "unverified"))
++            if safety.get("next_command"):
++                rendered += "\n  " + _one_line(safety["next_command"])
++        return out(report, rendered)
+     if args.command == "doctor":
+         rows = doctor(root)
+         return out(rows, _render_doctor(rows))
+diff --git a/skills/dev-takeover/SKILL.md b/skills/dev-takeover/SKILL.md
+index bd6be00..490238c 100644
+--- a/skills/dev-takeover/SKILL.md
++++ b/skills/dev-takeover/SKILL.md
+@@ -111,3 +111,5 @@ Both can be said in plain words ("take over the cache work from the build machin
+   fresh one from the plan and the note.
+ - A preference that should hold for every assistant from now on belongs in the
+   project's instruction file (`AGENTS.md`), with the user's approval.
++
++For a Python safety phase, pass `--safety-target TARGET --safety-state PHASE-SAFETY-START.json --safety-checkpoint PHASE-SAFETY-REPORT.json` to takeover. Transfer the original start ref along with its recorded file. The view reports the previous revision as a hint and supplies the replay command. Execute the current case before accepting a required result.
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index 26e7972..e3b9dba 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -35,6 +35,12 @@ Use the project's commit-checks companion when the cumulative base enables `.dev
+ 
+ A growing existing function requires head evidence at the configured threshold (30 added code lines by default). Investigate deleted definitions, modules and changed function arms at base. Supply a disposition and behavioral replay for each required relationship. Use the verifier's returned obligation IDs. Missing or stale evidence refuses phase completion. Reachability gaps and dead-code candidates inform the owner's decision. The standalone PR uses the same cumulative obligations; phase-local removals also need the recorded phase-start comparison.
+ 
++## Python safety contract evidence
++
++For projects with an enabled `.devtools/python-safety.json`, run the delivered `python_contracts.py begin --target TARGET --state PHASE-SAFETY-START.json --trusted` before edits. Retain the exact start file and its Git ref with the phase. Stage the intended product and verification inputs before `python_contracts.py phase --target TARGET --state PHASE-SAFETY-START.json --output PHASE-SAFETY-REPORT.json --trusted`. Use the project test interpreter through `--python`. List this command and its exit in the phase record.
++
++A previous report is a recovery hint. A fresh checkout can inspect it with `--inspect --prior REPORT`; inspection does not execute the cases and cannot satisfy the phase gate. Restore a missing start ref from the originating checkout. A standalone PR uses its own cumulative merge base.
++
+ ## Summary
+ 
+ **What:** one phase of a milestone, executed end to end under the plan's
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index 9fb9361..c05773c 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -3503,12 +3503,37 @@ def cmd_activate(pl: Planning, args) -> dict:
+     return {"phase": nn, "dec": dec, "phase_status": "not_started"}
+ 
+ 
++def phase_safety_contracts(pl, nn, target, mode):
++    """Use the shared comparison at regular phase entry and completion."""
++    name = ".devtools/python-safety.json"
++    base = (git(pl.root,"merge-base",target,"HEAD") or "").strip()
++    revisions = [target, "HEAD", *([base] if base else [])]
++    if not (pl.root / name).is_file() and not any(git(pl.root,"ls-tree",revision,"--",name) for revision in revisions):
++        return
++    candidates = [pl.root / ".devtools/commit-checks/scripts/python_contracts.py",
++                  pl.root / "skills/commit-checks/scripts/python_contracts.py",
++                  Path(__file__).resolve().parents[2] / "commit-checks/scripts/python_contracts.py"]
++    tool = next((path for path in candidates if path.is_file()), None)
++    if tool is None:
++        raise ToolError("PYTHON_SAFETY", "install the Python safety commit-checks runner")
++    anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-SAFETY-START.json")
++    command = [sys.executable, "-I", str(tool), mode, "--repo", str(pl.root),
++               "--target", target, "--state", str(anchor), "--trusted"]
++    if mode == "phase":
++        command.extend(("--output", str(anchor.with_name(nn + "-SAFETY-REPORT.json"))))
++    result = subprocess.run(command, cwd=pl.root, capture_output=True, text=True, timeout=200)
++    if result.returncode:
++        raise ToolError("PYTHON_SAFETY", (result.stderr or result.stdout).strip(),
++                        "resolve the selected Python safety case and replay the phase")
++
++
+ def phase_reach_evidence(pl, nn, state, mode):
+     """Capture the reach baseline on entry and verify it before marking completion."""
+     config = ".devtools/reachability.json"
+     branch = state.get("base_branch") or "main"
+     remote = "origin/" + branch
+     target = remote if git(pl.root,"rev-parse","--verify","--quiet",remote+"^{commit}") else branch
++    phase_safety_contracts(pl, nn, target, mode)
+     anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-REACH-START.json")
+     if anchor.is_file() and json.loads(anchor.read_bytes()).get("target") != target:
+         raise ToolError("REACH_EVIDENCE","restore the phase target recorded at entry")

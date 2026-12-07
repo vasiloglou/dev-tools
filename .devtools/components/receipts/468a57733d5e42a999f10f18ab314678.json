@@ -1,0 +1,72 @@
+{
+  "query": "pinned test replay staged revision",
+  "time": "2026-12-07T05:21:01.231513+00:00",
+  "head": "79e57507e399d164242fa26a6d56ce7716aefc6d",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/reach_gate.py",
+      "symbols": [
+        "skills.commit-checks.scripts.reach_gate.pinned_locations",
+        "skills.commit-checks.scripts.reach_gate.pinned_verifier",
+        "skills.commit-checks.scripts.reach_gate.phase_tip"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.search_comparison",
+        "skills.components.scripts.components_index.search_views",
+        "skills.components.scripts.components_index.module_graph",
+        "skills.components.scripts.components_index.component_graph",
+        "skills.components.scripts.components_index.run_graph"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "commits.check"
+    },
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/coders_tool.py",
+      "symbols": [
+        "skills.coders.scripts.coders_tool.revisions",
+        "skills.coders.scripts.coders_tool.blame_intervals",
+        "skills.coders.scripts.coders_tool.text_sizes",
+        "skills.coders.scripts.coders_tool.measured_outcome",
+        "skills.coders.scripts.coders_tool.execute_trial"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "468a57733d5e42a999f10f18ab314678"
+}
