@@ -1,0 +1,51 @@
+{
+  "query": "install deliver sync plugin scripts",
+  "time": "2026-12-07T02:38:36.607192+00:00",
+  "head": "7a3b194a9386903ecfbd4d3e97ba9d4b29da4c15",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "commits.install"
+    },
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/install.py",
+      "symbols": [
+        "skills.commit-checks.scripts.install.install",
+        "skills.commit-checks.scripts.install.deliver"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "sync.copies"
+    }
+  ],
+  "version": 1,
+  "id": "918330ff210c42ca9ed60ff8b17dec73"
+}
