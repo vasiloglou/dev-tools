@@ -34,3 +34,9 @@ The corpus-first gate adopts the named limit fields and full-scenario join contr
 The implementability sweep verified that the extractor tracks admitted binding keys, the engine returns the limited relation’s identifier, and the regular-file views share the source digest. GND's configured output bound is shared across requested relations. The limit row does not expose the limited relation’s size, so the diagnostic reports only row counts of completed relations plus any count actually returned. Both production budgets remain unchanged. The selected route demonstrates that pruning is sufficient for the fixture, so target-directed analysis remains a separate investigation.
 
 Use existing components under reuse decision `c7992c6dfe364e5b958e8ad2ca873048`, receipts `daeb841fa9a74d1ab4b87a8390af2167` and `941235ab850a4650810efb7e119929de`. Review authorization is inherited from the milestone intake. The predecessor selector exited 1 with three missing-interface assertions and two successful legacy verifier routing controls. The real GND control independently returned an output-limit on reachable_gap.
+
+## Implementation findings
+
+The context and relation ceilings remained 1,000 and 10,000. Legacies that mutate the inference budget now target the named constant and retain the same expected refusals. The joined fixture produces an observed but unresolved render call and an unseen but possible scan call. The checked-in report identities include the canonical scenario digest and unfiltered forward scope.
+
+The first independent review reproduced absent and non-boolean outcome verdicts and a typed failure with lost scope fields. Three controls failed before repair and the valid match and mismatch controls passed. The join now requires an affirmative or negative boolean from a complete runtime report. It retains the static failure version and scope. The guide runs a displayed JSON projection to produce the compact joined rows.

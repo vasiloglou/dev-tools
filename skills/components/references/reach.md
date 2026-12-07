@@ -59,6 +59,18 @@ The query recognizes a small synchronous decorator shape. A module-local factory
 
 The standard-library `functools.wraps` pattern can preserve metadata on a supported wrapper. The call witness comes from the forwarding statement. A wrapper can return early without a handler witness. Rebinding, wildcard imports, unsupported effects and decorator stacks retain a dispatch gap. A selected console root with an unsupported wrapper retains its legacy body query and that gap. When the console entry itself is wrapped, the selected invocation supplies no Python call arguments.
 
+## Explain a limit and join runtime with static evidence
+
+Add `--explain-limits` to request structured details on a bounded query. The context limit reports the ceiling, the admitted context count, the ten highest contributors in deterministic order, and the next attempted owner and source site when available. The GND output limit reports the limited relation, the shared output bound and measured row counts the engine returned. Missing engines and other infrastructure errors have a different code. An incomplete source query exits 2.
+
+Join the observation with an unfiltered forward analysis from the same pinned scenario:
+
+```sh
+python /path/to/reach_evidence.py --join-console --observed observed.json --analyzed analyzed.json
+```
+
+The join compares the resolved revision, source digest and directories, scenario digest, command, ordered arguments and each target’s source identity. Every row keeps its runtime and static verdicts. A source witness can make a call possible, while an observed entry can still have an unresolved source path. A matched incomplete source report retains the measured runtime targets and exits 2. An identity mismatch also exits 2. The runtime report supplies a boolean outcome verdict. A completed runtime outcome mismatch exits 1 after a successful join.
+
 ## Dispatch context suggestions
 
 Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each

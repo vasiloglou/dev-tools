@@ -2845,7 +2845,8 @@ def pinned_reach_view(root, dest, ref, payload):
             if not any(Path(name).is_relative_to(directory) for name in names):
                 raise ValueError(f"missing source directory at {commit}: {directory}")
             (dest / directory).mkdir(parents=True)
-    return payload | {"root": str(dest), "revision": commit, "source_dir": list(map(str, dirs))}
+    return payload | {"root": str(dest), "report_root": str(root), "revision": commit,
+                      "source_dir": list(map(str, dirs))}
 
 
 def run_reach_query(args):
@@ -2898,6 +2899,7 @@ def main(argv: list[str] | None = None) -> int:
     reach.add_argument('--revision')
     reach.add_argument('--scenario', type=Path)
     reach.add_argument('--argv-json')
+    reach.add_argument('--explain-limits', action='store_true', help='report the budget and cause of a typed limit')
     reach.add_argument('--gnd-python', default=sys.executable)
     commands.add_parser('write')
     commands.add_parser('init')

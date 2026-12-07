@@ -163,7 +163,7 @@ def test_local_controls_with_incomplete_evidence(project, tmp_path):
         return folder / CLI.name
 
     missing = mutated_cli("dropped", "self.evaluated.add((owner, loc))", "pass")
-    bounded = mutated_cli("bounded", "max_rows=10000", "max_rows=1")
+    bounded = mutated_cli("bounded", "OUTPUT_LIMIT = 10000", "OUTPUT_LIMIT = 1")
     for cli, reason in [(missing, "missing call disposition"), (bounded, "output-limit")]:
         report = run(project, "candidates", cli=cli, code=2)
         assert reason in report["reason"] and "candidates" not in report
@@ -173,7 +173,7 @@ def test_local_controls_with_incomplete_evidence(project, tmp_path):
     (many / "app.py").write_text(
         "def hit(): pass\ndef unused(): pass\ndef start(obj):\n    hit()\n" +
         "    obj.dynamic\n" * 40)
-    limited = mutated_cli("gap-bound", "max_rows=10000", "max_rows=16")
+    limited = mutated_cli("gap-bound", "OUTPUT_LIMIT = 10000", "OUTPUT_LIMIT = 16")
     full = run(many, "forward", "--entry", "app:start", cli=limited, code=2)
     assert full["reason"] == "reachable_gap: output-limit"
     for target, count in [("app:hit", 1), ("app:unused", 0)]:
@@ -933,7 +933,8 @@ def test_console_locally_bound_alias_negative_index_and_inequality(console_sourc
 
 @requires_dispatch_gnd
 @pytest.mark.parametrize("layout", ["dvtm", "dvtp", "sync"])
-@pytest.mark.parametrize("case, target", [("render", "paper.render:run"), ("wrapped", "paper.wrapping:handler")])
+@pytest.mark.parametrize("case, target", [("render", "paper.render:run"), ("wrapped", "paper.wrapping:handler"),
+                                           ("mixed", "paper.scan:run")])
 def test_pinned_static_scenario_through_delivery(console_source, layout, case, target):
     repo, revision, scenarios = console_source
     if layout == "sync":
@@ -949,6 +950,10 @@ dest = "scripts/python_reach.py"
 [[sync]]
 source = "skills/components/scripts/python_reach.orm.json"
 dest = "scripts/python_reach.orm.json"
+
+[[sync]]
+source = "skills/commit-checks"
+dest = ".devtools/commit-checks"
 """)
         subprocess.run([sys.executable, str(ROOT / "devtools/sync.py"), "apply",
                         "--project", str(repo), "--source", str(ROOT), "--as-is"],
@@ -959,6 +964,18 @@ dest = "scripts/python_reach.orm.json"
     report = run(repo, "forward", "--revision", revision, "--scenario", str(scenarios / f"{case}.json"), cli=cli)
     assert report["revision"] == revision
     assert target in {row["target"] for row in report["results"]}
+    if case == "mixed":
+        scripts = repo / ".devtools/commit-checks/scripts" if layout == "sync" else (
+            ROOT / "plugins" / layout / "skills/commit-checks/scripts")
+        command = [sys.executable, str(scripts / "reach_evidence.py")]
+        runtime = subprocess.check_output(command + ["--observe-console", "--trusted-base", revision, "--revision",
+                                                      revision, "--scenario", str(scenarios / "mixed.json")], cwd=repo)
+        observed, analyzed = repo / "observed.json", repo / "analyzed.json"
+        observed.write_bytes(runtime)
+        analyzed.write_text(json.dumps(report))
+        joined = json.loads(subprocess.check_output(command + ["--join-console", "--observed", str(observed),
+                                                                "--analyzed", str(analyzed)], cwd=repo))
+        assert joined["targets"][0]["static"] == "unresolved"
 
 
 @requires_dispatch_gnd
@@ -1191,7 +1208,10 @@ def test_console_full_report_joins_independent_lanes(console_source, tmp_path):
     assert {row["target"]: (row["observation"], row["static"]) for row in result["targets"]} == {
         "paper.render:run": ("entered", "unresolved"), "paper.scan:run": ("unseen", "possible"),
     }
-    for change in ({"revision": "0" * len(revision)}, {"argv": ["mixed", "scan"]}):
+    static_file.write_text(json.dumps(static | {"targets": list(reversed(static["targets"]))}))
+    assert join(0)["targets"] == result["targets"]
+    for change in ({"revision": "0" * len(revision)}, {"argv": ["mixed", "scan"]},
+                   {"target_filter": "paper.scan:run"}, {"scenario_digest": "0" * 64}):
         static_file.write_text(json.dumps(static | change))
         assert join(2)["status"] == "incomplete"
     without_engine = tmp_path / "without-gnd"

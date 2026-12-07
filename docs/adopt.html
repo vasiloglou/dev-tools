@@ -583,6 +583,28 @@ unresolved literal importlib.import_module target at src/paper/cli.py:12:15-12:5
   src/paper/wrapping.py:45:11-45:40
   src/paper/wrapping.py:41:4-41:13
 decorated or deferred callable at src/paper/unsupported.py:5:13-5:22</pre>
+    <h3 id="join-console-reachability">Compare observed and possible calls</h3>
+    <p>Save the runtime observation and an unfiltered forward report for the same pinned scenario. Join the reports to see each target’s two verdicts.</p>
+    <pre>python &lt;release&gt;/skills/commit-checks/scripts/reach_evidence.py --join-console --observed observed.json --analyzed analyzed.json \
+  | python -c 'import json
+import sys
+
+for row in json.load(sys.stdin)["targets"]:
+    print("{target}  {observation} / {static}".format(**row))'</pre>
+    <pre>paper.render:run  entered / unresolved
+paper.scan:run  unseen / possible</pre>
+    <p>Add <code>--explain-limits</code> to a static query for the configured budget and measured diagnostics. A separate fixture exhausted the GND output bound. This excerpt shows its typed limit fields.</p>
+    <pre>{
+  &quot;code&quot;: &quot;output_limit&quot;,
+  &quot;limit&quot;: {
+    &quot;bound&quot;: 10000,
+    &quot;completed_relation_rows&quot;: {
+      &quot;reachable&quot;: 4,
+      &quot;retained&quot;: 0
+    },
+    &quot;relation&quot;: &quot;reachable_gap&quot;
+  }
+}</pre>
     <h3>Review dispatch gaps for a selected root</h3>
     <p>Add <code>--dispatch-root COMMAND</code> to the inspector to analyze the committed project at the selected root. The report counts distinct gaps and offers source-spanned declarations for matching stage tables and decorator registries. Reuse the suggested context in the same reachability query to check its conditional relationship.</p>
     <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --dispatch-root COMMAND --json</pre>

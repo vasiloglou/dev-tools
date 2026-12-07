@@ -271,7 +271,10 @@ Collect and verify revision-bound Python reachability evidence.
 | `retired_outcome(snap, entry)` | function | 483 | (no docstring) |
 | `literal_covers(snap, row, record, run)` | function | 491 | (no docstring) |
 | `observe_console(repo, *, trusted_base, revision, scenario)` | function | 512 | Observe one explicitly authorized console invocation at a pinned revision. |
-| `console_cli(argv)` | function | 595 | Run the opt-in observation command without changing the gate CLI. |
+| `console_cli(argv)` | function | 596 | Run the opt-in observation command without changing the gate CLI. |
+| `joined_target_ids(report)` | function | 615 | Return ordered definition identities without their lane-specific verdicts. |
+| `join_console(observed, analyzed)` | function | 628 | Reconcile reports of the same pinned invocation without rerunning either lane. |
+| `join_console_cli(argv)` | function | 688 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_gate — `skills/commit-checks/scripts/reach_gate.py`
 Components: commits.check
@@ -449,8 +452,8 @@ Generate and search the component catalog using source ASTs, never package impor
 | `show(root, name) -> list[str]` | function | 2767 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
 | `reach_relative(value)` | function | 2823 | (no docstring) |
 | `pinned_reach_view(root, dest, ref, payload)` | function | 2830 | Write the immutable inputs read by the source-only worker. |
-| `run_reach_query(args)` | function | 2851 | (no docstring) |
-| `main(argv) -> int` | function | 2882 | (no docstring) |
+| `run_reach_query(args)` | function | 2852 | (no docstring) |
+| `main(argv) -> int` | function | 2883 | (no docstring) |
 
 ## skills.components.scripts.python_reach — `skills/components/scripts/python_reach.py`
 Components: components.reach
@@ -458,111 +461,115 @@ Extract bounded Python source facts for a root-local GND reachability query.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `digest(raw)` | function | 28 | (no docstring) |
-| `site(path, node)` | function | 32 | (no docstring) |
-| `relative(path)` | function | 36 | (no docstring) |
-| `sources(root, dirs)` | function | 43 | (no docstring) |
-| `snapshot(data)` | function | 56 | (no docstring) |
-| `path_expr(node, env)` | function | 61 | (no docstring) |
-| `writes(suite)` | function | 82 | (no docstring) |
-| `Index` | class | 98 | (no docstring) |
-| `Index.bind_import(self, mod, node, env)` | method | 156 | (no docstring) |
-| `Index.import_chain(self, mod, name, value)` | method | 167 | (no docstring) |
-| `Index.positional_fields(self, key)` | method | 179 | Recognize the generated positional initializer when field order is unambiguous. |
-| `Index.resolve(self, val, initializing)` | method | 222 | (no docstring) |
-| `suite_without_docstring(body)` | function | 239 | (no docstring) |
-| `wrapper_guard(test, keywords_name, supplied)` | function | 246 | (no docstring) |
-| `forwarding_paths(body, captured, args_name, kwargs_name, supplied, *, validate, guards)` | function | 262 | Collect the guarded calls made by a small, side-effect-free wrapper suite. |
-| `stable_binding(tree, name)` | function | 287 | Return the single module-level statement that can bind a name. |
-| `wraps_metadata(index, mod, tree, expression, captured, before)` | function | 301 | (no docstring) |
-| `wrapper_shape(index, mod, tree, factory, application)` | function | 318 | (no docstring) |
-| `forwarding_wrappers(index)` | function | 352 | (no docstring) |
-| `missing_forwarded_arguments(definition, positional_count, provided_keywords)` | function | 371 | (no docstring) |
-| `forwarding_sites(wrapper, supplied)` | function | 380 | (no docstring) |
-| `lose_argv(env)` | function | 392 | (no docstring) |
-| `shadow_marker(module)` | function | 397 | (no docstring) |
-| `stale_module_arguments(env, values)` | function | 401 | (no docstring) |
-| `frame_bindings(body, env)` | function | 409 | Invalidate special facts affected by visible writes to global aliases. |
-| `integer_literal(node)` | function | 426 | (no docstring) |
-| `argv_test(test, env)` | function | 435 | Evaluate only direct literal comparisons of a known argument vector. |
-| `import_state(env)` | function | 468 | (no docstring) |
-| `PendingCall` | class(Exception) | 472 | Suspend this analysis until the callee's import effects are available. |
-| `Extraction` | class | 476 | (no docstring) |
-| `Extraction.edge(self, owner, target, locations)` | method | 493 | (no docstring) |
-| `Extraction.gap(self, owner, location, reason)` | method | 496 | (no docstring) |
-| `Extraction.context(self, binding)` | method | 499 | (no docstring) |
-| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 513 | (no docstring) |
-| `Extraction.execute(self, owner, env)` | method | 524 | (no docstring) |
-| `Extraction.call_globals(self, owner, mod, env)` | method | 543 | (no docstring) |
-| `Extraction.load_indexed(self, owner, mod, imported, env, loc)` | method | 551 | Schedule the initializers for an import in package order. |
-| `Extraction.console_entry(self, root, loaded)` | method | 570 | Give a wrapped entry its own invocation node before following its body. |
-| `Extraction.analyze(self, root, argv, console)` | method | 586 | (no docstring) |
-| `Extraction.visit(self, binding)` | method | 620 | (no docstring) |
-| `Extraction.statement(self, owner, mod, node, env)` | method | 684 | (no docstring) |
-| `Extraction.merge_exits(env, exits)` | method | 849 | (no docstring) |
-| `Extraction.for_statement(self, owner, mod, node, env)` | method | 854 | (no docstring) |
-| `Extraction.literal_loop(node)` | method | 895 | (no docstring) |
-| `Extraction.suite(self, owner, mod, stmts, local)` | method | 899 | (no docstring) |
-| `Extraction.try_statement(self, owner, mod, node, env)` | method | 927 | (no docstring) |
-| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 977 | (no docstring) |
-| `Extraction.expr(self, owner, mod, node, env)` | method | 990 | (no docstring) |
-| `Extraction.literal_member(self, module, node, env)` | method | 1167 | (no docstring) |
-| `Extraction.literal_import(self, owner, mod, node, env, loc)` | method | 1176 | (no docstring) |
-| `AnalysisLimit` | class(ValueError) | 1188 | (no docstring) |
-| `certify(api, model, population, targets, directory)` | function | 1194 | Recompute and kernel-replay positive rows against this exact population. |
-| `proof_target(relation, values)` | function | 1220 | (no docstring) |
-| `infer(extraction, registries, reverse_target, audit)` | function | 1224 | (no docstring) |
-| `direct_body(fn)` | function | 1306 | (no docstring) |
-| `sole_parameter(fn)` | function | 1310 | (no docstring) |
-| `registry_subscript(node)` | function | 1318 | (no docstring) |
-| `decorator_store(factory)` | function | 1324 | Recognize a simple named decorator factory that stores and returns its handler. |
-| `assigned_tables(tree, bindings)` | function | 1349 | (no docstring) |
-| `imported_modules(expression, bindings)` | function | 1364 | Module qualifiers written in source, including dotted and renamed imports. |
-| `exported_registry_names(idx)` | function | 1373 | References through other modules that may expose a registry or its factory. |
-| `other_table_writes(tree, supported)` | function | 1403 | Treat table escapes and writes beyond the recognized subscript stores as ambiguous. |
-| `decorator_registrations(direct, factories)` | function | 1415 | Recognize the module-level decorator uses whose factory call is declared. |
-| `module_registrations(idx)` | function | 1430 | Source-validated literal table cells and decorator applications in module initialization. |
-| `unambiguous_registrations(idx)` | function | 1460 | (no docstring) |
-| `table_reads(idx, fn)` | function | 1466 | Exact direct subscript calls on a module-level name, with the literal key if available. |
-| `dispatch_gap_groups(gaps)` | function | 1486 | Count distinct root, owner, site and reason rows, ordered by frequency. |
-| `dispatch_context(idx, registrations, gaps)` | function | 1499 | Suggest v1 context only when a reachable lookup has a matching static registration. |
-| `safety_nodes(function)` | function | 1527 | Index lexical parents without crossing into a nested definition. |
-| `protected_tries(node, parents)` | function | 1540 | Yield handlers covering this site, from the innermost out. |
-| `safety_name(node, names)` | function | 1548 | (no docstring) |
-| `matches_handler(handler, names, types)` | function | 1558 | (no docstring) |
-| `possibly_reraises_json(statement, names, classes)` | function | 1564 | (no docstring) |
-| `decode_handled(node, parents, names, classes)` | function | 1584 | (no docstring) |
-| `matches_temporary_name(node, aliases, names)` | function | 1596 | (no docstring) |
-| `temporary_aliases(handle, parents, acquire, names)` | function | 1608 | (no docstring) |
-| `UnresolvedCleanup` | class(ValueError) | 1621 | The suppress arguments may fail before cleanup starts. |
-| `merge_bindings(paths)` | function | 1628 | A name must exist on every path. Its value may differ across paths. |
-| `assigned_names(target)` | function | 1637 | (no docstring) |
-| `interrupted_bindings(env, statements)` | function | 1647 | A failed reassignment can change identity, but deletion can unbind a name. |
-| `expression_writes(node)` | function | 1660 | Walrus targets in the evaluated header, stopping at separately evaluated suites. |
-| `possible_module_bindings(tree, name, package)` | function | 1675 | Collect lexical module writes, including conditional ones, without entering inner scopes. |
-| `forget_assignment_expressions(env, node)` | function | 1709 | Evaluation may replace an existing binding, including on a short-circuited path. |
-| `CleanupBindings` | class | 1719 | Definite bindings on completion and at entry to each suppress call. |
-| `CleanupBindings.namespace(self, name)` | method | 1729 | (no docstring) |
-| `CleanupBindings.read_namespace(self, name)` | method | 1742 | (no docstring) |
-| `CleanupBindings.suite(self, body, initial, package, observe)` | method | 1776 | (no docstring) |
-| `CleanupBindings.possible_attribute(self, owner, member, seen, *, via_star)` | method | 1894 | (no docstring) |
-| `CleanupBindings.package_attribute(self, owner, member, allow_submodule)` | method | 1924 | (no docstring) |
-| `CleanupBindings.ready(self, arg, env)` | method | 1936 | (no docstring) |
-| `native_stdlib_exports(name)` | function | 1964 | (no docstring) |
-| `temporary_cleanup(body, aliases, names, bindings)` | function | 1982 | (no docstring) |
-| `temporary_protected(node, parents, aliases, names, types, bindings)` | function | 2027 | (no docstring) |
-| `temporary_source(call)` | function | 2049 | (no docstring) |
-| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 2054 | (no docstring) |
-| `temporary_effect(function, acquire, parents, external, names, bindings)` | function | 2088 | (no docstring) |
-| `known_builtin_boundary(call, names)` | function | 2147 | (no docstring) |
-| `safety_report(args, root, dirs, revision, idx)` | function | 2153 | (no docstring) |
-| `declarations(context, idx, registrations)` | function | 2240 | (no docstring) |
-| `console_argv(argv)` | function | 2303 | (no docstring) |
-| `console_scenario(scenario)` | function | 2309 | Validate the shared console observation scenario. |
-| `console_definition(index, target)` | function | 2332 | Describe a synchronous definition and its corresponding trace identity. |
-| `console_entries(root)` | function | 2344 | Read the project script mapping and the bytes that define it. |
-| `console_target(name, entries)` | function | 2351 | Resolve a console script to an indexed module-level function. |
-| `report(args)` | function | 2359 | (no docstring) |
+| `digest(raw)` | function | 31 | (no docstring) |
+| `site(path, node)` | function | 35 | (no docstring) |
+| `relative(path)` | function | 39 | (no docstring) |
+| `sources(root, dirs)` | function | 46 | (no docstring) |
+| `snapshot(data)` | function | 59 | (no docstring) |
+| `path_expr(node, env)` | function | 64 | (no docstring) |
+| `writes(suite)` | function | 85 | (no docstring) |
+| `Index` | class | 101 | (no docstring) |
+| `Index.bind_import(self, mod, node, env)` | method | 159 | (no docstring) |
+| `Index.import_chain(self, mod, name, value)` | method | 170 | (no docstring) |
+| `Index.positional_fields(self, key)` | method | 182 | Recognize the generated positional initializer when field order is unambiguous. |
+| `Index.resolve(self, val, initializing)` | method | 225 | (no docstring) |
+| `suite_without_docstring(body)` | function | 242 | (no docstring) |
+| `wrapper_guard(test, keywords_name, supplied)` | function | 249 | (no docstring) |
+| `forwarding_paths(body, captured, args_name, kwargs_name, supplied, *, validate, guards)` | function | 265 | Collect the guarded calls made by a small, side-effect-free wrapper suite. |
+| `stable_binding(tree, name)` | function | 290 | Return the single module-level statement that can bind a name. |
+| `wraps_metadata(index, mod, tree, expression, captured, before)` | function | 304 | (no docstring) |
+| `wrapper_shape(index, mod, tree, factory, application)` | function | 321 | (no docstring) |
+| `forwarding_wrappers(index)` | function | 355 | (no docstring) |
+| `missing_forwarded_arguments(definition, positional_count, provided_keywords)` | function | 374 | (no docstring) |
+| `forwarding_sites(wrapper, supplied)` | function | 383 | (no docstring) |
+| `lose_argv(env)` | function | 395 | (no docstring) |
+| `shadow_marker(module)` | function | 400 | (no docstring) |
+| `stale_module_arguments(env, values)` | function | 404 | (no docstring) |
+| `frame_bindings(body, env)` | function | 412 | Invalidate special facts affected by visible writes to global aliases. |
+| `integer_literal(node)` | function | 429 | (no docstring) |
+| `argv_test(test, env)` | function | 438 | Evaluate only direct literal comparisons of a known argument vector. |
+| `import_state(env)` | function | 471 | (no docstring) |
+| `PendingCall` | class(Exception) | 475 | Suspend this analysis until the callee's import effects are available. |
+| `Extraction` | class | 479 | (no docstring) |
+| `Extraction.edge(self, owner, target, locations)` | method | 496 | (no docstring) |
+| `Extraction.gap(self, owner, location, reason)` | method | 499 | (no docstring) |
+| `Extraction.context(self, binding, location)` | method | 502 | (no docstring) |
+| `Extraction.call(self, owner, env, args, globals_at_call, location)` | method | 516 | (no docstring) |
+| `Extraction.execute(self, owner, env)` | method | 527 | (no docstring) |
+| `Extraction.call_globals(self, owner, mod, env)` | method | 546 | (no docstring) |
+| `Extraction.load_indexed(self, owner, mod, imported, env, loc)` | method | 554 | Schedule the initializers for an import in package order. |
+| `Extraction.console_entry(self, root, loaded)` | method | 573 | Give a wrapped entry its own invocation node before following its body. |
+| `Extraction.analyze(self, root, argv, console)` | method | 589 | (no docstring) |
+| `Extraction.visit(self, binding)` | method | 623 | (no docstring) |
+| `Extraction.statement(self, owner, mod, node, env)` | method | 687 | (no docstring) |
+| `Extraction.merge_exits(env, exits)` | method | 852 | (no docstring) |
+| `Extraction.for_statement(self, owner, mod, node, env)` | method | 857 | (no docstring) |
+| `Extraction.literal_loop(node)` | method | 898 | (no docstring) |
+| `Extraction.suite(self, owner, mod, stmts, local)` | method | 902 | (no docstring) |
+| `Extraction.try_statement(self, owner, mod, node, env)` | method | 930 | (no docstring) |
+| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 980 | (no docstring) |
+| `Extraction.expr(self, owner, mod, node, env)` | method | 993 | (no docstring) |
+| `Extraction.literal_member(self, module, node, env)` | method | 1170 | (no docstring) |
+| `Extraction.literal_import(self, owner, mod, node, env, loc)` | method | 1179 | (no docstring) |
+| `AnalysisLimit` | class(ValueError) | 1191 | (no docstring) |
+| `context_limit(contexts, owner, location)` | function | 1197 | (no docstring) |
+| `output_limit(extension, completed)` | function | 1209 | (no docstring) |
+| `certify(api, model, population, targets, directory)` | function | 1218 | Recompute and kernel-replay positive rows against this exact population. |
+| `proof_target(relation, values)` | function | 1244 | (no docstring) |
+| `infer(extraction, registries, reverse_target, audit)` | function | 1248 | (no docstring) |
+| `direct_body(fn)` | function | 1330 | (no docstring) |
+| `sole_parameter(fn)` | function | 1334 | (no docstring) |
+| `registry_subscript(node)` | function | 1342 | (no docstring) |
+| `decorator_store(factory)` | function | 1348 | Recognize a simple named decorator factory that stores and returns its handler. |
+| `assigned_tables(tree, bindings)` | function | 1373 | (no docstring) |
+| `imported_modules(expression, bindings)` | function | 1388 | Module qualifiers written in source, including dotted and renamed imports. |
+| `exported_registry_names(idx)` | function | 1397 | References through other modules that may expose a registry or its factory. |
+| `other_table_writes(tree, supported)` | function | 1427 | Treat table escapes and writes beyond the recognized subscript stores as ambiguous. |
+| `decorator_registrations(direct, factories)` | function | 1439 | Recognize the module-level decorator uses whose factory call is declared. |
+| `module_registrations(idx)` | function | 1454 | Source-validated literal table cells and decorator applications in module initialization. |
+| `unambiguous_registrations(idx)` | function | 1484 | (no docstring) |
+| `table_reads(idx, fn)` | function | 1490 | Exact direct subscript calls on a module-level name, with the literal key if available. |
+| `dispatch_gap_groups(gaps)` | function | 1510 | Count distinct root, owner, site and reason rows, ordered by frequency. |
+| `dispatch_context(idx, registrations, gaps)` | function | 1523 | Suggest v1 context only when a reachable lookup has a matching static registration. |
+| `safety_nodes(function)` | function | 1551 | Index lexical parents without crossing into a nested definition. |
+| `protected_tries(node, parents)` | function | 1564 | Yield handlers covering this site, from the innermost out. |
+| `safety_name(node, names)` | function | 1572 | (no docstring) |
+| `matches_handler(handler, names, types)` | function | 1582 | (no docstring) |
+| `possibly_reraises_json(statement, names, classes)` | function | 1588 | (no docstring) |
+| `decode_handled(node, parents, names, classes)` | function | 1608 | (no docstring) |
+| `matches_temporary_name(node, aliases, names)` | function | 1620 | (no docstring) |
+| `temporary_aliases(handle, parents, acquire, names)` | function | 1632 | (no docstring) |
+| `UnresolvedCleanup` | class(ValueError) | 1645 | The suppress arguments may fail before cleanup starts. |
+| `merge_bindings(paths)` | function | 1652 | A name must exist on every path. Its value may differ across paths. |
+| `assigned_names(target)` | function | 1661 | (no docstring) |
+| `interrupted_bindings(env, statements)` | function | 1671 | A failed reassignment can change identity, but deletion can unbind a name. |
+| `expression_writes(node)` | function | 1684 | Walrus targets in the evaluated header, stopping at separately evaluated suites. |
+| `possible_module_bindings(tree, name, package)` | function | 1699 | Collect lexical module writes, including conditional ones, without entering inner scopes. |
+| `forget_assignment_expressions(env, node)` | function | 1733 | Evaluation may replace an existing binding, including on a short-circuited path. |
+| `CleanupBindings` | class | 1743 | Definite bindings on completion and at entry to each suppress call. |
+| `CleanupBindings.namespace(self, name)` | method | 1753 | (no docstring) |
+| `CleanupBindings.read_namespace(self, name)` | method | 1766 | (no docstring) |
+| `CleanupBindings.suite(self, body, initial, package, observe)` | method | 1800 | (no docstring) |
+| `CleanupBindings.possible_attribute(self, owner, member, seen, *, via_star)` | method | 1918 | (no docstring) |
+| `CleanupBindings.package_attribute(self, owner, member, allow_submodule)` | method | 1948 | (no docstring) |
+| `CleanupBindings.ready(self, arg, env)` | method | 1960 | (no docstring) |
+| `native_stdlib_exports(name)` | function | 1988 | (no docstring) |
+| `temporary_cleanup(body, aliases, names, bindings)` | function | 2006 | (no docstring) |
+| `temporary_protected(node, parents, aliases, names, types, bindings)` | function | 2051 | (no docstring) |
+| `temporary_source(call)` | function | 2073 | (no docstring) |
+| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 2078 | (no docstring) |
+| `temporary_effect(function, acquire, parents, external, names, bindings)` | function | 2112 | (no docstring) |
+| `known_builtin_boundary(call, names)` | function | 2171 | (no docstring) |
+| `safety_report(args, root, dirs, revision, idx)` | function | 2177 | (no docstring) |
+| `declarations(context, idx, registrations)` | function | 2264 | (no docstring) |
+| `console_argv(argv)` | function | 2327 | (no docstring) |
+| `console_scenario(scenario)` | function | 2333 | Validate the shared console observation scenario. |
+| `console_definition(index, target)` | function | 2356 | Describe a synchronous definition and its corresponding trace identity. |
+| `console_entries(root)` | function | 2368 | Read the project script mapping and the bytes that define it. |
+| `console_target(name, entries)` | function | 2375 | Resolve a console script to an indexed module-level function. |
+| `static_identity(args, scenario, argv, revision, dirs, index)` | function | 2383 | (no docstring) |
+| `analysis_failure(args, error, identity)` | function | 2398 | (no docstring) |
+| `report(args)` | function | 2410 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules

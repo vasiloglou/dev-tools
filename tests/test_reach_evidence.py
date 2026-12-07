@@ -686,3 +686,37 @@ def test_gate_preserves_bounded_routing_for_typed_analysis_limits(comparison, mo
     evidence = receipts(rows, head={"args": [2], "expect": 3})
     assert ev.verify(*comparison, evidence=evidence)["ok"]
     assert seen[-1] and {row["id"] for row in seen[-1]} == {row["id"] for row in rows}
+
+
+@pytest.mark.parametrize("outcome,expected", [(None, 2), ("false", 2), (False, 1), (True, 0)])
+def test_join_requires_a_measured_runtime_outcome(outcome, expected):
+    identity = dict(revision="pinned", snapshot="source", console="paper", scenario_digest="case",
+                    source_dirs=["src"], argv=[])
+    target = dict(target="paper.render:run", path="src/paper/render.py", line=1)
+    observed = dict(version=1, status="complete", exit=0, **identity,
+                    targets=[dict(target, observation="entered")])
+    if outcome is not None:
+        observed["outcome_matches"] = outcome
+    static = dict(version=1, status="complete", query_mode="forward", target_filter=None,
+                  results=[], gaps=[], targets=[target], **identity)
+    if expected == 2:
+        with pytest.raises(ValueError, match="outcome_matches"):
+            ev.join_console(observed, static)
+    else:
+        report, exit_code = ev.join_console(observed, static)
+        assert exit_code == expected and report["runtime"]["outcome_matches"] is outcome
+
+
+def test_join_retains_typed_failure_scope_and_version():
+    identity = dict(revision="pinned", snapshot="source", console="paper", scenario_digest="case",
+                    source_dirs=["src"], argv=[])
+    target = dict(target="paper.render:run", path="src/paper/render.py", line=1)
+    observed = dict(version=1, status="complete", outcome_matches=True, **identity,
+                    targets=[dict(target, observation="entered")])
+    static = dict(version=1, status="incomplete", query_mode="forward", target_filter=None, targets=[target],
+                  code="context_limit", failure_version=1, failure_scope="subject", **identity)
+    report, exit_code = ev.join_console(observed, static)
+    assert exit_code == 2
+    assert report["static"]["failure_version"] == 1
+    assert report["static"]["failure_scope"] == "subject"
+    assert report["targets"][0]["observation"] == "entered"

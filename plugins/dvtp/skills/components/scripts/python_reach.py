@@ -23,6 +23,9 @@ import tomllib
 
 MODEL = Path(__file__).with_suffix(".orm.json")
 UNKNOWN = ("unknown",)
+CONTEXT_LIMIT = 1000
+OUTPUT_LIMIT = 10000
+ANALYSIS_ERRORS = (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError)
 
 
 def digest(raw):
@@ -496,11 +499,11 @@ class Extraction:
     def gap(self, owner, location, reason):
         self.gaps[owner, location].add(reason)
 
-    def context(self, binding):
+    def context(self, binding, location=None):
         owner = binding[0]
         if binding not in self.contexts:
-            if len(self.contexts) >= 1000:
-                raise AnalysisLimit("context_limit", "subject", f"analysis context limit reached while scheduling {owner}")
+            if len(self.contexts) >= CONTEXT_LIMIT:
+                raise context_limit(self.contexts, owner, location)
             node = owner if owner.endswith(":<script>") else f"@call{len(self.contexts)}"
             self.contexts[binding] = node
             self.owners[node] = owner
@@ -510,11 +513,11 @@ class Extraction:
                 self.edges[node, "", owner] = ()
         return self.contexts[binding]
 
-    def call(self, owner, env, args=(), globals_at_call=()):
+    def call(self, owner, env, args=(), globals_at_call=(), location=None):
         while args and args[-1] == UNKNOWN:
             args = args[:-1]
         binding = owner, args, globals_at_call, tuple(sorted(import_state(env).items()))
-        node = self.context(binding)
+        node = self.context(binding, location)
         if binding in self.completed:
             env.update(self.completed[binding])
         elif binding not in self.active:
@@ -561,7 +564,7 @@ class Extraction:
             if origin in active:
                 self.circular.update(active[active.index(origin):])
             elif marker not in env:
-                target = self.call(origin + ":<module>", env, globals_at_call=suspended)
+                target = self.call(origin + ":<module>", env, globals_at_call=suspended, location=loc)
                 self.edge(owner, target, [loc])
             elif env.get(marker) == UNKNOWN:
                 self.gap(owner, loc, "conditional import cache state")
@@ -1110,7 +1113,7 @@ class Extraction:
                 arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
             # During initialization a queued invocation must read the bindings
             # at this call site, including through calls into another module.
-            dest = self.call(key, env, arguments, self.call_globals(owner, mod, env))
+            dest = self.call(key, env, arguments, self.call_globals(owner, mod, env), location=loc)
             if field_call:
                 creation, declaration, invocation = proof
                 # Keep a field join specific to its construction and call arguments.
@@ -1138,7 +1141,7 @@ class Extraction:
                 self.edge(owner, "load:" + file, [*([declaration] if declaration else []), loc])
                 if execute and file in self.idx.paths:
                     dest = self.idx.paths[file] + ":<module>"
-                    self.edge(owner, self.call(dest, env), [*([declaration] if declaration else []), loc])
+                    self.edge(owner, self.call(dest, env, location=loc), [*([declaration] if declaration else []), loc])
                 elif execute:
                     self.gap(owner, loc, "loader target outside indexed sources")
             else:
@@ -1186,9 +1189,30 @@ class Extraction:
 
 
 class AnalysisLimit(ValueError):
-    def __init__(self, code, scope, message):
+    def __init__(self, code, scope, message, *, limit=None):
         super().__init__(message)
-        self.code, self.scope = code, scope
+        self.code, self.scope, self.limit = code, scope, limit
+
+
+def context_limit(contexts, owner, location):
+    contributors = Counter(binding[0] for binding in contexts)
+    entries = sorted(contributors.items(), key=lambda item: (-item[1], item[0]))[:10]
+    attempted = {"owner": owner}
+    if location is not None:
+        attempted["site"] = location
+    limit = dict(ceiling=CONTEXT_LIMIT, contexts=len(contexts), next=attempted,
+                 contributors=[dict(owner=name, count=count) for name, count in entries])
+    return AnalysisLimit("context_limit", "subject", f"analysis context limit reached while scheduling {owner}",
+                         limit=limit)
+
+
+def output_limit(extension, completed):
+    relation = extension["fact_type"]
+    limit = dict(relation=relation, bound=OUTPUT_LIMIT,
+                 completed_relation_rows={name: len(rows) for name, rows in completed.items()})
+    if isinstance(extension.get("rows"), list):
+        limit["relation_rows"] = len(extension["rows"])
+    return AnalysisLimit("output_limit", "subject", f"{relation}: output-limit", limit=limit)
 
 
 def certify(api, model, population, targets, directory):
@@ -1243,11 +1267,11 @@ def infer(extraction, registries, reverse_target=None, audit=None):
         relations = ["reachable", "retained"]
         if reverse_target is None:
             relations.append("reachable_gap")
-        check = api.check_with_extensions(MODEL, population, fact_types=relations, max_rows=10000)
+        check = api.check_with_extensions(MODEL, population, fact_types=relations, max_rows=OUTPUT_LIMIT)
         rows = {}
         for ext in check["extensions"]:
             if ext["status"] == "output-limit":
-                raise AnalysisLimit("output_limit", "subject", f"{ext['fact_type']}: output-limit")
+                raise output_limit(ext, rows)
             if ext["status"] != "complete":
                 raise ValueError(f"{ext['fact_type']}: {ext['status']}")
             rows[ext["fact_type"]] = ext["rows"]
@@ -2356,6 +2380,33 @@ def console_target(name, entries):
     return f"{ep.module}:{ep.attr}"
 
 
+def static_identity(args, scenario, argv, revision, dirs, index):
+    identity = dict(snapshot=revision, source_dirs=list(map(str, dirs)))
+    if "revision" in args:
+        identity["revision"] = args["revision"]
+    if argv is not None:
+        identity.update(console=args["console"][0], argv=argv)
+    if scenario is not None:
+        names = (console_definition(index, name) for name in scenario["targets"])
+        targets = [{key: row[key] for key in ("target", "path", "line")} for row in names]
+        scenario_bytes = json.dumps(scenario, sort_keys=True, separators=(",", ":")).encode()
+        identity.update(targets=targets, scenario_digest=digest(scenario_bytes),
+                        query_mode=args["mode"], target_filter=args["target"])
+    return identity
+
+
+def analysis_failure(args, error, identity=None):
+    failure = dict(version=1, status="incomplete", scope=args.get("report_root", args["root"]),
+                   reason=str(error), failure_version=1, code=getattr(error, "code", "infrastructure"),
+                   failure_scope=getattr(error, "scope", "query"))
+    if identity is not None:
+        failure.update(identity)
+    limit = getattr(error, "limit", None)
+    if limit is not None and (args.get("explain_limits") or "scenario" in args):
+        failure["limit"] = limit
+    return failure
+
+
 def report(args):
     scenario = console_scenario(args["scenario"]) if "scenario" in args else None
     if scenario is not None:
@@ -2408,6 +2459,7 @@ def report(args):
             target.startswith("file:") and target[5:] in idx.paths or
             target.endswith(":<module>") and target.split(":")[0] in idx.modules):
         raise AnalysisLimit("unsupported_target", "subject", f"unknown target: {target}")
+    identity = static_identity(args, scenario, argv, revision, dirs, idx)
     audit = [] if args.get("verify_proofs") else None
     results, gaps, roots = [], [], []
     unproved = []
@@ -2419,9 +2471,14 @@ def report(args):
                 raise ValueError(f"unknown root: {entry}")
             extraction = Extraction(idx, loaders)
             invocation = [label.removeprefix("console:"), *argv] if argv is not None and label.startswith("console:") else None
-            extraction.analyze(entry, argv=invocation, console=label.startswith("console:"))
-            paths, unresolved, retained = infer(
-                extraction, registries, target if args["mode"] == "reverse" else None, audit)
+            try:
+                extraction.analyze(entry, argv=invocation, console=label.startswith("console:"))
+                paths, unresolved, retained = infer(
+                    extraction, registries, target if args["mode"] == "reverse" else None, audit)
+            except ANALYSIS_ERRORS as error:
+                if scenario is None and not args.get("explain_limits"):
+                    raise
+                return analysis_failure(args, error, identity)
             reached_gap_sites = {(extraction.owners.get(node, node), loc) for node, loc in unresolved}
             retained = [row for row in retained if not row["register"].endswith(":<module>")
                         or (row["read"], registries[row["register"], row["read"], row["handler"]][1]) in reached_gap_sites]
@@ -2463,16 +2520,9 @@ def report(args):
                                      reason="target-linked gap" if linked else reason,
                                      target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
                                                   for owner, loc in sorted(linked)]))
-    out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
+    out = dict(version=1, status="complete", model=digest(MODEL.read_bytes()),
                extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
-               source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
-    if "revision" in args:
-        out["revision"] = args["revision"]
-    if argv is not None:
-        out.update(console=args["console"][0], argv=argv)
-    if scenario is not None:
-        out["targets"] = [{k: row[k] for k in ("target", "path", "line")}
-                          for name in scenario["targets"] for row in [console_definition(idx, name)]]
+               roots=roots, results=results, gaps=gaps, **identity)
     if suggest:
         out["dispatch_context"] = dispatch_context(idx, registrations, gaps)
     if audit is not None:
@@ -2518,9 +2568,8 @@ def report(args):
 if __name__ == "__main__":
     args = json.load(sys.stdin)
     try:
-        print(json.dumps(report(args), sort_keys=True))
-    except (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError) as error:
-        print(json.dumps(dict(version=1, status="incomplete", scope=args["root"], reason=str(error), failure_version=1,
-                              code=getattr(error, "code", "infrastructure"),
-                              failure_scope=getattr(error, "scope", "query"))))
-        sys.exit(2)
+        result = report(args)
+    except ANALYSIS_ERRORS as error:
+        result = analysis_failure(args, error)
+    print(json.dumps(result, sort_keys=True))
+    sys.exit(2 if result["status"] == "incomplete" else 0)

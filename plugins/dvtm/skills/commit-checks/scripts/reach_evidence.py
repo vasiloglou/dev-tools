@@ -585,6 +585,7 @@ def observe_console(repo, *, trusted_base, revision, scenario):
                 row["observation"] = "entered" if row["target"] in entries else "unseen"
             matches = result.returncode == case["expect_exit"] and (
                 "expect_stdout" not in case or stdout == case["expect_stdout"])
+            report["outcome_matches"] = matches
             return report, 0 if matches else 1
     except (ValueError, TypeError, KeyError, OSError, SyntaxError, AttributeError, RecursionError,
             subprocess.TimeoutExpired) as error:
@@ -611,8 +612,96 @@ def console_cli(argv):
     return code
 
 
+def joined_target_ids(report):
+    """Return ordered definition identities without their lane-specific verdicts."""
+    rows = report["targets"]
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("a joined report needs target identities")
+    ids = [(row["target"], row["path"], row["line"]) for row in rows]
+    if (any(not isinstance(name, str) or not name or not isinstance(path, str) or not path
+            or type(line) is not int or line < 1 for name, path, line in ids)
+            or len({name for name, _, _ in ids}) != len(ids)):
+        raise ValueError("invalid or repeated target identity")
+    return {name: (path, line) for name, path, line in ids}
+
+
+def join_console(observed, analyzed):
+    """Reconcile reports of the same pinned invocation without rerunning either lane."""
+    if not all(isinstance(report, dict) and report.get("version") == 1
+               and report.get("status") in {"complete", "incomplete"} for report in (observed, analyzed)):
+        raise ValueError("expected version 1 console reports")
+    if observed["status"] == "complete" and type(observed.get("outcome_matches")) is not bool:
+        raise ValueError("complete runtime report must include a boolean outcome_matches")
+    text_keys = ("revision", "snapshot", "console", "scenario_digest")
+    list_keys = ("source_dirs", "argv")
+    for key in (*text_keys, *list_keys):
+        value = observed.get(key)
+        if key in text_keys:
+            valid = isinstance(value, str) and bool(value)
+        else:
+            valid = isinstance(value, list) and all(isinstance(part, str) for part in value)
+        if not valid or value != analyzed.get(key):
+            raise ValueError(f"console reports differ or are missing the binding: {key}")
+    if analyzed.get("query_mode") != "forward" or "target_filter" not in analyzed or analyzed["target_filter"] is not None:
+        raise ValueError("the static report must cover the unfiltered forward scenario")
+    if joined_target_ids(observed) != joined_target_ids(analyzed):
+        raise ValueError("console reports differ in target identities")
+
+    rows = []
+    static_complete = analyzed["status"] == "complete"
+    root = "console:" + observed["console"]
+    for row in observed["targets"]:
+        observation = row["observation"]
+        permitted = {"entered", "unseen"} if observed["status"] == "complete" else {"unknown"}
+        if observation not in permitted:
+            raise ValueError("runtime verdict contradicts its report status")
+        target = row["target"]
+        evidence = []
+        if static_complete:
+            evidence = [result for result in analyzed["results"]
+                        if result["root"] == root and result["target"] == target]
+            relationships = {result["relationship"] for result in evidence}
+            if "reachable" in relationships:
+                status = "possible"
+            elif "conditionally-retained" in relationships:
+                status = "conditionally-retained"
+            else:
+                status = "unresolved" if analyzed["gaps"] else "no-modeled-path"
+        else:
+            status = "unknown"
+        rows.append({**row, "static": status, "witnesses": evidence})
+
+    complete = static_complete and observed["status"] == "complete"
+    details = {
+        "runtime": {key: observed[key] for key in ("status", "scope", "trace_window", "trusted_base", "policy_digest",
+                                                    "runtime_snapshot", "interpreter", "exit", "stdout",
+                                                    "stdout_base64", "outcome_matches", "reason") if key in observed},
+        "static": {key: analyzed[key] for key in ("status", "context", "metadata", "model", "extractor",
+                                                  "failure_version", "failure_scope", "code", "reason",
+                                                  "limit") if key in analyzed},
+    }
+    report = dict(version=1, status="complete" if complete else "incomplete", targets=rows, **details)
+    report.update({key: observed[key] for key in (*text_keys, *list_keys)})
+    return report, (2 if not complete else 1 if observed.get("outcome_matches") is False else 0)
+
+
+def join_console_cli(argv):
+    parser = argparse.ArgumentParser(description=join_console.__doc__)
+    parser.add_argument("--observed", required=True, type=Path)
+    parser.add_argument("--analyzed", required=True, type=Path)
+    args = parser.parse_args(argv)
+    try:
+        report, code = join_console(json.loads(args.observed.read_bytes()), json.loads(args.analyzed.read_bytes()))
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        report, code = dict(version=1, status="incomplete", reason=str(error), targets=[]), 2
+    print(json.dumps(report, sort_keys=True))
+    return code
+
+
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--observe-console"]:
+    if sys.argv[1:2] == ["--join-console"]:
+        sys.exit(join_console_cli(sys.argv[2:]))
+    elif sys.argv[1:2] == ["--observe-console"]:
         sys.exit(console_cli(sys.argv[2:]))
     elif sys.argv[1:] == ["--gate-input"]:
         try:
