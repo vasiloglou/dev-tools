@@ -92,7 +92,7 @@
   </div>
   <div class="table-scroll"><table aria-label="The three tools and what each one establishes">
     <tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">What a result means</th><th scope="col">Can it refuse a change?</th></tr>
-    <tr><td>Advisory static query</td><td>Reads Python source from a chosen entry point and reports two kinds of path: a JSON decoding error that can escape, and temporary output that can survive a failed publication.</td><td>A place to investigate. A finding is a candidate, and an empty result covers only the constructs the query models.</td><td>No. The report is marked advisory and no workflow gate reads it.</td></tr>
+    <tr><td>Advisory static query</td><td>Reads Python source from a chosen entry point and reports two kinds of path: a JSON decoding error that can escape, and temporary output that can survive a failed publication.</td><td>A place to investigate. A finding is a candidate, and an empty result covers only the constructs the query models.</td><td>No. A completed query reports advisory findings. Workflow gates do not use this output.</td></tr>
     <tr><td>Regression contract</td><td>Replays one registered pytest case against the product code of a branch, with the accepted test and inputs taken from the protected base.</td><td>An observed outcome for that one case at that revision: satisfied, violation or unverified.</td><td>Yes, for a contract marked required, once the policy is in the protected base.</td></tr>
     <tr><td>Workload recipe</td><td>Two example scripts: a deadline around a child process, and a count of objects a registry retains across batches.</td><td>A measured outcome for that workload on that machine. The thresholds belong to the example.</td><td>No. A project adapts a recipe into a test of its own, and may then register that test.</td></tr>
   </table></div>
@@ -336,7 +336,7 @@ python3 "$RUNNER" \
   --python .venv/bin/python \
   --trusted</pre>
       <p class="caption">Command forms for the milestone workflow, which lists the second command and its exit in the phase record. Replace the two file names with paths in the phase's notes.</p>
-      <p>In the phase workflow the state tool does both. The first <code>advance</code> of a phase records <code>NN-SAFETY-START.json</code> in the phase folder, and <code>complete</code> runs the check and writes <code>NN-SAFETY-REPORT.json</code> beside it. Pass the interpreter with <code>--safety-python</code>. Any exit other than 0 refuses the step with <code>PYTHON_SAFETY</code>, and the phase keeps its status.</p>
+      <p>The <code>dvtp</code> phase workflow’s state tool does both automatically. The first <code>advance</code> of a phase records <code>NN-SAFETY-START.json</code> in the phase folder, and <code>complete</code> runs the check and writes <code>NN-SAFETY-REPORT.json</code> beside it. Pass the interpreter with <code>--safety-python</code>. Any exit other than 0 refuses the step with <code>PYTHON_SAFETY</code>, and the phase keeps its status. In the <code>dvtm</code> milestone workflow, the phase author runs <code>begin</code> and <code>phase</code> explicitly as shown and records the command and exit.</p>
     </div>
   </div>
 
@@ -451,37 +451,49 @@ python3 "$RUNNER" \
     <tr><td>Reason <code>install the Python safety runner at the protected policy base</code></td><td>The base holds the policy and not the <code>commit-checks</code> scripts.</td><td>Commit the synced scripts to the protected branch.</td></tr>
   </table></div>
 <pre class="code"><span class="dim"># in the receiving checkout</span>
-git fetch ORIGINATING_CHECKOUT \
+git fetch "$ORIGINATING_CHECKOUT" \
   "+refs/devtools/reach-start/*:refs/devtools/reach-start/*"
 
 <span class="dim"># use an absolute path to the trusted release outside this project</span>
 RUNNER="$DEVTOOLS_RELEASE/skills/commit-checks/scripts/python_contracts.py"
 
 <span class="dim"># inspect committed HEAD using the same interpreter as replay</span>
-python3 "$RUNNER" phase --target origin/main \
+python3 "$RUNNER" phase --target "$TARGET" \
   --state PHASE-SAFETY-START.json \
   --prior PHASE-SAFETY-REPORT.json \
   --python .venv/bin/python --trusted --inspect
 
 <span class="dim"># replay the staged result</span>
-python3 "$RUNNER" phase --target origin/main \
+python3 "$RUNNER" phase --target "$TARGET" \
   --state PHASE-SAFETY-START.json \
   --prior PHASE-SAFETY-REPORT.json \
   --python .venv/bin/python --trusted</pre>
-  <p class="caption">Command forms. Set <code>DEVTOOLS_RELEASE</code> to a trusted installation or a protected dev-tools checkout. Set <code>ORIGINATING_CHECKOUT</code> to the path or remote that still has the start ref and replace the state and report filenames with the recorded paths.</p>
+  <p class="caption">Command forms. Set <code>DEVTOOLS_RELEASE</code> to a trusted installation or a protected dev-tools checkout. Set <code>ORIGINATING_CHECKOUT</code> to the path or remote that still has the start ref. Set <code>TARGET</code> to the exact target used at <code>begin</code>, even when two refs point to the same commit. Replace the state and report filenames with the recorded paths.</p>
 </div></section>
 
 <section id="walkthrough"><div class="wrap">
   <div class="section-head">
     <h2>Worked example: a regression across a fresh clone</h2>
-    <p>This scenario is a test in the repository. It was seeded: the regression and the false report are planted on purpose in a throwaway project, the <a href="#register">minimal project</a> shown above with its contract already on a branch named <code>base</code>. Each step below is a command the test runs and an outcome it asserts.</p>
+    <p>The rename test seeds a regression and an incorrect checkpoint in a disposable project. It exercises steps 1–9 using the source-tree runner. To follow the sequence through correction with a trusted runner, prepare the <a href="#register">minimal project</a> on a branch named <code>base</code> and include the committed checker as described below.</p>
   </div>
+  <h3>Prepare the protected base for a manual walkthrough</h3>
+  <p>From the root of the disposable project, add the checked-in manifest, helper and test files from the example above. Set <code>DEVTOOLS_RELEASE</code> to the absolute path of the trusted release, or set <code>INSTALLER</code> and <code>RUNNER</code> to their respective paths in a protected dev-tools source checkout. Run the following only in the disposable project. Commit the checker together with the manifest and fixture before recording the phase start on the work branch.</p>
+<pre class="code">INSTALLER="$DEVTOOLS_RELEASE/skills/commit-checks/scripts/install.py"
+RUNNER="$DEVTOOLS_RELEASE/skills/commit-checks/scripts/python_contracts.py"
+git switch -c base
+python3 "$INSTALLER" --root . --prepare-manual
+git add -- .devtools app tests
+git commit -m "Install the checker and register the fixture"
+git switch -c work
+python3 "$RUNNER" begin --target base \
+  --state .planning/SAFETY-START.json --trusted</pre>
+  <p class="caption">Create <code>base</code> only if you are starting from another branch. Prepare the fixture before <code>begin</code>. The <code>--prepare-manual</code> installer puts the checker under <code>.devtools</code> without wiring a commit hook. The repository’s shorter rename test uses the source-tree runner and needs no install.</p>
   <div class="two">
     <div>
   <ol class="steps from1">
     <li>
       <h3>The phase begins</h3>
-      <p><code>begin --target base --state .planning/SAFETY-START.json</code> records the start file and its ref.</p>
+      <p>The <code>begin</code> command above records the start file and its ref. Set <code>TEST_PYTHON</code> to the path of the interpreter with pytest. Use <code>--target base</code> and that interpreter for the subsequent replays.</p>
     </li>
     <li>
       <h3>A helper is changed</h3>
