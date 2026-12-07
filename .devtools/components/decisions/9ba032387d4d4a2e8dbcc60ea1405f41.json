@@ -1,0 +1,15 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the console scenario and definition identities, and extend path summaries and the import scheduler for the bounded static route.",
+  "files": [
+    "skills/components/scripts/python_reach.py",
+    "skills/commit-checks/scripts/reach_evidence.py"
+  ],
+  "receipts": [
+    "d70f830cb9ef4936a6277d181a07c2e0",
+    "8cfe314aacd54b9f8f76bb170dc7728a",
+    "89ff4c2bfd0f4f1ca82f57b1fb2ca55c"
+  ],
+  "version": 1,
+  "id": "9ba032387d4d4a2e8dbcc60ea1405f41"
+}

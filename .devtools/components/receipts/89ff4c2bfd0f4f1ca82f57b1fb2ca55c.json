@@ -1,0 +1,71 @@
+{
+  "query": "source digest revision console invocation",
+  "time": "2026-12-07T20:54:03.906455+00:00",
+  "head": "d7b1aeb1e4ae7aaef34b26deee242d9b8d73a1e3",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/reach_evidence.py",
+      "symbols": [
+        "skills.commit-checks.scripts.reach_evidence.observe_console",
+        "skills.commit-checks.scripts.reach_evidence.digest",
+        "skills.commit-checks.scripts.reach_evidence.load_worker",
+        "skills.commit-checks.scripts.reach_evidence.console_scenario",
+        "skills.commit-checks.scripts.reach_evidence.console_definition"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/python_reach.py",
+      "symbols": [
+        "skills.components.scripts.python_reach.digest",
+        "skills.components.scripts.python_reach.sources",
+        "skills.components.scripts.python_reach.imported_modules",
+        "skills.components.scripts.python_reach.module_registrations",
+        "skills.components.scripts.python_reach.temporary_source"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/usage_accounting.py",
+      "symbols": [
+        "skills.coders.scripts.usage_accounting.digest",
+        "skills.coders.scripts.usage_accounting.source_paths",
+        "skills.coders.scripts.usage_accounting._write_digest_receipt",
+        "skills.coders.scripts.usage_accounting._backfill_paths",
+        "skills.coders.scripts.usage_accounting.verified_backfill"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "89ff4c2bfd0f4f1ca82f57b1fb2ca55c"
+}

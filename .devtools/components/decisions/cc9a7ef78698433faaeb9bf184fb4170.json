@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Reuse regular immutable Git tree paths and blobs for source-only console queries.",
+  "files": [
+    "skills/components/scripts/components_index.py"
+  ],
+  "receipts": [
+    "c2dcfa5ca81a4ad3ba30f5d12b739cba",
+    "89ff4c2bfd0f4f1ca82f57b1fb2ca55c"
+  ],
+  "version": 1,
+  "id": "cc9a7ef78698433faaeb9bf184fb4170"
+}

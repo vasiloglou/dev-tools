@@ -1,0 +1,64 @@
+{
+  "query": "conditional branch context argument call witness",
+  "time": "2026-12-07T20:54:04.238131+00:00",
+  "head": "d7b1aeb1e4ae7aaef34b26deee242d9b8d73a1e3",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/python_reach.py",
+      "symbols": [
+        "skills.components.scripts.python_reach.Extraction.context",
+        "skills.components.scripts.python_reach.Extraction.call",
+        "skills.components.scripts.python_reach.Extraction.call_globals",
+        "skills.components.scripts.python_reach.decorator_registrations",
+        "skills.components.scripts.python_reach.table_reads"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_scope",
+        "skills.phase.process-phase.scripts.phase_tool.merge_base",
+        "skills.phase.process-phase.scripts.phase_tool.check_rule_decs",
+        "skills.phase.process-phase.scripts.phase_tool.experiment_call",
+        "skills.phase.process-phase.scripts.phase_tool.is_trial_branch"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "components.reach"
+    }
+  ],
+  "version": 1,
+  "id": "8cfe314aacd54b9f8f76bb170dc7728a"
+}
