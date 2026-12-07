@@ -1,0 +1,32 @@
+{
+  "case": "codex-cache-write",
+  "harness": "codex",
+  "source_version": "synthetic-v1",
+  "events": [
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "a",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "segment": "segment-a",
+      "total": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5,
+        "cache_write_input_tokens": 10
+      },
+      "delta": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5,
+        "cache_write_input_tokens": 10
+      },
+      "model": "example-model",
+      "phases": [
+        "phase-1"
+      ]
+    }
+  ]
+}

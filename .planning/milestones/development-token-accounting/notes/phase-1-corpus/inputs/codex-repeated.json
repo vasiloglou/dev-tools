@@ -1,0 +1,110 @@
+{
+  "case": "codex-repeated",
+  "harness": "codex",
+  "source_version": "synthetic-v1",
+  "events": [
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "a",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "segment": "segment-a",
+      "total": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5
+      },
+      "delta": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5
+      }
+    },
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "a",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "segment": "segment-a",
+      "total": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5
+      },
+      "delta": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5
+      }
+    },
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "b",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "segment": "segment-a",
+      "total": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5
+      },
+      "delta": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5
+      }
+    },
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "c",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "segment": "segment-a",
+      "total": {
+        "input_tokens": 120,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5
+      },
+      "synthetic": true
+    },
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "d",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "segment": "segment-a",
+      "total": {
+        "input_tokens": 20,
+        "cached_input_tokens": 0,
+        "output_tokens": 1,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "e",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "segment": "segment-reset",
+      "total": {
+        "input_tokens": 20,
+        "cached_input_tokens": 0,
+        "output_tokens": 1,
+        "reasoning_output_tokens": 0
+      },
+      "delta": {
+        "input_tokens": 20,
+        "cached_input_tokens": 0,
+        "output_tokens": 1,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ]
+}

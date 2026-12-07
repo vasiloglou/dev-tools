@@ -1,0 +1,49 @@
+{
+  "case": "codex-buckets",
+  "harness": "codex",
+  "source_version": "synthetic-v1",
+  "events": [
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "a",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "segment": "segment-a",
+      "total": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5
+      },
+      "delta": {
+        "input_tokens": 100,
+        "cached_input_tokens": 40,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 5
+      },
+      "model": "example-model",
+      "phases": [
+        "phase-1"
+      ]
+    },
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "b",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "segment": "segment-a",
+      "total": {
+        "input_tokens": 150,
+        "cached_input_tokens": 50,
+        "output_tokens": 13,
+        "reasoning_output_tokens": 5
+      },
+      "delta": {
+        "input_tokens": 50,
+        "cached_input_tokens": 10,
+        "output_tokens": 3,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ]
+}
