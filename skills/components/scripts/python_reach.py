@@ -12,7 +12,9 @@ from collections import Counter, defaultdict
 import hashlib
 from importlib.metadata import EntryPoint
 import importlib.util
+import os
 import posixpath
+import shutil
 import json
 from pathlib import Path
 import tempfile
@@ -1272,13 +1274,30 @@ def temporary_aliases(handle, parents, acquire, names):
             aliases.update(target.id for target in targets if isinstance(target, ast.Name))
     return aliases
 
+class UnresolvedCleanup(ValueError):
+    """The suppress arguments may fail before cleanup starts."""
+
+
+def suppress_argument_ready(arg, names):
+    # suppress checks exception types on exit. Only evaluation before entry matters here.
+    if isinstance(arg, ast.Name):
+        binding = names.get(arg.id)
+        return binding[0] in ("definition", "symbol", "module") if binding else hasattr(builtins, arg.id)
+    if isinstance(arg, ast.Attribute) and isinstance(arg.value, ast.Name):
+        binding = names.get(arg.value.id)
+        if binding and binding[0] == "module":
+            module = {"os": os, "builtins": builtins, "shutil": shutil}.get(binding[1])
+            return module is not None and arg.attr in vars(module)
+    return isinstance(arg, ast.Constant)
+
+
 def temporary_cleanup(body, aliases, names):
     # Only skip statements known to fall through without changing a cleanup alias.
     for statement in body:
         if isinstance(statement, ast.Pass):
             continue
         if (isinstance(statement, ast.AnnAssign) and isinstance(statement.target, ast.Name)
-                and isinstance(statement.value, ast.Constant) and statement.target.id not in aliases
+                and (statement.value is None or isinstance(statement.value, ast.Constant)) and statement.target.id not in aliases
                 and (statement.target.id, "name") not in aliases):
             continue
         if (isinstance(statement, ast.Assign) and isinstance(statement.value, ast.Constant)
@@ -1292,10 +1311,13 @@ def temporary_cleanup(body, aliases, names):
         return temporary_cleanup(statement.body, aliases, names)
     if isinstance(statement, ast.With) and len(statement.items) == 1:
         context = statement.items[0].context_expr
-        return (isinstance(context, ast.Call) and safety_name(context.func, names) == "contextlib:suppress"
-                and all(isinstance(arg, ast.Name) and isinstance(getattr(builtins, safety_name(arg, names), None), type)
-                        and issubclass(getattr(builtins, safety_name(arg, names)), BaseException) for arg in context.args)
-                and temporary_cleanup(statement.body, aliases, names))
+        if not isinstance(context, ast.Call) or safety_name(context.func, names) != "contextlib:suppress" or context.keywords:
+            return False
+        if not temporary_cleanup(statement.body, aliases, names):
+            return False
+        if not all(suppress_argument_ready(arg, names) for arg in context.args):
+            raise UnresolvedCleanup("suppress arguments may fail before temporary cleanup")
+        return True
     if isinstance(statement, ast.If):
         test = statement.test
         return (
@@ -1485,7 +1507,10 @@ def safety_report(args, root, dirs, revision, idx):
                 if name == "json:loads" and not handled and not decode_handled(call, parents, names, idx.classes):
                     findings.append(dict(rule=SAFETY_DECODE, root=entry, site=loc, path=[*prefix, loc]))
                 elif name == "tempfile:NamedTemporaryFile":
-                    effect, gap = temporary_effect(function, call, parents, external, names)
+                    try:
+                        effect, gap = temporary_effect(function, call, parents, external, names)
+                    except UnresolvedCleanup as error:
+                        effect, gap = None, str(error)
                     if gap:
                         unresolved.append(dict(rules=[SAFETY_TEMPORARY], root=entry, site=loc, reason=gap))
                     if effect:

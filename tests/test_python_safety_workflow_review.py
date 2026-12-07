@@ -188,3 +188,11 @@ def test_deleted_start_with_retained_ref_does_not_suggest_legacy_recovery(projec
     state.unlink()
     refused = safety(repo, "phase", "--state", state, code=2)
     assert "restore" in refused["reason"] and "ORIGINAL_ENTRY_COMMIT" not in refused["reason"]
+
+
+def test_legacy_hint_through_symlinked_checkout(project):
+    repo, _ = project
+    alias = repo.parent / "aliased"
+    alias.symlink_to(repo, target_is_directory=True)
+    refused = safety(repo, "phase", "--state", alias / ".planning/absent.json", code=2)
+    assert "ORIGINAL_ENTRY_COMMIT" in refused["reason"]

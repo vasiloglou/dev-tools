@@ -550,7 +550,7 @@ def phase_compare(repo, target, state, python, prior, inspect):
         except ValueError as error:
             ref = anchor_ref(repo, state)
             recorded = git(repo, "for-each-ref", "--format=%(refname)", ref).decode().splitlines()
-            if not state.exists() and ref not in recorded and not git(repo, "log", "-1", "--format=%H", "HEAD", "--", ":(literal)" + state.relative_to(repo).as_posix()):
+            if not state.exists() and ref not in recorded and not git(repo, "log", "-1", "--format=%H", "HEAD", "--", ":(literal)" + state.resolve().relative_to(repo.resolve()).as_posix()):
                 raise ValueError(f"{error}; if this phase predates safety adoption and never had an anchor, "
                                  "recover with begin --head ORIGINAL_ENTRY_COMMIT using the recorded phase entry, "
                                  "the same --target and --state") from error

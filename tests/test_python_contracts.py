@@ -1,6 +1,7 @@
 """Black-box controls for the immutable Python contract replay."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -608,6 +609,8 @@ def test_contract_reads_tracked_relative_data_link(project):
     (repo / "docs").mkdir()
     (repo / "docs/latest").symlink_to("../app")
     (repo / "docs/absolute").symlink_to("/nonexistent")
+    if os.name == "posix":
+        os.symlink(b"caf\xe9", repo / "docs/odd")
     (repo / "tests/test_contract.py").write_text(
         "from pathlib import Path\ndef test_receipt_input():\n    assert Path('app/link').read_text() == 'ok'\n")
     save(repo)

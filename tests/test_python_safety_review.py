@@ -228,6 +228,9 @@ def test_unprotected_stream_operation_before_guarded_publish(tmp_path, operation
 
 @pytest.mark.parametrize("cleanup", [
     "marker = True\nos.unlink(handle.name)",
+    "marker: bool\nos.unlink(handle.name)",
+    "with contextlib.suppress(os.error):\n    os.unlink(handle.name)",
+    "with contextlib.suppress(builtins.OSError, MyError, shutil.Error):\n    os.unlink(handle.name)",
     "marker: bool = True\nos.unlink(handle.name)",
     "with contextlib.suppress(OSError):\n    os.unlink(handle.name)",
     "with contextlib.suppress(FileNotFoundError):\n    os.unlink(handle.name)",
@@ -235,7 +238,7 @@ def test_unprotected_stream_operation_before_guarded_publish(tmp_path, operation
 ])
 def test_other_finally_cleanup_forms(tmp_path, cleanup):
     from textwrap import indent
-    source = TEMP_IMPORTS + "import contextlib\n" + dedent("""\
+    source = TEMP_IMPORTS + "import builtins, contextlib, shutil\nclass MyError(Exception): pass\n" + dedent("""\
         def entry(path):
             with tempfile.NamedTemporaryFile(delete=False) as handle:
                 pass
@@ -255,5 +258,20 @@ def test_indirect_stream_method_is_unresolved(tmp_path, expression):
                 os.replace(handle.name, path)
             finally:
                 os.unlink(handle.name)
+        """)
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "unresolved")
+
+
+def test_dynamic_suppress_arguments_leave_cleanup_unresolved(tmp_path):
+    source = TEMP_IMPORTS + dedent("""\
+        from contextlib import suppress
+        def entry(path, errors):
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                pass
+            try:
+                os.replace(handle.name, path)
+            finally:
+                with suppress(*errors):
+                    os.unlink(handle.name)
         """)
     test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "unresolved")
