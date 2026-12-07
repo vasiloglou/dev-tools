@@ -1277,6 +1277,10 @@ def temporary_cleanup(body, aliases, names):
     for statement in body:
         if isinstance(statement, ast.Pass):
             continue
+        if (isinstance(statement, ast.AnnAssign) and isinstance(statement.target, ast.Name)
+                and isinstance(statement.value, ast.Constant) and statement.target.id not in aliases
+                and (statement.target.id, "name") not in aliases):
+            continue
         if (isinstance(statement, ast.Assign) and isinstance(statement.value, ast.Constant)
                 and all(isinstance(t, ast.Name) and t.id not in aliases
                         and (t.id, "name") not in aliases for t in statement.targets)):
@@ -1289,7 +1293,8 @@ def temporary_cleanup(body, aliases, names):
     if isinstance(statement, ast.With) and len(statement.items) == 1:
         context = statement.items[0].context_expr
         return (isinstance(context, ast.Call) and safety_name(context.func, names) == "contextlib:suppress"
-                and all(isinstance(arg, ast.Name) and arg.id == "FileNotFoundError" for arg in context.args)
+                and all(isinstance(arg, ast.Name) and isinstance(getattr(builtins, safety_name(arg, names), None), type)
+                        and issubclass(getattr(builtins, safety_name(arg, names)), BaseException) for arg in context.args)
                 and temporary_cleanup(statement.body, aliases, names))
     if isinstance(statement, ast.If):
         test = statement.test
@@ -1349,7 +1354,11 @@ def unmodeled_temporary_use(function, acquire, parents, handle, aliases, names):
         if parent is None:
             return True  # The name is captured inside an unevaluated nested scope.
         if is_handle and isinstance(parent, ast.Attribute):
-            if parent.attr in ("name", "write", "flush", "fileno", "close"):
+            if parent.attr == "name":
+                continue
+            invocation = parents.get(parent)
+            if (parent.attr in ("write", "writelines", "flush", "fileno", "close")
+                    and isinstance(invocation, ast.Call) and invocation.func is parent):
                 continue
             return True
         if isinstance(parent, (ast.Assign, ast.AnnAssign)):

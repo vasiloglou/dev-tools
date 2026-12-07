@@ -603,7 +603,11 @@ def test_read_settings_supports_pytest_8_0_config_locator(tmp_path, monkeypatch)
 def test_contract_reads_tracked_relative_data_link(project):
     repo, contract = project
     (repo / "app/data").write_text("ok")
-    (repo / "app/link").symlink_to("data")
+    (repo / "app/link").symlink_to("z-link")
+    (repo / "app/z-link").symlink_to("data")
+    (repo / "docs").mkdir()
+    (repo / "docs/latest").symlink_to("../app")
+    (repo / "docs/absolute").symlink_to("/nonexistent")
     (repo / "tests/test_contract.py").write_text(
         "from pathlib import Path\ndef test_receipt_input():\n    assert Path('app/link').read_text() == 'ok'\n")
     save(repo)
@@ -611,3 +615,13 @@ def test_contract_reads_tracked_relative_data_link(project):
     (repo / "app/helper.py").write_text("VALUE = 3 # replay\n")
     save(repo)
     assert compare(repo)["cases"][0]["result"] == "satisfied"
+
+
+@pytest.mark.parametrize("target", ["/nonexistent", "../../outside", "untracked-target", "link"])
+def test_unsupported_watched_link_names_path(project, target):
+    repo, _ = project
+    (repo / "app/link").symlink_to(target)
+    save(repo)
+    case = compare(repo, code=2)["cases"][0]
+    assert case["result"] == "unverified"
+    assert "app/link" in case["reason"]

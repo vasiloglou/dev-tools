@@ -228,6 +228,8 @@ def test_unprotected_stream_operation_before_guarded_publish(tmp_path, operation
 
 @pytest.mark.parametrize("cleanup", [
     "marker = True\nos.unlink(handle.name)",
+    "marker: bool = True\nos.unlink(handle.name)",
+    "with contextlib.suppress(OSError):\n    os.unlink(handle.name)",
     "with contextlib.suppress(FileNotFoundError):\n    os.unlink(handle.name)",
     "try:\n    os.unlink(handle.name)\nexcept FileNotFoundError:\n    pass",
 ])
@@ -242,3 +244,16 @@ def test_other_finally_cleanup_forms(tmp_path, cleanup):
             finally:
         """) + indent(cleanup, "        ")
     test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "clear")
+
+@pytest.mark.parametrize("expression", ["w = handle.write; w(b'x')", "list(map(handle.write, chunks))"])
+def test_indirect_stream_method_is_unresolved(tmp_path, expression):
+    source = TEMP_IMPORTS + dedent(f"""\
+        def entry(path, chunks):
+            with tempfile.NamedTemporaryFile(delete=False) as handle:
+                {expression}
+            try:
+                os.replace(handle.name, path)
+            finally:
+                os.unlink(handle.name)
+        """)
+    test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "unresolved")

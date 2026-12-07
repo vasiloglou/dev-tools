@@ -20,7 +20,7 @@ if str(HERE) not in sys.path:
 from check import git
 from reach_evidence import Snapshot, digest, safe
 from reach_changes import local_base
-from reach_gate import blob, checked_anchor, commit, merge_base, phase_tip, pinned_locations, run as begin_anchor
+from reach_gate import anchor_ref, blob, checked_anchor, commit, merge_base, phase_tip, pinned_locations, run as begin_anchor
 
 POLICY = ".devtools/python-safety.json"
 PYTEST_CONFIG = ("pytest.toml", ".pytest.toml", "pytest.ini", ".pytest.ini", "pyproject.toml", "tox.ini", "setup.cfg")
@@ -301,6 +301,35 @@ def optional_prior(path):
     return bindings, data.get("head") if isinstance(data.get("head"), str) else None
 
 
+def restore_replay_links(project, links, case, protected):
+    """Restore relative links after pinned controls are in place, before running pytest."""
+    created = []
+    unsupported = set()
+    for name, target in links.items():
+        if Path(name).parts[0] == "tests" or name in protected:
+            continue
+        item = project / safe(name)
+        if Path(target).is_absolute() or item.exists():
+            unsupported.add(name)
+            continue
+        item.parent.mkdir(parents=True, exist_ok=True)
+        item.symlink_to(target)
+        created.append((name, item))
+    # Resolve only after the whole graph exists so order cannot break link chains.
+    for name, item in created:
+        try:
+            if not item.resolve(strict=True).is_relative_to(project):
+                unsupported.add(name)
+        except (OSError, RuntimeError):
+            unsupported.add(name)
+    for name, item in created:
+        if name in unsupported:
+            item.unlink()
+    for name in sorted(unsupported):
+        if within(name, case["watch"]) or name in case["inputs"]:
+            raise ValueError(f"unsupported tracked link in selected inputs: {name}")
+
+
 def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
            watched_source, config_name, python, area):
     """Use base-pinned test files and configuration with candidate product bytes."""
@@ -315,7 +344,7 @@ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
         runtime = subprocess.run([python, "-I", "--version"], capture_output=True, text=True,
                                  env=environment, timeout=10, check=True).stdout.strip()
         project = area / "project"
-        source.runtime_copy(project)
+        shutil.copytree(source.root, project)
         for path in product_files:
             if Path(path).parts[0] == "tests":
                 (project / safe(path)).unlink(missing_ok=True)
@@ -330,6 +359,7 @@ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
             if raw is not None:
                 item.parent.mkdir(parents=True, exist_ok=True)
                 item.write_bytes(raw)
+        restore_replay_links(project, source.links, case, controls_to_replace)
         config = replay_config(repo, accepted_rev, area, config_name)
         diagnostic = area / "import-origin.txt"
         junit = area / "result.xml"
@@ -360,7 +390,7 @@ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
                 "duration": round(time.monotonic() - started, 6)}
     except (OSError, ValueError, ElementTree.ParseError, subprocess.SubprocessError) as error:
         return {"result": "unverified", "exit": getattr(error, "returncode", None), "runtime": runtime,
-                "command": args, "reason": type(error).__name__, "duration": round(time.monotonic() - started, 6)}
+                "command": args, "reason": str(error) or type(error).__name__, "duration": round(time.monotonic() - started, 6)}
 
 
 def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base=None):
@@ -518,7 +548,9 @@ def phase_compare(repo, target, state, python, prior, inspect):
         try:
             anchor = checked_anchor(repo, state)
         except ValueError as error:
-            if not state.exists():
+            ref = anchor_ref(repo, state)
+            recorded = git(repo, "for-each-ref", "--format=%(refname)", ref).decode().splitlines()
+            if not state.exists() and ref not in recorded and not git(repo, "log", "-1", "--format=%H", "HEAD", "--", ":(literal)" + state.relative_to(repo).as_posix()):
                 raise ValueError(f"{error}; if this phase predates safety adoption and never had an anchor, "
                                  "recover with begin --head ORIGINAL_ENTRY_COMMIT using the recorded phase entry, "
                                  "the same --target and --state") from error
@@ -585,6 +617,8 @@ def main(argv=None):
                         child.extend(("--" + key, str(repo / value)))
                 return subprocess.run(child, cwd=repo, timeout=180).returncode
         if args.command == "begin":
+            if merge_base(repo, commit(repo, args.head), commit(repo, "HEAD")) != commit(repo, args.head):
+                raise ValueError("phase entry must be an ancestor of the current branch")
             code, result = 0, begin_anchor(repo, "begin", args.target, args.head, repo / args.state)
         elif args.command == "phase":
             code, result = phase_compare(repo, args.target, repo / args.state,

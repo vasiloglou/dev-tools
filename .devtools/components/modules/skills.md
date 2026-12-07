@@ -192,14 +192,15 @@ Select and replay project-owned Python safety contracts on immutable Git input.
 | `case_digest(case, tree, config)` | function | 273 | (no docstring) |
 | `replay_config(repo, revision, area, name)` | function | 285 | (no docstring) |
 | `optional_prior(path)` | function | 294 | (no docstring) |
-| `replay(repo, source, accepted_rev, case, controls_to_replace, product_files, watched_source, config…` | function | 304 | Use base-pinned test files and configuration with candidate product bytes. |
-| `compare(repo, target, head, python, prior, inspect, *, phase_base)` | function | 366 | (no docstring) |
-| `changed_files(before, after)` | function | 478 | (no docstring) |
-| `within_changes(changed, case)` | function | 482 | (no docstring) |
-| `trustworthy_runner(repo, target, head, directory)` | function | 488 | Materialize the protected commit-checks unit, or use the adoption trial tool. |
-| `phase_compare(repo, target, state, python, prior, inspect)` | function | 503 | (no docstring) |
-| `write_report(path, result)` | function | 542 | (no docstring) |
-| `main(argv)` | function | 551 | (no docstring) |
+| `restore_replay_links(project, links, case, protected)` | function | 304 | Restore relative links after pinned controls are in place, before running pytest. |
+| `replay(repo, source, accepted_rev, case, controls_to_replace, product_files, watched_source, config…` | function | 333 | Use base-pinned test files and configuration with candidate product bytes. |
+| `compare(repo, target, head, python, prior, inspect, *, phase_base)` | function | 396 | (no docstring) |
+| `changed_files(before, after)` | function | 508 | (no docstring) |
+| `within_changes(changed, case)` | function | 512 | (no docstring) |
+| `trustworthy_runner(repo, target, head, directory)` | function | 518 | Materialize the protected commit-checks unit, or use the adoption trial tool. |
+| `phase_compare(repo, target, state, python, prior, inspect)` | function | 533 | (no docstring) |
+| `write_report(path, result)` | function | 574 | (no docstring) |
+| `main(argv)` | function | 583 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_adopt — `skills/commit-checks/scripts/reach_adopt.py`
 Components: commits.install
@@ -508,14 +509,14 @@ Extract bounded Python source facts for a root-local GND reachability query.
 | `matches_temporary_name(node, aliases, names)` | function | 1250 | (no docstring) |
 | `temporary_aliases(handle, parents, acquire, names)` | function | 1262 | (no docstring) |
 | `temporary_cleanup(body, aliases, names)` | function | 1275 | (no docstring) |
-| `temporary_protected(node, parents, aliases, names, types)` | function | 1312 | (no docstring) |
-| `temporary_source(call)` | function | 1334 | (no docstring) |
-| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 1339 | (no docstring) |
-| `temporary_effect(function, acquire, parents, external, names)` | function | 1369 | (no docstring) |
-| `known_builtin_boundary(call, names)` | function | 1421 | (no docstring) |
-| `safety_report(args, root, dirs, revision, idx)` | function | 1427 | (no docstring) |
-| `declarations(context, idx, registrations)` | function | 1495 | (no docstring) |
-| `report(args)` | function | 1558 | (no docstring) |
+| `temporary_protected(node, parents, aliases, names, types)` | function | 1317 | (no docstring) |
+| `temporary_source(call)` | function | 1339 | (no docstring) |
+| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 1344 | (no docstring) |
+| `temporary_effect(function, acquire, parents, external, names)` | function | 1378 | (no docstring) |
+| `known_builtin_boundary(call, names)` | function | 1430 | (no docstring) |
+| `safety_report(args, root, dirs, revision, idx)` | function | 1436 | (no docstring) |
+| `declarations(context, idx, registrations)` | function | 1504 | (no docstring) |
+| `report(args)` | function | 1567 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules

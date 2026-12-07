@@ -178,3 +178,13 @@ def test_phase_refuses_unstaged_watched_data_and_policy(project):
             path.unlink()
         else:
             path.write_bytes(old)
+
+
+def test_deleted_start_with_retained_ref_does_not_suggest_legacy_recovery(project):
+    repo, _ = project
+    _, phase = installed_phase(repo)
+    state = phase / "01-SAFETY-START.json"
+    safety(repo, "begin", "--state", state)
+    state.unlink()
+    refused = safety(repo, "phase", "--state", state, code=2)
+    assert "restore" in refused["reason"] and "ORIGINAL_ENTRY_COMMIT" not in refused["reason"]
