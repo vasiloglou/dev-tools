@@ -1,0 +1,1099 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index b63d036..d87a83e 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -29,9 +29,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: components.index
+ - apply sync: sync.copies
+ - archive gsd files: migrate.from_gsd
++- arm phase journal: coders.capture
+ - as-is: sync.copies
+ - bare repository shape: cleanup.scan
+ - base behind its upstream: components.index
++- bind worktree phase: coders.capture
+ - branch registration: phase.state
+ - build output: cleanup.scan
+ - build plugins: plugins.build
+@@ -42,6 +44,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - callback target: components.reach
+ - canonical component has a test: components.rules
+ - capabilities stale: phase.state
++- capture live token usage: coders.capture
++- capture model responses: coders.capture
++- capture reviewer usage: coders.capture
+ - carry ignored files: handoff.notes
+ - changed paths: phase.codex_gate
+ - changed since base: components.index
+@@ -273,6 +278,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - rebuild plugins: plugins.build
+ - receipt: sync.copies
+ - receipt only: sync.copies
++- record interrupted turn: coders.capture
+ - record rounds: coders.attribution
+ - recover development tokens: coders.usage
+ - refuse a baseline: components.index
+@@ -400,7 +406,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - tests: tests/test_coders.py, tests/test_plugins.py
+ 
+ ### coders.usage
+-- does: Import bounded historical Claude Code and Codex token evidence, reconcile native response identities and copies, and write a protected snapshot plus a sanitized coverage report (usage_accounting.py)
++- does: Import bounded historical Claude Code and Codex token evidence, merge opted-in phase journals, reconcile identity and overlap, and write a protected snapshot with sanitized coverage (usage_accounting.py)
+ - verbs: import historical token usage, recover development tokens, token observations, duplicate response usage, historical usage coverage, review run census, normalized replay snapshot
+ - status: canonical
+ - modules: skills/coders/scripts/usage_accounting.py
+@@ -408,6 +414,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - used_by: (none)
+ - tests: tests/test_usage_accounting.py
+ 
++### coders.capture
++- does: Bind opted-in interactive turns and automated reviewer launches to a private worktree and phase journal, then retain allowlisted usage and lifecycle status (usage_capture.py)
++- verbs: capture live token usage, arm phase journal, bind worktree phase, capture model responses, capture reviewer usage, record interrupted turn
++- status: canonical
++- modules: skills/coders/scripts/usage_capture.py
++- uses: (none)
++- used_by: (none)
++- tests: tests/test_usage_capture.py
++
+ ### plugins.build
+ - does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py)
+ - verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files
+@@ -560,7 +575,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The milestone workflow
+ 
+ ### review.rounds
+-- does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only or Claude Code in plan mode with the brief as its prompt, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py)
++- does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only or Claude Code in plan mode with the brief as its prompt and optionally records usage in an armed journal, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py)
+ - verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples
+ - status: canonical
+ - modules: skills/milestone/process-phase/scripts/review_tool.py, skills/phase/process-phase/scripts/review_tool.py
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-3-gate.md b/.planning/milestones/development-token-accounting/notes/phase-3-gate.md
+new file mode 100644
+index 0000000..de598a0
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-3-gate.md
+@@ -0,0 +1,8 @@
++# Phase 3 delegated corpus ruling
++
++Delegated approval (auto=true), 2026-12-06. Approve the pinned capture spec and executable synthetic corpus. The owner separately authorized bounded live witness calls on synthetic fixtures in disposable checkouts. The implementability sweep identified stable Codex turn identity, restricted Claude session windows, a private concurrent journal and compatible review output. The designated collector did not yet exist and the three corpus cases exited 1 for that reason.
++
++- Spec SHA-256: fda08748fd96d336d6fb7556736dba58a26163b183a07420026ca7893bc81117
++- Corpus SHA-256: 772191f6d2ba2e5a98d95dbe5086d4c18d4257cd381f3f0ecac175e46ada0a25
++- Review limits: one initial round and one follow-up if required. Scope per auto intake.
++- Live witness limits: up to two interactive sessions and one automated launch per harness.
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-3-live-evidence.json b/.planning/milestones/development-token-accounting/notes/phase-3-live-evidence.json
+new file mode 100644
+index 0000000..b4fcad4
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-3-live-evidence.json
+@@ -0,0 +1,68 @@
++{
++  "claude": {
++    "automated_review": {
++      "exit": 0,
++      "observations": 1,
++      "phase": "phase-3",
++      "review_sha256": "4517e5c91f494493e08e7e714b920924052f1cfa9e4bbfe03adf48ea20e49dd0",
++      "review_sha256_verified": true,
++      "usage_journal_sha256": "54b9504c35bf00e40eb42f42c24f8bf1ad87bdfb3cf3d6c4ed0196b08d1dbe5c"
++    },
++    "interactive_journal_sha256": "29ad19ddb473e7cea563cc0e5e27be1fa550ddde7c945c9523bbf4a1a71e3173",
++    "interactive_route": "bidirectional_stream",
++    "interactive_sessions": 1,
++    "interactive_turns": [
++      {
++        "measurement": "observed",
++        "model_basis": [
++          "transcript_model"
++        ],
++        "observations": 1,
++        "phase": "phase-1",
++        "status": "completed"
++      },
++      {
++        "measurement": "observed",
++        "model_basis": [
++          "transcript_model"
++        ],
++        "observations": 1,
++        "phase": "phase-2",
++        "status": "completed"
++      }
++    ]
++  },
++  "codex": {
++    "automated_review": {
++      "exit": 0,
++      "observations": 1,
++      "phase": "phase-3",
++      "review_sha256": "e386b1fe43982f6e94e7859c6f727cbc53e82b8f9ee608c6cfb1cd3fa94d8d32",
++      "review_sha256_verified": true,
++      "usage_journal_sha256": "764ce006ca5e76abce6abfbc2c1d4f98d9501edaad5fdfd7637341d4b1c6c78f"
++    },
++    "interactive_journal_sha256": "2f396ed18bec2fa3246c630b35869442a9837ced97bbc82628c98250f3a0bb52",
++    "interactive_route": "app_server_stdio",
++    "interactive_sessions": 1,
++    "interactive_turns": [
++      {
++        "measurement": "observed",
++        "model_basis": [
++          "unknown"
++        ],
++        "observations": 1,
++        "phase": "phase-1",
++        "status": "completed"
++      },
++      {
++        "measurement": "observed",
++        "model_basis": [
++          "unknown"
++        ],
++        "observations": 1,
++        "phase": "phase-2",
++        "status": "completed"
++      }
++    ]
++  }
++}
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-3-spec.md b/.planning/milestones/development-token-accounting/notes/phase-3-spec.md
+new file mode 100644
+index 0000000..798c2b2
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-3-spec.md
+@@ -0,0 +1,55 @@
++# Phase 3 specification — Capture new phase usage
++
++**Status:** Delegated approval (auto=true) after the corpus gate. Phase 2 closed at 1610c63. The owner authorized at most two live interactive sessions and one automated review witness per harness.
++
++## Obligations
++
++| Source | Obligation | Gate |
++|---|---|---|
++| Plan C3 and §9 | One installed interactive path per harness, both automated reviewer paths, correct phase crossing in each interactive session | Named disposable installed-client witnesses or explicit unmet evidence |
++| Plan §§0, 2, 5 and 6 | Bind project, worktree, milestone, phase, role and run at the beginning of work, retain provider usage evidence and keep failures visible | Journal, versioned adapters and usage report |
++| Plan C3 | Mixed model and role, child sessions, interruption, resume, overlapping history, unrelated concurrent worktrees | Concurrent synthetic state and native retained fixtures |
++| Plan §§3 and 5 | Opt-in only, local private journal, backward-compatible review output and digests | Existing review tests plus a capture-enabled synthetic launch for each backend |
++| Phase 1 F9 | Retained counters did not demonstrate installed lifecycle capture | Claude Code and Codex hook route, stream-json / JSON review route |
++
++## Named interactive routes
++
++Codex CLI project hooks use the documented UserPromptSubmit and Stop events and carry session_id, cwd, transcript_path and turn_id. Interrupt supplies the interrupted turn ID. Scope an observation to the exact root turn plus its worktree. Count child usage only when native metadata corroborates its parent or a subgroup registration. Claude Code CLI uses installed project UserPromptSubmit and Stop hooks. It supplies session_id, cwd and transcript_path. Since the ordinary hook lacks a stable turn ID, establish an exclusive time window on that exact session. An overlapping or unfinished binding produces an explicit status. Reconfiguring an active phase applies to the next bound turn and leaves the earlier interval intact. Never read prompt or response content into the retained journal.
++
++The operator arms a private journal for an exact Git worktree and named milestone/phase. State is an append-only journal with a private OS lock. A hook must establish cwd equals that worktree's repository root. A phase marker is accepted only for an armed worktree. Use pseudonymous session and identity keys consistent with Phase 2. Record failed, interrupted and incomplete work even when measurements are absent. A bounded native capture may consume the relevant transcript path only underneath the authorized trace root and only for the matching session/worktree. Ingest allowlisted observations as early as feasible. Remain transparent about unverified writer/schema versions and any unsupported usage path.
++
++## Automated reviewer routes
++
++The review helper retains the current default command, review text and run lifecycle when capture is disabled. When explicitly enabled for the named phase and private journal, launcher streams use Codex exec JSONL and Claude Code print-mode stream-json. Preserve review.md as the same human-readable artifact. Store only allowed usage counters, binding metadata and outcomes in the journal. Codex usage is keyed by completed turn and thread. Claude per-model result counters are a new-call summary, which must remain separate from native response observations. Opt-in rows track the measured model and the available evidence basis. Failed or stopped streams with no supported completed usage produce an unavailable run status. Failures in optional capture preserve the review's own result and record a measurement problem.
++
++## Reconciliation
++
++Prefer native response IDs over overlapping snapshots. A completed per-review summary and native historical rows for the exact same explicitly bound session must contribute once. Suppress the overlapping representation only when its boundaries can be shown. The aggregate report retains an overlap count and an unassigned bucket. Review metadata and private usage outputs have separate homes.
++
++## Checks
++
++1. Codable hook payloads cross phases inside one session. Phase reconfiguration does not alter the open Codex or Claude turn. Test exact root-turn attribution, exclusive Claude session windows and unknown phases.
++2. Arm two real synthetic Git worktrees at once. Separate their journals and run identities, reject neighboring and nested checkout cwd values, preserve independent windows, and exercise retry under concurrency.
++3. Fixture runs cover interrupted, failed and resumed sessions, duplicate callbacks, unmeasured usage, mixed declared/observed models, and child linkage.
++4. Fake provider executables exercise the installed review command in both opt-in and legacy modes. Check text output and its digest, counting once, partial terminal and failed outcomes.
++5. Verify real synthetic prompts in disposable installed clients only under the owner's explicit witness authorization. Scope limits remain recorded for any path lacking a suitable retained/live witness.
++
++## Standing design rules and implementation constraints
++
++Use one private journal component and reuse the Phase 2 normalization path and the existing review helper rather than parallel review machinery. Pin component receipts before adding code. Version the new local format, keep previous snapshots and existing review records readable, and run focused native adapters and both existing review suites. Document exact project opt-in and how to disable the hooks. Regenerate the component index and both plugin copies through the repository release commands.
++
++## Pinned implementation contract
++
++Component receipt c1217b23ecf54c3bb65932abae2cb816 adapts coders.usage. Receipt 877a405ac515428bb9c3a8c4cf560142 adapts review.rounds. Add skills/coders/scripts/usage_capture.py. Its arm --journal FILE --repo DIR --milestone NAME --phase phase-N [--role ROLE] command selects an exact Git worktree and phase. Its hook --journal FILE --harness codex|claude [--trace-root DIR] command consumes one provider input object on stdin. The review helper gains optional --usage-journal FILE. usage_accounting import gains optional --journal FILE for merging captured and historical observations, preserving historical output when omitted.
++
++Journal schema 1 contains worktrees and runs. Safe run fields include id, exact worktree hash, phase, milestone, role, tool, pseudonymous session and turn, start and end, status, and normalized observations. An open turn keeps the configuration captured at its own start. Review roles are explicit. A journal update is serialized with a private lock and atomic replace. Match native Codex observations to an exact root turn and native Claude observations to the exclusive session interval. Filter hook-supplied trace paths to the authorized root. Meaningful failures are statuses, not zero counters.
++
++Run python3.12 -m unittest discover -s tests -p test_usage_capture.py -v for the executable corpus, along with tests/test_review_tool.py, tests/test_usage_accounting.py and the focused plugin tests through pytest. The configured full matrix stays at close. A captured review stores the same text shape in review.md and preserves the existing default path and reader. Any separate live failure or missing session capability remains a Phase 3 acceptance item.
++
++## Decisions and standing rules
++
++Reuse the Phase 2 provider and local-evidence rules. A model label requires provenance and an unavailable phase remains explicit. Review stream usage from a run with an exact verified session start may suppress overlapping historical rows for that session; a missing summary does not. Each new script has focused tests. Build and bump the shared plugin sources, update the coders site page and keep examples tied to executed fixtures. The code stays general, and both plugins ship the same collector and review helper bytes. The independent Claude Code diff review uses one round and at most one authorized follow-up. The separately authorized live trials use synthetic prompts and fixtures only.
++
++## Installed witness amendment
++
++The native terminal launches never reached a model turn because startup and directory trust blocked the prepared fixtures. The installed native routes that exercised the gate are the Codex App Server stdio protocol and Claude Code's bidirectional stream protocol. Each controller sends the installed lifecycle evidence to the same public capture command. Each exercised two phases in one authenticated synthetic session and recorded both measurements. The retained controller and allowlisted result record those routes. The automated reviewer witnesses used the installed generated helper, with one synthetic launch per provider. Terminal-specific lifecycle hooks remain available as an opt-in interface whose local TUI setup was not verified. Failure, interruption, resume, child role and simultaneous worktree boundaries run in the synthetic acceptance corpus.
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-3-stream-witness.py b/.planning/milestones/development-token-accounting/notes/phase-3-stream-witness.py
+new file mode 100644
+index 0000000..e480c7c
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-3-stream-witness.py
+@@ -0,0 +1,134 @@
++import json
++import os
++from pathlib import Path
++from queue import Queue, Empty
++import re
++import subprocess
++import sys
++import threading
++import time
++import tomllib
++import uuid
++
++root, harness = Path(sys.argv[1]), sys.argv[2]
++cfg = json.loads((root/f"{harness}.json").read_text())
++repo, journal = map(Path, (cfg["repo"], cfg["journal"]))
++python = "/opt/homebrew/bin/python3.12"
++events = Queue()
++message_id = 0
++finished = False
++
++def arm(phase):
++    subprocess.run([python, cfg["script"], "arm", "--journal", str(journal),
++                    "--repo", str(repo), "--milestone", "witness", "--phase", phase], check=True)
++
++def hook(name, session, turn=None, path=None):
++    event = {"hook_event_name": name, "cwd": str(repo), "session_id": session,
++             "turn_id": turn, "transcript_path": str(path) if path else None}
++    trace_root = Path.home()/(".codex/sessions" if harness == "codex" else ".claude/projects")
++    subprocess.run([python, cfg["script"], "hook", "--journal", str(journal), "--harness", harness,
++                    "--trace-root", str(trace_root)], input=json.dumps(event), text=True, check=True)
++
++def reader(stream):
++    for line in stream:
++        try:
++            events.put(json.loads(line))
++        except ValueError:
++            pass
++    events.put(None)
++
++def send(obj):
++    child.stdin.write(json.dumps(obj) + "\n")
++    child.stdin.flush()
++
++def consume(predicate, timeout=85):
++    deadline=time.monotonic()+timeout
++    while time.monotonic()<deadline:
++        try:
++            item=events.get(timeout=min(1,max(0.01,deadline-time.monotonic())))
++        except Empty:
++            continue
++        if item is None:
++            raise RuntimeError("interactive process ended before the expected lifecycle event")
++        if predicate(item):
++            return item
++    raise RuntimeError("interactive lifecycle event timed out")
++
++def request(method, params):
++    global message_id
++    message_id+=1
++    mid=message_id
++    send({"id":mid,"method":method,"params":params})
++    item=consume(lambda row:row.get("id")==mid and ("result" in row or "error" in row))
++    if "error" in item:
++        raise RuntimeError(method+" returned protocol error "+str(item["error"].get("code")))
++    return item["result"]
++
++def codex_path(thread):
++    path=thread.get("path")
++    if path and Path(path).is_file():
++        return Path(path)
++    base=Path.home()/".codex/sessions"
++    for found in base.glob(f"*/*/*/rollout-*-{thread['id']}.jsonl"):
++        return found
++    return None
++
++if harness == "codex":
++    argv=["/opt/homebrew/bin/codex", "-c", "features.hooks=false", "-c", "features.apps=false"]
++    path=Path.home()/".codex/config.toml"
++    for server in tomllib.loads(path.read_text()).get("mcp_servers",{}) if path.is_file() else ():
++        if re.fullmatch(r"[a-zA-Z0-9_-]+",server):
++            argv += ["-c", f"mcp_servers.{server}.enabled=false"]
++    argv+=["app-server","--stdio"]
++else:
++    session=str(uuid.uuid4())
++    argv=["/opt/homebrew/bin/claude","-p","--input-format","stream-json","--output-format","stream-json",
++          "--verbose","--restricted","--safe-mode","--strict-mcp-config","--permission-mode","plan",
++          "--tools","","--session-id",session]
++fd=os.open(root/f"{harness}-stream.stderr",os.O_WRONLY|os.O_TRUNC|os.O_CREAT,0o600)
++with os.fdopen(fd,"wb") as messages:
++    child=subprocess.Popen(argv,cwd=repo,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=messages,
++                           text=True,bufsize=1)
++    threading.Thread(target=reader,args=(child.stdout,),daemon=True).start()
++    try:
++        if harness=="codex":
++            request("initialize",{"clientInfo":{"name":"devtools-usage-witness","version":"1.0.0"},
++                                  "capabilities":{"experimentalApi":True}})
++            send({"method":"initialized"})
++            thread=request("thread/start",{"cwd":str(repo),"approvalPolicy":"never","sandbox":"read-only",
++                                           "ephemeral":False,"model":"gpt-6.2-sol"})["thread"]
++            session=thread["id"]
++        for number, phase in enumerate(("phase-1","phase-2"),1):
++            arm(phase)
++            prompt=f"Reply with exactly WITNESS_{number}. Do not use tools."
++            if harness=="codex":
++                turn=request("turn/start",{"threadId":session,"input":[{"type":"text","text":prompt}]})["turn"]["id"]
++                hook("UserPromptSubmit",session,turn)
++                item=consume(lambda row:row.get("method")=="turn/completed"
++                             and row.get("params",{}).get("turn",{}).get("id")==turn)
++                closed=item["params"]["turn"]["status"]
++                hook("Stop" if closed=="completed" else "StopFailure",session,turn,codex_path(thread))
++            else:
++                hook("UserPromptSubmit",session)
++                send({"type":"user","session_id":session,"parent_tool_use_id":None,
++                      "message":{"role":"user","content":[{"type":"text","text":prompt}]}})
++                result=consume(lambda row:row.get("type")=="result")
++                if result.get("session_id") != session:
++                    raise RuntimeError("interactive Claude result did not match the declared session")
++                style=re.sub(r"[^A-Za-z0-9-]","-",str(repo))
++                trace=Path.home()/".claude/projects"/style/(session+".jsonl")
++                hook("StopFailure" if result.get("is_error") else "Stop",session,path=trace)
++        data=json.loads(journal.read_text())
++        recent=[row for row in data["runs"] if row["phase"] in ("phase-1","phase-2")][-2:]
++        for row in recent:
++            print(harness,row["phase"],row["status"],row["measurement"],len(row["observations"]),flush=True)
++        if len(recent)!=2 or any(row["status"]!="completed" or not row["observations"] for row in recent):
++            raise RuntimeError("phase crossing has incomplete captured evidence")
++    finally:
++        child.stdin.close()
++        try: child.wait(timeout=3)
++        except subprocess.TimeoutExpired:
++            child.terminate()
++            try: child.wait(timeout=3)
++            except subprocess.TimeoutExpired:
++                child.kill()
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 8893a8e..c52af3e 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.55
++0.1.56
+diff --git a/docs/coders.html b/docs/coders.html
+index 8b09d3a..ce2b843 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -83,6 +83,11 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
+   <p>Use the installed <code>skills/coders/scripts/usage_accounting.py import</code> command with <code>--repo</code>, UTC <code>--start</code> and <code>--end</code> dates, and <code>--snapshot</code> in a private directory outside the current project's worktrees. The end date is exclusive. Pass <code>--codex-root ~/.codex</code> and <code>--claude-root ~/.claude</code> only for local roots you authorize.</p>
+   <p>The snapshot preserves response observations for replay. Standard output contains aggregate token buckets and coverage by source and model. Claude Code transcript output and unsupported writer versions remain unmeasured. Unassigned phases and unattempted review joins are visible alongside the observed subtotal.</p>
+   <p>A fresh checkout can use <code>--historical-map</code> with a JSON list. Each entry identifies a historical <code>cwd</code>, a <code>commit</code> from the destination checkout's history and a <code>sha256</code> of the exact source file. Keep mappings and snapshots private.</p>
++  <h2>Capture usage by phase</h2>
++  <p>Choose a private journal outside the Git worktrees. Run <code>usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N</code> for each worktree that should collect evidence. Re-arm between prompts to switch phases inside the same chat.</p>
++  <p>In the project hook settings for Claude Code or Codex, send <code>UserPromptSubmit</code> and <code>Stop</code> to <code>usage_capture.py hook --journal FILE --harness claude|codex --trace-root DIR</code>. Use your authorized local project-transcript or rollout root. Where provided by the installed client, wire <code>Interrupt</code>, <code>StopFailure</code>, <code>SessionEnd</code> and <code>SubagentStop</code> to the same command. The journal tracks lifecycle even when usage is unavailable.</p>
++  <p>A Codex App Server stdio controller can forward the initialized thread, turn and transcript identifiers at turn start and completion. A Claude Code bidirectional stream controller can forward its stable session and local transcript path before each user message and on its result. Both use the same JSON input fields as the hook command. Run one controller or one set of runtime hooks per session.</p>
++  <p>Use <code>review_tool.py run ROUND --usage-journal FILE</code> from an armed worktree to record an opted-in review. The existing review text and digest remain the review artifacts. Use <code>--journal FILE</code> with the historical importer to reconcile captured and retained evidence. Remove the project hooks and omit the journal option to stop collecting.</p>
+   <h2>Reading the counts</h2>
+   <p>The default exclusions cover planning files and generated component indexes. Configure additional paths in <code>coders_tool.settings.json</code>. Files without historical attribution contribute to <code>unknown</code>. An optional mapping marks credited co-authors as inferred. The table measures lines and depends on the committer’s attribution and Git’s ability to follow moves.</p>
+ </div></section>
+diff --git a/skills/coders/scripts/usage_accounting.py b/skills/coders/scripts/usage_accounting.py
+index 98bf75a..0cec63c 100644
+--- a/skills/coders/scripts/usage_accounting.py
++++ b/skills/coders/scripts/usage_accounting.py
+@@ -17,6 +17,7 @@ import tempfile
+ HARNESSES = ("codex", "claude")
+ BUCKETS = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
+ WRITERS = {"codex": "0.174.0-alpha.17", "claude": "2.1.334"}
++CODEX_WRITERS = {"0.173.0", WRITERS["codex"]}
+ SHA = re.compile(r"[0-9a-f]{64}")
+ MODEL = re.compile(
+     r"(?:(?:openai/)?(?:gpt-[0-9][A-Za-z0-9_.-]{0,91}|o[1-9](?:-[A-Za-z0-9_.-]{1,90})?|"
+@@ -143,7 +144,7 @@ def counter(usage, key):
+ 
+ 
+ def codex_observation(payload, metadata, issues):
+-    if metadata.get("cli_version") != WRITERS["codex"] or metadata.get("model_provider") != "openai":
++    if metadata.get("cli_version") not in CODEX_WRITERS or metadata.get("model_provider") != "openai":
+         issues["unsupported_source"] += 1
+         return None
+     response_id, usage = payload.get("response_id"), payload.get("usage")
+@@ -282,7 +283,13 @@ def read_file(harness, path, roots, mappings, start, end, issues):
+             issues["invalid_usage"] += 1
+             continue
+         if observation:
+-            observations.append(normalized(harness, observation, at, basis))
++            item = normalized(harness, observation, at, basis)
++            if harness == "codex":
++                item["source_version"] = metadata["cli_version"]
++                turn = payload.get("root_turn_id") or payload.get("turn_id")
++                if isinstance(turn, str) and turn:
++                    item["turn"] = digest(harness + ":" + turn)
++            observations.append(item)
+     if had_snapshot and not had_native:
+         issues["snapshot_only"] += 1
+     return checksum if matched_activity else None, observations
+@@ -351,6 +358,63 @@ def summarize(events):
+     } for bucket in BUCKETS}
+ 
+ 
++def read_capture_state(path):
++    path = path.expanduser().absolute()
++    if path.is_symlink() or path.parent.resolve() != path.parent:
++        raise ValueError("usage journal must not use a symbolic link")
++    try:
++        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as source:
++            if os.fstat(source.fileno()).st_mode & 0o077:
++                raise ValueError("usage journal must be private")
++            state = decode(source.read())
++    except FileNotFoundError:
++        return {"version": 1, "worktrees": {}, "runs": []}
++    if state.get("version") != 1 or not isinstance(state.get("worktrees"), dict) or not isinstance(state.get("runs"), list):
++        raise ValueError("unsupported usage journal")
++    return state
++
++
++def resolve_capture_bindings(captured, issues):
++    bindings = defaultdict(set)
++    for row in captured:
++        bindings[row["id"]].add((row["milestone"], row["phase"], row["role"]))
++    conflicted = {identity for identity, scopes in bindings.items() if len(scopes) > 1}
++    if conflicted:
++        issues["conflicting_binding"] += len(conflicted)
++    return [
++        {**row, "milestone": None, "phase": None, "role": "unknown", "scope": "project",
++         "scope_basis": "conflicting_binding", "run": None}
++        if row["id"] in conflicted else row
++        for row in captured
++    ]
++
++
++def merge_capture(journal, roots, observations, start, end, issues):
++    state = read_capture_state(journal)
++    authorized = {digest(str(root)) for root in roots}
++    runs = [run for run in state["runs"]
++            if run["worktree"] in authorized and wanted_time(run["started"], start, end)]
++    captured = [row for run in runs for row in run["observations"]
++                if wanted_time(row["timestamp"], start, end)]
++    summaries = {(run["harness"], run["session"]) for run in runs
++                 if run["summary"] and run["session"] and any(
++                     wanted_time(row["timestamp"], start, end) for row in run["observations"]
++                 )}
++    captured = resolve_capture_bindings(captured, issues)
++    by_id = {row["id"]: row for row in captured}
++    selection = []
++    for row in observations:
++        overlap = by_id.get(row["id"])
++        if (row["harness"], row["session"]) in summaries or overlap and equivalent(row, overlap):
++            issues["overlap_suppressed"] += 1
++        else:
++            selection.append(row)
++    selection.extend(captured)
++    statuses = Counter(run["status"] for run in runs)
++    missing = sum(run["measurement"] == "unavailable" for run in runs)
++    return selection, {"statuses": dict(statuses), "unavailable": missing}
++
++
+ def build_snapshot(args):
+     repo = Path(os.fsdecode(git(args.repo, "rev-parse", "--show-toplevel")).strip()).resolve()
+     roots, mappings = worktree_roots(repo), historical_map(repo, args.historical_map)
+@@ -371,8 +435,11 @@ def build_snapshot(args):
+             observations.extend(observed)
+         sources[harness] = {"writer": WRITERS[harness], "fingerprints": sorted(manifest)}
+         issues.update(source_issues)
++    capture = None
++    if args.journal:
++        observations, capture = merge_capture(args.journal, roots, observations, args.start, args.end, issues)
+     selected = select_evidence(observations, issues)
+-    return {"schema_version": 1, "start_utc": args.start.isoformat(), "end_utc": args.end.isoformat(),
++    return {"schema_version": 1, **({"capture": capture} if capture is not None else {}), "start_utc": args.start.isoformat(), "end_utc": args.end.isoformat(),
+             "capture_date": datetime.now(timezone.utc).date().isoformat(), "sources": sources,
+             "observations": selected, "issues": dict(sorted(issues.items())), "reviews": review_inventory(repo)}
+ 
+@@ -396,6 +463,8 @@ def report(snapshot):
+         ],
+         "coverage": {
+             "observations": len(events), "unassigned_phase": sum(row["phase"] is None for row in events),
++            **({"assigned_by_phase": dict(sorted(Counter(row["phase"] for row in events if row["phase"]).items())),
++                "capture": snapshot["capture"]} if "capture" in snapshot else {}),
+             "project_history_completeness": "unknown", "issues": snapshot["issues"],
+             "issue_units": "Raw rows except conflicting identities, snapshot-only files and source failures.",
+             "sources": {name: {"writer": item["writer"], "matched_files": len(item["fingerprints"])}
+@@ -447,8 +516,9 @@ def main(argv: list[str] | None = None) -> int:
+     importer.add_argument("--codex-root", type=Path)
+     importer.add_argument("--claude-root", type=Path)
+     importer.add_argument("--historical-map", type=Path)
++    importer.add_argument("--journal", type=Path, help="merge opt-in phase capture from a private journal")
+     args = parser.parse_args(argv)
+-    if args.start >= args.end or not (args.codex_root or args.claude_root):
++    if args.start >= args.end or not (args.codex_root or args.claude_root or args.journal):
+         parser.error("specify an increasing UTC date window and at least one source root")
+     try:
+         snapshot = build_snapshot(args)
+diff --git a/skills/coders/scripts/usage_capture.py b/skills/coders/scripts/usage_capture.py
+new file mode 100644
+index 0000000..c12ebad
+--- /dev/null
++++ b/skills/coders/scripts/usage_capture.py
+@@ -0,0 +1,281 @@
++#!/usr/bin/env python3
++"""Bind and retain opt-in local usage for interactive turns and reviews."""
++
++import argparse
++from contextlib import contextmanager
++from datetime import datetime, timedelta, timezone
++import fcntl
++import json
++import os
++from pathlib import Path
++import re
++import subprocess
++import sys
++import tempfile
++
++import usage_accounting as history
++
++
++SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}")
++PHASE = re.compile(r"phase-[0-9]+[a-z]?")
++ROLES = ("implementation", "planning", "verification", "repair", "orchestration", "review", "trial", "subagent")
++END_EVENTS = {"Stop": "completed", "Interrupt": "interrupted", "StopFailure": "failed",
++              "SessionEnd": "interrupted", "SubagentStop": "completed"}
++
++
++def now():
++    return datetime.now(timezone.utc).isoformat()
++
++
++def private_path(path, worktree=None):
++    path = path.expanduser().absolute()
++    if path.is_symlink() or path.parent.resolve() != path.parent:
++        raise ValueError("usage journal path must not use a symbolic link")
++    if worktree and any(path.is_relative_to(root) for root in history.worktree_roots(worktree)):
++        raise ValueError("usage journal must be outside the project's worktrees")
++    return path
++
++
++@contextmanager
++def transaction(location, worktree):
++    path = private_path(location, worktree)
++    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
++    if path.parent.stat().st_mode & 0o077:
++        raise ValueError("usage journal directory must be private")
++    lock_path = path.with_name(path.name + ".lock")
++    with os.fdopen(os.open(lock_path, os.O_RDWR | os.O_NOFOLLOW | os.O_CREAT, 0o600), "rb+") as lock:
++        if os.fstat(lock.fileno()).st_mode & 0o077:
++            raise ValueError("usage journal lock must be private")
++        fcntl.flock(lock, fcntl.LOCK_EX)
++        state = history.read_capture_state(path)
++        yield state
++        fd, name = tempfile.mkstemp(prefix=".usage-capture-", dir=path.parent)
++        pending = Path(name)
++        try:
++            with os.fdopen(fd, "wb") as stream:
++                stream.write(history.serialize(state))
++                stream.flush()
++                os.fsync(stream.fileno())
++            pending.replace(path)
++        finally:
++            pending.unlink(missing_ok=True)
++
++
++def arm(location, repo, milestone, phase, role):
++    if not SLUG.fullmatch(milestone) or not PHASE.fullmatch(phase) or role not in ROLES:
++        raise ValueError("invalid milestone, phase or role")
++    worktree = history.git_owner(repo.resolve())
++    if worktree is None:
++        raise ValueError("arm requires a Git worktree")
++    with transaction(location, worktree) as state:
++        state["worktrees"][history.digest(str(worktree))] = {
++            "milestone": milestone, "phase": phase, "role": role,
++        }
++
++
++def identifier(harness, value):
++    return history.digest(harness + ":" + value) if isinstance(value, str) and value else None
++
++
++def start_run(state, key, harness, session, turn, at, role=None):
++    config = state["worktrees"].get(key)
++    if not config:
++        return None
++    run_id = history.digest(json.dumps([key, harness, session, turn, at if turn is None else None]))
++    if any(row["id"] == run_id for row in state["runs"]):
++        return None
++    run = {"id": run_id, "worktree": key, **config, "harness": harness,
++           "session": session, "turn": turn, "started": at, "status": "open",
++           "ended": None, "measurement": "unavailable", "observations": [], "summary": False}
++    if role:
++        run["role"] = role
++    state["runs"].append(run)
++    return run
++
++
++def annotate(row, run, role=None):
++    return {**row, "milestone": run["milestone"], "phase": run["phase"], "scope": "phase",
++            "scope_basis": "explicit_binding", "role": role or run["role"], "run": run["id"]}
++
++
++def measure_trace(harness, raw_path, root, worktree, run, ended, child=False):
++    if not isinstance(raw_path, str) or not raw_path or root is None:
++        return []
++    path, allowed = Path(raw_path), root.expanduser().resolve()
++    if not path.is_absolute() or path.resolve() != path or not path.is_relative_to(allowed):
++        return []
++    start_date = datetime.fromisoformat(run["started"]).date()
++    end_date = datetime.fromisoformat(ended).date() + timedelta(days=1)
++    issues = history.Counter()
++    _, rows = history.read_file(harness, path, {worktree}, {}, start_date, end_date, issues)
++    return [
++        annotate(row, run, "subagent" if child else None)
++        for row in history.select_evidence(rows, issues)
++        if run["started"] <= row["timestamp"] <= ended
++        and (child or row["session"] == run["session"])
++        and (child or harness != "codex" or run["turn"] is None or row.get("turn") == run["turn"])
++    ]
++
++
++def hook(location, harness, event, trace_root):
++    raw_cwd = event.get("cwd")
++    name = event.get("hook_event_name")
++    if not isinstance(raw_cwd, str) or not Path(raw_cwd).is_absolute():
++        return
++    if name != "UserPromptSubmit" and name not in END_EVENTS:
++        return
++    worktree = history.git_owner(Path(raw_cwd).resolve())
++    session = identifier(harness, event.get("session_id"))
++    turn = identifier(harness, event.get("turn_id"))
++    if worktree is None or session is None:
++        return
++    key, at = history.digest(str(worktree)), now()
++    with transaction(location, worktree) as state:
++        if key not in state["worktrees"]:
++            return
++        open_runs = [row for row in state["runs"] if row["worktree"] == key
++                     and row["harness"] == harness and row["session"] == session and row["status"] == "open"]
++        if name == "UserPromptSubmit":
++            for row in open_runs:
++                if turn is None or row["turn"] != turn:
++                    row.update(status="interrupted", ended=at)
++            start_run(state, key, harness, session, turn, at)
++            return
++        candidates = [row for row in open_runs if turn is None or row["turn"] == turn]
++        if len(candidates) != 1:
++            return
++        run = candidates[0]
++        child = name == "SubagentStop"
++        path = event.get("agent_transcript_path" if child else "transcript_path")
++        rows = measure_trace(harness, path, trace_root, worktree, run, at, child)
++        observed = {row["id"]: row for row in run["observations"]}
++        for row in rows:
++            observed.setdefault(row["id"], row)
++        run["observations"] = list(observed.values())
++        run["measurement"] = "observed" if observed else "unavailable"
++        if not child:
++            run.update(status=END_EVENTS[name], ended=at)
++
++
++def review_argv(argv, harness):
++    if harness == "codex":
++        return [*argv[:2], "--json", *argv[2:]]
++    index = argv.index("--")
++    return [*argv[:index], "--output-format", "stream-json", "--verbose", *argv[index:]]
++
++
++def stream_events(stream):
++    stream.seek(0)
++    for raw in stream:
++        try:
++            yield history.decode(raw)
++        except (ValueError, UnicodeError):
++            continue
++
++
++def review_result(events, run, declared_model, sink):
++    harness = run["harness"]
++    records, session = [], None
++    if harness == "codex":
++        for item in events:
++            if item.get("type") == "thread.started":
++                session = item.get("thread_id")
++            elif (item.get("type") == "turn.completed" and session
++                  and isinstance(item.get("usage"), dict)):
++                usage = item["usage"]
++                fresh, cache, output, reasoning = (
++                    history.counter(usage, key) for key in
++                    ("input_tokens", "cached_input_tokens", "output_tokens", "reasoning_output_tokens")
++                )
++                if fresh is not None and cache is not None and output is not None and fresh >= cache:
++                    if reasoning is not None and reasoning > output:
++                        continue
++                    model = None if declared_model == "codex default" else declared_model
++                    records.append((model, "declared",
++                                    (fresh - cache, cache, None, output, reasoning)))
++    else:
++        result = None
++        for item in events:
++            if item.get("type") == "result":
++                result = item
++        if result:
++            text = result.get("result")
++            if isinstance(text, str):
++                sink.write(text.encode() + b"\n")
++            session = result.get("session_id")
++            usage = result.get("modelUsage") or {}
++            if session and isinstance(usage, dict):
++                for model, record in sorted(usage.items()):
++                    if not isinstance(record, dict):
++                        continue
++                    amounts = tuple(history.counter(record, key) for key in (
++                        "inputTokens", "cacheReadInputTokens", "cacheCreationInputTokens", "outputTokens"
++                    ))
++                    if any(amount is not None for amount in amounts):
++                        records.append((model, "review_result_model", (*amounts, None)))
++    rows = [
++        annotate(history.normalized(harness, (run["id"] + ":" + str(index), session, model,
++                                             basis, None, amounts), run["ended"], "review_launch"), run)
++        for index, (model, basis, amounts) in enumerate(records)
++    ]
++    return identifier(harness, session), rows
++
++
++def capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout):
++    """Run the opted-in reviewer without passing its free-form stream into the journal."""
++    key = history.digest(str(cwd.resolve()))
++    with transaction(journal, cwd) as state:
++        run = start_run(state, key, harness, None, None, now(), "review")
++        if run is None:
++            raise ValueError("arm the review worktree before using --usage-journal")
++    code, failure = None, None
++    with tempfile.TemporaryFile(dir=private_path(journal, cwd).parent) as stream:
++        try:
++            code = subprocess.run(review_argv(argv, harness), cwd=cwd, stdin=subprocess.DEVNULL,
++                                  stdout=stream, stderr=log, timeout=timeout, check=False).returncode
++        except (OSError, subprocess.TimeoutExpired) as error:
++            failure = error
++        run["ended"] = now()
++        try:
++            session, records = review_result(stream_events(stream), run, declared_model, sink)
++        except ValueError:
++            session, records = None, []
++        with transaction(journal, cwd) as state:
++            target = next(row for row in state["runs"] if row["id"] == run["id"])
++            target.update(ended=run["ended"], session=session, summary=bool(session and records and code == 0),
++                          observations=records, measurement="observed" if records else "unavailable",
++                          status="completed" if code == 0 else
++                          "interrupted" if isinstance(failure, subprocess.TimeoutExpired) else "failed")
++    if failure:
++        raise failure
++    return code
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    sub = parser.add_subparsers(dest="command", required=True)
++    armer = sub.add_parser("arm")
++    armer.add_argument("--journal", type=Path, required=True)
++    armer.add_argument("--repo", type=Path, default=Path.cwd())
++    armer.add_argument("--milestone", required=True)
++    armer.add_argument("--phase", required=True)
++    armer.add_argument("--role", choices=ROLES, default="implementation")
++    observer = sub.add_parser("hook")
++    observer.add_argument("--journal", type=Path, required=True)
++    observer.add_argument("--harness", choices=history.HARNESSES, required=True)
++    observer.add_argument("--trace-root", type=Path)
++    args = parser.parse_args(argv)
++    try:
++        if args.command == "arm":
++            arm(args.journal, args.repo, args.milestone, args.phase, args.role)
++        else:
++            event = history.decode(sys.stdin.buffer.read())
++            hook(args.journal, args.harness, event, args.trace_root)
++    except (ValueError, OSError, TypeError, subprocess.CalledProcessError) as error:
++        print(f"usage capture: {error}", file=sys.stderr)
++        return 1
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/skills/milestone/process-phase/scripts/review_tool.py b/skills/milestone/process-phase/scripts/review_tool.py
+index 6cd9e48..2304e38 100755
+--- a/skills/milestone/process-phase/scripts/review_tool.py
++++ b/skills/milestone/process-phase/scripts/review_tool.py
+@@ -580,16 +580,35 @@ def cmd_run(args, settings) -> int:
+            "timeout_minutes": settings["timeout_minutes"],
+            "brief_sha256": sha256(out / "BRIEF.md"), "started": now()}
+     write_json(out / "run.json", run)
++    journal = getattr(args, "usage_journal", None)
+     if args.wait:
+-        return watch(root, out)
+-    subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "_watch", str(out.resolve())],
++        return watch(root, out, journal)
++    capture_args = ["--usage-journal", str(journal.resolve())] if journal else []
++    subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "_watch", str(out.resolve()), *capture_args],
+                      cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                      start_new_session=True)
+     print(f"started {name} on {args.dir} in the background; review_tool.py status {args.dir}")
+     return 0
+ 
+ 
+-def watch(root: Path, out: Path) -> int:
++def reviewer_command(argv, root, journal, run, sink, log):
++    timeout = run["timeout_minutes"] * 60
++    if journal is None:
++        return subprocess.run(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=sink, stderr=log,
++                              timeout=timeout, check=False).returncode
++    for parent in Path(__file__).resolve().parents:
++        scripts = parent / "coders" / "scripts"
++        if (scripts / "usage_capture.py").is_file():
++            sys.path.insert(0, str(scripts))
++            try:
++                from usage_capture import capture_review
++                return capture_review(argv, root, journal, run["reviewer"], run["model"], sink, log, timeout)
++            finally:
++                sys.path.pop(0)
++    raise ValueError("the opt-in usage capture script is unavailable")
++
++
++def watch(root: Path, out: Path, journal=None) -> int:
+     run = read_json(out / "run.json")
+     run.update(state="running", pid=os.getpid())
+     write_json(out / "run.json", run)
+@@ -605,11 +624,10 @@ def watch(root: Path, out: Path) -> int:
+         log = files.enter_context(open(out / "review.log", "ab"))
+         sink = log if run["stdout"] == "review.log" else files.enter_context(open(out / run["stdout"], "wb"))
+         try:
+-            code = subprocess.run(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=sink, stderr=log,
+-                                  timeout=run["timeout_minutes"] * 60, check=False).returncode
++            code = reviewer_command(argv, root, journal, run, sink, log)
+         except subprocess.TimeoutExpired:
+             note = "stopped after {} minutes".format(run["timeout_minutes"])
+-        except OSError as error:
++        except (OSError, ValueError) as error:
+             note = str(error)
+     review = out / "review.md"
+     if code == 0 and not (review.is_file() and review.read_text(encoding="utf-8", errors="replace").strip()):
+@@ -910,6 +928,7 @@ def main(argv=None) -> int:
+     run.add_argument("--reviewer", choices=("codex", "claude"))
+     run.add_argument("--wait", action="store_true", help="run in the foreground")
+     run.add_argument("--dry-run", action="store_true", help="print the command and start nothing")
++    run.add_argument("--usage-journal", type=Path, help="retain normalized usage in an armed private journal")
+     status = sub.add_parser("status", help="report rounds, ledgers and unreviewed files")
+     status.add_argument("paths", nargs="+")
+     status.add_argument("--format", choices=("text", "json"), default="text")
+@@ -922,10 +941,11 @@ def main(argv=None) -> int:
+     sanitize.add_argument("dir")
+     watch_parser = sub.add_parser("_watch")
+     watch_parser.add_argument("dir")
++    watch_parser.add_argument("--usage-journal", type=Path)
+     args = parser.parse_args(argv)
+     try:
+         if args.command == "_watch":
+-            return watch(repo_root(), Path(args.dir))
++            return watch(repo_root(), Path(args.dir), args.usage_journal)
+         settings = load_settings()
+         return {"brief": cmd_brief, "reviewer": cmd_reviewer, "run": cmd_run, "status": cmd_status, "post": cmd_post,
+                 "sanitize": cmd_sanitize}[args.command](args, settings)
+diff --git a/tests/test_usage_capture.py b/tests/test_usage_capture.py
+new file mode 100644
+index 0000000..296eaa4
+--- /dev/null
++++ b/tests/test_usage_capture.py
+@@ -0,0 +1,215 @@
++"""Opt-in capture through actual hook and review command entry points."""
++
++from concurrent.futures import ThreadPoolExecutor
++from datetime import datetime, timezone
++import hashlib
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import unittest
++
++
++ROOT = Path(__file__).resolve().parents[1]
++CAPTURE = ROOT / "skills/coders/scripts/usage_capture.py"
++HISTORY = ROOT / "skills/coders/scripts/usage_accounting.py"
++REVIEW = ROOT / "skills/milestone/process-phase/scripts/review_tool.py"
++SECRET = "synthetic prompt marker must not reach retained capture"
++
++
++def git(repo, *args):
++    return subprocess.check_output(["git", "-C", str(repo), *args], stderr=subprocess.DEVNULL)
++
++
++def event_time():
++    return datetime.now(timezone.utc).isoformat()
++
++
++class CaptureTest(unittest.TestCase):
++    def setUp(self):
++        folder = tempfile.TemporaryDirectory(prefix="usage-capture-")
++        self.addCleanup(folder.cleanup)
++        self.base = Path(folder.name).resolve()
++        self.repo = self.base / "repo"
++        self.repo.mkdir()
++        git(self.repo, "init", "-q")
++        git(self.repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
++            "commit", "--allow-empty", "-qm", "fixture")
++        self.journal = self.base / "private" / "capture.json"
++        self.traces = self.base / "traces"
++        self.traces.mkdir()
++
++    def invoke(self, script, args, *, data=None, cwd=None, env=None):
++        output = subprocess.run([sys.executable, str(script), *map(str, args)],
++                                input=json.dumps(data) if data is not None else None,
++                                text=True, capture_output=True, cwd=cwd or self.repo, env=env)
++        self.assertEqual(output.returncode, 0, output.stderr + output.stdout)
++        return output.stdout
++
++    def arm(self, phase, *, repository=None, role="implementation"):
++        self.invoke(CAPTURE, ["arm", "--journal", self.journal, "--repo", repository or self.repo,
++                              "--milestone", "fixture", "--phase", phase, "--role", role])
++
++    def hook(self, harness, event, *, repository=None, session="thread-a", turn="turn-a", path=None):
++        return self.invoke(CAPTURE, ["hook", "--harness", harness, "--journal", self.journal,
++                                     "--trace-root", self.traces], data={
++            "hook_event_name": event, "cwd": str(repository or self.repo), "session_id": session,
++            "turn_id": turn if harness == "codex" else None,
++            "transcript_path": str(path) if path else None, "prompt": SECRET,
++            "agent_transcript_path": str(path) if path else None,
++        })
++
++    def state(self):
++        return json.loads(self.journal.read_bytes())
++
++    def codex_trace(self, turn, identity, count):
++        path = self.traces / f"{turn}.jsonl"
++        events = [
++            {"timestamp": event_time(), "type": "session_meta", "payload": {
++                "cwd": str(self.repo), "id": "thread-a", "cli_version": "0.174.0-alpha.17",
++                "model_provider": "openai",
++            }},
++            {"timestamp": event_time(), "type": "token_usage_record", "payload": {
++                "thread_id": "thread-a", "turn_id": turn, "root_turn_id": turn,
++                "response_id": identity, "model": "gpt-6.2-sol",
++                "usage": {"input_tokens": count, "cached_input_tokens": 10,
++                          "cache_write_input_tokens": 0, "output_tokens": 5,
++                          "reasoning_output_tokens": 2},
++                "content": SECRET,
++            }},
++        ]
++        path.write_text("".join(json.dumps(item) + "\n" for item in events))
++        return path
++
++    def test_phase_crossing_capture_deduplicates_historical_rows(self):
++        self.arm("phase-1")
++        self.hook("codex", "UserPromptSubmit")
++        first = self.codex_trace("turn-a", "response-a", 40)
++        self.arm("phase-2", role="verification")
++        self.hook("codex", "Stop", path=first)
++        self.hook("codex", "UserPromptSubmit", turn="turn-b")
++        second = self.codex_trace("turn-b", "response-b", 60)
++        self.hook("codex", "Stop", turn="turn-b", path=second)
++        self.hook("codex", "Stop", turn="turn-b", path=second)
++        runs = self.state()["runs"]
++        self.assertEqual([(run["phase"], run["role"], run["status"]) for run in runs],
++                         [("phase-1", "implementation", "completed"),
++                          ("phase-2", "verification", "completed")])
++        self.assertNotIn(SECRET, self.journal.read_text())
++        source = self.traces / "sessions/2026/12/06/rollout-fixture.jsonl"
++        source.parent.mkdir(parents=True)
++        source.write_bytes(first.read_bytes())
++        day = datetime.now(timezone.utc).date()
++        from datetime import timedelta
++        report = json.loads(self.invoke(HISTORY, ["import", "--repo", self.repo,
++                            "--start", day.isoformat(), "--end", (day + timedelta(days=1)).isoformat(),
++                            "--snapshot", self.base/"private-replay"/"observations.json",
++                            "--codex-root", self.traces, "--journal", self.journal]))
++        self.assertEqual(report["coverage"]["observations"], 2)
++        self.assertEqual(report["totals"]["fresh_input"]["known"], 80)
++        self.assertEqual(report["coverage"]["assigned_by_phase"], {"phase-1": 1, "phase-2": 1})
++
++    def test_conflicting_phase_bindings_remain_unassigned(self):
++        self.arm("phase-1")
++        self.hook("codex", "UserPromptSubmit")
++        trace = self.codex_trace("turn-a", "response-a", 40)
++        self.hook("codex", "Stop", path=trace)
++        state = self.state()
++        original = state["runs"][0]
++        changed = dict(original, id="conflicting-fixture", phase="phase-2")
++        changed["observations"] = [dict(item, phase="phase-2") for item in original["observations"]]
++        state["runs"].append(changed)
++        self.journal.write_text(json.dumps(state))
++        day = datetime.now(timezone.utc).date()
++        from datetime import timedelta
++        report = json.loads(self.invoke(HISTORY, ["import", "--repo", self.repo,
++                            "--start", day.isoformat(), "--end", (day + timedelta(days=1)).isoformat(),
++                            "--snapshot", self.base/"private-replay"/"observations.json",
++                            "--journal", self.journal]))
++        self.assertEqual(report["coverage"]["observations"], 1)
++        self.assertEqual(report["coverage"]["assigned_by_phase"], {})
++        self.assertEqual(report["coverage"]["issues"]["conflicting_binding"], 1)
++
++    def test_interruption_resume_and_concurrent_worktrees(self):
++        linked = self.base / "linked"
++        git(self.repo, "worktree", "add", "-q", "-b", "synthetic-linked", str(linked))
++        self.arm("phase-1")
++        self.arm("phase-2", repository=linked, role="repair")
++        with ThreadPoolExecutor(max_workers=2) as pool:
++            first = pool.submit(self.hook, "claude", "UserPromptSubmit", session="shared")
++            second = pool.submit(self.hook, "claude", "UserPromptSubmit", repository=linked, session="shared")
++            first.result()
++            second.result()
++        self.hook("claude", "StopFailure", repository=linked, session="shared")
++        self.hook("claude", "Interrupt", session="shared")
++        self.arm("phase-3")
++        self.hook("claude", "UserPromptSubmit", session="shared")
++        self.hook("claude", "Stop", session="shared")
++        runs = {row["phase"]: row for row in self.state()["runs"]}
++        self.assertEqual(runs["phase-1"]["status"], "interrupted")
++        self.assertEqual(runs["phase-2"]["status"], "failed")
++        self.assertEqual(runs["phase-3"]["status"], "completed")
++        self.assertEqual(runs["phase-3"]["measurement"], "unavailable")
++
++    def test_child_usage_keeps_parent_phase_and_separate_role(self):
++        self.arm("phase-1")
++        self.hook("claude", "UserPromptSubmit", session="parent")
++        child = self.traces / "child.jsonl"
++        child.write_text(json.dumps({"timestamp": event_time(), "type": "assistant",
++            "cwd": str(self.repo), "version": "2.1.334", "sessionId": "child-session",
++            "requestId": "child-request", "message": {"id": "child-message", "model": "claude-opus-5-5",
++                      "usage": {"input_tokens": 13}, "content": SECRET}}) + "\n")
++        self.hook("claude", "SubagentStop", session="parent", path=child)
++        self.arm("phase-2")
++        self.hook("claude", "Stop", session="parent")
++        run = self.state()["runs"][0]
++        self.assertEqual(run["phase"], "phase-1")
++        self.assertEqual(run["observations"][0]["role"], "subagent")
++        self.assertEqual(run["observations"][0]["tokens"]["fresh_input"], 13)
++
++    def test_synthetic_review_launch_preserves_text_and_captures_usage(self):
++        self.arm("phase-3")
++        executable = self.base / "bin"
++        executable.mkdir()
++        fake = """#!/usr/bin/env python3
++import json, os, sys
++name = os.path.basename(sys.argv[0])
++if sys.argv[1:3] == ["login", "status"]:
++    raise SystemExit(0)
++text = "Synthetic review text"
++if name == "codex":
++    from pathlib import Path
++    Path(sys.argv[sys.argv.index("-o") + 1]).write_text(text + "\\n")
++    print(json.dumps({"type": "thread.started", "thread_id": "codex-review"}))
++    print(json.dumps({"type": "turn.completed", "usage": {
++        "input_tokens": 11, "cached_input_tokens": 3, "output_tokens": 4
++    }}))
++else:
++    print(json.dumps({"type": "result", "subtype": "success", "session_id": "claude-review",
++                      "result": text, "modelUsage": {"claude-opus-5-5": {
++                          "inputTokens": 7, "outputTokens": 6,
++                          "cacheReadInputTokens": 2, "cacheCreationInputTokens": 1,
++                      }}}))
++"""
++        for tool in ("codex", "claude"):
++            target = executable / tool
++            target.write_text(fake)
++            target.chmod(0o700)
++        env = dict(os.environ, PATH=str(executable) + os.pathsep + os.environ["PATH"])
++        (self.repo / "synthetic.txt").write_text("A synthetic file")
++        for tool in ("codex", "claude"):
++            round_path = f"round-{tool}"
++            self.invoke(REVIEW, ["brief", round_path, "--subject", "spec",
++                                 "--question", "Assess the synthetic case", "--file", "synthetic.txt"], env=env)
++            self.invoke(REVIEW, ["run", round_path, "--reviewer", tool, "--wait",
++                                 "--usage-journal", self.journal], env=env)
++            artifact = self.repo / round_path / "review.md"
++            run = json.loads((artifact.parent / "run.json").read_bytes())
++            self.assertEqual(artifact.read_bytes(), b"Synthetic review text\n")
++            self.assertEqual(run["review_sha256"], hashlib.sha256(artifact.read_bytes()).hexdigest())
++        rows = {run["harness"]:run for run in self.state()["runs"]}
++        self.assertEqual(rows["codex"]["observations"][0]["tokens"]["fresh_input"], 8)
++        self.assertEqual(rows["claude"]["observations"][0]["tokens"]["fresh_input"], 7)
++        self.assertEqual({row["role"] for row in rows.values()}, {"review"})

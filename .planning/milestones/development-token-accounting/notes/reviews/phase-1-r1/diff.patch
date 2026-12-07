@@ -1,0 +1,1756 @@
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-corpus/README.md b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/README.md
+new file mode 100644
+index 0000000..9b74523
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/README.md
+@@ -0,0 +1,10 @@
++# Phase 1 synthetic input corpus
++
++The inputs under `inputs/` are fictional provider-shaped records. Each case specifies the harness and source version and supplies all records for a single verification story.
++
++- The Claude cases exercise terminal request grouping, inherited history, truncated records, disjoint cache buckets and pricing gaps.
++- The Codex cases exercise inclusive input, nested reasoning, repeated snapshots, copied identities, synthetic events, explicit stream resets and conflicting phase bindings.
++
++Run `python3.12 verify.py` here. For the negative controls, add `--mutate usage` and `--mutate scope` in separate executions. Both should exit 1 and identify the changed event. The answer key lives in a separate file. Its quantities were computed directly before the runner was written. For example, the synthetic Claude price uses 50 units at 2, 40 at 1, 10 at 3 and 10 at 4 microdollars each, yielding 210 microdollars.
++
++Fixture identifiers and provenance are synthetic. The cases exercise proposed rules independently of claims about which native versions implement the witness shape.
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-corpus/expected.json b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/expected.json
+new file mode 100644
+index 0000000..61052c9
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/expected.json
+@@ -0,0 +1,472 @@
++[
++  {
++    "case": "claude-buckets",
++    "rows": [
++      {
++        "case": "claude-buckets",
++        "harness": "claude",
++        "provider": "anthropic",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [],
++        "event_id": "a",
++        "run_id": "run-a",
++        "session_id": "session-a",
++        "phase_id": "phase-1",
++        "model": "example-model",
++        "model_basis": "reported",
++        "scope": "phase",
++        "scope_basis": "explicit",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 50,
++          "cache_read": 40,
++          "cache_write": 10,
++          "output": 10,
++          "reasoning_output": null
++        }
++      }
++    ],
++    "issues": []
++  },
++  {
++    "case": "claude-interrupted",
++    "rows": [
++      {
++        "case": "claude-interrupted",
++        "harness": "claude",
++        "provider": "anthropic",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [
++          "nonterminal"
++        ],
++        "event_id": "a",
++        "run_id": "run-a",
++        "session_id": "session-a",
++        "phase_id": null,
++        "model": null,
++        "model_basis": "unknown",
++        "scope": "project",
++        "scope_basis": "corroborated",
++        "usage_basis": "partial",
++        "tokens": {
++          "fresh_input": 50,
++          "cache_read": null,
++          "cache_write": null,
++          "output": null,
++          "reasoning_output": null
++        }
++      }
++    ],
++    "issues": [
++      {
++        "event_id": "b",
++        "reason": "unavailable"
++      }
++    ]
++  },
++  {
++    "case": "claude-priced",
++    "rows": [
++      {
++        "case": "claude-priced",
++        "harness": "claude",
++        "provider": "anthropic",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [],
++        "event_id": "a",
++        "run_id": "run-a",
++        "session_id": "session-a",
++        "phase_id": null,
++        "model": "example-model",
++        "model_basis": "reported",
++        "scope": "project",
++        "scope_basis": "corroborated",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 50,
++          "cache_read": 40,
++          "cache_write": 10,
++          "output": 10,
++          "reasoning_output": null
++        },
++        "pricing": {
++          "basis": "synthetic USD per million",
++          "micro_usd": 210,
++          "status": "priced"
++        }
++      },
++      {
++        "case": "claude-priced",
++        "harness": "claude",
++        "provider": "anthropic",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [],
++        "event_id": "b",
++        "run_id": "run-a",
++        "session_id": "session-a",
++        "phase_id": null,
++        "model": "example-model",
++        "model_basis": "reported",
++        "scope": "project",
++        "scope_basis": "corroborated",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 50,
++          "cache_read": 40,
++          "cache_write": 10,
++          "output": 10,
++          "reasoning_output": null
++        },
++        "pricing": {
++          "basis": "synthetic USD per million",
++          "micro_usd": null,
++          "status": "missing_cache_write_ttl"
++        }
++      },
++      {
++        "case": "claude-priced",
++        "harness": "claude",
++        "provider": "anthropic",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [],
++        "event_id": "c",
++        "run_id": "run-a",
++        "session_id": "session-a",
++        "phase_id": null,
++        "model": "example-model",
++        "model_basis": "reported",
++        "scope": "project",
++        "scope_basis": "corroborated",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 50,
++          "cache_read": 40,
++          "cache_write": 10,
++          "output": 10,
++          "reasoning_output": null
++        },
++        "pricing": {
++          "basis": "synthetic USD per million",
++          "micro_usd": null,
++          "status": "missing_tier"
++        }
++      },
++      {
++        "case": "claude-priced",
++        "harness": "claude",
++        "provider": "anthropic",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [],
++        "event_id": "d",
++        "run_id": "run-a",
++        "session_id": "session-a",
++        "phase_id": null,
++        "model": null,
++        "model_basis": "unknown",
++        "scope": "project",
++        "scope_basis": "corroborated",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 50,
++          "cache_read": 40,
++          "cache_write": 10,
++          "output": 10,
++          "reasoning_output": null
++        },
++        "pricing": {
++          "basis": "synthetic USD per million",
++          "micro_usd": null,
++          "status": "missing_model"
++        }
++      }
++    ],
++    "issues": []
++  },
++  {
++    "case": "claude-repeated",
++    "rows": [
++      {
++        "case": "claude-repeated",
++        "harness": "claude",
++        "provider": "anthropic",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [],
++        "event_id": "b",
++        "run_id": "run-a",
++        "session_id": "session-a",
++        "phase_id": null,
++        "model": null,
++        "model_basis": "unknown",
++        "scope": "project",
++        "scope_basis": "corroborated",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 50,
++          "cache_read": 40,
++          "cache_write": 10,
++          "output": 10,
++          "reasoning_output": null
++        }
++      }
++    ],
++    "issues": [
++      {
++        "event_id": "c",
++        "reason": "inherited"
++      }
++    ]
++  },
++  {
++    "case": "codex-attribution",
++    "rows": [
++      {
++        "case": "codex-attribution",
++        "harness": "codex",
++        "provider": "openai",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [],
++        "event_id": "a",
++        "run_id": "run-a",
++        "session_id": "session-a",
++        "phase_id": "phase-1",
++        "model": "example-model",
++        "model_basis": "reported",
++        "scope": "phase",
++        "scope_basis": "explicit",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 60,
++          "cache_read": 40,
++          "cache_write": null,
++          "output": 10,
++          "reasoning_output": 5
++        }
++      },
++      {
++        "case": "codex-attribution",
++        "harness": "codex",
++        "provider": "openai",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [
++          "phase_conflict"
++        ],
++        "event_id": "b",
++        "run_id": "run-b",
++        "session_id": "session-b",
++        "phase_id": null,
++        "model": "declared-model",
++        "model_basis": "declared",
++        "scope": "project",
++        "scope_basis": "corroborated",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 60,
++          "cache_read": 40,
++          "cache_write": null,
++          "output": 10,
++          "reasoning_output": 5
++        }
++      },
++      {
++        "case": "codex-attribution",
++        "harness": "codex",
++        "provider": "openai",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [],
++        "event_id": "c",
++        "run_id": "run-c",
++        "session_id": "session-c",
++        "phase_id": "phase-2",
++        "model": "second-model",
++        "model_basis": "reported",
++        "scope": "phase",
++        "scope_basis": "explicit",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 60,
++          "cache_read": 40,
++          "cache_write": null,
++          "output": 10,
++          "reasoning_output": 5
++        }
++      }
++    ],
++    "issues": []
++  },
++  {
++    "case": "codex-buckets",
++    "rows": [
++      {
++        "case": "codex-buckets",
++        "harness": "codex",
++        "provider": "openai",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [],
++        "event_id": "a",
++        "run_id": "run-a",
++        "session_id": "session-a",
++        "phase_id": "phase-1",
++        "model": "example-model",
++        "model_basis": "reported",
++        "scope": "phase",
++        "scope_basis": "explicit",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 60,
++          "cache_read": 40,
++          "cache_write": null,
++          "output": 10,
++          "reasoning_output": 5
++        }
++      },
++      {
++        "case": "codex-buckets",
++        "harness": "codex",
++        "provider": "openai",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [],
++        "event_id": "b",
++        "run_id": "run-a",
++        "session_id": "session-a",
++        "phase_id": null,
++        "model": null,
++        "model_basis": "unknown",
++        "scope": "project",
++        "scope_basis": "corroborated",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 40,
++          "cache_read": 10,
++          "cache_write": null,
++          "output": 3,
++          "reasoning_output": 0
++        }
++      }
++    ],
++    "issues": []
++  },
++  {
++    "case": "codex-cache-write",
++    "rows": [
++      {
++        "case": "codex-cache-write",
++        "harness": "codex",
++        "provider": "openai",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [],
++        "event_id": "a",
++        "run_id": "run-a",
++        "session_id": "session-a",
++        "phase_id": "phase-1",
++        "model": "example-model",
++        "model_basis": "reported",
++        "scope": "phase",
++        "scope_basis": "explicit",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 50,
++          "cache_read": 40,
++          "cache_write": 10,
++          "output": 10,
++          "reasoning_output": 5
++        }
++      }
++    ],
++    "issues": []
++  },
++  {
++    "case": "codex-repeated",
++    "rows": [
++      {
++        "case": "codex-repeated",
++        "harness": "codex",
++        "provider": "openai",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [],
++        "event_id": "a",
++        "run_id": "run-a",
++        "session_id": "session-a",
++        "phase_id": null,
++        "model": null,
++        "model_basis": "unknown",
++        "scope": "project",
++        "scope_basis": "corroborated",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 60,
++          "cache_read": 40,
++          "cache_write": null,
++          "output": 10,
++          "reasoning_output": 5
++        }
++      },
++      {
++        "case": "codex-repeated",
++        "harness": "codex",
++        "provider": "openai",
++        "source_version": "synthetic-v1",
++        "timestamp": "2026-12-06T00:00:00Z",
++        "evidence_grade": "verified_fixture",
++        "issues": [],
++        "event_id": "e",
++        "run_id": "run-a",
++        "session_id": "session-a",
++        "phase_id": null,
++        "model": null,
++        "model_basis": "unknown",
++        "scope": "project",
++        "scope_basis": "corroborated",
++        "usage_basis": "observed",
++        "tokens": {
++          "fresh_input": 20,
++          "cache_read": 0,
++          "cache_write": null,
++          "output": 1,
++          "reasoning_output": 0
++        }
++      }
++    ],
++    "issues": [
++      {
++        "event_id": "b",
++        "reason": "repeated_total"
++      },
++      {
++        "event_id": "c",
++        "reason": "synthetic"
++      },
++      {
++        "event_id": "d",
++        "reason": "unreconciled_delta"
++      }
++    ]
++  }
++]
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-buckets.json b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-buckets.json
+new file mode 100644
+index 0000000..3860f9c
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-buckets.json
+@@ -0,0 +1,26 @@
++{
++  "case": "claude-buckets",
++  "harness": "claude",
++  "source_version": "synthetic-v1",
++  "events": [
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "a",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "request_id": "request-a",
++      "message_id": "message-a",
++      "terminal": true,
++      "usage": {
++        "input_tokens": 50,
++        "cache_read_input_tokens": 40,
++        "cache_creation_input_tokens": 10,
++        "output_tokens": 10
++      },
++      "model": "example-model",
++      "phases": [
++        "phase-1"
++      ]
++    }
++  ]
++}
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-interrupted.json b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-interrupted.json
+new file mode 100644
+index 0000000..9498490
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-interrupted.json
+@@ -0,0 +1,29 @@
++{
++  "case": "claude-interrupted",
++  "harness": "claude",
++  "source_version": "synthetic-v1",
++  "events": [
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "a",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "request_id": "request-a",
++      "message_id": "message-a",
++      "terminal": false,
++      "usage": {
++        "input_tokens": 50,
++        "output_tokens": 1
++      }
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "b",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "request_id": "request-b",
++      "message_id": "message-b",
++      "terminal": false
++    }
++  ]
++}
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-priced.json b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-priced.json
+new file mode 100644
+index 0000000..a9c1cc2
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-priced.json
+@@ -0,0 +1,116 @@
++{
++  "case": "claude-priced",
++  "harness": "claude",
++  "source_version": "synthetic-v1",
++  "events": [
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "a",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "request_id": "request-a",
++      "message_id": "message-a",
++      "terminal": true,
++      "usage": {
++        "input_tokens": 50,
++        "cache_read_input_tokens": 40,
++        "cache_creation_input_tokens": 10,
++        "output_tokens": 10
++      },
++      "model": "example-model",
++      "tier": "standard",
++      "cache_write_ttl": "5m",
++      "rates": {
++        "fresh_input": 2,
++        "cache_read": 1,
++        "cache_write": 3,
++        "output": 4,
++        "tier": "standard",
++        "model": "example-model",
++        "cache_write_ttl": "5m",
++        "basis": "synthetic USD per million"
++      }
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "b",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "request_id": "request-b",
++      "message_id": "message-b",
++      "terminal": true,
++      "usage": {
++        "input_tokens": 50,
++        "cache_read_input_tokens": 40,
++        "cache_creation_input_tokens": 10,
++        "output_tokens": 10
++      },
++      "model": "example-model",
++      "tier": "standard",
++      "rates": {
++        "fresh_input": 2,
++        "cache_read": 1,
++        "cache_write": 3,
++        "output": 4,
++        "tier": "standard",
++        "model": "example-model",
++        "cache_write_ttl": "5m",
++        "basis": "synthetic USD per million"
++      }
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "c",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "request_id": "request-c",
++      "message_id": "message-c",
++      "terminal": true,
++      "usage": {
++        "input_tokens": 50,
++        "cache_read_input_tokens": 40,
++        "cache_creation_input_tokens": 10,
++        "output_tokens": 10
++      },
++      "model": "example-model",
++      "cache_write_ttl": "5m",
++      "rates": {
++        "fresh_input": 2,
++        "cache_read": 1,
++        "cache_write": 3,
++        "output": 4,
++        "tier": "standard",
++        "model": "example-model",
++        "cache_write_ttl": "5m",
++        "basis": "synthetic USD per million"
++      }
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "d",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "request_id": "request-d",
++      "message_id": "message-d",
++      "terminal": true,
++      "usage": {
++        "input_tokens": 50,
++        "cache_read_input_tokens": 40,
++        "cache_creation_input_tokens": 10,
++        "output_tokens": 10
++      },
++      "tier": "standard",
++      "cache_write_ttl": "5m",
++      "rates": {
++        "fresh_input": 2,
++        "cache_read": 1,
++        "cache_write": 3,
++        "output": 4,
++        "tier": "standard",
++        "model": "example-model",
++        "cache_write_ttl": "5m",
++        "basis": "synthetic USD per million"
++      }
++    }
++  ]
++}
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-repeated.json b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-repeated.json
+new file mode 100644
+index 0000000..59ffa81
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-repeated.json
+@@ -0,0 +1,53 @@
++{
++  "case": "claude-repeated",
++  "harness": "claude",
++  "source_version": "synthetic-v1",
++  "events": [
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "a",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "request_id": "request-a",
++      "message_id": "message-a",
++      "terminal": false,
++      "usage": {
++        "input_tokens": 50,
++        "cache_read_input_tokens": 40,
++        "cache_creation_input_tokens": 10,
++        "output_tokens": 1
++      }
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "b",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "request_id": "request-a",
++      "message_id": "message-a",
++      "terminal": true,
++      "usage": {
++        "input_tokens": 50,
++        "cache_read_input_tokens": 40,
++        "cache_creation_input_tokens": 10,
++        "output_tokens": 10
++      }
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "c",
++      "run_id": "run-a",
++      "session_id": "session-fork",
++      "request_id": "request-a",
++      "message_id": "message-a",
++      "inherited": true,
++      "terminal": true,
++      "usage": {
++        "input_tokens": 50,
++        "cache_read_input_tokens": 40,
++        "cache_creation_input_tokens": 10,
++        "output_tokens": 10
++      }
++    }
++  ]
++}
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-attribution.json b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-attribution.json
+new file mode 100644
+index 0000000..1f9323b
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-attribution.json
+@@ -0,0 +1,77 @@
++{
++  "case": "codex-attribution",
++  "harness": "codex",
++  "source_version": "synthetic-v1",
++  "events": [
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "a",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "segment": "segment-a",
++      "total": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      },
++      "delta": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      },
++      "model": "example-model",
++      "phases": [
++        "phase-1"
++      ]
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "b",
++      "run_id": "run-b",
++      "session_id": "session-b",
++      "segment": "segment-a",
++      "total": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      },
++      "delta": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      },
++      "declared_model": "declared-model",
++      "phases": [
++        "phase-2",
++        "phase-3"
++      ]
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "c",
++      "run_id": "run-c",
++      "session_id": "session-c",
++      "segment": "segment-a",
++      "total": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      },
++      "delta": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      },
++      "model": "second-model",
++      "phases": [
++        "phase-2"
++      ]
++    }
++  ]
++}
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-buckets.json b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-buckets.json
+new file mode 100644
+index 0000000..03f2456
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-buckets.json
+@@ -0,0 +1,49 @@
++{
++  "case": "codex-buckets",
++  "harness": "codex",
++  "source_version": "synthetic-v1",
++  "events": [
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "a",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "segment": "segment-a",
++      "total": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      },
++      "delta": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      },
++      "model": "example-model",
++      "phases": [
++        "phase-1"
++      ]
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "b",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "segment": "segment-a",
++      "total": {
++        "input_tokens": 150,
++        "cached_input_tokens": 50,
++        "output_tokens": 13,
++        "reasoning_output_tokens": 5
++      },
++      "delta": {
++        "input_tokens": 50,
++        "cached_input_tokens": 10,
++        "output_tokens": 3,
++        "reasoning_output_tokens": 0
++      }
++    }
++  ]
++}
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-cache-write.json b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-cache-write.json
+new file mode 100644
+index 0000000..ec8e9c0
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-cache-write.json
+@@ -0,0 +1,32 @@
++{
++  "case": "codex-cache-write",
++  "harness": "codex",
++  "source_version": "synthetic-v1",
++  "events": [
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "a",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "segment": "segment-a",
++      "total": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5,
++        "cache_write_input_tokens": 10
++      },
++      "delta": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5,
++        "cache_write_input_tokens": 10
++      },
++      "model": "example-model",
++      "phases": [
++        "phase-1"
++      ]
++    }
++  ]
++}
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-repeated.json b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-repeated.json
+new file mode 100644
+index 0000000..31d188c
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-repeated.json
+@@ -0,0 +1,110 @@
++{
++  "case": "codex-repeated",
++  "harness": "codex",
++  "source_version": "synthetic-v1",
++  "events": [
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "a",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "segment": "segment-a",
++      "total": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      },
++      "delta": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      }
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "a",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "segment": "segment-a",
++      "total": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      },
++      "delta": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      }
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "b",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "segment": "segment-a",
++      "total": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      },
++      "delta": {
++        "input_tokens": 100,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      }
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "c",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "segment": "segment-a",
++      "total": {
++        "input_tokens": 120,
++        "cached_input_tokens": 40,
++        "output_tokens": 10,
++        "reasoning_output_tokens": 5
++      },
++      "synthetic": true
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "d",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "segment": "segment-a",
++      "total": {
++        "input_tokens": 20,
++        "cached_input_tokens": 0,
++        "output_tokens": 1,
++        "reasoning_output_tokens": 0
++      }
++    },
++    {
++      "timestamp": "2026-12-06T00:00:00Z",
++      "event_id": "e",
++      "run_id": "run-a",
++      "session_id": "session-a",
++      "segment": "segment-reset",
++      "total": {
++        "input_tokens": 20,
++        "cached_input_tokens": 0,
++        "output_tokens": 1,
++        "reasoning_output_tokens": 0
++      },
++      "delta": {
++        "input_tokens": 20,
++        "cached_input_tokens": 0,
++        "output_tokens": 1,
++        "reasoning_output_tokens": 0
++      }
++    }
++  ]
++}
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-corpus/verify.py b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/verify.py
+new file mode 100644
+index 0000000..17deb51
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-corpus/verify.py
+@@ -0,0 +1,180 @@
++"""Normalize the synthetic Phase 1 evidence cases and verify the independent key."""
++
++import argparse
++import json
++import sys
++from pathlib import Path
++
++
++def issue(event, reason):
++    return {"event_id": event["event_id"], "reason": reason}
++
++
++def normal_row(case, event, usage, *, terminal=True):
++    claude = case["harness"] == "claude"
++    read = usage.get("cache_read_input_tokens" if claude else "cached_input_tokens")
++    write = usage.get("cache_creation_input_tokens" if claude else "cache_write_input_tokens")
++    fresh = usage.get("input_tokens")
++    if not claude and fresh is not None:
++        fresh = fresh - read - (write or 0) if read is not None else None
++    tokens = {
++        "fresh_input": fresh,
++        "cache_read": read,
++        "cache_write": write,
++        "output": usage.get("output_tokens") if terminal else None,
++        "reasoning_output": usage.get("reasoning_output_tokens") if terminal else None,
++    }
++
++    phases = set(event.get("phases", []))
++    phase = next(iter(phases)) if len(phases) == 1 else None
++    model = event.get("model") or event.get("declared_model")
++    model_basis = "reported" if event.get("model") else "declared" if model else "unknown"
++    issues = []
++    if len(phases) > 1:
++        issues.append("phase_conflict")
++    if not terminal:
++        issues.append("nonterminal")
++    row = {
++        "case": case["case"],
++        "harness": case["harness"],
++        "provider": "anthropic" if claude else "openai",
++        "source_version": case["source_version"],
++        "timestamp": event["timestamp"],
++        "run_id": event["run_id"],
++        "session_id": event["session_id"],
++        "event_id": event["event_id"],
++        "phase_id": phase,
++        "evidence_grade": "verified_fixture",
++        "issues": issues,
++        "model": model,
++        "model_basis": model_basis,
++        "scope": "phase" if phase else "project",
++        "scope_basis": "explicit" if phase else "corroborated",
++        "usage_basis": "observed" if terminal else "partial",
++        "tokens": tokens,
++    }
++    if "rates" in event:
++        row["pricing"] = pricing(row, event)
++    return row
++
++
++def pricing(row, event):
++    rates = event["rates"]
++    tokens = row["tokens"]
++    result = {"basis": rates["basis"], "micro_usd": None, "status": "priced"}
++    for field, actual in (
++        ("model", row["model"]),
++        ("tier", event.get("tier")),
++        ("cache_write_ttl", event.get("cache_write_ttl")),
++    ):
++        if field == "cache_write_ttl" and tokens["cache_write"] == 0:
++            continue
++        if actual != rates[field]:
++            result["status"] = f"{'missing' if actual is None else 'unmatched'}_{field}"
++            return result
++    if any(tokens[kind] is None for kind in ("fresh_input", "cache_read", "cache_write", "output")):
++        result["status"] = "missing_usage"
++        return result
++    result["micro_usd"] = sum(tokens[kind] * rates[kind] for kind in (
++        "fresh_input", "cache_read", "cache_write", "output"
++    ))
++    return result
++
++
++def claude_rows(case):
++    requests = {}
++    issues = []
++    for event in case["events"]:
++        if event.get("inherited"):
++            issues.append(issue(event, "inherited"))
++            continue
++        identity = event["session_id"], event["request_id"], event["message_id"]
++        prior = requests.get(identity)
++        if prior is None or event["terminal"] or not prior["terminal"]:
++            requests[identity] = event
++    rows = []
++    for event in requests.values():
++        if event.get("usage"):
++            rows.append(normal_row(case, event, event["usage"], terminal=event["terminal"]))
++        else:
++            issues.append(issue(event, "unavailable"))
++    return rows, issues
++
++
++def reconciles(total, previous, delta):
++    if not delta or total.keys() != delta.keys() or (previous and previous.keys() != total.keys()):
++        return False
++    return all(
++        type(value) is int and type(delta[key]) is int
++        and delta[key] >= 0 and value - previous.get(key, 0) == delta[key]
++        for key, value in total.items()
++    )
++
++
++def codex_rows(case):
++    seen, totals = set(), {}
++    rows, issues = [], []
++    for event in case["events"]:
++        segment = event["session_id"], event["segment"]
++        identity = (*segment, event["event_id"])
++        if identity in seen:
++            continue
++        seen.add(identity)
++        if event.get("synthetic"):
++            issues.append(issue(event, "synthetic"))
++            continue
++        total = event["total"]
++        previous = totals.get(segment, {})
++        if total == previous:
++            issues.append(issue(event, "repeated_total"))
++            continue
++        delta = event.get("delta")
++        if not reconciles(total, previous, delta):
++            issues.append(issue(event, "unreconciled_delta"))
++            continue
++        totals[segment] = total
++        rows.append(normal_row(case, event, delta))
++    return rows, issues
++
++
++def normalize(case):
++    rows, issues = claude_rows(case) if case["harness"] == "claude" else codex_rows(case)
++    return {
++        "case": case["case"],
++        "rows": sorted(rows, key=lambda row: (row["run_id"], row["session_id"], row["event_id"])),
++        "issues": sorted(issues, key=lambda row: (row["event_id"], row["reason"])),
++    }
++
++
++def main(argv: list[str] | None = None) -> int:
++    root = Path(__file__).resolve().parent
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--input-dir", type=Path, default=root / "inputs")
++    parser.add_argument("--expected", type=Path, default=root / "expected.json")
++    parser.add_argument("--mutate", choices=("usage", "scope"))
++    args = parser.parse_args(argv)
++    cases = [json.loads(path.read_bytes()) for path in sorted(args.input_dir.glob("*.json"))]
++    if args.mutate:
++        event = next(case["events"][0] for case in cases if case["case"] == "claude-buckets")
++        if args.mutate == "usage":
++            event["usage"]["output_tokens"] += 1
++        else:
++            event["phases"] = ["phase-mutated"]
++    actual = {case["case"]: normalize(case) for case in cases}
++    expected = {case["case"]: case for case in json.loads(args.expected.read_bytes())}
++    failed = False
++    for case_id in sorted(actual.keys() | expected.keys()):
++        if actual.get(case_id) != expected.get(case_id):
++            actual_rows = actual.get(case_id, {}).get("rows", [])
++            expected_rows = expected.get(case_id, {}).get("rows", [])
++            changed = [row["event_id"] for row in actual_rows if row not in expected_rows]
++            print(f"{case_id}: mismatch ({', '.join(changed) or 'missing row or issue'})", file=sys.stderr)
++            failed = True
++    if failed:
++        return 1
++    print(f"{len(expected)} fixture cases match the independently keyed results")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-gate.md b/.planning/milestones/development-token-accounting/notes/phase-1-gate.md
+new file mode 100644
+index 0000000..8781dab
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-gate.md
+@@ -0,0 +1,19 @@
++# Phase 1 delegated spec and corpus ruling
++
++**2026-12-06 — Delegated approval (auto=true).** The owner's [milestone intake](auto-intake.md) and the [plan gate](../001-plan.md) authorize this ruling. Approve Phase 1 only, with spec decisions D1–D3 and the corpus-first instrument. Exact source semantics remain subject to the fixture and retained-source gates. The independent Claude Code diff review uses the selected scope and a budget of one initial round and at most one follow-up. The optional pre-implementation spec review is omitted.
++
++The implementability sweep checked that independent positive results and each deliberate mismatch can be computed from event-local input fields, and that the pilot can report missing evidence directly. The fixed observation window excludes the earlier sample. The answer key was assembled before the evidence runner. The first control execution exited 2 because the runner did not exist.
++
++| Artifact | SHA-256 |
++|---|---|
++| [phase-1-spec.md](phase-1-spec.md) | `672d180c4f56b77917b9cda2a509a5a2c63c932caa19b1d1be7ef7c2b2408a4d` |
++| [README.md](phase-1-corpus/README.md) | `f53b82acade5141155f066e2737d1dcac114505ebf2a8fa4a6fb41d70dc90a15` |
++| [expected.json](phase-1-corpus/expected.json) | `8df107b2c33ad255fb967cac0ddb092c0490310aefc5a82bdda274bd4b81464b` |
++| [claude-buckets.json](phase-1-corpus/inputs/claude-buckets.json) | `b3e4d33826bce0bbe78bf9c0b94c3175fac9e88f59e5be00096b276467ccf726` |
++| [claude-interrupted.json](phase-1-corpus/inputs/claude-interrupted.json) | `40d9cc23d57ec086a18e0fa6d0ff52c2c9175065589d6df383beea0a8cb53b5a` |
++| [claude-priced.json](phase-1-corpus/inputs/claude-priced.json) | `80349baca33e3d030a98a6a4d7ddbd9d48f3daf330d750eee0e06df830d5272d` |
++| [claude-repeated.json](phase-1-corpus/inputs/claude-repeated.json) | `5d25bf2b2b063a237fb33a3858eec8257bc1a6f8e5e4d14e55fd5394a2124f8b` |
++| [codex-attribution.json](phase-1-corpus/inputs/codex-attribution.json) | `8ed5d785cfa3c44f5e142063d8a933cb7cfcddb9175af57a8fca1fe11527aa38` |
++| [codex-buckets.json](phase-1-corpus/inputs/codex-buckets.json) | `448febb4331826cf2e6db77b4d93ae9282b777ef70e3e6d1d24cca4ddbd9f5c2` |
++| [codex-cache-write.json](phase-1-corpus/inputs/codex-cache-write.json) | `ff7190b85508a89c72c9e743b6be55dc24fd8fdecada776f67661b58bfcb1140` |
++| [codex-repeated.json](phase-1-corpus/inputs/codex-repeated.json) | `c33c2c1a7057e1cb271d48493f6fbb76ea06cadb97a0d431311bcacf8153e570` |
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-pilot.json b/.planning/milestones/development-token-accounting/notes/phase-1-pilot.json
+new file mode 100644
+index 0000000..3a3f369
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-pilot.json
+@@ -0,0 +1,63 @@
++{
++  "harnesses": {
++    "claude": {
++      "candidate_files": 20,
++      "excluded": {
++        "malformed": 0,
++        "out_of_scope": 0,
++        "unidentified": 0,
++        "unreadable": 0
++      },
++      "sessions": {
++        "declared_model": 0,
++        "eligible": 16,
++        "explicit_phase_binding": 0,
++        "reported_model": 16,
++        "sampled": 16,
++        "with_counters": 16
++      },
++      "versions": [
++        "2.1.334"
++      ]
++    },
++    "codex": {
++      "candidate_files": 50,
++      "excluded": {
++        "malformed": 0,
++        "out_of_scope": 27,
++        "unidentified": 0,
++        "unreadable": 0
++      },
++      "sessions": {
++        "declared_model": 15,
++        "eligible": 15,
++        "explicit_phase_binding": 0,
++        "reported_model": 0,
++        "sampled": 15,
++        "with_counters": 15
++      },
++      "versions": [
++        "0.174.0-alpha.17"
++      ]
++    }
++  },
++  "review_inventory": {
++    "claude": {
++      "completed": 62,
++      "ephemeral": 0,
++      "failed": 3,
++      "other": 0,
++      "usage_linked": 0
++    },
++    "codex": {
++      "completed": 50,
++      "ephemeral": 50,
++      "failed": 0,
++      "other": 0,
++      "usage_linked": 0
++    }
++  },
++  "snapshot_sha256": "ed1c87027b2c26d8b99bf22bdec16c53133c5c2210c2bc1ea0a2b326eba328de",
++  "start_utc": "2026-12-06T00:00:00+00:00",
++  "stop_utc": "2026-12-07T00:00:00+00:00"
++}
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-pilot.md b/.planning/milestones/development-token-accounting/notes/phase-1-pilot.md
+new file mode 100644
+index 0000000..3f738ea
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-pilot.md
+@@ -0,0 +1,21 @@
++# Phase 1 dev-tools pilot
++
++The holdout covers December 6, 2026 UTC on the operator's machine. Its start is inclusive and its end is exclusive. The selected source labels are Codex active rollouts dated December 5–7 by file placement and Claude Code project and child transcripts for Git-listed dev-tools worktrees. Selection uses row timestamps for the final boundary. See the [spec](phase-1-spec.md) and [machine-readable result](phase-1-pilot.json).
++
++| Harness | Candidate files examined | Distinct eligible sessions | With positive native counters | Model evidence |
++|---|---:|---:|---:|---|
++| Codex writer 0.174.0-alpha.17 | 50 | 15 | 15 | 15 with a declared context model |
++| Claude Code writer 2.1.334 | 20 | 16 | 16 | 16 with a transcript-reported model |
++
++The Codex scan rejected 27 candidate files on the checkout identity check. Both eligible sets fit under the 64-identity cap. No eligible session had a supported explicit phase marker. Counters establish shape availability during this interval. Their presence provides no measure of captured development effort, request completeness or phase coverage.
++
++| Tracked review inventory at the pinned base | Completed | Failed | Ephemeral launches | Verified joins to pilot usage |
++|---|---:|---:|---:|---:|
++| Codex | 50 | 0 | 50 | 0 |
++| Claude Code | 62 | 3 | 0 | 0 |
++
++The tracked inventory includes milestone and PR rounds. A retained review result establishes a launch outcome. The 50 ephemeral Codex launches lack a local rollout witness in this pilot. Claude reviewer trace coverage is unestablished. The total number of dev-tools sessions in the holdout is unknown because private and deleted sources cannot be inventoried from surviving metadata.
++
++The amended private snapshot produced byte-identical report output on replay. The allowlist check accepted the real aggregate fields and rejected an injected fictional prompt field. The earlier snapshot remains private and retains the result before the prerelease and denominator correction.
++
++The [source matrix](source-contract.md) records the F9 differences. The two retained transcript shapes support historical adaptation, with the applicable version-specific counter semantics still to prove. Coordinated phase switching, failure and resume for each interactive path and usage from both automated reviewer launch paths remain Phase 3 evidence obligations. The holdout captured neither structured reviewer usage nor a binding that demonstrates those behaviors.
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-pilot.py b/.planning/milestones/development-token-accounting/notes/phase-1-pilot.py
+new file mode 100644
+index 0000000..ba55bc9
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-pilot.py
+@@ -0,0 +1,275 @@
++"""Capture a bounded Phase 1 dev-tools metadata sample and replay its safe report."""
++
++import argparse
++from collections import Counter
++from datetime import datetime, timezone
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import re
++import subprocess
++
++START = datetime(2026, 12, 6, tzinfo=timezone.utc)
++STOP = datetime(2026, 12, 7, tzinfo=timezone.utc)
++HARNESS = ("codex", "claude")
++VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:-(?:alpha|beta|rc)\.[0-9]+)?")
++HEX = re.compile(r"[0-9a-f]{64}")
++ISSUES = ("unreadable", "malformed", "out_of_scope", "unidentified")
++SESSION_COUNTS = ("eligible", "sampled", "with_counters", "reported_model", "declared_model",
++                  "explicit_phase_binding")
++REVIEW_COUNTS = ("completed", "failed", "other", "ephemeral", "usage_linked")
++
++
++def git(*args):
++    return subprocess.check_output(["git", *args])
++
++
++def worktrees():
++    return [
++        Path(os.fsdecode(item.removeprefix(b"worktree "))).resolve()
++        for item in git("worktree", "list", "--porcelain", "-z").split(b"\0")
++        if item.startswith(b"worktree ")
++    ]
++
++
++def matched(cwd, roots):
++    if not isinstance(cwd, str) or not Path(cwd).is_absolute():
++        return False
++    return any(Path(os.path.normpath(cwd)).is_relative_to(root) for root in roots)
++
++
++def version(value):
++    return value if isinstance(value, str) and VERSION.fullmatch(value) else None
++
++
++def in_window(value):
++    if not isinstance(value, str):
++        return False
++    try:
++        time = datetime.fromisoformat(value)
++    except ValueError:
++        return False
++    return time.tzinfo is not None and START <= time < STOP
++
++
++def counters_present(usage, names):
++    return isinstance(usage, dict) and any(
++        type(usage.get(name)) is int and usage[name] > 0 for name in names
++    )
++
++
++def files_for(harness, roots):
++    if harness == "codex":
++        sessions = Path.home() / ".codex/sessions/2026/12"
++        candidates = [path for day in ("05", "06", "07")
++                      for path in (sessions / day).glob("rollout-*.jsonl")]
++    else:
++        projects = Path.home() / ".claude/projects"
++        folders = {projects / re.sub(r"[^A-Za-z0-9-]", "-", str(tree)) for tree in roots}
++        candidates = [path for folder in folders
++                      for pattern in ("*.jsonl", "*/subagents/*.jsonl")
++                      for path in folder.glob(pattern)]
++    return sorted({path for path in candidates if path.is_file() and path.resolve() == path})
++
++
++def read_trace(path, harness, roots, skipped):
++    ids = {}
++    source = sha256()
++    declared = False
++    codex_id = codex_version = None
++    try:
++        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as stream:
++            for number, raw in enumerate(stream):
++                source.update(raw)
++                try:
++                    row = json.loads(raw)
++                except (ValueError, UnicodeError):
++                    skipped["malformed"] += 1
++                    if harness == "codex" and number == 0:
++                        break
++                    continue
++                if not isinstance(row, dict):
++                    skipped["malformed"] += 1
++                    continue
++                payload = row.get("payload")
++                if not isinstance(payload, dict):
++                    payload = {}
++                if harness == "codex":
++                    if number == 0:
++                        if row.get("type") != "session_meta" or not matched(payload.get("cwd"), roots):
++                            skipped["out_of_scope"] += 1
++                            break
++                        codex_id, codex_version = payload.get("id"), version(payload.get("cli_version"))
++                    if row.get("type") == "turn_context":
++                        declared = bool(payload.get("model"))
++                    if not in_window(row.get("timestamp")):
++                        continue
++                    event_id, writer = codex_id, codex_version
++                    info = payload.get("info") if payload.get("type") == "token_count" else None
++                    usage = info.get("total_token_usage") if isinstance(info, dict) else None
++                    counters = counters_present(usage, ("input_tokens", "output_tokens", "total_tokens"))
++                    reported = False
++                else:
++                    if not in_window(row.get("timestamp")) or not row.get("sessionId"):
++                        continue
++                    if row.get("cwd") is not None and not matched(row["cwd"], roots):
++                        skipped["out_of_scope"] += 1
++                        continue
++                    event_id, writer = row.get("sessionId"), version(row.get("version"))
++                    message = row.get("message") if row.get("type") == "assistant" else {}
++                    if not isinstance(message, dict):
++                        skipped["malformed"] += 1
++                        message = {}
++                    usage = message.get("usage")
++                    counters = counters_present(usage, ("input_tokens", "output_tokens",
++                                                        "cache_read_input_tokens",
++                                                        "cache_creation_input_tokens"))
++                    reported = bool(message.get("model") not in (None, "", "<synthetic>"))
++                if not isinstance(event_id, str) or not event_id:
++                    skipped["unidentified"] += 1
++                    continue
++                identity = sha256(event_id.encode()).hexdigest()
++                evidence = ids.setdefault(identity, {
++                    "fingerprint": identity, "versions": set(), "with_counters": False,
++                    "reported_model": False, "declared_model": False, "explicit_phase_binding": False
++                })
++                if writer:
++                    evidence["versions"].add(writer)
++                evidence["with_counters"] |= counters
++                evidence["reported_model"] |= reported
++                evidence["declared_model"] |= declared
++    except OSError:
++        skipped["unreadable"] += 1
++        return []
++    for evidence in ids.values():
++        evidence["sources"] = {source.hexdigest()}
++    return list(ids.values())
++
++
++def review_inventory(base):
++    reviews = {harness: dict.fromkeys(REVIEW_COUNTS, 0) for harness in HARNESS}
++    for raw in git("ls-tree", "-r", "-z", "--name-only", base, "--", ".planning").split(b"\0"):
++        path = os.fsdecode(raw)
++        if not path.endswith("/run.json") or "/reviews/" not in path:
++            continue
++        item = json.loads(git("show", f"{base}:{path}"))
++        row = reviews.get(item.get("reviewer"))
++        if row is None:
++            continue
++        status = {"done": "completed", "failed": "failed"}.get(item.get("state"), "other")
++        row[status] += 1
++        row["ephemeral"] += "--ephemeral" in (item.get("argv") or [])
++    return reviews
++
++
++def capture(path, review_base):
++    roots = worktrees()
++    snapshot = {"review_inventory": review_inventory(review_base), "review_base": review_base,
++                "harnesses": {}}
++    for harness in HARNESS:
++        paths = files_for(harness, roots)
++        skipped = Counter(dict.fromkeys(ISSUES, 0))
++        merged = {}
++        for candidate in paths:
++            for event in read_trace(candidate, harness, roots, skipped):
++                prior = merged.setdefault(event["fingerprint"], event)
++                for name in SESSION_COUNTS[2:]:
++                    prior[name] |= event[name]
++                for name in ("versions", "sources"):
++                    prior[name].update(event[name])
++        selected = [merged[key] for key in sorted(merged)[:64]]
++        for event in selected:
++            for name in ("versions", "sources"):
++                event[name] = sorted(event[name])
++        snapshot["harnesses"][harness] = {
++            "eligible": len(merged), "sessions": selected, "candidate_files": len(paths),
++            "excluded": dict(skipped),
++        }
++    os.umask(0o077)
++    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
++    if path.parent.resolve() != path.parent or path.parent.stat().st_mode & 0o077:
++        raise ValueError("snapshot directory must be private and use no symlink")
++    with path.open("x", encoding="utf-8") as output:
++        json.dump(snapshot, output, indent=2, sort_keys=True)
++        output.write("\n")
++
++
++def report(raw):
++    snapshot = json.loads(raw)
++    results = {}
++    for harness, data in snapshot["harnesses"].items():
++        sessions = data["sessions"]
++        results[harness] = {
++            "versions": sorted({version for event in sessions for version in event["versions"]}),
++            "candidate_files": data["candidate_files"],
++            "excluded": data["excluded"],
++            "sessions": {"eligible": data["eligible"], "sampled": len(sessions), **{
++                name: sum(event[name] for event in sessions) for name in SESSION_COUNTS[2:]
++            }},
++        }
++    return {"start_utc": START.isoformat(), "stop_utc": STOP.isoformat(),
++            "snapshot_sha256": sha256(raw).hexdigest(), "harnesses": results,
++            "review_inventory": snapshot["review_inventory"]}
++
++
++def require_keys(record, fields):
++    if set(record) != set(fields):
++        raise ValueError("report field outside the allowlist")
++
++
++def check_counts(record, fields):
++    require_keys(record, fields)
++    if any(type(value) is not int or value < 0 for value in record.values()):
++        raise ValueError("invalid aggregate count")
++
++
++def check_report(result):
++    require_keys(result, ("start_utc", "stop_utc", "snapshot_sha256", "harnesses", "review_inventory"))
++    if result["start_utc"] != START.isoformat() or result["stop_utc"] != STOP.isoformat():
++        raise ValueError("unexpected dates")
++    if not HEX.fullmatch(result["snapshot_sha256"]):
++        raise ValueError("invalid snapshot digest")
++    require_keys(result["harnesses"], HARNESS)
++    require_keys(result["review_inventory"], HARNESS)
++    for harness in HARNESS:
++        item = result["harnesses"][harness]
++        require_keys(item, ("versions", "candidate_files", "excluded", "sessions"))
++        check_counts({"candidate_files": item["candidate_files"]}, ("candidate_files",))
++        check_counts(item["excluded"], ISSUES)
++        check_counts(item["sessions"], SESSION_COUNTS)
++        check_counts(result["review_inventory"][harness], REVIEW_COUNTS)
++        if any(not version(value) for value in item["versions"]):
++            raise ValueError("version outside the allowlist")
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    commands = parser.add_subparsers(dest="command", required=True)
++    for command in ("capture", "report", "check"):
++        sub = commands.add_parser(command)
++        sub.add_argument("--snapshot", type=Path, required=True)
++        if command == "capture":
++            sub.add_argument("--review-base", required=True)
++    args = parser.parse_args(argv)
++    if args.command == "capture":
++        capture(args.snapshot, args.review_base)
++        print("Pinned private pilot snapshot")
++    else:
++        result = report(args.snapshot.read_bytes())
++        check_report(result)
++        if args.command == "report":
++            print(json.dumps(result, indent=2, sort_keys=True))
++        else:
++            result["harnesses"]["claude"]["private_content_sentinel"] = "fictional prompt"
++            try:
++                check_report(result)
++            except ValueError:
++                print("Pilot report meets the allowlist and rejects injected content")
++                return 0
++            raise ValueError("pilot allowlist accepted injected content")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-reach-start.json b/.planning/milestones/development-token-accounting/notes/phase-1-reach-start.json
+new file mode 100644
+index 0000000..1f0479f
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-reach-start.json
+@@ -0,0 +1 @@
++{"base": "7a3b194a9386903ecfbd4d3e97ba9d4b29da4c15", "start": "9bfd30ca1092c929854e041a2c344d64bdac40e7", "target": "origin/main", "target_sha": "7a3b194a9386903ecfbd4d3e97ba9d4b29da4c15", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-1-spec.md b/.planning/milestones/development-token-accounting/notes/phase-1-spec.md
+index 6be81cb..f2d9efd 100644
+--- a/.planning/milestones/development-token-accounting/notes/phase-1-spec.md
++++ b/.planning/milestones/development-token-accounting/notes/phase-1-spec.md
+@@ -1,6 +1,6 @@
+ # Phase 1 specification — Establish evidence contracts
+ 
+-**Status:** Planning draft. After the milestone plan ruling, pin exact commands, expected results, pilot bounds and evidence witnesses before submitting this spec to the phase 1 owner gate.
++**Status:** Delegated approval (auto=true), 2026-12-06. See the [phase gate ruling](phase-1-gate.md). The [milestone plan ruling](../001-plan.md) is in effect. The current spec amends the planning draft and has no independent review opinion.
+ 
+ ## Provenance
+ 
+@@ -14,6 +14,9 @@ Drafted 2026-12-06 from the [milestone plan](development-token-accounting-plan.m
+ | Plan C1 and C3 dependency | Verify interactive and automated capture candidates on both assistants, including request/model identity, phase crossing, failure and resume | F9 and the source matrix |
+ | Plan section 0 | Preserve source identity, normalized buckets, evidence grades and privacy | Design fixture record, F1–F8 |
+ | Plan section 6 | Expose malformed, interrupted, copied and missing evidence | F2–F5 and F7 |
++| Plan §9, phase 1 | “The phase 1 checks establish source feasibility, fixture derivation, privacy and limitations. Before the phase 1 owner gate, the submitted spec pins the commands, scope and expected outcomes, with an independent holdout or future observation window for the formal pilot.” | F1–F9, exact commands and the December 6 UTC holdout below |
++| Plan §§3, 5 and 7 | Evidence-only scope, redistributable fixtures, versioned source contracts, no rollout or billing | Corpus, source matrix and out-of-scope section |
++| Plan §10, D1–D5 | Two harnesses and all observed roles, Q6 basis, local-only evidence, retained independent plan review | Pilot, F6, F7 and delegated plan ruling |
+ | Agent-quality close Q6 | Establish defensible measurement and price bases | Source matrix, F6 |
+ | Research pilot | Reproduce safe findings and state denominator and bounds | F4–F5 and F7 |
+ 
+@@ -47,6 +50,8 @@ Publish a two-harness source matrix, an independently keyed synthetic fixture co
+ | Discover local histories | `session transcript`, `telemetry`. `cleanup.scan` inventories locations and checked file identities | Adapt discovery knowledge in a later spec. Phase 1 uses a bounded local read. |
+ | Token normalization and reconciliation | `usage`, `telemetry`, and `git grep` for `last_token_usage`, `cache_read_input_tokens`, `turn.completed`, `modelUsage` and `claude_code.api_request` under skills, devtools and tests found no shared importer | New evidence contract and samples. A later phase records the search receipt and decision before writing a new module. |
+ 
++The component searches were repeated against the milestone checkout using `search 'token usage'`, `search 'session transcript telemetry'` and `search 'review rounds'`. The exact source field search returned no importer. The evidence scripts sit under the milestone's notes, outside the index's counted product directories (`devtools/` and `skills/`). Adapt checkout and session discovery concepts from `cleanup.scan`; use the retained review metadata contract rather than introducing another inventory format for the product.
++
+ Use `notes/source-contract.md` as the canonical source/version contract, with one row per input source and version family. Each row names the stable identity or available fallback, measured granularity, total/delta semantics, model provenance, covered token buckets, child/resume behavior, terminality and known blind spots. Include exported and historical sources. Mark documentation-backed, locally observed and unverified behavior independently. A format with known unresolved semantics can be listed as unsupported.
+ 
+ Put synthetic inputs under `notes/phase-1-corpus/inputs/` and expected results in `notes/phase-1-corpus/expected.json`. The corpus README gives the inputs and reproduction steps without the answer key. Expected rows carry this evidence-only shape, which phase 2 can refine before defining its product interface.
+@@ -81,9 +86,13 @@ Put synthetic inputs under `notes/phase-1-corpus/inputs/` and expected results i
+ 
+ `model_basis` is `reported`, `declared` or `unknown` for these fixtures. `scope` is `phase`, `project` or `unknown`. `scope_basis` is `explicit`, `corroborated` or `unknown`. `usage_basis` is `observed`, `partial` or `unavailable`. Null represents unavailable detail. Issue entries identify rejected or unallocated events and their reason, including synthetic events, unreconciled resets and conflicting bindings. Key expected rows by fixture identity so swapping equal-sized observations across runs fails. Where input is an inclusive total, derive fresh input only from documented bucket coverage or a source-version rule that entails the value. Where reasoning is included in output it adds zero to the sum. Each control says which fields overlap and which are independently measured.
+ 
+-Add `notes/phase-1-corpus/verify.py` as an evidence-only runner. It consumes the supplied synthetic inputs, compares generated rows with the independently written answer key, exits 0 for a match and exits 1 for an intentional mismatch. Exercise F1–F4 and F6 against that entry point. Calculate the key by hand before writing the runner. The negative control keeps the key fixed and mutates input usage and attribution independently. Phase 2 owns the production importer.
++Add `notes/phase-1-corpus/verify.py` as an evidence-only runner. It consumes the supplied synthetic inputs, compares generated rows with the independently written answer key, exits 0 for a match and exits 1 for an intentional mismatch. Exercise F1–F4 and F6 against that entry point. Calculate the key by hand before writing the runner. The negative control keeps the key fixed and mutates input usage and attribution independently. Phase 2 owns the production importer. The program reads one JSON object per file from `inputs/*.json` with the fields `case`, `harness`, `source_version`, and `events`. It writes `[{case, rows, issues}]` with events sorted by identity. The output key covers actual normalized event content and issue identity. For Claude, group on session, request and message, then choose terminal native counters and exclude inherited events. For Codex, group on stream and event identity, exclude flagged imported history, and reconcile an eligible delta against a contiguous cumulative baseline before adding it. Confirm a reset only with an explicit new segment. Keep event-local bindings and report conflicts. Price only with a complete synthetic rate basis and keep reasoning nested in output. The fixture rate has no relation to a live provider rate.
++
++The runner entry point is `main(argv: list[str] | None = None) -> int` with `--mutate usage|scope` reserved for controls. The allowlist assertion independently rejects unknown pilot report fields, including by injecting a sentinel. The pilot CLI entry point is `main(argv: list[str] | None = None) -> int` with `capture`, `report` and `check` subcommands. A private snapshot retains one row per pseudonymous matched session with source fingerprint, harness, version, counter availability, model evidence, and evidence of explicit phase bindings. The tracked report contains only aggregate measures and a snapshot digest.
++
++Put aggregate observations in `notes/phase-1-pilot.md`. Pin the independent holdout to event times in **[2026-12-06T00:00:00Z, 2026-12-07T00:00:00Z)**, disjoint from the December 3–5 exploratory windows, before examining the outcomes. Limit local sources to the Codex `sessions` date directories for December 5–7 (timestamp filter applied) and Claude project directories corresponding to the main checkout and Git-listed dev-tools worktrees, including their child transcript directories. Use only regular non-symlink files. Match the exact recorded dev-tools checkout or a descendant; use the Claude project directory as scope only when row-level cwd is absent. Sample at most 64 eligible distinct sessions per harness, ordered by safe fingerprint. Read only local structured usage and metadata fields. Preserve the count before capping and declare any filtered, unreadable or malformed rows as coverage limits. Unmatched traces contribute zero. An unknown denominator remains unknown.
+ 
+-Put the pilot's fixed selection rules and aggregate observations in `notes/phase-1-pilot.md`. Treat the December exploratory results in the research note as prior evidence. Before examining the formal sample, pin a separate holdout or a future bounded observation window and its rules. Record a safe manifest with scope and content fingerprints. Begin with authorized read-only dev-tools metadata and synthetic controls, with no new paid model run required for acceptance. Include attempted sources, distinct observed identities, identities with usable counters, known runs with missing traces, model provenance and phase attribution coverage. Codex and Claude Code each need one real schema witness or a documented local access limitation plus a versioned public witness. Use retained versioned evidence for F9 where available. Otherwise run a bounded live witness only if authorized at the phase 1 owner gate. Record missing evidence as a block on the affected C3 path unless the owner amends the requirement.
++Count retained review runs from tracked `run.json` records at the phase base in both planning review locations, by harness and completed/failed/unknown availability. Only an explicit usage join earns matched coverage. Count known Codex ephemeral launches and distinguish their unavailable local usage evidence. Report versions seen, matched sessions, identities with usable counters, model provenance and presence of explicit phase binding. Private scope data and fingerprints remain under the owner-selected replay directory. An exact replay of the projected snapshot produces identical aggregate output. For each harness, require one local schema witness or pair a documented local limitation with a versioned public witness. For F9, document the observed/unsupported capability for each interactive and automated path, including identity, phase crossing, failure and resume. Missing real coverage is a named C3 blocker. This feasibility trial uses retained evidence under the recorded intake.
+ 
+ ## Decisions
+ 
+@@ -93,6 +102,8 @@ Put the pilot's fixed selection rules and aggregate observations in `notes/phase
+ | D2 | Assign all worktree traces to a phase or require independent phase evidence | Require independent phase evidence. Keep other events at project or unknown scope. |
+ | D3 | Freeze monetary precision here or establish source semantics first | Establish disjoint token buckets and pricing basis. Phase 4 owns the rate table and computed output. |
+ 
++Delegated decisions on 2026-12-06 adopt D1, D2 and D3 as proposed. D1 keeps live model witnesses outside this trial. Missing capability evidence carries an explicit downstream condition.
++
+ ## Checks
+ 
+ The phase records these checks against the evidence runner, corpus, source matrix and pilot. Before the phase 1 owner gate, include the exact commands, sample bounds and expected results in the submitted spec.
+@@ -109,6 +120,20 @@ The phase records these checks against the evidence runner, corpus, source matri
+ | F8 | Runner with mutated input and fixed answer key | Runner output changes, exits 1 and identifies the mismatch. |
+ | F9 | Source matrix and retained or authorized live witnesses for both assistants | Name supported candidates and capabilities for interactive and automated usage. Record any missing witness and name the affected C3 requirement. |
+ 
++### Gate commands and verification selection
++
++Use Bash from the repository root. Here `notes=.planning/milestones/development-token-accounting/notes` and `private=~/.local/share/dev-tools/development-token-accounting`. The values below refer to those two shell variables. Use the installed Python 3.12 as `python3.12`.
++
++| Obligation | Disposition | Command and expected exit | Input boundary and invalidation |
++|---|---|---|---|
++| F1–F4 and F6 | run | `python3.12 "$notes/phase-1-corpus/verify.py"` exits 0 for all fixture rows | Runner, fixture inputs and separately keyed expected outcomes. Rerun after changes to any of them. |
++| F8 | run | The same command with `--mutate usage` and separately with `--mutate scope` each exits 1 and names the changed identity | Fixed key and in-memory changed input. Rerun after changes to the control or runner. |
++| F5, F7 and F9 | run | `python3.12 "$notes/phase-1-pilot.py" capture --snapshot "$private/phase-1-holdout.json" --review-base 7a3b194a9386903ecfbd4d3e97ba9d4b29da4c15` exits 0 on a projected snapshot, then `python3.12 "$notes/phase-1-pilot.py" report --snapshot "$private/phase-1-holdout.json"` twice produces identical aggregate JSON. `python3.12 "$notes/phase-1-pilot.py" check --snapshot "$private/phase-1-holdout.json"` exits 0 only if real output satisfies the allowlist and the injected sentinel is refused. | Pinned date and review baseline, two local trace roots and exact replay bytes. Public and retained F9 witnesses are cited in the source contract. Recheck on source or projection rule changes. |
++| Index and enabled commit/reachability gates | run | `python3.12 plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main --strict`, `python3.12 skills/commit-checks/scripts/check.py --staged`, and installed `reach_gate.py phase --target origin/main --state "$notes/phase-1-reach-start.json"` exit 0 | Staged phase diff, repository settings and phase-start evidence. Rerun on staged change. |
++| Full repository matrix | cadence | Configured milestone-close CI | No shipped code or existing consumer changes in this phase. The evidence runner and pilot are exercised directly. |
++
++The serialized rows, deliberate exit 1 and privacy assertion make the corpus the approval instrument. Author the expected outputs independently before implementing the runner. The first execution against an absent runner demonstrates the missing implementation, followed by the fixture match and dirty controls after the code exists. The independent phase-diff review is bounded to two rounds and the selected packet.
++
+ ## Out of scope for this phase
+ 
+ Production importer, collector, CLI, live integration, billing reconciliation service, and public-site changes.
+@@ -119,4 +144,10 @@ Estimated 3 planning artifacts with roughly 140–240 lines of prose and expecte
+ 
+ ## Approval instrument
+ 
+-The owner gates on this spec after the plan gate. The fixture corpus has a distinct input entry point and an independent answer key. That corpus and the pilot's sampling rules are recorded before phase verification.
++The delegated gate binds this spec and the fixture corpus under `notes/phase-1-corpus/`. Its README gives the input entry point separately from the answer key. The ruling records exact digests before any runner or pilot code is written.
++
++## Implementation finding and delegated verification amendment
++
++The first capture used only usage-shaped events to establish an eligible identity and its version filter omitted the prerelease suffix on the matching Codex headers. Eligibility now includes identified sessions with any in-scope record inside the same UTC window. Counter availability is counted separately. The version allowlist accepts structured alpha, beta and rc suffixes. The original private snapshot is retained.
++
++Delegated amendment (auto=true), 2026-12-06, under the existing Phase 1 scope. Rerun the same capture, report and check commands against the same holdout and review base, with the amended snapshot name `phase-1-holdout-v2.json`. The pinned fixtures and expected outcome remain applicable.
+diff --git a/.planning/milestones/development-token-accounting/notes/source-contract.md b/.planning/milestones/development-token-accounting/notes/source-contract.md
+new file mode 100644
+index 0000000..9c7d366
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/source-contract.md
+@@ -0,0 +1,31 @@
++# Phase 1 token evidence contract
++
++The matrix separates public source documentation, local retained witnesses and the synthetic verification contract. Installed binaries checked locally on December 6, 2026 were Codex CLI 0.173.0 and Claude Code 2.1.334. A CLI version check establishes availability. For historical traces, the writer version in the trace governs any compatibility claim.
++
++| Source and public witness | Identity and granularity | Counters and model basis | Lifecycle and limits |
++|---|---|---|---|
++| Codex rollout JSONL, [0.173.0 source fixture](https://github.com/openai/codex/blob/rust-v0.173.0/codex-rs/app-server/tests/common/rollout.rs) | Session metadata plus ordered stream records. A stable turn or request identity requires its own evidence. A rollout ordinal is local to a persistence stream. | The upstream fixture distinguishes cumulative and latest snapshots, cached input, output and reasoning. Native cache-write and reasoning handling require version-specific checks. Context model and provider fields can describe configuration. | Repeated snapshots, copied prefixes and restored totals require lineage evidence. Imported history can contain synthetic token counts. An unexplained counter reset suspends attribution until a new verified baseline. |
++| Codex CLI JSON lines, [non-interactive reference](https://learn.chatgpt.com/docs/non-interactive-mode#make-output-machine-readable) | `thread.started` and ordered turn events. The sample shows usage in `turn.completed`. | Carries inclusive input, cached input, output and reasoning in the documented example. The example supplies no per-response served identity. | Distinguish a failed turn from an observed zero. Verify interruption, resume and child usage for the proposed collector. |
++| Codex app server, [protocol reference](https://learn.chatgpt.com/docs/app-server) | Thread and turn lifecycle and separate token usage updates. Model reroute includes turn identity. | A reroute adds evidence about routing. Joining it to measured request usage requires matching evidence. | Validate resume without recounting restored totals. No local app-server capture was selected at the Phase 1 gate. |
++| Claude Code transcript JSONL | Local assistant message, request ID, session ID and optional parent linkage. Rows can repeat across streaming blocks and copies. | Candidate API-shaped usage includes fresh input, cache read, cache creation and output. Local `message.model` is explicit model evidence on its own row. | A repeated or terminal-looking transcript record needs validated version-specific semantics. A placeholder or interrupted response cannot establish final output. |
++| Claude Code OpenTelemetry, [API request event](https://code.claude.com/docs/en/monitoring-usage#api-request-event) | Request event with session and request metadata where available. | API request event documents model and disjoint fresh, cached-read, cache-creation and output counts. | Use a local field allowlist. Documented native telemetry can also carry account and user attributes. Enablement, request/child coverage and resumption need local proof. |
++| Claude CLI streaming and Agent SDK, [CLI automation](https://code.claude.com/docs/en/headless), [SDK usage](https://code.claude.com/docs/en/agent-sdk/cost-tracking) | CLI streaming produces structured result frames. SDK documented result fields include call and session scope. | `modelUsage` breaks cumulative usage down by model and includes child activity. Assistant message output counters can be placeholders. | Resuming can restore prior totals. Successful and failed results vary in coverage. A zeroed failure result is unavailable for accounting unless independently corroborated. Do not add a result summary to its own request events. |
++
++## Fixture interpretation
++
++For synthetic Claude events, choose explicit terminal usage for each session/request/message identity. Keep known input categories on a nonterminal event and leave output unknown. Exclude an inherited event before grouping. For synthetic Codex events, validate a declared latest delta against cumulative progress for its session and segment, counting an identical copied identity once. The corpus contains explicit synthetic and unresolved-reset markers. A synthetic cache-write case specifies a write included in the inclusive total. Unmeasured native cache detail remains unknown. Reasoning stays a nested output measure in the fixture.
++
++Project scope and phase scope have distinct evidence. Conflicting phase bindings leave the row at project scope with an issue. Model observations and declared aliases have distinct provenance. Use a dated vendor rate only with the applicable model, provider, tier and cache details. The fixture's fictional USD schedule tests pricing arithmetic and unavailable amounts without using a live rate.
++
++## Forward capture candidates
++
++| Required surface | Candidate and retained evidence | What Phase 3 must demonstrate |
++|---|---|---|
++| Codex interactive | Persisted rollout witness and versioned fixture. App server is a fallback if a supported client exposes the needed boundaries. | Two phase bindings inside one session, resumed/forked usage reconciliation, served or declared model provenance, interruption and child coverage. |
++| Codex automated reviewer | The retained reviewer launch uses `exec --ephemeral` and captures a text review. Public documentation shows a structured `exec --json` candidate. | A bounded planned reviewer path retaining structured usage despite ephemeral execution. The existing retained reviews supply no structured usage witness. |
++| Claude interactive | Local transcript shape and the documented request event candidate. | Local captured request identity, event time and model joined with phase boundaries, failure and resume. |
++| Claude automated reviewer | Retained successful and failed print-mode records. Documented structured print mode supplies a candidate. | A retained structured result and explicit binding through reviewer launch, including the failure and resume contract. |
++
++A real witness must carry the fields required by the advertised path. Documentation or synthetic fixtures alone establish feasibility inputs. They cannot verify the Phase 3 installed-path claim.
++
++The local holdout observed writer version 0.174.0-alpha.17 for Codex and 2.1.334 for Claude Code. The versioned Codex public fixture comes from the separate 0.173.0 release. The [aggregate pilot evidence](phase-1-pilot.json) records counter and model availability, with no request-terminal or projection claim. Both versions need selected Phase 2 extraction controls. The local source shape provides no proof of Phase 3 capture during phase crossing, failure or resume.

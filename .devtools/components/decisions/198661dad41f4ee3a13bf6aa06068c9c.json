@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Use the established Git worktree inventory and safe local history discovery boundaries without using the cleanup scanner as an importer.",
+  "files": [
+    "skills/coders/scripts/usage_accounting.py"
+  ],
+  "receipts": [
+    "0e51579f44f3486288997e73d7e6b915"
+  ],
+  "version": 1,
+  "id": "198661dad41f4ee3a13bf6aa06068c9c"
+}

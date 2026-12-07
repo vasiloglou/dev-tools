@@ -1,0 +1,124 @@
+{
+  "case": "claude-priced",
+  "harness": "claude",
+  "source_version": "synthetic-v1",
+  "events": [
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "a",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "request_id": "request-a",
+      "message_id": "message-a",
+      "terminal": true,
+      "usage": {
+        "input_tokens": 50,
+        "cache_read_input_tokens": 40,
+        "cache_creation_input_tokens": 10,
+        "output_tokens": 10
+      },
+      "model": "example-model",
+      "tier": "standard",
+      "cache_write_ttl": "5m",
+      "rates": {
+        "fresh_input": 2,
+        "cache_read": 1,
+        "cache_write": 3,
+        "output": 4,
+        "tier": "standard",
+        "model": "example-model",
+        "cache_write_ttl": "5m",
+        "basis": "synthetic USD per million",
+        "provider": "anthropic"
+      },
+      "project_scope": true
+    },
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "b",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "request_id": "request-b",
+      "message_id": "message-b",
+      "terminal": true,
+      "usage": {
+        "input_tokens": 50,
+        "cache_read_input_tokens": 40,
+        "cache_creation_input_tokens": 10,
+        "output_tokens": 10
+      },
+      "model": "example-model",
+      "tier": "standard",
+      "rates": {
+        "fresh_input": 2,
+        "cache_read": 1,
+        "cache_write": 3,
+        "output": 4,
+        "tier": "standard",
+        "model": "example-model",
+        "cache_write_ttl": "5m",
+        "basis": "synthetic USD per million",
+        "provider": "anthropic"
+      },
+      "project_scope": true
+    },
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "c",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "request_id": "request-c",
+      "message_id": "message-c",
+      "terminal": true,
+      "usage": {
+        "input_tokens": 50,
+        "cache_read_input_tokens": 40,
+        "cache_creation_input_tokens": 10,
+        "output_tokens": 10
+      },
+      "model": "example-model",
+      "cache_write_ttl": "5m",
+      "rates": {
+        "fresh_input": 2,
+        "cache_read": 1,
+        "cache_write": 3,
+        "output": 4,
+        "tier": "standard",
+        "model": "example-model",
+        "cache_write_ttl": "5m",
+        "basis": "synthetic USD per million",
+        "provider": "anthropic"
+      },
+      "project_scope": true
+    },
+    {
+      "timestamp": "2026-12-06T00:00:00Z",
+      "event_id": "d",
+      "run_id": "run-a",
+      "session_id": "session-a",
+      "request_id": "request-d",
+      "message_id": "message-d",
+      "terminal": true,
+      "usage": {
+        "input_tokens": 50,
+        "cache_read_input_tokens": 40,
+        "cache_creation_input_tokens": 10,
+        "output_tokens": 10
+      },
+      "tier": "standard",
+      "cache_write_ttl": "5m",
+      "rates": {
+        "fresh_input": 2,
+        "cache_read": 1,
+        "cache_write": 3,
+        "output": 4,
+        "tier": "standard",
+        "model": "example-model",
+        "cache_write_ttl": "5m",
+        "basis": "synthetic USD per million",
+        "provider": "anthropic"
+      },
+      "project_scope": true
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "base": "0d1b2e6bf55892ede8d56d6c90f0eb7a050b93a9",
+  "claims": [
+    "C4: exact replay, disjoint tokens, scoped rollups, dated pricing, visible unpriced evidence",
+    "C5: one documented entry point in each generated plugin"
+  ],
+  "created": "2026-12-07T01:41:46.328202+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "04c76d7872b07d31ca1c7b40e97bb8938915caeb19e9ec28eda21df7b1c27bfe"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-4-gate.md",
+      "sha256": "8f869eaf39e964f2ddf94a1424e813c84178dadda74140ad04d51e8702ec2dec"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-4-spec.md",
+      "sha256": "45e0493986b634d85eba77b6360304171f98fdbfde81e6cd40f657cc72918cb6"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "a43f314a4292f1c28ac95c75a46633fdea3a111a5eede5fada973ed675a1e053"
+    },
+    {
+      "path": "examples/token-accounting-api-rates.json",
+      "sha256": "05152194670ec6ec4c71cceda5f4c06ea9652ed3a7ba1c96ff3daa11417a1424"
+    },
+    {
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "sha256": "30fbf078e6be1c9c56976109a5f50b6aed8d2681e33f1003e602f1b35eab130a"
+    },
+    {
+      "path": "tests/test_usage_reporting.py",
+      "sha256": "831aff9b0c2dfca40aad183c74993ce17288b053b6ddccdb9d72b5078c17b6f8"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-2-historical-holdout.json",
+      "sha256": "e49621b38765a73bc25c454b017fb14499986371de94b58ef439d9a76dfed4fe"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-3-live-evidence.json",
+      "sha256": "31a81bb30b7c7049b603d4c16323b30414d0d3214b2c21255d062db743ec4dcf"
+    },
+    {
+      "path": "check-packet",
+      "sha256": "80fee24f8646b49382118570f3eed4cdd6b61517bd9b11e70e9b061e7d54c599"
+    }
+  ],
+  "head": "f4400fa5ecd575814c960549f261702cacd535ef",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the exact Phase 4 changes against the phase spec and locked corpus. Do replay, privacy, scope reconciliation, pricing coverage, and the public entry point hold? Run ./check-packet with synthetic fixtures. Stay inside this packet. Report concrete reproducible findings and their severity.",
+  "subject": "phase",
+  "version": 1
+}

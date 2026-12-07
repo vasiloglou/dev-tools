@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Use existing review.rounds command launch and digest contracts, extending them only for opt-in structured capture.",
+  "files": [
+    "skills/coders/scripts/usage_capture.py"
+  ],
+  "receipts": [
+    "877a405ac515428bb9c3a8c4cf560142"
+  ],
+  "version": 1,
+  "id": "84eca2691e9d474f9565075107c1a82c"
+}

@@ -1,0 +1,214 @@
+{
+  "base": null,
+  "claims": [
+    "C1 verified source contracts and bounded pilot; C2 replayable historical import; C3 named capture paths; C4 dated rollups and independent priced cases; C5 documented standalone workflow and synchronized release artifacts"
+  ],
+  "created": "2026-12-07T02:00:55.270883+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/development-token-accounting/001-plan.md",
+      "sha256": "4caf37cd91c636e18d74595f2c71bbadfb5524ba8acd7d57cea2388b6a37e23c"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/002-phase-1.md",
+      "sha256": "c87665d37c9d5a363030c6d138dda69dedee82c67e004f1bd29f86931741e2ea"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/003-phase-2.md",
+      "sha256": "7803043f29a417fa9681a655798745b8019effe639390018f5460a762ffb565f"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/004-phase-3.md",
+      "sha256": "325e4c9078fbd16ad51fabead8f1fb25d8b646c11389637241d47e41620db74c"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/005-phase-4.md",
+      "sha256": "d3f739c012581e3a2a8a5690a5fad7f19fb0f358b3ca918ef4757d7c0537cb42"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/close-question-sweep.md",
+      "sha256": "7cc9e7a16a76e27365c76e5c70d7b25678e277a4fda75b4586fb2e161bba12c0"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/development-token-accounting-plan.md",
+      "sha256": "f40cf4ea060149005cabc2cd3477b294e1d3a2b79662fe42b36310b39268f6c6"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/README.md",
+      "sha256": "4eabfbdb47c415eaf31867c47812a61c98f2efdd84aab2af4e7616407478cb7a"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/expected.json",
+      "sha256": "1386e633d560ad242241a8ea5ff51fd58aa2dab34027524e1b1c145ce259f4ee"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/followup_controls.py",
+      "sha256": "acaeda2c2bf352fde50dac366c02b29ebf0a17bf9c761bbdfead0859708ec2d0"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-buckets.json",
+      "sha256": "d79b8b9bc5e4caa33eef80ffa482c99358043661b807a6c8ad7d56f6fcbc66fa"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-interrupted.json",
+      "sha256": "c020458d3384255a5650f5764ef682fc614e847f0139dcc2f850c5e7bfca6308"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-priced.json",
+      "sha256": "2bba3076281fbe005446371156d5dfe4cd2ec738568208ccacb9862ba2a4ec57"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-repeated.json",
+      "sha256": "475ac3018f54978e5fa23c9e8c278075f8e4f043f45c55a0349d21de74c88dae"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-attribution.json",
+      "sha256": "6cce54e1996ca9c8fa1c7a3438222bc83f65468e159cb27bc83a3c4678e08a5b"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-buckets.json",
+      "sha256": "02e308cf9b898661935fe7a969a1c091cab310ab855b859805f0fa218c8c2736"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-cache-write.json",
+      "sha256": "2582b09a6d7fedee446d455934264a77f18252cb47af8b235a5a0fbf8b7bd479"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-repeated.json",
+      "sha256": "7182af45c5cd5a5871c0b795a342527d113a1bd4aad8c8b191b31c09e82ad05d"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/review_controls.py",
+      "sha256": "d4cd1a9580a9217930126037736ff95961154f58f60f58488d3e92944bba24f0"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/verify.py",
+      "sha256": "00961eaa860c5e9da73a68e12f40e8f5d4c28836960be11f1dddb543ca234b95"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-pilot.json",
+      "sha256": "9f9d677c689766f3caeb95218c7fe993e0ee90a9a2e95bcc2ccfc4a8717acd7e"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-pilot.py",
+      "sha256": "9da9e52e0fb6fae91dcf69f8d26f9a9042a2454b5212a241dd54b4f8dde79592"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-2-historical-holdout.json",
+      "sha256": "e49621b38765a73bc25c454b017fb14499986371de94b58ef439d9a76dfed4fe"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-3-live-evidence.json",
+      "sha256": "31a81bb30b7c7049b603d4c16323b30414d0d3214b2c21255d062db743ec4dcf"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-3-stream-witness.py",
+      "sha256": "c7dde26eaaba30b87339853065781956f8500fb2d860656f0fb0f617a8702fa5"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-4-amendment.md",
+      "sha256": "eabfd88399c0b8d106cd6fa0d70fea1f19b59f69788bbce120db508bc7acd329"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-4-report-evidence.json",
+      "sha256": "68cdc6d3cb416ab0049167b76a050adf75f20490265868c7a8dcad3b58c58b53"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/close-r1/FINDINGS.md",
+      "sha256": "a41948ddb31c682df220a6666eae57467752e75771fcadeeeedf0963b222706c"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/close-r1/review.md",
+      "sha256": "5cae481f75793134e47d8614c99ae39d88be3cec669e58ad8e02dfc949132b94"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/source-contract.md",
+      "sha256": "6c4c7a558cf3c32194625412d2e79bfc9a106e0d11538feb7e3d77c204b920b2"
+    },
+    {
+      "path": "check-packet",
+      "sha256": "9a44070035ee9cc4542d2e787c0cacf2e8fbec4a4bbf9b5f7257cc87b7aa1ca7"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "ccb09fa5c8658c6e6fdfef90e7baea1ca7a38c53d0e83c1da4666c4ad51a06ea"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "d0ecc9897bdf402e16c988ef1054ee239f772373f195793dbc8f70f3e08103d6"
+    },
+    {
+      "path": "examples/token-accounting-api-rates.json",
+      "sha256": "b5e54528a9d25eb9bddce50b06cd582c9354845bbad4c522866f7d24d38dba01"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "531af99937496d55d495767f80cb376b843d91c9189584abc1dc5915cbcee70d"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "d6ec92b7b4c3d280693b37954c140b320df42ba57d9ec84adadacbc2c7b5419c"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_accounting.py",
+      "sha256": "27d698d904bf05ff7012e0572585b378e7fc4c0e11392d2107bbf4f2602b7584"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+      "sha256": "7693257ae59fd164e7464329f88a9bf3bd714b6046a6fe07b28fe078eed27d5a"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "861e3caf850f1040eb2c649e787480ae663d33a118194157582ada9a9d88d4ce"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "8bebd18675712f4af1d9720c1d6a3c91a1301eeae5cdb7fd930817e6c939ade4"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_accounting.py",
+      "sha256": "27d698d904bf05ff7012e0572585b378e7fc4c0e11392d2107bbf4f2602b7584"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+      "sha256": "7693257ae59fd164e7464329f88a9bf3bd714b6046a6fe07b28fe078eed27d5a"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "fcfc8952e26a092fee05cc0af258855cf7d2fb66c7aa08a96543d7ac8bb93ac7"
+    },
+    {
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "sha256": "27d698d904bf05ff7012e0572585b378e7fc4c0e11392d2107bbf4f2602b7584"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "7693257ae59fd164e7464329f88a9bf3bd714b6046a6fe07b28fe078eed27d5a"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "f5ca6998435a9bd27fad83b84827b5846029d6c5243fb0c82fd3745643dadbb1"
+    },
+    {
+      "path": "tests/test_usage_accounting.py",
+      "sha256": "d98a848519289b9cdbd7b52a5e63f3d6d95ec2d799ba5439df1c6cc334b533a5"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "f9ec9668253b1326f4764b46a852c3123bac382ac3bee78889fa1db8ac530151"
+    },
+    {
+      "path": "tests/test_usage_reporting.py",
+      "sha256": "5e8064b7a4a5270b4ce21d43cc061f562f7bdbf0f2110d61ec383eec25be06ab"
+    }
+  ],
+  "head": "520b9cfafc0d0ec4ac4188f052d7b488e21b01a5",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently verify the close findings-ledger dispositions and the amended evidence boundary. Does the dated synthetic arithmetic satisfy the plan\u2019s Q6 condition while pricing observed work remains open? Are the tested stream paths, retained witness and limited adopter instructions accurately described? Run ./check-packet only for synthetic checks. Do not launch the pilot or stream witness and stay inside the packet. Report unsupported acceptance claims and reproducible blocking issues.",
+  "subject": "close",
+  "version": 1
+}

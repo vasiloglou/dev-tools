@@ -1,0 +1,12 @@
+{
+  "action": "new",
+  "reason": "The component index has no usage normalization, source reconciliation or aggregate replay importer.",
+  "files": [
+    "skills/coders/scripts/usage_accounting.py"
+  ],
+  "receipts": [
+    "0ea34d9c4f0440178c73737ec36166b1"
+  ],
+  "version": 1,
+  "id": "8572fd77835f4b3294a87b701131d1e3"
+}

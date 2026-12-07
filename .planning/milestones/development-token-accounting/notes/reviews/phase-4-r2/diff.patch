@@ -1,0 +1,1795 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index d87a83e..f182e92 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -27,6 +27,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - allow baseline: components.index
+ - allowlist: phase.codex_gate
+ - also_runs: components.index
++- api equivalent provider token pricing: coders.usage
+ - apply sync: sync.copies
+ - archive gsd files: migrate.from_gsd
+ - arm phase journal: coders.capture
+@@ -213,6 +214,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - merge toml settings: phase.coder_pool
+ - migrate gsd: migrate.from_gsd
+ - migration check: phase.state
++- milestone phase rollup: coders.usage
+ - minor version: plugins.release
+ - missing judge: commits.check
+ - module moved to another component: components.index
+@@ -406,16 +408,16 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - tests: tests/test_coders.py, tests/test_plugins.py
+ 
+ ### coders.usage
+-- does: Import bounded historical Claude Code and Codex token evidence, merge opted-in phase journals, reconcile identity and overlap, and write a protected snapshot with sanitized coverage (usage_accounting.py)
+-- verbs: import historical token usage, recover development tokens, token observations, duplicate response usage, historical usage coverage, review run census, normalized replay snapshot
++- does: Import bounded historical Claude Code and Codex token evidence, merge opted-in phase journals, reconcile identity and overlap, and write and replay a protected snapshot with sanitized token rollups and dated API-equivalent pricing (usage_accounting.py)
++- verbs: import historical token usage, recover development tokens, token observations, duplicate response usage, historical usage coverage, review run census, normalized replay snapshot, API equivalent provider token pricing, milestone phase rollup
+ - status: canonical
+ - modules: skills/coders/scripts/usage_accounting.py
+ - uses: (none)
+ - used_by: (none)
+-- tests: tests/test_usage_accounting.py
++- tests: tests/test_usage_accounting.py, tests/test_usage_reporting.py
+ 
+ ### coders.capture
+-- does: Bind opted-in interactive turns and automated reviewer launches to a private worktree and phase journal, then retain allowlisted usage and lifecycle status (usage_capture.py)
++- does: Bind opted-in interactive turns and automated reviewer launches to a private worktree journal with milestone and optional phase bindings, then retain allowlisted usage and lifecycle status (usage_capture.py)
+ - verbs: capture live token usage, arm phase journal, bind worktree phase, capture model responses, capture reviewer usage, record interrupted turn
+ - status: canonical
+ - modules: skills/coders/scripts/usage_capture.py
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 77ce091..722801c 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -68,35 +68,48 @@ Recover bounded project token observations from authorized local traces.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `serialize(value)` | function | 31 | (no docstring) |
+-| `digest(value)` | function | 35 | (no docstring) |
+-| `git(repo, *args)` | function | 41 | (no docstring) |
+-| `worktree_roots(repo)` | function | 45 | (no docstring) |
+-| `project_identity(worktree)` | function | 53 | (no docstring) |
+-| `historical_map(repo, path)` | function | 58 | (no docstring) |
+-| `git_owner(folder)` | function | 79 | (no docstring) |
+-| `scope(cwd, roots, mappings, checksum)` | function | 86 | (no docstring) |
+-| `unresolved_local_scope(cwd, roots)` | function | 100 | (no docstring) |
+-| `source_paths(harness, root, roots, mappings)` | function | 107 | (no docstring) |
+-| `decode(raw)` | function | 124 | (no docstring) |
+-| `wanted_time(value, start, end)` | function | 131 | (no docstring) |
+-| `counter(usage, key)` | function | 144 | (no docstring) |
+-| `codex_observation(payload, metadata, issues)` | function | 151 | (no docstring) |
+-| `claude_observation(row, issues)` | function | 176 | (no docstring) |
+-| `normalized(harness, observation, at, basis)` | function | 197 | (no docstring) |
+-| `read_file(harness, path, roots, mappings, start, end, issues)` | function | 215 | (no docstring) |
+-| `review_patterns()` | function | 303 | (no docstring) |
+-| `review_inventory(repo)` | function | 311 | (no docstring) |
+-| `equivalent(first, second)` | function | 339 | (no docstring) |
+-| `select_evidence(files, issues)` | function | 344 | (no docstring) |
+-| `summarize(events)` | function | 359 | (no docstring) |
+-| `read_capture_state(path)` | function | 366 | (no docstring) |
+-| `resolve_capture_bindings(captured, issues)` | function | 382 | (no docstring) |
+-| `merge_capture(journal, repo, roots, observations, start, end, issues)` | function | 397 | (no docstring) |
+-| `build_snapshot(args)` | function | 440 | (no docstring) |
+-| `report(snapshot)` | function | 469 | (no docstring) |
+-| `write_private(path, snapshot)` | function | 499 | (no docstring) |
+-| `main(argv) -> int` | function | 530 | (no docstring) |
++| `serialize(value)` | function | 33 | (no docstring) |
++| `digest(value)` | function | 37 | (no docstring) |
++| `git(repo, *args)` | function | 43 | (no docstring) |
++| `worktree_roots(repo)` | function | 47 | (no docstring) |
++| `project_identity(worktree)` | function | 55 | (no docstring) |
++| `historical_map(repo, path)` | function | 60 | (no docstring) |
++| `git_owner(folder)` | function | 81 | (no docstring) |
++| `scope(cwd, roots, mappings, checksum)` | function | 88 | (no docstring) |
++| `unresolved_local_scope(cwd, roots)` | function | 102 | (no docstring) |
++| `source_paths(harness, root, roots, mappings)` | function | 109 | (no docstring) |
++| `decode(raw)` | function | 126 | (no docstring) |
++| `wanted_time(value, start, end)` | function | 133 | (no docstring) |
++| `counter(usage, key)` | function | 146 | (no docstring) |
++| `codex_observation(payload, metadata, issues)` | function | 153 | (no docstring) |
++| `claude_observation(row, issues)` | function | 178 | (no docstring) |
++| `normalized(harness, observation, at, basis)` | function | 199 | (no docstring) |
++| `read_file(harness, path, roots, mappings, start, end, issues)` | function | 217 | (no docstring) |
++| `review_patterns()` | function | 305 | (no docstring) |
++| `review_inventory(repo)` | function | 313 | (no docstring) |
++| `equivalent(first, second)` | function | 341 | (no docstring) |
++| `select_evidence(files, issues)` | function | 346 | (no docstring) |
++| `summarize(events)` | function | 361 | (no docstring) |
++| `read_capture_state(path)` | function | 368 | (no docstring) |
++| `resolve_capture_bindings(captured, issues)` | function | 384 | (no docstring) |
++| `merge_capture(journal, repo, roots, observations, start, end, issues)` | function | 399 | (no docstring) |
++| `build_snapshot(args)` | function | 442 | (no docstring) |
++| `report(snapshot)` | function | 471 | (no docstring) |
++| `write_private(path, snapshot)` | function | 501 | (no docstring) |
++| `shape(value, required, optional)` | function | 563 | (no docstring) |
++| `count_map(value, allowed)` | function | 569 | (no docstring) |
++| `validate_observations(rows, start, end)` | function | 575 | (no docstring) |
++| `read_snapshot(path, expected)` | function | 621 | (no docstring) |
++| `direct_model(provider, model)` | function | 670 | (no docstring) |
++| `ttl_minutes(ttl)` | function | 678 | (no docstring) |
++| `read_prices(path)` | function | 682 | (no docstring) |
++| `price_event(row, rates)` | function | 717 | (no docstring) |
++| `usd(amount)` | function | 743 | (no docstring) |
++| `price_summary(events, rates)` | function | 747 | (no docstring) |
++| `scope_totals(events, rates)` | function | 769 | (no docstring) |
++| `rollup(events, rates)` | function | 784 | (no docstring) |
++| `replay(args)` | function | 807 | (no docstring) |
++| `main(argv) -> int` | function | 828 | (no docstring) |
+ 
+ ## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
+ Components: coders.capture
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-4-amendment.md b/.planning/milestones/development-token-accounting/notes/phase-4-amendment.md
+new file mode 100644
+index 0000000..39d5225
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-4-amendment.md
+@@ -0,0 +1,7 @@
++# Phase 4 delegated review amendment
++
++Delegated approval (auto=true), 2026-12-06. The immutable corpus gate and commit daa2c82 pin the original tests and rate example. The first review found that the expanded corpus needed a pinned record of the changes. The amended corpus retains the original independent amounts and coverage cases. It adds open/superseded lifecycle statuses, milestone-only work, UTC timestamp spellings, unavailable estimates, unpriced tokens, equivalent cache durations and inconsistent scope or vendor identity. It runs the actual generated scripts copied to a disposable directory. The direct Anthropic rate example now uses the published API identifier claude-opus-4-8. The independent arithmetic is unchanged.
++
++- Amended corpus SHA-256: 5e8064b7a4a5270b4ce21d43cc061f562f7bdbf0f2110d61ec383eec25be06ab
++- Amended official-rate example SHA-256: b5e54528a9d25eb9bddce50b06cd582c9354845bbad4c522866f7d24d38dba01
++- Anthropic model ID and rates: https://platform.claude.com/docs/en/models/opus-4-8/overview
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-4-gate.md b/.planning/milestones/development-token-accounting/notes/phase-4-gate.md
+new file mode 100644
+index 0000000..5975a7c
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-4-gate.md
+@@ -0,0 +1,8 @@
++# Phase 4 delegated corpus ruling
++
++Delegated approval (auto=true), 2026-12-06. The phase accepts the pinned reporting, rollout and replay scope. The executable corpus holds the independent vendor arithmetic, unknown and unpriced coverage, mode-aware installed copies and privacy refusal. The implementability sweep verified that each amount and comparison can be derived from the recorded normalized fields. The unimplemented report command was refused and the corpus exited 1.
++
++- Specification SHA-256: 45e0493986b634d85eba77b6360304171f98fdbfde81e6cd40f657cc72918cb6
++- Corpus SHA-256: b901a33e5f31d044cf934f3219f5b2413c5f484b95319d0765ba4ce664560eee
++- Official-rate example SHA-256: 05152194670ec6ec4c71cceda5f4c06ea9652ed3a7ba1c96ff3daa11417a1424
++- Independent phase review budget: one Claude Code review and one follow-up if needed, under the recorded intake.
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-4-report-evidence.json b/.planning/milestones/development-token-accounting/notes/phase-4-report-evidence.json
+new file mode 100644
+index 0000000..018a6f0
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-4-report-evidence.json
+@@ -0,0 +1,98 @@
++{
++  "historical": {
++    "exact_report_replay": true,
++    "pricing": {
++      "estimated_usd": null,
++      "priced_observations": 0,
++      "unpriced": {
++        "unmeasured_model": 905
++      }
++    },
++    "snapshot_sha256": "97d7306340f4ae3e257ddce1e750db06d811171c854e36fcd728f6900b75b66f",
++    "total_observations": 905,
++    "unassigned_phase": 905
++  },
++  "synthetic": {
++    "pricing": {
++      "by_provider": {
++        "anthropic": "0.0005825",
++        "openai": "0.000429"
++      },
++      "currency": "USD",
++      "estimated_usd": "0.0010115",
++      "label": "API-equivalent estimate",
++      "priced_observations": 2,
++      "rate_card_sha256": "b5e54528a9d25eb9bddce50b06cd582c9354845bbad4c522866f7d24d38dba01",
++      "scenario_date": "2026-12-06",
++      "sources": [
++        {
++          "effective_as_of": "2026-12-06",
++          "model": "claude-opus-4-8",
++          "provider": "anthropic",
++          "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
++          "tier": "standard_short"
++        },
++        {
++          "effective_as_of": "2026-12-06",
++          "model": "gpt-6.2-sol",
++          "provider": "openai",
++          "source_url": "https://developers.openai.com/api/docs/pricing?latest-pricing=standard",
++          "tier": "standard_short"
++        }
++      ],
++      "unit": "per_million_tokens",
++      "unpriced": {
++        "missing_cache_write_ttl": 1,
++        "missing_rate": 1,
++        "missing_tier": 1,
++        "unknown_tokens": 1,
++        "unmeasured_model": 1
++      },
++      "unpriced_tokens": {
++        "cache_read": {
++          "known": 4,
++          "unknown_rows": 0
++        },
++        "cache_write": {
++          "known": 3,
++          "unknown_rows": 0
++        },
++        "fresh_input": {
++          "known": 18,
++          "unknown_rows": 0
++        },
++        "output": {
++          "known": 20,
++          "unknown_rows": 1
++        },
++        "reasoning_output": {
++          "known": 3,
++          "unknown_rows": 2
++        }
++      }
++    },
++    "project_tokens": {
++      "cache_read": {
++        "known": 84,
++        "unknown_rows": 0
++      },
++      "cache_write": {
++        "known": 23,
++        "unknown_rows": 0
++      },
++      "fresh_input": {
++        "known": 168,
++        "unknown_rows": 0
++      },
++      "output": {
++        "known": 50,
++        "unknown_rows": 1
++      },
++      "reasoning_output": {
++        "known": 11,
++        "unknown_rows": 2
++      }
++    },
++    "total_observations": 7
++  }
++}
+diff --git a/.planning/milestones/development-token-accounting/notes/phase-4-spec.md b/.planning/milestones/development-token-accounting/notes/phase-4-spec.md
+new file mode 100644
+index 0000000..2844871
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/phase-4-spec.md
+@@ -0,0 +1,38 @@
++# Phase 4 specification — Report cost and ship
++
++**Status:** Delegated approval (auto=true) after the corpus gate. Phase 3 closed at b954d41.
++
++## Obligations
++
++| Source | Obligation | Proof |
++|---|---|---|
++| C4 and §9 | Reconcile project, milestone and phase token rollups, including unassigned and unknown buckets | Independently keyed mixed-provider and multi-phase fixture |
++| C4 and Q6 | Date the API-equivalent pricing scenario, verify each direct vendor's arithmetic, and expose rates or fields that are missing | Official pinned provider rate tables and executable synthetic arithmetic controls |
++| Plan §§0, 2, 3, 5 and 6 | Read private normalized snapshot independently of expired raw traces. Preserve original digest, coverage and disjoint quantities. Give no billing claim. | Exact replay of the Phase 2 report and safe standalone scope |
++| C5 | Document adoption and migration. Test generated copies in a disposable project using the public entry point. | Both builds, component index and installation or disposable-product checks |
++| Close | Independent close review, recorded close decision, question sweep and configured milestone-close gates | Separate close record after all required phase records |
++
++## Proposed public contract
++
++Extend the shared history command with report --snapshot FILE [--sha256 DIGEST] [--rollups] [--prices RATES]. A replay without rollups or prices reproduces the capture's historical JSON bytes for the Phase 2 private snapshot. The report reader validates canonical versioned JSON and checks the optional digest before emitting output. It projects safe report fields and keeps per-event identities private. Rollups have project, grouped milestones, grouped phases and unassigned scope. Phase numbers are scoped to their milestone. Unknown counts remain explicit. Role and model provenance stay available in relevant groups. Entry points function from both generated plugin copies.
++
++The date-stamped price scenario is USD per million tokens. The pricing input names the model/provider/tier, public authority, snapshot date and context assumption. Use exact decimal math. Exclude reasoning from a second cost calculation when already nested in output. Scope the official examples to standard short context. Require measured provider and model or an explicit qualifying observed model basis. A missing context tier, timer, model, rate or count gives a visible unpriced status. A nonzero cache write uses its exact TTL and provider rate. Show priced subtotal and unpriced coverage separately. Unknown historical amounts never become zero or an actual cash amount.
++
++As of December 6, 2026, the official OpenAI standard short-context GPT-6.2 Sol rates used for the synthetic control are $2 input, $0.10 cached read, $2.50 30-minute cache write and $10 output per million. The official Claude Opus 4.8 standard direct rates are $5 input, $0.50 cache read, $6.25 5-minute cache write and $25 output per million. Keep the effective-as-of date and source links in the fixture and product report. The OpenAI fixture has 100 fresh, 40 read, 10 write and 20 output. Its estimated subtotal is $0.000429. The Claude fixture has 50 fresh, 40 read, 10 write and 10 output. Its estimated subtotal is $0.0005825. The two total $0.0010115. Reasoning detail is nested. Real holdout rows lacking complete attestation remain unpriced.
++
++- OpenAI official API schedule https://developers.openai.com/api/docs/pricing?latest-pricing=standard
++- Anthropic official API schedule https://platform.claude.com/docs/en/about-claude/pricing
++
++## Verification selection
++
++Run the focused pricing and report fixture first, then the directly affected historical, journal, review and plugin tests. The report replay compares exact Phase 2 aggregate bytes against the selected private snapshot. Disclose native-source extraction scope and retain public raw-shape tests. The installed-copy test uses only synthetic evidence in a disposable project. The project’s configured milestone-close matrix remains at close and the close reviewer gets synthetic proof and sanitized committed output only.
++
++## Design and standing rules
++
++Both component queries identified coders.usage as the canonical read and report path. Reuse its serializer, digest, counter representation, model validation and token aggregation. The module and both plugin copies share the same report entry. The historical report without modifiers remains byte-replayable. The project rollup contains totals across all rows, and milestone and phase scopes reconcile those rows into groups. Report the unassigned rows and each group's role/model breakdown. When prices are provided, report the priced subtotal and unpriced coverage for project and rolled-up scopes using the same dated scenario. Exact amount math uses decimal rather than binary float.
++
++Each provider amount consumes the normalized disjoint fresh, cache-read, cache-write and output fields. Reasoning remains nested. Private observations and scope evidence stay local, and unattributed or unpriceable evidence stays explicit. The replay validator checks both known schema shapes and count families without adding a raw-trace dependency. Run tests for every changed script entry. Bump and rebuild both shared plugins. The public coders page documents the reproducible versioned inputs and adoption path. The displayed pricing arithmetic is generated from the approved synthetic corpus. Shared behavior is independent of dev-tools' own file locations and works without a developer checkout from either generated plugin.
++
++The acceptance corpus tests/test_usage_reporting.py owns the independent expected amounts, coverage cases and installed-copy replay. The rate-card example examples/token-accounting-api-rates.json carries both direct-provider public references. The application reads a private snapshot supplied by the owner and uses the recorded date and exact data bytes for every report. No live price lookup is needed for replay.
++
++The reviewed local commands are python3.12 -m unittest discover -s tests -p test_usage_reporting.py -v, the focused pytest importer/capture/report and generated-artifact tests, the exact private Phase 2 replay comparison, build and strict component checks, staged verification and the applicable reachability gate. Reserving the repository-wide default suite for the milestone close preserves the configured cadence.
+diff --git a/.planning/milestones/development-token-accounting/notes/reviews/phase-4-r1/FINDINGS.md b/.planning/milestones/development-token-accounting/notes/reviews/phase-4-r1/FINDINGS.md
+new file mode 100644
+index 0000000..3a0aef3
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/reviews/phase-4-r1/FINDINGS.md
+@@ -0,0 +1,24 @@
++# Findings ledger: phase-4-r1
++
++One row per finding the review returned, under the reviewer's own id. Fill every cell:
++
++- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
++- Class: blocking, hardening or completeness, assigned here, not by the reviewer
++  (review-convergence.md).
++- Disposition: fixed, deferred, rejected or open.
++- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
++  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
++- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
++  for a rejected one.
++
++If the review returned no findings, replace the table with the line: No findings.
++
++| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
++|---|---|---|---|---|---|---|
++| F1 | Approved corpus digest and revised test file differ | yes | hardening | fixed | Phase 4 record | The corpus commit pins the original answer key. The delegated amendment pins the additive cases and corrected provider identifier. Independent amounts stay at their original values. |
++| F2 | Packet used synthetic copies and omitted generated artifacts | yes | completeness | fixed | Phase 4 record | Follow-up includes both generated copies, manifests, version, updated index and public arithmetic. Test copies the actual built scripts into an isolated temporary directory to execute them. |
++| F3 | Replay rejects valid explicit timezone forms | yes | hardening | fixed | Phase 4 record | Check that timestamps resolve within the UTC window without requiring their text to match a UTC formatter. Privacy schema still refuses unknown shapes. |
++| F4 | Example used the Claude display version separator and cache duration spellings missed equivalent rates | yes | blocking | fixed | Phase 4 record | Use official direct model ID, keep vendor-qualified variants unpriced, and match equivalent TTLs by duration. |
++| F5 | All-unpriced output displays zero | yes | blocking | fixed | Phase 4 record | A scope without priced evidence has an unavailable estimate. Also show unpriced token subtotals. |
++| F6 | Synthetic-only version accepted by product | yes | hardening | fixed | Phase 4 record | Use supported version strings in synthetic fixtures and remove the special case. |
++| F7 | Inconsistent scope and provider/model can be accepted | yes | hardening | fixed | Phase 4 record | Validate scope labels and require direct vendor/model consistency before pricing. Preserve usage evidence even where price provenance conflicts. |
+diff --git a/.planning/milestones/development-token-accounting/notes/reviews/phase-4-r1/review.md b/.planning/milestones/development-token-accounting/notes/reviews/phase-4-r1/review.md
+new file mode 100644
+index 0000000..52bb9c9
+--- /dev/null
++++ b/.planning/milestones/development-token-accounting/notes/reviews/phase-4-r1/review.md
+@@ -0,0 +1,69 @@
++I'm requesting changes. The pricing arithmetic, rollups, replay and privacy all held up under testing. However, the test file that was committed is not the one the gate approved. And the "generated plugin" claim (C5) is never actually tested.
++
++All 10 files match the SHA-256 values in the brief.
++
++**I did not run `./check-packet`.** This session is in read-only plan mode, and the script creates `plugins/…` and copies files into it. The unit tests also create temporary directories. Instead, I loaded the module in memory and ran the functions and the `report` entry point myself, with file reads patched to stay in memory. The copies already in `plugins/dvtm` and `plugins/dvtp` are byte-identical to the source file (`30fbf078…`).
++
++## 1. Findings
++
++**F1 — High: the committed test file is not the corpus the gate approved.**
++- `phase-4-gate.md:12` records the corpus hash as `b901a33e…`.
++- The committed `tests/test_usage_reporting.py` hashes to `831aff9b…` (checked with `shasum -a 256`).
++- The spec hash and rate-card hash recorded in the gate do match.
++- **Consequence:** the expected amounts and coverage cases being enforced are not the ones that were approved, and nothing in the packet shows what changed.
++
++**F2 — Medium: C5 ("one documented entry point in each generated plugin") is not shown.**
++- The spec requires "Bump and rebuild both shared plugins", a component index, and installed copies that run "without a developer checkout" (`phase-4-spec.md:12,34`). The diff has no version bump, no build output and no index change.
++- The "installed copies" are untracked `cp` copies made by `check-packet:14-17`. The test runs them from inside the repo (`tests/test_usage_reporting.py:519-523`).
++- **Consequence:** the test fails if `plugins/` is missing. When it passes, it only proves that identical bytes give identical output. It doesn't test a real build or an install into a separate project.
++- The spec also says "displayed pricing arithmetic is generated from the approved synthetic corpus" (`:34`). `docs/coders.html` shows no arithmetic.
++
++**F3 — Low, conditional: replay rejects the whole snapshot if any field isn't in exact canonical form.**
++- `usage_accounting.py:200` requires `wanted_time(ts) == ts`. But `merge_capture` (`:409-410`) copies journal timestamps into the snapshot without normalizing them.
++- Reproduced: one row with timestamp `2026-12-06T12:00:00Z` → exit 1, `invalid private snapshot or digest`.
++- The same all-or-nothing refusal happens for a non-hex `run` ID, phase `phase-2.1`, or a capture issue or status name outside the hard-coded lists.
++- It fails safe: no wrong numbers are produced. Whether real capture data ever triggers this depends on the capture script (`usage_capture.py`), which isn't in the packet.
++
++**F4 — Low: the example rate card's Claude model ID doesn't follow the naming seen in real data.**
++- The card uses `claude-opus-4.8`, but the holdout's transcript model is `claude-opus-5-5` (hyphens). Price lookup is an exact key match (`:310`).
++- Reproduced: model `claude-opus-4-8`, `anthropic/claude-opus-4.8` or `claude-opus-4.8@20261101` → `missing_rate`.
++- TTL `60m` against the card's `1h` → `missing_cache_write_rate`.
++- These rows show up as unpriced, so nothing is hidden, but real data would rarely get priced with this card.
++
++**F5 — Low: a report with nothing priced shows `"estimated_usd": "0"`** (`:347`).
++- For example, with the whole holdout unpriced, the headline figure reads $0 (next to `priced_observations: 0`).
++- Unpriced coverage is reported only as row counts by reason, not as token quantities.
++
++**F6 — Style: the fixture's literal `synthetic-v1` is in the production allow-list** (`:181,202`). It only exists so the test rows pass. A snapshot claiming that version replays as if it were real.
++
++**F7 — Style: some contradictory fields are accepted.**
++- A row with `scope: "project"` and a phase set is accepted, and so is `provider: "anthropic"` with a `gpt-*` model.
++- The rate card doesn't check that a model belongs to its provider.
++- Rollups group by the phase field, so totals stay correct.
++
++## 2. Checked and found true
++- **Arithmetic:** $0.000429 + $0.0005825 = $0.0010115, recomputed by hand and by running the code.
++- **Exact decimal math:** results matched exact fractions with counters up to 60 digits, rates of 999999.99999999, and 198 rows across 2 providers.
++- **Reasoning tokens** are not charged a second time, and a missing reasoning count doesn't block pricing.
++- **Every unpriced reason can occur:** `unmeasured_model`, `missing_tier`, `missing_rate`, `unknown_tokens`, `missing_cache_write_ttl` and `missing_cache_write_rate`.
++- **Rollups add up:** `m/phase-1` and `n/phase-1` stay separate, and milestones plus unassigned equal the project total, both in row counts and in dollars.
++- **Replay:** plain `report` output is byte-identical to `serialize(report(snapshot))`, and the canonical-bytes check means `snapshot_sha256` equals the digest of the file.
++- **Refusals:** a wrong digest, an uppercase digest, file mode 0644, a non-regular file and non-canonical JSON each give exit 1 with nothing on stdout.
++- **Privacy:** no row IDs appear in the output. A 30,000-case fuzz of the snapshot produced no uncaught exceptions from the product code, no stdout on refusal, and no leaked marker in stderr.
++- **Importer compatibility:** all 15 issue keys the importer writes are in `SNAPSHOT_ISSUES`.
++- **Regular expressions tried** (none of these are findings except as noted in F3 and F4):
++  - `PHASE`: `phase-2.1` refused, `phase-04` accepted, `Phase-1` refused.
++  - `LABEL`: `résumé` refused.
++  - `VERSION`: `1.2.3-RC1` refused.
++  - `TTL`: `60m` against `1h`.
++  - Timestamps: `Z` and `+02:00` refused, microseconds accepted.
++- **Old behaviour, not part of this diff:** `coverage.assigned_by_phase` (`:490`) merges phase labels across milestones. The new rollups group them correctly.
++
++## 3. Could not check
++- **`./check-packet` and the unit tests:** not run because of read-only plan mode. I reproduced their assertions in memory instead.
++- **Exact replay of the Phase 2 report:** the private snapshot isn't in the packet. The holdout report's structure is consistent with `report()`.
++- **Capture script, journal format, build system and plugin manifests:** none are in the packet.
++- **Official rates:** checking them needs network access, which would go outside the packet.
++- **Earlier review notes:** I did not read `FINDINGS.md`, `review.md` or `review.log` in the review folder, so they didn't influence this answer.
++
++VERDICT: CHANGES_REQUESTED
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index c52af3e..920c3bd 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.56
++0.1.57
+diff --git a/docs/coders.html b/docs/coders.html
+index ce2b843..22c77d2 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -79,15 +79,22 @@ codex/m	1	1	1	1/1 (1.00)	0/1 (0.00)</pre></div>
+   <div class="terminal"><pre>trial coder	runs	success	paired tasks	primary added	trial added	unmeasured
+ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
+   <p class="caption">Trial section from the phase 6 scratch repository. The comparison covers one task and counts added lines in each implementation.</p>
+-  <h2>Recover historical token usage</h2>
++  <h2 id="count-development-tokens">Recover historical token usage</h2>
+   <p>Use the installed <code>skills/coders/scripts/usage_accounting.py import</code> command with <code>--repo</code>, UTC <code>--start</code> and <code>--end</code> dates, and <code>--snapshot</code> in a private directory outside the current project's worktrees. The end date is exclusive. Pass <code>--codex-root ~/.codex</code> and <code>--claude-root ~/.claude</code> only for local roots you authorize.</p>
+   <p>The snapshot preserves response observations for replay. Standard output contains aggregate token buckets and coverage by source and model. Claude Code transcript output and unsupported writer versions remain unmeasured. Unassigned phases and unattempted review joins are visible alongside the observed subtotal.</p>
+   <p>A fresh checkout can use <code>--historical-map</code> with a JSON list. Each entry identifies a historical <code>cwd</code>, a <code>commit</code> from the destination checkout's history and a <code>sha256</code> of the exact source file. Keep mappings and snapshots private.</p>
+   <h2>Capture usage by phase</h2>
+-  <p>Choose a private journal outside the Git worktrees. Run <code>usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N</code> for each worktree that should collect evidence. Re-arm between prompts to switch phases inside the same chat.</p>
++  <p>Choose a private journal outside the Git worktrees. Run <code>usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N</code> for each worktree that should collect evidence. Re-arm between prompts to switch phases inside the same chat. Omit <code>--phase</code> to collect work at milestone scope.</p>
+   <p>In the project hook settings for Claude Code or Codex, send <code>UserPromptSubmit</code> and <code>Stop</code> to <code>usage_capture.py hook --journal FILE --harness claude|codex --trace-root DIR</code>. Use your authorized local project-transcript or rollout root. Where provided by the installed client, wire <code>Interrupt</code>, <code>StopFailure</code>, <code>SessionEnd</code> and <code>SubagentStop</code> to the same command. The journal tracks lifecycle even when usage is unavailable.</p>
+   <p>A Codex App Server stdio controller can forward the initialized thread, turn and transcript identifiers at turn start and completion. A Claude Code bidirectional stream controller can forward its stable session and local transcript path before each user message and on its result. Both use the same JSON input fields as the hook command. Run one controller or one set of runtime hooks per session.</p>
+   <p>Use <code>review_tool.py run ROUND --usage-journal FILE</code> from an armed worktree to record an opted-in review. The existing review text and digest remain the review artifacts. Use <code>--journal FILE</code> with the historical importer to reconcile captured and retained evidence. Remove the project hooks and omit the journal option to stop collecting.</p>
++  <h2>Replay token totals and estimate API-equivalent cost</h2>
++  <p>Use the installed <code>skills/coders/scripts/usage_accounting.py report --snapshot FILE --sha256 DIGEST</code> command with the private snapshot and the <code>snapshot_sha256</code> from the import report. Replay reads the saved evidence independently of the original traces or Git checkout. Add <code>--rollups</code> for project, milestone, phase and unassigned totals with a role and model breakdown.</p>
++  <p>Add <code>--prices FILE</code> with a dated <a href="https://github.com/vasiloglou/dev-tools/blob/main/examples/token-accounting-api-rates.json">rate card</a> to estimate a direct API-equivalent scenario in USD. Pricing requires an observed provider and model, the context tier and all four disjoint token counters. Nonzero cache writes require their recorded TTL and matching rate. The report lists unpriced observations by reason and preserves their token subtotals. Scopes with no priced evidence show an unavailable estimate. Reasoning tokens are part of output and contribute once.</p>
++  <p>The example card uses standard short-context rates on December 6, 2026. Estimates describe that rate scenario. Actual bills depend on the provider, plan and applicable rates. Historical imports usually lack the evidence required for pricing. The reports preserve their observed token totals and unknown counts. <a href="https://developers.openai.com/api/docs/pricing?latest-pricing=standard">OpenAI rates</a> · <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic rates</a>.</p>
++  <p>In the synthetic rate-card example, OpenAI contributes $0.000429 and Anthropic contributes $0.0005825. The sum is $0.0010115 across the two priced observations. Five observations are unpriced.</p>
++  <p>In the dev-tools replay for December 6, 2026 UTC, the report contains 905 observations, all without phase assignments. It records 77,729 known output tokens and 285 observations with unknown output. The estimate is unavailable because the saved evidence lacks the model or provider attestation needed to price those rows.</p>
++  <p>To adopt replay, update to a plugin version that includes the <code>report</code> command and keep existing version 1 snapshots private. Use the same snapshots and rate card to reproduce a scenario across both plugin variants.</p>
+   <h2>Reading the counts</h2>
+   <p>The default exclusions cover planning files and generated component indexes. Configure additional paths in <code>coders_tool.settings.json</code>. Files without historical attribution contribute to <code>unknown</code>. An optional mapping marks credited co-authors as inferred. The table measures lines and depends on the committer’s attribution and Git’s ability to follow moves.</p>
+ </div></section>
+diff --git a/examples/token-accounting-api-rates.json b/examples/token-accounting-api-rates.json
+new file mode 100644
+index 0000000..74d0fa5
+--- /dev/null
++++ b/examples/token-accounting-api-rates.json
+@@ -0,0 +1,30 @@
++{
++  "schema_version": 1,
++  "currency": "USD",
++  "unit": "per_million_tokens",
++  "scenario_date": "2026-12-06",
++  "rates": [
++    {
++      "provider": "openai",
++      "model": "gpt-6.2-sol",
++      "tier": "standard_short",
++      "source_url": "https://developers.openai.com/api/docs/pricing?latest-pricing=standard",
++      "effective_as_of": "2026-12-06",
++      "fresh_input": "2.00",
++      "cache_read": "0.10",
++      "output": "10.00",
++      "cache_write_by_ttl": {"30m": "2.50", "12h": "5.00"}
++    },
++    {
++      "provider": "anthropic",
++      "model": "claude-opus-4-8",
++      "tier": "standard_short",
++      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
++      "effective_as_of": "2026-12-06",
++      "fresh_input": "5.00",
++      "cache_read": "0.50",
++      "output": "25.00",
++      "cache_write_by_ttl": {"5m": "6.25", "1h": "10.00"}
++    }
++  ]
++}
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 6f16833..0cbf6ba 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.56",
++  "version": "0.1.57",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/coders/SKILL.md b/plugins/dvtm/skills/coders/SKILL.md
+index 225efde..87ca292 100644
+--- a/plugins/dvtm/skills/coders/SKILL.md
++++ b/plugins/dvtm/skills/coders/SKILL.md
+@@ -55,6 +55,16 @@ A lowercase fix subject with an ASCII space after the colon, or a valid `Repairs
+ 
+ Git supplies renamed paths, edit ranges and prior line ownership. A merge contributes an integration event only on its resolution paths, measured against the first parent. Counts measure commit events; a line can change more than once. Unmarked defect corrections are counted under the commit classification their author supplied.
+ 
++## Count development tokens
++
++The scripts below live in this skill's `scripts/` directory in either plugin variant. Run them with Python 3.11 or newer.
++
++- `usage_accounting.py import` recovers observations for the specified Git project and UTC date window from owner-authorized local Claude Code and Codex traces. Put the private snapshot outside the project's worktrees. Add `--journal FILE` to include opted-in capture.
++- `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Use the installed harness lifecycle hooks or stream controller to supply turn evidence.
++- `usage_accounting.py report --snapshot FILE --sha256 DIGEST --rollups` replays the private snapshot and exposes project, milestone, phase and unassigned totals. Add `--prices FILE` for a dated API-equivalent USD scenario. Read the unpriced coverage alongside any amount.
++
++Follow the documented hook setup, privacy and replay guidance. [Development token accounting documentation](https://vasiloglou.github.io/dev-tools/coders.html#count-development-tokens)
++
+ ## Agent versions
+ 
+ Use `coders versions --driver TOOL` to see which CLI and model each role uses. A missing executable or a registry that cannot answer shows unknown. The driver row claims no model, and built-in reviewer defaults are marked. The pool lists configured coders even when absent from PATH. Use `--no-latest` for an offline table.
+diff --git a/plugins/dvtm/skills/coders/scripts/usage_accounting.py b/plugins/dvtm/skills/coders/scripts/usage_accounting.py
+index 39319b0..effc855 100644
+--- a/plugins/dvtm/skills/coders/scripts/usage_accounting.py
++++ b/plugins/dvtm/skills/coders/scripts/usage_accounting.py
+@@ -4,12 +4,14 @@
+ import argparse
+ from collections import Counter, defaultdict
+ from datetime import date, datetime, timezone
++from decimal import Decimal, localcontext
+ from functools import lru_cache
+ from hashlib import sha256
+ import json
+ import os
+ from pathlib import Path, PurePosixPath
+ import re
++import stat
+ import subprocess
+ import sys
+ import tempfile
+@@ -527,6 +529,302 @@ def write_private(path, snapshot):
+     return snapshot
+ 
+ 
++SNAPSHOT_ISSUES = {
++    "unusable_header", "unresolved_scope_files", "unreadable_or_malformed_source",
++    "malformed_rows", "unresolved_scope_rows", "invalid_usage", "snapshot_only",
++    "unsupported_cache_write", "unsupported_source", "unavailable_usage", "duplicate_rows",
++    "conflicting_identity", "conflicting_binding", "excluded_capture_runs", "overlap_suppressed",
++}
++CAPTURE_ISSUES = {
++    "missing_transcript", "unconfigured_trace_root", "outside_trace_root", "unconfirmed_child",
++    "no_matching_native_rows", "missing_review_usage", "invalid_review_usage", "ambiguous_start",
++    "late_child", "unmatched_lifecycle",
++}
++ROLE_VALUES = {
++    "unknown", "implementation", "planning", "verification", "repair", "orchestration",
++    "review", "trial", "subagent",
++}
++MODEL_BASES = {
++    "unknown", "reported", "declared", "pseudonymous_alias", "sampling_or_configured",
++    "transcript_model", "review_result_model",
++}
++PRICE_SOURCES = {
++    "openai": "https://developers.openai.com/api/docs/pricing?latest-pricing=standard",
++    "anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
++}
++LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}")
++PHASE = re.compile(r"phase-[0-9]+[a-z]?")
++TTL = re.compile(r"[1-9][0-9]{0,2}[mh]")
++VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.]+)?")
++AMOUNT = re.compile(r"(?:0|[1-9][0-9]{0,5})(?:\.[0-9]{1,8})?")
++BILLABLE_BUCKETS = BUCKETS[:4]
++
++
++def shape(value, required, optional=()):
++    if (not isinstance(value, dict) or not set(required) <= value.keys()
++            or value.keys() - set(required) - set(optional)):
++        raise ValueError("invalid object shape")
++
++
++def count_map(value, allowed):
++    shape(value, (), allowed)
++    if any(type(count) is not int or count < 0 for count in value.values()):
++        raise ValueError("invalid count")
++
++
++def validate_observations(rows, start, end):
++    required = ("id", "session", "harness", "source_version", "timestamp", "provider",
++                "model", "model_basis", "phase", "role", "scope", "scope_basis", "usage_basis", "tokens")
++    optional = ("milestone", "run", "turn", "tier", "cache_write_ttl")
++    versions = {"codex-exec-json-v1", "claude-stream-result-v1"}
++    if not isinstance(rows, list):
++        raise ValueError("invalid observations")
++    seen = set()
++    for row in rows:
++        shape(row, required, optional)
++        for key in ("id", "session", "run", "turn"):
++            value = row.get(key)
++            if (key == "id" or value is not None) and not SHA.fullmatch(value or ""):
++                raise ValueError("invalid private identifier")
++        if row["id"] in seen:
++            raise ValueError("duplicate observation")
++        seen.add(row["id"])
++        if (row["harness"] not in HARNESSES or row["provider"] not in (None, *PRICE_SOURCES)
++                or row["role"] not in ROLE_VALUES or row["model_basis"] not in MODEL_BASES
++                or row["scope"] not in ("project", "milestone", "phase")
++                or row["scope_basis"] not in ("worktree", "historical_file", "explicit_binding",
++                                              "review_launch", "conflicting_binding")
++                or row["usage_basis"] not in ("observed", "partial")
++                or wanted_time(row["timestamp"], start, end) is None
++                or not (VERSION.fullmatch(row["source_version"]) or row["source_version"] in versions)):
++            raise ValueError("invalid observation metadata")
++        for key, pattern in (("milestone", LABEL), ("phase", PHASE), ("tier", LABEL),
++                             ("cache_write_ttl", TTL)):
++            if row.get(key) is not None and not pattern.fullmatch(row[key]):
++                raise ValueError("invalid observation label")
++        model = row["model"]
++        if model is not None and not (MODEL.fullmatch(model) or re.fullmatch(r"alias-[0-9a-f]{24}", model)):
++            raise ValueError("invalid model")
++        scope_labels = (row.get("milestone") is not None, row["phase"] is not None)
++        if scope_labels != {"project": (False, False), "milestone": (True, False),
++                            "phase": (True, True)}[row["scope"]]:
++            raise ValueError("inconsistent scope binding")
++        tokens = row["tokens"]
++        shape(tokens, BUCKETS)
++        if any(value is not None and (type(value) is not int or value < 0) for value in tokens.values()):
++            raise ValueError("invalid token counter")
++        reasoning, output = tokens["reasoning_output"], tokens["output"]
++        if reasoning is not None and (output is None or reasoning > output):
++            raise ValueError("reasoning exceeds output")
++
++
++def read_snapshot(path, expected):
++    path = path.expanduser()
++    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as source:
++        mode = os.fstat(source.fileno()).st_mode
++        if not stat.S_ISREG(mode) or mode & 0o077:
++            raise ValueError("snapshot must be a private regular file")
++        raw = source.read()
++    if expected is not None and (not SHA.fullmatch(expected) or digest(raw) != expected):
++        raise ValueError("snapshot digest mismatch")
++    snapshot = decode(raw)
++    shape(snapshot, ("schema_version", "start_utc", "end_utc", "capture_date", "observations",
++                     "sources", "issues", "reviews"), ("capture",))
++    if type(snapshot["schema_version"]) is not int or snapshot["schema_version"] != 1 or raw != serialize(snapshot):
++        raise ValueError("invalid snapshot version or encoding")
++    start, end, captured = (date.fromisoformat(snapshot[key]) for key in
++                            ("start_utc", "end_utc", "capture_date"))
++    if (start >= end or (snapshot["start_utc"], snapshot["end_utc"], snapshot["capture_date"])
++            != (start.isoformat(), end.isoformat(), captured.isoformat())):
++        raise ValueError("invalid snapshot window")
++    validate_observations(snapshot["observations"], start, end)
++    count_map(snapshot["issues"], SNAPSHOT_ISSUES)
++    sources = snapshot["sources"]
++    shape(sources, (), HARNESSES)
++    for item in sources.values():
++        shape(item, ("writer", "fingerprints"))
++        if (not VERSION.fullmatch(item["writer"]) or not isinstance(item["fingerprints"], list)
++                or any(not SHA.fullmatch(value) for value in item["fingerprints"])):
++            raise ValueError("invalid source manifest")
++    reviews = snapshot["reviews"]
++    shape(reviews, ("usage_join_status",), ("local_only", "tracked"))
++    if reviews["usage_join_status"] != "not_attempted":
++        raise ValueError("invalid review join status")
++    for basis in ("local_only", "tracked"):
++        tree = reviews.get(basis, {})
++        shape(tree, (), ("milestone", "pull_request"))
++        for group in tree.values():
++            shape(group, (), (*HARNESSES, "unknown"))
++            for counts in group.values():
++                count_map(counts, ("completed", "failed", "other", "ephemeral", "unreadable"))
++    if "capture" in snapshot:
++        capture = snapshot["capture"]
++        shape(capture, ("statuses", "unavailable"), ("retired_worktree_runs", "issues"))
++        count_map(capture["statuses"], ("open", "superseded", "completed", "failed", "interrupted"))
++        count_map({name: capture[name] for name in ("unavailable", "retired_worktree_runs") if name in capture},
++                  ("unavailable", "retired_worktree_runs"))
++        count_map(capture.get("issues", {}), CAPTURE_ISSUES)
++    return snapshot
++
++
++def direct_model(provider, model):
++    if not MODEL.fullmatch(model):
++        return False
++    if provider == "openai":
++        return model.startswith(("gpt-", "o1", "o2", "o3", "o4", "o5", "o6", "o7", "o8", "o9", "codex-"))
++    return provider == "anthropic" and model.startswith("claude-")
++
++
++def ttl_minutes(ttl):
++    return int(ttl[:-1]) * (60 if ttl[-1] == "h" else 1)
++
++
++def read_prices(path):
++    raw = path.expanduser().read_bytes()
++    card = decode(raw)
++    shape(card, ("schema_version", "scenario_date", "currency", "unit", "rates"))
++    scenario = date.fromisoformat(card["scenario_date"])
++    if (type(card["schema_version"]) is not int or card["schema_version"] != 1
++            or card["currency"] != "USD" or card["unit"] != "per_million_tokens"
++            or card["scenario_date"] != scenario.isoformat() or not isinstance(card["rates"], list)):
++        raise ValueError("invalid pricing scenario")
++    rates = {}
++    for rate in card["rates"]:
++        shape(rate, ("provider", "model", "tier", "source_url", "effective_as_of",
++                     "fresh_input", "cache_read", "output", "cache_write_by_ttl"))
++        key = (rate["provider"], rate["model"], rate["tier"])
++        effective = date.fromisoformat(rate["effective_as_of"])
++        if (key in rates or PRICE_SOURCES.get(key[0]) != rate["source_url"] or rate["source_url"] is None
++                or not direct_model(key[0], key[1]) or not LABEL.fullmatch(key[2])
++                or rate["effective_as_of"] != effective.isoformat() or effective > scenario):
++            raise ValueError("invalid or duplicate rate identity")
++        writes = rate["cache_write_by_ttl"]
++        if (not isinstance(writes, dict) or any(not TTL.fullmatch(ttl) for ttl in writes)
++                or any(not AMOUNT.fullmatch(value) for value in
++                       (rate["fresh_input"], rate["cache_read"], rate["output"], *writes.values()))):
++            raise ValueError("invalid rate amount")
++        normalized_writes = {ttl_minutes(ttl): amount for ttl, amount in writes.items()}
++        if len(normalized_writes) != len(writes):
++            raise ValueError("duplicate cache-write duration")
++        rates[key] = {**rate, "cache_write_by_ttl": normalized_writes}
++    metadata = {key: card[key] for key in ("scenario_date", "currency", "unit")}
++    metadata.update(label="API-equivalent estimate", rate_card_sha256=digest(raw),
++                    sources=[{key: rate[key] for key in ("provider", "model", "tier", "source_url", "effective_as_of")}
++                             for _, rate in sorted(rates.items())])
++    return rates, metadata
++
++
++def price_event(row, rates):
++    if (not row["provider"] or not row["model"] or not direct_model(row["provider"], row["model"])
++            or row["model_basis"] not in {"reported", "transcript_model", "review_result_model"}):
++        return None, "unmeasured_model"
++    if row.get("tier") is None:
++        return None, "missing_tier"
++    rate = rates.get((row["provider"], row["model"], row["tier"]))
++    if rate is None:
++        return None, "missing_rate"
++    tokens = row["tokens"]
++    if any(tokens[bucket] is None for bucket in BILLABLE_BUCKETS):
++        return None, "unknown_tokens"
++    write = Decimal(0)
++    if tokens["cache_write"]:
++        ttl = row.get("cache_write_ttl")
++        if ttl is None:
++            return None, "missing_cache_write_ttl"
++        price = rate["cache_write_by_ttl"].get(ttl_minutes(ttl))
++        if price is None:
++            return None, "missing_cache_write_rate"
++        write = Decimal(price) * tokens["cache_write"]
++    subtotal = write + sum(Decimal(rate[bucket]) * tokens[bucket]
++                           for bucket in ("fresh_input", "cache_read", "output"))
++    return subtotal / 1_000_000, None
++
++
++def usd(amount):
++    return format(amount.normalize(), "f")
++
++
++def price_summary(events, rates):
++    by_provider, unpriced = defaultdict(Decimal), Counter()
++    priced = 0
++    unpriced_rows = []
++    # Precision covers an arbitrary-sized accepted counter, rate and aggregate.
++    digits = max((len(str(row["tokens"][name] or 0)) for row in events for name in BILLABLE_BUCKETS), default=1)
++    with localcontext() as context:
++        context.prec = digits + len(str(len(events))) + 16
++        for row in events:
++            amount, reason = price_event(row, rates)
++            if reason:
++                unpriced[reason] += 1
++                unpriced_rows.append(row)
++            else:
++                by_provider[row["provider"]] += amount
++                priced += 1
++        return {"estimated_usd": usd(sum(by_provider.values(), Decimal(0))) if priced else None,
++                "by_provider": {provider: usd(amount) for provider, amount in by_provider.items()},
++                "priced_observations": priced, "unpriced": dict(unpriced),
++                "unpriced_tokens": summarize(unpriced_rows)}
++
++
++def scope_totals(events, rates):
++    roles = defaultdict(list)
++    for row in events:
++        roles[(row["role"], row["harness"], row["provider"] or "unknown",
++               row["model"] or "unknown", row["model_basis"])].append(row)
++    result = {"observations": len(events), "tokens": summarize(events), "by_role_model": [
++        {"role": role, "harness": harness, "provider": provider, "model": model,
++         "model_basis": basis, "observations": len(rows), "tokens": summarize(rows)}
++        for (role, harness, provider, model, basis), rows in sorted(roles.items())
++    ]}
++    if rates is not None:
++        result["pricing"] = price_summary(events, rates)
++    return result
++
++
++def rollup(events, rates):
++    milestones, phases, unassigned = defaultdict(list), defaultdict(list), []
++    for row in events:
++        milestone, phase = row.get("milestone"), row["phase"]
++        if milestone is None:
++            unassigned.append(row)
++            continue
++        milestones[milestone].append(row)
++        if phase is not None:
++            phases[(milestone, phase)].append(row)
++    return {
++        "project": scope_totals(events, rates),
++        "milestones": [
++            {"milestone": name, **scope_totals(rows, rates),
++             "unassigned_phase": scope_totals([row for row in rows if row["phase"] is None], rates)}
++            for name, rows in sorted(milestones.items())
++        ],
++        "phases": [{"milestone": name, "phase": phase, **scope_totals(rows, rates)}
++                   for (name, phase), rows in sorted(phases.items())],
++        "unassigned": scope_totals(unassigned, rates),
++    }
++
++
++def replay(args):
++    try:
++        snapshot = read_snapshot(args.snapshot, args.sha256)
++    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
++        print("usage accounting: invalid private snapshot or digest", file=sys.stderr)
++        return 1
++    result = report(snapshot)
++    rates = None
++    if args.prices:
++        try:
++            rates, metadata = read_prices(args.prices)
++        except (OSError, ValueError, TypeError, OverflowError, RecursionError):
++            print("usage accounting: invalid pricing scenario", file=sys.stderr)
++            return 1
++        result["pricing"] = {**metadata, **price_summary(snapshot["observations"], rates)}
++    if args.rollups:
++        result["rollups"] = rollup(snapshot["observations"], rates)
++    sys.stdout.buffer.write(serialize(result))
++    return 0
++
++
+ def main(argv: list[str] | None = None) -> int:
+     parser = argparse.ArgumentParser(description=__doc__)
+     commands = parser.add_subparsers(dest="command", required=True)
+@@ -539,7 +837,14 @@ def main(argv: list[str] | None = None) -> int:
+     importer.add_argument("--claude-root", type=Path)
+     importer.add_argument("--historical-map", type=Path)
+     importer.add_argument("--journal", type=Path, help="merge opt-in phase capture from a private journal")
++    reader = commands.add_parser("report", help="replay a private usage snapshot")
++    reader.add_argument("--snapshot", type=Path, required=True)
++    reader.add_argument("--sha256", help="require the original snapshot digest")
++    reader.add_argument("--rollups", action="store_true", help="include milestone and phase totals")
++    reader.add_argument("--prices", type=Path, help="estimate a dated API-equivalent scenario")
+     args = parser.parse_args(argv)
++    if args.command == "report":
++        return replay(args)
+     if args.start >= args.end or not (args.codex_root or args.claude_root or args.journal):
+         parser.error("specify an increasing UTC date window and at least one source root")
+     try:
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 752504e..16502c2 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.56",
++  "version": "0.1.57",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/coders/SKILL.md b/plugins/dvtp/skills/coders/SKILL.md
+index 8bfc3c0..fcbda21 100644
+--- a/plugins/dvtp/skills/coders/SKILL.md
++++ b/plugins/dvtp/skills/coders/SKILL.md
+@@ -55,6 +55,16 @@ A lowercase fix subject with an ASCII space after the colon, or a valid `Repairs
+ 
+ Git supplies renamed paths, edit ranges and prior line ownership. A merge contributes an integration event only on its resolution paths, measured against the first parent. Counts measure commit events; a line can change more than once. Unmarked defect corrections are counted under the commit classification their author supplied.
+ 
++## Count development tokens
++
++The scripts below live in this skill's `scripts/` directory in either plugin variant. Run them with Python 3.11 or newer.
++
++- `usage_accounting.py import` recovers observations for the specified Git project and UTC date window from owner-authorized local Claude Code and Codex traces. Put the private snapshot outside the project's worktrees. Add `--journal FILE` to include opted-in capture.
++- `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Use the installed harness lifecycle hooks or stream controller to supply turn evidence.
++- `usage_accounting.py report --snapshot FILE --sha256 DIGEST --rollups` replays the private snapshot and exposes project, milestone, phase and unassigned totals. Add `--prices FILE` for a dated API-equivalent USD scenario. Read the unpriced coverage alongside any amount.
++
++Follow the documented hook setup, privacy and replay guidance. [Development token accounting documentation](https://vasiloglou.github.io/dev-tools/coders.html#count-development-tokens)
++
+ ## Agent versions
+ 
+ Use `coders versions --driver TOOL` to see which CLI and model each role uses. A missing executable or a registry that cannot answer shows unknown. The driver row claims no model, and built-in reviewer defaults are marked. The pool lists configured coders even when absent from PATH. Use `--no-latest` for an offline table.
+diff --git a/plugins/dvtp/skills/coders/scripts/usage_accounting.py b/plugins/dvtp/skills/coders/scripts/usage_accounting.py
+index 39319b0..effc855 100644
+--- a/plugins/dvtp/skills/coders/scripts/usage_accounting.py
++++ b/plugins/dvtp/skills/coders/scripts/usage_accounting.py
+@@ -4,12 +4,14 @@
+ import argparse
+ from collections import Counter, defaultdict
+ from datetime import date, datetime, timezone
++from decimal import Decimal, localcontext
+ from functools import lru_cache
+ from hashlib import sha256
+ import json
+ import os
+ from pathlib import Path, PurePosixPath
+ import re
++import stat
+ import subprocess
+ import sys
+ import tempfile
+@@ -527,6 +529,302 @@ def write_private(path, snapshot):
+     return snapshot
+ 
+ 
++SNAPSHOT_ISSUES = {
++    "unusable_header", "unresolved_scope_files", "unreadable_or_malformed_source",
++    "malformed_rows", "unresolved_scope_rows", "invalid_usage", "snapshot_only",
++    "unsupported_cache_write", "unsupported_source", "unavailable_usage", "duplicate_rows",
++    "conflicting_identity", "conflicting_binding", "excluded_capture_runs", "overlap_suppressed",
++}
++CAPTURE_ISSUES = {
++    "missing_transcript", "unconfigured_trace_root", "outside_trace_root", "unconfirmed_child",
++    "no_matching_native_rows", "missing_review_usage", "invalid_review_usage", "ambiguous_start",
++    "late_child", "unmatched_lifecycle",
++}
++ROLE_VALUES = {
++    "unknown", "implementation", "planning", "verification", "repair", "orchestration",
++    "review", "trial", "subagent",
++}
++MODEL_BASES = {
++    "unknown", "reported", "declared", "pseudonymous_alias", "sampling_or_configured",
++    "transcript_model", "review_result_model",
++}
++PRICE_SOURCES = {
++    "openai": "https://developers.openai.com/api/docs/pricing?latest-pricing=standard",
++    "anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
++}
++LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}")
++PHASE = re.compile(r"phase-[0-9]+[a-z]?")
++TTL = re.compile(r"[1-9][0-9]{0,2}[mh]")
++VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.]+)?")
++AMOUNT = re.compile(r"(?:0|[1-9][0-9]{0,5})(?:\.[0-9]{1,8})?")
++BILLABLE_BUCKETS = BUCKETS[:4]
++
++
++def shape(value, required, optional=()):
++    if (not isinstance(value, dict) or not set(required) <= value.keys()
++            or value.keys() - set(required) - set(optional)):
++        raise ValueError("invalid object shape")
++
++
++def count_map(value, allowed):
++    shape(value, (), allowed)
++    if any(type(count) is not int or count < 0 for count in value.values()):
++        raise ValueError("invalid count")
++
++
++def validate_observations(rows, start, end):
++    required = ("id", "session", "harness", "source_version", "timestamp", "provider",
++                "model", "model_basis", "phase", "role", "scope", "scope_basis", "usage_basis", "tokens")
++    optional = ("milestone", "run", "turn", "tier", "cache_write_ttl")
++    versions = {"codex-exec-json-v1", "claude-stream-result-v1"}
++    if not isinstance(rows, list):
++        raise ValueError("invalid observations")
++    seen = set()
++    for row in rows:
++        shape(row, required, optional)
++        for key in ("id", "session", "run", "turn"):
++            value = row.get(key)
++            if (key == "id" or value is not None) and not SHA.fullmatch(value or ""):
++                raise ValueError("invalid private identifier")
++        if row["id"] in seen:
++            raise ValueError("duplicate observation")
++        seen.add(row["id"])
++        if (row["harness"] not in HARNESSES or row["provider"] not in (None, *PRICE_SOURCES)
++                or row["role"] not in ROLE_VALUES or row["model_basis"] not in MODEL_BASES
++                or row["scope"] not in ("project", "milestone", "phase")
++                or row["scope_basis"] not in ("worktree", "historical_file", "explicit_binding",
++                                              "review_launch", "conflicting_binding")
++                or row["usage_basis"] not in ("observed", "partial")
++                or wanted_time(row["timestamp"], start, end) is None
++                or not (VERSION.fullmatch(row["source_version"]) or row["source_version"] in versions)):
++            raise ValueError("invalid observation metadata")
++        for key, pattern in (("milestone", LABEL), ("phase", PHASE), ("tier", LABEL),
++                             ("cache_write_ttl", TTL)):
++            if row.get(key) is not None and not pattern.fullmatch(row[key]):
++                raise ValueError("invalid observation label")
++        model = row["model"]
++        if model is not None and not (MODEL.fullmatch(model) or re.fullmatch(r"alias-[0-9a-f]{24}", model)):
++            raise ValueError("invalid model")
++        scope_labels = (row.get("milestone") is not None, row["phase"] is not None)
++        if scope_labels != {"project": (False, False), "milestone": (True, False),
++                            "phase": (True, True)}[row["scope"]]:
++            raise ValueError("inconsistent scope binding")
++        tokens = row["tokens"]
++        shape(tokens, BUCKETS)
++        if any(value is not None and (type(value) is not int or value < 0) for value in tokens.values()):
++            raise ValueError("invalid token counter")
++        reasoning, output = tokens["reasoning_output"], tokens["output"]
++        if reasoning is not None and (output is None or reasoning > output):
++            raise ValueError("reasoning exceeds output")
++
++
++def read_snapshot(path, expected):
++    path = path.expanduser()
++    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as source:
++        mode = os.fstat(source.fileno()).st_mode
++        if not stat.S_ISREG(mode) or mode & 0o077:
++            raise ValueError("snapshot must be a private regular file")
++        raw = source.read()
++    if expected is not None and (not SHA.fullmatch(expected) or digest(raw) != expected):
++        raise ValueError("snapshot digest mismatch")
++    snapshot = decode(raw)
++    shape(snapshot, ("schema_version", "start_utc", "end_utc", "capture_date", "observations",
++                     "sources", "issues", "reviews"), ("capture",))
++    if type(snapshot["schema_version"]) is not int or snapshot["schema_version"] != 1 or raw != serialize(snapshot):
++        raise ValueError("invalid snapshot version or encoding")
++    start, end, captured = (date.fromisoformat(snapshot[key]) for key in
++                            ("start_utc", "end_utc", "capture_date"))
++    if (start >= end or (snapshot["start_utc"], snapshot["end_utc"], snapshot["capture_date"])
++            != (start.isoformat(), end.isoformat(), captured.isoformat())):
++        raise ValueError("invalid snapshot window")
++    validate_observations(snapshot["observations"], start, end)
++    count_map(snapshot["issues"], SNAPSHOT_ISSUES)
++    sources = snapshot["sources"]
++    shape(sources, (), HARNESSES)
++    for item in sources.values():
++        shape(item, ("writer", "fingerprints"))
++        if (not VERSION.fullmatch(item["writer"]) or not isinstance(item["fingerprints"], list)
++                or any(not SHA.fullmatch(value) for value in item["fingerprints"])):
++            raise ValueError("invalid source manifest")
++    reviews = snapshot["reviews"]
++    shape(reviews, ("usage_join_status",), ("local_only", "tracked"))
++    if reviews["usage_join_status"] != "not_attempted":
++        raise ValueError("invalid review join status")
++    for basis in ("local_only", "tracked"):
++        tree = reviews.get(basis, {})
++        shape(tree, (), ("milestone", "pull_request"))
++        for group in tree.values():
++            shape(group, (), (*HARNESSES, "unknown"))
++            for counts in group.values():
++                count_map(counts, ("completed", "failed", "other", "ephemeral", "unreadable"))
++    if "capture" in snapshot:
++        capture = snapshot["capture"]
++        shape(capture, ("statuses", "unavailable"), ("retired_worktree_runs", "issues"))
++        count_map(capture["statuses"], ("open", "superseded", "completed", "failed", "interrupted"))
++        count_map({name: capture[name] for name in ("unavailable", "retired_worktree_runs") if name in capture},
++                  ("unavailable", "retired_worktree_runs"))
++        count_map(capture.get("issues", {}), CAPTURE_ISSUES)
++    return snapshot
++
++
++def direct_model(provider, model):
++    if not MODEL.fullmatch(model):
++        return False
++    if provider == "openai":
++        return model.startswith(("gpt-", "o1", "o2", "o3", "o4", "o5", "o6", "o7", "o8", "o9", "codex-"))
++    return provider == "anthropic" and model.startswith("claude-")
++
++
++def ttl_minutes(ttl):
++    return int(ttl[:-1]) * (60 if ttl[-1] == "h" else 1)
++
++
++def read_prices(path):
++    raw = path.expanduser().read_bytes()
++    card = decode(raw)
++    shape(card, ("schema_version", "scenario_date", "currency", "unit", "rates"))
++    scenario = date.fromisoformat(card["scenario_date"])
++    if (type(card["schema_version"]) is not int or card["schema_version"] != 1
++            or card["currency"] != "USD" or card["unit"] != "per_million_tokens"
++            or card["scenario_date"] != scenario.isoformat() or not isinstance(card["rates"], list)):
++        raise ValueError("invalid pricing scenario")
++    rates = {}
++    for rate in card["rates"]:
++        shape(rate, ("provider", "model", "tier", "source_url", "effective_as_of",
++                     "fresh_input", "cache_read", "output", "cache_write_by_ttl"))
++        key = (rate["provider"], rate["model"], rate["tier"])
++        effective = date.fromisoformat(rate["effective_as_of"])
++        if (key in rates or PRICE_SOURCES.get(key[0]) != rate["source_url"] or rate["source_url"] is None
++                or not direct_model(key[0], key[1]) or not LABEL.fullmatch(key[2])
++                or rate["effective_as_of"] != effective.isoformat() or effective > scenario):
++            raise ValueError("invalid or duplicate rate identity")
++        writes = rate["cache_write_by_ttl"]
++        if (not isinstance(writes, dict) or any(not TTL.fullmatch(ttl) for ttl in writes)
++                or any(not AMOUNT.fullmatch(value) for value in
++                       (rate["fresh_input"], rate["cache_read"], rate["output"], *writes.values()))):
++            raise ValueError("invalid rate amount")
++        normalized_writes = {ttl_minutes(ttl): amount for ttl, amount in writes.items()}
++        if len(normalized_writes) != len(writes):
++            raise ValueError("duplicate cache-write duration")
++        rates[key] = {**rate, "cache_write_by_ttl": normalized_writes}
++    metadata = {key: card[key] for key in ("scenario_date", "currency", "unit")}
++    metadata.update(label="API-equivalent estimate", rate_card_sha256=digest(raw),
++                    sources=[{key: rate[key] for key in ("provider", "model", "tier", "source_url", "effective_as_of")}
++                             for _, rate in sorted(rates.items())])
++    return rates, metadata
++
++
++def price_event(row, rates):
++    if (not row["provider"] or not row["model"] or not direct_model(row["provider"], row["model"])
++            or row["model_basis"] not in {"reported", "transcript_model", "review_result_model"}):
++        return None, "unmeasured_model"
++    if row.get("tier") is None:
++        return None, "missing_tier"
++    rate = rates.get((row["provider"], row["model"], row["tier"]))
++    if rate is None:
++        return None, "missing_rate"
++    tokens = row["tokens"]
++    if any(tokens[bucket] is None for bucket in BILLABLE_BUCKETS):
++        return None, "unknown_tokens"
++    write = Decimal(0)
++    if tokens["cache_write"]:
++        ttl = row.get("cache_write_ttl")
++        if ttl is None:
++            return None, "missing_cache_write_ttl"
++        price = rate["cache_write_by_ttl"].get(ttl_minutes(ttl))
++        if price is None:
++            return None, "missing_cache_write_rate"
++        write = Decimal(price) * tokens["cache_write"]
++    subtotal = write + sum(Decimal(rate[bucket]) * tokens[bucket]
++                           for bucket in ("fresh_input", "cache_read", "output"))
++    return subtotal / 1_000_000, None
++
++
++def usd(amount):
++    return format(amount.normalize(), "f")
++
++
++def price_summary(events, rates):
++    by_provider, unpriced = defaultdict(Decimal), Counter()
++    priced = 0
++    unpriced_rows = []
++    # Precision covers an arbitrary-sized accepted counter, rate and aggregate.
++    digits = max((len(str(row["tokens"][name] or 0)) for row in events for name in BILLABLE_BUCKETS), default=1)
++    with localcontext() as context:
++        context.prec = digits + len(str(len(events))) + 16
++        for row in events:
++            amount, reason = price_event(row, rates)
++            if reason:
++                unpriced[reason] += 1
++                unpriced_rows.append(row)
++            else:
++                by_provider[row["provider"]] += amount
++                priced += 1
++        return {"estimated_usd": usd(sum(by_provider.values(), Decimal(0))) if priced else None,
++                "by_provider": {provider: usd(amount) for provider, amount in by_provider.items()},
++                "priced_observations": priced, "unpriced": dict(unpriced),
++                "unpriced_tokens": summarize(unpriced_rows)}
++
++
++def scope_totals(events, rates):
++    roles = defaultdict(list)
++    for row in events:
++        roles[(row["role"], row["harness"], row["provider"] or "unknown",
++               row["model"] or "unknown", row["model_basis"])].append(row)
++    result = {"observations": len(events), "tokens": summarize(events), "by_role_model": [
++        {"role": role, "harness": harness, "provider": provider, "model": model,
++         "model_basis": basis, "observations": len(rows), "tokens": summarize(rows)}
++        for (role, harness, provider, model, basis), rows in sorted(roles.items())
++    ]}
++    if rates is not None:
++        result["pricing"] = price_summary(events, rates)
++    return result
++
++
++def rollup(events, rates):
++    milestones, phases, unassigned = defaultdict(list), defaultdict(list), []
++    for row in events:
++        milestone, phase = row.get("milestone"), row["phase"]
++        if milestone is None:
++            unassigned.append(row)
++            continue
++        milestones[milestone].append(row)
++        if phase is not None:
++            phases[(milestone, phase)].append(row)
++    return {
++        "project": scope_totals(events, rates),
++        "milestones": [
++            {"milestone": name, **scope_totals(rows, rates),
++             "unassigned_phase": scope_totals([row for row in rows if row["phase"] is None], rates)}
++            for name, rows in sorted(milestones.items())
++        ],
++        "phases": [{"milestone": name, "phase": phase, **scope_totals(rows, rates)}
++                   for (name, phase), rows in sorted(phases.items())],
++        "unassigned": scope_totals(unassigned, rates),
++    }
++
++
++def replay(args):
++    try:
++        snapshot = read_snapshot(args.snapshot, args.sha256)
++    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
++        print("usage accounting: invalid private snapshot or digest", file=sys.stderr)
++        return 1
++    result = report(snapshot)
++    rates = None
++    if args.prices:
++        try:
++            rates, metadata = read_prices(args.prices)
++        except (OSError, ValueError, TypeError, OverflowError, RecursionError):
++            print("usage accounting: invalid pricing scenario", file=sys.stderr)
++            return 1
++        result["pricing"] = {**metadata, **price_summary(snapshot["observations"], rates)}
++    if args.rollups:
++        result["rollups"] = rollup(snapshot["observations"], rates)
++    sys.stdout.buffer.write(serialize(result))
++    return 0
++
++
+ def main(argv: list[str] | None = None) -> int:
+     parser = argparse.ArgumentParser(description=__doc__)
+     commands = parser.add_subparsers(dest="command", required=True)
+@@ -539,7 +837,14 @@ def main(argv: list[str] | None = None) -> int:
+     importer.add_argument("--claude-root", type=Path)
+     importer.add_argument("--historical-map", type=Path)
+     importer.add_argument("--journal", type=Path, help="merge opt-in phase capture from a private journal")
++    reader = commands.add_parser("report", help="replay a private usage snapshot")
++    reader.add_argument("--snapshot", type=Path, required=True)
++    reader.add_argument("--sha256", help="require the original snapshot digest")
++    reader.add_argument("--rollups", action="store_true", help="include milestone and phase totals")
++    reader.add_argument("--prices", type=Path, help="estimate a dated API-equivalent scenario")
+     args = parser.parse_args(argv)
++    if args.command == "report":
++        return replay(args)
+     if args.start >= args.end or not (args.codex_root or args.claude_root or args.journal):
+         parser.error("specify an increasing UTC date window and at least one source root")
+     try:
+diff --git a/skills/coders/SKILL.md b/skills/coders/SKILL.md
+index 44248d7..430e583 100644
+--- a/skills/coders/SKILL.md
++++ b/skills/coders/SKILL.md
+@@ -53,6 +53,16 @@ A lowercase fix subject with an ASCII space after the colon, or a valid `Repairs
+ 
+ Git supplies renamed paths, edit ranges and prior line ownership. A merge contributes an integration event only on its resolution paths, measured against the first parent. Counts measure commit events; a line can change more than once. Unmarked defect corrections are counted under the commit classification their author supplied.
+ 
++## Count development tokens
++
++The scripts below live in this skill's `scripts/` directory in either plugin variant. Run them with Python 3.11 or newer.
++
++- `usage_accounting.py import` recovers observations for the specified Git project and UTC date window from owner-authorized local Claude Code and Codex traces. Put the private snapshot outside the project's worktrees. Add `--journal FILE` to include opted-in capture.
++- `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Use the installed harness lifecycle hooks or stream controller to supply turn evidence.
++- `usage_accounting.py report --snapshot FILE --sha256 DIGEST --rollups` replays the private snapshot and exposes project, milestone, phase and unassigned totals. Add `--prices FILE` for a dated API-equivalent USD scenario. Read the unpriced coverage alongside any amount.
++
++Follow the documented hook setup, privacy and replay guidance. [Development token accounting documentation](https://vasiloglou.github.io/dev-tools/coders.html#count-development-tokens)
++
+ ## Agent versions
+ 
+ Use `coders versions --driver TOOL` to see which CLI and model each role uses. A missing executable or a registry that cannot answer shows unknown. The driver row claims no model, and built-in reviewer defaults are marked. The pool lists configured coders even when absent from PATH. Use `--no-latest` for an offline table.
+diff --git a/skills/coders/scripts/usage_accounting.py b/skills/coders/scripts/usage_accounting.py
+index 39319b0..effc855 100644
+--- a/skills/coders/scripts/usage_accounting.py
++++ b/skills/coders/scripts/usage_accounting.py
+@@ -4,12 +4,14 @@
+ import argparse
+ from collections import Counter, defaultdict
+ from datetime import date, datetime, timezone
++from decimal import Decimal, localcontext
+ from functools import lru_cache
+ from hashlib import sha256
+ import json
+ import os
+ from pathlib import Path, PurePosixPath
+ import re
++import stat
+ import subprocess
+ import sys
+ import tempfile
+@@ -527,6 +529,302 @@ def write_private(path, snapshot):
+     return snapshot
+ 
+ 
++SNAPSHOT_ISSUES = {
++    "unusable_header", "unresolved_scope_files", "unreadable_or_malformed_source",
++    "malformed_rows", "unresolved_scope_rows", "invalid_usage", "snapshot_only",
++    "unsupported_cache_write", "unsupported_source", "unavailable_usage", "duplicate_rows",
++    "conflicting_identity", "conflicting_binding", "excluded_capture_runs", "overlap_suppressed",
++}
++CAPTURE_ISSUES = {
++    "missing_transcript", "unconfigured_trace_root", "outside_trace_root", "unconfirmed_child",
++    "no_matching_native_rows", "missing_review_usage", "invalid_review_usage", "ambiguous_start",
++    "late_child", "unmatched_lifecycle",
++}
++ROLE_VALUES = {
++    "unknown", "implementation", "planning", "verification", "repair", "orchestration",
++    "review", "trial", "subagent",
++}
++MODEL_BASES = {
++    "unknown", "reported", "declared", "pseudonymous_alias", "sampling_or_configured",
++    "transcript_model", "review_result_model",
++}
++PRICE_SOURCES = {
++    "openai": "https://developers.openai.com/api/docs/pricing?latest-pricing=standard",
++    "anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
++}
++LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}")
++PHASE = re.compile(r"phase-[0-9]+[a-z]?")
++TTL = re.compile(r"[1-9][0-9]{0,2}[mh]")
++VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.]+)?")
++AMOUNT = re.compile(r"(?:0|[1-9][0-9]{0,5})(?:\.[0-9]{1,8})?")
++BILLABLE_BUCKETS = BUCKETS[:4]
++
++
++def shape(value, required, optional=()):
++    if (not isinstance(value, dict) or not set(required) <= value.keys()
++            or value.keys() - set(required) - set(optional)):
++        raise ValueError("invalid object shape")
++
++
++def count_map(value, allowed):
++    shape(value, (), allowed)
++    if any(type(count) is not int or count < 0 for count in value.values()):
++        raise ValueError("invalid count")
++
++
++def validate_observations(rows, start, end):
++    required = ("id", "session", "harness", "source_version", "timestamp", "provider",
++                "model", "model_basis", "phase", "role", "scope", "scope_basis", "usage_basis", "tokens")
++    optional = ("milestone", "run", "turn", "tier", "cache_write_ttl")
++    versions = {"codex-exec-json-v1", "claude-stream-result-v1"}
++    if not isinstance(rows, list):
++        raise ValueError("invalid observations")
++    seen = set()
++    for row in rows:
++        shape(row, required, optional)
++        for key in ("id", "session", "run", "turn"):
++            value = row.get(key)
++            if (key == "id" or value is not None) and not SHA.fullmatch(value or ""):
++                raise ValueError("invalid private identifier")
++        if row["id"] in seen:
++            raise ValueError("duplicate observation")
++        seen.add(row["id"])
++        if (row["harness"] not in HARNESSES or row["provider"] not in (None, *PRICE_SOURCES)
++                or row["role"] not in ROLE_VALUES or row["model_basis"] not in MODEL_BASES
++                or row["scope"] not in ("project", "milestone", "phase")
++                or row["scope_basis"] not in ("worktree", "historical_file", "explicit_binding",
++                                              "review_launch", "conflicting_binding")
++                or row["usage_basis"] not in ("observed", "partial")
++                or wanted_time(row["timestamp"], start, end) is None
++                or not (VERSION.fullmatch(row["source_version"]) or row["source_version"] in versions)):
++            raise ValueError("invalid observation metadata")
++        for key, pattern in (("milestone", LABEL), ("phase", PHASE), ("tier", LABEL),
++                             ("cache_write_ttl", TTL)):
++            if row.get(key) is not None and not pattern.fullmatch(row[key]):
++                raise ValueError("invalid observation label")
++        model = row["model"]
++        if model is not None and not (MODEL.fullmatch(model) or re.fullmatch(r"alias-[0-9a-f]{24}", model)):
++            raise ValueError("invalid model")
++        scope_labels = (row.get("milestone") is not None, row["phase"] is not None)
++        if scope_labels != {"project": (False, False), "milestone": (True, False),
++                            "phase": (True, True)}[row["scope"]]:
++            raise ValueError("inconsistent scope binding")
++        tokens = row["tokens"]
++        shape(tokens, BUCKETS)
++        if any(value is not None and (type(value) is not int or value < 0) for value in tokens.values()):
++            raise ValueError("invalid token counter")
++        reasoning, output = tokens["reasoning_output"], tokens["output"]
++        if reasoning is not None and (output is None or reasoning > output):
++            raise ValueError("reasoning exceeds output")
++
++
++def read_snapshot(path, expected):
++    path = path.expanduser()
++    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as source:
++        mode = os.fstat(source.fileno()).st_mode
++        if not stat.S_ISREG(mode) or mode & 0o077:
++            raise ValueError("snapshot must be a private regular file")
++        raw = source.read()
++    if expected is not None and (not SHA.fullmatch(expected) or digest(raw) != expected):
++        raise ValueError("snapshot digest mismatch")
++    snapshot = decode(raw)
++    shape(snapshot, ("schema_version", "start_utc", "end_utc", "capture_date", "observations",
++                     "sources", "issues", "reviews"), ("capture",))
++    if type(snapshot["schema_version"]) is not int or snapshot["schema_version"] != 1 or raw != serialize(snapshot):
++        raise ValueError("invalid snapshot version or encoding")
++    start, end, captured = (date.fromisoformat(snapshot[key]) for key in
++                            ("start_utc", "end_utc", "capture_date"))
++    if (start >= end or (snapshot["start_utc"], snapshot["end_utc"], snapshot["capture_date"])
++            != (start.isoformat(), end.isoformat(), captured.isoformat())):
++        raise ValueError("invalid snapshot window")
++    validate_observations(snapshot["observations"], start, end)
++    count_map(snapshot["issues"], SNAPSHOT_ISSUES)
++    sources = snapshot["sources"]
++    shape(sources, (), HARNESSES)
++    for item in sources.values():
++        shape(item, ("writer", "fingerprints"))
++        if (not VERSION.fullmatch(item["writer"]) or not isinstance(item["fingerprints"], list)
++                or any(not SHA.fullmatch(value) for value in item["fingerprints"])):
++            raise ValueError("invalid source manifest")
++    reviews = snapshot["reviews"]
++    shape(reviews, ("usage_join_status",), ("local_only", "tracked"))
++    if reviews["usage_join_status"] != "not_attempted":
++        raise ValueError("invalid review join status")
++    for basis in ("local_only", "tracked"):
++        tree = reviews.get(basis, {})
++        shape(tree, (), ("milestone", "pull_request"))
++        for group in tree.values():
++            shape(group, (), (*HARNESSES, "unknown"))
++            for counts in group.values():
++                count_map(counts, ("completed", "failed", "other", "ephemeral", "unreadable"))
++    if "capture" in snapshot:
++        capture = snapshot["capture"]
++        shape(capture, ("statuses", "unavailable"), ("retired_worktree_runs", "issues"))
++        count_map(capture["statuses"], ("open", "superseded", "completed", "failed", "interrupted"))
++        count_map({name: capture[name] for name in ("unavailable", "retired_worktree_runs") if name in capture},
++                  ("unavailable", "retired_worktree_runs"))
++        count_map(capture.get("issues", {}), CAPTURE_ISSUES)
++    return snapshot
++
++
++def direct_model(provider, model):
++    if not MODEL.fullmatch(model):
++        return False
++    if provider == "openai":
++        return model.startswith(("gpt-", "o1", "o2", "o3", "o4", "o5", "o6", "o7", "o8", "o9", "codex-"))
++    return provider == "anthropic" and model.startswith("claude-")
++
++
++def ttl_minutes(ttl):
++    return int(ttl[:-1]) * (60 if ttl[-1] == "h" else 1)
++
++
++def read_prices(path):
++    raw = path.expanduser().read_bytes()
++    card = decode(raw)
++    shape(card, ("schema_version", "scenario_date", "currency", "unit", "rates"))
++    scenario = date.fromisoformat(card["scenario_date"])
++    if (type(card["schema_version"]) is not int or card["schema_version"] != 1
++            or card["currency"] != "USD" or card["unit"] != "per_million_tokens"
++            or card["scenario_date"] != scenario.isoformat() or not isinstance(card["rates"], list)):
++        raise ValueError("invalid pricing scenario")
++    rates = {}
++    for rate in card["rates"]:
++        shape(rate, ("provider", "model", "tier", "source_url", "effective_as_of",
++                     "fresh_input", "cache_read", "output", "cache_write_by_ttl"))
++        key = (rate["provider"], rate["model"], rate["tier"])
++        effective = date.fromisoformat(rate["effective_as_of"])
++        if (key in rates or PRICE_SOURCES.get(key[0]) != rate["source_url"] or rate["source_url"] is None
++                or not direct_model(key[0], key[1]) or not LABEL.fullmatch(key[2])
++                or rate["effective_as_of"] != effective.isoformat() or effective > scenario):
++            raise ValueError("invalid or duplicate rate identity")
++        writes = rate["cache_write_by_ttl"]
++        if (not isinstance(writes, dict) or any(not TTL.fullmatch(ttl) for ttl in writes)
++                or any(not AMOUNT.fullmatch(value) for value in
++                       (rate["fresh_input"], rate["cache_read"], rate["output"], *writes.values()))):
++            raise ValueError("invalid rate amount")
++        normalized_writes = {ttl_minutes(ttl): amount for ttl, amount in writes.items()}
++        if len(normalized_writes) != len(writes):
++            raise ValueError("duplicate cache-write duration")
++        rates[key] = {**rate, "cache_write_by_ttl": normalized_writes}
++    metadata = {key: card[key] for key in ("scenario_date", "currency", "unit")}
++    metadata.update(label="API-equivalent estimate", rate_card_sha256=digest(raw),
++                    sources=[{key: rate[key] for key in ("provider", "model", "tier", "source_url", "effective_as_of")}
++                             for _, rate in sorted(rates.items())])
++    return rates, metadata
++
++
++def price_event(row, rates):
++    if (not row["provider"] or not row["model"] or not direct_model(row["provider"], row["model"])
++            or row["model_basis"] not in {"reported", "transcript_model", "review_result_model"}):
++        return None, "unmeasured_model"
++    if row.get("tier") is None:
++        return None, "missing_tier"
++    rate = rates.get((row["provider"], row["model"], row["tier"]))
++    if rate is None:
++        return None, "missing_rate"
++    tokens = row["tokens"]
++    if any(tokens[bucket] is None for bucket in BILLABLE_BUCKETS):
++        return None, "unknown_tokens"
++    write = Decimal(0)
++    if tokens["cache_write"]:
++        ttl = row.get("cache_write_ttl")
++        if ttl is None:
++            return None, "missing_cache_write_ttl"
++        price = rate["cache_write_by_ttl"].get(ttl_minutes(ttl))
++        if price is None:
++            return None, "missing_cache_write_rate"
++        write = Decimal(price) * tokens["cache_write"]
++    subtotal = write + sum(Decimal(rate[bucket]) * tokens[bucket]
++                           for bucket in ("fresh_input", "cache_read", "output"))
++    return subtotal / 1_000_000, None
++
++
++def usd(amount):
++    return format(amount.normalize(), "f")
++
++
++def price_summary(events, rates):
++    by_provider, unpriced = defaultdict(Decimal), Counter()
++    priced = 0
++    unpriced_rows = []
++    # Precision covers an arbitrary-sized accepted counter, rate and aggregate.
++    digits = max((len(str(row["tokens"][name] or 0)) for row in events for name in BILLABLE_BUCKETS), default=1)
++    with localcontext() as context:
++        context.prec = digits + len(str(len(events))) + 16
++        for row in events:
++            amount, reason = price_event(row, rates)
++            if reason:
++                unpriced[reason] += 1
++                unpriced_rows.append(row)
++            else:
++                by_provider[row["provider"]] += amount
++                priced += 1
++        return {"estimated_usd": usd(sum(by_provider.values(), Decimal(0))) if priced else None,
++                "by_provider": {provider: usd(amount) for provider, amount in by_provider.items()},
++                "priced_observations": priced, "unpriced": dict(unpriced),
++                "unpriced_tokens": summarize(unpriced_rows)}
++
++
++def scope_totals(events, rates):
++    roles = defaultdict(list)
++    for row in events:
++        roles[(row["role"], row["harness"], row["provider"] or "unknown",
++               row["model"] or "unknown", row["model_basis"])].append(row)
++    result = {"observations": len(events), "tokens": summarize(events), "by_role_model": [
++        {"role": role, "harness": harness, "provider": provider, "model": model,
++         "model_basis": basis, "observations": len(rows), "tokens": summarize(rows)}
++        for (role, harness, provider, model, basis), rows in sorted(roles.items())
++    ]}
++    if rates is not None:
++        result["pricing"] = price_summary(events, rates)
++    return result
++
++
++def rollup(events, rates):
++    milestones, phases, unassigned = defaultdict(list), defaultdict(list), []
++    for row in events:
++        milestone, phase = row.get("milestone"), row["phase"]
++        if milestone is None:
++            unassigned.append(row)
++            continue
++        milestones[milestone].append(row)
++        if phase is not None:
++            phases[(milestone, phase)].append(row)
++    return {
++        "project": scope_totals(events, rates),
++        "milestones": [
++            {"milestone": name, **scope_totals(rows, rates),
++             "unassigned_phase": scope_totals([row for row in rows if row["phase"] is None], rates)}
++            for name, rows in sorted(milestones.items())
++        ],
++        "phases": [{"milestone": name, "phase": phase, **scope_totals(rows, rates)}
++                   for (name, phase), rows in sorted(phases.items())],
++        "unassigned": scope_totals(unassigned, rates),
++    }
++
++
++def replay(args):
++    try:
++        snapshot = read_snapshot(args.snapshot, args.sha256)
++    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
++        print("usage accounting: invalid private snapshot or digest", file=sys.stderr)
++        return 1
++    result = report(snapshot)
++    rates = None
++    if args.prices:
++        try:
++            rates, metadata = read_prices(args.prices)
++        except (OSError, ValueError, TypeError, OverflowError, RecursionError):
++            print("usage accounting: invalid pricing scenario", file=sys.stderr)
++            return 1
++        result["pricing"] = {**metadata, **price_summary(snapshot["observations"], rates)}
++    if args.rollups:
++        result["rollups"] = rollup(snapshot["observations"], rates)
++    sys.stdout.buffer.write(serialize(result))
++    return 0
++
++
+ def main(argv: list[str] | None = None) -> int:
+     parser = argparse.ArgumentParser(description=__doc__)
+     commands = parser.add_subparsers(dest="command", required=True)
+@@ -539,7 +837,14 @@ def main(argv: list[str] | None = None) -> int:
+     importer.add_argument("--claude-root", type=Path)
+     importer.add_argument("--historical-map", type=Path)
+     importer.add_argument("--journal", type=Path, help="merge opt-in phase capture from a private journal")
++    reader = commands.add_parser("report", help="replay a private usage snapshot")
++    reader.add_argument("--snapshot", type=Path, required=True)
++    reader.add_argument("--sha256", help="require the original snapshot digest")
++    reader.add_argument("--rollups", action="store_true", help="include milestone and phase totals")
++    reader.add_argument("--prices", type=Path, help="estimate a dated API-equivalent scenario")
+     args = parser.parse_args(argv)
++    if args.command == "report":
++        return replay(args)
+     if args.start >= args.end or not (args.codex_root or args.claude_root or args.journal):
+         parser.error("specify an increasing UTC date window and at least one source root")
+     try:
+diff --git a/skills/coders/scripts/usage_capture.py b/skills/coders/scripts/usage_capture.py
+index 6bbbec2..2810d14 100644
+--- a/skills/coders/scripts/usage_capture.py
++++ b/skills/coders/scripts/usage_capture.py
+@@ -66,7 +66,7 @@ def transaction(location, worktree):
+ 
+ 
+ def arm(location, repo, milestone, phase, role):
+-    if not SLUG.fullmatch(milestone) or not PHASE.fullmatch(phase) or role not in ROLES:
++    if not SLUG.fullmatch(milestone) or (phase is not None and not PHASE.fullmatch(phase)) or role not in ROLES:
+         raise ValueError("invalid milestone, phase or role")
+     worktree = history.git_owner(repo.resolve())
+     if worktree is None:
+@@ -99,8 +99,8 @@ def start_run(state, key, harness, session, turn, at, role=None):
+ 
+ 
+ def annotate(row, run, role=None):
+-    return {**row, "milestone": run["milestone"], "phase": run["phase"], "scope": "phase",
+-            "scope_basis": "explicit_binding", "role": role or run["role"], "run": run["id"]}
++    return {**row, "milestone": run["milestone"], "phase": run["phase"],
++            "scope": "phase" if run["phase"] else "milestone", "scope_basis": "explicit_binding", "role": role or run["role"], "run": run["id"]}
+ 
+ 
+ def measure_trace(harness, raw_path, root, worktree, run, ended, event, child=False):
+@@ -312,7 +312,7 @@ def main(argv=None):
+     armer.add_argument("--journal", type=Path, required=True)
+     armer.add_argument("--repo", type=Path, default=Path.cwd())
+     armer.add_argument("--milestone", required=True)
+-    armer.add_argument("--phase", required=True)
++    armer.add_argument("--phase", help="omit for work spanning the milestone")
+     armer.add_argument("--role", choices=ROLES, default="implementation")
+     observer = sub.add_parser("hook")
+     observer.add_argument("--journal", type=Path, required=True)
+diff --git a/tests/test_usage_capture.py b/tests/test_usage_capture.py
+index fe809f2..7de0769 100644
+--- a/tests/test_usage_capture.py
++++ b/tests/test_usage_capture.py
+@@ -116,6 +116,16 @@ class CaptureTest(unittest.TestCase):
+         self.assertEqual(report["totals"]["fresh_input"]["known"], 80)
+         self.assertEqual(report["coverage"]["assigned_by_phase"], {"phase-1": 1, "phase-2": 1})
+ 
++    def test_milestone_only_capture(self):
++        self.invoke(CAPTURE, ["arm", "--journal", self.journal, "--repo", self.repo,
++                              "--milestone", "fixture", "--role", "planning"])
++        self.hook("codex", "UserPromptSubmit")
++        trace = self.codex_trace("turn-a", "response-a", 40)
++        self.hook("codex", "Stop", path=trace)
++        observation = self.state()["runs"][0]["observations"][0]
++        self.assertEqual((observation["scope"], observation["milestone"], observation["phase"],
++                          observation["role"]), ("milestone", "fixture", None, "planning"))
++
+     def test_conflicting_phase_bindings_remain_unassigned(self):
+         self.arm("phase-1")
+         self.hook("codex", "UserPromptSubmit")
+diff --git a/tests/test_usage_reporting.py b/tests/test_usage_reporting.py
+new file mode 100644
+index 0000000..1832fc5
+--- /dev/null
++++ b/tests/test_usage_reporting.py
+@@ -0,0 +1,162 @@
++"""Verify replay, independently calculated price scenarios and installed scripts."""
++
++from hashlib import sha256
++import json
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import tempfile
++import unittest
++
++
++ROOT = Path(__file__).resolve().parents[1]
++SCRIPT = ROOT / "skills/coders/scripts/usage_accounting.py"
++RATES = ROOT / "examples/token-accounting-api-rates.json"
++
++
++def canonical(obj):
++    return (json.dumps(obj, indent=2, sort_keys=True) + "\n").encode()
++
++
++def event(label, provider, model, *, milestone="accounting", phase="phase-1", basis="reported",
++          tier="standard_short", ttl=None, tokens=(100, 40, 10, 20, 5)):
++    return {
++        "id": sha256(label.encode()).hexdigest(), "session": None,
++        "source_version": "0.174.0-alpha.17" if provider == "openai" else "2.1.334", "timestamp": "2026-12-06T12:00:00+00:00",
++        "harness": "codex" if provider == "openai" else "claude",
++        "provider": provider, "model": model, "model_basis": basis, "tier": tier, "cache_write_ttl": ttl,
++        "milestone": milestone, "phase": phase, "role": "implementation",
++        "scope": "phase" if phase else "milestone" if milestone else "project", "scope_basis": "explicit_binding",
++        "usage_basis": "observed",
++        "tokens": dict(zip(("fresh_input","cache_read","cache_write","output","reasoning_output"), tokens)),
++    }
++
++
++class UsageReportTest(unittest.TestCase):
++    def setUp(self):
++        self.directory = tempfile.TemporaryDirectory()
++        self.addCleanup(self.directory.cleanup)
++        self.base = Path(self.directory.name)
++        self.snapshot = self.base / "snapshot.json"
++        self.observations = [
++            event("openai", "openai", "gpt-6.2-sol", ttl="30m"),
++            event("anthropic", "anthropic", "claude-opus-4-8", phase="phase-2", ttl="5m",
++                  tokens=(50,40,10,10,3)),
++            event("unknown-ttl", "anthropic", "claude-opus-4-8", phase=None, milestone=None,
++                  tokens=(1,2,3,4,None)),
++            event("unknown-tier", "openai", "gpt-6.2-sol", milestone="other", tier=None, ttl="30m",
++                  tokens=(7,2,0,11,1)),
++            event("declared", "openai", "gpt-6.2-sol", basis="declared", ttl="30m",
++                  tokens=(5,0,0,3,1)),
++            event("missing-rate", "openai", "gpt-6.2-terra", ttl="30m", tokens=(3,0,0,2,1)),
++            event("unknown-output", "anthropic", "claude-opus-4-8", ttl="5m",
++                  tokens=(2,0,0,None,None)),
++        ]
++        self.data = {"schema_version":1, "start_utc":"2026-12-06", "end_utc":"2026-12-07",
++                     "capture_date":"2026-12-07", "sources":{}, "observations":self.observations,
++                     "issues":{}, "reviews":{"usage_join_status":"not_attempted"}}
++        self.write()
++
++    def write(self):
++        self.snapshot.write_bytes(canonical(self.data))
++        self.snapshot.chmod(0o600)
++
++    def call(self, *args, script=SCRIPT):
++        return subprocess.run([sys.executable,str(script),"report","--snapshot",str(self.snapshot),
++                               *map(str,args)], cwd=self.base, capture_output=True, text=True)
++
++    def test_api_equivalent_arithmetic_and_coverage(self):
++        outcome = self.call("--rollups","--prices",RATES)
++        self.assertEqual(outcome.returncode,0,outcome.stderr)
++        report=json.loads(outcome.stdout)
++        amounts=report["pricing"]
++        self.assertEqual(amounts["estimated_usd"],"0.0010115")
++        self.assertEqual(amounts["by_provider"],{"anthropic":"0.0005825","openai":"0.000429"})
++        self.assertEqual(amounts["priced_observations"],2)
++        self.assertEqual(amounts["unpriced"],{"missing_cache_write_ttl":1,"missing_rate":1,
++                                            "missing_tier":1,"unknown_tokens":1,"unmeasured_model":1})
++        self.assertEqual(report["totals"]["fresh_input"],{"known":168,"unknown_rows":0})
++        self.assertEqual(report["totals"]["output"],{"known":50,"unknown_rows":1})
++        rollups=report["rollups"]
++        self.assertEqual(rollups["project"]["observations"],7)
++        self.assertEqual(rollups["unassigned"]["observations"],1)
++        self.assertEqual([(row["milestone"],row["phase"],row["observations"]) for row in rollups["phases"]],
++                         [("accounting","phase-1",4),("accounting","phase-2",1),("other","phase-1",1)])
++
++    def test_identical_replay_from_both_installed_copies(self):
++        expected=sha256(self.snapshot.read_bytes()).hexdigest()
++        reference=self.call("--sha256",expected)
++        self.assertEqual(reference.returncode,0,reference.stderr)
++        for plugin in ("dvtm","dvtp"):
++            installed = self.base / plugin / "skills/coders/scripts"
++            installed.mkdir(parents=True)
++            copy = installed / SCRIPT.name
++            shutil.copyfile(ROOT / "plugins" / plugin / "skills/coders/scripts" / SCRIPT.name, copy)
++            output=self.call("--sha256",expected,script=copy)
++            self.assertEqual(output.returncode,0,output.stderr)
++            self.assertEqual(output.stdout,reference.stdout)
++        self.assertEqual(self.call("--sha256","0"*64).returncode,1)
++
++    def test_milestone_only_rollup_and_no_price(self):
++        self.observations[:] = [
++            event("milestone", "openai", "gpt-6.2-sol", phase=None, tier=None),
++        ]
++        self.write()
++        outcome = self.call("--rollups", "--prices", RATES)
++        self.assertEqual(outcome.returncode, 0, outcome.stderr)
++        report = json.loads(outcome.stdout)
++        self.assertIsNone(report["pricing"]["estimated_usd"])
++        self.assertEqual(report["coverage"]["unassigned_phase"], 1)
++        rollups = report["rollups"]
++        self.assertEqual(rollups["milestones"][0]["unassigned_phase"]["observations"], 1)
++        self.assertEqual(rollups["unassigned"]["observations"], 0)
++        self.assertEqual(rollups["phases"], [])
++
++    def test_replay_timestamp_and_equivalent_cache_duration(self):
++        row = event("claude", "anthropic", "claude-opus-4-8", ttl="60m")
++        row["timestamp"] = "2026-12-06T12:00:00Z"
++        self.observations[:] = [row]
++        self.write()
++        outcome = self.call("--prices", RATES)
++        self.assertEqual(outcome.returncode, 0, outcome.stderr)
++        pricing = json.loads(outcome.stdout)["pricing"]
++        self.assertEqual(pricing["estimated_usd"], "0.00112")
++        row["cache_write_ttl"] = "10m"
++        self.write()
++        outcome = self.call("--prices", RATES)
++        self.assertEqual(json.loads(outcome.stdout)["pricing"]["unpriced"],
++                         {"missing_cache_write_rate": 1})
++
++    def test_wrong_provider_and_scope_bindings(self):
++        self.observations[:] = [event("wrong-provider", "anthropic", "gpt-6.2-sol", ttl="5m")]
++        self.write()
++        outcome = self.call("--prices", RATES)
++        self.assertEqual(outcome.returncode, 0, outcome.stderr)
++        pricing = json.loads(outcome.stdout)["pricing"]
++        self.assertEqual(pricing["unpriced"], {"unmeasured_model": 1})
++        self.assertEqual(pricing["unpriced_tokens"]["fresh_input"]["known"], 100)
++        self.observations[0]["scope"] = "project"
++        self.write()
++        self.assertEqual(self.call().returncode, 1)
++
++    def test_pending_capture_statuses_replay(self):
++        self.data["capture"] = {"statuses": {"open": 1, "superseded": 1},
++                                "unavailable": 2, "issues": {"ambiguous_start": 1}}
++        self.write()
++        outcome = self.call()
++        self.assertEqual(outcome.returncode, 0, outcome.stderr)
++        self.assertEqual(json.loads(outcome.stdout)["coverage"]["capture"], self.data["capture"])
++
++    def test_invalid_privacy_and_counter_shapes_are_refused(self):
++        self.observations[0]["tokens"]["output"]=-1
++        self.write()
++        invalid=self.call("--rollups")
++        self.assertEqual(invalid.returncode,1)
++        self.assertEqual(invalid.stdout,"")
++        self.observations[0]["tokens"]["output"]=20
++        self.data["issues"]["PRIVATE-SYNTHETIC-MARKER"]="/fixture/private/raw"
++        self.write()
++        leaked=self.call()
++        self.assertEqual(leaked.returncode,1)
++        self.assertNotIn("PRIVATE-SYNTHETIC-MARKER",leaked.stdout+leaked.stderr)

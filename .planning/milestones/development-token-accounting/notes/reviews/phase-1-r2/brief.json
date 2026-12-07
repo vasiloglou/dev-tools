@@ -1,0 +1,119 @@
+{
+  "base": "4c72fa219e184486a962814dd26fa3bda0f86792",
+  "claims": [
+    "Fixture controls detect wrong evidence rather than accepting invalid quantities or identities",
+    "The bounded pilot distinguishes measured availability from unimplemented phase binding and review joins"
+  ],
+  "created": "2026-12-07T00:49:58.449451+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "b2ee7248c1ec3f5fe86b9a66a621370969232076745ce02f3a8df3e8f1e4bb16"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/README.md",
+      "sha256": "4eabfbdb47c415eaf31867c47812a61c98f2efdd84aab2af4e7616407478cb7a"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/expected.json",
+      "sha256": "1386e633d560ad242241a8ea5ff51fd58aa2dab34027524e1b1c145ce259f4ee"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-buckets.json",
+      "sha256": "d79b8b9bc5e4caa33eef80ffa482c99358043661b807a6c8ad7d56f6fcbc66fa"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-interrupted.json",
+      "sha256": "c020458d3384255a5650f5764ef682fc614e847f0139dcc2f850c5e7bfca6308"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-priced.json",
+      "sha256": "2bba3076281fbe005446371156d5dfe4cd2ec738568208ccacb9862ba2a4ec57"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/claude-repeated.json",
+      "sha256": "475ac3018f54978e5fa23c9e8c278075f8e4f043f45c55a0349d21de74c88dae"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-attribution.json",
+      "sha256": "6cce54e1996ca9c8fa1c7a3438222bc83f65468e159cb27bc83a3c4678e08a5b"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-buckets.json",
+      "sha256": "02e308cf9b898661935fe7a969a1c091cab310ab855b859805f0fa218c8c2736"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-cache-write.json",
+      "sha256": "2582b09a6d7fedee446d455934264a77f18252cb47af8b235a5a0fbf8b7bd479"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/inputs/codex-repeated.json",
+      "sha256": "7182af45c5cd5a5871c0b795a342527d113a1bd4aad8c8b191b31c09e82ad05d"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/review_controls.py",
+      "sha256": "d4cd1a9580a9217930126037736ff95961154f58f60f58488d3e92944bba24f0"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-corpus/verify.py",
+      "sha256": "4305b3f538ff30cb734bd08b2097f6290e39d9e4831ca531e3db3612e88ab2d9"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-gate.md",
+      "sha256": "ef171fd304b28de45d2ec8f19186f326ba055949c75769322e8462f6a79c0f05"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-pilot.json",
+      "sha256": "9f9d677c689766f3caeb95218c7fe993e0ee90a9a2e95bcc2ccfc4a8717acd7e"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-pilot.md",
+      "sha256": "c7c9de870a5dda72904e0752e3899f0e9fbadd9c2248dce0c3bdb3d9285eb023"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-pilot.py",
+      "sha256": "91c2157d394c53635c76fd011bc1cc9ab60bdda8197a5f3fd031efc9ae75828f"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-reach-start.json",
+      "sha256": "3e2ae2e1d5d71396f4a60e05ae36af9cf24c5c1366ee9b3861db0d5edea231b9"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-spec.md",
+      "sha256": "5f083aea231da1d4474667982dc26a029cecc93bad82fe5b420f30d35de1f11c"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "18bbac261d67be79d9fe67ecac20406669bbfbfbeb7b79025262a782144e5d49"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "cf5d7fb5b862b7ab58e45b40120e91ca5732e226d94d926d1d58342bfb3be15c"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "756ea8e3f22a91c0d44854bf7b35edf4ec18d9b4731aa801aeedb70a43bba926"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-1-r1/review.md",
+      "sha256": "be73049bee6a91fa263f978aae8aedd2c59e77da3e807ca9fcfdc34e9e1e4ee7"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-1-r1/run.json",
+      "sha256": "babb556abfe80ace6cc097d359236758f8e9e03fce318230f618496cce010677"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/source-contract.md",
+      "sha256": "4c6e48517f035130c3e1057109f7b2e95f4d57cc55e8eeee35716727ef821971"
+    }
+  ],
+  "head": "0a24447f1634da00e45d1798a57c2b51070c69ed",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Did the Phase 1 review repairs close the material findings for the pinned synthetic and retained-source evidence? Read the first findings ledger and review the repaired code and neighboring cases. Execute ./check-packet to verify digests and run synthetic controls. Consider whether a new legal synthetic input refutes the claims. Private trace data and tools outside this packet are outside scope.",
+  "subject": "phase",
+  "version": 1
+}

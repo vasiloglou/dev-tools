@@ -1,0 +1,66 @@
+{
+  "base": "811218aa2dc062721cf93bfb38e06a0f4dfaf5e4",
+  "claims": [
+    "C3 captures both interactive routes and both review streams, with scoped phase boundaries and truthful unavailable evidence"
+  ],
+  "created": "2026-12-07T01:21:39.733944+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "abfc3289f68ef64e8209ddf4fec95f6294663894a1abdc43364946bb8e5fdc9a"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "23c32e0f6c7dc4a1aad7b0202e74643a6288bfe77d21bde195ad0a414482ab56"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-3-gate.md",
+      "sha256": "b4b84e43be891c1379c0636f24b581346a2f57ae945cff81a5d7dabc55316f29"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-3-live-evidence.json",
+      "sha256": "9e2174e79d4dfb17aeb3e69d952ebca3c3595ae5327388068661186b85c92232"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-3-spec.md",
+      "sha256": "c46ab4acf6a3bead92fe9fc7e5ff0bf5725849c174c9e0df038e9640c76e7fa9"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-3-stream-witness.py",
+      "sha256": "c735fef80b97e0503251517e86712e3582f7dd31838a2c36c69ad32de773ab98"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "d0bb6d812c4e90e51125d492f802f07ef44caa77d04b54c86f6fb6c1e2ade20e"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "e356454c2b9d6823325967c5aafe37221086127d40ef70d5d93475af232790ea"
+    },
+    {
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "sha256": "ed601ff8495ba9f59d1dc03a1b87ac5242030b8fe30b051dea934a8cbabd5d29"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "e0130b431bea4634b03243d1db799c26cc781134b1b9b70f6da46a9a8d9f80cc"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "8d433fd547b2dfb308ab5ce6cd3505095205196ed5be2b659dab154b0f2f5cee"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "7bfe8ee4918957fb716a49d94ebef7adc67d44263bec19d904bf9a3e9d2e5fb9"
+    }
+  ],
+  "head": "ff431924c65a3760b2050cfc0d1e2c35e105a19d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the Stage 3 product change substantiate scoped capture, lifecycle outcomes, overlapping history and review-text compatibility? Run ./check-packet and probe synthetic cases only. Do not run the live witness driver or open any private trace sources.",
+  "subject": "phase",
+  "version": 1
+}

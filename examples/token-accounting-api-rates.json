@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "currency": "USD",
+  "unit": "per_million_tokens",
+  "scenario_date": "2026-12-06",
+  "rates": [
+    {
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "tier": "standard_short",
+      "source_url": "https://developers.openai.com/api/docs/pricing?latest-pricing=standard",
+      "effective_as_of": "2026-12-06",
+      "fresh_input": "2.00",
+      "cache_read": "0.10",
+      "output": "10.00",
+      "cache_write_by_ttl": {"30m": "2.50", "12h": "5.00"}
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-4-8",
+      "tier": "standard_short",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "effective_as_of": "2026-12-06",
+      "fresh_input": "5.00",
+      "cache_read": "0.50",
+      "output": "25.00",
+      "cache_write_by_ttl": {"5m": "6.25", "1h": "10.00"}
+    }
+  ]
+}

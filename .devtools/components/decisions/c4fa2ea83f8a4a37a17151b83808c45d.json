@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse usage_accounting normalization and privacy conventions, and add an independent transactional lifecycle journal.",
+  "files": [
+    "skills/coders/scripts/usage_capture.py"
+  ],
+  "receipts": [
+    "c1217b23ecf54c3bb65932abae2cb816"
+  ],
+  "version": 1,
+  "id": "c4fa2ea83f8a4a37a17151b83808c45d"
+}
