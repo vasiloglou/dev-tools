@@ -214,7 +214,7 @@ def normalized(harness, observation, at, basis):
     }
 
 
-def read_file(harness, path, roots, mappings, start, end, issues):
+def read_file(harness, path, roots, mappings, start, end, issues, *, window_fingerprint=False):
     observations = []
     metadata = {}
     try:
@@ -251,6 +251,9 @@ def read_file(harness, path, roots, mappings, start, end, issues):
         issues["unreadable_or_malformed_source"] += 1
         return None, observations
     checksum = digest(raw)
+    # Keep the full file digest for historical mappings. Backfill fingerprints
+    # only the project rows in its window and the Codex session metadata.
+    bounded = sha256(first if harness == "codex" else b"") if window_fingerprint else None
     matched_activity = False
     had_snapshot = had_native = False
     codex_basis = scope(metadata.get("cwd"), roots, mappings, checksum)
@@ -281,6 +284,8 @@ def read_file(harness, path, roots, mappings, start, end, issues):
                 issues["unresolved_scope_rows"] += 1
             continue
         matched_activity = True
+        if bounded is not None:
+            bounded.update(line + b"\n")
         if not relevant:
             continue
         try:
@@ -299,7 +304,8 @@ def read_file(harness, path, roots, mappings, start, end, issues):
             observations.append(item)
     if had_snapshot and not had_native:
         issues["snapshot_only"] += 1
-    return checksum if matched_activity else None, observations
+    fingerprint = checksum if bounded is None else bounded.hexdigest()
+    return fingerprint if matched_activity else None, observations
 
 
 def review_patterns():
@@ -443,7 +449,7 @@ def merge_capture(journal, repo, roots, observations, start, end, issues):
                        "retired_worktree_runs": retired, "issues": dict(reasons)}
 
 
-def build_snapshot(args):
+def build_snapshot(args, *, window_fingerprints=False):
     repo = Path(os.fsdecode(git(args.repo, "rev-parse", "--show-toplevel")).strip()).resolve()
     roots, mappings = worktree_roots(repo), historical_map(repo, args.historical_map)
     destination = args.snapshot.expanduser().absolute().resolve()
@@ -457,9 +463,10 @@ def build_snapshot(args):
         manifest = set()
         source_issues = Counter()
         for path in source_paths(harness, root, roots, mappings):
-            checksum, observed = read_file(harness, path, roots, mappings, args.start, args.end, source_issues)
-            if checksum:
-                manifest.add(checksum)
+            fingerprint, observed = read_file(harness, path, roots, mappings, args.start, args.end, source_issues,
+                                              window_fingerprint=window_fingerprints)
+            if fingerprint:
+                manifest.add(fingerprint)
             observations.extend(observed)
         sources[harness] = {"writer": WRITERS[harness], "fingerprints": sorted(manifest)}
         issues.update(source_issues)
@@ -904,14 +911,23 @@ def _write_digest_receipt(path, expected):
     return stored[:-1].decode("ascii")
 
 
+def _backfill_paths(configured, revision):
+    """Keep readable names when they fit both artifacts, or use a bounded name."""
+    directory = next(parent for parent in configured.parents if parent.is_dir())
+    limit = os.pathconf(directory, "PC_NAME_MAX")
+    name = f"{configured.stem}.{revision}{configured.suffix}"
+    if 0 < limit < len(os.fsencode(name + ".sha256")):
+        namespace = digest(os.fsencode(configured.name) + b"\0" + revision.encode("ascii"))
+        name = f"usage-{namespace}.json"
+    return configured.with_name(name), configured.with_name(name + ".sha256")
+
+
 def verified_backfill(settings):
     """Retain immutable backfill versions and replay using the saved digest."""
-    snapshot = build_snapshot(settings)
+    snapshot = build_snapshot(settings, window_fingerprints=True)
     evidence = {key: value for key, value in snapshot.items() if key != "capture_date"}
     revision = digest(serialize(evidence))
-    configured = settings.snapshot
-    path = configured.with_name(f"{configured.stem}.{revision}{configured.suffix}")
-    receipt = path.with_name(path.name + ".sha256")
+    path, receipt = _backfill_paths(settings.snapshot, revision)
     expected = report(write_private(path, snapshot))
     saved_digest = _write_digest_receipt(receipt, expected["snapshot_sha256"])
     replayed = read_snapshot(path, saved_digest)
