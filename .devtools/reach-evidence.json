@@ -119,6 +119,23 @@
         "stdout": ""
       }
     },
+    "2205375c2730321130976894edb3c348b684bcf3945e3feecd0383011731067d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The configured build root verifies the packaged files at both revisions. It does not exercise the marked sync arm. Phase 1 exercises malformed receipt handling plus ordinary apply and historical receipt controls in tests/test_sync.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2c40bdb1579187c0a839041f7de69077325072cf7b23d5c86cc99c3ecf78a830": {
       "base": {
         "argv": [
@@ -519,6 +536,23 @@
         "stdout": ""
       },
       "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7385be4af1a0f173fb70c4daeb33981ed095049e90f7d83b024797ed33a049bc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The configured build root verifies the packaged files at both revisions. It does not exercise the marked sync arm. Phase 1 exercises malformed receipt handling plus ordinary apply and historical receipt controls in tests/test_sync.py.",
       "head": {
         "argv": [
           "--check"

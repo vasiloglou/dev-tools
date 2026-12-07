@@ -1,0 +1,121 @@
+{
+  "base": "92c5717",
+  "claims": [
+    "C1: both reproduced failure paths are repaired through their public commands with baseline cases and healthy controls."
+  ],
+  "created": "2026-12-07T04:45:03.624843+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "ea9424d48f55d7fff6ea26fb6615884978418075839f516a7025be1e8e98a064"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "ee10896c04484fc22c4f4a9eeb2d098ccbbb2567aed37e5084a79041c604c8c4"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/python-safety-contracts-plan.md",
+      "sha256": "5ee74dcf3b63e064792b92d0254dc52b81d7ae1a12681ed701873fae75478192"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "286efde49a317bfa3895b15a1e782bc090c5ba40f71ca0f9c6eaae470d1dfb68"
+    },
+    {
+      "path": "devtools/sync.py",
+      "sha256": "70df4dd49851d75c32f1750f0c1c4ada905a94db404e2f59ca76d45e6e5573ae"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "3e2aefeb481b5c95fe6bd4bb027e398c227344794ff7d0d9956481640267d2c6"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "98fe84ca20ed9113c06e613dae7eab2cfc75836baea9c74c34a408905580359a"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/reach_gate.py",
+      "sha256": "fd3dedef1e84f46b6dfd1ee9bb3a72c224850cfaf40e4c71ffe8fe9a6120010b"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "b386081e37f192e69407569c19968d4a96df2b4e613700e57c87f3ed2d7d5f08"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/reach_gate.py",
+      "sha256": "fd3dedef1e84f46b6dfd1ee9bb3a72c224850cfaf40e4c71ffe8fe9a6120010b"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_gate.py",
+      "sha256": "fd3dedef1e84f46b6dfd1ee9bb3a72c224850cfaf40e4c71ffe8fe9a6120010b"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/plan-r5/BRIEF.md",
+      "sha256": "dfc45f4378ee859836f0e6f128dd7dedf39dee9a650cf74a2e3ddc0e4d4d4570"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/plan-r5/FINDINGS.md",
+      "sha256": "e4de1d3052a7d58436903459c7995b71859d5abbdf643328a4ed6375f4527530"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/plan-r5/brief.json",
+      "sha256": "d65c37fc2889071cad11c00ef87bbef7261fe678f38203d667928fc42750850e"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/plan-r5/review.md",
+      "sha256": "6bc252bd8c31f963e555039a333825a89f1c0fc1c08b9e556a7afc02d2a6fdac"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/plan-r5/run.json",
+      "sha256": "1dbbc8c09f51e7f7710bfc727b12ec786b6d3c49bf44841c46cd04818ce6e6d7"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/plan-r6/BRIEF.md",
+      "sha256": "c2a3e41e88b48ea953839ed37e48f816771e70ba495f84d1c5db6c7d8d6b35f5"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/plan-r6/FINDINGS.md",
+      "sha256": "3e3e3fa8a78a6462982fcddaf04990b34744c97dfd8a7a88f08211447af12cde"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/plan-r6/brief.json",
+      "sha256": "9ef4103d15bd0c1db6946caece12606669244669546786bd6048a3dc887b48bb"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/plan-r6/review.md",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/reviews/plan-r6/run.json",
+      "sha256": "cc74215240dd649c43d15f1ead6a48c7fb43edc503fd4630cfbde71035c2fdcc"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-1-spec.md",
+      "sha256": "cc29d833ad3885fa5ed7339939580a762fc69930515f3e8d9bc4d7a3a09b8540"
+    },
+    {
+      "path": ".planning/milestones/python-safety-contracts/notes/phase-1-corpus/answers.md",
+      "sha256": "1f8e5a1c02965e8ead84299725a51d25f72e7fa3a3655ed1e812689e2bfa2d69"
+    }
+  ],
+  "head": "92c571750ad5190b4cbac58735bb0ee21fef38d2",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/plan-r5/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/plan-r5/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/plan-r5/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/plan-r5/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/plan-r5/run.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/plan-r6/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/plan-r6/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/plan-r6/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/plan-r6/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-safety-contracts/notes/reviews/plan-r6/run.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Independently review the Phase 1 product changes and locked cases S1\u2013R4. Can a corrupt receipt still escape from a public command, or can report publication change the previous destination, leak a file, or lose an existing contract? The plan amendment is a separate review; judge Phase 1 only.",
+  "subject": "phase",
+  "version": 1
+}

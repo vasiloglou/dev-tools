@@ -10,8 +10,8 @@ Proposed on 2026-12-06. Claude Code recommends approval of the plan at SHA-256 `
 
 | Phase | Deliverable | Status |
 |---|---|---|
-| 1 | Fix and preserve two public failure paths | Prepare the corpus and submit it with the draft spec at the Phase 1 owner gate |
-| 2 | Find related exception and cleanup paths | Follows Phase 1 |
+| 1 | Fix and preserve two public failure paths | Complete locally. See [Phase 1 record](005-phase-1.md) |
+| 2 | Find related exception and cleanup paths | Draft spec and corpus preparation |
 | 3 | Register and replay safety contracts | Follows Phase 2 |
 | 4 | Carry decisions through phases, takeover and PR | Follows Phase 3 |
 | 5 | Measure adoption, liveness and memory | Follows Phase 4 |

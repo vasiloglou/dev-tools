@@ -206,6 +206,16 @@ def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
+def read_receipt(project: Path) -> dict:
+    path = project / RECEIPT
+    try:
+        return read_json(path)
+    except json.JSONDecodeError as error:
+        raise SyncError(f"{path}: invalid JSON in sync receipt: {error}") from error
+    except UnicodeDecodeError as error:
+        raise SyncError(f"{path}: invalid UTF-8 in sync receipt: {error}") from error
+
+
 def source_identity(source_root: Path, config: dict | None = None) -> dict:
     """The dev-tools commit, and whether what the config takes from it has uncommitted changes."""
     def git(*args: str) -> str:
@@ -226,7 +236,7 @@ def warn_if_dirty(source_root: Path, config: dict) -> None:
 
 def plan(project: Path, wanted: dict[str, dict]) -> tuple[list[dict], list[str]]:
     """Classify every wanted or previously managed file. Returns (actions, refusals)."""
-    managed = read_json(project / RECEIPT).get("files", {})
+    managed = read_receipt(project).get("files", {})
     interrupted = read_json(project / JOURNAL).get("files", {})
     actions, refusals = [], []
     for dest in sorted(set(wanted) | set(managed)):
@@ -504,7 +514,7 @@ def cmd_apply(args) -> int:
     config = read_config(project)
     source_root = open_source(args, args.source.resolve())
     wanted = desired_files(source_root, config, project)
-    receipt_before = read_json(project / RECEIPT)
+    receipt_before = read_receipt(project)
     report = unit_report(source_root, config, wanted, receipt_before)
     warn_if_dirty(source_root, config)
     actions, _ = plan(project, wanted)
@@ -567,7 +577,7 @@ def cmd_apply(args) -> int:
 
 def cmd_check(args) -> int:
     project = args.project.resolve()
-    receipt = read_json(project / RECEIPT)
+    receipt = read_receipt(project)
     if not receipt:
         raise SyncError(f"{project / RECEIPT} not found; run apply first")
     problems = []
@@ -981,7 +991,7 @@ def covered(project: Path) -> tuple[set[str], set[str], set[str]]:
         for entry in read_config(project).get("sync", []):
             wanted.add(str(entry.get("dest", "")).rstrip("/"))
             old.add(str(entry.get("replaces", "")).rstrip("/"))
-    return wanted, set(read_json(project / RECEIPT).get("files", {})), old - {""}
+    return wanted, set(read_receipt(project).get("files", {})), old - {""}
 
 
 def tracked(project: Path, path: str) -> bool:
@@ -1103,9 +1113,9 @@ def unit_marks(source_root: Path, project: Path) -> dict[str, str]:
         config = read_config(project)
         wanted = desired_files(source_root, config, project)
         declined, _ = declined_paths(config, shipped_units(source_root))
-        report = unit_report(source_root, config, wanted, read_json(project / RECEIPT))
     except SyncError:
         return {}
+    report = unit_report(source_root, config, wanted, read_receipt(project))
     marks = {row["unit"]: f"  [named by {row['by'][0]}]" for row in report["named"]}
     for unit in shipped_units(source_root):
         if any(covers(path, unit["source"]) for path in declined):
