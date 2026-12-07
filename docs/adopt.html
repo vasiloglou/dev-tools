@@ -542,6 +542,7 @@ next_step: discuss</pre></div>
     <p>Use a version 1 <code>.devtools/python-safety.json</code> policy to associate a public promise with a pytest case and the paths that can invalidate it. The runner compares Git revisions and replays the accepted test and fixtures against candidate product bytes. Try this on a disposable project with its test interpreter.</p>
     <pre><code>python3 .devtools/commit-checks/scripts/python_contracts.py compare --target origin/main --head HEAD --python .venv/bin/python</code></pre>
     <p>The first enabling revision reports a trial. With a required contract in the protected base, exit 1 identifies a violation or unapproved test change, while exit 2 identifies a required result that was not verified.</p>
+    <p>The <a href="python-safety-contracts.html#register">Python safety contracts guide</a> has a minimal manifest with its test and layout, the difference between a trial and an enforced policy, and how to read a report.</p>
   </section>
 </main>
 

@@ -326,6 +326,7 @@ exit 0</pre></div>
     <p>Choose the public Python entry point you want to investigate. The safety query follows supported calls without importing the target code.</p>
     <pre><code>python3 components_index.py --root PROJECT reach safety --source-dir src --entry package.cli:main</code></pre>
     <p>The first rules show where a JSON decoding exception can escape and where temporary report output can survive a failed publication. A finding lists its source spans. An unresolved row identifies a path the query could not model. Use a focused runtime test to confirm the expected behaviour at the public boundary.</p>
+    <p>These findings are advisory. The <a href="python-safety-contracts.html#advisory">Python safety contracts guide</a> says how far to trust them and how to register the runtime test as a contract that later changes replay.</p>
   </section>
 </main>
 

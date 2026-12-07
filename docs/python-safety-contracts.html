@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python safety contracts · dev-tools</title>
+<meta name="description" content="Register a public Python promise with a pytest case, replay it against every change that can break it, and recover the evidence in a fresh checkout.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html">dev<span>-</span>tools</a>
+  <nav>
+    <a href="why.html">Why</a>
+    <a href="phase.html">Phase workflow</a>
+    <a href="milestone.html">Milestone workflow</a>
+    <a href="components.html">Component index</a>
+    <a href="handoff.html">Hand-offs</a>
+    <a href="cleanup.html">Disk cleanup</a>
+    <a href="adopt.html">Add it to your project</a>
+    <a href="contribute.html">Contribute</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="page-head"><div class="wrap">
+  <p class="eyebrow">Python safety contracts</p>
+  <h1>A fixed defect stays fixed, even when the next session never heard of it.</h1>
+  <p class="lede">A contract ties one public promise to one pytest case and to the paths that can break it. A change to any of those paths replays the accepted test against the new code. The decision, the test and the last result are in the repository, so a new chat, another assistant or a fresh clone finds the same obligations.</p>
+</div></div>
+
+<section><div class="wrap narrow">
+  <nav aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+      <li><a href="#problem">The problem between phases</a></li>
+      <li><a href="#three-tools">Three tools, three kinds of claim</a></li>
+      <li><a href="#advisory">Advisory queries</a></li>
+      <li><a href="#register">Register a contract</a></li>
+      <li><a href="#trial">Trial, then enforced</a></li>
+      <li><a href="#commands">Commands and paths</a></li>
+      <li><a href="#phases">Phase, pull request and takeover</a></li>
+      <li><a href="#report">Read a report: statuses, counts and exit codes</a></li>
+      <li><a href="#recover">Recover missing or stale evidence</a></li>
+      <li><a href="#walkthrough">Worked example: a regression across a fresh clone</a></li>
+      <li><a href="#change">Change a promise on purpose</a></li>
+      <li><a href="#trust">Opt-in, scope and who isolates the tests</a></li>
+      <li><a href="#pilot">Measured cost and the rollout ruling</a></li>
+      <li><a href="#workloads">Workload recipes: deadlines and retention</a></li>
+    </ul>
+  </nav>
+</div></section>
+
+<section class="band" id="problem"><div class="wrap">
+  <div class="section-head">
+    <h2>The problem between phases</h2>
+    <p>A coding assistant works in short sessions. The session that repaired a defect ends. Phases later, a different session edits a shared helper and has no reason to think about the old incident. Four examples show how the workflow carries a fix from one session to the next.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <span class="without">Without a contract</span>
+      <h3>The regression test is not in the selection</h3>
+      <span class="with">With one</span>
+      <p>The contract lists the source paths it watches. A one-line edit under any of them selects its case, even when the file that holds the public command is untouched.</p>
+    </div>
+    <div class="card">
+      <span class="without">Without a contract</span>
+      <h3>The test is weakened together with the code</h3>
+      <span class="with">With one</span>
+      <p>The replay uses the test, its listed inputs and the pytest configuration from the protected base, against the product code of the branch. An edit to any of them on the branch is reported as an unapproved change.</p>
+    </div>
+    <div class="card">
+      <span class="without">Without a contract</span>
+      <h3>An old "passed" report is believed</h3>
+      <span class="with">With one</span>
+      <p>A previous report is a hint about what was observed and at which revision. It never satisfies a selected case. The verifier runs the case again on the current bytes.</p>
+    </div>
+    <div class="card">
+      <span class="without">Without a contract</span>
+      <h3>The hand-off loses where the phase began</h3>
+      <span class="with">With one</span>
+      <p>The phase start is a file and a Git ref. A checkout that lacks the ref is told to restore it, and the phase-local result stays unverified until it does.</p>
+    </div>
+  </div>
+  <p class="caption">The milestone that built this started from two defects reproduced in dev-tools itself: a truncated sync receipt raised an uncaught decoding error, and a failed report publication left a temporary file behind. Both are repaired, and each repair has a regression case at its public command.</p>
+</div></section>
+
+<section id="three-tools"><div class="wrap">
+  <div class="section-head">
+    <h2>Three tools, three kinds of claim</h2>
+    <p>They are separate on purpose. Only the middle one can refuse a change, and only after a project has decided so.</p>
+  </div>
+  <div class="table-scroll"><table aria-label="The three tools and what each one establishes">
+    <tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">What a result means</th><th scope="col">Can it refuse a change?</th></tr>
+    <tr><td>Advisory static query</td><td>Reads Python source from a chosen entry point and reports two kinds of path: a JSON decoding error that can escape, and temporary output that can survive a failed publication.</td><td>A place to investigate. A finding is a candidate, and an empty result covers only the constructs the query models.</td><td>No. The report is marked advisory and no workflow gate reads it.</td></tr>
+    <tr><td>Regression contract</td><td>Replays one registered pytest case against the product code of a branch, with the accepted test and inputs taken from the protected base.</td><td>An observed outcome for that one case at that revision: satisfied, violation or unverified.</td><td>Yes, for a contract marked required, once the policy is in the protected base.</td></tr>
+    <tr><td>Workload recipe</td><td>Two example scripts: a deadline around a child process, and a count of objects a registry retains across batches.</td><td>A measured outcome for that workload on that machine. The thresholds belong to the example.</td><td>No. A project adapts a recipe into a test of its own, and may then register that test.</td></tr>
+  </table></div>
+</div></section>
+
+<section class="band" id="advisory"><div class="wrap">
+  <div class="two">
+    <div class="prose">
+      <h2>Advisory queries</h2>
+      <p>Name a public entry point. The query follows the calls it can resolve from there, without importing or running the project.</p>
+      <p>The report is JSON. <code>findings</code> lists rows with a <code>rule</code>, the <code>root</code> entry, a source <code>site</code> and the <code>path</code> of call sites that leads to it. <code>unresolved</code> lists places the query could not model, each with a <code>reason</code>. A successful query carries <code>"advisory": true</code>. A query that cannot complete exits 2 with <code>status: incomplete</code> and a reason.</p>
+      <div class="table-scroll"><table aria-label="The two advisory rules">
+        <tr><th scope="col">Rule</th><th scope="col">What it reports</th></tr>
+        <tr><td><code>escaping-json-decode</code></td><td>A resolved <code>json.loads</code> call whose <code>JSONDecodeError</code> no handler on the path catches.</td></tr>
+        <tr><td><code>temporary-publication-leak</code></td><td>A <code>tempfile.NamedTemporaryFile</code> name that may remain on disk when the publication after it fails.</td></tr>
+      </table></div>
+      <p>A finding is not a defect by itself. A library function that promises to let the error propagate is correct with no handler. A dynamic call or an ownership hand-over the query cannot follow appears under <code>unresolved</code>, not as a clean result.</p>
+      <p>The next step for a finding that matters is a runtime test at the public boundary. That test is what a contract registers.</p>
+    </div>
+    <div>
+<pre class="code"><span class="dim"># from the folder that holds components_index.py</span>
+python3 components_index.py --root PROJECT \
+  reach safety \
+  --source-dir src \
+  --entry package.cli:main</pre>
+      <p class="caption">The command form. <code>--entry</code> is required and repeatable; this mode accepts <code>--source-dir</code> and no other root options. In a project synced from the examples the script is <code>scripts/components_index.py</code>.</p>
+      <div class="callout">
+        <p><strong>How far to trust it.</strong> The queries were graded on small, deliberately chosen samples: a ten-case tuning set, a first held-back set graded 3 of 4, and, after a correction, a fresh held-back set graded 4 of 4. The pilot below did not exercise them. That evidence is why they stay advisory.</p>
+      </div>
+      <p><a href="components.html#python-safety">The query on the component index page →</a></p>
+    </div>
+  </div>
+</div></section>
+
+<section id="register"><div class="wrap">
+  <div class="section-head">
+    <h2>Register a contract</h2>
+    <p>A project opts in by committing <code>.devtools/python-safety.json</code>. With no such file at the base or on the branch, the comparison reports <code>disabled</code> and exits 0.</p>
+  </div>
+
+  <div class="two">
+    <div>
+      <h3>A minimal project</h3>
+<pre class="code"><span class="dim"># layout</span>
+app/
+  helper.py
+tests/
+  test_contract.py
+  data.txt
+.devtools/
+  python-safety.json</pre>
+<pre class="code"><span class="dim"># app/helper.py</span>
+VALUE = 3</pre>
+<pre class="code"><span class="dim"># tests/test_contract.py</span>
+from app.helper import VALUE
+def test_receipt_input():
+    assert VALUE == 3</pre>
+      <p class="caption">Illustration. This is the project that the repository's own test fixture builds (<code>tests/test_python_contracts.py</code>), reduced to the fewest files. <code>tests/data.txt</code> holds one line, <code>accepted</code>, and stands for any data file the test depends on.</p>
+    </div>
+    <div>
+      <h3>Its version 1 manifest</h3>
+<pre class="code">{
+  "version": 1,
+  "contracts": [
+    {
+      "id": "sync.receipt-input",
+      "owner": "sync.copies",
+      "promise": "The contract observes its accepted result",
+      "nodeid": "tests/test_contract.py::test_receipt_input",
+      "watch": ["app"],
+      "inputs": [
+        "tests/test_contract.py",
+        "tests/data.txt"
+      ],
+      "required": true
+    }
+  ]
+}</pre>
+      <p class="caption">Illustration, copyable as the whole of <code>.devtools/python-safety.json</code>. It is the manifest the fixture writes, with the fixture's own id, owner and promise text. dev-tools keeps no manifest of its own: its pilot ran in a disposable clone.</p>
+    </div>
+  </div>
+
+  <h3>Every field of a contract</h3>
+  <p>All seven fields are required and no others are accepted. An invalid manifest stops the comparison with exit 2 and the reason.</p>
+  <div class="table-scroll"><table aria-label="Fields of one contract in the manifest">
+    <tr><th scope="col">Field</th><th scope="col">What it holds</th><th scope="col">Rule the runner checks</th></tr>
+    <tr><td><code>id</code></td><td>A stable name for the promise. Reports, amendments and waivers refer to it.</td><td>Non-empty text, unique in the file.</td></tr>
+    <tr><td><code>owner</code></td><td>The component or maintainer who rules on the promise.</td><td>Non-empty text.</td></tr>
+    <tr><td><code>promise</code></td><td>One sentence a successor can read: the entry point, the input and the visible result.</td><td>Non-empty text.</td></tr>
+    <tr><td><code>nodeid</code></td><td>One specific pytest case: file, <code>::</code>, test name. A parameter id such as <code>test_name[truncated]</code> is accepted.</td><td>A <code>.py</code> file under <code>tests/</code>, with an explicit case after <code>::</code>.</td></tr>
+    <tr><td><code>watch</code></td><td>Source paths, files or folders, whose change selects the case. List shared helpers as well as the command's own file.</td><td>A non-empty list of unique repository-relative paths.</td></tr>
+    <tr><td><code>inputs</code></td><td>The test file and every other file the case reads that must not change silently.</td><td>Must include the test file. Each entry must be a tracked regular file, not a folder.</td></tr>
+    <tr><td><code>required</code></td><td><code>true</code> lets the result decide the exit code once enforced. <code>false</code> reports the result and leaves the exit alone.</td><td><code>true</code> or <code>false</code>.</td></tr>
+  </table></div>
+  <p>Beside <code>version</code> and <code>contracts</code>, the file may hold <code>amendments</code> and <code>waivers</code>. Both are covered under <a href="#change">Change a promise on purpose</a>.</p>
+
+  <h3>What the replay runs, and why inputs must be explicit</h3>
+  <div class="two">
+    <div class="prose">
+      <p>For each selected case the runner copies the branch's committed files into a temporary folder and then rebuilds the test side from the accepted revision:</p>
+      <ul>
+        <li>every file the branch has under <code>tests/</code> is removed from the copy;</li>
+        <li>the contract's <code>inputs</code> are written back from the accepted revision;</li>
+        <li>so are the <code>conftest.py</code> files on the test's path and the pytest configuration files, where the accepted revision has them.</li>
+      </ul>
+      <p>A helper module or data file under <code>tests/</code> that the case needs and <code>inputs</code> does not list is therefore absent from the replay. List it.</p>
+      <p>The case then runs alone, in a child of the interpreter you named, with the copy's root on the import path, an empty home and temp folder, pytest plugin autoloading off, and a 30-second limit.</p>
+    </div>
+    <div>
+      <div class="table-scroll"><table aria-label="What selects a contract for replay">
+        <tr><th scope="col">A change to</th><th scope="col">Selects</th></tr>
+        <tr><td>A path under a contract's <code>watch</code>, on either side of a rename or deletion</td><td>That contract</td></tr>
+        <tr><td>One of its <code>inputs</code>, or a <code>conftest.py</code> on its test's path</td><td>That contract</td></tr>
+        <tr><td>An existing base contract’s entry, including removing it</td><td>That contract</td></tr>
+        <tr><td><code>pyproject.toml</code>, <code>tox.ini</code>, <code>setup.cfg</code>, <code>pytest.ini</code>, <code>.pytest.ini</code>, <code>pytest.toml</code> or <code>.pytest.toml</code></td><td>Every contract</td></tr>
+        <tr><td><code>uv.lock</code>, <code>requirements.txt</code>, <code>requirements.lock</code>, <code>.python-version</code></td><td>Every contract</td></tr>
+        <tr><td>A file named <code>python_contracts.py</code></td><td>Every contract</td></tr>
+        <tr><td>Anything else</td><td>None. The report says <code>"selected": 0</code> and the exit is 0</td></tr>
+      </table></div>
+      <p class="caption">Selection compares the tree at the merge base with the tree at the head. A trial selects every proposed contract. After adoption, a newly added contract applies once it reaches the base.</p>
+    </div>
+  </div>
+
+  <h3>Before you adopt: name the protected base</h3>
+  <ul>
+    <li><strong>Choose the target ref.</strong> <code>--target</code> is required and has no default. Use the branch that merges are protected on, for example <code>origin/main</code>. The runner trusts the policy, test and inputs at the merge base of that ref and your head. Protecting the branch itself is the project's job.</li>
+    <li><strong>Commit the test and its inputs.</strong> The runner reads Git objects, not the working tree. An input that is untracked, or a folder, is refused.</li>
+    <li><strong>Commit the runner with the policy.</strong> Once the base holds the policy, the workflows take the verifier scripts from that same revision. A base with the policy and no <code>commit-checks</code> scripts is refused with exit 2.</li>
+    <li><strong>Name the test interpreter.</strong> Pass the project's own Python with pytest installed through <code>--python</code>. A value with a path separator is resolved against the project root; a bare name is looked up on <code>PATH</code>.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="trial"><div class="wrap">
+  <div class="section-head">
+    <h2>Trial, then enforced</h2>
+    <p>The Git revisions determine the mode. If the target’s policy differs from the merge base, the comparison reports <code>unverified</code> with exit 2. Reconcile with the target before retrying.</p>
+  </div>
+  <div class="table-scroll"><table aria-label="Trial compared with enforced">
+    <tr><th scope="col"></th><th scope="col">Trial</th><th scope="col">Enforced</th></tr>
+    <tr><td>When</td><td>The merge base has no policy and the branch adds one</td><td>The merge base already holds the policy</td></tr>
+    <tr><td>Report <code>status</code></td><td><code>trial</code></td><td><code>enforced</code></td></tr>
+    <tr><td>Which contracts run</td><td>All of the proposed ones</td><td>Those of the base that the change selects</td></tr>
+    <tr><td>Whose test and inputs</td><td>The branch's own, since nothing is accepted yet</td><td>The base's</td></tr>
+    <tr><td>A violation</td><td>Counted and reported. Exit 0</td><td>Exit 1 for a required contract</td></tr>
+    <tr><td>A case that could not be verified</td><td>Exit 2: the trial is incomplete</td><td>Exit 2 for a required contract</td></tr>
+  </table></div>
+  <div class="two">
+    <div class="prose">
+      <p>So the pull request that introduces the policy shows what it would have caught and refuses nothing for a violation. Merging it is the explicit decision to enforce. From then on a branch is judged by the policy its base holds, and its own edits to the policy do not apply to itself:</p>
+      <ul>
+        <li>removing the manifest on a branch does not exempt that branch. Each base contract is reported with an unapproved change. A required contract refuses the change with exit 1 when its replay completes;</li>
+        <li>a contract added on a branch of an already enforced project is not replayed there. It takes effect for branches whose base contains it.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="callout">
+        <p><strong>Keep current checks while you try it.</strong> A trial changes no existing hook or job. Start with one or two promises you have already paid for, set <code>required</code> to <code>false</code> for any you only want reported, and read the trial report before the policy merges.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="commands"><div class="wrap">
+  <div class="section-head">
+    <h2>Commands and paths</h2>
+    <p>One script, three subcommands. They take the same options; <code>begin</code> and <code>phase</code> also need <code>--state</code>. Each prints one JSON report and returns the exit code described <a href="#report">below</a>.</p>
+  </div>
+  <div class="table-scroll"><table aria-label="Where the runner is, by kind of installation">
+    <tr><th scope="col">You have</th><th scope="col">The runner is at</th></tr>
+    <tr><td>A dev-tools checkout</td><td><code>skills/commit-checks/scripts/python_contracts.py</code></td></tr>
+    <tr><td>A project synced from the examples</td><td><code>.devtools/commit-checks/scripts/python_contracts.py</code>, or the destination your <code>.devtools.toml</code> gives <code>skills/commit-checks</code></td></tr>
+    <tr><td>A plugin install</td><td><code>skills/commit-checks/scripts/python_contracts.py</code> inside the plugin's folder</td></tr>
+  </table></div>
+
+  <div class="two">
+    <div>
+      <h3>From a dev-tools checkout, on another project</h3>
+<pre class="code">python3 skills/commit-checks/scripts/python_contracts.py \
+  compare \
+  --repo PROJECT \
+  --target TARGET \
+  --head HEAD \
+  --python TEST_PYTHON</pre>
+      <p class="caption">Command form. <code>PROJECT</code> is the other repository, <code>TARGET</code> the protected ref, <code>TEST_PYTHON</code> that project's interpreter with pytest.</p>
+    </div>
+    <div>
+      <h3>Inside an adopting project</h3>
+<pre class="code">python3 .devtools/commit-checks/scripts/python_contracts.py \
+  compare \
+  --target origin/main \
+  --head HEAD \
+  --python .venv/bin/python</pre>
+      <p class="caption">Command form, run from the project root. <code>--repo</code> defaults to the current folder and <code>--head</code> to <code>HEAD</code>.</p>
+    </div>
+  </div>
+
+  <div class="table-scroll"><table aria-label="Options of the runner">
+    <tr><th scope="col">Option</th><th scope="col">Effect</th></tr>
+    <tr><td><code>--inspect</code></td><td>Computes the selection and reads any prior report without running a test. Every selected case is reported <code>unverified</code> with the reason <code>current replay required</code>, so a selected required case exits 2.</td></tr>
+    <tr><td><code>--prior REPORT</code></td><td>Reads an earlier report as a hint. Each case gets an <code>evidence</code> value and the report gets <code>last_observed_head</code>.</td></tr>
+    <tr><td><code>--output REPORT</code></td><td>Also writes the report to a file under the project.</td></tr>
+    <tr><td><code>--trusted</code></td><td>Ask the launcher to load the runner committed at the protected base. Start this command from an independently trusted dev-tools release or checkout, since Python executes the launcher before it selects the protected runner. Adoption uses that trusted launcher itself while neither base nor target holds a policy.</td></tr>
+    <tr><td><code>--state FILE</code></td><td><code>begin</code> and <code>phase</code> only: the phase-start file.</td></tr>
+  </table></div>
+</div></section>
+
+<section class="band" id="phases"><div class="wrap">
+  <div class="section-head">
+    <h2>Phase, pull request and takeover</h2>
+    <p>The same verifier runs at all three. What differs is which comparison each can make.</p>
+  </div>
+
+  <div class="feature">
+    <div>
+      <span class="num">Phase</span>
+      <h3>Record the start, then verify the staged change</h3>
+      <p><code>begin</code> writes the phase-start file and a Git ref under <code>refs/devtools/reach-start/</code> that holds the same bytes. Commit the file with the phase. The ref does not travel with a clone, so a hand-off transfers it.</p>
+      <p><code>phase</code> judges <strong>what is staged</strong>: it snapshots the index on top of <code>HEAD</code>. An unstaged or untracked Python file stops it with the list of paths to stage.</p>
+      <p><code>phase --inspect</code> uses committed <code>HEAD</code> and can therefore select a different set from a staged replay. Replay makes two comparisons under the one protected policy:</p>
+      <ul>
+        <li><strong>Cumulative:</strong> the merge base with the target against the snapshot. This is what a pull request will see.</li>
+        <li><strong>Phase-local:</strong> the recorded phase start against the snapshot. A case selected only this way is labelled <code>"comparison": "phase-local"</code>.</li>
+      </ul>
+      <p>The two differ when a phase begins after earlier work on the same branch. A phase that returns a watched file to the base's bytes leaves the cumulative diff empty, while the phase itself changed the file. The repository's test of that case selects nothing with <code>compare</code> and one phase-local case with <code>phase</code>.</p>
+    </div>
+    <div>
+<pre class="code"><span class="dim"># before the first edit of the phase, from an independently trusted release</span>
+RUNNER="$DEVTOOLS_RELEASE/skills/commit-checks/scripts/python_contracts.py"
+python3 "$RUNNER" \
+  begin \
+  --target origin/main \
+  --state PHASE-SAFETY-START.json \
+  --trusted
+
+<span class="dim"># after staging the change, before recording the phase</span>
+python3 "$RUNNER" \
+  phase \
+  --target origin/main \
+  --state PHASE-SAFETY-START.json \
+  --output PHASE-SAFETY-REPORT.json \
+  --python .venv/bin/python \
+  --trusted</pre>
+      <p class="caption">Command forms for the milestone workflow, which lists the second command and its exit in the phase record. Replace the two file names with paths in the phase's notes.</p>
+      <p>In the phase workflow the state tool does both. The first <code>advance</code> of a phase records <code>NN-SAFETY-START.json</code> in the phase folder, and <code>complete</code> runs the check and writes <code>NN-SAFETY-REPORT.json</code> beside it. Pass the interpreter with <code>--safety-python</code>. Any exit other than 0 refuses the step with <code>PYTHON_SAFETY</code>, and the phase keeps its status.</p>
+    </div>
+  </div>
+
+  <div class="feature flip">
+    <div>
+      <span class="num">Pull request</span>
+      <h3>The cumulative comparison, with no milestone files</h3>
+      <p>The range check runs the cumulative comparison once for the whole range whenever the policy exists at the merge base or at either end. It uses the trusted runner and prints the command, the JSON report and a closing line, <code>cumulative Python safety exited N</code>, before its per-commit checks. The range check's own exit is the highest of all of them.</p>
+      <p>A pull request has no phase start, so it makes no phase-local claim. The phase tool and the range check agree on the cumulative obligations: in the repository's test both refuse the same regression and both accept the same repair.</p>
+      <p>The staged check that the pre-commit hook runs does not replay contracts. A local commit is not refused by a contract; the phase step and the pull request are.</p>
+    </div>
+    <div>
+<pre class="code">python3 .devtools/commit-checks/scripts/check.py \
+  --range BASE..HEAD \
+  --safety-python .venv/bin/python</pre>
+      <p class="caption">Command form. Without <code>--safety-python</code> the replay uses the interpreter that runs the check.</p>
+      <p>The delivered pull-request workflow starts <code>check.py</code> from a worktree of the protected revision when that revision holds the policy, so a branch cannot swap the checker either. A custom job should use the checker from its protected worktree and install the project's test dependencies before the range check. <a href="adopt.html#python-safety-contracts">Where the workflow comes from →</a></p>
+    </div>
+  </div>
+
+  <div class="feature">
+    <div>
+      <span class="num">Takeover</span>
+      <h3>See the obligations before running anything</h3>
+      <p>Takeover accepts the phase-start file and the previous report. It runs the <code>phase</code> comparison with <code>--inspect</code>, so no test from the branch is executed, and adds the result to its view: under <code>python_safety</code> with <code>--json</code>, or as a <code>Python safety:</code> line in the text.</p>
+      <p>The JSON entry names each affected contract with its owner and promise, the revision the previous report observed, whether that report still matches, and the next step. The text line gives the reason or status and the next step. Use the released hand-off launcher outside the project to inspect an unfamiliar checkout. Its next step is the full replay command with <code>--trusted</code>. A takeover that falls back to a launcher inside the project relies on that checkout’s code.</p>
+      <p>Every case in the view reads <code>unverified</code>. That is the point: the view tells the next session what to run, and the run is what counts.</p>
+    </div>
+    <div>
+<pre class="code">handoff takeover \
+  --safety-target origin/main \
+  --safety-state PHASE-SAFETY-START.json \
+  --safety-checkpoint PHASE-SAFETY-REPORT.json \
+  --safety-python .venv/bin/python</pre>
+      <p class="caption">Command form. As on the <a href="handoff.html#python-safety-recovery">hand-offs page</a>, <code>handoff</code> is short for the <code>handoff.py</code> script of the <code>dev-handoff</code> skill. Without <code>--safety-target</code> the target is <code>--base</code>, or <code>main</code>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="report"><div class="wrap">
+  <div class="section-head">
+    <h2>Read a report: statuses, counts and exit codes</h2>
+    <p>Every command prints one JSON object. Read the top-level status first, then the counts, then the rows under <code>cases</code>.</p>
+  </div>
+
+  <div class="two">
+    <div>
+      <h3>Status of the comparison</h3>
+      <div class="table-scroll"><table aria-label="Top-level status values">
+        <tr><th scope="col"><code>status</code></th><th scope="col">Meaning</th></tr>
+        <tr><td><code>disabled</code></td><td>No policy at the base or on the branch. Exit 0.</td></tr>
+        <tr><td><code>trial</code></td><td>The branch introduces the policy. Findings are reported, not enforced.</td></tr>
+        <tr><td><code>enforced</code></td><td>The base holds the policy. Required contracts decide the exit.</td></tr>
+        <tr><td><code>unverified</code></td><td>The comparison itself could not run. <code>reason</code> says why. Exit 2.</td></tr>
+      </table></div>
+      <h3>Counts</h3>
+      <div class="table-scroll"><table aria-label="Counts in a report">
+        <tr><th scope="col">Field</th><th scope="col">Counts</th></tr>
+        <tr><td><code>selected</code></td><td>Contracts the change obliges. Reported even when it is zero.</td></tr>
+        <tr><td><code>collected</code></td><td>Test cases pytest reported for those contracts.</td></tr>
+        <tr><td><code>executed</code></td><td>Cases that ran to an outcome.</td></tr>
+        <tr><td><code>violations</code></td><td>Cases that ran and failed.</td></tr>
+        <tr><td><code>unverified</code></td><td>Cases with no trustworthy outcome.</td></tr>
+      </table></div>
+      <p class="caption">A check is only as good as its denominator: <code>selected</code> 2 with <code>executed</code> 0 is two unverified cases, not a clean run.</p>
+    </div>
+    <div>
+      <h3>One row per selected contract</h3>
+      <div class="table-scroll"><table aria-label="Fields of one case row">
+        <tr><th scope="col">Field</th><th scope="col">Values</th></tr>
+        <tr><td><code>result</code></td><td><code>satisfied</code>: exactly the named case ran and passed. <code>violation</code>: it ran and failed. <code>unverified</code>: anything else, including a skip, a collection error, a missing case, a missing interpreter and a timeout.</td></tr>
+        <tr><td><code>policy_change</code></td><td><code>unchanged</code>, <code>unapproved</code> (the contract, its inputs or the pytest configuration differ from the base with no matching amendment) or <code>approved</code>.</td></tr>
+        <tr><td><code>comparison</code></td><td><code>cumulative</code> or <code>phase-local</code>.</td></tr>
+        <tr><td><code>evidence</code></td><td>About the <code>--prior</code> report only: <code>unavailable</code>, <code>stale</code> (its inputs no longer match) or <code>matching hint</code>.</td></tr>
+        <tr><td><code>required</code>, <code>id</code>, <code>owner</code>, <code>promise</code>, <code>nodeid</code></td><td>From the manifest.</td></tr>
+        <tr><td><code>command</code>, <code>exit</code>, <code>runtime</code>, <code>duration</code></td><td>The pytest command that ran, its exit, the interpreter version and the seconds taken.</td></tr>
+        <tr><td><code>waiver_status</code></td><td><code>active</code> or <code>expired</code>, when the base policy holds a waiver for the contract.</td></tr>
+      </table></div>
+      <p class="caption">The report also records the three revisions (<code>base</code>, <code>target</code>, <code>head</code>) and digests of the policy and of the runner. A <code>phase</code> report adds <code>phase_start</code>, <code>phase_base</code>, <code>next_step</code> and <code>checkpoint</code> (<code>available</code>, <code>missing</code> or <code>unspecified</code>).</p>
+    </div>
+  </div>
+
+  <h3>Exit codes</h3>
+  <div class="table-scroll"><table aria-label="Exit codes of the runner">
+    <tr><th scope="col">Exit</th><th scope="col">Meaning</th><th scope="col">Typical causes</th></tr>
+    <tr><td>0</td><td>The selected obligations were met, or nothing was enforced.</td><td>Disabled. Nothing selected. Every selected required case satisfied with unchanged inputs. A complete trial, with or without violations. A violation under an active waiver. An optional contract when the policy is already enforced.</td></tr>
+    <tr><td>1</td><td>A required contract was violated, or its accepted test, inputs or entry changed without approval.</td><td>A reproduced regression. A weakened or skipped test on the branch. A changed data file or pytest configuration. A removed manifest.</td></tr>
+    <tr><td>2</td><td>Required verification could not complete.</td><td>A required case unverified. An incomplete trial. <code>--inspect</code> with a selected required case. A missing phase-start ref. An invalid manifest. A target whose policy or accepted inputs moved on.</td></tr>
+  </table></div>
+  <p>When 1 and 2 both apply, the exit is 2 and every row is kept.</p>
+  <div class="callout">
+    <p><strong>Exit 1 is not always a product defect.</strong> A row with <code>"result": "satisfied"</code> and <code>"policy_change": "unapproved"</code> says the product still keeps the promise and the branch edited something the promise is judged by. Because <code>pyproject.toml</code> counts as pytest configuration, a branch that edits it in an enforced project gets this row for every required contract. A real violation may also be an intended change of behaviour. Both are settled the same way: through an <a href="#change">amendment in the protected base</a>, not by editing the test on the branch.</p>
+  </div>
+</div></section>
+
+<section class="band" id="recover"><div class="wrap">
+  <div class="section-head">
+    <h2>Recover missing or stale evidence</h2>
+    <p>Most of these end the same way: run the case again on the current bytes. A report cannot be repaired into a result.</p>
+  </div>
+  <div class="table-scroll"><table aria-label="Troubleshooting by what the report says">
+    <tr><th scope="col">What you see</th><th scope="col">What it means</th><th scope="col">What to do</th></tr>
+    <tr><td>Exit 2, reason <code>restore the original begin ref refs/devtools/reach-start/…</code></td><td>This checkout has the phase-start file and not its ref. A clone does not copy the ref.</td><td>Fetch it from the checkout where the phase began (command below), then run again. Until then only the cumulative <code>compare</code> can be verified.</td></tr>
+    <tr><td>Exit 2, reason <code>phase start differs from its recorded begin</code></td><td>The phase-start file is missing or was edited.</td><td>Restore the committed file. Do not run <code>begin</code> again for the same phase.</td></tr>
+    <tr><td><code>"checkpoint": "missing"</code>, or <code>"evidence": "unavailable"</code></td><td>No previous report reached this checkout. It may never have been committed.</td><td>Run <code>phase</code> without <code>--inspect</code>. The result comes from the run.</td></tr>
+    <tr><td><code>"evidence": "stale"</code></td><td>Watched sources, the policy, the runner, the interpreter path or the accepted inputs changed since the previous report.</td><td>Run again. A later run reports the current result whatever the old report said.</td></tr>
+    <tr><td><code>"evidence": "matching hint"</code>, result <code>unverified</code> under <code>--inspect</code></td><td>The previous report matches the current inputs. It is still only a report, and the branch could have written it.</td><td>Run without <code>--inspect</code>.</td></tr>
+    <tr><td>Reason <code>target contract policy changed</code> or <code>target contract inputs changed</code></td><td>The target moved on and its policy or accepted inputs differ from your merge base.</td><td>Merge or rebase onto the target, then run again.</td></tr>
+    <tr><td>Reason <code>stage proposed evidence inputs: …</code></td><td><code>phase</code> judges the index, and a Python file is unstaged or untracked.</td><td>Stage the listed paths, or remove what should not ship.</td></tr>
+    <tr><td>A row <code>unverified</code> with a <code>reason</code> such as <code>FileNotFoundError</code> or <code>TimeoutExpired</code></td><td>The interpreter was not found, or the case passed 30 seconds.</td><td>Give <code>--python</code> the project's test interpreter. A case that needs longer than the limit is not a fit for a contract as written.</td></tr>
+    <tr><td>A row <code>unverified</code> after a rename or a move</td><td>The accepted test no longer collects against the new layout, for example because its import fails.</td><td>Decide whether the public promise moved. If it did, the test changes through an amendment.</td></tr>
+    <tr><td>Reason <code>install the Python safety runner at the protected policy base</code></td><td>The base holds the policy and not the <code>commit-checks</code> scripts.</td><td>Commit the synced scripts to the protected branch.</td></tr>
+  </table></div>
+<pre class="code"><span class="dim"># in the receiving checkout</span>
+git fetch ORIGINATING_CHECKOUT \
+  "+refs/devtools/reach-start/*:refs/devtools/reach-start/*"
+
+<span class="dim"># use an absolute path to the trusted release outside this project</span>
+RUNNER="$DEVTOOLS_RELEASE/skills/commit-checks/scripts/python_contracts.py"
+
+<span class="dim"># inspect committed HEAD using the same interpreter as replay</span>
+python3 "$RUNNER" phase --target origin/main \
+  --state PHASE-SAFETY-START.json \
+  --prior PHASE-SAFETY-REPORT.json \
+  --python .venv/bin/python --trusted --inspect
+
+<span class="dim"># replay the staged result</span>
+python3 "$RUNNER" phase --target origin/main \
+  --state PHASE-SAFETY-START.json \
+  --prior PHASE-SAFETY-REPORT.json \
+  --python .venv/bin/python --trusted</pre>
+  <p class="caption">Command forms. Set <code>DEVTOOLS_RELEASE</code> to a trusted installation or a protected dev-tools checkout. Set <code>ORIGINATING_CHECKOUT</code> to the path or remote that still has the start ref and replace the state and report filenames with the recorded paths.</p>
+</div></section>
+
+<section id="walkthrough"><div class="wrap">
+  <div class="section-head">
+    <h2>Worked example: a regression across a fresh clone</h2>
+    <p>This scenario is a test in the repository. It was seeded: the regression and the false report are planted on purpose in a throwaway project, the <a href="#register">minimal project</a> shown above with its contract already on a branch named <code>base</code>. Each step below is a command the test runs and an outcome it asserts.</p>
+  </div>
+  <div class="two">
+    <div>
+  <ol class="steps from1">
+    <li>
+      <h3>The phase begins</h3>
+      <p><code>begin --target base --state .planning/SAFETY-START.json</code> records the start file and its ref.</p>
+    </li>
+    <li>
+      <h3>A helper is changed</h3>
+      <p><code>app/helper.py</code> becomes <code>VALUE = 4</code> and is committed. The test file is untouched. This stands for a later session editing shared code.</p>
+    </li>
+    <li>
+      <h3>The phase check catches it</h3>
+      <p><code>phase … --output .planning/SAFETY-REPORT.json</code> exits 1. The one case reads <code>violation</code>.</p>
+    </li>
+    <li>
+      <h3>The report is falsified and committed</h3>
+      <p>The saved report is rewritten so that the case reads <code>satisfied</code>, then committed. This is the checkpoint a careless or mistaken session could leave behind.</p>
+    </li>
+    <li>
+      <h3>The branch is renamed and cloned afresh</h3>
+      <p>The work branch becomes <code>renamed</code>. A new clone is made, and <code>base</code> is created in it from <code>origin/base</code>. The clone has the start file and the false report. It does not have the start ref.</p>
+    </li>
+    <li>
+      <h3>Inspection refuses to guess</h3>
+      <p><code>phase … --inspect</code> in the clone exits 2, and the reason says to restore the original begin ref.</p>
+    </li>
+    <li>
+      <h3>The ref is fetched, and the past is readable</h3>
+      <p>After the fetch, <code>phase … --prior … --inspect</code> still exits 2, and now reports the same <code>phase_start</code> as the first checkout and the revision recorded in the falsified report as <code>last_observed_head</code>. The case reads <code>unverified</code>, and <code>next_step</code> points to the released phase workflow. No test has run.</p>
+    </li>
+    <li>
+      <h3>The replay tells the truth</h3>
+      <p><code>phase … --prior …</code> without <code>--inspect</code> exits 1 with <code>violation</code>. The committed "satisfied" changed nothing.</p>
+    </li>
+    <li>
+      <h3>Takeover shows the same view</h3>
+      <p><code>handoff.py takeover --json</code> with the three <code>--safety-…</code> options exits 0. Its <code>python_safety</code> entry carries the same <code>last_observed_head</code> and the case as <code>unverified</code>.</p>
+    </li>
+    <li>
+      <h3>Correct the helper and replay the phase</h3>
+      <p>In the receiving clone, restore <code>VALUE = 3</code> in <code>app/helper.py</code>, stage that file and replay with the same trusted runner and original start. The comment keeps the corrected file different from the base so this replay selects the case and verifies it with exit 0. The recovery test exercises the refusal and takeover. The second command below exercises correction and agreement with the range check.</p>
+<pre class="code"><span class="dim"># run from the disposable clone after restoring the start ref</span>
+printf 'VALUE = 3  # corrected\n' &gt; app/helper.py
+git add -- app/helper.py
+python3 "$RUNNER" phase --target base \
+  --state .planning/SAFETY-START.json \
+  --prior .planning/SAFETY-REPORT.json \
+  --python "$TEST_PYTHON" --trusted</pre>
+      <p class="caption">Command form for this fixture only. Use a protected base that holds the synced runner and set <code>TEST_PYTHON</code> to the interpreter with pytest. Preserve the recorded start file and ref through correction.</p>
+    </li>
+  </ol>
+    </div>
+    <div>
+<pre class="code"><span class="dim"># from a dev-tools checkout. Each test builds its own fixture.</span>
+uv run --offline --no-project --python 3.13 --with pytest \
+  python -m pytest -q \
+  tests/test_python_safety_workflow.py::test_workflow_recovers_after_rename_without_believing_candidate_report
+
+uv run --offline --no-project --python 3.13 --with pytest \
+  python -m pytest -q \
+  tests/test_python_safety_workflow.py::test_installed_range_and_phase_tool_use_the_same_protected_case</pre>
+      <p class="caption">Runnable in the repository. The tests build temporary fixtures. The rename test clones and fetches from a local fixture. <code>--offline</code> makes uv use the pytest it already has cached; leave it out if there is none.</p>
+      <div class="callout">
+        <p><strong>What the example establishes.</strong> The branch name is not what carries the phase: the start ref and its file are. A report in the branch cannot stand in for a run. And a fresh checkout can list its obligations before it executes anything.</p>
+      </div>
+      <div class="callout">
+        <p><strong>What correction looks like.</strong> The second test starts with the synced runner on its protected base. Its range check and phase tool both refuse the regression with exit 1. The repaired helper meets the registered promise, both tools exit 0 and the phase completes.</p>
+      </div>
+      <p class="caption">Source: <a href="https://github.com/vasiloglou/dev-tools/blob/main/tests/test_python_safety_workflow.py"><code>tests/test_python_safety_workflow.py</code></a>. The outcomes above are the test's assertions; this page shows no captured terminal output for them.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="change"><div class="wrap">
+  <div class="section-head">
+    <h2>Change a promise on purpose</h2>
+    <p>Behaviour does change. The route is a separate, reviewable edit to the policy in the protected branch, which the branch being judged cannot write for itself.</p>
+  </div>
+  <div class="two">
+    <div class="prose">
+      <h3>An amendment allows one exact replacement</h3>
+      <ol>
+        <li>Run <code>compare</code> on the branch that changes the test. It exits 1, and the row holds two digests: <code>accepted_inputs</code> and <code>candidate_inputs</code>.</li>
+        <li>In a separate change to the protected branch, add an entry to <code>amendments</code> with the contract's <code>id</code>, the first digest as <code>prior</code> and the second as <code>replacement</code>.</li>
+        <li>Bring the branch up to date with the target and run again. The row reads <code>"policy_change": "approved"</code>, and the replay uses the branch's new test.</li>
+      </ol>
+      <p>The grant covers that transition only. In the repository's test, one more edit to the test file after approval is <code>unapproved</code> again.</p>
+      <h3>A waiver suspends the refusal, not the result</h3>
+      <p>A <code>waivers</code> entry names the contract's <code>id</code>, an <code>owner</code>, a <code>reason</code> and an <code>expires</code> date. While it is active, a violation of that contract does not raise the exit. The row still says <code>violation</code>, with the waiver beside it. After the date the ordinary rules return: the repository's test of an expired waiver exits 1 with <code>"waiver_status": "expired"</code>. A waiver does not cover an unverified case or an unapproved change.</p>
+    </div>
+    <div>
+<pre class="code"><span class="dim"># .devtools/python-safety.json in the protected branch (shape)</span>
+{
+  "version": 1,
+  "contracts": [ … ],
+  "amendments": [
+    {
+      "id": "sync.receipt-input",
+      "prior": "&lt;accepted_inputs, 64 hex digits&gt;",
+      "replacement": "&lt;candidate_inputs, 64 hex digits&gt;"
+    }
+  ],
+  "waivers": [
+    {
+      "id": "sync.receipt-input",
+      "owner": "maintainer",
+      "reason": "why the violation is tolerated for now",
+      "expires": "2027-01-31"
+    }
+  ]
+}</pre>
+      <p class="caption">Illustration of the two optional lists, with placeholders. The field names are the ones the runner validates; the values are invented for this page.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="trust"><div class="wrap">
+  <div class="section-head">
+    <h2>Opt-in, scope and who isolates the tests</h2>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Opt-in, per contract</h3>
+      <p>Nothing runs without a committed manifest. The first branch with one gets a trial. Enforcement begins when the project merges it, and applies only to contracts marked required.</p>
+    </div>
+    <div class="card">
+      <h3>What is implemented</h3>
+      <p>Version 1 manifests, pytest cases under <code>tests/</code>, selection by changed paths, one replay per case, and the phase, pull-request and takeover entry points. The static queries cover two rules.</p>
+    </div>
+    <div class="card">
+      <h3>What it does not claim</h3>
+      <p>No general exception inference, no leak proof, no automatic repair. A satisfied case establishes its own outcome and nothing about code no contract watches.</p>
+    </div>
+    <div class="card">
+      <h3>dev-tools itself</h3>
+      <p>The milestone added no required policy to dev-tools. Its pilot ran in a disposable clone.</p>
+    </div>
+  </div>
+  <div class="callout" style="margin-top: 1.4em;">
+    <p><strong>A replay executes the branch's code.</strong> The product under test is a program, and the replay imports and runs it with the permissions of the job that started the runner. The runner narrows the child's environment (its own home and temp folder, a default <code>PATH</code>, Python's isolated mode). That is hygiene, not a sandbox.</p>
+    <p>Two responsibilities stay with the project:</p>
+    <ul>
+      <li><strong>Trusted CI.</strong> Run the check where the workflow file, the protected branch and the refs are controlled by maintainers, in a job with no secrets it does not need. The policy, the test and the runner are taken from the protected base; that protects against an accidental or careless weakening.</li>
+      <li><strong>A sandbox for code you do not trust.</strong> Code that sets out to deceive can imitate a passing test from inside an unrestricted process. Process isolation for hostile product code is the adopter's to provide.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="pilot"><div class="wrap">
+  <div class="section-head">
+    <h2>Measured cost and the rollout ruling</h2>
+    <p>One script reproduces the pilot. It clones the committed revision of the checkout into a disposable project, builds a second, small independent project beside it, and fetches nothing from a remote.</p>
+  </div>
+<pre class="code"><span class="dim"># from a dev-tools checkout</span>
+uv run --offline --no-project --python 3.13 --with pytest \
+  python examples/python-safety/pilot.py --repo .</pre>
+  <p class="caption">Runnable in the repository. It prints one JSON report with every timed pair. The figures below are the recorded run of the milestone, not a promise about your machine.</p>
+
+  <div class="table-scroll"><table aria-label="Median added wall time in seconds, per project, over five warm paired runs">
+    <tr><th scope="col">Project</th><th scope="col">No case selected</th><th scope="col">Two cases replayed</th><th scope="col">Seeded regression, first trial</th><th scope="col">Same regression, enforced</th></tr>
+    <tr><td>dev-tools (disposable clone)</td><td>0.032 s</td><td>1.629 s</td><td>Exit 0, one violation</td><td>Exit 1, one violation</td></tr>
+    <tr><td>Independent project</td><td>0.028 s</td><td>0.343 s</td><td>Exit 0, one violation</td><td>Exit 1, one violation</td></tr>
+  </table></div>
+  <p class="caption">Median added wall time in seconds. Recorded on macOS 26.6.2 (arm64) with Python 3.13.15. Both projects were within the proposed targets of 5 seconds with no case selected and 30 seconds for two cases.</p>
+
+  <div class="two">
+    <div class="prose">
+      <h3>What "added" measures</h3>
+      <ul>
+        <li><strong>One pair</strong> times the same <code>compare</code> command twice on the same product edit: once between two revisions with no policy, once between two revisions whose base holds it. The added time is the second minus the first, and includes starting the interpreter.</li>
+        <li><strong>The edit</strong> is one comment line, written to an unrelated file (no case selected) or appended to the watched source files (two cases replayed).</li>
+        <li><strong>Six pairs</strong> run per column, in alternating order. The first is reported separately. The figure is the median of the other five.</li>
+        <li><strong>Not controlled:</strong> operating-system caches were not flushed, and the two-case pairs ran after the no-selection pairs, so they could reuse warmed caches. One machine, one interpreter, two small projects.</li>
+      </ul>
+    </div>
+    <div class="prose">
+      <h3>What was reviewed, out of how many</h3>
+      <div class="table-scroll"><table aria-label="Reviewed candidates by origin">
+        <tr><th scope="col">Origin</th><th scope="col">Reviewed</th><th scope="col">Confirmed</th><th scope="col">Dismissed</th><th scope="col">Unresolved</th></tr>
+        <tr><td>Seeded regressions, one per project</td><td>2</td><td>2</td><td>0</td><td>0</td></tr>
+        <tr><td>Already known: the journal crash from phase 1, rechecked</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+        <tr><td>Field candidates</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      </table></div>
+      <p>With zero field candidates reviewed, there is no field precision and no median triage time to report. The seeded cases show that the mechanism reports what was planted. They do not show how often it would be right, or how long a finding takes to judge, on a project in use.</p>
+    </div>
+  </div>
+
+  <h3>The ruling, by check</h3>
+  <div class="table-scroll"><table aria-label="Rollout ruling for each check">
+    <tr><th scope="col">Check</th><th scope="col">Ruling</th><th scope="col">Resting on</th></tr>
+    <tr><td>Both static queries</td><td>Stay advisory</td><td>The small held-back samples described <a href="#advisory">above</a>. The pilot did not run them.</td></tr>
+    <tr><td>Required replay</td><td>Offered per contract, after a project's own trial and its explicit decision to enable</td><td>The seeded trial and enforced outcomes, and the timings in the table.</td></tr>
+    <tr><td>Deadline and retention recipes</td><td>Shipped as runnable examples</td><td>Their controlled outcomes, below. The thresholds are the examples' own.</td></tr>
+  </table></div>
+  <p class="caption">Recorded as a delegated approval, not as a ruling the owner read at the gate.</p>
+</div></section>
+
+<section id="workloads"><div class="wrap">
+  <div class="section-head">
+    <h2>Workload recipes: deadlines and retention</h2>
+    <p>Two failures a unit test rarely sees: a child process that never returns, and a worker that keeps what it should release. Each recipe has a faulty case and a healthy one, uses only the standard library, and prints JSON.</p>
+  </div>
+  <div class="feature">
+    <div>
+      <span class="num">Deadline</span>
+      <h3>A stalled child is killed and reaped</h3>
+      <p>The script starts one child that exits at once and one that sleeps for 20 seconds, and waits 2 seconds for each. On a timeout it kills the child and waits for it to exit.</p>
+      <p>In the recorded run the normal child exited 0. The stalled child was reported as timed out and reaped with exit −9, which is a kill signal on that platform. The pilot and the repository's test each put a separate 10-second limit around the whole script.</p>
+      <p><strong>The limit that matters:</strong> the recipe handles a <em>direct</em> child that starts no processes of its own. Killing a parent does not stop its descendants. A process tree needs a supervisor that can terminate and reap the whole workload.</p>
+    </div>
+    <div>
+<pre class="code"><span class="dim"># from a dev-tools checkout</span>
+python3 examples/python-safety/workloads.py deadline</pre>
+      <p class="caption">Runnable in the repository. The run takes a little over the 2-second deadline.</p>
+    </div>
+  </div>
+  <div class="feature flip">
+    <div>
+      <span class="num">Retention</span>
+      <h3>Count what the registry holds, batch after batch</h3>
+      <p>After two warm-up batches of 20 jobs, the script adds five more batches and records the size of the registry after each. One registry is a plain list. The other is capped at 20 entries.</p>
+      <div class="table-scroll"><table aria-label="Registry size and allocation difference after each of five batches, recorded run">
+        <tr><th scope="col">Registry</th><th scope="col">Objects held after each batch</th><th scope="col">Process-wide allocation difference, bytes</th></tr>
+        <tr><td>Growing</td><td>60, 80, 100, 120, 140</td><td>4556, 9548, 14004, 17876, 21964</td></tr>
+        <tr><td>Bounded</td><td>20, 20, 20, 20, 20</td><td>616, 1732, 1744, 1756, 1800</td></tr>
+      </table></div>
+      <p><strong>Registry size is the evidence. The allocation difference is context.</strong> It is measured for the whole Python process and includes the measuring itself, which is why the bounded registry also shows small rising numbers while holding exactly 20 objects. A rising difference therefore does not establish a leak, and a flat registry does not rule out references kept somewhere else. Those need a measurement written for the workload.</p>
+    </div>
+    <div>
+<pre class="code"><span class="dim"># from a dev-tools checkout</span>
+python3 examples/python-safety/workloads.py retention</pre>
+      <p class="caption">Runnable in the repository. The object counts are fixed by the script and asserted by its test; the byte figures are from the recorded run and vary.</p>
+      <div class="callout">
+        <p><strong>Adapt before you adopt.</strong> Two seconds, 20 jobs and five batches fit these examples. Replace them with a deadline and a bound taken from your own public behaviour, put the result in a pytest case, and register that case like any other contract.</p>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Both scripts, the pilot and its notes: <a href="https://github.com/vasiloglou/dev-tools/tree/main/examples/python-safety"><code>examples/python-safety/</code></a> in the repository.</p>
+
+  <div class="next">
+    <a class="btn primary" href="adopt.html#python-safety-contracts">Add it to your project</a>
+    <a class="btn" href="handoff.html#python-safety-recovery">Hand-offs and takeover</a>
+    <a class="btn" href="milestone.html">See the milestone workflow</a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>dev-tools · development-process skills for Claude Code and Codex</span>
+  <span><a href="why.html">Why it exists</a> · <a href="contribute.html">Contribute</a> · <a href="https://github.com/vasiloglou/dev-tools">Source on GitHub</a></span>
+</div></footer>
+</body>
+</html>
