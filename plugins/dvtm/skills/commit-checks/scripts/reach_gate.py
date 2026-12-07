@@ -78,7 +78,7 @@ def pinned_locations(repo, revision):
     units = [".devtools/commit-checks", "skills/commit-checks"]
     workers = ["skills/components/scripts/python_reach.py","scripts/python_reach.py"]
     for item in config.get("sync",[]):
-        if item["source"] == "skills/commit-checks":
+        if Path(item["source"]) == Path("skills/commit-checks"):
             units.insert(0,item["dest"])
         if item["source"] == "skills/components/scripts/python_reach.py":
             workers.insert(0,item["dest"])

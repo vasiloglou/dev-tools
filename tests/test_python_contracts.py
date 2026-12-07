@@ -487,16 +487,19 @@ def test_replay_uses_nearest_nested_pytest_config(project):
     assert report["cases"][0]["result"] == "violation"
 
 
-def test_replay_detects_installed_copy_for_lib_source_layout(project, tmp_path):
+@pytest.mark.parametrize("relative, imported", [("mypkg/helper.py", "mypkg.helper"), ("mypkg/__init__.py", "mypkg"), ("mymod.py", "mymod")])
+@pytest.mark.parametrize("switch_layout", [False, True])
+def test_replay_detects_installed_copy_for_lib_source_layout(project, tmp_path, relative, imported, switch_layout):
     import venv
 
     repo, contract = project
     (repo / "lib").mkdir()
     (repo / "app").rename(repo / "lib/mypkg")
     (repo / "lib/mypkg/__init__.py").write_text("")
+    (repo / "lib" / relative).write_text("VALUE = 3\n")
     test = repo / "tests/test_contract.py"
     test.write_text(
-        "from mypkg.helper import VALUE\n"
+        f"from {imported} import VALUE\n"
         "def test_receipt_input():\n"
         "    assert VALUE == 3\n"
     )
@@ -509,6 +512,14 @@ def test_replay_detects_installed_copy_for_lib_source_layout(project, tmp_path):
     installed.mkdir(parents=True)
     (installed / "__init__.py").write_text("")
     (installed / "helper.py").write_text("VALUE = 3\n")
+    installed_path = installed.parent / relative
+    if switch_layout and relative == "mymod.py":
+        installed_path = installed.parent / "mymod/__init__.py"
+        installed_path.parent.mkdir()
+    elif switch_layout and relative == "mypkg/__init__.py":
+        installed.rename(installed.parent / "unused")
+        installed_path = installed.parent / "mypkg.py"
+    installed_path.write_text("VALUE = 3\n")
     env = tmp_path / "test-env"
     venv.EnvBuilder(with_pip=False).create(env)
     python = env / "bin/python"
@@ -519,9 +530,18 @@ def test_replay_detects_installed_copy_for_lib_source_layout(project, tmp_path):
     (Path(packages) / "editable-fixture.pth").write_text(
         "\n".join([*dependencies, str(installed.parent), ""])
     )
-    subprocess.run([python, "-I", "-c", "import pytest, mypkg.helper"], check=True)
+    subprocess.run([python, "-I", "-c", f"import pytest, {imported}"], check=True)
 
-    (repo / "lib/mypkg/helper.py").write_text("VALUE = 4\n")
+    if switch_layout and relative == "mypkg/helper.py":
+        import shutil
+        git(repo, "mv", "lib", "custom")
+        contract["watch"] = ["custom"]
+        policy(repo, [contract])
+        save(repo)
+        git(repo, "branch", "-f", "base", "HEAD")
+        shutil.rmtree(repo / "custom")
+    else:
+        (repo / "lib" / relative).write_text("VALUE = 4\n")
     save(repo)
     case = compare(repo, "--python", str(python), code=2)["cases"][0]
     assert case["result"] == "unverified"
@@ -529,14 +549,17 @@ def test_replay_detects_installed_copy_for_lib_source_layout(project, tmp_path):
 
 @pytest.mark.parametrize(("filename", "module"), [
     ("app/types.py", "types"),
+    ("email/send.py", "email"),
+    ("app/pluggy.py", "pluggy"),
+    ("app/iniconfig.py", "iniconfig"),
     ("src/mypkg/logging.py", "logging"),
 ])
-def test_watched_project_files_do_not_collide_with_stdlib_names(project, filename, module):
+def test_nested_project_files_do_not_collide_with_top_level_imports(project, filename, module):
     repo, contract = project
     watched = repo / filename
     watched.parent.mkdir(parents=True, exist_ok=True)
     watched.write_text("VALUE = 1\n")
-    contract["watch"] = ["app", "src/mypkg"]
+    contract["watch"] = ["app", "src/mypkg", "email"]
     (repo / "tests/test_contract.py").write_text(
         f"import {module}\nfrom app.helper import VALUE\n"
         "def test_receipt_input():\n    assert VALUE == 3\n"

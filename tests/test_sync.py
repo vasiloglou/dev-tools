@@ -1893,7 +1893,8 @@ def test_check_rejects_receipts_with_the_wrong_json_shape(project, capsys, raw):
     b"[" * 5000 + b"]" * 5000,
     b'{"files":{},"large":' + b"9" * 5000 + b"}",
     b'{"files":{"a\\ud800":{"sha256":"' + b"0" * 64 + b'","mode":"0o644"}}}',
-], ids=["deep-json", "large-integer", "surrogate-path"])
+    br'{"files":{},"source":{"commit":"\ud800abc"}}',
+], ids=["deep-json", "large-integer", "surrogate-path", "surrogate-source"])
 def test_receipt_parser_limits_are_controlled(project, raw):
     receipt = project / sync.RECEIPT
     receipt.write_bytes(raw)

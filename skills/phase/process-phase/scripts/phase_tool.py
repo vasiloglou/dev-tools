@@ -561,13 +561,13 @@ def synced_commit_inspector(root: Path) -> Path | None:
     if receipt.is_file():
         files = json.loads(receipt.read_bytes())["files"]
         delivered = next((root / name for name, row in files.items()
-                          if row.get("origin") == f"{origin}/{script}"), None)
+                          if Path(row.get("origin") or ".") == Path(origin, script)), None)
         if delivered is not None:
             return delivered
     config = root / ".devtools.toml"
     if config.is_file():
         units = tomllib.loads(config.read_text(encoding="utf-8")).get("sync", [])
-        return next((root / row["dest"] / script for row in units if row.get("source") == origin), None)
+        return next((root / row["dest"] / script for row in units if Path(row.get("source") or ".") == Path(origin)), None)
     return None
 
 
@@ -3872,7 +3872,7 @@ def protected_safety_tool(root, revision, directory):
     if config:
         import tomllib
         units[:0] = [u["dest"] for u in tomllib.loads(config).get("sync", [])
-                     if u["source"] == "skills/commit-checks"]
+                     if Path(u["source"]) == Path("skills/commit-checks")]
     for unit in units:
         path = unit + "/scripts/python_contracts.py"
         if git(root, "ls-tree", revision, "--", path).startswith(("100644 blob ", "100755 blob ")):
@@ -3891,15 +3891,24 @@ def phase_safety_contracts(pl, nn, target, mode, python):
     name = ".devtools/python-safety.json"
     base = (git(pl.root, "merge-base", target, "HEAD") or "").strip()
     protected = next((rev for rev in (base, target) if rev and git(pl.root,"ls-tree",rev,"--",name)), None)
-    if not protected and not (pl.root / name).is_file() and not git(pl.root,"ls-tree","HEAD","--",name):
+    enabled = bool(protected or (pl.root / name).is_file() or git(pl.root,"ls-tree","HEAD","--",name))
+    if not enabled and (mode != "begin" or not base):
         return
     candidates = [Path(__file__).resolve().parents[2] / "commit-checks/scripts/python_contracts.py",
                   pl.root / ".devtools/commit-checks/scripts/python_contracts.py",
                   pl.root / "skills/commit-checks/scripts/python_contracts.py"]
+    if not protected:
+        inspector = synced_commit_inspector(pl.root)
+        if inspector is not None and inspector.resolve().is_relative_to(pl.root):
+            candidates.append(inspector.with_name("python_contracts.py"))
+    if not enabled and not any(path.is_file() for path in candidates[1:]):
+        return
     anchor = (pl.phase_dir(nn) or pl.dir) / (nn + "-SAFETY-START.json")
     with tempfile.TemporaryDirectory() as temp:
         tool = (protected_safety_tool(pl.root, protected, Path(temp)) if protected
                 else next((path for path in candidates if path.is_file()), None))
+        if tool is None and not enabled:
+            return
         if tool is None:
             raise ToolError("PYTHON_SAFETY", "install the Python safety commit-checks runner")
         command = [sys.executable, "-I", str(tool), mode, "--repo", str(pl.root),
@@ -3938,7 +3947,7 @@ def phase_reach_evidence(pl, nn, state, mode, python=None):
             if config_text:
                 import tomllib
                 units[:0] = [Path(u["dest"]).as_posix() for u in tomllib.loads(config_text).get("sync",[])
-                             if u["source"] == "skills/commit-checks"]
+                             if Path(u["source"]) == Path("skills/commit-checks")]
             unit = next((u for u in units if git(pl.root,"ls-tree",base,"--",u+"/scripts/reach_gate.py")),None)
             if not unit:
                 raise ToolError("REACH_EVIDENCE","install the commit-checks coordinator at the policy base")

@@ -115,3 +115,42 @@ def test_phase_completion_uses_a_nondefault_test_interpreter(project):
     command(repo, [tool, "--root", repo, "complete", "--phase", "01", "--safety-python", wrapper])
     result = json.loads((phase / "01-SAFETY-REPORT.json").read_text())
     assert result["cases"][0]["command"][0] == str(wrapper)
+
+
+def test_phase_started_before_target_adopts_policy_can_finish(project):
+    import runpy
+
+    repo, contract = project
+    git(repo, "rm", str(POLICY))
+    save(repo)
+    _, phase = installed_phase(repo)
+    (repo / ".devtools/commit-checks").rename(repo / "custom-checks")
+    (repo / ".devtools.toml").write_text('[[sync]]\nsource="./skills/commit-checks/"\ndest="custom-checks"\n')
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+    tool = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
+    driver = runpy.run_path(str(tool))
+    driver["phase_safety_contracts"](driver["Planning"](repo), "01", "base", "begin", sys.executable)
+    start = json.loads((phase / "01-SAFETY-START.json").read_text())["start"]
+    (repo / "app/helper.py").write_text("VALUE = 3  # phase edit\n")
+    save(repo)
+    git(repo, "checkout", "base")
+    policy(repo, [contract])
+    save(repo)
+    git(repo, "checkout", "-")
+    git(repo, "merge", "--no-edit", "base")
+    complete(repo, 0)
+    assert json.loads((phase / "01-SAFETY-REPORT.json").read_text())["phase_start"] == start
+
+
+def test_plugin_without_project_runner_leaves_unconfigured_phase_alone(project):
+    import runpy
+
+    repo, _ = project
+    git(repo, "rm", str(POLICY))
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+    driver = runpy.run_path(str(ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"))
+    driver["phase_safety_contracts"](driver["Planning"](repo), "01", "base", "begin", sys.executable)
+    assert not list(repo.rglob("*-SAFETY-START.json"))
+    assert not git(repo, "for-each-ref", "refs/devtools/reach-start")

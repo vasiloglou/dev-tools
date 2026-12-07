@@ -229,6 +229,9 @@ def read_receipt(project: Path) -> dict:
         return {}
     try:
         receipt = read_json(path)
+        json.dumps(receipt, ensure_ascii=False).encode("utf-8")
+    except UnicodeEncodeError as error:
+        raise SyncError(f"{path}: invalid sync receipt: strings must be valid UTF-8") from error
     except json.JSONDecodeError as error:
         raise SyncError(f"{path}: invalid JSON in sync receipt: {error}") from error
     except UnicodeDecodeError as error:
@@ -249,10 +252,6 @@ def read_receipt(project: Path) -> dict:
     for name, entry in files.items():
         if not isinstance(name, str) or not name:
             invalid("file paths must be nonempty strings")
-        try:
-            name.encode("utf-8")
-        except UnicodeEncodeError as error:
-            raise SyncError(f"{path}: invalid sync receipt: file paths must be valid UTF-8") from error
         if (Path(name).is_absolute()
                 or ".." in Path(name).parts):
             invalid("file paths must be relative paths inside the project")

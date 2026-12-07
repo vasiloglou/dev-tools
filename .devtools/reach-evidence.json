@@ -2941,6 +2941,23 @@
         "stdout": ""
       }
     },
+    "5666de0b10510f55ec290cfba83d0b81aa4402e8395cb8b5baa83635ccf94bfc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated delivery at both revisions. It does not run commit-checks.scripts.reach_adopt:companions directly. Separate sync and workflow fixtures exercise project installation and the protected custom runner.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "567ac3f33f4725a518ac65018bf859e55ca8723bdf1ae26aabf9a8f745368136": {
       "base": {
         "argv": [
@@ -3757,6 +3774,23 @@
         "stdout": ""
       }
     },
+    "6955beb395fcadb58686f58ef3fbce7d0cefb0b582710ff58a470bdee584325a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated delivery at both revisions. It does not run commit-checks.scripts.reach_adopt:prepare directly. Separate sync and workflow fixtures exercise project installation and the protected custom runner.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "697c8a5150fdf6e5febe1ccfb82cf363e2298f5bd020d0fd4a2849ea1bbd2c8c": {
       "base": {
         "argv": [
@@ -4038,6 +4072,23 @@
         "stdout": ""
       },
       "disposition": "The configured build root verifies the packaged files at both revisions. It does not exercise the marked sync arm. Phase 1 exercises malformed receipt handling plus ordinary apply and historical receipt controls in tests/test_sync.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "738e60eb2edc3baf09726e4e050f733dac4038e299ed775bf6d37d885a3a4804": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated delivery at both revisions. It does not run sync:cmd_apply directly. Separate sync and workflow fixtures exercise project installation and the protected custom runner.",
       "head": {
         "argv": [
           "--check"
@@ -6596,6 +6647,23 @@
         "stdout": ""
       }
     },
+    "bded2b95e9756bbcc3d528b88c395c912b37283064045b45ba44c3c0fb0e5a7f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated delivery at both revisions. It does not run commit-checks.scripts.reach_adopt:prepare directly. Separate sync and workflow fixtures exercise project installation and the protected custom runner.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "be0fd487c3b43cf9c6251e1b91ceb0b2370ef04201ecf52afe37380f290ab7d2": {
       "base": {
         "argv": [
@@ -7217,6 +7285,23 @@
         "stdout": ""
       },
       "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ce7502ae3e32e692d61f2437ffb865ee606f9f427ed628df64971265c9d67aec": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated delivery at both revisions. It does not run sync:cmd_apply directly. Separate sync and workflow fixtures exercise project installation and the protected custom runner.",
       "head": {
         "argv": [
           "--check"
@@ -8475,6 +8560,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f2e4e90d1eec50b01a151a74418701e684cdc2f9a1bdd912340d89a9e2b682c4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root checks generated delivery at both revisions. It does not run commit-checks.scripts.reach_gate:pinned_locations directly. Separate sync and workflow fixtures exercise project installation and the protected custom runner.",
       "head": {
         "argv": [
           "--check"

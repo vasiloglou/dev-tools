@@ -32,6 +32,7 @@ PYTEST_WORKER = r"""
 import json
 from pathlib import Path
 import sys
+import sysconfig
 
 import pytest
 from _pytest import config as pytest_config
@@ -70,21 +71,36 @@ def read_settings(directory, names, target):
     return {"selected": selected, "settings": settings}
 
 
-def external_imports(project, watched):
+def external_imports(project, watched, roots):
     names = set()
-    for path in watched:
-        parts = Path(path).with_suffix("").parts
-        if parts and parts[-1] == "__init__":
-            parts = parts[:-1]
-        for start in range(len(parts)):
-            suffix = parts[start:]
-            if suffix and all(part.isidentifier() for part in suffix):
-                names.update(".".join(suffix[:length]) for length in range(1, len(suffix) + 1))
-    names = {name for name in names
-             if name.split(".", 1)[0] not in getattr(sys, "stdlib_module_names", ())}
-
+    for path, package_roots in watched.items():
+        file = project / path
+        file_roots = roots | {project / root for root in package_roots}
+        for root in file_roots:
+            try:
+                parts = file.relative_to(root).with_suffix("").parts
+            except ValueError:
+                continue
+            if parts and parts[-1] == "__init__":
+                parts = parts[:-1]
+            if all(part.isidentifier() for part in parts):
+                names.update(".".join(parts[:length]) for length in range(1, len(parts) + 1))
+    stdlib = Path(sysconfig.get_path("stdlib")).resolve()
     external = []
     for name in sorted(names):
+        top = name.partition(".")[0]
+        if top in getattr(sys, "stdlib_module_names", ()) or top in sys.builtin_module_names:
+            continue
+        if not hasattr(sys, "stdlib_module_names"):
+            module = sys.modules.get(top)
+            spec = getattr(module, "__spec__", None)
+            if getattr(spec, "origin", None) == "frozen":
+                continue
+            location = getattr(module, "__file__", None)
+            if location:
+                source = Path(location).resolve()
+                if source.parent == stdlib or source == stdlib / top / "__init__.py":
+                    continue
         module = sys.modules.get(name)
         if module is None:
             continue
@@ -109,8 +125,14 @@ def replay(project, pinned_config, pinned_name, diagnostic, watched, args):
     pytest_config.determine_setup = candidate_setup
     roots = [project, project / "src"]
     sys.path[:0] = [str(root) for root in roots if root.is_dir()]
-    status = pytest.main(["-c", str(pinned_config), "--rootdir", str(project), *args])
-    outside = external_imports(project, watched)
+    audit_roots = {*roots, project / "lib"}
+
+    class ImportRoots:
+        def pytest_configure(self, config):
+            audit_roots.update(Path(path).resolve() for path in config.getini("pythonpath"))
+
+    status = pytest.main(["-c", str(pinned_config), "--rootdir", str(project), *args], plugins=[ImportRoots()])
+    outside = external_imports(project, watched, audit_roots)
     if outside:
         diagnostic.write_text("watched project module imported outside the candidate snapshot: "
                               + ", ".join(outside), encoding="utf-8")
@@ -416,8 +438,17 @@ def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base
                 directory = area / f"case-{len(report['cases'])}"
                 directory.mkdir()
                 approved_config = candidate_config if trial or authorized else old_config[name]
-                watched_source = sorted(path for path in old_tree.keys() | new_tree.keys()
-                                        if path.endswith(".py") and within(path, pinned["watch"]))
+                watched_source = {}
+                for tree in (old_tree, new_tree):
+                    for path in tree:
+                        if not path.endswith(".py") or not within(path, pinned["watch"]):
+                            continue
+                        package = parent = Path(path).parent
+                        while package != Path(".") and (package / "__init__.py").as_posix() in tree:
+                            package = package.parent
+                        roots = watched_source.setdefault(path, [])
+                        if package != parent and package.as_posix() not in roots:
+                            roots.append(package.as_posix())
                 row.update(replay(repo, snapshot.root, accepted_rev, pinned, control_paths, new_tree,
                                   watched_source, approved_config["selected"], python, directory))
             waiver = waivers.get(name)
