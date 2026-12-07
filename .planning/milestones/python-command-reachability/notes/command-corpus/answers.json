@@ -1,0 +1,17 @@
+{
+  "render": [
+    "entered",
+    "unseen",
+    "unseen"
+  ],
+  "scan": [
+    "unseen",
+    "entered",
+    "unseen"
+  ],
+  "refusal": [
+    "unseen",
+    "unseen",
+    "unseen"
+  ]
+}

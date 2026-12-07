@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "console": "paper",
+  "argv": [],
+  "targets": [
+    "paper.render:run",
+    "paper.scan:run",
+    "paper.idle:run"
+  ],
+  "expect_exit": 7,
+  "expect_stdout": "paper expects render or scan\n"
+}

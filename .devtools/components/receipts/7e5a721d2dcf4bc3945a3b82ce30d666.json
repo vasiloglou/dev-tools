@@ -1,0 +1,68 @@
+{
+  "query": "source snapshot and static digest",
+  "time": "2026-12-07T20:28:00.411317+00:00",
+  "head": "3c9b11c5efe0e5e38c953cd925dd52cbef59049e",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/python_reach.py",
+      "symbols": [
+        "skills.components.scripts.python_reach.digest",
+        "skills.components.scripts.python_reach.sources",
+        "skills.components.scripts.python_reach.snapshot",
+        "skills.components.scripts.python_reach.imported_modules",
+        "skills.components.scripts.python_reach.module_registrations"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/usage_accounting.py",
+      "symbols": [
+        "skills.coders.scripts.usage_accounting.digest",
+        "skills.coders.scripts.usage_accounting.source_paths",
+        "skills.coders.scripts.usage_accounting.build_snapshot",
+        "skills.coders.scripts.usage_accounting.report",
+        "skills.coders.scripts.usage_accounting.write_private"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/reach_adopt.py",
+      "symbols": [
+        "skills.commit-checks.scripts.reach_adopt.matches_release",
+        "skills.commit-checks.scripts.reach_adopt.snapshot"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "7e5a721d2dcf4bc3945a3b82ce30d666"
+}

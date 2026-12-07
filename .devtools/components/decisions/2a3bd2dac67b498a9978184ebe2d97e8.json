@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the committed snapshot, trusted policy and isolated Python probe for a separate console observation mode.",
+  "files": [
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_probe.py"
+  ],
+  "receipts": [
+    "e435353d9dd24c4d81b343106abb8f12",
+    "4cceacc3739b45deb9449b475c651faf"
+  ],
+  "version": 1,
+  "id": "2a3bd2dac67b498a9978184ebe2d97e8"
+}

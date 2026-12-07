@@ -2,7 +2,7 @@
 
 ## 1. Status
 
-**Draft, December 7, 2026.** The predecessor is integrated. The plan review repair round and delegated spec ruling are pending. Implementation depends on the predecessor integration check, plan gate, and Phase 1 owner gate.
+**Delegated approval (auto=true), December 7, 2026.** [Owner gate](phase-1-owner-ruling.md).
 
 ## 2. Provenance
 
@@ -45,7 +45,7 @@ A project can run a single authorized console scenario and receive one exact fun
 | “runtime evidence”, “replay scenario”, “behavioral probe” | Adapt `commits.check`, specifically `Snapshot.runtime_copy`, `execute`, and `reach_probe.run`. Preserve existing verifier modes and result schemas. |
 | “call graph”, “python reachability” | Reuse `components.index` and existing adoption/distribution wiring. Static inference is a later phase. |
 
-These were read-only planning searches. The predecessor's [Phase 5 spec](https://github.com/vasiloglou/dev-tools/blob/97e0c432212761fceab2da9710ee21a4b27e9ca8/.planning/milestones/reliable-phase-checks/notes/phase-5-spec.md) records receipts for the worker and snapshot. Record fresh searches and decisions at phase entry for new definitions under this project’s adoption rules.
+These were read-only planning searches. The predecessor's [Phase 5 spec](https://github.com/vasiloglou/dev-tools/blob/97e0c432212761fceab2da9710ee21a4b27e9ca8/.planning/milestones/reliable-phase-checks/notes/phase-5-spec.md) records receipts for the worker and snapshot. Phase-entry receipts are `d459c37396d543739a435c3e6530f6ad` and `7e5a721d2dcf4bc3945a3b82ce30d666` for the worker and `e435353d9dd24c4d81b343106abb8f12` and `4cceacc3739b45deb9449b475c651faf` for the observation. The adapt decisions are `b16a67c841b744d8a9c6813f9d0ab00b` and `2a3bd2dac67b498a9978184ebe2d97e8`.
 
 **Proposed public interface.** Add a distinct mode to `skills/commit-checks/scripts/reach_evidence.py`. Run from the adopter’s Git root with its configured Python 3.11+ interpreter. The tool launches the probe with the interpreter used to invoke it; a project can invoke the tool with its virtual environment’s Python executable. Existing positional base/head invocations keep their grammar. Example proposed command:
 
@@ -86,7 +86,7 @@ Proposed internal surfaces are `observe_console(repo, *, trusted_base, revision,
 | D2 | What counts as an observation? | Exact body entry in the traced main process and thread. Other processes or threads may run targets outside that scope. Expanding instrumentation would need distinct completeness controls. |
 | D3 | How does an expected refusal affect the command exit? | Treat the application exit as data. Matching expected exit/output yields 0, mismatch yields 1, and a failed measurement yields 2. |
 
-All three decisions are proposed.
+D1–D3 are approved under the delegated owner gate on December 7, 2026. The project interpreter must be Python 3.11 or newer. The normalized argv zero is the bare command name.
 
 ## 8. Tests
 
@@ -115,4 +115,18 @@ Planning estimate: 170–290 production lines across coordination, probe and sha
 
 ## 11. Approval instrument
 
-Propose a corpus-first owner gate for the scenario, reports and exit codes. During phase specification, place the neutral entry point and commands in `notes/command-corpus/README.md` with a separate answer key. Capture focused red results on the integrated predecessor before implementation. No corpus, test run, independent review or owner approval is claimed by this draft.
+Use the corpus-first owner gate. The [fixture entry point](command-corpus/README.md) and [answer key](command-corpus/answers.json) are separate. The focused predecessor run exited 1 because the observation command was absent. Each independent wrapper check completed as specified before its observation assertion failed.
+
+
+## 12. Interface and verification pins
+
+The [plan record](../001-plan.md) and [verification selections](plan-gate-checks.md) bind the phase. Review round plan-r3 read the prior draft as plan context. The corpus, exact result keys and phase decisions below were prepared after that review.
+
+- `python_reach.py` adapts the existing metadata parser with `console_entries(root)` and `console_target(name, entries)` for the static query and the coordinator. The coordinator uses `sources` and `snapshot` to obtain the public source digest.
+- `reach_evidence.py` provides `observe_console(repo, *, trusted_base, revision, scenario)` and returns `(report, exit_code)`. It executes the existing probe with the invocation interpreter and a dedicated console mode. The trusted policy blob is read at the pinned base. The snapshot includes the existing policy-selected paths.
+- `reach_probe.py` adds `run_console(request, result_path)`. A successful probe writes completion metadata to a separate file and exits using application semantics. The coordinator reads the process stdout and actual exit. An incomplete run reports unknown target rows and exit 2.
+- Required result fields are `version`, `status`, `scope`, `targets` and `reason` on incomplete runs. Completed reports include `trusted_base`, `revision`, `policy_digest`, `snapshot` (source-content digest), `runtime_snapshot`, `scenario_digest`, `source_dirs`, `console`, `argv`, `interpreter`, `exit`, and `stdout`. Rows use `target`, `path`, `line` and `observation`. Valid observations are `entered`, `unseen` and `unknown`. The complete outcome’s application exit remains distinct from the observer exit.
+- T1 and the acceptance corpus pin the two routes and expected refusal. T2–T7 extend that fixture through the same public command or the scenario API for a bounded timeout simulation. The adopted controls include the pinned-source differential, winning preload, no-GND interpreter, launcher edge cases, and stdout via the descriptor. T8 runs the four named tests files, three delivery layouts, the generated-plugin and strict index gates, and the phase reachability gate. Use the repository-pinned GND for every applicable static compatibility control. Full repository regression belongs at close.
+- Changed product paths are the worker and evidence and probe scripts, reach reference, adoption guide and its captured output, tests, generated plugin and component deliveries, any necessary reach evidence and the milestone records. The canonical user contract lives in the reach reference.
+
+The implementability sweep verified that the closed child process has an unambiguous exit, a separate completion channel and a usable pinned file identity. An independent wrapper can run the same checked-in fixture under the selected environment. The source worker can compute the same snapshot directly from the pinned copy without running project code. Each unresolved or mismatched outcome has a distinct expected observer exit.

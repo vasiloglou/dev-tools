@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "runtime": true,
+  "source_dirs": ["src"],
+  "runtime_inputs": ["inputs"],
+  "roots": {
+    "paper-command": {"path": "src/paper/cli.py", "name": "main"}
+  }
+}

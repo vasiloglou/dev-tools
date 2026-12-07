@@ -279,3 +279,43 @@ def test_lexical_import_targets(tmp_path, statement, call, expected):
     row = {"kind":"growth","path":"pkg/app.py","name":"f","anchors":[{"line":3}]}
     targets = ev.changed_calls(row,new,old)
     assert [target for target,_ in targets] == [expected]
+
+
+
+CONSOLE_CORPUS = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus"
+
+
+@pytest.mark.parametrize("name", ["render", "scan", "refusal"])
+def test_console_corpus_matches_reference(tmp_path, name):
+    import shutil
+
+    repo = tmp_path / "fixture"
+    shutil.copytree(CONSOLE_CORPUS / "project", repo)
+    git(repo, "init", "-q")
+    git(repo, "config", "user.name", "Fixture")
+    git(repo, "config", "user.email", "fixture@example.org")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "console fixture")
+    revision = git(repo, "rev-parse", "HEAD")
+
+    case_path = CONSOLE_CORPUS / "scenarios" / f"{name}.json"
+    case = json.loads(case_path.read_bytes())
+    answers = json.loads((CONSOLE_CORPUS / "answers.json").read_bytes())[name]
+    wrapper = subprocess.run(
+        [sys.executable, "-I", "reference.py", *case["argv"]],
+        cwd=repo, capture_output=True, text=True,
+    )
+    assert wrapper.returncode == case["expect_exit"]
+    assert wrapper.stdout == case["expect_stdout"]
+
+    observation = subprocess.run(
+        [sys.executable, str(SCRIPTS / "reach_evidence.py"), "--observe-console",
+         "--trusted-base", revision, "--revision", revision, "--scenario", str(case_path)],
+        cwd=repo, capture_output=True, text=True,
+    )
+    assert observation.returncode == 0, observation.stderr
+    report = json.loads(observation.stdout)
+    assert report["status"] == "complete"
+    assert report["exit"] == wrapper.returncode
+    assert report["stdout"] == wrapper.stdout
+    assert [row["observation"] for row in report["targets"]] == answers

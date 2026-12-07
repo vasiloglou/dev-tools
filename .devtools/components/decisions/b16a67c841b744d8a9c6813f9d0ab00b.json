@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Reuse console entry resolution and the existing source digest across static queries and console observations.",
+  "files": [
+    "skills/components/scripts/python_reach.py"
+  ],
+  "receipts": [
+    "d459c37396d543739a435c3e6530f6ad",
+    "7e5a721d2dcf4bc3945a3b82ce30d666"
+  ],
+  "version": 1,
+  "id": "b16a67c841b744d8a9c6813f9d0ab00b"
+}
