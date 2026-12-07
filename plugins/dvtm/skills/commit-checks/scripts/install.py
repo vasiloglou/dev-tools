@@ -16,7 +16,8 @@ UNIT = Path(__file__).resolve().parents[1]
 DEFAULT = Path(".devtools/commit-checks")
 ORIGIN = "skills/commit-checks"
 RUNTIME = ("hooks/pre-commit", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
-           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py")
+           "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py",
+           "scripts/python_contracts.py")
 
 
 def git(root, *args, optional=False):

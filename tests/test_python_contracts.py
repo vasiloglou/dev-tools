@@ -205,3 +205,62 @@ def test_base_amendment_authorizes_exact_candidate_test(project):
     test.write_text(accepted_update + "\n# a materially different accepted-test artifact\n")
     save(repo)
     assert compare(repo, target="approved", code=1)["cases"][0]["policy_change"] == "unapproved"
+
+
+def test_target_policy_cannot_be_bypassed_by_an_older_fork(project):
+    repo, contract = project
+    git(repo, "checkout", "-qb", "older-fork")
+    (repo / "app/helper.py").write_text("VALUE = 4\n")
+    save(repo)
+    git(repo, "checkout", "main")
+    policy(repo, [dict(contract, promise="Updated protected promise")])
+    save(repo)
+    git(repo, "checkout", "older-fork")
+    result = compare(repo, target="main", code=2)
+    assert result["selected"] == 0 and "target contract policy changed" in result["reason"]
+
+
+def test_replay_requires_xml_for_the_selected_case(project):
+    repo, _ = project
+    (repo / "app/helper.py").write_text(
+        "import os\nfrom pathlib import Path\n"
+        "(Path(os.environ['TMPDIR']).parent / 'result.xml').write_text("
+        "'<testsuite><testcase name=\"unrelated\"/></testsuite>')\n"
+        "os._exit(0)\n"
+    )
+    save(repo)
+    assert compare(repo, code=2)["cases"][0]["result"] == "unverified"
+
+
+def test_base_pinned_case_uses_isolated_home(project):
+    repo, contract = project
+    (repo / "tests/test_contract.py").write_text(
+        "from pathlib import Path\nimport os\n"
+        "def test_receipt_input():\n"
+        "    assert Path.home() == Path(os.environ['TMPDIR']).parent / 'home'\n"
+    )
+    save(repo)
+    git(repo, "branch", "isolated")
+    (repo / "app/helper.py").write_text("VALUE = 4\n")
+    save(repo)
+    assert compare(repo, target="isolated")["cases"][0]["result"] == "satisfied"
+
+
+def test_accepted_input_directory_is_explicitly_invalid(project):
+    repo, contract = project
+    policy(repo, [dict(contract, inputs=[*contract["inputs"], "tests"])])
+    save(repo)
+    git(repo, "branch", "directory")
+    assert "tracked regular file" in compare(repo, target="directory", code=2)["reason"]
+
+
+def test_target_fixture_cannot_be_bypassed_by_an_older_fork(project):
+    repo, _ = project
+    git(repo, "checkout", "-qb", "fixture-fork")
+    (repo / "app/helper.py").write_text("VALUE = 4\n")
+    save(repo)
+    git(repo, "checkout", "main")
+    (repo / "tests/data.txt").write_text("updated accepted fixture\n")
+    save(repo)
+    git(repo, "checkout", "fixture-fork")
+    assert "target contract inputs changed" in compare(repo, target="main", code=2)["reason"]

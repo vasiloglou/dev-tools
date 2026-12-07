@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the commit-checks Git view, path validation and reachability Snapshot. The existing evidence judge runs call probes rather than accepted pytest cases, so add a separate contract command in commits.check.",
+  "files": [
+    "skills/commit-checks/scripts/python_contracts.py"
+  ],
+  "receipts": [
+    "468a57733d5e42a999f10f18ab314678"
+  ],
+  "version": 1,
+  "id": "d328ed3916104954a442d861d535b24d"
+}

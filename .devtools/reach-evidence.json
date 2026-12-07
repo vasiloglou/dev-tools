@@ -153,6 +153,23 @@
         "stdout": ""
       }
     },
+    "27aefb150c9da881220c8595e35c080a89394f7b24d95ab04dadd3deb9c1ce6a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 refreshes the cumulative source binding. The configured build root verifies packaged artifacts at both revisions. The phase\u2019s focused tests cover the actual changed CLI behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "284ff5b1c2a1baf1551b56585310b79b51f7999a4ebabd706f1603a31c78cd27": {
       "base": {
         "argv": [
@@ -179,6 +196,23 @@
         "stdout": ""
       },
       "disposition": "The build root copies the review helper without launching reviewers. The wrapper preserves the default execution and delegates opted-in streams. Synthetic tests run both launch modes and verify the retained review digest.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2e30da92b67f9e4de72bd9445647215e35d05bccaacf5bf9b8c56dc0b75f5e00": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 refreshes the cumulative source binding. The configured build root verifies packaged artifacts at both revisions. The phase\u2019s focused tests cover the actual changed CLI behaviour.",
       "head": {
         "argv": [
           "--check"
@@ -1190,6 +1224,23 @@
         "stdout": ""
       }
     },
+    "d2eea0de242b70f0c91ecc914fa71c3467506c38043ec2644cbb599ded1a02ff": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 refreshes the cumulative source binding. The configured build root verifies packaged artifacts at both revisions. The phase\u2019s focused tests cover the actual changed CLI behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d3859a898a9f747f69ec8f8f6a836c4d85197be89e805103279316ff13767839": {
       "base": {
         "argv": [
@@ -1437,6 +1488,23 @@
         "stdout": ""
       },
       "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f94a0620e913b000061b59c3b341372e8b5165b78168d2195d29a27244f226dc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 3 refreshes the cumulative source binding. The configured build root verifies packaged artifacts at both revisions. The phase\u2019s focused tests cover the actual changed CLI behaviour.",
       "head": {
         "argv": [
           "--check"

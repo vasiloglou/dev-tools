@@ -537,6 +537,12 @@ next_step: discuss</pre></div>
 <section class="wrap"><h2>Inspect Python reachability after upgrading</h2><p>Run the inspector from the trusted dev-tools checkout or installed plugin. Supply a full commit ID for offline comparison, or a current remote-tracking branch. Existing policy roots and thresholds survive adoption. The upgrade prepares companion files and the component index in a disposable checkout before publishing them. The report lists committed prerequisites, local edits and entry points that resolve at both revisions.</p><pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --json</pre>
 <p>Choose a reported entry point. Use the Python interpreter from the project’s test environment to run the trial with the same target. A missing first-time selection exits 3 and returns the available choices as JSON.</p><pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND</pre>
 <p>Review the listed paths before committing. An adoption trial reports missing evidence separately. Future pull requests enforce the policy once the base contains it. Run <code>decline --project .</code> to defer reminders and <code>reconsider --project .</code> to resume them.</p></section>
+  <section id="python-safety-contracts">
+    <h2>Replay registered Python contracts</h2>
+    <p>Use a version 1 <code>.devtools/python-safety.json</code> policy to associate a public promise with a pytest case and the paths that can invalidate it. The runner compares Git revisions and replays the accepted test and fixtures against candidate product bytes. Try this on a disposable project with its test interpreter.</p>
+    <pre><code>python3 .devtools/commit-checks/scripts/python_contracts.py compare --target origin/main --head HEAD --python .venv/bin/python</code></pre>
+    <p>The first enabling revision reports a trial. With a required contract in the protected base, exit 1 identifies a violation or unapproved test change, while exit 2 identifies a required result that was not verified.</p>
+  </section>
 </main>
 
 <footer><div class="wrap">

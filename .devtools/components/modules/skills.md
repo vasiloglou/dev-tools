@@ -157,13 +157,30 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `git(root, *args, optional)` | function | 22 | (no docstring) |
-| `unit_location(root)` | function | 31 | The unit location and how the project acquired it. |
-| `gnd_rows(root, passive)` | function | 50 | (no docstring) |
-| `delivery_sources(origin, adoption)` | function | 63 | (no docstring) |
-| `deliver(unit, adoption)` | function | 81 | (no docstring) |
-| `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 100 | (no docstring) |
-| `main()` | function | 159 | (no docstring) |
+| `git(root, *args, optional)` | function | 23 | (no docstring) |
+| `unit_location(root)` | function | 32 | The unit location and how the project acquired it. |
+| `gnd_rows(root, passive)` | function | 51 | (no docstring) |
+| `delivery_sources(origin, adoption)` | function | 64 | (no docstring) |
+| `deliver(unit, adoption)` | function | 82 | (no docstring) |
+| `install(root, *, doctor, passive, after_sync, prepare_manual)` | function | 101 | (no docstring) |
+| `main()` | function | 160 | (no docstring) |
+
+## skills.commit-checks.scripts.python_contracts — `skills/commit-checks/scripts/python_contracts.py`
+Components: commits.check
+Select and replay project-owned Python safety contracts on immutable Git input.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `policy(raw)` | function | 30 | Validate the entire policy before treating a missing case as a retirement. |
+| `tree_files(repo, rev)` | function | 70 | (no docstring) |
+| `within(name, roots)` | function | 80 | (no docstring) |
+| `controls(case)` | function | 84 | (no docstring) |
+| `case_digest(case, tree)` | function | 90 | (no docstring) |
+| `optional_prior(path)` | function | 96 | (no docstring) |
+| `replay(repo, source, accepted_rev, case, controls_to_replace, product_files, python, area)` | function | 105 | Use base-pinned test files and configuration with candidate product bytes. |
+| `compare(repo, target, head, python, prior, inspect)` | function | 167 | (no docstring) |
+| `within_changes(changed, case)` | function | 246 | (no docstring) |
+| `main(argv)` | function | 252 | (no docstring) |
 
 ## skills.commit-checks.scripts.reach_adopt — `skills/commit-checks/scripts/reach_adopt.py`
 Components: commits.install
