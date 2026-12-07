@@ -1,0 +1,142 @@
+{
+  "base": "d7b1aeb1e4ae7aaef34b26deee242d9b8d73a1e3",
+  "claims": [],
+  "created": "2026-12-07T21:00:19.720884+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "98650a8470fdb320e34bf180b0f19c01b627e1c2e71407c102a2c3d58bb774bb"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "49acff7afd6362c161c522ad4ed784759a4a32cfb120b6d7a5b7a28b36441f33"
+    },
+    {
+      "path": ".devtools/components/decisions/9ba032387d4d4a2e8dbcc60ea1405f41.json",
+      "sha256": "bbe6a08dffd50144a05dee50aa433654a7a3fa3a8ec032bb6edc3cb363a037ba"
+    },
+    {
+      "path": ".devtools/components/decisions/cc9a7ef78698433faaeb9bf184fb4170.json",
+      "sha256": "46d0433fc8ede9729f3cc2df3974f122b35ac0cb88afdabb1a075ce9f425c207"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "efc2904fbdc6f619d3fb84f4170265e4d2932f8a08c02f23566deb10f0001663"
+    },
+    {
+      "path": ".devtools/components/receipts/89ff4c2bfd0f4f1ca82f57b1fb2ca55c.json",
+      "sha256": "ff5532133e1e429aa6ab3d414f4a37e4aaa2daf40c9fa26d300caf37810b7a47"
+    },
+    {
+      "path": ".devtools/components/receipts/8cfe314aacd54b9f8f76bb170dc7728a.json",
+      "sha256": "67572d0e6a6622aaeba135c51f34438ec6a1958569869c10550ad81867555596"
+    },
+    {
+      "path": ".devtools/components/receipts/c2dcfa5ca81a4ad3ba30f5d12b739cba.json",
+      "sha256": "51c71dd2eb542616c1ff023345700a6b071846a067bf18fdd3633ba570c867c1"
+    },
+    {
+      "path": ".devtools/components/receipts/d70f830cb9ef4936a6277d181a07c2e0.json",
+      "sha256": "08b96d36fb3f03a28c21186f6540c1c06858487d1bedc15af0ea931605f3356d"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "e464ccb16685408e4516e2f78f88523e48e6bd9f779a62e1c88359e0a15c300f"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-2-owner-ruling.md",
+      "sha256": "d7a38ab84278bc2b0efcb9abc46b33bd64b6fa25e10fe9c976fb3dc858dd7e2d"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-2-reach-start.json",
+      "sha256": "16c4f46936ba16dd6f677174b897ce8444ecc15f1ed9a8ebee1669dc48059c6c"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-2-spec.md",
+      "sha256": "c6f9564baa2f775466137b1b42a364cdbe3859abfd9d439e90ecd60855e108a0"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "ffe4c459f2cc389b2bf1dc1081ac271fee8ee717797a4e22bd39707a3a7adbf7"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "c622f37dc857d4fa717a71f67bfa5b7250d7f426f30450d579acc07a959d8ffa"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "88b4f5e678ddc99a2a0ddc154e2cccc276370e6a75877e16d63176915812391e"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "dfa8f511902cbcb9af9ae316326b908362ffccdc472d1081a9e668f51434358a"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/references/reach.md",
+      "sha256": "0d2aad790cab6c7d8739768289acdb25c118f7182e85895adc87d7a740dc074b"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/components_index.py",
+      "sha256": "ade2f3ef95a3f2662e87dd7e69599e7342d5028b40da6ca7b0ceb99e17c041f3"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/python_reach.py",
+      "sha256": "83db264970c6448913c880f5ad7b4999baabfdebeb28c51e57790307a5bb79ce"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "69bfc565571a236938c33f2f993043d95db6a79f19af22392d993f30fe67c643"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "dfa8f511902cbcb9af9ae316326b908362ffccdc472d1081a9e668f51434358a"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/references/reach.md",
+      "sha256": "0d2aad790cab6c7d8739768289acdb25c118f7182e85895adc87d7a740dc074b"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/components_index.py",
+      "sha256": "ade2f3ef95a3f2662e87dd7e69599e7342d5028b40da6ca7b0ceb99e17c041f3"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/python_reach.py",
+      "sha256": "83db264970c6448913c880f5ad7b4999baabfdebeb28c51e57790307a5bb79ce"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "dfa8f511902cbcb9af9ae316326b908362ffccdc472d1081a9e668f51434358a"
+    },
+    {
+      "path": "skills/components/references/reach.md",
+      "sha256": "293c1dd901d0d18c2499d51dd4859df05c0e2e62d56c4f3b8e1ef95325107bb1"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "ade2f3ef95a3f2662e87dd7e69599e7342d5028b40da6ca7b0ceb99e17c041f3"
+    },
+    {
+      "path": "skills/components/scripts/python_reach.py",
+      "sha256": "83db264970c6448913c880f5ad7b4999baabfdebeb28c51e57790307a5bb79ce"
+    },
+    {
+      "path": "tests/test_reachability.py",
+      "sha256": "15cef4471963bfe313e65f65f76c1f89ff9b9120ee853ed21b2d7c5123932d36"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-2-reach-report.json",
+      "sha256": "0805cf179ffd6c149fb33a6dd633156def80614f6e432f02ea4c5de133eac46a"
+    }
+  ],
+  "head": "437c8b99c973c38552de5da493d98c575779ab5a",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/python-command-reachability/notes/phase-2-reach-report.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Can an argv or import binding become stale and then incorrectly exclude a reachable route or cite a handler? Inspect the pinned revision view and witness attribution as well. The driver ran all 205 selected tests and the phase replay. Use focused counterexamples to challenge the claimed behavior.",
+  "subject": "phase",
+  "version": 1
+}

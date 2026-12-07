@@ -63,6 +63,7 @@ import re
 import subprocess
 import time
 import tempfile
+from contextlib import nullcontext
 import tokenize
 import uuid
 from pathlib import Path
@@ -2819,6 +2820,77 @@ def show(root: Path, name: str) -> list[str]:
     return lines
 
 
+def reach_relative(value):
+    path = Path(value)
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError(f"expected a project-relative path: {value}")
+    return path
+
+
+def pinned_reach_view(root, dest, commit, payload):
+    """Write the immutable inputs read by the source-only worker."""
+    names = list(tree_files(root, commit))
+    default = "src" if any(Path(name).parent.is_relative_to("src") for name in names) else "."
+    dirs = list(map(reach_relative, payload["source_dir"] or [default]))
+    context = reach_relative(payload["context"]) if payload["context"] else None
+    selection = [name for name in names if name == "pyproject.toml" or Path(name) == context
+                 or (name.endswith(".py") and any(Path(name).is_relative_to(directory) for directory in dirs))]
+    for name, raw in files_at(root, commit, selection).items():
+        path = dest / reach_relative(name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    for directory in dirs:
+        if directory != Path(".") and not (dest / directory).is_dir():
+            if not any(Path(name).is_relative_to(directory) for name in names):
+                raise ValueError(f"missing source directory at {commit}: {directory}")
+            (dest / directory).mkdir(parents=True)
+    return payload | {"root": str(dest), "report_root": str(root), "revision": commit,
+                      "source_dir": list(map(str, dirs))}
+
+
+def run_reach_query(args):
+    root = (args.root or Path.cwd()).resolve()
+    worker = Path(__file__).with_name("python_reach.py")
+    payload = vars(args) | {"root": str(root)}
+    ref, scenario_path, argv_json = (payload.pop(key) for key in ("revision", "scenario", "argv_json"))
+    failure_code = "invalid_input"
+    try:
+        if (scenario_path is not None or argv_json is not None) and args.mode == "safety":
+            raise ValueError("console invocation arguments are unavailable for safety queries")
+        if scenario_path is not None:
+            if args.console or args.entry or args.script or argv_json is not None:
+                raise ValueError("the scenario selects the console and argument vector")
+            payload["scenario"] = json.loads(scenario_path.read_bytes())
+        if argv_json is not None:
+            if len(args.console) != 1 or args.entry or args.script:
+                raise ValueError("explicit argv requires exactly one console")
+            payload["argv"] = json.loads(argv_json)
+        failure_code = "infrastructure"
+        if ref is not None:
+            revision = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "--verify", "--end-of-options", ref + "^{commit}"],
+                capture_output=True, text=True,
+            )
+            if revision.returncode:
+                failure_code = "invalid_input"
+                raise ValueError(f"cannot resolve revision {ref!r}: {revision.stderr.strip()}")
+            ref = revision.stdout.strip()
+        with tempfile.TemporaryDirectory() if ref is not None else nullcontext() as view:
+            if view is not None:
+                payload = pinned_reach_view(root, Path(view).resolve(), ref, payload)
+            result = subprocess.run([args.gnd_python, "-I", str(worker)], input=json.dumps(payload, default=str),
+                                    text=True, capture_output=True)
+        if result.returncode in (0, 2) and json.loads(result.stdout).get("status"):
+            print(result.stdout.rstrip())
+            return result.returncode
+        reason = result.stderr.strip() or "invalid GND worker response"
+    except (OSError, ValueError) as error:
+        reason = str(error)
+    print(json.dumps({"version": 1, "status": "incomplete", "scope": str(root), "reason": reason,
+                      "failure_version": 1, "failure_scope": "query", "code": failure_code}))
+    return 2
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path)
@@ -2835,6 +2907,10 @@ def main(argv: list[str] | None = None) -> int:
     reach.add_argument('--context', type=Path)
     reach.add_argument('--suggest-context', action='store_true', help='group dispatch gaps and suggest validated context spans')
     reach.add_argument('--target')
+    reach.add_argument('--revision')
+    reach.add_argument('--scenario', type=Path)
+    reach.add_argument('--argv-json')
+    reach.add_argument('--explain-limits', action='store_true', help='report the budget and cause of a typed limit')
     reach.add_argument('--gnd-python', default=sys.executable)
     commands.add_parser('write')
     commands.add_parser('init')
@@ -2894,19 +2970,7 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(errors='backslashreplace')
     args = parser.parse_args(argv)
     if args.command == 'reach':
-        worker = Path(__file__).with_name('python_reach.py')
-        payload = vars(args) | {'root': str((args.root or Path.cwd()).resolve())}
-        try:
-            result = subprocess.run([args.gnd_python, '-I', str(worker)], input=json.dumps(payload, default=str),
-                                    text=True, capture_output=True)
-            if result.returncode in (0, 2) and json.loads(result.stdout).get('status'):
-                print(result.stdout.rstrip())
-                return result.returncode
-            reason = result.stderr.strip() or 'invalid GND worker response'
-        except (OSError, ValueError) as error:
-            reason = str(error)
-        print(json.dumps({'version': 1, 'status': 'incomplete', 'scope': payload['root'], 'reason': reason}))
-        return 2
+        return run_reach_query(args)
     git_view = args.command in ('changed', 'facts') and (args.staged or args.revision_range)
     if not git_view:
         configure_index(working_settings())

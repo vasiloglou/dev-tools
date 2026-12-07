@@ -1,0 +1,2285 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 254ef4e..cbe897c 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -486,7 +486,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The component index
+ 
+ ### commits.check
+-- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Remove temporary report output when publication fails and preserve the previous destination. Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points, and run Git-local opt-in token backfill after a plugin update (reach_upgrade.py). Select and replay required Python safety contracts from committed test and input bytes using pytest settings from the nearest ancestor config. Check watched import origins while excluding standard-library module names (python_contracts.py). Replay relative file, directory and chained links within the snapshot, reject unstaged registered inputs, and guide migration of legacy phases from their recorded entry commits. Preserve filesystem bytes in link targets and resolve phase state paths before querying their history.
++- does: Judge staged changes and each parent-to-commit change in a pull request using the delivered index, enabled phase and project checks, and committed override evidence (check.py). Keep the strict change comparison and judge search on its staged or historical view. Classify immutable Python growth and deletion obligations, resolve phase-local attribution and observe root path transitions (reach_changes.py). Reconstruct static proofs, execute scenario probes and judge evidence with GND. Observe exact function entries under a pinned console command with independent stdout and outcome reporting (reach_evidence.py, reach_probe.py). Pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). Remove temporary report output when publication fails and preserve the previous destination. Report machine-readable project upgrade choices, inspect committed wiring against release files and suggest revision-bound Python entry points, and run Git-local opt-in token backfill after a plugin update (reach_upgrade.py). Select and replay required Python safety contracts from committed test and input bytes using pytest settings from the nearest ancestor config. Check watched import origins while excluding standard-library module names (python_contracts.py). Replay relative file, directory and chained links within the snapshot, reject unstaged registered inputs, and guide migration of legacy phases from their recorded entry commits. Preserve filesystem bytes in link targets and resolve phase state paths before querying their history.
+ - verbs: staged commit gate, parent commit, pull request range, project commands, command override, GND readiness, missing judge, Python safety contracts, nearest pytest config, pytest 8.0 locator, watched module origin
+ - status: canonical
+ - modules: skills/commit-checks/scripts/check.py, skills/commit-checks/scripts/reach_changes.py, skills/commit-checks/scripts/reach_evidence.py, skills/commit-checks/scripts/reach_probe.py, skills/commit-checks/scripts/reach_gate.py, skills/commit-checks/scripts/reach_upgrade.py, skills/commit-checks/scripts/python_contracts.py
+@@ -528,6 +528,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ 
+ ### components.reach
+ - does: Extract Python source facts for selected entry points and use GND to explain possible call paths, file dependencies, conditional retention and gaps in removal evidence. Track callback reassignments across conditional branches and literal-loop iterations, and qualify global bindings that module-level control flow may change. Track module globals separately from class locals and retain suspended namespaces across circular imports. Reuse completed module initializers across imports and calls on each modeled path. Reconstruct and replay finite certificates and report typed limitations. Reports advisory JSON decode escape paths and temporary report ownership failures rooted at explicitly selected Python entries. Track direct stream failures and identify indirect stream use as unresolved before publication and recognize guarded cleanup, including qualified suppress arguments and local annotations. Resolve names at cleanup entry across imports, reexports, conditional assignment and deletion, and bind function parameters in their declaring scope. Visit guarded cleanup inside loops, match arms and exception groups. Check explicit star exports including dynamic attribute lookup, cached submodule attributes, assignment expressions in evaluated headers, failed match guards and captured writes from functions or classes. Evaluate bindings at suppress entry and retain an independent leak finding when another operation has uncertain cleanup.
++- reread: Console script resolution and source digest serve the static query and the authorized observation.
+ - verbs: Python reachability, call graph, callback target, dependency paths, dead code candidates, file dependency, registry declaration
+ - status: experimental
+ - modules: skills/components/scripts/python_reach.py
+diff --git a/.devtools/components/decisions/2a3bd2dac67b498a9978184ebe2d97e8.json b/.devtools/components/decisions/2a3bd2dac67b498a9978184ebe2d97e8.json
+new file mode 100644
+index 0000000..a2d982b
+--- /dev/null
++++ b/.devtools/components/decisions/2a3bd2dac67b498a9978184ebe2d97e8.json
+@@ -0,0 +1,14 @@
++{
++  "action": "adapt",
++  "reason": "Reuse the committed snapshot, trusted policy and isolated Python probe for a separate console observation mode.",
++  "files": [
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_probe.py"
++  ],
++  "receipts": [
++    "e435353d9dd24c4d81b343106abb8f12",
++    "4cceacc3739b45deb9449b475c651faf"
++  ],
++  "version": 1,
++  "id": "2a3bd2dac67b498a9978184ebe2d97e8"
++}
+diff --git a/.devtools/components/decisions/b16a67c841b744d8a9c6813f9d0ab00b.json b/.devtools/components/decisions/b16a67c841b744d8a9c6813f9d0ab00b.json
+new file mode 100644
+index 0000000..7620862
+--- /dev/null
++++ b/.devtools/components/decisions/b16a67c841b744d8a9c6813f9d0ab00b.json
+@@ -0,0 +1,13 @@
++{
++  "action": "adapt",
++  "reason": "Reuse console entry resolution and the existing source digest across static queries and console observations.",
++  "files": [
++    "skills/components/scripts/python_reach.py"
++  ],
++  "receipts": [
++    "d459c37396d543739a435c3e6530f6ad",
++    "7e5a721d2dcf4bc3945a3b82ce30d666"
++  ],
++  "version": 1,
++  "id": "b16a67c841b744d8a9c6813f9d0ab00b"
++}
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index a57e2a8..30e7a06 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -249,26 +249,31 @@ Collect and verify revision-bound Python reachability evidence.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `digest(value)` | function | 28 | (no docstring) |
+-| `safe(path)` | function | 32 | (no docstring) |
+-| `worker_path()` | function | 38 | (no docstring) |
+-| `module_name(path, dirs)` | function | 47 | (no docstring) |
+-| `Snapshot` | class | 55 | (no docstring) |
+-| `Snapshot.runtime_copy(self, dest)` | method | 92 | (no docstring) |
+-| `Snapshot.tree(self, path)` | method | 102 | (no docstring) |
+-| `Snapshot.definition(self, entry)` | method | 107 | (no docstring) |
+-| `Snapshot.resolve(self, entry)` | method | 118 | (no docstring) |
+-| `python_for_gnd()` | function | 122 | (no docstring) |
+-| `execute(python, script, request, cwd, *flags)` | function | 131 | (no docstring) |
+-| `query(worker, snap, entry, target)` | function | 143 | (no docstring) |
+-| `readiness(worker, root)` | function | 160 | (no docstring) |
+-| `changed_calls(row, snap, old)` | function | 173 | Identify calls on added lines absent from the corresponding old function. |
+-| `run_case(snap, entry, case, row)` | function | 236 | (no docstring) |
+-| `judge(req)` | function | 254 | (no docstring) |
+-| `replacement_anchored(old, new, before, after)` | function | 289 | (no docstring) |
+-| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 306 | (no docstring) |
+-| `retired_outcome(snap, entry)` | function | 474 | (no docstring) |
+-| `literal_covers(snap, row, record, run)` | function | 482 | (no docstring) |
++| `digest(value)` | function | 29 | (no docstring) |
++| `safe(path)` | function | 33 | (no docstring) |
++| `worker_path()` | function | 39 | (no docstring) |
++| `module_name(path, dirs)` | function | 48 | (no docstring) |
++| `Snapshot` | class | 56 | (no docstring) |
++| `Snapshot.runtime_copy(self, dest)` | method | 93 | (no docstring) |
++| `Snapshot.tree(self, path)` | method | 103 | (no docstring) |
++| `Snapshot.definition(self, entry)` | method | 108 | (no docstring) |
++| `Snapshot.resolve(self, entry)` | method | 119 | (no docstring) |
++| `python_for_gnd()` | function | 123 | (no docstring) |
++| `execute(python, script, request, cwd, *flags)` | function | 132 | (no docstring) |
++| `query(worker, snap, entry, target)` | function | 144 | (no docstring) |
++| `readiness(worker, root)` | function | 161 | (no docstring) |
++| `changed_calls(row, snap, old)` | function | 174 | Identify calls on added lines absent from the corresponding old function. |
++| `run_case(snap, entry, case, row)` | function | 237 | (no docstring) |
++| `load_worker(path)` | function | 255 | Load the trusted source worker without importing GND. |
++| `judge(req)` | function | 263 | (no docstring) |
++| `replacement_anchored(old, new, before, after)` | function | 296 | (no docstring) |
++| `verify(repo, base, head, policy, *, evidence, local_only, policy_base, transitions_only)` | function | 313 | (no docstring) |
++| `retired_outcome(snap, entry)` | function | 481 | (no docstring) |
++| `literal_covers(snap, row, record, run)` | function | 489 | (no docstring) |
++| `console_scenario(scenario)` | function | 510 | Validate the shared console observation scenario. |
++| `console_definition(index, target)` | function | 535 | Describe a synchronous definition and its corresponding trace identity. |
++| `observe_console(repo, *, trusted_base, revision, scenario)` | function | 547 | Observe one explicitly authorized console invocation at a pinned revision. |
++| `console_cli(argv)` | function | 629 | Run the opt-in observation command without changing the gate CLI. |
+ 
+ ## skills.commit-checks.scripts.reach_gate — `skills/commit-checks/scripts/reach_gate.py`
+ Components: commits.check
+@@ -294,7 +299,8 @@ Execute one policy-approved Python scenario and collect file/line observations.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `run(request)` | function | 18 | (no docstring) |
++| `run(request)` | function | 21 | (no docstring) |
++| `run_console(request, result_path)` | function | 77 | Trace exact function entries through project shutdown callbacks. |
+ 
+ ## skills.commit-checks.scripts.reach_upgrade — `skills/commit-checks/scripts/reach_upgrade.py`
+ Components: commits.check
+@@ -531,7 +537,9 @@ Extract bounded Python source facts for a root-local GND reachability query.
+ | `known_builtin_boundary(call, names)` | function | 1803 | (no docstring) |
+ | `safety_report(args, root, dirs, revision, idx)` | function | 1809 | (no docstring) |
+ | `declarations(context, idx, registrations)` | function | 1896 | (no docstring) |
+-| `report(args)` | function | 1959 | (no docstring) |
++| `console_entries(root)` | function | 1959 | Read the project script mapping and the bytes that define it. |
++| `console_target(name, entries)` | function | 1966 | Resolve a console script to an indexed module-level function. |
++| `report(args)` | function | 1974 | (no docstring) |
+ 
+ ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
+ Components: components.rules
+diff --git a/.devtools/components/receipts/4cceacc3739b45deb9449b475c651faf.json b/.devtools/components/receipts/4cceacc3739b45deb9449b475c651faf.json
+new file mode 100644
+index 0000000..36380e1
+--- /dev/null
++++ b/.devtools/components/receipts/4cceacc3739b45deb9449b475c651faf.json
+@@ -0,0 +1,50 @@
++{
++  "query": "isolated interpreter behavioral verification",
++  "time": "2026-12-07T20:28:00.589010+00:00",
++  "head": "3c9b11c5efe0e5e38c953cd925dd52cbef59049e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "phase.state"
++    },
++    {
++      "kind": "component",
++      "id": "coders.attribution"
++    },
++    {
++      "kind": "component",
++      "id": "commits.install"
++    }
++  ],
++  "version": 1,
++  "id": "4cceacc3739b45deb9449b475c651faf"
++}
+diff --git a/.devtools/components/receipts/7e5a721d2dcf4bc3945a3b82ce30d666.json b/.devtools/components/receipts/7e5a721d2dcf4bc3945a3b82ce30d666.json
+new file mode 100644
+index 0000000..c5e5b45
+--- /dev/null
++++ b/.devtools/components/receipts/7e5a721d2dcf4bc3945a3b82ce30d666.json
+@@ -0,0 +1,68 @@
++{
++  "query": "source snapshot and static digest",
++  "time": "2026-12-07T20:28:00.411317+00:00",
++  "head": "3c9b11c5efe0e5e38c953cd925dd52cbef59049e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/python_reach.py",
++      "symbols": [
++        "skills.components.scripts.python_reach.digest",
++        "skills.components.scripts.python_reach.sources",
++        "skills.components.scripts.python_reach.snapshot",
++        "skills.components.scripts.python_reach.imported_modules",
++        "skills.components.scripts.python_reach.module_registrations"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/coders/scripts/usage_accounting.py",
++      "symbols": [
++        "skills.coders.scripts.usage_accounting.digest",
++        "skills.coders.scripts.usage_accounting.source_paths",
++        "skills.coders.scripts.usage_accounting.build_snapshot",
++        "skills.coders.scripts.usage_accounting.report",
++        "skills.coders.scripts.usage_accounting.write_private"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/commit-checks/scripts/reach_adopt.py",
++      "symbols": [
++        "skills.commit-checks.scripts.reach_adopt.matches_release",
++        "skills.commit-checks.scripts.reach_adopt.snapshot"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "7e5a721d2dcf4bc3945a3b82ce30d666"
++}
+diff --git a/.devtools/components/receipts/d459c37396d543739a435c3e6530f6ad.json b/.devtools/components/receipts/d459c37396d543739a435c3e6530f6ad.json
+new file mode 100644
+index 0000000..639b946
+--- /dev/null
++++ b/.devtools/components/receipts/d459c37396d543739a435c3e6530f6ad.json
+@@ -0,0 +1,50 @@
++{
++  "query": "console entrypoint module resolution",
++  "time": "2026-12-07T20:28:00.227483+00:00",
++  "head": "3c9b11c5efe0e5e38c953cd925dd52cbef59049e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "commits.check"
++    },
++    {
++      "kind": "component",
++      "id": "components.index"
++    },
++    {
++      "kind": "component",
++      "id": "components.reach"
++    }
++  ],
++  "version": 1,
++  "id": "d459c37396d543739a435c3e6530f6ad"
++}
+diff --git a/.devtools/components/receipts/e435353d9dd24c4d81b343106abb8f12.json b/.devtools/components/receipts/e435353d9dd24c4d81b343106abb8f12.json
+new file mode 100644
+index 0000000..8820824
+--- /dev/null
++++ b/.devtools/components/receipts/e435353d9dd24c4d81b343106abb8f12.json
+@@ -0,0 +1,64 @@
++{
++  "query": "runtime evidence snapshot probe",
++  "time": "2026-12-07T20:28:00.501159+00:00",
++  "head": "3c9b11c5efe0e5e38c953cd925dd52cbef59049e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/components_index.py",
++      "symbols": [
++        "skills.components.scripts.components_index.external_source",
++        "skills.components.scripts.components_index.import_nodes",
++        "skills.components.scripts.components_index.raw_imports",
++        "skills.components.scripts.components_index.component_graph",
++        "skills.components.scripts.components_index.tree_search_settings"
++      ]
++    },
++    {
++      "kind": "component",
++      "id": "commits.check"
++    },
++    {
++      "kind": "module",
++      "id": "skills/commit-checks/scripts/reach_evidence.py",
++      "symbols": [
++        "skills.commit-checks.scripts.reach_evidence.Snapshot.__init__",
++        "skills.commit-checks.scripts.reach_evidence.Snapshot.runtime_copy",
++        "skills.commit-checks.scripts.reach_evidence.Snapshot",
++        "skills.commit-checks.scripts.reach_evidence.Snapshot.tree",
++        "skills.commit-checks.scripts.reach_evidence.Snapshot.definition"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "e435353d9dd24c4d81b343106abb8f12"
++}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 197634d..cf49c84 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -1,5 +1,22 @@
+ {
+   "rows": {
++    "a78a687b5af6ec1c7ac2f52f87a1db6e5af4f75c95ca6bb2c042f152443d71ee": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay the enclosing policy root on both snapshots. The public static console control separately exercises the relocated metadata parser without importing project code.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "00f28a0f18b0e2f387474cb02b9df755ff7a51cc7cd7a6c1f54128228841fb5d": {
+       "base": {
+         "argv": [
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/README.md b/.planning/milestones/python-command-reachability/notes/command-corpus/README.md
+new file mode 100644
+index 0000000..3cc2836
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/README.md
+@@ -0,0 +1,5 @@
++# Console reachability corpus
++
++Copy `project/` into a temporary Git repository and commit its contents. Run the reference launcher in that repository with `python -I reference.py <args>`. Run the command observation against that same committed tree with the scenario files under `scenarios/`. The reference launcher imports directly from the fixture’s source directory.
++
++The cases and expected results are in [answers.json](answers.json). The phase tests also derive a renamed copy and exercise policy, environment and instrumentation controls. Source-sensitive phases extend this package with additional cases.
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/answers.json b/.planning/milestones/python-command-reachability/notes/command-corpus/answers.json
+new file mode 100644
+index 0000000..e68d3a5
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/answers.json
+@@ -0,0 +1,17 @@
++{
++  "render": [
++    "entered",
++    "unseen",
++    "unseen"
++  ],
++  "scan": [
++    "unseen",
++    "entered",
++    "unseen"
++  ],
++  "refusal": [
++    "unseen",
++    "unseen",
++    "unseen"
++  ]
++}
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/project/.devtools/reachability.json b/.planning/milestones/python-command-reachability/notes/command-corpus/project/.devtools/reachability.json
+new file mode 100644
+index 0000000..b04484d
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/project/.devtools/reachability.json
+@@ -0,0 +1,9 @@
++{
++  "version": 1,
++  "runtime": true,
++  "source_dirs": ["src"],
++  "runtime_inputs": ["inputs"],
++  "roots": {
++    "paper-command": {"path": "src/paper/cli.py", "name": "main"}
++  }
++}
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/project/inputs/sample.txt b/.planning/milestones/python-command-reachability/notes/command-corpus/project/inputs/sample.txt
+new file mode 100644
+index 0000000..bd46cf2
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/project/inputs/sample.txt
+@@ -0,0 +1 @@
++one two
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/project/pyproject.toml b/.planning/milestones/python-command-reachability/notes/command-corpus/project/pyproject.toml
+new file mode 100644
+index 0000000..98e13ab
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/project/pyproject.toml
+@@ -0,0 +1,7 @@
++[project]
++name = "paper-corpus"
++version = "0.1.0"
++requires-python = ">=3.11"
++
++[project.scripts]
++paper = "paper.cli:main"
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/project/reference.py b/.planning/milestones/python-command-reachability/notes/command-corpus/project/reference.py
+new file mode 100644
+index 0000000..d73c786
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/project/reference.py
+@@ -0,0 +1,19 @@
++"""Independent reference launcher for the paper entry point."""
++
++from pathlib import Path
++import site
++import sys
++
++installed = {Path(path).resolve() for path in site.getsitepackages()}
++source = str(Path(__file__).resolve().parent / "src")
++for index, path in enumerate(sys.path):
++    if Path(path).resolve() in installed:
++        sys.path.insert(index, source)
++        break
++else:
++    sys.path.append(source)
++from paper.cli import main
++
++if __name__ == "__main__":
++    sys.argv[0] = "paper"
++    sys.exit(main())
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/__init__.py b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/__init__.py
+new file mode 100644
+index 0000000..cf363f1
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/__init__.py
+@@ -0,0 +1 @@
++"""Console reachability fixture."""
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/cli.py b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/cli.py
+new file mode 100644
+index 0000000..4e10e56
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/cli.py
+@@ -0,0 +1,16 @@
++"""Dispatch two routes by direct comparisons of the supplied arguments."""
++
++from importlib import import_module
++from pathlib import Path
++import sys
++
++from paper import idle
++
++
++def main():
++    if sys.argv[1:2] == ["render"]:
++        return import_module("paper.render").run(Path(sys.argv[2]))
++    if sys.argv[1:2] == ["scan"]:
++        return import_module("paper.scan").run(Path(sys.argv[2]))
++    print(f"{sys.argv[0]} expects render or scan")
++    raise SystemExit(7)
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/idle.py b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/idle.py
+new file mode 100644
+index 0000000..72f6e5e
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/idle.py
+@@ -0,0 +1,5 @@
++"""Load a module without calling its handler."""
++
++
++def run(path):
++    raise AssertionError("idle handler should not execute")
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/render.py b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/render.py
+new file mode 100644
+index 0000000..3543c38
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/render.py
+@@ -0,0 +1,5 @@
++"""Render the input text."""
++
++
++def run(path):
++    print(f"rendered {path.read_text().strip()}")
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/scan.py b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/scan.py
+new file mode 100644
+index 0000000..834b7e0
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/scan.py
+@@ -0,0 +1,6 @@
++"""Count the words in the input."""
++
++
++def run(path):
++    print(f"scanned {len(path.read_text().split())} words")
++    return 0
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/refusal.json b/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/refusal.json
+new file mode 100644
+index 0000000..9a2c351
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/refusal.json
+@@ -0,0 +1,12 @@
++{
++  "version": 1,
++  "console": "paper",
++  "argv": [],
++  "targets": [
++    "paper.render:run",
++    "paper.scan:run",
++    "paper.idle:run"
++  ],
++  "expect_exit": 7,
++  "expect_stdout": "paper expects render or scan\n"
++}
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/render.json b/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/render.json
+new file mode 100644
+index 0000000..728423b
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/render.json
+@@ -0,0 +1,15 @@
++{
++  "version": 1,
++  "console": "paper",
++  "argv": [
++    "render",
++    "inputs/sample.txt"
++  ],
++  "targets": [
++    "paper.render:run",
++    "paper.scan:run",
++    "paper.idle:run"
++  ],
++  "expect_exit": 0,
++  "expect_stdout": "rendered one two\n"
++}
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/scan.json b/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/scan.json
+new file mode 100644
+index 0000000..8fe3a65
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/scan.json
+@@ -0,0 +1,15 @@
++{
++  "version": 1,
++  "console": "paper",
++  "argv": [
++    "scan",
++    "inputs/sample.txt"
++  ],
++  "targets": [
++    "paper.render:run",
++    "paper.scan:run",
++    "paper.idle:run"
++  ],
++  "expect_exit": 0,
++  "expect_stdout": "scanned 2 words\n"
++}
+diff --git a/.planning/milestones/python-command-reachability/notes/phase-1-owner-ruling.md b/.planning/milestones/python-command-reachability/notes/phase-1-owner-ruling.md
+new file mode 100644
+index 0000000..009d383
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/phase-1-owner-ruling.md
+@@ -0,0 +1,7 @@
++# Phase 1 delegated owner gate
++
++**Delegated approval (auto=true), December 7, 2026.** The owner’s [milestone intake](auto-intake.md) supplies authority. The [spec](phase-1-spec.md) has SHA-256 `2239c5cf386d302b5e4b1ede64bfbc4df6ab0933633db22bf2237694083e9e8e`. The [answer key](command-corpus/answers.json) has SHA-256 `1db86d1461d99fec8fcc6930e3139d08feac281decd5c53c6eba69524a2dad1e`.
++
++The corpus is the approval instrument. D1–D3 and the result fields in §12 are approved. The observation is opt-in, uses the project’s trusted runtime policy and invocation interpreter, and reports main-thread function entry within one process. The inherited verification interfaces keep their formats. Optional spec review was omitted. One initial Claude Opus diff review and one repair round are authorized.
++
++The console fixture compared both routes and the expected refusal to the independent wrapper. The test-first selector exited 1 on the pinned predecessor with three failures. All three reached the new command and the predecessor rejected its arguments.
+diff --git a/.planning/milestones/python-command-reachability/notes/phase-1-reach-start.json b/.planning/milestones/python-command-reachability/notes/phase-1-reach-start.json
+new file mode 100644
+index 0000000..403137c
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/phase-1-reach-start.json
+@@ -0,0 +1 @@
++{"base": "2259ecb99216901a1c59ac84271693e300780ce7", "start": "3c9b11c5efe0e5e38c953cd925dd52cbef59049e", "target": "origin/main", "target_sha": "2259ecb99216901a1c59ac84271693e300780ce7", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/python-command-reachability/notes/phase-1-spec.md b/.planning/milestones/python-command-reachability/notes/phase-1-spec.md
+index f91a8f6..52c3449 100644
+--- a/.planning/milestones/python-command-reachability/notes/phase-1-spec.md
++++ b/.planning/milestones/python-command-reachability/notes/phase-1-spec.md
+@@ -2,7 +2,7 @@
+ 
+ ## 1. Status
+ 
+-**Draft, December 7, 2026.** The predecessor is integrated. The plan review repair round and delegated spec ruling are pending. Implementation depends on the predecessor integration check, plan gate, and Phase 1 owner gate.
++**Delegated approval (auto=true), December 7, 2026.** [Owner gate](phase-1-owner-ruling.md).
+ 
+ ## 2. Provenance
+ 
+@@ -45,7 +45,7 @@ A project can run a single authorized console scenario and receive one exact fun
+ | “runtime evidence”, “replay scenario”, “behavioral probe” | Adapt `commits.check`, specifically `Snapshot.runtime_copy`, `execute`, and `reach_probe.run`. Preserve existing verifier modes and result schemas. |
+ | “call graph”, “python reachability” | Reuse `components.index` and existing adoption/distribution wiring. Static inference is a later phase. |
+ 
+-These were read-only planning searches. The predecessor's [Phase 5 spec](https://github.com/vasiloglou/dev-tools/blob/97e0c432212761fceab2da9710ee21a4b27e9ca8/.planning/milestones/reliable-phase-checks/notes/phase-5-spec.md) records receipts for the worker and snapshot. Record fresh searches and decisions at phase entry for new definitions under this project’s adoption rules.
++These were read-only planning searches. The predecessor's [Phase 5 spec](https://github.com/vasiloglou/dev-tools/blob/97e0c432212761fceab2da9710ee21a4b27e9ca8/.planning/milestones/reliable-phase-checks/notes/phase-5-spec.md) records receipts for the worker and snapshot. Phase-entry receipts are `d459c37396d543739a435c3e6530f6ad` and `7e5a721d2dcf4bc3945a3b82ce30d666` for the worker and `e435353d9dd24c4d81b343106abb8f12` and `4cceacc3739b45deb9449b475c651faf` for the observation. The adapt decisions are `b16a67c841b744d8a9c6813f9d0ab00b` and `2a3bd2dac67b498a9978184ebe2d97e8`.
+ 
+ **Proposed public interface.** Add a distinct mode to `skills/commit-checks/scripts/reach_evidence.py`. Run from the adopter’s Git root with its configured Python 3.11+ interpreter. The tool launches the probe with the interpreter used to invoke it; a project can invoke the tool with its virtual environment’s Python executable. Existing positional base/head invocations keep their grammar. Example proposed command:
+ 
+@@ -86,7 +86,7 @@ Proposed internal surfaces are `observe_console(repo, *, trusted_base, revision,
+ | D2 | What counts as an observation? | Exact body entry in the traced main process and thread. Other processes or threads may run targets outside that scope. Expanding instrumentation would need distinct completeness controls. |
+ | D3 | How does an expected refusal affect the command exit? | Treat the application exit as data. Matching expected exit/output yields 0, mismatch yields 1, and a failed measurement yields 2. |
+ 
+-All three decisions are proposed.
++D1–D3 are approved under the delegated owner gate on December 7, 2026. The project interpreter must be Python 3.11 or newer. The normalized argv zero is the bare command name.
+ 
+ ## 8. Tests
+ 
+@@ -115,4 +115,31 @@ Planning estimate: 170–290 production lines across coordination, probe and sha
+ 
+ ## 11. Approval instrument
+ 
+-Propose a corpus-first owner gate for the scenario, reports and exit codes. During phase specification, place the neutral entry point and commands in `notes/command-corpus/README.md` with a separate answer key. Capture focused red results on the integrated predecessor before implementation. No corpus, test run, independent review or owner approval is claimed by this draft.
++Use the corpus-first owner gate. The [fixture entry point](command-corpus/README.md) and [answer key](command-corpus/answers.json) are separate. The focused predecessor run exited 1 because the observation command was absent. Each independent wrapper check completed as specified before its observation assertion failed.
++
++
++## 12. Interface and verification pins
++
++The [plan record](../001-plan.md) and [verification selections](plan-gate-checks.md) bind the phase. Review round plan-r3 read the prior draft as plan context. The corpus, exact result keys and phase decisions below were prepared after that review.
++
++- `python_reach.py` adapts the existing metadata parser with `console_entries(root)` and `console_target(name, entries)` for the static query and the coordinator. The coordinator uses `sources` and `snapshot` to obtain the public source digest.
++- `reach_evidence.py` provides `observe_console(repo, *, trusted_base, revision, scenario)` and returns `(report, exit_code)`. It executes the existing probe with the invocation interpreter and a dedicated console mode. The trusted policy blob is read at the pinned base. The snapshot includes the existing policy-selected paths.
++- `reach_probe.py` adds `run_console(request, result_path)`. A successful probe writes completion metadata to a separate file and exits using application semantics. The coordinator reads the process stdout and actual exit. An incomplete run reports unknown target rows and exit 2.
++- Required result fields are `version`, `status`, `scope`, `targets` and `reason` on incomplete runs. Completed reports include `trusted_base`, `revision`, `policy_digest`, `snapshot` (source-content digest), `runtime_snapshot`, `scenario_digest`, `source_dirs`, `console`, `argv`, `interpreter`, `exit`, and `stdout`. Rows use `target`, `path`, `line` and `observation`. Valid observations are `entered`, `unseen` and `unknown`. The complete outcome’s application exit remains distinct from the observer exit.
++- T1 and the acceptance corpus pin the two routes and expected refusal. T2–T7 extend that fixture through the same public command or the scenario API for a bounded timeout simulation. The adopted controls include the pinned-source differential, winning preload, no-GND interpreter, launcher edge cases, and stdout via the descriptor. T8 runs the four named tests files, three delivery layouts, the generated-plugin and strict index gates, and the phase reachability gate. Use the repository-pinned GND for every applicable static compatibility control. Full repository regression belongs at close.
++- Changed product paths are the worker and evidence and probe scripts, reach reference, adoption guide and its captured output, tests, generated plugin and component deliveries, any necessary reach evidence and the milestone records. The canonical user contract lives in the reach reference.
++
++The implementability sweep verified that the closed child process has an unambiguous exit, a separate completion channel and a usable pinned file identity. An independent wrapper can run the same checked-in fixture under the selected environment. The source worker can compute the same snapshot directly from the pinned copy without running project code. Each unresolved or mismatched outcome has a distinct expected observer exit.
++
++## Implementation findings
++
++- The pinned corpus exited 1 at the missing mode on the predecessor and exited 0 once the public observer was wired.
++- A byte-level stdout control exposed newline translation in text-mode process capture. The observation now decodes captured bytes after process completion. The comparison covers descriptor output, Python’s buffered stream, and an inherited child stream.
++- An interruption control disables and restores the trace during the same call. An audit event records the interruption and the observer exits 2 with unknown target rows.
++- The staged reachability gate requested a replay for the worker’s relocated metadata branch. The first gate exited 1 with that obligation missing. The committed-evidence candidate specifies the policy root’s check on both sides, and the rerun exited 0 with one obligation covered in each comparison.
++
++## Delegated repair decisions · December 7, 2026
++
++The plan’s runtime evidence scope includes main-thread callbacks registered by the observed project. Treat hooks that were in place before the invocation as part of the trusted interpreter environment. Preserve standard-library priority and refuse a tracked project module from a foreign origin. If process stdout is not UTF-8, retain it as `stdout_base64` and use null for `stdout`. An explicit text expectation cannot match binary output. The source binding, report version, observer exit meanings and policy gate are unchanged.
++
++The six negative controls for phase-1-r1 exited 1 before repair. Both NUL cases and the shutdown, origin, standard-library, and binary stdout cases failed at their observation assertions. The repaired console selection exited 0 with 32 tests. The repaired reachability evidence ID replaces the staged pre-review ID, and both policy-root replays exited 0.
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 5730f92..72052e2 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.67
++0.1.68
+diff --git a/docs/adopt.html b/docs/adopt.html
+index eaf5747..1e97a42 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -555,6 +555,14 @@ next_step: discuss</pre></div>
+     <p>Review the listed paths before committing. An adoption trial reports missing evidence separately. Future pull requests enforce the policy once the base contains it. Run <code>decline --project .</code> to defer reminders and <code>reconsider --project .</code> to resume them.</p>
+     <p>Use Python 3.11 or newer for dev-tools and set <code>DVT_PYTHON</code> when <code>python3</code> selects an older runtime. For existing CI copies, see the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-gnd-pin-in-copied-ci-workflows">copied-workflow pin check</a>.</p>
+     <p>Phase entry checks the local commit hook with <code>install.py --phase-readiness --root . --target origin/main</code>. A missing hook requires installation or a recorded phase exception. Reachability status reports whether the gate is enabled or declined.</p>
++    <h3 id="observe-console">Observe a console invocation</h3>
++    <p>From the project’s Git root, run the observer with the project’s Python 3.11+ interpreter. The trusted base policy must enable runtime observation and configure the console entry as a root. The scenario lists a console command, its arguments, the target bodies and the expected exit. An optional stdout field checks exact output.</p>
++    <pre>/path/to/project-env/bin/python &lt;release&gt;/skills/commit-checks/scripts/reach_evidence.py --observe-console --trusted-base BASE --revision REV --scenario scenario.json</pre>
++    <p>In the checked-in fixture, the render route enters one handler. The other targets are unseen in that execution.</p>
++    <pre>paper.render:run  entered
++paper.scan:run  unseen
++paper.idle:run  unseen</pre>
++    <p>The command records the revision, runtime inputs and invocation that were observed. The measurements cover the main process and main thread. GND is optional for this command.</p>
+     <h3>Review dispatch gaps for a selected root</h3>
+     <p>Add <code>--dispatch-root COMMAND</code> to the inspector to analyze the committed project at the selected root. The report counts distinct gaps and offers source-spanned declarations for matching stage tables and decorator registries. Reuse the suggested context in the same reachability query to check its conditional relationship.</p>
+     <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --dispatch-root COMMAND --json</pre>
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 74c8d4d..8a9abcf 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.67",
++  "version": "0.1.68",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py b/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py
+index fee29c4..e1cb22f 100644
+--- a/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py
+@@ -8,6 +8,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
+ 
+ import argparse
+ import ast
++import base64
+ import hashlib
+ import importlib.util
+ import tomllib
+@@ -251,12 +252,18 @@ def run_case(snap, entry, case, row):
+     return result
+ 
+ 
++def load_worker(path):
++    """Load the trusted source worker without importing GND."""
++    spec = importlib.util.spec_from_file_location("trusted_reach", path)
++    reach = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(reach)
++    return reach
++
++
+ def judge(req):
+     from gnd import api
+     worker = Path(req["worker"])
+-    spec = importlib.util.spec_from_file_location("trusted_reach", worker)
+-    reach = importlib.util.module_from_spec(spec)
+-    spec.loader.exec_module(reach)
++    reach = load_worker(worker)
+     model = HERE / "reach_evidence.orm.json"
+     data = req["facts"]
+     pop = dict(format_version=2, instances={}, facts=data, population=dict(
+@@ -500,8 +507,148 @@ def literal_covers(snap,row,record,run):
+     return False
+ 
+ 
++def console_scenario(scenario):
++    """Validate the shared console observation scenario."""
++    required = {"version", "console", "argv", "targets", "expect_exit"}
++    if not isinstance(scenario, dict) or not required <= scenario.keys() <= required | {"expect_stdout"}:
++        raise ValueError("expected a console scenario with version, console, argv, targets and expect_exit")
++    if type(scenario["version"]) is not int or scenario["version"] != 1:
++        raise ValueError("expected console scenario version 1")
++    if not isinstance(scenario["console"], str) or not scenario["console"]:
++        raise ValueError("console must be a nonempty command name")
++    argv = scenario["argv"]
++    if not isinstance(argv, list) or any(not isinstance(arg, str) or "\0" in arg for arg in argv):
++        raise ValueError("argv must contain strings without NUL")
++    targets = scenario["targets"]
++    if (not isinstance(targets, list) or not targets
++            or any(not isinstance(target, str) or not target for target in targets)
++            or len(set(targets)) != len(targets)):
++        raise ValueError("targets must contain unique target names")
++    code = scenario["expect_exit"]
++    if type(code) is not int or not 0 <= code <= 255:
++        raise ValueError("expect_exit must be an integer from 0 to 255")
++    if "expect_stdout" in scenario and not isinstance(scenario["expect_stdout"], str):
++        raise ValueError("expect_stdout must be a string")
++    return scenario
++
++
++def console_definition(index, target):
++    """Describe a synchronous definition and its corresponding trace identity."""
++    definition = index.functions.get(target)
++    if not isinstance(definition, ast.FunctionDef):
++        raise ValueError(f"unknown or unsupported synchronous function: {target}")
++    module, name = target.split(":")
++    path = str(index.modules[module][0])
++    first_line = min([definition.lineno, *(item.lineno for item in definition.decorator_list)])
++    return dict(target=target, module=module, name=name, path=path,
++                line=definition.lineno, first_line=first_line)
++
++
++def observe_console(repo, *, trusted_base, revision, scenario):
++    """Observe one explicitly authorized console invocation at a pinned revision."""
++    from reach_gate import POLICY, blob, commit
++
++    report = dict(version=1, status="incomplete", scope="main-process-main-thread", targets=[])
++    try:
++        case = console_scenario(scenario)
++        report["targets"] = [dict(target=target, observation="unknown") for target in case["targets"]]
++        base, head = commit(repo, trusted_base), commit(repo, revision)
++        policy_bytes = blob(repo, base, POLICY, required=True)
++        policy = json.loads(policy_bytes)
++        if not isinstance(policy, dict) or policy.get("version") != 1 or policy.get("runtime") is not True:
++            raise ValueError("version 1 trusted base policy must enable runtime observation")
++        dirs, roots = policy["source_dirs"], policy["roots"]
++        inputs = policy.get("runtime_inputs", [])
++        if (not isinstance(dirs, list) or not dirs or not isinstance(roots, dict)
++                or not roots or not isinstance(inputs, list)):
++            raise ValueError("trusted policy needs source directories, roots and a list of runtime inputs")
++        dirs = [safe(directory) for directory in dirs]
++        inputs = [safe(item) for item in inputs]
++        worker = load_worker(worker_path())
++        console = case["console"]
++        with tempfile.TemporaryDirectory() as temporary:
++            directory = Path(temporary).resolve()
++            old = Snapshot(repo, base, directory / "base", dirs, ())
++            selected = Snapshot(repo, head, directory / "revision", dirs, inputs)
++            old_sources = worker.sources(old.root, dirs)
++            new_sources = worker.sources(selected.root, dirs)
++            old_entry = console_definition(
++                worker.Index(old_sources, dirs), worker.console_target(console, worker.console_entries(old.root)[1]))
++            index = worker.Index(new_sources, dirs)
++            entry = console_definition(index, worker.console_target(console, worker.console_entries(selected.root)[1]))
++            authorized = dict(path=old_entry["path"], name=old_entry["name"])
++            if authorized not in roots.values() or (entry["target"], entry["path"]) != (
++                    old_entry["target"], old_entry["path"]):
++                raise ValueError("console entry must match the same configured root in both revisions")
++            targets = [console_definition(index, target) for target in case["targets"]]
++            source_dirs = [str(path) for path in dirs]
++            report.update(trusted_base=base, revision=head, policy_digest=hashlib.sha256(policy_bytes).hexdigest(),
++                          snapshot=worker.snapshot(new_sources), runtime_snapshot=selected.binding,
++                          scenario_digest=digest(case), source_dirs=source_dirs, console=console, argv=case["argv"])
++            for row, identity in zip(report["targets"], targets):
++                row.update(path=identity["path"], line=identity["line"])
++            runtime = directory / "runtime"
++            selected.runtime_copy(runtime)
++            reply = directory / "observation.json"
++            modules = {name: str(path) for name, (path, _) in index.modules.items()
++                       if name.split(".", 1)[0] not in sys.stdlib_module_names}
++            request = dict(entry=entry, targets=targets, dirs=source_dirs, console=console,
++                           argv=case["argv"], modules=modules)
++            result = subprocess.run(
++                [sys.executable, "-I", "-B", str(HERE / "reach_probe.py"), "--console", str(reply)],
++                input=json.dumps(request).encode(), capture_output=True,
++                cwd=runtime, timeout=120,
++            )
++            if not reply.is_file() or result.returncode < 0:
++                detail = result.stderr.decode("utf-8", errors="replace").strip().splitlines()
++                reason = detail[-1] if detail else f"exit {result.returncode}"
++                raise ValueError(f"console probe did not complete: {reason}")
++            try:
++                stdout = result.stdout.decode("utf-8")
++            except UnicodeDecodeError:
++                stdout = None
++                report["stdout_base64"] = base64.b64encode(result.stdout).decode("ascii")
++            observation = json.loads(reply.read_bytes())
++            interpreter, entries = observation["interpreter"], observation["entered"]
++            if (not isinstance(interpreter, dict) or set(interpreter) != {"implementation", "version", "executable"}
++                    or not all(isinstance(value, str) for value in interpreter.values())
++                    or not isinstance(entries, list) or any(item not in case["targets"] for item in entries)):
++                raise ValueError("invalid console probe reply")
++            report.update(status="complete", interpreter=interpreter, exit=result.returncode, stdout=stdout)
++            for row in report["targets"]:
++                row["observation"] = "entered" if row["target"] in entries else "unseen"
++            matches = result.returncode == case["expect_exit"] and (
++                "expect_stdout" not in case or stdout == case["expect_stdout"])
++            return report, 0 if matches else 1
++    except (ValueError, TypeError, KeyError, OSError, SyntaxError, AttributeError, RecursionError,
++            subprocess.TimeoutExpired) as error:
++        report["reason"] = str(error)
++        return report, 2
++
++
++def console_cli(argv):
++    """Run the opt-in observation command without changing the gate CLI."""
++    parser = argparse.ArgumentParser(description=observe_console.__doc__)
++    parser.add_argument("--trusted-base", required=True)
++    parser.add_argument("--revision", required=True)
++    parser.add_argument("--scenario", required=True, type=Path)
++    args = parser.parse_args(argv)
++    try:
++        case = json.loads(args.scenario.read_bytes())
++    except (ValueError, OSError) as error:
++        report, code = dict(version=1, status="incomplete", scope="main-process-main-thread",
++                            reason=str(error), targets=[]), 2
++    else:
++        report, code = observe_console(Path.cwd(), trusted_base=args.trusted_base, revision=args.revision,
++                                       scenario=case)
++    print(json.dumps(report, sort_keys=True))
++    return code
++
++
+ if __name__ == "__main__":
+-    if sys.argv[1:] == ["--gate-input"]:
++    if sys.argv[1:2] == ["--observe-console"]:
++        sys.exit(console_cli(sys.argv[2:]))
++    elif sys.argv[1:] == ["--gate-input"]:
+         try:
+             request = json.load(sys.stdin)
+             request["repo"] = Path(request["repo"])
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/reach_probe.py b/plugins/dvtm/skills/commit-checks/scripts/reach_probe.py
+index 24a047d..71649a3 100644
+--- a/plugins/dvtm/skills/commit-checks/scripts/reach_probe.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/reach_probe.py
+@@ -6,6 +6,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
+     sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+     raise SystemExit(2)
+ 
++import atexit
+ from contextlib import redirect_stdout
+ import importlib
+ import inspect
+@@ -13,6 +14,8 @@ import io
+ import json
+ from pathlib import Path
+ import runpy
++import site
++from _thread import get_ident
+ 
+ 
+ def run(request):
+@@ -71,9 +74,88 @@ def run(request):
+             "hits":{str(Path(p).relative_to(root)):sorted(v) for p,v in hits.items()}}
+ 
+ 
++def run_console(request, result_path):
++    """Trace exact function entries through project shutdown callbacks."""
++    root = Path.cwd().resolve()
++    entry, targets = request["entry"], request["targets"]
++
++    def key(row):
++        return str(root / row["path"]), row["name"], row["first_line"]
++
++    root_key = key(entry)
++    tracked = {key(row): row["target"] for row in targets}
++    modules = dict(request["modules"])
++    modules.update((row["module"], row["path"]) for row in [entry, *targets])
++    entered = set()
++    root_entered = False
++    trace_changed = False
++    completed = False
++    wrong_origins = set()
++    thread = get_ident()
++
++    def audit(event, _):
++        nonlocal trace_changed
++        if event == "sys.settrace" and get_ident() == thread:
++            trace_changed = True
++
++    def trace(frame, event, _):
++        nonlocal root_entered
++        if event == "call":
++            code = frame.f_code
++            identity = code.co_filename, code.co_qualname, code.co_firstlineno
++            if identity == root_key:
++                root_entered = True
++            if identity in tracked:
++                entered.add(tracked[identity])
++            if code.co_name == "<module>":
++                module_name = frame.f_globals.get("__name__")
++                if module_name in modules and Path(code.co_filename).resolve() != root / modules[module_name]:
++                    wrong_origins.add(module_name)
++        return None
++
++    def check_origins():
++        for name, path in modules.items():
++            module = sys.modules.get(name)
++            origin = getattr(module, "__file__", None)
++            if module is not None and (not isinstance(origin, str) or Path(origin).resolve() != root / path):
++                wrong_origins.add(name)
++        if wrong_origins:
++            raise ValueError(f"console module resolved outside the pinned revision: {min(wrong_origins)}")
++
++    def finish():
++        if not completed:
++            return
++        check_origins()
++        if trace_changed or sys.gettrace() is not trace or not root_entered:
++            raise ValueError("console entry was not traced to completion")
++        interpreter = dict(implementation=sys.implementation.name, version=sys.version, executable=sys.executable)
++        result_path.write_text(json.dumps(dict(entered=sorted(entered), interpreter=interpreter)), encoding="utf-8")
++
++    # Project callbacks registered during import or invocation run before this one.
++    atexit.register(finish)
++    installed = {Path(path).resolve() for path in site.getsitepackages()}
++    at = next((i for i, path in enumerate(sys.path) if Path(path).resolve() in installed), len(sys.path))
++    sys.path[at:at] = [str(root / directory) for directory in request["dirs"]]
++    sys.argv = [request["console"], *request["argv"]]
++    check_origins()
++    sys.settrace(trace)
++    sys.addaudithook(audit)
++    module = importlib.import_module(entry["module"])
++    check_origins()
++    root_entered = False
++    try:
++        outcome = getattr(module, entry["name"])()
++    except SystemExit as error:
++        outcome = error.code
++    completed = True
++    return outcome
++
++
+ if __name__ == "__main__":
+     request = json.load(sys.stdin)
+-    if sys.argv[1:] == ["--retired"]:
++    if sys.argv[1:2] == ["--console"]:
++        sys.exit(run_console(request, Path(sys.argv[2])))
++    elif sys.argv[1:] == ["--retired"]:
+         entry = request["entry"]
+         sys.path[:0] = [str(Path.cwd() / d) for d in request["dirs"]]
+         if entry["name"]:
+diff --git a/plugins/dvtm/skills/components/references/reach.md b/plugins/dvtm/skills/components/references/reach.md
+index 25a41cb..4a76097 100644
+--- a/plugins/dvtm/skills/components/references/reach.md
++++ b/plugins/dvtm/skills/components/references/reach.md
+@@ -16,6 +16,30 @@ Candidate reports include `"advisory": true`. Review the source and the reported
+ 
+ Supply --context FILE for project-specific declarations. The JSON object has version 1 and optional arrays. A profile has name and entries (module:function identifiers). An observation has definition and snapshot (the exact source digest from a report). Each declaration identifies a callable and site inside it in the report's source-span format. Register and read declarations have operation and registry, and register also names handler. A loader declaration has operation equal to loader, a zero-based integer path_parameter and a boolean executes_python.
+ 
++## Observe a console invocation
++
++From the project’s Git root, use its Python 3.11+ interpreter and the script from a trusted dev-tools installation. The trusted policy revision must commit `.devtools/reachability.json` with `runtime: true`, a configured root that matches the console entry, and the source directories and runtime inputs that the project authorizes.
++
++```sh
++/path/to/project-env/bin/python /path/to/reach_evidence.py --observe-console \
++  --trusted-base BASE --revision REV --scenario scenario.json
++```
++
++```json
++{
++  "version": 1,
++  "console": "paper",
++  "argv": ["render", "inputs/sample.txt"],
++  "targets": ["paper.render:run", "paper.scan:run"],
++  "expect_exit": 0,
++  "expect_stdout": "rendered one two\n"
++}
++```
++
++The command resolves the entry from `[project.scripts]` in both revisions. It runs once in a disposable copy of the selected revision, with the declared inputs and the invocation interpreter’s installed dependencies. The command name is `sys.argv[0]`. The remaining arguments preserve their order, including an empty vector. Targets identify synchronous module-level Python function bodies. The report records source and runtime snapshot digests, the resolved commits, scenario and policy digests, the interpreter, and the actual exit and stdout of a completed run. UTF-8 output is stored in `stdout`. Other output uses `stdout_base64` with `stdout` set to null.
++
++`entered` records an exact body entry on the main thread during project import, the command, or its registered shutdown callbacks. `unseen` is scoped to that execution. Imports can run without entering a requested handler. An incomplete observation leaves the target verdicts `unknown`. Exit 0 means the measured exit and any specified stdout match. Exit 1 retains a complete observation with a different outcome. Exit 2 means the observation could not complete. GND is optional for runtime observation. Keep the policy revision, candidate and selected Python environment within the project’s trust boundary.
++
+ ## Dispatch context suggestions
+ 
+ Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
+diff --git a/plugins/dvtm/skills/components/scripts/python_reach.py b/plugins/dvtm/skills/components/scripts/python_reach.py
+index c259f38..65d4a72 100644
+--- a/plugins/dvtm/skills/components/scripts/python_reach.py
++++ b/plugins/dvtm/skills/components/scripts/python_reach.py
+@@ -1956,6 +1956,21 @@ def declarations(context, idx, registrations=()):
+     return pairs, loaders
+ 
+ 
++def console_entries(root):
++    """Read the project script mapping and the bytes that define it."""
++    metadata = root / "pyproject.toml"
++    raw = metadata.read_bytes() if metadata.is_file() else b""
++    return raw, tomllib.loads(raw.decode()).get("project", {}).get("scripts", {})
++
++
++def console_target(name, entries):
++    """Resolve a console script to an indexed module-level function."""
++    ep = EntryPoint(name=name, value=entries[name], group="console_scripts")
++    if not ep.attr or "." in ep.attr:
++        raise ValueError(f"console {name} requires a module-level function: {ep.value}")
++    return f"{ep.module}:{ep.attr}"
++
++
+ def report(args):
+     root = Path(args["root"])
+     dirs = [relative(d) for d in args["source_dir"]] or [Path("src") if (root / "src").is_dir() else Path(".")]
+@@ -1965,8 +1980,7 @@ def report(args):
+     if args["mode"] == "safety":
+         return safety_report(args, root, dirs, revision, idx)
+     metadata = root / "pyproject.toml"
+-    pyproject = metadata.read_bytes() if metadata.is_file() else b""
+-    consoles = tomllib.loads(pyproject.decode()).get("project", {}).get("scripts", {})
++    pyproject, consoles = console_entries(root)
+     raw = (root / args["context"]).read_bytes() if args["context"] else b'{"version":1}'
+     ctx = json.loads(raw)
+     if not isinstance(ctx, dict) or any(not isinstance(ctx.get(k, []), list) for k in ("profiles", "declarations", "observations")):
+@@ -1983,10 +1997,7 @@ def report(args):
+         name = str(relative(path))
+         selected.append(("script:" + name, idx.paths[name] + ":<script>"))
+     for name in args["console"] or ([] if selected else sorted(consoles)):
+-        ep = EntryPoint(name=name, value=consoles[name], group="console_scripts")
+-        if not ep.attr or "." in ep.attr:
+-            raise ValueError(f"console {name} requires a module-level function: {ep.value}")
+-        selected.append(("console:" + name, f"{ep.module}:{ep.attr}"))
++        selected.append(("console:" + name, console_target(name, consoles)))
+     if not selected:
+         raise ValueError("no entry points selected or discovered")
+     profiles = [(args["profile"], selected)]
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 215c35a..fbcc372 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.67",
++  "version": "0.1.68",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py b/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py
+index fee29c4..e1cb22f 100644
+--- a/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py
+@@ -8,6 +8,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
+ 
+ import argparse
+ import ast
++import base64
+ import hashlib
+ import importlib.util
+ import tomllib
+@@ -251,12 +252,18 @@ def run_case(snap, entry, case, row):
+     return result
+ 
+ 
++def load_worker(path):
++    """Load the trusted source worker without importing GND."""
++    spec = importlib.util.spec_from_file_location("trusted_reach", path)
++    reach = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(reach)
++    return reach
++
++
+ def judge(req):
+     from gnd import api
+     worker = Path(req["worker"])
+-    spec = importlib.util.spec_from_file_location("trusted_reach", worker)
+-    reach = importlib.util.module_from_spec(spec)
+-    spec.loader.exec_module(reach)
++    reach = load_worker(worker)
+     model = HERE / "reach_evidence.orm.json"
+     data = req["facts"]
+     pop = dict(format_version=2, instances={}, facts=data, population=dict(
+@@ -500,8 +507,148 @@ def literal_covers(snap,row,record,run):
+     return False
+ 
+ 
++def console_scenario(scenario):
++    """Validate the shared console observation scenario."""
++    required = {"version", "console", "argv", "targets", "expect_exit"}
++    if not isinstance(scenario, dict) or not required <= scenario.keys() <= required | {"expect_stdout"}:
++        raise ValueError("expected a console scenario with version, console, argv, targets and expect_exit")
++    if type(scenario["version"]) is not int or scenario["version"] != 1:
++        raise ValueError("expected console scenario version 1")
++    if not isinstance(scenario["console"], str) or not scenario["console"]:
++        raise ValueError("console must be a nonempty command name")
++    argv = scenario["argv"]
++    if not isinstance(argv, list) or any(not isinstance(arg, str) or "\0" in arg for arg in argv):
++        raise ValueError("argv must contain strings without NUL")
++    targets = scenario["targets"]
++    if (not isinstance(targets, list) or not targets
++            or any(not isinstance(target, str) or not target for target in targets)
++            or len(set(targets)) != len(targets)):
++        raise ValueError("targets must contain unique target names")
++    code = scenario["expect_exit"]
++    if type(code) is not int or not 0 <= code <= 255:
++        raise ValueError("expect_exit must be an integer from 0 to 255")
++    if "expect_stdout" in scenario and not isinstance(scenario["expect_stdout"], str):
++        raise ValueError("expect_stdout must be a string")
++    return scenario
++
++
++def console_definition(index, target):
++    """Describe a synchronous definition and its corresponding trace identity."""
++    definition = index.functions.get(target)
++    if not isinstance(definition, ast.FunctionDef):
++        raise ValueError(f"unknown or unsupported synchronous function: {target}")
++    module, name = target.split(":")
++    path = str(index.modules[module][0])
++    first_line = min([definition.lineno, *(item.lineno for item in definition.decorator_list)])
++    return dict(target=target, module=module, name=name, path=path,
++                line=definition.lineno, first_line=first_line)
++
++
++def observe_console(repo, *, trusted_base, revision, scenario):
++    """Observe one explicitly authorized console invocation at a pinned revision."""
++    from reach_gate import POLICY, blob, commit
++
++    report = dict(version=1, status="incomplete", scope="main-process-main-thread", targets=[])
++    try:
++        case = console_scenario(scenario)
++        report["targets"] = [dict(target=target, observation="unknown") for target in case["targets"]]
++        base, head = commit(repo, trusted_base), commit(repo, revision)
++        policy_bytes = blob(repo, base, POLICY, required=True)
++        policy = json.loads(policy_bytes)
++        if not isinstance(policy, dict) or policy.get("version") != 1 or policy.get("runtime") is not True:
++            raise ValueError("version 1 trusted base policy must enable runtime observation")
++        dirs, roots = policy["source_dirs"], policy["roots"]
++        inputs = policy.get("runtime_inputs", [])
++        if (not isinstance(dirs, list) or not dirs or not isinstance(roots, dict)
++                or not roots or not isinstance(inputs, list)):
++            raise ValueError("trusted policy needs source directories, roots and a list of runtime inputs")
++        dirs = [safe(directory) for directory in dirs]
++        inputs = [safe(item) for item in inputs]
++        worker = load_worker(worker_path())
++        console = case["console"]
++        with tempfile.TemporaryDirectory() as temporary:
++            directory = Path(temporary).resolve()
++            old = Snapshot(repo, base, directory / "base", dirs, ())
++            selected = Snapshot(repo, head, directory / "revision", dirs, inputs)
++            old_sources = worker.sources(old.root, dirs)
++            new_sources = worker.sources(selected.root, dirs)
++            old_entry = console_definition(
++                worker.Index(old_sources, dirs), worker.console_target(console, worker.console_entries(old.root)[1]))
++            index = worker.Index(new_sources, dirs)
++            entry = console_definition(index, worker.console_target(console, worker.console_entries(selected.root)[1]))
++            authorized = dict(path=old_entry["path"], name=old_entry["name"])
++            if authorized not in roots.values() or (entry["target"], entry["path"]) != (
++                    old_entry["target"], old_entry["path"]):
++                raise ValueError("console entry must match the same configured root in both revisions")
++            targets = [console_definition(index, target) for target in case["targets"]]
++            source_dirs = [str(path) for path in dirs]
++            report.update(trusted_base=base, revision=head, policy_digest=hashlib.sha256(policy_bytes).hexdigest(),
++                          snapshot=worker.snapshot(new_sources), runtime_snapshot=selected.binding,
++                          scenario_digest=digest(case), source_dirs=source_dirs, console=console, argv=case["argv"])
++            for row, identity in zip(report["targets"], targets):
++                row.update(path=identity["path"], line=identity["line"])
++            runtime = directory / "runtime"
++            selected.runtime_copy(runtime)
++            reply = directory / "observation.json"
++            modules = {name: str(path) for name, (path, _) in index.modules.items()
++                       if name.split(".", 1)[0] not in sys.stdlib_module_names}
++            request = dict(entry=entry, targets=targets, dirs=source_dirs, console=console,
++                           argv=case["argv"], modules=modules)
++            result = subprocess.run(
++                [sys.executable, "-I", "-B", str(HERE / "reach_probe.py"), "--console", str(reply)],
++                input=json.dumps(request).encode(), capture_output=True,
++                cwd=runtime, timeout=120,
++            )
++            if not reply.is_file() or result.returncode < 0:
++                detail = result.stderr.decode("utf-8", errors="replace").strip().splitlines()
++                reason = detail[-1] if detail else f"exit {result.returncode}"
++                raise ValueError(f"console probe did not complete: {reason}")
++            try:
++                stdout = result.stdout.decode("utf-8")
++            except UnicodeDecodeError:
++                stdout = None
++                report["stdout_base64"] = base64.b64encode(result.stdout).decode("ascii")
++            observation = json.loads(reply.read_bytes())
++            interpreter, entries = observation["interpreter"], observation["entered"]
++            if (not isinstance(interpreter, dict) or set(interpreter) != {"implementation", "version", "executable"}
++                    or not all(isinstance(value, str) for value in interpreter.values())
++                    or not isinstance(entries, list) or any(item not in case["targets"] for item in entries)):
++                raise ValueError("invalid console probe reply")
++            report.update(status="complete", interpreter=interpreter, exit=result.returncode, stdout=stdout)
++            for row in report["targets"]:
++                row["observation"] = "entered" if row["target"] in entries else "unseen"
++            matches = result.returncode == case["expect_exit"] and (
++                "expect_stdout" not in case or stdout == case["expect_stdout"])
++            return report, 0 if matches else 1
++    except (ValueError, TypeError, KeyError, OSError, SyntaxError, AttributeError, RecursionError,
++            subprocess.TimeoutExpired) as error:
++        report["reason"] = str(error)
++        return report, 2
++
++
++def console_cli(argv):
++    """Run the opt-in observation command without changing the gate CLI."""
++    parser = argparse.ArgumentParser(description=observe_console.__doc__)
++    parser.add_argument("--trusted-base", required=True)
++    parser.add_argument("--revision", required=True)
++    parser.add_argument("--scenario", required=True, type=Path)
++    args = parser.parse_args(argv)
++    try:
++        case = json.loads(args.scenario.read_bytes())
++    except (ValueError, OSError) as error:
++        report, code = dict(version=1, status="incomplete", scope="main-process-main-thread",
++                            reason=str(error), targets=[]), 2
++    else:
++        report, code = observe_console(Path.cwd(), trusted_base=args.trusted_base, revision=args.revision,
++                                       scenario=case)
++    print(json.dumps(report, sort_keys=True))
++    return code
++
++
+ if __name__ == "__main__":
+-    if sys.argv[1:] == ["--gate-input"]:
++    if sys.argv[1:2] == ["--observe-console"]:
++        sys.exit(console_cli(sys.argv[2:]))
++    elif sys.argv[1:] == ["--gate-input"]:
+         try:
+             request = json.load(sys.stdin)
+             request["repo"] = Path(request["repo"])
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/reach_probe.py b/plugins/dvtp/skills/commit-checks/scripts/reach_probe.py
+index 24a047d..71649a3 100644
+--- a/plugins/dvtp/skills/commit-checks/scripts/reach_probe.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/reach_probe.py
+@@ -6,6 +6,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
+     sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+     raise SystemExit(2)
+ 
++import atexit
+ from contextlib import redirect_stdout
+ import importlib
+ import inspect
+@@ -13,6 +14,8 @@ import io
+ import json
+ from pathlib import Path
+ import runpy
++import site
++from _thread import get_ident
+ 
+ 
+ def run(request):
+@@ -71,9 +74,88 @@ def run(request):
+             "hits":{str(Path(p).relative_to(root)):sorted(v) for p,v in hits.items()}}
+ 
+ 
++def run_console(request, result_path):
++    """Trace exact function entries through project shutdown callbacks."""
++    root = Path.cwd().resolve()
++    entry, targets = request["entry"], request["targets"]
++
++    def key(row):
++        return str(root / row["path"]), row["name"], row["first_line"]
++
++    root_key = key(entry)
++    tracked = {key(row): row["target"] for row in targets}
++    modules = dict(request["modules"])
++    modules.update((row["module"], row["path"]) for row in [entry, *targets])
++    entered = set()
++    root_entered = False
++    trace_changed = False
++    completed = False
++    wrong_origins = set()
++    thread = get_ident()
++
++    def audit(event, _):
++        nonlocal trace_changed
++        if event == "sys.settrace" and get_ident() == thread:
++            trace_changed = True
++
++    def trace(frame, event, _):
++        nonlocal root_entered
++        if event == "call":
++            code = frame.f_code
++            identity = code.co_filename, code.co_qualname, code.co_firstlineno
++            if identity == root_key:
++                root_entered = True
++            if identity in tracked:
++                entered.add(tracked[identity])
++            if code.co_name == "<module>":
++                module_name = frame.f_globals.get("__name__")
++                if module_name in modules and Path(code.co_filename).resolve() != root / modules[module_name]:
++                    wrong_origins.add(module_name)
++        return None
++
++    def check_origins():
++        for name, path in modules.items():
++            module = sys.modules.get(name)
++            origin = getattr(module, "__file__", None)
++            if module is not None and (not isinstance(origin, str) or Path(origin).resolve() != root / path):
++                wrong_origins.add(name)
++        if wrong_origins:
++            raise ValueError(f"console module resolved outside the pinned revision: {min(wrong_origins)}")
++
++    def finish():
++        if not completed:
++            return
++        check_origins()
++        if trace_changed or sys.gettrace() is not trace or not root_entered:
++            raise ValueError("console entry was not traced to completion")
++        interpreter = dict(implementation=sys.implementation.name, version=sys.version, executable=sys.executable)
++        result_path.write_text(json.dumps(dict(entered=sorted(entered), interpreter=interpreter)), encoding="utf-8")
++
++    # Project callbacks registered during import or invocation run before this one.
++    atexit.register(finish)
++    installed = {Path(path).resolve() for path in site.getsitepackages()}
++    at = next((i for i, path in enumerate(sys.path) if Path(path).resolve() in installed), len(sys.path))
++    sys.path[at:at] = [str(root / directory) for directory in request["dirs"]]
++    sys.argv = [request["console"], *request["argv"]]
++    check_origins()
++    sys.settrace(trace)
++    sys.addaudithook(audit)
++    module = importlib.import_module(entry["module"])
++    check_origins()
++    root_entered = False
++    try:
++        outcome = getattr(module, entry["name"])()
++    except SystemExit as error:
++        outcome = error.code
++    completed = True
++    return outcome
++
++
+ if __name__ == "__main__":
+     request = json.load(sys.stdin)
+-    if sys.argv[1:] == ["--retired"]:
++    if sys.argv[1:2] == ["--console"]:
++        sys.exit(run_console(request, Path(sys.argv[2])))
++    elif sys.argv[1:] == ["--retired"]:
+         entry = request["entry"]
+         sys.path[:0] = [str(Path.cwd() / d) for d in request["dirs"]]
+         if entry["name"]:
+diff --git a/plugins/dvtp/skills/components/references/reach.md b/plugins/dvtp/skills/components/references/reach.md
+index 25a41cb..4a76097 100644
+--- a/plugins/dvtp/skills/components/references/reach.md
++++ b/plugins/dvtp/skills/components/references/reach.md
+@@ -16,6 +16,30 @@ Candidate reports include `"advisory": true`. Review the source and the reported
+ 
+ Supply --context FILE for project-specific declarations. The JSON object has version 1 and optional arrays. A profile has name and entries (module:function identifiers). An observation has definition and snapshot (the exact source digest from a report). Each declaration identifies a callable and site inside it in the report's source-span format. Register and read declarations have operation and registry, and register also names handler. A loader declaration has operation equal to loader, a zero-based integer path_parameter and a boolean executes_python.
+ 
++## Observe a console invocation
++
++From the project’s Git root, use its Python 3.11+ interpreter and the script from a trusted dev-tools installation. The trusted policy revision must commit `.devtools/reachability.json` with `runtime: true`, a configured root that matches the console entry, and the source directories and runtime inputs that the project authorizes.
++
++```sh
++/path/to/project-env/bin/python /path/to/reach_evidence.py --observe-console \
++  --trusted-base BASE --revision REV --scenario scenario.json
++```
++
++```json
++{
++  "version": 1,
++  "console": "paper",
++  "argv": ["render", "inputs/sample.txt"],
++  "targets": ["paper.render:run", "paper.scan:run"],
++  "expect_exit": 0,
++  "expect_stdout": "rendered one two\n"
++}
++```
++
++The command resolves the entry from `[project.scripts]` in both revisions. It runs once in a disposable copy of the selected revision, with the declared inputs and the invocation interpreter’s installed dependencies. The command name is `sys.argv[0]`. The remaining arguments preserve their order, including an empty vector. Targets identify synchronous module-level Python function bodies. The report records source and runtime snapshot digests, the resolved commits, scenario and policy digests, the interpreter, and the actual exit and stdout of a completed run. UTF-8 output is stored in `stdout`. Other output uses `stdout_base64` with `stdout` set to null.
++
++`entered` records an exact body entry on the main thread during project import, the command, or its registered shutdown callbacks. `unseen` is scoped to that execution. Imports can run without entering a requested handler. An incomplete observation leaves the target verdicts `unknown`. Exit 0 means the measured exit and any specified stdout match. Exit 1 retains a complete observation with a different outcome. Exit 2 means the observation could not complete. GND is optional for runtime observation. Keep the policy revision, candidate and selected Python environment within the project’s trust boundary.
++
+ ## Dispatch context suggestions
+ 
+ Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
+diff --git a/plugins/dvtp/skills/components/scripts/python_reach.py b/plugins/dvtp/skills/components/scripts/python_reach.py
+index c259f38..65d4a72 100644
+--- a/plugins/dvtp/skills/components/scripts/python_reach.py
++++ b/plugins/dvtp/skills/components/scripts/python_reach.py
+@@ -1956,6 +1956,21 @@ def declarations(context, idx, registrations=()):
+     return pairs, loaders
+ 
+ 
++def console_entries(root):
++    """Read the project script mapping and the bytes that define it."""
++    metadata = root / "pyproject.toml"
++    raw = metadata.read_bytes() if metadata.is_file() else b""
++    return raw, tomllib.loads(raw.decode()).get("project", {}).get("scripts", {})
++
++
++def console_target(name, entries):
++    """Resolve a console script to an indexed module-level function."""
++    ep = EntryPoint(name=name, value=entries[name], group="console_scripts")
++    if not ep.attr or "." in ep.attr:
++        raise ValueError(f"console {name} requires a module-level function: {ep.value}")
++    return f"{ep.module}:{ep.attr}"
++
++
+ def report(args):
+     root = Path(args["root"])
+     dirs = [relative(d) for d in args["source_dir"]] or [Path("src") if (root / "src").is_dir() else Path(".")]
+@@ -1965,8 +1980,7 @@ def report(args):
+     if args["mode"] == "safety":
+         return safety_report(args, root, dirs, revision, idx)
+     metadata = root / "pyproject.toml"
+-    pyproject = metadata.read_bytes() if metadata.is_file() else b""
+-    consoles = tomllib.loads(pyproject.decode()).get("project", {}).get("scripts", {})
++    pyproject, consoles = console_entries(root)
+     raw = (root / args["context"]).read_bytes() if args["context"] else b'{"version":1}'
+     ctx = json.loads(raw)
+     if not isinstance(ctx, dict) or any(not isinstance(ctx.get(k, []), list) for k in ("profiles", "declarations", "observations")):
+@@ -1983,10 +1997,7 @@ def report(args):
+         name = str(relative(path))
+         selected.append(("script:" + name, idx.paths[name] + ":<script>"))
+     for name in args["console"] or ([] if selected else sorted(consoles)):
+-        ep = EntryPoint(name=name, value=consoles[name], group="console_scripts")
+-        if not ep.attr or "." in ep.attr:
+-            raise ValueError(f"console {name} requires a module-level function: {ep.value}")
+-        selected.append(("console:" + name, f"{ep.module}:{ep.attr}"))
++        selected.append(("console:" + name, console_target(name, consoles)))
+     if not selected:
+         raise ValueError("no entry points selected or discovered")
+     profiles = [(args["profile"], selected)]
+diff --git a/skills/commit-checks/scripts/reach_evidence.py b/skills/commit-checks/scripts/reach_evidence.py
+index fee29c4..e1cb22f 100644
+--- a/skills/commit-checks/scripts/reach_evidence.py
++++ b/skills/commit-checks/scripts/reach_evidence.py
+@@ -8,6 +8,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
+ 
+ import argparse
+ import ast
++import base64
+ import hashlib
+ import importlib.util
+ import tomllib
+@@ -251,12 +252,18 @@ def run_case(snap, entry, case, row):
+     return result
+ 
+ 
++def load_worker(path):
++    """Load the trusted source worker without importing GND."""
++    spec = importlib.util.spec_from_file_location("trusted_reach", path)
++    reach = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(reach)
++    return reach
++
++
+ def judge(req):
+     from gnd import api
+     worker = Path(req["worker"])
+-    spec = importlib.util.spec_from_file_location("trusted_reach", worker)
+-    reach = importlib.util.module_from_spec(spec)
+-    spec.loader.exec_module(reach)
++    reach = load_worker(worker)
+     model = HERE / "reach_evidence.orm.json"
+     data = req["facts"]
+     pop = dict(format_version=2, instances={}, facts=data, population=dict(
+@@ -500,8 +507,148 @@ def literal_covers(snap,row,record,run):
+     return False
+ 
+ 
++def console_scenario(scenario):
++    """Validate the shared console observation scenario."""
++    required = {"version", "console", "argv", "targets", "expect_exit"}
++    if not isinstance(scenario, dict) or not required <= scenario.keys() <= required | {"expect_stdout"}:
++        raise ValueError("expected a console scenario with version, console, argv, targets and expect_exit")
++    if type(scenario["version"]) is not int or scenario["version"] != 1:
++        raise ValueError("expected console scenario version 1")
++    if not isinstance(scenario["console"], str) or not scenario["console"]:
++        raise ValueError("console must be a nonempty command name")
++    argv = scenario["argv"]
++    if not isinstance(argv, list) or any(not isinstance(arg, str) or "\0" in arg for arg in argv):
++        raise ValueError("argv must contain strings without NUL")
++    targets = scenario["targets"]
++    if (not isinstance(targets, list) or not targets
++            or any(not isinstance(target, str) or not target for target in targets)
++            or len(set(targets)) != len(targets)):
++        raise ValueError("targets must contain unique target names")
++    code = scenario["expect_exit"]
++    if type(code) is not int or not 0 <= code <= 255:
++        raise ValueError("expect_exit must be an integer from 0 to 255")
++    if "expect_stdout" in scenario and not isinstance(scenario["expect_stdout"], str):
++        raise ValueError("expect_stdout must be a string")
++    return scenario
++
++
++def console_definition(index, target):
++    """Describe a synchronous definition and its corresponding trace identity."""
++    definition = index.functions.get(target)
++    if not isinstance(definition, ast.FunctionDef):
++        raise ValueError(f"unknown or unsupported synchronous function: {target}")
++    module, name = target.split(":")
++    path = str(index.modules[module][0])
++    first_line = min([definition.lineno, *(item.lineno for item in definition.decorator_list)])
++    return dict(target=target, module=module, name=name, path=path,
++                line=definition.lineno, first_line=first_line)
++
++
++def observe_console(repo, *, trusted_base, revision, scenario):
++    """Observe one explicitly authorized console invocation at a pinned revision."""
++    from reach_gate import POLICY, blob, commit
++
++    report = dict(version=1, status="incomplete", scope="main-process-main-thread", targets=[])
++    try:
++        case = console_scenario(scenario)
++        report["targets"] = [dict(target=target, observation="unknown") for target in case["targets"]]
++        base, head = commit(repo, trusted_base), commit(repo, revision)
++        policy_bytes = blob(repo, base, POLICY, required=True)
++        policy = json.loads(policy_bytes)
++        if not isinstance(policy, dict) or policy.get("version") != 1 or policy.get("runtime") is not True:
++            raise ValueError("version 1 trusted base policy must enable runtime observation")
++        dirs, roots = policy["source_dirs"], policy["roots"]
++        inputs = policy.get("runtime_inputs", [])
++        if (not isinstance(dirs, list) or not dirs or not isinstance(roots, dict)
++                or not roots or not isinstance(inputs, list)):
++            raise ValueError("trusted policy needs source directories, roots and a list of runtime inputs")
++        dirs = [safe(directory) for directory in dirs]
++        inputs = [safe(item) for item in inputs]
++        worker = load_worker(worker_path())
++        console = case["console"]
++        with tempfile.TemporaryDirectory() as temporary:
++            directory = Path(temporary).resolve()
++            old = Snapshot(repo, base, directory / "base", dirs, ())
++            selected = Snapshot(repo, head, directory / "revision", dirs, inputs)
++            old_sources = worker.sources(old.root, dirs)
++            new_sources = worker.sources(selected.root, dirs)
++            old_entry = console_definition(
++                worker.Index(old_sources, dirs), worker.console_target(console, worker.console_entries(old.root)[1]))
++            index = worker.Index(new_sources, dirs)
++            entry = console_definition(index, worker.console_target(console, worker.console_entries(selected.root)[1]))
++            authorized = dict(path=old_entry["path"], name=old_entry["name"])
++            if authorized not in roots.values() or (entry["target"], entry["path"]) != (
++                    old_entry["target"], old_entry["path"]):
++                raise ValueError("console entry must match the same configured root in both revisions")
++            targets = [console_definition(index, target) for target in case["targets"]]
++            source_dirs = [str(path) for path in dirs]
++            report.update(trusted_base=base, revision=head, policy_digest=hashlib.sha256(policy_bytes).hexdigest(),
++                          snapshot=worker.snapshot(new_sources), runtime_snapshot=selected.binding,
++                          scenario_digest=digest(case), source_dirs=source_dirs, console=console, argv=case["argv"])
++            for row, identity in zip(report["targets"], targets):
++                row.update(path=identity["path"], line=identity["line"])
++            runtime = directory / "runtime"
++            selected.runtime_copy(runtime)
++            reply = directory / "observation.json"
++            modules = {name: str(path) for name, (path, _) in index.modules.items()
++                       if name.split(".", 1)[0] not in sys.stdlib_module_names}
++            request = dict(entry=entry, targets=targets, dirs=source_dirs, console=console,
++                           argv=case["argv"], modules=modules)
++            result = subprocess.run(
++                [sys.executable, "-I", "-B", str(HERE / "reach_probe.py"), "--console", str(reply)],
++                input=json.dumps(request).encode(), capture_output=True,
++                cwd=runtime, timeout=120,
++            )
++            if not reply.is_file() or result.returncode < 0:
++                detail = result.stderr.decode("utf-8", errors="replace").strip().splitlines()
++                reason = detail[-1] if detail else f"exit {result.returncode}"
++                raise ValueError(f"console probe did not complete: {reason}")
++            try:
++                stdout = result.stdout.decode("utf-8")
++            except UnicodeDecodeError:
++                stdout = None
++                report["stdout_base64"] = base64.b64encode(result.stdout).decode("ascii")
++            observation = json.loads(reply.read_bytes())
++            interpreter, entries = observation["interpreter"], observation["entered"]
++            if (not isinstance(interpreter, dict) or set(interpreter) != {"implementation", "version", "executable"}
++                    or not all(isinstance(value, str) for value in interpreter.values())
++                    or not isinstance(entries, list) or any(item not in case["targets"] for item in entries)):
++                raise ValueError("invalid console probe reply")
++            report.update(status="complete", interpreter=interpreter, exit=result.returncode, stdout=stdout)
++            for row in report["targets"]:
++                row["observation"] = "entered" if row["target"] in entries else "unseen"
++            matches = result.returncode == case["expect_exit"] and (
++                "expect_stdout" not in case or stdout == case["expect_stdout"])
++            return report, 0 if matches else 1
++    except (ValueError, TypeError, KeyError, OSError, SyntaxError, AttributeError, RecursionError,
++            subprocess.TimeoutExpired) as error:
++        report["reason"] = str(error)
++        return report, 2
++
++
++def console_cli(argv):
++    """Run the opt-in observation command without changing the gate CLI."""
++    parser = argparse.ArgumentParser(description=observe_console.__doc__)
++    parser.add_argument("--trusted-base", required=True)
++    parser.add_argument("--revision", required=True)
++    parser.add_argument("--scenario", required=True, type=Path)
++    args = parser.parse_args(argv)
++    try:
++        case = json.loads(args.scenario.read_bytes())
++    except (ValueError, OSError) as error:
++        report, code = dict(version=1, status="incomplete", scope="main-process-main-thread",
++                            reason=str(error), targets=[]), 2
++    else:
++        report, code = observe_console(Path.cwd(), trusted_base=args.trusted_base, revision=args.revision,
++                                       scenario=case)
++    print(json.dumps(report, sort_keys=True))
++    return code
++
++
+ if __name__ == "__main__":
+-    if sys.argv[1:] == ["--gate-input"]:
++    if sys.argv[1:2] == ["--observe-console"]:
++        sys.exit(console_cli(sys.argv[2:]))
++    elif sys.argv[1:] == ["--gate-input"]:
+         try:
+             request = json.load(sys.stdin)
+             request["repo"] = Path(request["repo"])
+diff --git a/skills/commit-checks/scripts/reach_probe.py b/skills/commit-checks/scripts/reach_probe.py
+index 24a047d..71649a3 100644
+--- a/skills/commit-checks/scripts/reach_probe.py
++++ b/skills/commit-checks/scripts/reach_probe.py
+@@ -6,6 +6,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
+     sys.stderr.write(f"{sys.argv[0]} needs Python 3.11 or newer (this is {sys.version_info[0]}.{sys.version_info[1]})\n")
+     raise SystemExit(2)
+ 
++import atexit
+ from contextlib import redirect_stdout
+ import importlib
+ import inspect
+@@ -13,6 +14,8 @@ import io
+ import json
+ from pathlib import Path
+ import runpy
++import site
++from _thread import get_ident
+ 
+ 
+ def run(request):
+@@ -71,9 +74,88 @@ def run(request):
+             "hits":{str(Path(p).relative_to(root)):sorted(v) for p,v in hits.items()}}
+ 
+ 
++def run_console(request, result_path):
++    """Trace exact function entries through project shutdown callbacks."""
++    root = Path.cwd().resolve()
++    entry, targets = request["entry"], request["targets"]
++
++    def key(row):
++        return str(root / row["path"]), row["name"], row["first_line"]
++
++    root_key = key(entry)
++    tracked = {key(row): row["target"] for row in targets}
++    modules = dict(request["modules"])
++    modules.update((row["module"], row["path"]) for row in [entry, *targets])
++    entered = set()
++    root_entered = False
++    trace_changed = False
++    completed = False
++    wrong_origins = set()
++    thread = get_ident()
++
++    def audit(event, _):
++        nonlocal trace_changed
++        if event == "sys.settrace" and get_ident() == thread:
++            trace_changed = True
++
++    def trace(frame, event, _):
++        nonlocal root_entered
++        if event == "call":
++            code = frame.f_code
++            identity = code.co_filename, code.co_qualname, code.co_firstlineno
++            if identity == root_key:
++                root_entered = True
++            if identity in tracked:
++                entered.add(tracked[identity])
++            if code.co_name == "<module>":
++                module_name = frame.f_globals.get("__name__")
++                if module_name in modules and Path(code.co_filename).resolve() != root / modules[module_name]:
++                    wrong_origins.add(module_name)
++        return None
++
++    def check_origins():
++        for name, path in modules.items():
++            module = sys.modules.get(name)
++            origin = getattr(module, "__file__", None)
++            if module is not None and (not isinstance(origin, str) or Path(origin).resolve() != root / path):
++                wrong_origins.add(name)
++        if wrong_origins:
++            raise ValueError(f"console module resolved outside the pinned revision: {min(wrong_origins)}")
++
++    def finish():
++        if not completed:
++            return
++        check_origins()
++        if trace_changed or sys.gettrace() is not trace or not root_entered:
++            raise ValueError("console entry was not traced to completion")
++        interpreter = dict(implementation=sys.implementation.name, version=sys.version, executable=sys.executable)
++        result_path.write_text(json.dumps(dict(entered=sorted(entered), interpreter=interpreter)), encoding="utf-8")
++
++    # Project callbacks registered during import or invocation run before this one.
++    atexit.register(finish)
++    installed = {Path(path).resolve() for path in site.getsitepackages()}
++    at = next((i for i, path in enumerate(sys.path) if Path(path).resolve() in installed), len(sys.path))
++    sys.path[at:at] = [str(root / directory) for directory in request["dirs"]]
++    sys.argv = [request["console"], *request["argv"]]
++    check_origins()
++    sys.settrace(trace)
++    sys.addaudithook(audit)
++    module = importlib.import_module(entry["module"])
++    check_origins()
++    root_entered = False
++    try:
++        outcome = getattr(module, entry["name"])()
++    except SystemExit as error:
++        outcome = error.code
++    completed = True
++    return outcome
++
++
+ if __name__ == "__main__":
+     request = json.load(sys.stdin)
+-    if sys.argv[1:] == ["--retired"]:
++    if sys.argv[1:2] == ["--console"]:
++        sys.exit(run_console(request, Path(sys.argv[2])))
++    elif sys.argv[1:] == ["--retired"]:
+         entry = request["entry"]
+         sys.path[:0] = [str(Path.cwd() / d) for d in request["dirs"]]
+         if entry["name"]:
+diff --git a/skills/components/references/reach.md b/skills/components/references/reach.md
+index 381a278..ab26bc4 100644
+--- a/skills/components/references/reach.md
++++ b/skills/components/references/reach.md
+@@ -16,6 +16,30 @@ Candidate reports include `"advisory": true`. Review the source and the reported
+ 
+ Supply --context FILE for project-specific declarations. The JSON object has version 1 and optional arrays. A profile has name and entries (module:function identifiers). An observation has definition and snapshot (the exact source digest from a report). Each declaration identifies a callable and site inside it in the report's source-span format. Register and read declarations have operation and registry, and register also names handler. A loader declaration has operation equal to loader, a zero-based integer path_parameter and a boolean executes_python.
+ 
++## Observe a console invocation
++
++From the project’s Git root, use its Python 3.11+ interpreter and the script from a trusted dev-tools installation. The trusted policy revision must commit `.devtools/reachability.json` with `runtime: true`, a configured root that matches the console entry, and the source directories and runtime inputs that the project authorizes.
++
++```sh
++/path/to/project-env/bin/python /path/to/reach_evidence.py --observe-console \
++  --trusted-base BASE --revision REV --scenario scenario.json
++```
++
++```json
++{
++  "version": 1,
++  "console": "paper",
++  "argv": ["render", "inputs/sample.txt"],
++  "targets": ["paper.render:run", "paper.scan:run"],
++  "expect_exit": 0,
++  "expect_stdout": "rendered one two\n"
++}
++```
++
++The command resolves the entry from `[project.scripts]` in both revisions. It runs once in a disposable copy of the selected revision, with the declared inputs and the invocation interpreter’s installed dependencies. The command name is `sys.argv[0]`. The remaining arguments preserve their order, including an empty vector. Targets identify synchronous module-level Python function bodies. The report records source and runtime snapshot digests, the resolved commits, scenario and policy digests, the interpreter, and the actual exit and stdout of a completed run. UTF-8 output is stored in `stdout`. Other output uses `stdout_base64` with `stdout` set to null.
++
++`entered` records an exact body entry on the main thread during project import, the command, or its registered shutdown callbacks. `unseen` is scoped to that execution. Imports can run without entering a requested handler. An incomplete observation leaves the target verdicts `unknown`. Exit 0 means the measured exit and any specified stdout match. Exit 1 retains a complete observation with a different outcome. Exit 2 means the observation could not complete. GND is optional for runtime observation. Keep the policy revision, candidate and selected Python environment within the project’s trust boundary.
++
+ ## Dispatch context suggestions
+ 
+ Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
+diff --git a/skills/components/scripts/python_reach.py b/skills/components/scripts/python_reach.py
+index c259f38..65d4a72 100644
+--- a/skills/components/scripts/python_reach.py
++++ b/skills/components/scripts/python_reach.py
+@@ -1956,6 +1956,21 @@ def declarations(context, idx, registrations=()):
+     return pairs, loaders
+ 
+ 
++def console_entries(root):
++    """Read the project script mapping and the bytes that define it."""
++    metadata = root / "pyproject.toml"
++    raw = metadata.read_bytes() if metadata.is_file() else b""
++    return raw, tomllib.loads(raw.decode()).get("project", {}).get("scripts", {})
++
++
++def console_target(name, entries):
++    """Resolve a console script to an indexed module-level function."""
++    ep = EntryPoint(name=name, value=entries[name], group="console_scripts")
++    if not ep.attr or "." in ep.attr:
++        raise ValueError(f"console {name} requires a module-level function: {ep.value}")
++    return f"{ep.module}:{ep.attr}"
++
++
+ def report(args):
+     root = Path(args["root"])
+     dirs = [relative(d) for d in args["source_dir"]] or [Path("src") if (root / "src").is_dir() else Path(".")]
+@@ -1965,8 +1980,7 @@ def report(args):
+     if args["mode"] == "safety":
+         return safety_report(args, root, dirs, revision, idx)
+     metadata = root / "pyproject.toml"
+-    pyproject = metadata.read_bytes() if metadata.is_file() else b""
+-    consoles = tomllib.loads(pyproject.decode()).get("project", {}).get("scripts", {})
++    pyproject, consoles = console_entries(root)
+     raw = (root / args["context"]).read_bytes() if args["context"] else b'{"version":1}'
+     ctx = json.loads(raw)
+     if not isinstance(ctx, dict) or any(not isinstance(ctx.get(k, []), list) for k in ("profiles", "declarations", "observations")):
+@@ -1983,10 +1997,7 @@ def report(args):
+         name = str(relative(path))
+         selected.append(("script:" + name, idx.paths[name] + ":<script>"))
+     for name in args["console"] or ([] if selected else sorted(consoles)):
+-        ep = EntryPoint(name=name, value=consoles[name], group="console_scripts")
+-        if not ep.attr or "." in ep.attr:
+-            raise ValueError(f"console {name} requires a module-level function: {ep.value}")
+-        selected.append(("console:" + name, f"{ep.module}:{ep.attr}"))
++        selected.append(("console:" + name, console_target(name, consoles)))
+     if not selected:
+         raise ValueError("no entry points selected or discovered")
+     profiles = [(args["profile"], selected)]
+diff --git a/tests/test_reach_evidence.py b/tests/test_reach_evidence.py
+index 4516752..cd89ebd 100644
+--- a/tests/test_reach_evidence.py
++++ b/tests/test_reach_evidence.py
+@@ -1,6 +1,7 @@
+ """End-to-end static inference and behavioral replay in immutable Git views."""
+ import json
+ from pathlib import Path
++import shutil
+ import subprocess
+ import sys
+ 
+@@ -279,3 +280,366 @@ def test_lexical_import_targets(tmp_path, statement, call, expected):
+     row = {"kind":"growth","path":"pkg/app.py","name":"f","anchors":[{"line":3}]}
+     targets = ev.changed_calls(row,new,old)
+     assert [target for target,_ in targets] == [expected]
++
++
++
++CONSOLE_CORPUS = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus"
++
++
++@pytest.fixture
++def console_fixture(tmp_path):
++    repo = tmp_path / "fixture"
++    shutil.copytree(CONSOLE_CORPUS / "project", repo)
++    git(repo, "init", "-q")
++    git(repo, "config", "user.name", "Fixture")
++    git(repo, "config", "user.email", "fixture@example.org")
++    git(repo, "add", ".")
++    git(repo, "commit", "-qm", "console fixture")
++    return repo, git(repo, "rev-parse", "HEAD")
++
++
++def observe(repo, revision, scenario_path, *, base=None, python=sys.executable, script=None):
++    return subprocess.run(
++        [python, str(script or SCRIPTS / "reach_evidence.py"), "--observe-console",
++         "--trusted-base", base or revision, "--revision", revision, "--scenario", str(scenario_path)],
++        cwd=repo, capture_output=True,
++    )
++
++
++def scenario(tmp_path, name="render", **changes):
++    case = json.loads((CONSOLE_CORPUS / "scenarios" / f"{name}.json").read_bytes())
++    case.update(changes)
++    path = tmp_path / "scenario.json"
++    path.write_text(json.dumps(case))
++    return path
++
++
++@pytest.mark.parametrize("name", ["render", "scan", "refusal"])
++def test_console_corpus_matches_reference(console_fixture, name):
++    repo, revision = console_fixture
++    case_path = CONSOLE_CORPUS / "scenarios" / f"{name}.json"
++    case = json.loads(case_path.read_bytes())
++    answers = json.loads((CONSOLE_CORPUS / "answers.json").read_bytes())[name]
++    wrapper = subprocess.run(
++        [sys.executable, "-I", "reference.py", *case["argv"]],
++        cwd=repo, capture_output=True, text=True,
++    )
++    assert wrapper.returncode == case["expect_exit"]
++    assert wrapper.stdout == case["expect_stdout"]
++
++    result = observe(repo, revision, case_path)
++    assert result.returncode == 0, result.stderr
++    report = json.loads(result.stdout)
++    assert report["status"] == "complete"
++    assert report["exit"] == wrapper.returncode
++    assert report["stdout"] == wrapper.stdout
++    assert [row["observation"] for row in report["targets"]] == answers
++
++
++def test_console_uses_pinned_sources_and_runtime_inputs(console_fixture, tmp_path):
++    repo, revision = console_fixture
++    worker = ev.load_worker(ev.worker_path())
++    expected_snapshot = worker.snapshot(worker.sources(repo, [Path("src")]))
++    (repo / "src/paper/render.py").write_text("raise AssertionError('dirty source')\n")
++    (repo / "inputs/sample.txt").write_text("dirty data\n")
++    result = observe(repo, revision, scenario(tmp_path))
++    assert result.returncode == 0, result.stderr
++    report = json.loads(result.stdout)
++    assert report["revision"] == report["trusted_base"] == revision
++    assert report["snapshot"] == expected_snapshot
++    assert report["scope"] == "main-process-main-thread"
++    previous_binding = report["runtime_snapshot"]
++    git(repo, "restore", "src/paper/render.py")
++    updated = commit_file(repo, "inputs/sample.txt", "new data\n")
++    result = observe(repo, updated, scenario(tmp_path, expect_stdout="rendered new data\n"), base=revision)
++    assert result.returncode == 0, result.stderr
++    report = json.loads(result.stdout)
++    assert report["snapshot"] == expected_snapshot
++    assert report["runtime_snapshot"] != previous_binding
++
++
++@pytest.mark.parametrize("result_field, wrong", [("expect_exit", 42), ("expect_stdout", "wrong")])
++def test_console_preserves_measurement_on_outcome_mismatch(console_fixture, tmp_path, result_field, wrong):
++    repo, revision = console_fixture
++    result = observe(repo, revision, scenario(tmp_path, **{result_field: wrong}))
++    report = json.loads(result.stdout)
++    assert result.returncode == 1 and report["status"] == "complete"
++    assert report["targets"][0]["observation"] == "entered"
++
++
++@pytest.mark.parametrize("kind", ["no-policy", "disabled", "redirected", "unknown", "duplicate", "ambiguous"])
++def test_console_refusals_precede_project_code(console_fixture, tmp_path, kind):
++    repo, base = console_fixture
++    app = repo / "src/paper/cli.py"
++    marker = tmp_path / "executed"
++    app.write_text(app.read_text() + f"\nPath({str(marker)!r}).touch()\n")
++    changed = {}
++    policy_file = repo / ".devtools/reachability.json"
++    if kind == "disabled":
++        enabled_policy = policy_file.read_text()
++        policy_file.write_text(enabled_policy.replace("true", "false"))
++        git(repo, "commit", "-qam", "disable trusted policy")
++        base = git(repo, "rev-parse", "HEAD")
++        policy_file.write_text(enabled_policy)
++    elif kind == "no-policy":
++        enabled_policy = policy_file.read_text()
++        git(repo, "rm", ".devtools/reachability.json")
++        git(repo, "commit", "-qm", "remove trusted policy")
++        base = git(repo, "rev-parse", "HEAD")
++        policy_file.parent.mkdir(exist_ok=True)
++        policy_file.write_text(enabled_policy)
++    elif kind == "redirected":
++        metadata = repo / "pyproject.toml"
++        metadata.write_text(metadata.read_text().replace("paper.cli:main", "paper.render:run"))
++    elif kind == "unknown":
++        changed["targets"] = ["paper.missing:run"]
++    elif kind == "duplicate":
++        changed["targets"] = ["paper.render:run", "paper.render:run"]
++    else:
++        app.write_text(app.read_text() + "\ndef main():\n    raise AssertionError\n")
++    git(repo, "add", ".")
++    git(repo, "commit", "-qm", "modified console snapshot")
++    revision = git(repo, "rev-parse", "HEAD")
++    result = observe(repo, revision, scenario(tmp_path, **changed), base=base)
++    assert result.returncode == 2, result.stderr
++    assert json.loads(result.stdout)["status"] == "incomplete"
++    assert not marker.exists()
++
++
++@pytest.mark.parametrize("operation", ["raise RuntimeError('broken')", "import os; os._exit(0)",
++                                      "sys.settrace(None); return 0",
++                                      "trace = sys.gettrace(); sys.settrace(None); sys.settrace(trace); return 0"])
++def test_console_unfinished_probe_has_no_negative_observations(console_fixture, tmp_path, operation):
++    repo, revision = console_fixture
++    original = (repo / "src/paper/cli.py").read_text()
++    updated = commit_file(repo, "src/paper/cli.py", original.replace(
++        "    if sys.argv", f"    {operation}\n    if sys.argv", 1
++    ))
++    result = observe(repo, updated, scenario(tmp_path), base=revision)
++    report = json.loads(result.stdout)
++    assert result.returncode == 2 and report["status"] == "incomplete"
++    assert {row["observation"] for row in report["targets"]} == {"unknown"}
++
++
++def test_console_process_stdout_and_system_exit(console_fixture, tmp_path):
++    repo, revision = console_fixture
++    original = (repo / "src/paper/cli.py").read_text()
++    updated = commit_file(repo, "src/paper/cli.py", original.replace(
++        "def main():", "def main():\n    import os, subprocess\n    os.write(1, b'descriptor\\r\\n')\n"
++        "    sys.stdout.buffer.write(b'buffer\\n')\n    sys.stdout.flush()\n"
++        "    subprocess.run([sys.executable, '-c', \"print('child')\"], check=True)\n"
++        "    raise SystemExit('refused')"
++    ))
++    case_path = scenario(tmp_path, expect_exit=1, expect_stdout="descriptor\r\nbuffer\nchild\n")
++    wrapper = subprocess.run([sys.executable, "-I", "reference.py", "render", "inputs/sample.txt"],
++                             cwd=repo, capture_output=True)
++    result = observe(repo, updated, case_path, base=revision)
++    assert result.returncode == 0, result.stderr
++    report = json.loads(result.stdout)
++    assert report["exit"] == wrapper.returncode == 1
++    assert report["stdout"] == wrapper.stdout.decode("utf-8")
++
++
++def test_console_project_interpreter_and_preloaded_shadow(console_fixture, tmp_path):
++    repo, revision = console_fixture
++    subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(tmp_path / "env")], check=True)
++    python = tmp_path / "env/bin/python"
++    site = Path(subprocess.check_output(
++        [python, "-I", "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True).strip())
++    (site / "console_only_dependency.py").write_text("PREFIX = 'project environment'\n")
++    original = (repo / "src/paper/cli.py").read_text()
++    updated = commit_file(repo, "src/paper/cli.py", "from console_only_dependency import PREFIX\n" + original.replace(
++        "def main():", "def main():\n    print(PREFIX)"
++    ))
++    case_path = scenario(tmp_path, expect_stdout="project environment\nrendered one two\n")
++    result = observe(repo, updated, case_path, base=revision, python=python)
++    assert result.returncode == 0, result.stderr
++    assert json.loads(result.stdout)["interpreter"]["executable"] == str(python)
++    (site / "paper").mkdir()
++    (site / "paper/__init__.py").write_text("")
++    (site / "paper/cli.py").write_text("def main(): return 0\n")
++    (site / "shadow.pth").write_text("import paper.cli\n")
++    result = observe(repo, updated, case_path, base=revision, python=python)
++    report = json.loads(result.stdout)
++    assert result.returncode == 2 and report["status"] == "incomplete"
++    assert all(row["observation"] == "unknown" for row in report["targets"])
++
++
++def test_console_renamed_fixture_and_space_argument(console_fixture, tmp_path):
++    repo, base = console_fixture
++    for path in sorted(repo.glob("src/paper/*.py")):
++        path.write_text(path.read_text().replace("paper", "folio").replace("def run(", "def process(")
++                        .replace(".run(", ".process("))
++    (repo / "src/paper").rename(repo / "src/folio")
++    for relative in ("reference.py", "pyproject.toml", ".devtools/reachability.json"):
++        path = repo / relative
++        path.write_text(path.read_text().replace("paper", "folio"))
++    (repo / "inputs/sample.txt").rename(repo / "inputs/spaced input.txt")
++    git(repo, "add", ".")
++    git(repo, "commit", "-qm", "rename fixture")
++    revision = git(repo, "rev-parse", "HEAD")
++    case = scenario(tmp_path, console="folio", argv=["render", "inputs/spaced input.txt"],
++                    targets=["folio.idle:process", "folio.render:process"])
++    result = observe(repo, revision, case)
++    assert result.returncode == 0, result.stderr
++    assert [row["observation"] for row in json.loads(result.stdout)["targets"]] == ["unseen", "entered"]
++
++
++@pytest.mark.parametrize("failure", ["timeout", "invalid-reply"])
++def test_console_control_failures_are_incomplete(console_fixture, monkeypatch, failure):
++    repo, revision = console_fixture
++    case = json.loads((CONSOLE_CORPUS / "scenarios/render.json").read_bytes())
++    run = subprocess.run
++
++    def fail_probe(args, **kwargs):
++        if "--console" not in args:
++            return run(args, **kwargs)
++        if failure == "timeout":
++            raise subprocess.TimeoutExpired(args, kwargs["timeout"])
++        Path(args[-1]).write_text("invalid")
++        return subprocess.CompletedProcess(args, 0, b"", b"")
++
++    monkeypatch.setattr(subprocess, "run", fail_probe)
++    report, exit_code = ev.observe_console(repo, trusted_base=revision, revision=revision, scenario=case)
++    assert exit_code == 2 and report["status"] == "incomplete"
++    assert {row["observation"] for row in report["targets"]} == {"unknown"}
++
++
++@pytest.mark.parametrize("layout", ["dvtm", "dvtp", "sync"])
++def test_console_from_each_delivery(console_fixture, tmp_path, layout):
++    repo, revision = console_fixture
++    if layout == "sync":
++        (repo / ".devtools.toml").write_text("""
++[[sync]]
++source = "skills/commit-checks"
++dest = ".devtools/commit-checks"
++
++[[sync]]
++source = "skills/components/scripts/python_reach.py"
++dest = "scripts/python_reach.py"
++
++[[sync]]
++source = "skills/components/scripts/python_reach.orm.json"
++dest = "scripts/python_reach.orm.json"
++""")
++        subprocess.run([sys.executable, str(ROOT / "devtools/sync.py"), "apply",
++                        "--project", str(repo), "--source", str(ROOT), "--as-is"],
++                       check=True, capture_output=True)
++        script = repo / ".devtools/commit-checks/scripts/reach_evidence.py"
++    else:
++        script = ROOT / "plugins" / layout / "skills/commit-checks/scripts/reach_evidence.py"
++    result = observe(repo, revision, scenario(tmp_path), script=script)
++    assert result.returncode == 0, result.stderr
++    assert [row["observation"] for row in json.loads(result.stdout)["targets"]] == [
++        "entered", "unseen", "unseen",
++    ]
++
++
++def test_console_runs_once_and_does_not_trace_children(console_fixture, tmp_path):
++    repo, base = console_fixture
++    marker = tmp_path / "invocations"
++    original = (repo / "src/paper/cli.py").read_text()
++    replacement = (
++        "def main():\n"
++        "    import subprocess\n"
++        "    with Path(sys.argv[3]).open('a') as count:\n"
++        "        count.write('entered\\n')\n"
++        "    subprocess.run([sys.executable, '-I', '-c', "
++        "'import sys; sys.path.insert(0, \"src\"); from paper.scan import run; "
++        "from pathlib import Path; run(Path(\"inputs/sample.txt\"))'], check=True)"
++    )
++    updated = commit_file(repo, "src/paper/cli.py", original.replace("def main():", replacement))
++    case = scenario(tmp_path, argv=["render", "inputs/sample.txt", str(marker)],
++                    expect_stdout="scanned 2 words\nrendered one two\n")
++    result = observe(repo, updated, case, base=base)
++    assert result.returncode == 0, result.stderr
++    assert marker.read_text() == "entered\n"
++    report = json.loads(result.stdout)
++    assert [row["observation"] for row in report["targets"]] == ["entered", "unseen", "unseen"]
++
++
++def test_static_console_query_does_not_import_project(console_fixture, tmp_path):
++    repo, _ = console_fixture
++    marker = tmp_path / "imported"
++    source = repo / "src/paper/cli.py"
++    source.write_text(source.read_text() + f"\nPath({str(marker)!r}).touch()\n")
++    result = ev.execute(ev.python_for_gnd(), ev.worker_path(), {
++        "root": str(repo), "source_dir": ["src"], "mode": "forward", "profile": "selected",
++        "context": None, "target": None, "console": ["paper"], "script": [], "entry": [],
++    }, repo)
++    assert result["status"] == "complete"
++    assert not marker.exists()
++
++
++@pytest.mark.parametrize("argument, expected", [(r"C:\0dir", 0), ("hidden\0token", 2)])
++def test_console_rejects_only_actual_nul(console_fixture, tmp_path, argument, expected):
++    repo, revision = console_fixture
++    result = observe(repo, revision, scenario(tmp_path, argv=["render", "inputs/sample.txt", argument]))
++    assert result.returncode == expected, result.stderr
++
++
++def test_console_traces_project_shutdown_callbacks(console_fixture, tmp_path):
++    repo, revision = console_fixture
++    original = (repo / "src/paper/cli.py").read_text()
++    updated = commit_file(repo, "src/paper/cli.py", original.replace(
++        "def main():", "def main():\n    import atexit\n    from paper.scan import run\n"
++        "    atexit.register(run, Path('inputs/sample.txt'))"
++    ))
++    result = observe(repo, updated, scenario(tmp_path, expect_stdout="rendered one two\nscanned 2 words\n"),
++                     base=revision)
++    assert result.returncode == 0, result.stderr
++    report = json.loads(result.stdout)
++    assert [row["observation"] for row in report["targets"]] == ["entered", "entered", "unseen"]
++
++
++def test_console_uses_standard_library_before_project_paths(console_fixture, tmp_path):
++    repo, revision = console_fixture
++    (repo / "src/calendar.py").write_text("print('shadow calendar')\n")
++    original = (repo / "src/paper/cli.py").read_text()
++    updated = commit_file(repo, "src/paper/cli.py", "import calendar\n" + original)
++    result = observe(repo, updated, scenario(tmp_path), base=revision)
++    assert result.returncode == 0, result.stderr
++    assert json.loads(result.stdout)["stdout"] == "rendered one two\n"
++
++
++def test_console_rejects_preloaded_non_target_module(console_fixture, tmp_path):
++    repo, revision = console_fixture
++    subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(tmp_path / "env")], check=True)
++    python = tmp_path / "env/bin/python"
++    site = Path(subprocess.check_output(
++        [python, "-I", "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True).strip())
++    (site / "leaked_renderer.py").write_text(
++        "import sys, types\n"
++        "module = types.ModuleType('paper.render')\n"
++        "module.__file__ = __file__\n"
++        "def run(path):\n"
++        "    from paper.scan import run as scan\n"
++        "    return scan(path)\n"
++        "module.run = run\n"
++        "sys.modules['paper.render'] = module\n"
++    )
++    (site / "preload.pth").write_text("import leaked_renderer\n")
++    result = observe(repo, revision, scenario(tmp_path, targets=["paper.scan:run", "paper.idle:run"],
++                                              expect_stdout="scanned 2 words\n"), python=python)
++    assert result.returncode == 2, result.stderr
++    report = json.loads(result.stdout)
++    assert report["status"] == "incomplete"
++    assert "paper.render" in report["reason"]
++
++
++def test_console_keeps_binary_stdout_as_observation(console_fixture, tmp_path):
++    repo, revision = console_fixture
++    original = (repo / "src/paper/cli.py").read_text()
++    updated = commit_file(repo, "src/paper/cli.py", original.replace(
++        "def main():", "def main():\n    import os\n    os.write(1, b'\\xe9')"
++    ))
++    case = scenario(tmp_path)
++    data = json.loads(case.read_bytes())
++    del data["expect_stdout"]
++    case.write_text(json.dumps(data))
++    result = observe(repo, updated, case, base=revision)
++    assert result.returncode == 0, result.stderr
++    report = json.loads(result.stdout)
++    assert report["status"] == "complete"
++    assert report["stdout"] is None and report["stdout_base64"] == "6XJlbmRlcmVkIG9uZSB0d28K"
++    assert report["targets"][0]["observation"] == "entered"

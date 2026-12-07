@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "console": "paper",
+  "argv": [
+    "render",
+    "inputs/sample.txt"
+  ],
+  "targets": [
+    "paper.render:run",
+    "paper.scan:run",
+    "paper.idle:run"
+  ],
+  "expect_exit": 0,
+  "expect_stdout": "rendered one two\n"
+}

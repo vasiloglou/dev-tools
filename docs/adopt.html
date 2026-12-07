@@ -555,6 +555,56 @@ next_step: discuss</pre></div>
     <p>Review the listed paths before committing. An adoption trial reports missing evidence separately. Future pull requests enforce the policy once the base contains it. Run <code>decline --project .</code> to defer reminders and <code>reconsider --project .</code> to resume them.</p>
     <p>Use Python 3.11 or newer for dev-tools and set <code>DVT_PYTHON</code> when <code>python3</code> selects an older runtime. For existing CI copies, see the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-gnd-pin-in-copied-ci-workflows">copied-workflow pin check</a>.</p>
     <p>Phase entry checks the local commit hook with <code>install.py --phase-readiness --root . --target origin/main</code>. A missing hook requires installation or a recorded phase exception. Reachability status reports whether the gate is enabled or declined.</p>
+    <h3 id="observe-console">Observe a console invocation</h3>
+    <p>From the project’s Git root, run the observer with the project’s Python 3.11+ interpreter. The trusted base policy must enable runtime observation and configure the console entry as a root. The scenario lists a console command, its arguments, the target bodies and the expected exit. An optional stdout field checks exact output.</p>
+    <pre>/path/to/project-env/bin/python &lt;release&gt;/skills/commit-checks/scripts/reach_evidence.py --observe-console --trusted-base BASE --revision REV --scenario scenario.json</pre>
+    <p>In the checked-in fixture, the render route enters one handler. The other targets are unseen in that execution.</p>
+    <pre>paper.render:run  entered
+paper.scan:run  unseen
+paper.idle:run  unseen</pre>
+    <p>The command records the revision, runtime inputs and invocation that were observed. The measurements cover the main process and main thread. GND is optional for this command.</p>
+    <h3 id="static-console-route">Query the selected console route</h3>
+    <p>Give the static query the same scenario and a pinned Git revision. It reads the committed source and can select a branch through a literal argument comparison. A computed module name retains an unresolved import.</p>
+    <pre>python scripts/components_index.py reach forward --revision REV --scenario scenario.json --gnd-python /path/to/gnd-env/bin/python</pre>
+    <p>The render scenario exposes these witness spans. The last line comes from a separate run with a computed module name.</p>
+    <pre>paper.render:run
+  src/paper/cli.py:11:7-11:34
+  src/paper/cli.py:12:15-12:44
+  src/paper/cli.py:12:15-12:67
+unresolved literal importlib.import_module target at src/paper/cli.py:12:15-12:52</pre>
+    <h3 id="forwarding-wrapper">Read a forwarding-wrapper witness</h3>
+    <p>A supported wrapper’s evidence includes the decorator application and the captured function call. A separate query through a stacked decorator keeps its unresolved call gap.</p>
+    <pre>paper.wrapping:handler
+  src/paper/cli.py:15:7-15:35
+  src/paper/cli.py:16:15-16:46
+  src/paper/cli.py:16:15-16:62
+  src/paper/wrapping.py:39:1-39:6
+  src/paper/wrapping.py:13:15-13:40
+  src/paper/wrapping.py:45:11-45:40
+  src/paper/wrapping.py:41:4-41:13
+decorated or deferred callable at src/paper/unsupported.py:5:13-5:22</pre>
+    <h3 id="join-console-reachability">Compare observed and possible calls</h3>
+    <p>Save the runtime observation and an unfiltered forward report for the same pinned scenario. Join the reports to see each target’s two verdicts.</p>
+    <pre>python &lt;release&gt;/skills/commit-checks/scripts/reach_evidence.py --join-console --observed observed.json --analyzed analyzed.json \
+  | python -c 'import json
+import sys
+
+for row in json.load(sys.stdin)["targets"]:
+    print("{target}  {observation} / {static}".format(**row))'</pre>
+    <pre>paper.render:run  entered / unresolved
+paper.scan:run  unseen / possible</pre>
+    <p>Add <code>--explain-limits</code> to a static query for the configured budget and measured diagnostics. A separate fixture exhausted the GND output bound. This excerpt shows its typed limit fields.</p>
+    <pre>{
+  &quot;code&quot;: &quot;output_limit&quot;,
+  &quot;limit&quot;: {
+    &quot;bound&quot;: 10000,
+    &quot;completed_relation_rows&quot;: {
+      &quot;reachable&quot;: 4,
+      &quot;retained&quot;: 0
+    },
+    &quot;relation&quot;: &quot;reachable_gap&quot;
+  }
+}</pre>
     <h3>Review dispatch gaps for a selected root</h3>
     <p>Add <code>--dispatch-root COMMAND</code> to the inspector to analyze the committed project at the selected root. The report counts distinct gaps and offers source-spanned declarations for matching stage tables and decorator registries. Reuse the suggested context in the same reachability query to check its conditional relationship.</p>
     <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --dispatch-root COMMAND --json</pre>

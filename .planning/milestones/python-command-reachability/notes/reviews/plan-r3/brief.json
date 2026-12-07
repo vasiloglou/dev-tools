@@ -1,0 +1,32 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-07T20:22:49.403893+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/python-command-reachability-plan.md",
+      "sha256": "b997a1025d8d84d2ae56b15c4d8baff9e0a64b31c75592c49dabf9acd678005e"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-1-spec.md",
+      "sha256": "9de2cd1f703fceea987e0ade22dccd44c816189e6b2547e7861f5a9e5a75c234"
+    },
+    {
+      "path": ".devtools/project.md",
+      "sha256": "8c0a5170c225c7cf98ca51d9cc7c5101380f3f75627b2b84927950fdfd510ef0"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/plan-r2/FINDINGS.md",
+      "sha256": "dd87c1a62aea30b452e39d377a42bd7d279f988eb615630c546014f4a8901ae2"
+    }
+  ],
+  "head": "878a45d310b07bdceea286d2a8310bf80cb3c53c",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Which plan criteria remain unimplementable or insufficient to check the planned behavior, after independently checking the repaired criteria and their neighboring requirements?",
+  "subject": "plan",
+  "version": 1
+}

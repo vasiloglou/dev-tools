@@ -1,0 +1,15 @@
+{
+  "action": "adapt",
+  "reason": "Extend the existing context and inference limits and reconcile the existing pinned console report identities.",
+  "files": [
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/commit-checks/scripts/reach_evidence.py"
+  ],
+  "receipts": [
+    "daeb841fa9a74d1ab4b87a8390af2167",
+    "941235ab850a4650810efb7e119929de"
+  ],
+  "version": 1,
+  "id": "c7992c6dfe364e5b958e8ad2ca873048"
+}

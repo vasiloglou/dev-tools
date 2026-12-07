@@ -1,0 +1,579 @@
+{
+  "analyzed": {
+    "argv": [
+      "mixed",
+      "render"
+    ],
+    "console": "paper",
+    "context": "2430f1a2ad2982d0067885488a4c89e21ad1d7c83b115ba8f1b20acc88dfaea8",
+    "extractor": "d71428732a480ecc559d10addc12d1c0417ac6c4ef7056cd28e0c7e200920d01",
+    "gaps": [
+      {
+        "owner": "paper.mixed:run",
+        "reason": "external call pathlib:Path",
+        "root": "console:paper",
+        "site": "src/paper/mixed.py:11:11-11:36"
+      },
+      {
+        "owner": "paper.mixed:run",
+        "reason": "possible implicit JoinedStr dispatch",
+        "root": "console:paper",
+        "site": "src/paper/mixed.py:12:18-12:40"
+      },
+      {
+        "owner": "paper.mixed:run",
+        "reason": "possible implicit FormattedValue dispatch",
+        "root": "console:paper",
+        "site": "src/paper/mixed.py:12:26-12:39"
+      },
+      {
+        "owner": "paper.mixed:run",
+        "reason": "possible implicit Subscript dispatch",
+        "root": "console:paper",
+        "site": "src/paper/mixed.py:12:27-12:38"
+      },
+      {
+        "owner": "paper.mixed:run",
+        "reason": "unresolved literal importlib.import_module target",
+        "root": "console:paper",
+        "site": "src/paper/mixed.py:13:4-13:30"
+      },
+      {
+        "owner": "paper.mixed:run",
+        "reason": "possible implicit attribute dispatch",
+        "root": "console:paper",
+        "site": "src/paper/mixed.py:13:4-13:34"
+      },
+      {
+        "owner": "paper.mixed:run",
+        "reason": "unresolved call",
+        "root": "console:paper",
+        "site": "src/paper/mixed.py:13:4-13:40"
+      },
+      {
+        "owner": "paper.mixed:run",
+        "reason": "conditional truth test",
+        "root": "console:paper",
+        "site": "src/paper/mixed.py:14:4-15:22"
+      },
+      {
+        "owner": "paper.mixed:run",
+        "reason": "unresolved call",
+        "root": "console:paper",
+        "site": "src/paper/mixed.py:14:7-14:15"
+      },
+      {
+        "owner": "paper.scan:run",
+        "reason": "possible implicit JoinedStr dispatch",
+        "root": "console:paper",
+        "site": "src/paper/scan.py:5:10-5:58"
+      },
+      {
+        "owner": "paper.scan:run",
+        "reason": "possible implicit FormattedValue dispatch",
+        "root": "console:paper",
+        "site": "src/paper/scan.py:5:20-5:51"
+      },
+      {
+        "owner": "paper.scan:run",
+        "reason": "unresolved call",
+        "root": "console:paper",
+        "site": "src/paper/scan.py:5:21-5:50"
+      },
+      {
+        "owner": "paper.scan:run",
+        "reason": "possible implicit attribute dispatch",
+        "root": "console:paper",
+        "site": "src/paper/scan.py:5:25-5:39"
+      },
+      {
+        "owner": "paper.scan:run",
+        "reason": "unresolved call",
+        "root": "console:paper",
+        "site": "src/paper/scan.py:5:25-5:41"
+      },
+      {
+        "owner": "paper.scan:run",
+        "reason": "possible implicit attribute dispatch",
+        "root": "console:paper",
+        "site": "src/paper/scan.py:5:25-5:47"
+      },
+      {
+        "owner": "paper.scan:run",
+        "reason": "unresolved call",
+        "root": "console:paper",
+        "site": "src/paper/scan.py:5:25-5:49"
+      },
+      {
+        "owner": "paper.scan:run",
+        "reason": "unresolved call",
+        "root": "console:paper",
+        "site": "src/paper/scan.py:5:4-5:59"
+      }
+    ],
+    "metadata": "680cd46bf790f7dc4f76a22b00d055989150ce8d81354fdd3cc994a0bbe6df30",
+    "model": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+    "query_mode": "forward",
+    "results": [
+      {
+        "declarations": [],
+        "evidence": "inferred",
+        "relationship": "reachable",
+        "root": "console:paper",
+        "sites": [
+          "src/paper/cli.py:10:0-20:23"
+        ],
+        "target": "paper.cli:<module>"
+      },
+      {
+        "declarations": [],
+        "evidence": "inferred",
+        "relationship": "reachable",
+        "root": "console:paper",
+        "sites": [],
+        "target": "paper.cli:main"
+      },
+      {
+        "declarations": [],
+        "evidence": "inferred",
+        "relationship": "reachable",
+        "root": "console:paper",
+        "sites": [
+          "src/paper/cli.py:10:0-20:23",
+          "src/paper/cli.py:7:0-7:22"
+        ],
+        "target": "paper.idle:<module>"
+      },
+      {
+        "declarations": [],
+        "evidence": "inferred",
+        "relationship": "reachable",
+        "root": "console:paper",
+        "sites": [
+          "src/paper/cli.py:17:7-17:33",
+          "src/paper/cli.py:18:15-18:43"
+        ],
+        "target": "paper.mixed:<module>"
+      },
+      {
+        "declarations": [],
+        "evidence": "inferred",
+        "relationship": "reachable",
+        "root": "console:paper",
+        "sites": [
+          "src/paper/cli.py:17:7-17:33",
+          "src/paper/cli.py:18:15-18:43",
+          "src/paper/cli.py:18:15-18:49"
+        ],
+        "target": "paper.mixed:run"
+      },
+      {
+        "declarations": [],
+        "evidence": "inferred",
+        "relationship": "reachable",
+        "root": "console:paper",
+        "sites": [
+          "src/paper/cli.py:17:7-17:33",
+          "src/paper/cli.py:18:15-18:43",
+          "src/paper/mixed.py:7:0-7:22"
+        ],
+        "target": "paper.scan:<module>"
+      },
+      {
+        "declarations": [],
+        "evidence": "inferred",
+        "relationship": "reachable",
+        "root": "console:paper",
+        "sites": [
+          "src/paper/cli.py:17:7-17:33",
+          "src/paper/cli.py:18:15-18:43",
+          "src/paper/cli.py:18:15-18:49",
+          "src/paper/mixed.py:14:7-14:15",
+          "src/paper/mixed.py:15:8-15:22"
+        ],
+        "target": "paper.scan:run"
+      },
+      {
+        "declarations": [],
+        "evidence": "inferred",
+        "relationship": "reachable",
+        "root": "console:paper",
+        "sites": [
+          "src/paper/cli.py:10:0-20:23"
+        ],
+        "target": "paper:<module>"
+      }
+    ],
+    "revision": "42fd9f9a160bb695c119f85401d3e7f1d08e1c28",
+    "roots": [
+      {
+        "entry": "paper.cli:main",
+        "origin": "pyproject.toml",
+        "profile": "selected",
+        "root": "console:paper"
+      }
+    ],
+    "scenario_digest": "7ace3ff81ac97651441e219e28ebe968c9f72fcafac97feb03eb3609536c96c6",
+    "snapshot": "4926502bd3d1287d8a4f2dcff37ca2710524919b7a9706770e3ed171aa85a233",
+    "source_dirs": [
+      "src"
+    ],
+    "status": "complete",
+    "target_filter": null,
+    "targets": [
+      {
+        "line": 4,
+        "path": "src/paper/render.py",
+        "target": "paper.render:run"
+      },
+      {
+        "line": 4,
+        "path": "src/paper/scan.py",
+        "target": "paper.scan:run"
+      }
+    ],
+    "version": 1
+  },
+  "commands": [
+    {
+      "argv": [
+        "/Users/nikolaosvasiloglou/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11",
+        "/Users/nikolaosvasiloglou/.codex/worktrees/python-command-reachability/dev-tools/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py",
+        "--observe-console",
+        "--trusted-base",
+        "42fd9f9a160bb695c119f85401d3e7f1d08e1c28",
+        "--revision",
+        "42fd9f9a160bb695c119f85401d3e7f1d08e1c28",
+        "--scenario",
+        "/Users/nikolaosvasiloglou/.codex/worktrees/python-command-reachability/dev-tools/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/mixed.json"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "/Users/nikolaosvasiloglou/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11",
+        "/Users/nikolaosvasiloglou/.codex/worktrees/python-command-reachability/dev-tools/plugins/dvtm/skills/components/scripts/components_index.py",
+        "reach",
+        "forward",
+        "--revision",
+        "42fd9f9a160bb695c119f85401d3e7f1d08e1c28",
+        "--scenario",
+        "/Users/nikolaosvasiloglou/.codex/worktrees/python-command-reachability/dev-tools/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/mixed.json",
+        "--gnd-python",
+        "/private/tmp/dvt-reach-close-venv/bin/python"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "python",
+        "plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py",
+        "--join-console",
+        "--observed",
+        "observed.json",
+        "--analyzed",
+        "analyzed.json"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "/Users/nikolaosvasiloglou/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11",
+        "/Users/nikolaosvasiloglou/.codex/worktrees/python-command-reachability/dev-tools/plugins/dvtm/skills/components/scripts/components_index.py",
+        "reach",
+        "forward",
+        "--entry",
+        "app:root",
+        "--explain-limits",
+        "--gnd-python",
+        "/private/tmp/dvt-reach-close-venv/bin/python"
+      ],
+      "exit": 2
+    },
+    {
+      "argv": [
+        "/Users/nikolaosvasiloglou/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11",
+        "/Users/nikolaosvasiloglou/.codex/worktrees/python-command-reachability/dev-tools/plugins/dvtm/skills/components/scripts/components_index.py",
+        "reach",
+        "forward",
+        "--console",
+        "fan",
+        "--explain-limits",
+        "--gnd-python",
+        "/private/tmp/dvt-reach-close-venv/bin/python"
+      ],
+      "exit": 2
+    },
+    {
+      "argv": [
+        "/Users/nikolaosvasiloglou/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11",
+        "/Users/nikolaosvasiloglou/.codex/worktrees/python-command-reachability/dev-tools/plugins/dvtm/skills/components/scripts/components_index.py",
+        "reach",
+        "forward",
+        "--console",
+        "fan",
+        "--explain-limits",
+        "--gnd-python",
+        "/private/tmp/dvt-reach-close-venv/bin/python",
+        "--argv-json",
+        "[\"light\"]"
+      ],
+      "exit": 0
+    }
+  ],
+  "context_limit": {
+    "code": "context_limit",
+    "failure_scope": "subject",
+    "failure_version": 1,
+    "limit": {
+      "ceiling": 1000,
+      "contexts": 1000,
+      "contributors": [
+        {
+          "count": 1,
+          "owner": "app:<module>"
+        },
+        {
+          "count": 1,
+          "owner": "app:leaf_0"
+        },
+        {
+          "count": 1,
+          "owner": "app:leaf_1"
+        },
+        {
+          "count": 1,
+          "owner": "app:leaf_10"
+        },
+        {
+          "count": 1,
+          "owner": "app:leaf_100"
+        },
+        {
+          "count": 1,
+          "owner": "app:leaf_101"
+        },
+        {
+          "count": 1,
+          "owner": "app:leaf_102"
+        },
+        {
+          "count": 1,
+          "owner": "app:leaf_103"
+        },
+        {
+          "count": 1,
+          "owner": "app:leaf_104"
+        },
+        {
+          "count": 1,
+          "owner": "app:leaf_105"
+        }
+      ],
+      "next": {
+        "owner": "app:leaf_998",
+        "site": "app.py:2023:8-2023:18"
+      }
+    },
+    "reason": "analysis context limit reached while scheduling app:leaf_998",
+    "scope": "/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/tmpk9re_miv/fanout",
+    "snapshot": "7fcf7c67aba16f235146139e73737b8d9cd4cb7e49921d66145560cd5b873023",
+    "source_dirs": [
+      "."
+    ],
+    "status": "incomplete",
+    "version": 1
+  },
+  "fixture_revision": "42fd9f9a160bb695c119f85401d3e7f1d08e1c28",
+  "inference_limit": {
+    "code": "output_limit",
+    "failure_scope": "subject",
+    "failure_version": 1,
+    "limit": {
+      "bound": 10000,
+      "completed_relation_rows": {
+        "reachable": 4,
+        "retained": 0
+      },
+      "relation": "reachable_gap"
+    },
+    "reason": "reachable_gap: output-limit",
+    "scope": "/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/tmpk9re_miv/limit",
+    "snapshot": "9cebe33e087b97fa79ba4dfbd58b365ecbdf618c5d22e8be0636400b4d9ab3c9",
+    "source_dirs": [
+      "."
+    ],
+    "status": "incomplete",
+    "version": 1
+  },
+  "joined": {
+    "argv": [
+      "mixed",
+      "render"
+    ],
+    "console": "paper",
+    "revision": "42fd9f9a160bb695c119f85401d3e7f1d08e1c28",
+    "runtime": {
+      "exit": 0,
+      "interpreter": {
+        "executable": "/Users/nikolaosvasiloglou/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11",
+        "implementation": "cpython",
+        "version": "3.11.15 (main, May 10 2026, 19:23:07) [Clang 22.1.3 ]"
+      },
+      "outcome_matches": true,
+      "policy_digest": "3d6b3999c982f44088a38d5b8ecccdf65fb416db0464243ae2bcf3fd7d4c787a",
+      "runtime_snapshot": "f1a56e3e2a6a95b1edb33d10ae3e1fa4f722e83443e47c13680f4809126c815b",
+      "scope": "main-process-main-thread",
+      "status": "complete",
+      "stdout": "rendered one two\n",
+      "trace_window": "project-import-call-and-registered-shutdown-callbacks",
+      "trusted_base": "42fd9f9a160bb695c119f85401d3e7f1d08e1c28"
+    },
+    "scenario_digest": "7ace3ff81ac97651441e219e28ebe968c9f72fcafac97feb03eb3609536c96c6",
+    "snapshot": "4926502bd3d1287d8a4f2dcff37ca2710524919b7a9706770e3ed171aa85a233",
+    "source_dirs": [
+      "src"
+    ],
+    "static": {
+      "context": "2430f1a2ad2982d0067885488a4c89e21ad1d7c83b115ba8f1b20acc88dfaea8",
+      "extractor": "d71428732a480ecc559d10addc12d1c0417ac6c4ef7056cd28e0c7e200920d01",
+      "metadata": "680cd46bf790f7dc4f76a22b00d055989150ce8d81354fdd3cc994a0bbe6df30",
+      "model": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+      "status": "complete"
+    },
+    "status": "complete",
+    "targets": [
+      {
+        "line": 4,
+        "observation": "entered",
+        "path": "src/paper/render.py",
+        "static": "unresolved",
+        "target": "paper.render:run",
+        "witnesses": []
+      },
+      {
+        "line": 4,
+        "observation": "unseen",
+        "path": "src/paper/scan.py",
+        "static": "possible",
+        "target": "paper.scan:run",
+        "witnesses": [
+          {
+            "declarations": [],
+            "evidence": "inferred",
+            "relationship": "reachable",
+            "root": "console:paper",
+            "sites": [
+              "src/paper/cli.py:17:7-17:33",
+              "src/paper/cli.py:18:15-18:43",
+              "src/paper/cli.py:18:15-18:49",
+              "src/paper/mixed.py:14:7-14:15",
+              "src/paper/mixed.py:15:8-15:22"
+            ],
+            "target": "paper.scan:run"
+          }
+        ]
+      }
+    ],
+    "version": 1
+  },
+  "observed": {
+    "argv": [
+      "mixed",
+      "render"
+    ],
+    "console": "paper",
+    "exit": 0,
+    "interpreter": {
+      "executable": "/Users/nikolaosvasiloglou/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11",
+      "implementation": "cpython",
+      "version": "3.11.15 (main, May 10 2026, 19:23:07) [Clang 22.1.3 ]"
+    },
+    "outcome_matches": true,
+    "policy_digest": "3d6b3999c982f44088a38d5b8ecccdf65fb416db0464243ae2bcf3fd7d4c787a",
+    "revision": "42fd9f9a160bb695c119f85401d3e7f1d08e1c28",
+    "runtime_snapshot": "f1a56e3e2a6a95b1edb33d10ae3e1fa4f722e83443e47c13680f4809126c815b",
+    "scenario_digest": "7ace3ff81ac97651441e219e28ebe968c9f72fcafac97feb03eb3609536c96c6",
+    "scope": "main-process-main-thread",
+    "snapshot": "4926502bd3d1287d8a4f2dcff37ca2710524919b7a9706770e3ed171aa85a233",
+    "source_dirs": [
+      "src"
+    ],
+    "status": "complete",
+    "stdout": "rendered one two\n",
+    "targets": [
+      {
+        "line": 4,
+        "observation": "entered",
+        "path": "src/paper/render.py",
+        "target": "paper.render:run"
+      },
+      {
+        "line": 4,
+        "observation": "unseen",
+        "path": "src/paper/scan.py",
+        "target": "paper.scan:run"
+      }
+    ],
+    "trace_window": "project-import-call-and-registered-shutdown-callbacks",
+    "trusted_base": "42fd9f9a160bb695c119f85401d3e7f1d08e1c28",
+    "version": 1
+  },
+  "scenario_file": ".planning/milestones/python-command-reachability/notes/command-corpus/scenarios/mixed.json",
+  "scenario_sha256": "818413ed2fdca2c5c06bb8a0bb3e5a8abc04df74467448f5d27ab24d9ac4bfec",
+  "selected": {
+    "argv": [
+      "light"
+    ],
+    "console": "fan",
+    "context": "2430f1a2ad2982d0067885488a4c89e21ad1d7c83b115ba8f1b20acc88dfaea8",
+    "extractor": "d71428732a480ecc559d10addc12d1c0417ac6c4ef7056cd28e0c7e200920d01",
+    "gaps": [],
+    "metadata": "4b0b444296b1eb874d5cd21e2eb3adc67d9a7fa064be1b7f0cfb4375424f863c",
+    "model": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+    "results": [
+      {
+        "declarations": [],
+        "evidence": "inferred",
+        "relationship": "reachable",
+        "root": "console:fan",
+        "sites": [
+          "app.py:1023:0-2045:14"
+        ],
+        "target": "app:<module>"
+      },
+      {
+        "declarations": [],
+        "evidence": "inferred",
+        "relationship": "reachable",
+        "root": "console:fan",
+        "sites": [],
+        "target": "app:main"
+      },
+      {
+        "declarations": [],
+        "evidence": "inferred",
+        "relationship": "reachable",
+        "root": "console:fan",
+        "sites": [
+          "app.py:2045:4-2045:14"
+        ],
+        "target": "app:selected"
+      }
+    ],
+    "roots": [
+      {
+        "entry": "app:main",
+        "origin": "pyproject.toml",
+        "profile": "selected",
+        "root": "console:fan"
+      }
+    ],
+    "snapshot": "7fcf7c67aba16f235146139e73737b8d9cd4cb7e49921d66145560cd5b873023",
+    "source_dirs": [
+      "."
+    ],
+    "status": "complete",
+    "version": 1
+  }
+}

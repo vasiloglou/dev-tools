@@ -8,6 +8,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
 
 import argparse
 import ast
+import base64
 import hashlib
 import importlib.util
 import tomllib
@@ -17,6 +18,8 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+
+CONSOLE_WINDOW = "project-import-call-and-registered-shutdown-callbacks"
 
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
@@ -251,12 +254,18 @@ def run_case(snap, entry, case, row):
     return result
 
 
+def load_worker(path):
+    """Load the trusted source worker without importing GND."""
+    spec = importlib.util.spec_from_file_location("trusted_reach", path)
+    reach = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reach)
+    return reach
+
+
 def judge(req):
     from gnd import api
     worker = Path(req["worker"])
-    spec = importlib.util.spec_from_file_location("trusted_reach", worker)
-    reach = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(reach)
+    reach = load_worker(worker)
     model = HERE / "reach_evidence.orm.json"
     data = req["facts"]
     pop = dict(format_version=2, instances={}, facts=data, population=dict(
@@ -500,8 +509,230 @@ def literal_covers(snap,row,record,run):
     return False
 
 
+def observe_console(repo, *, trusted_base, revision, scenario):
+    """Observe one explicitly authorized console invocation at a pinned revision."""
+    from reach_gate import POLICY, blob, commit
+
+    report = dict(version=1, status="incomplete", scope="main-process-main-thread",
+                  trace_window=CONSOLE_WINDOW, targets=[])
+    try:
+        worker = load_worker(worker_path())
+        case = worker.console_scenario(scenario)
+        report["targets"] = [dict(target=target, observation="unknown") for target in case["targets"]]
+        base, head = commit(repo, trusted_base), commit(repo, revision)
+        policy_bytes = blob(repo, base, POLICY, required=True)
+        policy = json.loads(policy_bytes)
+        if not isinstance(policy, dict) or policy.get("version") != 1 or policy.get("runtime") is not True:
+            raise ValueError("version 1 trusted base policy must enable runtime observation")
+        dirs, roots = policy["source_dirs"], policy["roots"]
+        inputs = policy.get("runtime_inputs", [])
+        if (not isinstance(dirs, list) or not dirs or not isinstance(roots, dict)
+                or not roots or not isinstance(inputs, list)):
+            raise ValueError("trusted policy needs source directories, roots and a list of runtime inputs")
+        dirs = [safe(directory) for directory in dirs]
+        inputs = [safe(item) for item in inputs]
+        console = case["console"]
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary).resolve()
+            old = Snapshot(repo, base, directory / "base", dirs, ())
+            selected = Snapshot(repo, head, directory / "revision", dirs, inputs)
+            old_sources = worker.sources(old.root, dirs)
+            new_sources = worker.sources(selected.root, dirs)
+            old_entry = worker.console_definition(
+                worker.Index(old_sources, dirs), worker.console_target(console, worker.console_entries(old.root)[1]))
+            index = worker.Index(new_sources, dirs)
+            entry = worker.console_definition(index, worker.console_target(console, worker.console_entries(selected.root)[1]))
+            authorized = dict(path=old_entry["path"], name=old_entry["name"])
+            if authorized not in roots.values() or (entry["target"], entry["path"]) != (
+                    old_entry["target"], old_entry["path"]):
+                raise ValueError("console entry must match the same configured root in both revisions")
+            targets = [worker.console_definition(index, target) for target in case["targets"]]
+            source_dirs = [str(path) for path in dirs]
+            report.update(trusted_base=base, revision=head, policy_digest=hashlib.sha256(policy_bytes).hexdigest(),
+                          snapshot=worker.snapshot(new_sources), runtime_snapshot=selected.binding,
+                          scenario_digest=digest(case), source_dirs=source_dirs, console=console, argv=case["argv"])
+            for row, identity in zip(report["targets"], targets):
+                row.update(path=identity["path"], line=identity["line"])
+            runtime = directory / "runtime"
+            selected.runtime_copy(runtime)
+            reply = directory / "observation.json"
+            modules = {name: str(path) for name, (path, _) in index.modules.items()
+                       if name.split(".", 1)[0] not in sys.stdlib_module_names}
+            request = dict(entry=entry, targets=targets, dirs=source_dirs, console=console,
+                           argv=case["argv"], modules=modules)
+            result = subprocess.run(
+                [sys.executable, "-I", "-B", str(HERE / "reach_probe.py"), "--console", str(reply)],
+                input=json.dumps(request).encode(), capture_output=True,
+                cwd=runtime, timeout=120,
+            )
+            if not reply.is_file() or result.returncode < 0:
+                detail = result.stderr.decode("utf-8", errors="replace").strip().splitlines()
+                reason = detail[-1] if detail else f"exit {result.returncode}"
+                raise ValueError(f"console probe did not complete: {reason}")
+            try:
+                stdout = result.stdout.decode("utf-8")
+            except UnicodeDecodeError:
+                stdout = None
+                report["stdout_base64"] = base64.b64encode(result.stdout).decode("ascii")
+            observation = json.loads(reply.read_bytes())
+            interpreter, entries = observation["interpreter"], observation["entered"]
+            if (not isinstance(interpreter, dict) or set(interpreter) != {"implementation", "version", "executable"}
+                    or not all(isinstance(value, str) for value in interpreter.values())
+                    or not isinstance(entries, list) or any(item not in case["targets"] for item in entries)):
+                raise ValueError("invalid console probe reply")
+            report.update(status="complete", interpreter=interpreter, exit=result.returncode, stdout=stdout)
+            for row in report["targets"]:
+                row["observation"] = "entered" if row["target"] in entries else "unseen"
+            matches = result.returncode == case["expect_exit"] and (
+                "expect_stdout" not in case or stdout == case["expect_stdout"])
+            report["outcome_matches"] = matches
+            return report, 0 if matches else 1
+    except (ValueError, TypeError, KeyError, OSError, SyntaxError, AttributeError, RecursionError,
+            subprocess.TimeoutExpired) as error:
+        report["reason"] = str(error)
+        return report, 2
+
+
+def console_cli(argv):
+    """Run the opt-in observation command without changing the gate CLI."""
+    parser = argparse.ArgumentParser(description=observe_console.__doc__)
+    parser.add_argument("--trusted-base", required=True)
+    parser.add_argument("--revision", required=True)
+    parser.add_argument("--scenario", required=True, type=Path)
+    args = parser.parse_args(argv)
+    try:
+        case = json.loads(args.scenario.read_bytes())
+    except (ValueError, OSError) as error:
+        report, code = dict(version=1, status="incomplete", scope="main-process-main-thread",
+                            trace_window=CONSOLE_WINDOW, reason=str(error), targets=[]), 2
+    else:
+        report, code = observe_console(Path.cwd(), trusted_base=args.trusted_base, revision=args.revision,
+                                       scenario=case)
+    print(json.dumps(report, sort_keys=True))
+    return code
+
+
+def joined_target_ids(report):
+    """Return ordered definition identities without their lane-specific verdicts."""
+    rows = report["targets"]
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("a joined report needs target identities")
+    ids = [(row["target"], row["path"], row["line"]) for row in rows]
+    if (any(not isinstance(name, str) or not name or not isinstance(path, str) or not path
+            or type(line) is not int or line < 1 for name, path, line in ids)
+            or len({name for name, _, _ in ids}) != len(ids)):
+        raise ValueError("invalid or repeated target identity")
+    return {name: (path, line) for name, path, line in ids}
+
+
+JOIN_TEXT_KEYS = ("revision", "snapshot", "console", "scenario_digest")
+JOIN_LIST_KEYS = ("source_dirs", "argv")
+JOIN_KEYS = JOIN_TEXT_KEYS + JOIN_LIST_KEYS
+
+
+def console_binding_available(report, key):
+    value = report.get(key)
+    if key in JOIN_TEXT_KEYS:
+        return isinstance(value, str) and bool(value)
+    return isinstance(value, list) and all(isinstance(part, str) for part in value)
+
+
+def unbound_console_report(report):
+    if report["status"] != "incomplete":
+        return False
+    if not all(console_binding_available(report, key) for key in JOIN_KEYS):
+        return True
+    try:
+        joined_target_ids(report)
+    except (ValueError, TypeError, KeyError):
+        return True
+    return False
+
+
+def console_lane_details(observed, analyzed):
+    return {
+        "runtime": {key: observed[key] for key in ("status", "scope", "trace_window", "trusted_base", "policy_digest",
+                                                    "runtime_snapshot", "interpreter", "exit", "stdout", "code",
+                                                    "stdout_base64", "outcome_matches", "reason") if key in observed},
+        "static": {key: analyzed[key] for key in ("status", "context", "metadata", "model", "extractor",
+                                                  "failure_version", "failure_scope", "code", "reason",
+                                                  "limit") if key in analyzed},
+    }
+
+
+def join_console(observed, analyzed):
+    """Reconcile reports of the same pinned invocation without rerunning either lane."""
+    if not all(isinstance(report, dict) and report.get("version") == 1
+               and report.get("status") in {"complete", "incomplete"} for report in (observed, analyzed)):
+        raise ValueError("expected version 1 console reports")
+    if observed["status"] == "complete" and type(observed.get("outcome_matches")) is not bool:
+        raise ValueError("complete runtime report must include a boolean outcome_matches")
+    details = console_lane_details(observed, analyzed)
+    unbound = [lane for lane, report in (("runtime", observed), ("static", analyzed))
+               if unbound_console_report(report)]
+    if unbound:
+        for lane, source in (("runtime", observed), ("static", analyzed)):
+            details[lane].update({key: source[key] for key in (*JOIN_KEYS, "targets", "results", "gaps")
+                                  if key in source})
+        reason = "invocation binding unavailable for " + " and ".join(unbound)
+        return dict(version=1, status="incomplete", reason=reason, targets=[], **details), 2
+    for key in JOIN_KEYS:
+        if not console_binding_available(observed, key) or observed[key] != analyzed.get(key):
+            raise ValueError(f"console reports differ or are missing the binding: {key}")
+    if analyzed.get("query_mode") != "forward" or "target_filter" not in analyzed or analyzed["target_filter"] is not None:
+        raise ValueError("the static report must cover the unfiltered forward scenario")
+    if joined_target_ids(observed) != joined_target_ids(analyzed):
+        raise ValueError("console reports differ in target identities")
+
+    rows = []
+    static_complete = analyzed["status"] == "complete"
+    root = "console:" + observed["console"]
+    for row in observed["targets"]:
+        observation = row["observation"]
+        permitted = {"entered", "unseen"} if observed["status"] == "complete" else {"unknown"}
+        if observation not in permitted:
+            raise ValueError("runtime verdict contradicts its report status")
+        target = row["target"]
+        evidence = []
+        if static_complete:
+            evidence = [result for result in analyzed["results"]
+                        if result["root"] == root and result["target"] == target]
+            relationships = {result["relationship"] for result in evidence}
+            if "reachable" in relationships:
+                status = "possible"
+            elif "conditionally-retained" in relationships:
+                status = "conditionally-retained"
+            else:
+                status = "unresolved" if analyzed["gaps"] else "no-modeled-path"
+        else:
+            status = "unknown"
+        rows.append({**row, "static": status, "witnesses": evidence})
+
+    complete = static_complete and observed["status"] == "complete"
+    report = dict(version=1, status="complete" if complete else "incomplete", targets=rows, **details)
+    report.update({key: observed[key] for key in JOIN_KEYS})
+    return report, (2 if not complete else 1 if observed.get("outcome_matches") is False else 0)
+
+
+def join_console_cli(argv):
+    parser = argparse.ArgumentParser(description=join_console.__doc__)
+    parser.add_argument("--observed", required=True, type=Path)
+    parser.add_argument("--analyzed", required=True, type=Path)
+    args = parser.parse_args(argv)
+    try:
+        report, code = join_console(json.loads(args.observed.read_bytes()), json.loads(args.analyzed.read_bytes()))
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        report, code = dict(version=1, status="incomplete", reason=str(error), targets=[]), 2
+    print(json.dumps(report, sort_keys=True))
+    return code
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--gate-input"]:
+    if sys.argv[1:2] == ["--join-console"]:
+        sys.exit(join_console_cli(sys.argv[2:]))
+    elif sys.argv[1:2] == ["--observe-console"]:
+        sys.exit(console_cli(sys.argv[2:]))
+    elif sys.argv[1:] == ["--gate-input"]:
         try:
             request = json.load(sys.stdin)
             request["repo"] = Path(request["repo"])

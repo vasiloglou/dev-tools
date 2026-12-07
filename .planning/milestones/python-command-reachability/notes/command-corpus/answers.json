@@ -1,0 +1,76 @@
+{
+  "render": [
+    "entered",
+    "unseen",
+    "unseen"
+  ],
+  "scan": [
+    "unseen",
+    "entered",
+    "unseen"
+  ],
+  "refusal": [
+    "unseen",
+    "unseen",
+    "unseen"
+  ],
+  "wrapped": [
+    "entered"
+  ],
+  "mixed": [
+    "entered",
+    "unseen"
+  ],
+  "guarded-on": [
+    "entered"
+  ],
+  "guarded-off": [
+    "unseen"
+  ],
+  "static": {
+    "render": {
+      "possible": [
+        "paper.render:run"
+      ],
+      "imported_without_call": "paper.idle:run"
+    },
+    "scan": {
+      "possible": [
+        "paper.scan:run"
+      ],
+      "imported_without_call": "paper.idle:run"
+    },
+    "mixed": {
+      "possible": [
+        "paper.scan:run"
+      ],
+      "observed_unresolved": "paper.render:run"
+    },
+    "wrapped": {
+      "possible": [
+        "paper.wrapping:handler"
+      ],
+      "sites": {
+        "application": "src/paper/wrapping.py:39:1-39:6",
+        "wrapper_invocation": "src/paper/wrapping.py:45:11-45:40",
+        "forwarding": "src/paper/wrapping.py:13:15-13:40",
+        "handler": "src/paper/wrapping.py:41:4-41:13"
+      }
+    },
+    "guarded-on": {
+      "possible": [
+        "paper.wrapping:handler"
+      ],
+      "sites": {
+        "application": "src/paper/wrapping.py:48:1-48:8",
+        "wrapper_invocation": "src/paper/wrapping.py:54:11-54:54",
+        "forwarding_guard": "src/paper/wrapping.py:19:11-19:40",
+        "forwarding": "src/paper/wrapping.py:21:15-21:40",
+        "handler": "src/paper/wrapping.py:50:4-50:13"
+      }
+    },
+    "guarded-off": {
+      "possible": []
+    }
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "base": "b477376bca99317aabebae86ab4f3833274fd24f",
+  "claims": [],
+  "created": "2026-12-07T21:43:45.013589+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "2ea9312201dfb26bb9f14f404db34230f47ae09c4c934e622030616fb4c8a59d"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "de870dac8e2916aa9237b866820b11f471d6252153b4cc29605baa9b379c0150"
+    },
+    {
+      "path": ".devtools/components/decisions/c7992c6dfe364e5b958e8ad2ca873048.json",
+      "sha256": "4d21a5cb3f16bd5620cb4cd761e0e5f083f5970ec146f28b0792905d849ff70a"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "c3ec398b45f59054a0b7e05410b29c69f60b4e0fe9b8fca891c2832e4bd7057a"
+    },
+    {
+      "path": ".devtools/components/receipts/941235ab850a4650810efb7e119929de.json",
+      "sha256": "7771aee349d977e4f1c778cdacb16adf86e98f6e03375a378609138bdcba3623"
+    },
+    {
+      "path": ".devtools/components/receipts/daeb841fa9a74d1ab4b87a8390af2167.json",
+      "sha256": "e847fefb824f8c564245fcdcbc593e7a8063b317c1e4216d8fea9cab35584755"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "1d8f96d1f0a71ab08b65dc1f0745058d6349c31fc0fbdc4f5f68d03b81ceba63"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/answers.json",
+      "sha256": "8e9fbbba2d7b9bd50288dbd5e414115b1fe27af96420f7d6d54b75c37e4ed2ac"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/cli.py",
+      "sha256": "67e915ccd2feab727611e5fcd87746e0b3e9ba8f5a0ba8c8d25429724a2747b5"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/mixed.py",
+      "sha256": "acccfe9426c74a56b2236c12a22753843485b29b273cc41a588881a523983eb7"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/command-corpus/scenarios/mixed.json",
+      "sha256": "818413ed2fdca2c5c06bb8a0bb3e5a8abc04df74467448f5d27ab24d9ac4bfec"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-4-owner-ruling.md",
+      "sha256": "2dae6946768f1ed53d84a1e3add2b2ddfa6adbbd31e35717e685d2aa27197488"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-4-reach-start.json",
+      "sha256": "050048c570b61fd2745d357429a6bf3037aa784d6c6acc0f5c5ff5f4388ccd82"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-4-spec.md",
+      "sha256": "5b8078ac5d3aa252755324e448a43b17a6fe0d2d13084e67a08b20a8ce236eb3"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "5672c133cd7ac65929e3ab42718933f17039e499352f0b533f9977747fd851fe"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "cd2ae8dd4561164892a50d6b8f46a5d03d7b52672a5ce5c8aa187bf05a617d9d"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "7d360070d7a4b6470b91f411a55285fd88e02c013a60f18d9340c0c6606ab2e7"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "c17aec7ce23809a8165851db011b00475489a9a5602cc4898e63879786215a8f"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/references/reach.md",
+      "sha256": "2b66d3801f3112f8f3cb3838c72bd6b1913cbb22472de8dab2560fd761b51f3e"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/components_index.py",
+      "sha256": "088742cbced4235fa2d3eb325c4d63c9f10d2e07c44e98936701a224219f796a"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/python_reach.py",
+      "sha256": "d71428732a480ecc559d10addc12d1c0417ac6c4ef7056cd28e0c7e200920d01"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "1085502cd644482eff9408b50623e79748f7817b42bec5c15dc099529e38b5a7"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "c17aec7ce23809a8165851db011b00475489a9a5602cc4898e63879786215a8f"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/references/reach.md",
+      "sha256": "2b66d3801f3112f8f3cb3838c72bd6b1913cbb22472de8dab2560fd761b51f3e"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/components_index.py",
+      "sha256": "088742cbced4235fa2d3eb325c4d63c9f10d2e07c44e98936701a224219f796a"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/python_reach.py",
+      "sha256": "d71428732a480ecc559d10addc12d1c0417ac6c4ef7056cd28e0c7e200920d01"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "c17aec7ce23809a8165851db011b00475489a9a5602cc4898e63879786215a8f"
+    },
+    {
+      "path": "skills/components/references/reach.md",
+      "sha256": "8dd657b8d181228f3c64a876c32aa2ddc7a2be32fd9656cd8e946b56819c1650"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "088742cbced4235fa2d3eb325c4d63c9f10d2e07c44e98936701a224219f796a"
+    },
+    {
+      "path": "skills/components/scripts/python_reach.py",
+      "sha256": "d71428732a480ecc559d10addc12d1c0417ac6c4ef7056cd28e0c7e200920d01"
+    },
+    {
+      "path": "tests/test_reach_evidence.py",
+      "sha256": "e60e3ab6f6649ffd23fb93cbd97138b570ef12010caead919c98ab463ff83047"
+    },
+    {
+      "path": "tests/test_reachability.py",
+      "sha256": "d12447b85b3db5c889c5af776570dd957c2a062548f3b87a2d9f6ef70803b5ea"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-4-reach-report.json",
+      "sha256": "3ab04ea5ce74c0afb6567a7b3d3f7e8bf18790210f4df0d18960281be9cd3959"
+    }
+  ],
+  "head": "abcf14cd19a0aefd97c4d63d38147dadb38e9acc",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/python-command-reachability/notes/phase-4-reach-report.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Do the actual context and GND limits report only supported evidence, and can the join misattribute runtime or static results to an incompatible invocation? Check a neighboring counterexample, the incomplete-engine path, and preservation of the typed legacy verifier contract.",
+  "subject": "phase",
+  "version": 1
+}

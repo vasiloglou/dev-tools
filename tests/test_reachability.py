@@ -163,7 +163,7 @@ def test_local_controls_with_incomplete_evidence(project, tmp_path):
         return folder / CLI.name
 
     missing = mutated_cli("dropped", "self.evaluated.add((owner, loc))", "pass")
-    bounded = mutated_cli("bounded", "max_rows=10000", "max_rows=1")
+    bounded = mutated_cli("bounded", "OUTPUT_LIMIT = 10000", "OUTPUT_LIMIT = 1")
     for cli, reason in [(missing, "missing call disposition"), (bounded, "output-limit")]:
         report = run(project, "candidates", cli=cli, code=2)
         assert reason in report["reason"] and "candidates" not in report
@@ -173,7 +173,7 @@ def test_local_controls_with_incomplete_evidence(project, tmp_path):
     (many / "app.py").write_text(
         "def hit(): pass\ndef unused(): pass\ndef start(obj):\n    hit()\n" +
         "    obj.dynamic\n" * 40)
-    limited = mutated_cli("gap-bound", "max_rows=10000", "max_rows=16")
+    limited = mutated_cli("gap-bound", "OUTPUT_LIMIT = 10000", "OUTPUT_LIMIT = 16")
     full = run(many, "forward", "--entry", "app:start", cli=limited, code=2)
     assert full["reason"] == "reachable_gap: output-limit"
     for target, count in [("app:hit", 1), ("app:unused", 0)]:
@@ -791,3 +791,492 @@ def test_python_safety_phase_one_history(tmp_path, revision, expected):
                    for row in sync_result), sync_result
     assert bool([row for row in json.loads(leaked.stdout)["findings"]
                  if row["rule"] == "temporary-publication-leak"]) == expected
+
+
+@pytest.fixture
+def console_source(tmp_path):
+    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus"
+    repo = tmp_path / "project"
+    shutil.copytree(source / "project", repo)
+    def git(*args):
+        return subprocess.check_output(["git", "-C", repo, *args], text=True).strip()
+    git("init", "-q")
+    git("config", "user.name", "Fixture")
+    git("config", "user.email", "fixture@example.org")
+    git("add", ".")
+    git("commit", "-qm", "pinned console")
+    return repo, git("rev-parse", "HEAD"), source / "scenarios"
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("case, selected", [("render", "paper.render:run"), ("scan", "paper.scan:run")])
+def test_pinned_console_route_uses_exact_invocation(console_source, case, selected):
+    repo, revision, scenarios = console_source
+    scenario = scenarios / f"{case}.json"
+    checked = json.loads(scenario.read_bytes())
+    observed = subprocess.run(
+        [sys.executable, str(ROOT / "skills/commit-checks/scripts/reach_evidence.py"), "--observe-console",
+         "--trusted-base", revision, "--revision", revision, "--scenario", str(scenario)],
+        cwd=repo, capture_output=True, text=True,
+    )
+    assert observed.returncode == 0, observed.stdout
+    (repo / "src/paper/cli.py").write_text("raise AssertionError('changed checkout')\n")
+    report = run(repo, "forward", "--revision", revision, "--scenario", str(scenario))
+    runtime = json.loads(observed.stdout)
+    for field in ("revision", "source_dirs", "snapshot", "console", "argv"):
+        assert report[field] == runtime[field]
+    assert report["targets"] == [{key: row[key] for key in ("target", "path", "line")}
+                                 for row in runtime["targets"]]
+    handlers = [row for row in report["results"] if row["target"] in checked["targets"]]
+    answers = json.loads((scenarios.parent / "answers.json").read_bytes())["static"][case]
+    assert [row["target"] for row in handlers] == answers["possible"] == [selected]
+    assert answers["imported_without_call"] in checked["targets"]
+    assert "paper.idle:<module>" in {row["target"] for row in report["results"]}
+    guard, call = (11, 12) if case == "render" else (13, 14)
+    spans = handlers[0]["sites"]
+    assert any(span.startswith(f"src/paper/cli.py:{guard}:") for span in spans)
+    assert len({span for span in spans if span.startswith(f"src/paper/cli.py:{call}:")}) >= 2
+
+
+@requires_dispatch_gnd
+def test_console_argv_unknown_and_empty_stay_distinct(console_source):
+    repo, _, _ = console_source
+    unknown = run(repo, "forward", "--console", "paper")
+    explicit = run(repo, "forward", "--console", "paper", "--argv-json", "[]")
+    handlers = {"paper.render:run", "paper.scan:run"}
+    assert handlers <= {row["target"] for row in unknown["results"]}
+    assert not handlers & {row["target"] for row in explicit["results"]}
+    assert explicit["argv"] == []
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("loader, call, expected", [
+    ("from importlib import import_module as load", "load('driver').run()", True),
+    ("import importlib", "importlib.import_module('driver').run()", True),
+    ("from importlib import import_module as load", "load('driver')", False),
+    ("from importlib import import_module as load", "load(f'{module}').run()", False),
+    ("from importlib import import_module as load", "load(missing).run()", False),
+    ("load = None", "load('driver').run()", False),
+])
+def test_console_literal_import_boundaries(tmp_path, loader, call, expected):
+    (tmp_path / "driver.py").write_text("def run(): pass\n")
+    (tmp_path / "app.py").write_text(f"{loader}\nmodule = 'driver'\ndef main():\n    {call}\n")
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "driver:run")
+    assert bool(report["results"]) is expected
+    if "load('driver')" == call:
+        result = run(tmp_path, "reverse", "--entry", "app:main", "--target", "driver:<module>")
+        assert result["results"]
+    elif not expected:
+        assert report["gaps"]
+
+
+@requires_dispatch_gnd
+def test_console_argv_erasure_reaches_helper_after_write(console_source):
+    repo, _, _ = console_source
+    (repo / "src/paper/cli.py").write_text(
+        "import sys\nfrom paper import render, scan\n"
+        "def branch():\n    if sys.argv[1] == 'render':\n        render.run(None)\n"
+        "    else:\n        scan.run(None)\n"
+        "def clear():\n    sys.argv[:] = ['paper', 'scan']\n"
+        "def main():\n    branch()\n    clear()\n    branch()\n"
+    )
+    report = run(repo, "forward", "--console", "paper", "--argv-json", '["render"]')
+    assert {"paper.render:run", "paper.scan:run"} <= {row["target"] for row in report["results"]}
+
+
+@requires_dispatch_gnd
+def test_console_prunes_before_context_allocation(console_source):
+    repo, _, _ = console_source
+    leaves = "".join(f"def leaf_{i}(): pass\n" for i in range(1020))
+    calls = "".join(f"        leaf_{i}()\n" for i in range(1020))
+    (repo / "src/paper/cli.py").write_text(
+        "import sys\n" + leaves + "def selected(): pass\n"
+        "def main():\n    if sys.argv[1:2] != ['light']:\n" + calls + "    selected()\n"
+    )
+    wide = run(repo, "forward", "--console", "paper", "--explain-limits", code=2)
+    assert wide["code"] == "context_limit"
+    limit = wide["limit"]
+    assert limit["ceiling"] == limit["contexts"] == 1000
+    assert limit["contributors"] == sorted(limit["contributors"], key=lambda row: (-row["count"], row["owner"]))
+    assert all(row["count"] == 1 for row in limit["contributors"])
+    assert limit["next"]["owner"].startswith("paper.cli:leaf_")
+    assert limit["next"]["site"].startswith("src/paper/cli.py:")
+    light = run(repo, "reverse", "--console", "paper", "--argv-json", '["light"]',
+                "--target", "paper.cli:selected")
+    assert light["results"]
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("body", [
+    "importlib.import_module = lambda name: None\n    importlib.import_module('driver').run()",
+    "if unknown():\n        load = importlib.import_module\n    else:\n        load = None\n    load('driver').run()",
+    "val = importlib.import_module('driver')\n    val.run = None\n    val.run()",
+])
+def test_literal_import_with_ambiguous_or_reassigned_members_is_unresolved(tmp_path, body):
+    (tmp_path / "driver.py").write_text("def run(): pass\n")
+    (tmp_path / "app.py").write_text("import importlib\ndef main():\n    " + body + "\n")
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "driver:run")
+    assert not report["results"]
+    assert report["gaps"]
+
+
+@requires_dispatch_gnd
+def test_console_locally_bound_alias_negative_index_and_inequality(console_source):
+    repo, _, _ = console_source
+    (repo / "src/paper/cli.py").write_text(
+        "from paper import render, scan\ndef main():\n"
+        "    import sys as system\n"
+        "    if system.argv[-1] != 'skip':\n        render.run(None)\n"
+        "    else:\n        scan.run(None)\n"
+    )
+    report = run(repo, "forward", "--console", "paper", "--argv-json", '["skip"]')
+    assert "paper.render:run" not in {row["target"] for row in report["results"]}
+    assert "paper.scan:run" in {row["target"] for row in report["results"]}
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("layout", ["dvtm", "dvtp", "sync"])
+@pytest.mark.parametrize("case, target", [("render", "paper.render:run"), ("wrapped", "paper.wrapping:handler"),
+                                           ("mixed", "paper.scan:run")])
+def test_pinned_static_scenario_through_delivery(console_source, layout, case, target):
+    repo, revision, scenarios = console_source
+    if layout == "sync":
+        (repo / ".devtools.toml").write_text("""
+[[sync]]
+source = "skills/components/scripts/components_index.py"
+dest = "scripts/components_index.py"
+
+[[sync]]
+source = "skills/components/scripts/python_reach.py"
+dest = "scripts/python_reach.py"
+
+[[sync]]
+source = "skills/components/scripts/python_reach.orm.json"
+dest = "scripts/python_reach.orm.json"
+
+[[sync]]
+source = "skills/commit-checks"
+dest = ".devtools/commit-checks"
+""")
+        subprocess.run([sys.executable, str(ROOT / "devtools/sync.py"), "apply",
+                        "--project", str(repo), "--source", str(ROOT), "--as-is"],
+                       check=True, capture_output=True)
+        cli = repo / "scripts/components_index.py"
+    else:
+        cli = ROOT / "plugins" / layout / "skills/components/scripts/components_index.py"
+    report = run(repo, "forward", "--revision", revision, "--scenario", str(scenarios / f"{case}.json"), cli=cli)
+    assert report["revision"] == revision
+    assert target in {row["target"] for row in report["results"]}
+    if case == "mixed":
+        scripts = repo / ".devtools/commit-checks/scripts" if layout == "sync" else (
+            ROOT / "plugins" / layout / "skills/commit-checks/scripts")
+        command = [sys.executable, str(scripts / "reach_evidence.py")]
+        runtime = subprocess.check_output(command + ["--observe-console", "--trusted-base", revision, "--revision",
+                                                      revision, "--scenario", str(scenarios / "mixed.json")], cwd=repo)
+        observed, analyzed = repo / "observed.json", repo / "analyzed.json"
+        observed.write_bytes(runtime)
+        analyzed.write_text(json.dumps(report))
+        joined = json.loads(subprocess.check_output(command + ["--join-console", "--observed", str(observed),
+                                                                "--analyzed", str(analyzed)], cwd=repo))
+        assert joined["targets"][0]["static"] == "unresolved"
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("prefix, effect", [
+    ("class Reset:\n    def __init__(self): sys.argv[1] = 'scan'\n", "    Reset()\n"),
+    ("def identity(fn): return fn\n@identity\ndef change(): sys.argv[1] = 'scan'\n", "    change()\n"),
+    ("def change(fn):\n    sys.argv[1] = 'scan'\n    return fn\n", "    @change\n    def nested(): pass\n"),
+    ("class Meta(type):\n    def __add__(self, value): sys.argv[1] = 'scan'\n"
+     "class Reset(metaclass=Meta): pass\n", "    Reset + 1\n"),
+    ("class Meta(type):\n    def __getattr__(self, name): sys.argv[1] = 'scan'\n"
+     "class Reset(metaclass=Meta): pass\n", "    Reset.change\n"),
+    ("class Fake: argv = ['paper', 'scan']\n"
+     "def change():\n    global sys\n    sys = Fake\n", "    change()\n"),
+    ("", "    sys.__dict__['argv'] = ['paper', 'scan']\n"),
+])
+def test_console_opaque_effects_invalidate_argv(console_source, prefix, effect):
+    repo, _, _ = console_source
+    (repo / "src/paper/cli.py").write_text(
+        "import sys\nfrom paper import render, scan\n" + prefix
+        + "def main():\n" + effect
+        + "    if sys.argv[1] == 'render':\n        render.run(None)\n"
+          "    else:\n        scan.run(None)\n"
+    )
+    report = run(repo, "forward", "--console", "paper", "--argv-json", '["render"]')
+    assert {"paper.render:run", "paper.scan:run"} <= {row["target"] for row in report["results"]}
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("prefix, body", [
+    ("", "setattr(importlib, 'import_module', lambda name: None)\n    importlib.import_module('driver').run()"),
+    ("def patch(module): module.run = None\n",
+     "val = importlib.import_module('driver')\n    patch(val)\n    val.run()"),
+    ("", "sys.modules['driver'] = None\n    importlib.import_module('driver').run()"),
+    ("from importlib import import_module as load\ndef change():\n    global load\n    load = None\n",
+     "change()\n    load('driver').run()"),
+])
+def test_literal_import_does_not_use_stale_module_or_loader(tmp_path, prefix, body):
+    (tmp_path / "driver.py").write_text("def run(): pass\n")
+    (tmp_path / "app.py").write_text("import importlib, sys\n" + prefix + "def main():\n    " + body + "\n")
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "driver:run")
+    assert not report["results"]
+    assert report["gaps"]
+
+
+@requires_dispatch_gnd
+def test_pinned_console_default_ignores_a_regular_file_named_src(tmp_path):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", tmp_path, *args], text=True).strip()
+    (tmp_path / "src").write_text("regular file\n")
+    (tmp_path / "app.py").write_text("def main(): pass\n")
+    (tmp_path / "pyproject.toml").write_text('[project.scripts]\nfoo = "app:main"\n')
+    git("init", "-q")
+    git("config", "user.name", "Fixture")
+    git("config", "user.email", "fixture@example.org")
+    git("add", ".")
+    git("commit", "-qm", "regular src file")
+    pinned = run(tmp_path, "forward", "--console", "foo", "--revision", git("rev-parse", "HEAD"))
+    working = run(tmp_path, "forward", "--console", "foo")
+    assert pinned["source_dirs"] == working["source_dirs"] == ["."]
+    assert pinned["snapshot"] == working["snapshot"]
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("prefix, effect", [
+    ("import driver\n", "driver.run = None"),
+    ("from sys import modules\n", "modules['driver'] = None"),
+    ("", "getattr(sys, 'modules')['driver'] = None"),
+    ("", "vars(sys)['modules']['driver'] = None"),
+    ("", "box = [module]\n    box[0].run = None"),
+    ("def change(*mods): mods[0].run = None\n", "change(module)"),
+])
+def test_literal_import_refuses_indirect_import_state_changes(tmp_path, prefix, effect):
+    (tmp_path / "driver.py").write_text("def run(): pass\n")
+    (tmp_path / "app.py").write_text(
+        "import importlib, sys\n" + prefix + "def main():\n"
+        "    module = importlib.import_module('driver')\n    " + effect + "\n    module.run()\n"
+    )
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "driver:run")
+    assert not report["results"]
+    assert report["gaps"]
+
+
+@requires_dispatch_gnd
+def test_literal_import_invalidates_loader_after_cross_module_patch(tmp_path):
+    (tmp_path / "driver.py").write_text("def run(): pass\n")
+    (tmp_path / "patcher.py").write_text("import app\ndef change():\n    app.importlib = None\n")
+    (tmp_path / "app.py").write_text(
+        "import importlib\nimport patcher\ndef main():\n"
+        "    patcher.change()\n    importlib.import_module('driver').run()\n"
+    )
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "driver:run")
+    assert not report["results"]
+    assert report["gaps"]
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("factory, call, expects_handler, expects_gap", [
+    ("relay", "routed('input', done=True)", True, False),
+    ("guarded", "routed('input', done=True)", True, False),
+    ("guarded", "routed('input', done=False)", False, False),
+    ("never", "routed('input', done=True)", False, False),
+    ("rebound", "routed('input', done=True)", False, True),
+    ("relay\n@relay", "routed('input', done=True)", False, True),
+])
+def test_forwarding_decorator_witness_and_gaps(tmp_path, factory, call, expects_handler, expects_gap):
+    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
+    sample = source.read_text() + (
+        f"\n@{factory}\ndef routed(message, *, done=False):\n    handler()\n"
+        f"\ndef main():\n    {call}\n"
+    )
+    (tmp_path / "app.py").write_text(sample)
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "app:handler")
+    assert bool(report["results"]) is expects_handler
+    if expects_gap:
+        assert any("decorat" in row["reason"] for row in report["gaps"])
+        advisory = run(tmp_path, "candidates", "--entry", "app:main")
+        assert advisory["candidates"]["app:handler"] == "gap-qualified"
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("case", ["wrapped", "guarded-on", "guarded-off"])
+def test_forwarded_handler_from_shared_console_fixture(console_source, case):
+    repo, revision, scenarios = console_source
+    answers = json.loads((scenarios.parent / "answers.json").read_bytes())["static"][case]
+    report = run(repo, "forward", "--revision", revision, "--scenario", str(scenarios / f"{case}.json"))
+    rows = [item for item in report["results"] if item["target"] == "paper.wrapping:handler"]
+    assert [row["target"] for row in rows] == answers["possible"]
+    if rows:
+        wrapper_spans = {span for span in rows[0]["sites"] if span.startswith("src/paper/wrapping.py:")}
+        assert wrapper_spans == set(answers["sites"].values())
+    assert not report["gaps"]
+
+
+@requires_dispatch_gnd
+def test_forwarding_decorator_passes_positional_and_keyword_bindings(tmp_path):
+    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
+    (tmp_path / "app.py").write_text(source.read_text() + """
+def first(): pass
+def second(): pass
+
+@relay
+def consume(callback, *, alternate):
+    callback()
+    alternate()
+
+def main():
+    consume(first, alternate=second)
+""")
+    report = run(tmp_path, "forward", "--entry", "app:main")
+    assert {"app:first", "app:second"} <= {row["target"] for row in report["results"]}
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("factory, reaches", [("relay", True), ("never", False), ("guarded", False)])
+def test_selected_decorated_console_root_respects_wrapper(tmp_path, factory, reaches):
+    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
+    (tmp_path / "app.py").write_text(source.read_text() + f"\n@{factory}\ndef main():\n    handler()\n")
+    (tmp_path / "pyproject.toml").write_text('[project.scripts]\nexample = "app:main"\n')
+    report = run(tmp_path, "reverse", "--console", "example", "--target", "app:handler")
+    assert bool(report["results"]) is reaches
+
+
+@requires_dispatch_gnd
+def test_forwarding_wrong_arity_does_not_cite_body(tmp_path):
+    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
+    (tmp_path / "app.py").write_text(source.read_text() + """
+@relay
+def consume(required):
+    handler()
+
+def main():
+    consume()
+""")
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "app:handler")
+    assert not report["results"]
+    assert any("argument binding" in row["reason"] for row in report["gaps"])
+
+
+@requires_dispatch_gnd
+def test_forwarding_factory_has_definition_time_witness(tmp_path):
+    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
+    (tmp_path / "app.py").write_text(source.read_text() + "\ndef main():\n    packaged('x')\n")
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "app:relay")
+    witness, = report["results"]
+    line = (tmp_path / "app.py").read_text().splitlines().index("@relay") + 1
+    assert any(span.startswith(f"app.py:{line}:") for span in witness["sites"])
+
+
+@requires_dispatch_gnd
+@pytest.mark.parametrize("binding", ["relay", "wraps"])
+def test_forwarder_binding_after_star_import_stays_unknown(tmp_path, binding):
+    source = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/wrapping.py"
+    (tmp_path / "other.py").write_text(f"def {binding}(fn): return lambda *args, **kwargs: None\n")
+    (tmp_path / "app.py").write_text(source.read_text().replace("@relay\ndef packaged",
+        "from other import *\n\n@relay\ndef packaged") + "\ndef main(): packaged('x')\n")
+    report = run(tmp_path, "reverse", "--entry", "app:main", "--target", "app:handler")
+    assert not report["results"]
+    assert any("decorat" in row["reason"] for row in report["gaps"])
+
+
+@requires_dispatch_gnd
+def test_unsupported_console_wrapper_keeps_legacy_body_and_gap(tmp_path):
+    (tmp_path / "app.py").write_text(
+        "import click\ndef handler(): pass\n@click.command()\ndef main(): handler()\n")
+    (tmp_path / "pyproject.toml").write_text('[project.scripts]\nexample = "app:main"\n')
+    report = run(tmp_path, "reverse", "--console", "example", "--target", "app:handler")
+    assert report["results"]
+    assert any("decorat" in row["reason"] for row in report["gaps"])
+
+
+@requires_dispatch_gnd
+def test_console_full_report_joins_independent_lanes(console_source, tmp_path):
+    repo, revision, scenarios = console_source
+    scenario = scenarios / "mixed.json"
+    observe_tool = [sys.executable, str(ROOT / "skills/commit-checks/scripts/reach_evidence.py")]
+    runtime_file, static_file = tmp_path / "runtime.json", tmp_path / "static.json"
+    runtime = subprocess.run(observe_tool + ["--observe-console", "--trusted-base", revision, "--revision", revision,
+                                             "--scenario", str(scenario)], cwd=repo, capture_output=True)
+    assert runtime.returncode == 0, runtime.stdout
+    runtime_file.write_bytes(runtime.stdout)
+    static = run(repo, "forward", "--revision", revision, "--scenario", str(scenario))
+    static_file.write_text(json.dumps(static))
+    def join(expected):
+        result = subprocess.run(observe_tool + ["--join-console", "--observed", str(runtime_file),
+                                                "--analyzed", str(static_file)], cwd=repo, capture_output=True)
+        assert result.returncode == expected, (result.stdout, result.stderr)
+        return json.loads(result.stdout)
+    result = join(0)
+    answers = json.loads((scenarios.parent / "answers.json").read_bytes())["static"]["mixed"]
+    by_target = {row["target"]: (row["observation"], row["static"]) for row in result["targets"]}
+    assert by_target[answers["observed_unresolved"]] == ("entered", "unresolved")
+    assert [name for name, verdict in by_target.items() if verdict == ("unseen", "possible")] == answers["possible"]
+    assert len(by_target) == 1 + len(answers["possible"])
+    static_file.write_text(json.dumps(static | {"targets": list(reversed(static["targets"]))}))
+    assert join(0)["targets"] == result["targets"]
+    for change in ({"revision": "0" * len(revision)}, {"argv": ["mixed", "scan"]},
+                   {"target_filter": "paper.scan:run"}, {"scenario_digest": "0" * 64}):
+        static_file.write_text(json.dumps(static | change))
+        assert join(2)["status"] == "incomplete"
+    without_engine = tmp_path / "without-gnd"
+    without_engine.write_text(f"#!/bin/sh\nexec '{sys.executable}' -S \"$@\"\n")
+    without_engine.chmod(0o755)
+    failed = run(repo, "forward", "--revision", revision, "--scenario", str(scenario),
+                 code=2, engine=without_engine)
+    assert failed["code"] == "infrastructure"
+    static_file.write_text(json.dumps(failed))
+    partial = join(2)
+    assert partial["status"] == "incomplete"
+    assert {row["observation"] for row in partial["targets"]} == {"entered", "unseen"}
+    missing = run(repo, "forward", "--revision", revision, "--scenario", str(scenario),
+                  code=2, engine=tmp_path / "missing-engine")
+    assert missing["code"] == "infrastructure" and missing["failure_scope"] == "query"
+    static_file.write_text(json.dumps(missing))
+    unavailable = join(2)
+    assert unavailable["static"]["reason"] == missing["reason"]
+    assert unavailable["runtime"]["targets"][0]["observation"] == "entered"
+
+
+@pytest.mark.parametrize("flags, reason", [
+    (["forward", "--console", "a", "--console", "b", "--argv-json", "[]"], "exactly one console"),
+    (["forward", "--console", "a", "--argv-json", "["], "Expecting value"),
+    (["forward", "--console", "a", "--scenario", "scenario.json"], "scenario selects the console"),
+    (["forward", "--scenario", "missing.json"], "missing.json"),
+    (["safety", "--console", "a", "--argv-json", "[]"], "unavailable for safety"),
+])
+def test_reach_reports_invalid_query_input(tmp_path, flags, reason):
+    report = run(tmp_path, *flags, code=2)
+    assert report["code"] == "invalid_input" and report["failure_scope"] == "query"
+    assert reason in report["reason"]
+
+
+def test_reach_reports_invalid_revision(console_source):
+    repo, _, _ = console_source
+    report = run(repo, "forward", "--console", "paper", "--revision", "missing-test-ref", code=2)
+    assert report["code"] == "invalid_input"
+    assert "missing-test-ref" in report["reason"]
+
+
+@pytest.mark.parametrize("case", ["scenario", "argv"])
+def test_reach_reports_invalid_decoded_console_input(tmp_path, case):
+    if case == "scenario":
+        scenario = tmp_path / "scenario.json"
+        scenario.write_text(json.dumps(dict(version=2, console="paper", argv=[], targets=[], expect_exit=0)))
+        flags, reason = ("--scenario", str(scenario)), "scenario version 1"
+    else:
+        flags, reason = ("--console", "paper", "--argv-json", '{"a":1}'), "argv must contain strings"
+    report = run(tmp_path, "forward", *flags, code=2)
+    assert report["code"] == "invalid_input" and report["failure_scope"] == "query"
+    assert reason in report["reason"]
+
+
+@requires_dispatch_gnd
+def test_reach_reports_actual_gnd_relation_limit(tmp_path):
+    (tmp_path / "app.py").write_text("def main():\n" + "    missing()\n" * 10001)
+    report = run(tmp_path, "forward", "--entry", "app:main", "--explain-limits", code=2)
+    assert report["code"] == "output_limit"
+    assert report["failure_scope"] == "subject"
+    limit = report["limit"]
+    assert limit["relation"] == "reachable_gap"
+    assert limit["bound"] == 10000
+    assert "relation_rows" not in limit

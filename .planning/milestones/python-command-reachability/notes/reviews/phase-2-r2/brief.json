@@ -1,0 +1,172 @@
+{
+  "base": "d7b1aeb1e4ae7aaef34b26deee242d9b8d73a1e3",
+  "claims": [],
+  "created": "2026-12-07T21:09:11.662623+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-2-r2/diff.patch",
+      "sha256": "c3e66819a766a9ceb63a5057633b0d923d01cac31d938e17b8b155c70270960c"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "49acff7afd6362c161c522ad4ed784759a4a32cfb120b6d7a5b7a28b36441f33"
+    },
+    {
+      "path": ".devtools/components/decisions/9ba032387d4d4a2e8dbcc60ea1405f41.json",
+      "sha256": "bbe6a08dffd50144a05dee50aa433654a7a3fa3a8ec032bb6edc3cb363a037ba"
+    },
+    {
+      "path": ".devtools/components/decisions/cc9a7ef78698433faaeb9bf184fb4170.json",
+      "sha256": "46d0433fc8ede9729f3cc2df3974f122b35ac0cb88afdabb1a075ce9f425c207"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "b3af916c92a1553fd4963d63f94317892ad4b270c5171061f2e4fb15ea42f734"
+    },
+    {
+      "path": ".devtools/components/receipts/89ff4c2bfd0f4f1ca82f57b1fb2ca55c.json",
+      "sha256": "ff5532133e1e429aa6ab3d414f4a37e4aaa2daf40c9fa26d300caf37810b7a47"
+    },
+    {
+      "path": ".devtools/components/receipts/8cfe314aacd54b9f8f76bb170dc7728a.json",
+      "sha256": "67572d0e6a6622aaeba135c51f34438ec6a1958569869c10550ad81867555596"
+    },
+    {
+      "path": ".devtools/components/receipts/c2dcfa5ca81a4ad3ba30f5d12b739cba.json",
+      "sha256": "51c71dd2eb542616c1ff023345700a6b071846a067bf18fdd3633ba570c867c1"
+    },
+    {
+      "path": ".devtools/components/receipts/d70f830cb9ef4936a6277d181a07c2e0.json",
+      "sha256": "08b96d36fb3f03a28c21186f6540c1c06858487d1bedc15af0ea931605f3356d"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "16faee6d53e3e7ab7672866a480c82d93d54f256c6540e32ad6f6b081814309b"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-2-owner-ruling.md",
+      "sha256": "d7a38ab84278bc2b0efcb9abc46b33bd64b6fa25e10fe9c976fb3dc858dd7e2d"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-2-reach-start.json",
+      "sha256": "16c4f46936ba16dd6f677174b897ce8444ecc15f1ed9a8ebee1669dc48059c6c"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-2-spec.md",
+      "sha256": "c4f2b0113bd53b3c4cfc8955ae805af5f536d1713a35c8026f3abc5a34dd908c"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "ffe4c459f2cc389b2bf1dc1081ac271fee8ee717797a4e22bd39707a3a7adbf7"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "c622f37dc857d4fa717a71f67bfa5b7250d7f426f30450d579acc07a959d8ffa"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "88b4f5e678ddc99a2a0ddc154e2cccc276370e6a75877e16d63176915812391e"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "dfa8f511902cbcb9af9ae316326b908362ffccdc472d1081a9e668f51434358a"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/references/reach.md",
+      "sha256": "0d2aad790cab6c7d8739768289acdb25c118f7182e85895adc87d7a740dc074b"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/components_index.py",
+      "sha256": "6f3ba76aca2295fcab92489836bd7a60c0e736535267873fe31f7019ba61c245"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/python_reach.py",
+      "sha256": "f534af36f7b5f2710ad947be916feaf8771af994f0a2bf3927a46fb9c31b6cd3"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "69bfc565571a236938c33f2f993043d95db6a79f19af22392d993f30fe67c643"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "dfa8f511902cbcb9af9ae316326b908362ffccdc472d1081a9e668f51434358a"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/references/reach.md",
+      "sha256": "0d2aad790cab6c7d8739768289acdb25c118f7182e85895adc87d7a740dc074b"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/components_index.py",
+      "sha256": "6f3ba76aca2295fcab92489836bd7a60c0e736535267873fe31f7019ba61c245"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/python_reach.py",
+      "sha256": "f534af36f7b5f2710ad947be916feaf8771af994f0a2bf3927a46fb9c31b6cd3"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_evidence.py",
+      "sha256": "dfa8f511902cbcb9af9ae316326b908362ffccdc472d1081a9e668f51434358a"
+    },
+    {
+      "path": "skills/components/references/reach.md",
+      "sha256": "293c1dd901d0d18c2499d51dd4859df05c0e2e62d56c4f3b8e1ef95325107bb1"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "6f3ba76aca2295fcab92489836bd7a60c0e736535267873fe31f7019ba61c245"
+    },
+    {
+      "path": "skills/components/scripts/python_reach.py",
+      "sha256": "f534af36f7b5f2710ad947be916feaf8771af994f0a2bf3927a46fb9c31b6cd3"
+    },
+    {
+      "path": "tests/test_reachability.py",
+      "sha256": "1943f505ba5ae66a5fb2c1a72e4bbc2f6c3d20d4ef95d9d0b7b61605a32f2631"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/phase-2-reach-report.json",
+      "sha256": "fa7eefa08695fa2c8f35f85c1d83756b284041d5f5de46d86887ccfc6656d456"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-2-r1/BRIEF.md",
+      "sha256": "1effcdc01aa66dea540f539b3fa777030f9c472b5cdb3c3da3358413cc8a3a21"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "c1a504f5a726e64ac003d04703ce7a6ae7808eb9a2baaf9c11a3cfd31be1b7be"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-2-r1/brief.json",
+      "sha256": "98ab0b06dcde1a6981179d4f91866249f4d0634ab3f99ba18ce631087c48be86"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "98650a8470fdb320e34bf180b0f19c01b627e1c2e71407c102a2c3d58bb774bb"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-2-r1/review.md",
+      "sha256": "f2ba5118bc716252afb35ce7dcfa0ae81d0802283e21010734639fe2875aab43"
+    },
+    {
+      "path": ".planning/milestones/python-command-reachability/notes/reviews/phase-2-r1/run.json",
+      "sha256": "162e2d1afffb49a92a3b419885ac9561350534ec287b7dad76e83ec74fff4d75"
+    }
+  ],
+  "head": "263e6e498e5a0ee954f98a720138ca58777a9e33",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/python-command-reachability/notes/phase-2-reach-report.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-command-reachability/notes/reviews/phase-2-r1/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-command-reachability/notes/reviews/phase-2-r1/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-command-reachability/notes/reviews/phase-2-r1/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-command-reachability/notes/reviews/phase-2-r1/diff.patch (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-command-reachability/notes/reviews/phase-2-r1/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/python-command-reachability/notes/reviews/phase-2-r1/run.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Do the twelve reproduction controls fix the six Phase 2 findings, and is there an adjacent counterexample in the repaired argument or import state? The driver verified all 217 selected tests and both replay lanes. Check the focused controls and neighboring failure cases.",
+  "subject": "phase",
+  "version": 1
+}

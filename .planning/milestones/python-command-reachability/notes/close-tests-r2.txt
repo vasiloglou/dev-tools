@@ -1,0 +1,44 @@
+WARN `--no-project` was provided, but no project was found
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  4%]
+........................................................................ [  8%]
+...........................................F............................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 67%]
+........................................................................ [ 71%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+.................s.....s..............................................s. [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+..............................................                           [100%]
+=================================== FAILURES ===================================
+________________________ test_version_roles_and_timeout ________________________
+[gw2] darwin -- Python 3.11.15 /Users/nikolaosvasiloglou/.cache/uv/builds-v0/.tmp8kEG13/bin/python
+tests/test_coders.py:559: in test_version_roles_and_timeout
+    assert len(log.read_text().splitlines()) == 3
+E   AssertionError: assert 2 == 3
+E    +  where 2 = len(['view @google/gemini-cli version', 'view @anthropic-ai/claude-code version'])
+E    +    where ['view @google/gemini-cli version', 'view @anthropic-ai/claude-code version'] = <built-in method splitlines of str object at 0x10b80b930>()
+E    +      where <built-in method splitlines of str object at 0x10b80b930> = 'view @google/gemini-cli version\nview @anthropic-ai/claude-code version\n'.splitlines
+E    +        where 'view @google/gemini-cli version\nview @anthropic-ai/claude-code version\n' = read_text()
+E    +          where read_text = PosixPath('/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-11516/popen-gw2/test_version_roles_and_timeout0/registry').read_text
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_tools.py:2871: the file system refuses a name that is not UTF-8: [Errno 92] Illegal byte sequence: b'/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-11516/popen-gw5/test_changed_runs_in_a_project0/proj\xff'
+SKIPPED [1] tests/test_tools.py:2892: the file system refuses a name that is not UTF-8: [Errno 92] Illegal byte sequence: b'/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-11516/popen-gw5/test_changed_prints_a_file_who0/widget/src/widget/caf\xe9.py'
+SKIPPED [1] tests/test_tools.py:2821: the file system refuses a name that is not UTF-8: [Errno 92] Illegal byte sequence: b'/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-11516/popen-gw0/test_changed_runs_when_the_bas0/outer/bad\xff'
+1 failed, 1698 passed, 3 skipped in 371.88s (0:06:11)

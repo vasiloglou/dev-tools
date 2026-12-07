@@ -1,0 +1,3948 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 84f96a1..2c1e432 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -496,7 +496,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - run_by: commits.install, sync.copies
+ - also_runs: components.index, components.rules, phase.state
+ - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py, tests/test_python_contracts.py
+-- reread: Reuse the source worker’s console scenario and exact definition identity for runtime observations.
++- reread: Join matching revision-bound runtime and static reports while preserving both outcomes.
+ 
+ ### commits.install
+ - does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner; report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies.
+@@ -524,11 +524,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: components.rules
+ - tests: tests/test_tools.py, tests/test_index_cache.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). search and --check read a parse cache in $XDG_CACHE_HOME/components-index/, outside the checkout, and drop cache files older than 30 days. review's leads read from the modules (same names, docstrings, size, entry points) cover the counted modules, so count_extra_dirs reaches them; the import graph stays within package_dir. In a plugin install the settings come from the current folder's checkout, whatever --root says.
+-- reread: Pin console scenarios to a regular Git tree for source-only queries.
++- reread: Expose opt-in limit details and map the pinned query scope back to its project.
+ 
+ ### components.reach
+ - does: Extract Python source facts for selected entry points and use GND to explain possible call paths, file dependencies, conditional retention and gaps in removal evidence. Track callback reassignments across conditional branches and literal-loop iterations, and qualify global bindings that module-level control flow may change. Track module globals separately from class locals and retain suspended namespaces across circular imports. Reuse completed module initializers across imports and calls on each modeled path. Reconstruct and replay finite certificates and report typed limitations. Reports advisory JSON decode escape paths and temporary report ownership failures rooted at explicitly selected Python entries. Track direct stream failures and identify indirect stream use as unresolved before publication and recognize guarded cleanup, including qualified suppress arguments and local annotations. Resolve names at cleanup entry across imports, reexports, conditional assignment and deletion, and bind function parameters in their declaring scope. Visit guarded cleanup inside loops, match arms and exception groups. Check explicit star exports including dynamic attribute lookup, cached submodule attributes, assignment expressions in evaluated headers, failed match guards and captured writes from functions or classes. Evaluate bindings at suppress entry and retain an independent leak finding when another operation has uncertain cleanup.
+-- reread: Trace supported local forwarding wrappers with application, guard, invocation, and forwarding source spans.
++- reread: Report qualified extraction and GND budgets and retain the source invocation identity.
+ - verbs: Python reachability, call graph, callback target, dependency paths, dead code candidates, file dependency, registry declaration
+ - status: experimental
+ - modules: skills/components/scripts/python_reach.py
+diff --git a/.devtools/components/decisions/c7992c6dfe364e5b958e8ad2ca873048.json b/.devtools/components/decisions/c7992c6dfe364e5b958e8ad2ca873048.json
+new file mode 100644
+index 0000000..2255c2c
+--- /dev/null
++++ b/.devtools/components/decisions/c7992c6dfe364e5b958e8ad2ca873048.json
+@@ -0,0 +1,15 @@
++{
++  "action": "adapt",
++  "reason": "Extend the existing context and inference limits and reconcile the existing pinned console report identities.",
++  "files": [
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/commit-checks/scripts/reach_evidence.py"
++  ],
++  "receipts": [
++    "daeb841fa9a74d1ab4b87a8390af2167",
++    "941235ab850a4650810efb7e119929de"
++  ],
++  "version": 1,
++  "id": "c7992c6dfe364e5b958e8ad2ca873048"
++}
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 3997961..3570327 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -271,7 +271,10 @@ Collect and verify revision-bound Python reachability evidence.
+ | `retired_outcome(snap, entry)` | function | 483 | (no docstring) |
+ | `literal_covers(snap, row, record, run)` | function | 491 | (no docstring) |
+ | `observe_console(repo, *, trusted_base, revision, scenario)` | function | 512 | Observe one explicitly authorized console invocation at a pinned revision. |
+-| `console_cli(argv)` | function | 595 | Run the opt-in observation command without changing the gate CLI. |
++| `console_cli(argv)` | function | 596 | Run the opt-in observation command without changing the gate CLI. |
++| `joined_target_ids(report)` | function | 615 | Return ordered definition identities without their lane-specific verdicts. |
++| `join_console(observed, analyzed)` | function | 628 | Reconcile reports of the same pinned invocation without rerunning either lane. |
++| `join_console_cli(argv)` | function | 688 | (no docstring) |
+ 
+ ## skills.commit-checks.scripts.reach_gate — `skills/commit-checks/scripts/reach_gate.py`
+ Components: commits.check
+@@ -449,8 +452,8 @@ Generate and search the component catalog using source ASTs, never package impor
+ | `show(root, name) -> list[str]` | function | 2767 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
+ | `reach_relative(value)` | function | 2823 | (no docstring) |
+ | `pinned_reach_view(root, dest, ref, payload)` | function | 2830 | Write the immutable inputs read by the source-only worker. |
+-| `run_reach_query(args)` | function | 2851 | (no docstring) |
+-| `main(argv) -> int` | function | 2882 | (no docstring) |
++| `run_reach_query(args)` | function | 2852 | (no docstring) |
++| `main(argv) -> int` | function | 2883 | (no docstring) |
+ 
+ ## skills.components.scripts.python_reach — `skills/components/scripts/python_reach.py`
+ Components: components.reach
+@@ -458,111 +461,115 @@ Extract bounded Python source facts for a root-local GND reachability query.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `digest(raw)` | function | 28 | (no docstring) |
+-| `site(path, node)` | function | 32 | (no docstring) |
+-| `relative(path)` | function | 36 | (no docstring) |
+-| `sources(root, dirs)` | function | 43 | (no docstring) |
+-| `snapshot(data)` | function | 56 | (no docstring) |
+-| `path_expr(node, env)` | function | 61 | (no docstring) |
+-| `writes(suite)` | function | 82 | (no docstring) |
+-| `Index` | class | 98 | (no docstring) |
+-| `Index.bind_import(self, mod, node, env)` | method | 156 | (no docstring) |
+-| `Index.import_chain(self, mod, name, value)` | method | 167 | (no docstring) |
+-| `Index.positional_fields(self, key)` | method | 179 | Recognize the generated positional initializer when field order is unambiguous. |
+-| `Index.resolve(self, val, initializing)` | method | 222 | (no docstring) |
+-| `suite_without_docstring(body)` | function | 239 | (no docstring) |
+-| `wrapper_guard(test, keywords_name, supplied)` | function | 246 | (no docstring) |
+-| `forwarding_paths(body, captured, args_name, kwargs_name, supplied, *, validate, guards)` | function | 262 | Collect the guarded calls made by a small, side-effect-free wrapper suite. |
+-| `stable_binding(tree, name)` | function | 287 | Return the single module-level statement that can bind a name. |
+-| `wraps_metadata(index, mod, tree, expression, captured, before)` | function | 301 | (no docstring) |
+-| `wrapper_shape(index, mod, tree, factory, application)` | function | 318 | (no docstring) |
+-| `forwarding_wrappers(index)` | function | 352 | (no docstring) |
+-| `missing_forwarded_arguments(definition, positional_count, provided_keywords)` | function | 371 | (no docstring) |
+-| `forwarding_sites(wrapper, supplied)` | function | 380 | (no docstring) |
+-| `lose_argv(env)` | function | 392 | (no docstring) |
+-| `shadow_marker(module)` | function | 397 | (no docstring) |
+-| `stale_module_arguments(env, values)` | function | 401 | (no docstring) |
+-| `frame_bindings(body, env)` | function | 409 | Invalidate special facts affected by visible writes to global aliases. |
+-| `integer_literal(node)` | function | 426 | (no docstring) |
+-| `argv_test(test, env)` | function | 435 | Evaluate only direct literal comparisons of a known argument vector. |
+-| `import_state(env)` | function | 468 | (no docstring) |
+-| `PendingCall` | class(Exception) | 472 | Suspend this analysis until the callee's import effects are available. |
+-| `Extraction` | class | 476 | (no docstring) |
+-| `Extraction.edge(self, owner, target, locations)` | method | 493 | (no docstring) |
+-| `Extraction.gap(self, owner, location, reason)` | method | 496 | (no docstring) |
+-| `Extraction.context(self, binding)` | method | 499 | (no docstring) |
+-| `Extraction.call(self, owner, env, args, globals_at_call)` | method | 513 | (no docstring) |
+-| `Extraction.execute(self, owner, env)` | method | 524 | (no docstring) |
+-| `Extraction.call_globals(self, owner, mod, env)` | method | 543 | (no docstring) |
+-| `Extraction.load_indexed(self, owner, mod, imported, env, loc)` | method | 551 | Schedule the initializers for an import in package order. |
+-| `Extraction.console_entry(self, root, loaded)` | method | 570 | Give a wrapped entry its own invocation node before following its body. |
+-| `Extraction.analyze(self, root, argv, console)` | method | 586 | (no docstring) |
+-| `Extraction.visit(self, binding)` | method | 620 | (no docstring) |
+-| `Extraction.statement(self, owner, mod, node, env)` | method | 684 | (no docstring) |
+-| `Extraction.merge_exits(env, exits)` | method | 849 | (no docstring) |
+-| `Extraction.for_statement(self, owner, mod, node, env)` | method | 854 | (no docstring) |
+-| `Extraction.literal_loop(node)` | method | 895 | (no docstring) |
+-| `Extraction.suite(self, owner, mod, stmts, local)` | method | 899 | (no docstring) |
+-| `Extraction.try_statement(self, owner, mod, node, env)` | method | 927 | (no docstring) |
+-| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 977 | (no docstring) |
+-| `Extraction.expr(self, owner, mod, node, env)` | method | 990 | (no docstring) |
+-| `Extraction.literal_member(self, module, node, env)` | method | 1167 | (no docstring) |
+-| `Extraction.literal_import(self, owner, mod, node, env, loc)` | method | 1176 | (no docstring) |
+-| `AnalysisLimit` | class(ValueError) | 1188 | (no docstring) |
+-| `certify(api, model, population, targets, directory)` | function | 1194 | Recompute and kernel-replay positive rows against this exact population. |
+-| `proof_target(relation, values)` | function | 1220 | (no docstring) |
+-| `infer(extraction, registries, reverse_target, audit)` | function | 1224 | (no docstring) |
+-| `direct_body(fn)` | function | 1306 | (no docstring) |
+-| `sole_parameter(fn)` | function | 1310 | (no docstring) |
+-| `registry_subscript(node)` | function | 1318 | (no docstring) |
+-| `decorator_store(factory)` | function | 1324 | Recognize a simple named decorator factory that stores and returns its handler. |
+-| `assigned_tables(tree, bindings)` | function | 1349 | (no docstring) |
+-| `imported_modules(expression, bindings)` | function | 1364 | Module qualifiers written in source, including dotted and renamed imports. |
+-| `exported_registry_names(idx)` | function | 1373 | References through other modules that may expose a registry or its factory. |
+-| `other_table_writes(tree, supported)` | function | 1403 | Treat table escapes and writes beyond the recognized subscript stores as ambiguous. |
+-| `decorator_registrations(direct, factories)` | function | 1415 | Recognize the module-level decorator uses whose factory call is declared. |
+-| `module_registrations(idx)` | function | 1430 | Source-validated literal table cells and decorator applications in module initialization. |
+-| `unambiguous_registrations(idx)` | function | 1460 | (no docstring) |
+-| `table_reads(idx, fn)` | function | 1466 | Exact direct subscript calls on a module-level name, with the literal key if available. |
+-| `dispatch_gap_groups(gaps)` | function | 1486 | Count distinct root, owner, site and reason rows, ordered by frequency. |
+-| `dispatch_context(idx, registrations, gaps)` | function | 1499 | Suggest v1 context only when a reachable lookup has a matching static registration. |
+-| `safety_nodes(function)` | function | 1527 | Index lexical parents without crossing into a nested definition. |
+-| `protected_tries(node, parents)` | function | 1540 | Yield handlers covering this site, from the innermost out. |
+-| `safety_name(node, names)` | function | 1548 | (no docstring) |
+-| `matches_handler(handler, names, types)` | function | 1558 | (no docstring) |
+-| `possibly_reraises_json(statement, names, classes)` | function | 1564 | (no docstring) |
+-| `decode_handled(node, parents, names, classes)` | function | 1584 | (no docstring) |
+-| `matches_temporary_name(node, aliases, names)` | function | 1596 | (no docstring) |
+-| `temporary_aliases(handle, parents, acquire, names)` | function | 1608 | (no docstring) |
+-| `UnresolvedCleanup` | class(ValueError) | 1621 | The suppress arguments may fail before cleanup starts. |
+-| `merge_bindings(paths)` | function | 1628 | A name must exist on every path. Its value may differ across paths. |
+-| `assigned_names(target)` | function | 1637 | (no docstring) |
+-| `interrupted_bindings(env, statements)` | function | 1647 | A failed reassignment can change identity, but deletion can unbind a name. |
+-| `expression_writes(node)` | function | 1660 | Walrus targets in the evaluated header, stopping at separately evaluated suites. |
+-| `possible_module_bindings(tree, name, package)` | function | 1675 | Collect lexical module writes, including conditional ones, without entering inner scopes. |
+-| `forget_assignment_expressions(env, node)` | function | 1709 | Evaluation may replace an existing binding, including on a short-circuited path. |
+-| `CleanupBindings` | class | 1719 | Definite bindings on completion and at entry to each suppress call. |
+-| `CleanupBindings.namespace(self, name)` | method | 1729 | (no docstring) |
+-| `CleanupBindings.read_namespace(self, name)` | method | 1742 | (no docstring) |
+-| `CleanupBindings.suite(self, body, initial, package, observe)` | method | 1776 | (no docstring) |
+-| `CleanupBindings.possible_attribute(self, owner, member, seen, *, via_star)` | method | 1894 | (no docstring) |
+-| `CleanupBindings.package_attribute(self, owner, member, allow_submodule)` | method | 1924 | (no docstring) |
+-| `CleanupBindings.ready(self, arg, env)` | method | 1936 | (no docstring) |
+-| `native_stdlib_exports(name)` | function | 1964 | (no docstring) |
+-| `temporary_cleanup(body, aliases, names, bindings)` | function | 1982 | (no docstring) |
+-| `temporary_protected(node, parents, aliases, names, types, bindings)` | function | 2027 | (no docstring) |
+-| `temporary_source(call)` | function | 2049 | (no docstring) |
+-| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 2054 | (no docstring) |
+-| `temporary_effect(function, acquire, parents, external, names, bindings)` | function | 2088 | (no docstring) |
+-| `known_builtin_boundary(call, names)` | function | 2147 | (no docstring) |
+-| `safety_report(args, root, dirs, revision, idx)` | function | 2153 | (no docstring) |
+-| `declarations(context, idx, registrations)` | function | 2240 | (no docstring) |
+-| `console_argv(argv)` | function | 2303 | (no docstring) |
+-| `console_scenario(scenario)` | function | 2309 | Validate the shared console observation scenario. |
+-| `console_definition(index, target)` | function | 2332 | Describe a synchronous definition and its corresponding trace identity. |
+-| `console_entries(root)` | function | 2344 | Read the project script mapping and the bytes that define it. |
+-| `console_target(name, entries)` | function | 2351 | Resolve a console script to an indexed module-level function. |
+-| `report(args)` | function | 2359 | (no docstring) |
++| `digest(raw)` | function | 31 | (no docstring) |
++| `site(path, node)` | function | 35 | (no docstring) |
++| `relative(path)` | function | 39 | (no docstring) |
++| `sources(root, dirs)` | function | 46 | (no docstring) |
++| `snapshot(data)` | function | 59 | (no docstring) |
++| `path_expr(node, env)` | function | 64 | (no docstring) |
++| `writes(suite)` | function | 85 | (no docstring) |
++| `Index` | class | 101 | (no docstring) |
++| `Index.bind_import(self, mod, node, env)` | method | 159 | (no docstring) |
++| `Index.import_chain(self, mod, name, value)` | method | 170 | (no docstring) |
++| `Index.positional_fields(self, key)` | method | 182 | Recognize the generated positional initializer when field order is unambiguous. |
++| `Index.resolve(self, val, initializing)` | method | 225 | (no docstring) |
++| `suite_without_docstring(body)` | function | 242 | (no docstring) |
++| `wrapper_guard(test, keywords_name, supplied)` | function | 249 | (no docstring) |
++| `forwarding_paths(body, captured, args_name, kwargs_name, supplied, *, validate, guards)` | function | 265 | Collect the guarded calls made by a small, side-effect-free wrapper suite. |
++| `stable_binding(tree, name)` | function | 290 | Return the single module-level statement that can bind a name. |
++| `wraps_metadata(index, mod, tree, expression, captured, before)` | function | 304 | (no docstring) |
++| `wrapper_shape(index, mod, tree, factory, application)` | function | 321 | (no docstring) |
++| `forwarding_wrappers(index)` | function | 355 | (no docstring) |
++| `missing_forwarded_arguments(definition, positional_count, provided_keywords)` | function | 374 | (no docstring) |
++| `forwarding_sites(wrapper, supplied)` | function | 383 | (no docstring) |
++| `lose_argv(env)` | function | 395 | (no docstring) |
++| `shadow_marker(module)` | function | 400 | (no docstring) |
++| `stale_module_arguments(env, values)` | function | 404 | (no docstring) |
++| `frame_bindings(body, env)` | function | 412 | Invalidate special facts affected by visible writes to global aliases. |
++| `integer_literal(node)` | function | 429 | (no docstring) |
++| `argv_test(test, env)` | function | 438 | Evaluate only direct literal comparisons of a known argument vector. |
++| `import_state(env)` | function | 471 | (no docstring) |
++| `PendingCall` | class(Exception) | 475 | Suspend this analysis until the callee's import effects are available. |
++| `Extraction` | class | 479 | (no docstring) |
++| `Extraction.edge(self, owner, target, locations)` | method | 496 | (no docstring) |
++| `Extraction.gap(self, owner, location, reason)` | method | 499 | (no docstring) |
++| `Extraction.context(self, binding, location)` | method | 502 | (no docstring) |
++| `Extraction.call(self, owner, env, args, globals_at_call, location)` | method | 516 | (no docstring) |
++| `Extraction.execute(self, owner, env)` | method | 527 | (no docstring) |
++| `Extraction.call_globals(self, owner, mod, env)` | method | 546 | (no docstring) |
++| `Extraction.load_indexed(self, owner, mod, imported, env, loc)` | method | 554 | Schedule the initializers for an import in package order. |
++| `Extraction.console_entry(self, root, loaded)` | method | 573 | Give a wrapped entry its own invocation node before following its body. |
++| `Extraction.analyze(self, root, argv, console)` | method | 589 | (no docstring) |
++| `Extraction.visit(self, binding)` | method | 623 | (no docstring) |
++| `Extraction.statement(self, owner, mod, node, env)` | method | 687 | (no docstring) |
++| `Extraction.merge_exits(env, exits)` | method | 852 | (no docstring) |
++| `Extraction.for_statement(self, owner, mod, node, env)` | method | 857 | (no docstring) |
++| `Extraction.literal_loop(node)` | method | 898 | (no docstring) |
++| `Extraction.suite(self, owner, mod, stmts, local)` | method | 902 | (no docstring) |
++| `Extraction.try_statement(self, owner, mod, node, env)` | method | 930 | (no docstring) |
++| `Extraction.bind_with_target(self, owner, mod, target, env)` | method | 980 | (no docstring) |
++| `Extraction.expr(self, owner, mod, node, env)` | method | 993 | (no docstring) |
++| `Extraction.literal_member(self, module, node, env)` | method | 1170 | (no docstring) |
++| `Extraction.literal_import(self, owner, mod, node, env, loc)` | method | 1179 | (no docstring) |
++| `AnalysisLimit` | class(ValueError) | 1191 | (no docstring) |
++| `context_limit(contexts, owner, location)` | function | 1197 | (no docstring) |
++| `output_limit(extension, completed)` | function | 1209 | (no docstring) |
++| `certify(api, model, population, targets, directory)` | function | 1218 | Recompute and kernel-replay positive rows against this exact population. |
++| `proof_target(relation, values)` | function | 1244 | (no docstring) |
++| `infer(extraction, registries, reverse_target, audit)` | function | 1248 | (no docstring) |
++| `direct_body(fn)` | function | 1330 | (no docstring) |
++| `sole_parameter(fn)` | function | 1334 | (no docstring) |
++| `registry_subscript(node)` | function | 1342 | (no docstring) |
++| `decorator_store(factory)` | function | 1348 | Recognize a simple named decorator factory that stores and returns its handler. |
++| `assigned_tables(tree, bindings)` | function | 1373 | (no docstring) |
++| `imported_modules(expression, bindings)` | function | 1388 | Module qualifiers written in source, including dotted and renamed imports. |
++| `exported_registry_names(idx)` | function | 1397 | References through other modules that may expose a registry or its factory. |
++| `other_table_writes(tree, supported)` | function | 1427 | Treat table escapes and writes beyond the recognized subscript stores as ambiguous. |
++| `decorator_registrations(direct, factories)` | function | 1439 | Recognize the module-level decorator uses whose factory call is declared. |
++| `module_registrations(idx)` | function | 1454 | Source-validated literal table cells and decorator applications in module initialization. |
++| `unambiguous_registrations(idx)` | function | 1484 | (no docstring) |
++| `table_reads(idx, fn)` | function | 1490 | Exact direct subscript calls on a module-level name, with the literal key if available. |
++| `dispatch_gap_groups(gaps)` | function | 1510 | Count distinct root, owner, site and reason rows, ordered by frequency. |
++| `dispatch_context(idx, registrations, gaps)` | function | 1523 | Suggest v1 context only when a reachable lookup has a matching static registration. |
++| `safety_nodes(function)` | function | 1551 | Index lexical parents without crossing into a nested definition. |
++| `protected_tries(node, parents)` | function | 1564 | Yield handlers covering this site, from the innermost out. |
++| `safety_name(node, names)` | function | 1572 | (no docstring) |
++| `matches_handler(handler, names, types)` | function | 1582 | (no docstring) |
++| `possibly_reraises_json(statement, names, classes)` | function | 1588 | (no docstring) |
++| `decode_handled(node, parents, names, classes)` | function | 1608 | (no docstring) |
++| `matches_temporary_name(node, aliases, names)` | function | 1620 | (no docstring) |
++| `temporary_aliases(handle, parents, acquire, names)` | function | 1632 | (no docstring) |
++| `UnresolvedCleanup` | class(ValueError) | 1645 | The suppress arguments may fail before cleanup starts. |
++| `merge_bindings(paths)` | function | 1652 | A name must exist on every path. Its value may differ across paths. |
++| `assigned_names(target)` | function | 1661 | (no docstring) |
++| `interrupted_bindings(env, statements)` | function | 1671 | A failed reassignment can change identity, but deletion can unbind a name. |
++| `expression_writes(node)` | function | 1684 | Walrus targets in the evaluated header, stopping at separately evaluated suites. |
++| `possible_module_bindings(tree, name, package)` | function | 1699 | Collect lexical module writes, including conditional ones, without entering inner scopes. |
++| `forget_assignment_expressions(env, node)` | function | 1733 | Evaluation may replace an existing binding, including on a short-circuited path. |
++| `CleanupBindings` | class | 1743 | Definite bindings on completion and at entry to each suppress call. |
++| `CleanupBindings.namespace(self, name)` | method | 1753 | (no docstring) |
++| `CleanupBindings.read_namespace(self, name)` | method | 1766 | (no docstring) |
++| `CleanupBindings.suite(self, body, initial, package, observe)` | method | 1800 | (no docstring) |
++| `CleanupBindings.possible_attribute(self, owner, member, seen, *, via_star)` | method | 1918 | (no docstring) |
++| `CleanupBindings.package_attribute(self, owner, member, allow_submodule)` | method | 1948 | (no docstring) |
++| `CleanupBindings.ready(self, arg, env)` | method | 1960 | (no docstring) |
++| `native_stdlib_exports(name)` | function | 1988 | (no docstring) |
++| `temporary_cleanup(body, aliases, names, bindings)` | function | 2006 | (no docstring) |
++| `temporary_protected(node, parents, aliases, names, types, bindings)` | function | 2051 | (no docstring) |
++| `temporary_source(call)` | function | 2073 | (no docstring) |
++| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 2078 | (no docstring) |
++| `temporary_effect(function, acquire, parents, external, names, bindings)` | function | 2112 | (no docstring) |
++| `known_builtin_boundary(call, names)` | function | 2171 | (no docstring) |
++| `safety_report(args, root, dirs, revision, idx)` | function | 2177 | (no docstring) |
++| `declarations(context, idx, registrations)` | function | 2264 | (no docstring) |
++| `console_argv(argv)` | function | 2327 | (no docstring) |
++| `console_scenario(scenario)` | function | 2333 | Validate the shared console observation scenario. |
++| `console_definition(index, target)` | function | 2356 | Describe a synchronous definition and its corresponding trace identity. |
++| `console_entries(root)` | function | 2368 | Read the project script mapping and the bytes that define it. |
++| `console_target(name, entries)` | function | 2375 | Resolve a console script to an indexed module-level function. |
++| `static_identity(args, scenario, argv, revision, dirs, index)` | function | 2383 | (no docstring) |
++| `analysis_failure(args, error, identity)` | function | 2398 | (no docstring) |
++| `report(args)` | function | 2410 | (no docstring) |
+ 
+ ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
+ Components: components.rules
+diff --git a/.devtools/components/receipts/941235ab850a4650810efb7e119929de.json b/.devtools/components/receipts/941235ab850a4650810efb7e119929de.json
+new file mode 100644
+index 0000000..c1532ef
+--- /dev/null
++++ b/.devtools/components/receipts/941235ab850a4650810efb7e119929de.json
+@@ -0,0 +1,64 @@
++{
++  "query": "revision snapshot invocation evidence join",
++  "time": "2026-12-07T21:36:02.509443+00:00",
++  "head": "b477376bca99317aabebae86ab4f3833274fd24f",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "module",
++      "id": "skills/commit-checks/scripts/reach_evidence.py",
++      "symbols": [
++        "skills.commit-checks.scripts.reach_evidence.observe_console",
++        "skills.commit-checks.scripts.reach_evidence.Snapshot",
++        "skills.commit-checks.scripts.reach_evidence.Snapshot.__init__",
++        "skills.commit-checks.scripts.reach_evidence.Snapshot.runtime_copy",
++        "skills.commit-checks.scripts.reach_evidence.Snapshot.tree"
++      ]
++    },
++    {
++      "kind": "component",
++      "id": "commits.check"
++    },
++    {
++      "kind": "module",
++      "id": "skills/coders/scripts/usage_accounting.py",
++      "symbols": [
++        "skills.coders.scripts.usage_accounting.select_evidence",
++        "skills.coders.scripts.usage_accounting.build_snapshot",
++        "skills.coders.scripts.usage_accounting.report",
++        "skills.coders.scripts.usage_accounting.write_private",
++        "skills.coders.scripts.usage_accounting.read_snapshot"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "941235ab850a4650810efb7e119929de"
++}
+diff --git a/.devtools/components/receipts/daeb841fa9a74d1ab4b87a8390af2167.json b/.devtools/components/receipts/daeb841fa9a74d1ab4b87a8390af2167.json
+new file mode 100644
+index 0000000..4de7075
+--- /dev/null
++++ b/.devtools/components/receipts/daeb841fa9a74d1ab4b87a8390af2167.json
+@@ -0,0 +1,67 @@
++{
++  "query": "context ceiling limit GND relation diagnostics",
++  "time": "2026-12-07T21:36:02.295611+00:00",
++  "head": "b477376bca99317aabebae86ab4f3833274fd24f",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py"
++  ],
++  "hits": [
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/python_reach.py",
++      "symbols": [
++        "skills.components.scripts.python_reach.Extraction.context",
++        "skills.components.scripts.python_reach.proof_target",
++        "skills.components.scripts.python_reach.dispatch_context",
++        "skills.components.scripts.python_reach.declarations"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/components_index.py",
++      "symbols": [
++        "skills.components.scripts.components_index.relations",
++        "skills.components.scripts.components_index.search"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/rules_check.py",
++      "symbols": [
++        "skills.components.scripts.rules_check.silent",
++        "skills.components.scripts.rules_check.domains",
++        "skills.components.scripts.rules_check.model",
++        "skills.components.scripts.rules_check.features",
++        "skills.components.scripts.rules_check.judge"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "daeb841fa9a74d1ab4b87a8390af2167"
++}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index c9a93df..228ef85 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -1,5 +1,2011 @@
+ {
+   "rows": {
++    "02f687d96e2fcd93a9097526bd976730f3a367e70ff886f0cadf3a19f4d66828": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "0e50abb65e80c6aebcdb820101a3b32e005fbc737c978851dd3307df031591f5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "0f7a8783dc3f51a3f4d18526584fca96844989b43856abfc135511a819a42c33": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "0fe9a13d847aaf4cdd5c4370333c98b0e6c19f843b77330f15cda1ba57f7232e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "145e6e9d26392cc863a05cbcbc1129db55c02b9c7db3fb7f81c1a391680045fc": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "209d4c4101997cd8cdd45c43d4625a78a99d4219a74e8b3e144c8108288b8971": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "2255ac4600d2ded896bd288b423badf80443456009d30b249dad95c8681a2fe4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "22b857b1d88a8e1c65e6e58e44f93b3a86dc50bc7925c5c8f36e74fcbf5e64df": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "237b8914889db9fad90f8ea3d860b99dcc9b3a410d2a32ea934e4ce7581eb8f1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "2a82b8555068f4817fb729298362a89d2c8d060e4b93814d740d9793fc2e803c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "2f97b057f71f433cb8d6ec3c923a6e3c837741a8f6e86e9e5203d720dfeec3ef": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "30cd69120a8565d337387ed060fcc74270ff2ca3aa133fc43368606d03f73dd0": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "384f344ab9d79187afb3e9d9a7a405fa16e289f7959014d2d5c954c3ea111a4a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "390ea2d2db2a89307cb4fa0f00924afa16819ba4c9768513db0272f4605df7f6": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "3aa24c6ec648b36450e0fd1e990f5695e3ebf62a26a85a2d993bfd81a1a0d4e1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "3e5c9c907ec5f34a30288fcef7ef1ad8e7d41bd41be4ff201358051e9d1b4b2b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "3ec010ef58e443917af7e82de61a15fb224690440f77e0691e08335a29510473": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "401523fe471b8c3ed0954041c3dbf9fb1f8e7da08131acba9624e993df522a2a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "4020779d821ca02ab67c924eebae0ec4da4ad7bd3901531f5709f2a2c7dbf588": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in infer. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "5239aca532d7a842813e45ac66d52c920d702742c4a86304421dd3912045e4ef": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "5d839ad7c8a56e68177292551d0f309fe2a026738b2e3276d0e353f054c98f3c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "60a5418af6e0a74402edcad10df32fda01fd672a999e9594a5475d86de181baf": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "61d2affe8243bdee0ac19f6665050e8d206009ba8091fc55a0f0a15d0fc13d55": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "61e119f80a4a34ca296a18616bc316b3528ff53e15fb23cdaff1d4d718e34e13": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "6454b058499d7a9411934dead26a6cf65eb98c6e7c57ac4277e03c6cea1691a3": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "6514701b977efebefc30d1476f2a9caa734b78fc5985fc77320cc33062a283dd": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "6745f847e46fcce807a0464b358144f66d32b24260603b9ce50b1895f288b5cf": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "6adf03b06e8fa7efe268ab3494d7db7870b1424a8ad86b59af590c82355c5a6e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "6c335c747fe7171272fd62e7abbfa52a10161729cc7d6fc6f74bd8b49894f616": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "7c7cb3ef0f4e39a3128cdc25b5a72119e125a414c657b79aaf841a935dcbb61a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "7d2ad9a773bed496a5da6487e9801e84cd34b0463d18d51451352e72ae21ac62": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "7d4d1ec981760e9133da83bdcedef1023505a1bb90c7492744f5c5f0094c81a1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.context. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "89197dce5cda248252b4edbe18a98b15ca25a1abcc0aa19bf973c6b330b61735": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed lines obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "8ff7d015cde2e46f6921cdb9defc4e890b01f89f216031f87b5252c6664e9da8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "95a4636b69819963b29ef2fc2879605262b13d3ce3c81d6820775daa2e56945c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "97be6f506aa5887932cbc9c1568a4f0a148763416530f016803d6a500fa13ccc": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "a18d37cf70b700dca14d923aa9f0bd70745ca5c98a2ddbe5b9071e93ceed8c73": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "a289065dd4fb4b8757b0284be5521fb8b45d3523feb7c3598c05c40bccf525d8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "a3ea59ee092c6d479f27dc299d9e092392a12d59d19dc981bd724ebf979340d8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "a63eedc5335adeb710c7efd975be580cf6027f8323c4ff62b82a0f5182230ec2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.context. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "aa3807a875760c6edb738d1a118c0693038905a7f49cf8f138fa40e31025283b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in infer. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "ab6844dad0a77189f3733431907641808b6fe52a8a5af7dcebc205e21b32935c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "b1a14ef42c3f2d89a2c4ba79120587d158991e409a335296a353427df651a3d4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "b70e03d98dcf674ae724662f974bedd857cbb3ef553576e15d01d6901055dbe7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "bcb5c0abfdacd2d26de9c9d829687ce226c07634981008a650ef265d536030b2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "bdff93c9441b509732addce87c5e01bc2e7445d7d22565744304257412d6be3a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c62f7819a1ccb57627a75cf593745b87f21e13d6f14933f883d3b2fd6af57eb7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "d2caf6735d62dde4a799b5befb5fa3581b1e69f75315242be48736aeb2588b3f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "ddf253a7145b5d113bc4e0e24cefa5d4f4fed675db1f4c65e1e6f3fbf2311393": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in infer. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "e0797080452d707878c5924b295b477b24d48b9ea1feeab13d2abd5594040e57": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "e208e1c3a5cc93f1a6f4671d70ef33f73e845298511d78ec359c6eb09a6e7c0f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "e335ee972b0b343156a011a14344bfed8007a75331db7c11c7d17694343d856a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "e7e39254c3aa33489cea3105f6a91c49276d277ff66bcae85995bb71db61610a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "ec65da73f3ba39e0174251ac38acb60e7e63e1d007ea89e66ae8e107b27e60f3": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "eccb3e9b116a39411fcbbbcc246a31bd4d722cfb06e585eabf37fae4bd54ed1a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in infer. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "ef407ed03111aa3eeb69123b62ad5bcb07bf4a00919d1769cac6b18935c317a8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "f6d3677ff22e0945a5e17ee8af5c43a5514a019b8290d0b5f9f01afa35980038": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "f92c14bbe9c063054c0cd8a8d89bbab533763b7e1b96ea8177a2971b462fc134": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "fbe013db68118c8cde1a1f5501383e59d314c6a889fa4353e8809b016a7fc37a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "007871ce84c06c2e9a078e7e2b1beed3fae8283692cc51e1ab28435735b9d989": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.context. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "03f6443bfedb2f0f4f86f41dbc5b0e51067fb741c6b63017e77d3e2787751003": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "051ad733240a4d84198ef94cda76ea50cc9784c8654f0885273cb0204671b741": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "0721c1157e702dd88b06069d0cb0314b8d6e16f5fd4d5c066bfeb9d6eb8f6b2e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "0c9e5d4e6936b723ff01f3bcbe186b3dc8b534a47c343e3ed29e3cf39fb482f2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "182cdb14e61c314652dba923dcd992ded967753308aeb5a6cbe7a001825c5134": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "1ac7c51266d8413b5cf0dabb0c9ca75e831ee3a20639ecb292b896016a72a5bb": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "1c04a858971c04ed41e0df4e79c71a5e32d62ed50090d0ea9340f8506b1eb489": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "2050c93cf929165fc3a0cecb15aeb7e7bbd4baa34613cea57b3b4e967b1c2d14": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "2055e9dbfe1e65f6770745976dd4054f4d3f082b3d0fd93e5d78cee180c4cbe3": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "249b86978d114c0783df9d5aab8a7cabdcb4c5c51559472cd83f516a0477d2c9": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "2701fd7bcc20dba2e246a08609daac5592a79c8091fcbe9c9e3372e50dfcd126": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "294e32ccf226fbba0462ad18cda30067e5f20871cdfc4d12ecb1e6c210f8cede": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "2ce36dac23aaaa742ec10cde0874ad3012349855d8fa1e11d3880d18961c79ac": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "2fe24a9b00474ae65acffb51719846b3615802e7aef48ea5ab9b646a89598eb2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed lines obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "3a1855bfcff39743a2e6cee16f4ab4a8b4a877253b88649d84dd3f1b5c4929d8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "3c821cc59ffe8e25739337fd39a3db3bb1ed6961f2e70ca3f9c4e5ed24d33c2c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "3ce850095f66e4dbeda14edf7e71efc0ad6ced715121e44e768592d95be877e7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "529be95b1ebafd43a87207972b381eeebbc369b0eaa1c05e6623796bbfd90abd": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "52c69ee0e0a7913875e443b2c52da1bf80a5120ce966f0c0cc9609c0a19b1a3b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "5ef0a9e85dc13650996e377fa58f859cd973c2c9ef1f97a08fe8f1c89fd8018a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "60f8c7bcb649856ee581a83a4d77c0f19cca221ca0744588b47bf44dd247450b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "61d866e71c58cb5038577a2f026d21b2f0bb8287ec0f5a3cb668366af88c5b28": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "639a3db81ddf97fda3dceed4daf6de46df18fe8db5bb2990dcf390b188cfad08": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "648988fe92a85d1e6508721da6dbb02befded5d1fdb1d5f6443028e6233d7279": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "6fd6b8be89635e783f01df9f32a37d9815a8eb0e1a3cc619f3b261aa87048571": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "74a307fda41d3cfbe90e0d5eb91303129715fea18d4a202832b8d1cc4f21565e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "75a3fc9dfecb1feee5d3cfed48fedf6431d73430bdff43ad338e8fbdddf9bb37": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "7afbfbe21940e916c2e61386bb6e8c87bd01b9bdf317d7f2a553effc4a0ba1a3": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "84519f11a40763a4e49445057a36607c7ac1fc9b2147aa7033c976f052e9d95f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "8708015404c87a739ed2357d47bd652292ccf0397d9400ec40db04aa3e242c99": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in infer. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "8ca5923bf20c935c7f66d633a35df62d6ce3c52ec84861273b52ef42cf387760": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "8d30adf85985aa2407923f59622b4b37ff1e8d30187f82a2ca9b631fccbed1e6": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.context. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "8e10658704d78f1fe55c44021c70ab9aaa6cb125eea85c433f7f55ae91050e98": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "8ef0700617b48f75ade3da03bbc947d34a96854012a9542e201a90d92a8ef04f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "8fbd33f4a8bf3fdb330049ecd3708f3804838e64bb2374597142be6a238608e8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in infer. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "941ce5cdd6c433e0029b86bd6898eadd8744e64f046c796d7cba9ca2eae2f593": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "9963d7eb48f68fff64260d4b6a0e10f9721f2aec7fd0f2a4990370160daf9978": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "9e6a1a8be0de1fef3cab1d2941f41ccc746a467e51fc73336c72004827163135": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "a09a398e2c760146486a9940a83830cdf5135aae10c5a401309a120da7633d45": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "a2e65b3a5b6326f10aa25ae06f7cd624cb439af67c9b9aa3a14eee559b12dde4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "aeb9ece46af877e3a46f65be8117963e90a63076d70f5b90a12428f98262fc11": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "b015edb5642136aaad1be860b0e514e29c74211a61cb7c8a6bcee65a2a164c75": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in infer. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "b1336c6985f3c750338ab2f0bae3d1b03180639dfba5fa7a1b23745ce8afe835": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "b1b09b716ea4469a3de42bd742f45ad009eef557915dc7c2b3842b4b32ea4a36": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "ba435a01bab3fc97c4f225543fac6c6dfbe0723d44a0fd4a802a42289ba22c99": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "be7a4f66b15c8e1e46490046f6dc1d62b480137a28af1e0ae6cb2a2f85a474bf": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "c531c788dc87c4f184d2c333cc89c7dddcb0c78e7d0f6d45043450ba01c5fa00": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "ca97e2265ee995b14efd5ec04835d9c684eeb637eb849912a28ab7e3c3a869ab": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "cc811bef384ebbf282d82d9336aeb73324943fefa02a18ab62034df0122c5323": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "e0dcc9c89639e5dbad827b2b2c4aee0861c289dfd0642a0ac28d2fe6357dafa3": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "ea6340b4b11cdbac99ed02549e16024d5344a70982321e9f7a1f1b86f50b1a06": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "eb9c5c03f5d5dde03a7fdd14ab239f1db936aa9f3fcf0785d310cdcec4f148a0": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "efdb0a4066158f8089629a84c771ed4dda65822e36ddbc446e4e8811d4c8351e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "f1760e976b8b03096d3930c350071a4039981e5a45088e84b1e1c9859a035e43": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in infer. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "f38f3ef16b31ae7c1feab860eb54142d3627dbb3008166b8d2c1b49b2e46b8e4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "fce2b233cb6e2f817e1f48545b4586faa72db9d2442a2d42bf27d95d8aceef29": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "fdafd842e0070bb76c5892f64e9076b271cd4738ed5f933800724aa244562ea9": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "fe861434f4ca34d3b99624d609e22525289f6fc3b165f06ec9d8c77c082a0bf6": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "033389013bd69698cd1dfbfec36d4183525f9e1bd6b03111ed4df683577ab4c7": {
+       "base": {
+         "argv": [
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/answers.json b/.planning/milestones/python-command-reachability/notes/command-corpus/answers.json
+index 02280b9..da1ea32 100644
+--- a/.planning/milestones/python-command-reachability/notes/command-corpus/answers.json
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/answers.json
+@@ -16,5 +16,9 @@
+   ],
+   "wrapped": [
+     "entered"
++  ],
++  "mixed": [
++    "entered",
++    "unseen"
+   ]
+ }
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/cli.py b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/cli.py
+index 7dcc5da..70d22b7 100644
+--- a/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/cli.py
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/cli.py
+@@ -14,5 +14,7 @@ def main():
+         return import_module("paper.scan").run(Path(sys.argv[2]))
+     if sys.argv[1:2] == ["wrapped"]:
+         return import_module("paper.wrapping").wrapped_route()
++    if sys.argv[1:2] == ["mixed"]:
++        return import_module("paper.mixed").run()
+     print(f"{sys.argv[0]} expects render or scan")
+     raise SystemExit(7)
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/mixed.py b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/mixed.py
+new file mode 100644
+index 0000000..3910b3d
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/project/src/paper/mixed.py
+@@ -0,0 +1,15 @@
++"""Contrast a computed import with a possible source branch."""
++
++from importlib import import_module
++from pathlib import Path
++import sys
++
++from paper import scan
++
++
++def run():
++    path = Path("inputs/sample.txt")
++    module_name = f"paper.{sys.argv[2]}"
++    import_module(module_name).run(path)
++    if int("0"):
++        scan.run(path)
+diff --git a/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/mixed.json b/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/mixed.json
+new file mode 100644
+index 0000000..d6d7490
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/command-corpus/scenarios/mixed.json
+@@ -0,0 +1,14 @@
++{
++  "version": 1,
++  "console": "paper",
++  "argv": [
++    "mixed",
++    "render"
++  ],
++  "targets": [
++    "paper.render:run",
++    "paper.scan:run"
++  ],
++  "expect_exit": 0,
++  "expect_stdout": "rendered one two\n"
++}
+diff --git a/.planning/milestones/python-command-reachability/notes/phase-4-owner-ruling.md b/.planning/milestones/python-command-reachability/notes/phase-4-owner-ruling.md
+new file mode 100644
+index 0000000..98e5069
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/phase-4-owner-ruling.md
+@@ -0,0 +1,3 @@
++# Phase 4 owner gate
++
++Delegated approval (auto=true), December 7, 2026, over [the spec](phase-4-spec.md) SHA-256 `5b8078ac5d3aa252755324e448a43b17a6fe0d2d13084e67a08b20a8ce236eb3`. The milestone intake authorizes the corpus-first ruling and the review budget.
+diff --git a/.planning/milestones/python-command-reachability/notes/phase-4-reach-start.json b/.planning/milestones/python-command-reachability/notes/phase-4-reach-start.json
+new file mode 100644
+index 0000000..34fda8b
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/phase-4-reach-start.json
+@@ -0,0 +1 @@
++{"base": "2259ecb99216901a1c59ac84271693e300780ce7", "start": "b477376bca99317aabebae86ab4f3833274fd24f", "target": "origin/main", "target_sha": "2259ecb99216901a1c59ac84271693e300780ce7", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/python-command-reachability/notes/phase-4-spec.md b/.planning/milestones/python-command-reachability/notes/phase-4-spec.md
+new file mode 100644
+index 0000000..699be65
+--- /dev/null
++++ b/.planning/milestones/python-command-reachability/notes/phase-4-spec.md
+@@ -0,0 +1,42 @@
++# Phase 4 · Explain limits and join the two reports
++
++**Delegated approval (auto=true), December 7, 2026.** Refer to the reviewed plan §4 P4, §9 and the [verification selections](plan-gate-checks.md). Reuse the shared console scenario, Phase 2 revision-bound static identity and Phase 3 witness.
++
++## Criteria and boundaries
++
++| Requirement | Acceptance |
++|---|---|
++| Context ceiling | Keep the 1,000-context cap. On refusal, include configured `ceiling`, admitted distinct `contexts`, counts ordered descending with ties by owner, and the owner and source span of the next attempted expansion when available. Verify selected versus unrestricted fan-out. |
++| Inference limit | Keep the 10,000-row relation bound. Report the limited relation name and configured bound, and include only an engine-provided count or one observable from returned rows. Exercise an actual relation-limit result separately from context allocation and GND infrastructure failure. |
++| Compatible gates | Legacy typed codes `context_limit` and `output_limit`, version and `failure_scope` retain their meanings. Pin how the existing verifier routes each to bounded evidence before changing diagnostics. |
++| Merged report | Combine distinct runtime and static results by revision, ordered source directories and digest, console, ordered argv, and target identity. For a valid pair distinguish an entered/unresolved result and an unseen/possible result. An incomplete static lane remains exit 2 with valid runtime rows. Reject an incompatible revision, argv, or target. |
++
++## Interface
++
++Retain the legacy static exit and failure fields and add structured `limit` data to the `--explain-limits` opt-in diagnostics and revision-bound scenario failures. A newly added `--join-console --observed FILE --analyzed FILE` mode consumes the two JSON reports without running either lane again. It returns source and runtime verdicts per target with their provenance and exposes the static limit if one exists. The join cannot derive any affirmative source witness from an observed entry. Use exit 2 for an incomplete lane or mismatched identity, exit 1 when the runtime lane reports a completed application outcome mismatch, and exit 0 when both input reports completed and the outcome matched. Infrastructure failure retains its own reason and code. Keep runtime-only operation independent of GND.
++
++## Standing design rules
++
++- **A script change comes with a test.** Exercise typed limits, engine refusal, joins and compatibility at the public paths and the bounded verifier route.
++- **The plugins are rebuilt, and released under a new version.** Build both plugin variants and check the component index.
++- **A wording change says what prompted it.** Document the real limit and evidence boundaries exposed by selected and unrestricted runs.
++- **Shared skills stay general.** The behavior depends only on engine results and report identities.
++- **Both agents read the same file.** Run the joined example and selected diagnostics through packaged and supported synced installations.
++- **Captures on the site are real output.** Generate the combined report rows and typed refusal from the fixture.
++- **The page that describes it is updated too.** Update the shipped reach reference and adoption guide.
++
++Use a corpus-first approval with named predecessor and runtime/analysis controls. Limit tests use the production ceiling and pinned engine. The final gates are the exact selected compatibility suite, generated build and index checks, staged and committed-range checks, reachability gate, and independent diff review. The milestone close owns the full suite and close review.
++
++## Delegated ruling
++
++The corpus-first gate adopts the named limit fields and full-scenario join contract. Supplies for the join must identify a complete or bounded forward scenario without a single-target filter. The scenario digest binds the input document alongside the resolved invocation fields. A compatible incomplete static report retains the measured runtime rows and still exits 2.
++
++The implementability sweep verified that the extractor tracks admitted binding keys, the engine returns the limited relation’s identifier, and the regular-file views share the source digest. GND's configured output bound is shared across requested relations. The limit row does not expose the limited relation’s size, so the diagnostic reports only row counts of completed relations plus any count actually returned. Both production budgets remain unchanged. The selected route demonstrates that pruning is sufficient for the fixture, so target-directed analysis remains a separate investigation.
++
++Use existing components under reuse decision `c7992c6dfe364e5b958e8ad2ca873048`, receipts `daeb841fa9a74d1ab4b87a8390af2167` and `941235ab850a4650810efb7e119929de`. Review authorization is inherited from the milestone intake. The predecessor selector exited 1 with three missing-interface assertions and two successful legacy verifier routing controls. The real GND control independently returned an output-limit on reachable_gap.
++
++## Implementation findings
++
++The context and relation ceilings remained 1,000 and 10,000. Legacies that mutate the inference budget now target the named constant and retain the same expected refusals. The joined fixture produces an observed but unresolved render call and an unseen but possible scan call. The checked-in report identities include the canonical scenario digest and unfiltered forward scope.
++
++The first independent review reproduced absent and non-boolean outcome verdicts and a typed failure with lost scope fields. Three controls failed before repair and the valid match and mismatch controls passed. The join now requires an affirmative or negative boolean from a complete runtime report. It retains the static failure version and scope. The guide runs a displayed JSON projection to produce the compact joined rows.
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index f0768f0..7c3ae4e 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.70
++0.1.71
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 4db3c74..22a7cad 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -583,6 +583,28 @@ unresolved literal importlib.import_module target at src/paper/cli.py:12:15-12:5
+   src/paper/wrapping.py:45:11-45:40
+   src/paper/wrapping.py:41:4-41:13
+ decorated or deferred callable at src/paper/unsupported.py:5:13-5:22</pre>
++    <h3 id="join-console-reachability">Compare observed and possible calls</h3>
++    <p>Save the runtime observation and an unfiltered forward report for the same pinned scenario. Join the reports to see each target’s two verdicts.</p>
++    <pre>python &lt;release&gt;/skills/commit-checks/scripts/reach_evidence.py --join-console --observed observed.json --analyzed analyzed.json \
++  | python -c 'import json
++import sys
++
++for row in json.load(sys.stdin)["targets"]:
++    print("{target}  {observation} / {static}".format(**row))'</pre>
++    <pre>paper.render:run  entered / unresolved
++paper.scan:run  unseen / possible</pre>
++    <p>Add <code>--explain-limits</code> to a static query for the configured budget and measured diagnostics. A separate fixture exhausted the GND output bound. This excerpt shows its typed limit fields.</p>
++    <pre>{
++  &quot;code&quot;: &quot;output_limit&quot;,
++  &quot;limit&quot;: {
++    &quot;bound&quot;: 10000,
++    &quot;completed_relation_rows&quot;: {
++      &quot;reachable&quot;: 4,
++      &quot;retained&quot;: 0
++    },
++    &quot;relation&quot;: &quot;reachable_gap&quot;
++  }
++}</pre>
+     <h3>Review dispatch gaps for a selected root</h3>
+     <p>Add <code>--dispatch-root COMMAND</code> to the inspector to analyze the committed project at the selected root. The report counts distinct gaps and offers source-spanned declarations for matching stage tables and decorator registries. Reuse the suggested context in the same reachability query to check its conditional relationship.</p>
+     <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --dispatch-root COMMAND --json</pre>
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 5f476aa..1e7c51b 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.70",
++  "version": "0.1.71",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py b/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py
+index ee5fc5a..1796ad8 100644
+--- a/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/reach_evidence.py
+@@ -585,6 +585,7 @@ def observe_console(repo, *, trusted_base, revision, scenario):
+                 row["observation"] = "entered" if row["target"] in entries else "unseen"
+             matches = result.returncode == case["expect_exit"] and (
+                 "expect_stdout" not in case or stdout == case["expect_stdout"])
++            report["outcome_matches"] = matches
+             return report, 0 if matches else 1
+     except (ValueError, TypeError, KeyError, OSError, SyntaxError, AttributeError, RecursionError,
+             subprocess.TimeoutExpired) as error:
+@@ -611,8 +612,96 @@ def console_cli(argv):
+     return code
+ 
+ 
++def joined_target_ids(report):
++    """Return ordered definition identities without their lane-specific verdicts."""
++    rows = report["targets"]
++    if not isinstance(rows, list) or not rows:
++        raise ValueError("a joined report needs target identities")
++    ids = [(row["target"], row["path"], row["line"]) for row in rows]
++    if (any(not isinstance(name, str) or not name or not isinstance(path, str) or not path
++            or type(line) is not int or line < 1 for name, path, line in ids)
++            or len({name for name, _, _ in ids}) != len(ids)):
++        raise ValueError("invalid or repeated target identity")
++    return {name: (path, line) for name, path, line in ids}
++
++
++def join_console(observed, analyzed):
++    """Reconcile reports of the same pinned invocation without rerunning either lane."""
++    if not all(isinstance(report, dict) and report.get("version") == 1
++               and report.get("status") in {"complete", "incomplete"} for report in (observed, analyzed)):
++        raise ValueError("expected version 1 console reports")
++    if observed["status"] == "complete" and type(observed.get("outcome_matches")) is not bool:
++        raise ValueError("complete runtime report must include a boolean outcome_matches")
++    text_keys = ("revision", "snapshot", "console", "scenario_digest")
++    list_keys = ("source_dirs", "argv")
++    for key in (*text_keys, *list_keys):
++        value = observed.get(key)
++        if key in text_keys:
++            valid = isinstance(value, str) and bool(value)
++        else:
++            valid = isinstance(value, list) and all(isinstance(part, str) for part in value)
++        if not valid or value != analyzed.get(key):
++            raise ValueError(f"console reports differ or are missing the binding: {key}")
++    if analyzed.get("query_mode") != "forward" or "target_filter" not in analyzed or analyzed["target_filter"] is not None:
++        raise ValueError("the static report must cover the unfiltered forward scenario")
++    if joined_target_ids(observed) != joined_target_ids(analyzed):
++        raise ValueError("console reports differ in target identities")
++
++    rows = []
++    static_complete = analyzed["status"] == "complete"
++    root = "console:" + observed["console"]
++    for row in observed["targets"]:
++        observation = row["observation"]
++        permitted = {"entered", "unseen"} if observed["status"] == "complete" else {"unknown"}
++        if observation not in permitted:
++            raise ValueError("runtime verdict contradicts its report status")
++        target = row["target"]
++        evidence = []
++        if static_complete:
++            evidence = [result for result in analyzed["results"]
++                        if result["root"] == root and result["target"] == target]
++            relationships = {result["relationship"] for result in evidence}
++            if "reachable" in relationships:
++                status = "possible"
++            elif "conditionally-retained" in relationships:
++                status = "conditionally-retained"
++            else:
++                status = "unresolved" if analyzed["gaps"] else "no-modeled-path"
++        else:
++            status = "unknown"
++        rows.append({**row, "static": status, "witnesses": evidence})
++
++    complete = static_complete and observed["status"] == "complete"
++    details = {
++        "runtime": {key: observed[key] for key in ("status", "scope", "trace_window", "trusted_base", "policy_digest",
++                                                    "runtime_snapshot", "interpreter", "exit", "stdout",
++                                                    "stdout_base64", "outcome_matches", "reason") if key in observed},
++        "static": {key: analyzed[key] for key in ("status", "context", "metadata", "model", "extractor",
++                                                  "failure_version", "failure_scope", "code", "reason",
++                                                  "limit") if key in analyzed},
++    }
++    report = dict(version=1, status="complete" if complete else "incomplete", targets=rows, **details)
++    report.update({key: observed[key] for key in (*text_keys, *list_keys)})
++    return report, (2 if not complete else 1 if observed.get("outcome_matches") is False else 0)
++
++
++def join_console_cli(argv):
++    parser = argparse.ArgumentParser(description=join_console.__doc__)
++    parser.add_argument("--observed", required=True, type=Path)
++    parser.add_argument("--analyzed", required=True, type=Path)
++    args = parser.parse_args(argv)
++    try:
++        report, code = join_console(json.loads(args.observed.read_bytes()), json.loads(args.analyzed.read_bytes()))
++    except (OSError, ValueError, TypeError, KeyError) as error:
++        report, code = dict(version=1, status="incomplete", reason=str(error), targets=[]), 2
++    print(json.dumps(report, sort_keys=True))
++    return code
++
++
+ if __name__ == "__main__":
+-    if sys.argv[1:2] == ["--observe-console"]:
++    if sys.argv[1:2] == ["--join-console"]:
++        sys.exit(join_console_cli(sys.argv[2:]))
++    elif sys.argv[1:2] == ["--observe-console"]:
+         sys.exit(console_cli(sys.argv[2:]))
+     elif sys.argv[1:] == ["--gate-input"]:
+         try:
+diff --git a/plugins/dvtm/skills/components/references/reach.md b/plugins/dvtm/skills/components/references/reach.md
+index 2f7baf8..631ee8f 100644
+--- a/plugins/dvtm/skills/components/references/reach.md
++++ b/plugins/dvtm/skills/components/references/reach.md
+@@ -59,6 +59,18 @@ The query recognizes a small synchronous decorator shape. A module-local factory
+ 
+ The standard-library `functools.wraps` pattern can preserve metadata on a supported wrapper. The call witness comes from the forwarding statement. A wrapper can return early without a handler witness. Rebinding, wildcard imports, unsupported effects and decorator stacks retain a dispatch gap. A selected console root with an unsupported wrapper retains its legacy body query and that gap. When the console entry itself is wrapped, the selected invocation supplies no Python call arguments.
+ 
++## Explain a limit and join runtime with static evidence
++
++Add `--explain-limits` to request structured details on a bounded query. The context limit reports the ceiling, the admitted context count, the ten highest contributors in deterministic order, and the next attempted owner and source site when available. The GND output limit reports the limited relation, the shared output bound and measured row counts the engine returned. Missing engines and other infrastructure errors have a different code. An incomplete source query exits 2.
++
++Join the observation with an unfiltered forward analysis from the same pinned scenario:
++
++```sh
++python /path/to/reach_evidence.py --join-console --observed observed.json --analyzed analyzed.json
++```
++
++The join compares the resolved revision, source digest and directories, scenario digest, command, ordered arguments and each target’s source identity. Every row keeps its runtime and static verdicts. A source witness can make a call possible, while an observed entry can still have an unresolved source path. A matched incomplete source report retains the measured runtime targets and exits 2. An identity mismatch also exits 2. The runtime report supplies a boolean outcome verdict. A completed runtime outcome mismatch exits 1 after a successful join.
++
+ ## Dispatch context suggestions
+ 
+ Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
+diff --git a/plugins/dvtm/skills/components/scripts/components_index.py b/plugins/dvtm/skills/components/scripts/components_index.py
+index fc1b336..b9205aa 100644
+--- a/plugins/dvtm/skills/components/scripts/components_index.py
++++ b/plugins/dvtm/skills/components/scripts/components_index.py
+@@ -2845,7 +2845,8 @@ def pinned_reach_view(root, dest, ref, payload):
+             if not any(Path(name).is_relative_to(directory) for name in names):
+                 raise ValueError(f"missing source directory at {commit}: {directory}")
+             (dest / directory).mkdir(parents=True)
+-    return payload | {"root": str(dest), "revision": commit, "source_dir": list(map(str, dirs))}
++    return payload | {"root": str(dest), "report_root": str(root), "revision": commit,
++                      "source_dir": list(map(str, dirs))}
+ 
+ 
+ def run_reach_query(args):
+@@ -2898,6 +2899,7 @@ def main(argv: list[str] | None = None) -> int:
+     reach.add_argument('--revision')
+     reach.add_argument('--scenario', type=Path)
+     reach.add_argument('--argv-json')
++    reach.add_argument('--explain-limits', action='store_true', help='report the budget and cause of a typed limit')
+     reach.add_argument('--gnd-python', default=sys.executable)
+     commands.add_parser('write')
+     commands.add_parser('init')
+diff --git a/plugins/dvtm/skills/components/scripts/python_reach.py b/plugins/dvtm/skills/components/scripts/python_reach.py
+index cd13843..569224d 100644
+--- a/plugins/dvtm/skills/components/scripts/python_reach.py
++++ b/plugins/dvtm/skills/components/scripts/python_reach.py
+@@ -23,6 +23,9 @@ import tomllib
+ 
+ MODEL = Path(__file__).with_suffix(".orm.json")
+ UNKNOWN = ("unknown",)
++CONTEXT_LIMIT = 1000
++OUTPUT_LIMIT = 10000
++ANALYSIS_ERRORS = (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError)
+ 
+ 
+ def digest(raw):
+@@ -496,11 +499,11 @@ class Extraction:
+     def gap(self, owner, location, reason):
+         self.gaps[owner, location].add(reason)
+ 
+-    def context(self, binding):
++    def context(self, binding, location=None):
+         owner = binding[0]
+         if binding not in self.contexts:
+-            if len(self.contexts) >= 1000:
+-                raise AnalysisLimit("context_limit", "subject", f"analysis context limit reached while scheduling {owner}")
++            if len(self.contexts) >= CONTEXT_LIMIT:
++                raise context_limit(self.contexts, owner, location)
+             node = owner if owner.endswith(":<script>") else f"@call{len(self.contexts)}"
+             self.contexts[binding] = node
+             self.owners[node] = owner
+@@ -510,11 +513,11 @@ class Extraction:
+                 self.edges[node, "", owner] = ()
+         return self.contexts[binding]
+ 
+-    def call(self, owner, env, args=(), globals_at_call=()):
++    def call(self, owner, env, args=(), globals_at_call=(), location=None):
+         while args and args[-1] == UNKNOWN:
+             args = args[:-1]
+         binding = owner, args, globals_at_call, tuple(sorted(import_state(env).items()))
+-        node = self.context(binding)
++        node = self.context(binding, location)
+         if binding in self.completed:
+             env.update(self.completed[binding])
+         elif binding not in self.active:
+@@ -561,7 +564,7 @@ class Extraction:
+             if origin in active:
+                 self.circular.update(active[active.index(origin):])
+             elif marker not in env:
+-                target = self.call(origin + ":<module>", env, globals_at_call=suspended)
++                target = self.call(origin + ":<module>", env, globals_at_call=suspended, location=loc)
+                 self.edge(owner, target, [loc])
+             elif env.get(marker) == UNKNOWN:
+                 self.gap(owner, loc, "conditional import cache state")
+@@ -1110,7 +1113,7 @@ class Extraction:
+                 arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
+             # During initialization a queued invocation must read the bindings
+             # at this call site, including through calls into another module.
+-            dest = self.call(key, env, arguments, self.call_globals(owner, mod, env))
++            dest = self.call(key, env, arguments, self.call_globals(owner, mod, env), location=loc)
+             if field_call:
+                 creation, declaration, invocation = proof
+                 # Keep a field join specific to its construction and call arguments.
+@@ -1138,7 +1141,7 @@ class Extraction:
+                 self.edge(owner, "load:" + file, [*([declaration] if declaration else []), loc])
+                 if execute and file in self.idx.paths:
+                     dest = self.idx.paths[file] + ":<module>"
+-                    self.edge(owner, self.call(dest, env), [*([declaration] if declaration else []), loc])
++                    self.edge(owner, self.call(dest, env, location=loc), [*([declaration] if declaration else []), loc])
+                 elif execute:
+                     self.gap(owner, loc, "loader target outside indexed sources")
+             else:
+@@ -1186,9 +1189,30 @@ class Extraction:
+ 
+ 
+ class AnalysisLimit(ValueError):
+-    def __init__(self, code, scope, message):
++    def __init__(self, code, scope, message, *, limit=None):
+         super().__init__(message)
+-        self.code, self.scope = code, scope
++        self.code, self.scope, self.limit = code, scope, limit
++
++
++def context_limit(contexts, owner, location):
++    contributors = Counter(binding[0] for binding in contexts)
++    entries = sorted(contributors.items(), key=lambda item: (-item[1], item[0]))[:10]
++    attempted = {"owner": owner}
++    if location is not None:
++        attempted["site"] = location
++    limit = dict(ceiling=CONTEXT_LIMIT, contexts=len(contexts), next=attempted,
++                 contributors=[dict(owner=name, count=count) for name, count in entries])
++    return AnalysisLimit("context_limit", "subject", f"analysis context limit reached while scheduling {owner}",
++                         limit=limit)
++
++
++def output_limit(extension, completed):
++    relation = extension["fact_type"]
++    limit = dict(relation=relation, bound=OUTPUT_LIMIT,
++                 completed_relation_rows={name: len(rows) for name, rows in completed.items()})
++    if isinstance(extension.get("rows"), list):
++        limit["relation_rows"] = len(extension["rows"])
++    return AnalysisLimit("output_limit", "subject", f"{relation}: output-limit", limit=limit)
+ 
+ 
+ def certify(api, model, population, targets, directory):
+@@ -1243,11 +1267,11 @@ def infer(extraction, registries, reverse_target=None, audit=None):
+         relations = ["reachable", "retained"]
+         if reverse_target is None:
+             relations.append("reachable_gap")
+-        check = api.check_with_extensions(MODEL, population, fact_types=relations, max_rows=10000)
++        check = api.check_with_extensions(MODEL, population, fact_types=relations, max_rows=OUTPUT_LIMIT)
+         rows = {}
+         for ext in check["extensions"]:
+             if ext["status"] == "output-limit":
+-                raise AnalysisLimit("output_limit", "subject", f"{ext['fact_type']}: output-limit")
++                raise output_limit(ext, rows)
+             if ext["status"] != "complete":
+                 raise ValueError(f"{ext['fact_type']}: {ext['status']}")
+             rows[ext["fact_type"]] = ext["rows"]
+@@ -2356,6 +2380,33 @@ def console_target(name, entries):
+     return f"{ep.module}:{ep.attr}"
+ 
+ 
++def static_identity(args, scenario, argv, revision, dirs, index):
++    identity = dict(snapshot=revision, source_dirs=list(map(str, dirs)))
++    if "revision" in args:
++        identity["revision"] = args["revision"]
++    if argv is not None:
++        identity.update(console=args["console"][0], argv=argv)
++    if scenario is not None:
++        names = (console_definition(index, name) for name in scenario["targets"])
++        targets = [{key: row[key] for key in ("target", "path", "line")} for row in names]
++        scenario_bytes = json.dumps(scenario, sort_keys=True, separators=(",", ":")).encode()
++        identity.update(targets=targets, scenario_digest=digest(scenario_bytes),
++                        query_mode=args["mode"], target_filter=args["target"])
++    return identity
++
++
++def analysis_failure(args, error, identity=None):
++    failure = dict(version=1, status="incomplete", scope=args.get("report_root", args["root"]),
++                   reason=str(error), failure_version=1, code=getattr(error, "code", "infrastructure"),
++                   failure_scope=getattr(error, "scope", "query"))
++    if identity is not None:
++        failure.update(identity)
++    limit = getattr(error, "limit", None)
++    if limit is not None and (args.get("explain_limits") or "scenario" in args):
++        failure["limit"] = limit
++    return failure
++
++
+ def report(args):
+     scenario = console_scenario(args["scenario"]) if "scenario" in args else None
+     if scenario is not None:
+@@ -2408,6 +2459,7 @@ def report(args):
+             target.startswith("file:") and target[5:] in idx.paths or
+             target.endswith(":<module>") and target.split(":")[0] in idx.modules):
+         raise AnalysisLimit("unsupported_target", "subject", f"unknown target: {target}")
++    identity = static_identity(args, scenario, argv, revision, dirs, idx)
+     audit = [] if args.get("verify_proofs") else None
+     results, gaps, roots = [], [], []
+     unproved = []
+@@ -2419,9 +2471,14 @@ def report(args):
+                 raise ValueError(f"unknown root: {entry}")
+             extraction = Extraction(idx, loaders)
+             invocation = [label.removeprefix("console:"), *argv] if argv is not None and label.startswith("console:") else None
+-            extraction.analyze(entry, argv=invocation, console=label.startswith("console:"))
+-            paths, unresolved, retained = infer(
+-                extraction, registries, target if args["mode"] == "reverse" else None, audit)
++            try:
++                extraction.analyze(entry, argv=invocation, console=label.startswith("console:"))
++                paths, unresolved, retained = infer(
++                    extraction, registries, target if args["mode"] == "reverse" else None, audit)
++            except ANALYSIS_ERRORS as error:
++                if scenario is None and not args.get("explain_limits"):
++                    raise
++                return analysis_failure(args, error, identity)
+             reached_gap_sites = {(extraction.owners.get(node, node), loc) for node, loc in unresolved}
+             retained = [row for row in retained if not row["register"].endswith(":<module>")
+                         or (row["read"], registries[row["register"], row["read"], row["handler"]][1]) in reached_gap_sites]
+@@ -2463,16 +2520,9 @@ def report(args):
+                                      reason="target-linked gap" if linked else reason,
+                                      target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
+                                                   for owner, loc in sorted(linked)]))
+-    out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
++    out = dict(version=1, status="complete", model=digest(MODEL.read_bytes()),
+                extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
+-               source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
+-    if "revision" in args:
+-        out["revision"] = args["revision"]
+-    if argv is not None:
+-        out.update(console=args["console"][0], argv=argv)
+-    if scenario is not None:
+-        out["targets"] = [{k: row[k] for k in ("target", "path", "line")}
+-                          for name in scenario["targets"] for row in [console_definition(idx, name)]]
++               roots=roots, results=results, gaps=gaps, **identity)
+     if suggest:
+         out["dispatch_context"] = dispatch_context(idx, registrations, gaps)
+     if audit is not None:
+@@ -2518,9 +2568,8 @@ def report(args):
+ if __name__ == "__main__":
+     args = json.load(sys.stdin)
+     try:
+-        print(json.dumps(report(args), sort_keys=True))
+-    except (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError) as error:
+-        print(json.dumps(dict(version=1, status="incomplete", scope=args["root"], reason=str(error), failure_version=1,
+-                              code=getattr(error, "code", "infrastructure"),
+-                              failure_scope=getattr(error, "scope", "query"))))
+-        sys.exit(2)
++        result = report(args)
++    except ANALYSIS_ERRORS as error:
++        result = analysis_failure(args, error)
++    print(json.dumps(result, sort_keys=True))
++    sys.exit(2 if result["status"] == "incomplete" else 0)
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index d7bf746..ae15d34 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.70",
++  "version": "0.1.71",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py b/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py
+index ee5fc5a..1796ad8 100644
+--- a/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/reach_evidence.py
+@@ -585,6 +585,7 @@ def observe_console(repo, *, trusted_base, revision, scenario):
+                 row["observation"] = "entered" if row["target"] in entries else "unseen"
+             matches = result.returncode == case["expect_exit"] and (
+                 "expect_stdout" not in case or stdout == case["expect_stdout"])
++            report["outcome_matches"] = matches
+             return report, 0 if matches else 1
+     except (ValueError, TypeError, KeyError, OSError, SyntaxError, AttributeError, RecursionError,
+             subprocess.TimeoutExpired) as error:
+@@ -611,8 +612,96 @@ def console_cli(argv):
+     return code
+ 
+ 
++def joined_target_ids(report):
++    """Return ordered definition identities without their lane-specific verdicts."""
++    rows = report["targets"]
++    if not isinstance(rows, list) or not rows:
++        raise ValueError("a joined report needs target identities")
++    ids = [(row["target"], row["path"], row["line"]) for row in rows]
++    if (any(not isinstance(name, str) or not name or not isinstance(path, str) or not path
++            or type(line) is not int or line < 1 for name, path, line in ids)
++            or len({name for name, _, _ in ids}) != len(ids)):
++        raise ValueError("invalid or repeated target identity")
++    return {name: (path, line) for name, path, line in ids}
++
++
++def join_console(observed, analyzed):
++    """Reconcile reports of the same pinned invocation without rerunning either lane."""
++    if not all(isinstance(report, dict) and report.get("version") == 1
++               and report.get("status") in {"complete", "incomplete"} for report in (observed, analyzed)):
++        raise ValueError("expected version 1 console reports")
++    if observed["status"] == "complete" and type(observed.get("outcome_matches")) is not bool:
++        raise ValueError("complete runtime report must include a boolean outcome_matches")
++    text_keys = ("revision", "snapshot", "console", "scenario_digest")
++    list_keys = ("source_dirs", "argv")
++    for key in (*text_keys, *list_keys):
++        value = observed.get(key)
++        if key in text_keys:
++            valid = isinstance(value, str) and bool(value)
++        else:
++            valid = isinstance(value, list) and all(isinstance(part, str) for part in value)
++        if not valid or value != analyzed.get(key):
++            raise ValueError(f"console reports differ or are missing the binding: {key}")
++    if analyzed.get("query_mode") != "forward" or "target_filter" not in analyzed or analyzed["target_filter"] is not None:
++        raise ValueError("the static report must cover the unfiltered forward scenario")
++    if joined_target_ids(observed) != joined_target_ids(analyzed):
++        raise ValueError("console reports differ in target identities")
++
++    rows = []
++    static_complete = analyzed["status"] == "complete"
++    root = "console:" + observed["console"]
++    for row in observed["targets"]:
++        observation = row["observation"]
++        permitted = {"entered", "unseen"} if observed["status"] == "complete" else {"unknown"}
++        if observation not in permitted:
++            raise ValueError("runtime verdict contradicts its report status")
++        target = row["target"]
++        evidence = []
++        if static_complete:
++            evidence = [result for result in analyzed["results"]
++                        if result["root"] == root and result["target"] == target]
++            relationships = {result["relationship"] for result in evidence}
++            if "reachable" in relationships:
++                status = "possible"
++            elif "conditionally-retained" in relationships:
++                status = "conditionally-retained"
++            else:
++                status = "unresolved" if analyzed["gaps"] else "no-modeled-path"
++        else:
++            status = "unknown"
++        rows.append({**row, "static": status, "witnesses": evidence})
++
++    complete = static_complete and observed["status"] == "complete"
++    details = {
++        "runtime": {key: observed[key] for key in ("status", "scope", "trace_window", "trusted_base", "policy_digest",
++                                                    "runtime_snapshot", "interpreter", "exit", "stdout",
++                                                    "stdout_base64", "outcome_matches", "reason") if key in observed},
++        "static": {key: analyzed[key] for key in ("status", "context", "metadata", "model", "extractor",
++                                                  "failure_version", "failure_scope", "code", "reason",
++                                                  "limit") if key in analyzed},
++    }
++    report = dict(version=1, status="complete" if complete else "incomplete", targets=rows, **details)
++    report.update({key: observed[key] for key in (*text_keys, *list_keys)})
++    return report, (2 if not complete else 1 if observed.get("outcome_matches") is False else 0)
++
++
++def join_console_cli(argv):
++    parser = argparse.ArgumentParser(description=join_console.__doc__)
++    parser.add_argument("--observed", required=True, type=Path)
++    parser.add_argument("--analyzed", required=True, type=Path)
++    args = parser.parse_args(argv)
++    try:
++        report, code = join_console(json.loads(args.observed.read_bytes()), json.loads(args.analyzed.read_bytes()))
++    except (OSError, ValueError, TypeError, KeyError) as error:
++        report, code = dict(version=1, status="incomplete", reason=str(error), targets=[]), 2
++    print(json.dumps(report, sort_keys=True))
++    return code
++
++
+ if __name__ == "__main__":
+-    if sys.argv[1:2] == ["--observe-console"]:
++    if sys.argv[1:2] == ["--join-console"]:
++        sys.exit(join_console_cli(sys.argv[2:]))
++    elif sys.argv[1:2] == ["--observe-console"]:
+         sys.exit(console_cli(sys.argv[2:]))
+     elif sys.argv[1:] == ["--gate-input"]:
+         try:
+diff --git a/plugins/dvtp/skills/components/references/reach.md b/plugins/dvtp/skills/components/references/reach.md
+index 2f7baf8..631ee8f 100644
+--- a/plugins/dvtp/skills/components/references/reach.md
++++ b/plugins/dvtp/skills/components/references/reach.md
+@@ -59,6 +59,18 @@ The query recognizes a small synchronous decorator shape. A module-local factory
+ 
+ The standard-library `functools.wraps` pattern can preserve metadata on a supported wrapper. The call witness comes from the forwarding statement. A wrapper can return early without a handler witness. Rebinding, wildcard imports, unsupported effects and decorator stacks retain a dispatch gap. A selected console root with an unsupported wrapper retains its legacy body query and that gap. When the console entry itself is wrapped, the selected invocation supplies no Python call arguments.
+ 
++## Explain a limit and join runtime with static evidence
++
++Add `--explain-limits` to request structured details on a bounded query. The context limit reports the ceiling, the admitted context count, the ten highest contributors in deterministic order, and the next attempted owner and source site when available. The GND output limit reports the limited relation, the shared output bound and measured row counts the engine returned. Missing engines and other infrastructure errors have a different code. An incomplete source query exits 2.
++
++Join the observation with an unfiltered forward analysis from the same pinned scenario:
++
++```sh
++python /path/to/reach_evidence.py --join-console --observed observed.json --analyzed analyzed.json
++```
++
++The join compares the resolved revision, source digest and directories, scenario digest, command, ordered arguments and each target’s source identity. Every row keeps its runtime and static verdicts. A source witness can make a call possible, while an observed entry can still have an unresolved source path. A matched incomplete source report retains the measured runtime targets and exits 2. An identity mismatch also exits 2. The runtime report supplies a boolean outcome verdict. A completed runtime outcome mismatch exits 1 after a successful join.
++
+ ## Dispatch context suggestions
+ 
+ Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
+diff --git a/plugins/dvtp/skills/components/scripts/components_index.py b/plugins/dvtp/skills/components/scripts/components_index.py
+index fc1b336..b9205aa 100644
+--- a/plugins/dvtp/skills/components/scripts/components_index.py
++++ b/plugins/dvtp/skills/components/scripts/components_index.py
+@@ -2845,7 +2845,8 @@ def pinned_reach_view(root, dest, ref, payload):
+             if not any(Path(name).is_relative_to(directory) for name in names):
+                 raise ValueError(f"missing source directory at {commit}: {directory}")
+             (dest / directory).mkdir(parents=True)
+-    return payload | {"root": str(dest), "revision": commit, "source_dir": list(map(str, dirs))}
++    return payload | {"root": str(dest), "report_root": str(root), "revision": commit,
++                      "source_dir": list(map(str, dirs))}
+ 
+ 
+ def run_reach_query(args):
+@@ -2898,6 +2899,7 @@ def main(argv: list[str] | None = None) -> int:
+     reach.add_argument('--revision')
+     reach.add_argument('--scenario', type=Path)
+     reach.add_argument('--argv-json')
++    reach.add_argument('--explain-limits', action='store_true', help='report the budget and cause of a typed limit')
+     reach.add_argument('--gnd-python', default=sys.executable)
+     commands.add_parser('write')
+     commands.add_parser('init')
+diff --git a/plugins/dvtp/skills/components/scripts/python_reach.py b/plugins/dvtp/skills/components/scripts/python_reach.py
+index cd13843..569224d 100644
+--- a/plugins/dvtp/skills/components/scripts/python_reach.py
++++ b/plugins/dvtp/skills/components/scripts/python_reach.py
+@@ -23,6 +23,9 @@ import tomllib
+ 
+ MODEL = Path(__file__).with_suffix(".orm.json")
+ UNKNOWN = ("unknown",)
++CONTEXT_LIMIT = 1000
++OUTPUT_LIMIT = 10000
++ANALYSIS_ERRORS = (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError)
+ 
+ 
+ def digest(raw):
+@@ -496,11 +499,11 @@ class Extraction:
+     def gap(self, owner, location, reason):
+         self.gaps[owner, location].add(reason)
+ 
+-    def context(self, binding):
++    def context(self, binding, location=None):
+         owner = binding[0]
+         if binding not in self.contexts:
+-            if len(self.contexts) >= 1000:
+-                raise AnalysisLimit("context_limit", "subject", f"analysis context limit reached while scheduling {owner}")
++            if len(self.contexts) >= CONTEXT_LIMIT:
++                raise context_limit(self.contexts, owner, location)
+             node = owner if owner.endswith(":<script>") else f"@call{len(self.contexts)}"
+             self.contexts[binding] = node
+             self.owners[node] = owner
+@@ -510,11 +513,11 @@ class Extraction:
+                 self.edges[node, "", owner] = ()
+         return self.contexts[binding]
+ 
+-    def call(self, owner, env, args=(), globals_at_call=()):
++    def call(self, owner, env, args=(), globals_at_call=(), location=None):
+         while args and args[-1] == UNKNOWN:
+             args = args[:-1]
+         binding = owner, args, globals_at_call, tuple(sorted(import_state(env).items()))
+-        node = self.context(binding)
++        node = self.context(binding, location)
+         if binding in self.completed:
+             env.update(self.completed[binding])
+         elif binding not in self.active:
+@@ -561,7 +564,7 @@ class Extraction:
+             if origin in active:
+                 self.circular.update(active[active.index(origin):])
+             elif marker not in env:
+-                target = self.call(origin + ":<module>", env, globals_at_call=suspended)
++                target = self.call(origin + ":<module>", env, globals_at_call=suspended, location=loc)
+                 self.edge(owner, target, [loc])
+             elif env.get(marker) == UNKNOWN:
+                 self.gap(owner, loc, "conditional import cache state")
+@@ -1110,7 +1113,7 @@ class Extraction:
+                 arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
+             # During initialization a queued invocation must read the bindings
+             # at this call site, including through calls into another module.
+-            dest = self.call(key, env, arguments, self.call_globals(owner, mod, env))
++            dest = self.call(key, env, arguments, self.call_globals(owner, mod, env), location=loc)
+             if field_call:
+                 creation, declaration, invocation = proof
+                 # Keep a field join specific to its construction and call arguments.
+@@ -1138,7 +1141,7 @@ class Extraction:
+                 self.edge(owner, "load:" + file, [*([declaration] if declaration else []), loc])
+                 if execute and file in self.idx.paths:
+                     dest = self.idx.paths[file] + ":<module>"
+-                    self.edge(owner, self.call(dest, env), [*([declaration] if declaration else []), loc])
++                    self.edge(owner, self.call(dest, env, location=loc), [*([declaration] if declaration else []), loc])
+                 elif execute:
+                     self.gap(owner, loc, "loader target outside indexed sources")
+             else:
+@@ -1186,9 +1189,30 @@ class Extraction:
+ 
+ 
+ class AnalysisLimit(ValueError):
+-    def __init__(self, code, scope, message):
++    def __init__(self, code, scope, message, *, limit=None):
+         super().__init__(message)
+-        self.code, self.scope = code, scope
++        self.code, self.scope, self.limit = code, scope, limit
++
++
++def context_limit(contexts, owner, location):
++    contributors = Counter(binding[0] for binding in contexts)
++    entries = sorted(contributors.items(), key=lambda item: (-item[1], item[0]))[:10]
++    attempted = {"owner": owner}
++    if location is not None:
++        attempted["site"] = location
++    limit = dict(ceiling=CONTEXT_LIMIT, contexts=len(contexts), next=attempted,
++                 contributors=[dict(owner=name, count=count) for name, count in entries])
++    return AnalysisLimit("context_limit", "subject", f"analysis context limit reached while scheduling {owner}",
++                         limit=limit)
++
++
++def output_limit(extension, completed):
++    relation = extension["fact_type"]
++    limit = dict(relation=relation, bound=OUTPUT_LIMIT,
++                 completed_relation_rows={name: len(rows) for name, rows in completed.items()})
++    if isinstance(extension.get("rows"), list):
++        limit["relation_rows"] = len(extension["rows"])
++    return AnalysisLimit("output_limit", "subject", f"{relation}: output-limit", limit=limit)
+ 
+ 
+ def certify(api, model, population, targets, directory):
+@@ -1243,11 +1267,11 @@ def infer(extraction, registries, reverse_target=None, audit=None):
+         relations = ["reachable", "retained"]
+         if reverse_target is None:
+             relations.append("reachable_gap")
+-        check = api.check_with_extensions(MODEL, population, fact_types=relations, max_rows=10000)
++        check = api.check_with_extensions(MODEL, population, fact_types=relations, max_rows=OUTPUT_LIMIT)
+         rows = {}
+         for ext in check["extensions"]:
+             if ext["status"] == "output-limit":
+-                raise AnalysisLimit("output_limit", "subject", f"{ext['fact_type']}: output-limit")
++                raise output_limit(ext, rows)
+             if ext["status"] != "complete":
+                 raise ValueError(f"{ext['fact_type']}: {ext['status']}")
+             rows[ext["fact_type"]] = ext["rows"]
+@@ -2356,6 +2380,33 @@ def console_target(name, entries):
+     return f"{ep.module}:{ep.attr}"
+ 
+ 
++def static_identity(args, scenario, argv, revision, dirs, index):
++    identity = dict(snapshot=revision, source_dirs=list(map(str, dirs)))
++    if "revision" in args:
++        identity["revision"] = args["revision"]
++    if argv is not None:
++        identity.update(console=args["console"][0], argv=argv)
++    if scenario is not None:
++        names = (console_definition(index, name) for name in scenario["targets"])
++        targets = [{key: row[key] for key in ("target", "path", "line")} for row in names]
++        scenario_bytes = json.dumps(scenario, sort_keys=True, separators=(",", ":")).encode()
++        identity.update(targets=targets, scenario_digest=digest(scenario_bytes),
++                        query_mode=args["mode"], target_filter=args["target"])
++    return identity
++
++
++def analysis_failure(args, error, identity=None):
++    failure = dict(version=1, status="incomplete", scope=args.get("report_root", args["root"]),
++                   reason=str(error), failure_version=1, code=getattr(error, "code", "infrastructure"),
++                   failure_scope=getattr(error, "scope", "query"))
++    if identity is not None:
++        failure.update(identity)
++    limit = getattr(error, "limit", None)
++    if limit is not None and (args.get("explain_limits") or "scenario" in args):
++        failure["limit"] = limit
++    return failure
++
++
+ def report(args):
+     scenario = console_scenario(args["scenario"]) if "scenario" in args else None
+     if scenario is not None:
+@@ -2408,6 +2459,7 @@ def report(args):
+             target.startswith("file:") and target[5:] in idx.paths or
+             target.endswith(":<module>") and target.split(":")[0] in idx.modules):
+         raise AnalysisLimit("unsupported_target", "subject", f"unknown target: {target}")
++    identity = static_identity(args, scenario, argv, revision, dirs, idx)
+     audit = [] if args.get("verify_proofs") else None
+     results, gaps, roots = [], [], []
+     unproved = []
+@@ -2419,9 +2471,14 @@ def report(args):
+                 raise ValueError(f"unknown root: {entry}")
+             extraction = Extraction(idx, loaders)
+             invocation = [label.removeprefix("console:"), *argv] if argv is not None and label.startswith("console:") else None
+-            extraction.analyze(entry, argv=invocation, console=label.startswith("console:"))
+-            paths, unresolved, retained = infer(
+-                extraction, registries, target if args["mode"] == "reverse" else None, audit)
++            try:
++                extraction.analyze(entry, argv=invocation, console=label.startswith("console:"))
++                paths, unresolved, retained = infer(
++                    extraction, registries, target if args["mode"] == "reverse" else None, audit)
++            except ANALYSIS_ERRORS as error:
++                if scenario is None and not args.get("explain_limits"):
++                    raise
++                return analysis_failure(args, error, identity)
+             reached_gap_sites = {(extraction.owners.get(node, node), loc) for node, loc in unresolved}
+             retained = [row for row in retained if not row["register"].endswith(":<module>")
+                         or (row["read"], registries[row["register"], row["read"], row["handler"]][1]) in reached_gap_sites]
+@@ -2463,16 +2520,9 @@ def report(args):
+                                      reason="target-linked gap" if linked else reason,
+                                      target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
+                                                   for owner, loc in sorted(linked)]))
+-    out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
++    out = dict(version=1, status="complete", model=digest(MODEL.read_bytes()),
+                extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
+-               source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
+-    if "revision" in args:
+-        out["revision"] = args["revision"]
+-    if argv is not None:
+-        out.update(console=args["console"][0], argv=argv)
+-    if scenario is not None:
+-        out["targets"] = [{k: row[k] for k in ("target", "path", "line")}
+-                          for name in scenario["targets"] for row in [console_definition(idx, name)]]
++               roots=roots, results=results, gaps=gaps, **identity)
+     if suggest:
+         out["dispatch_context"] = dispatch_context(idx, registrations, gaps)
+     if audit is not None:
+@@ -2518,9 +2568,8 @@ def report(args):
+ if __name__ == "__main__":
+     args = json.load(sys.stdin)
+     try:
+-        print(json.dumps(report(args), sort_keys=True))
+-    except (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError) as error:
+-        print(json.dumps(dict(version=1, status="incomplete", scope=args["root"], reason=str(error), failure_version=1,
+-                              code=getattr(error, "code", "infrastructure"),
+-                              failure_scope=getattr(error, "scope", "query"))))
+-        sys.exit(2)
++        result = report(args)
++    except ANALYSIS_ERRORS as error:
++        result = analysis_failure(args, error)
++    print(json.dumps(result, sort_keys=True))
++    sys.exit(2 if result["status"] == "incomplete" else 0)
+diff --git a/skills/commit-checks/scripts/reach_evidence.py b/skills/commit-checks/scripts/reach_evidence.py
+index ee5fc5a..1796ad8 100644
+--- a/skills/commit-checks/scripts/reach_evidence.py
++++ b/skills/commit-checks/scripts/reach_evidence.py
+@@ -585,6 +585,7 @@ def observe_console(repo, *, trusted_base, revision, scenario):
+                 row["observation"] = "entered" if row["target"] in entries else "unseen"
+             matches = result.returncode == case["expect_exit"] and (
+                 "expect_stdout" not in case or stdout == case["expect_stdout"])
++            report["outcome_matches"] = matches
+             return report, 0 if matches else 1
+     except (ValueError, TypeError, KeyError, OSError, SyntaxError, AttributeError, RecursionError,
+             subprocess.TimeoutExpired) as error:
+@@ -611,8 +612,96 @@ def console_cli(argv):
+     return code
+ 
+ 
++def joined_target_ids(report):
++    """Return ordered definition identities without their lane-specific verdicts."""
++    rows = report["targets"]
++    if not isinstance(rows, list) or not rows:
++        raise ValueError("a joined report needs target identities")
++    ids = [(row["target"], row["path"], row["line"]) for row in rows]
++    if (any(not isinstance(name, str) or not name or not isinstance(path, str) or not path
++            or type(line) is not int or line < 1 for name, path, line in ids)
++            or len({name for name, _, _ in ids}) != len(ids)):
++        raise ValueError("invalid or repeated target identity")
++    return {name: (path, line) for name, path, line in ids}
++
++
++def join_console(observed, analyzed):
++    """Reconcile reports of the same pinned invocation without rerunning either lane."""
++    if not all(isinstance(report, dict) and report.get("version") == 1
++               and report.get("status") in {"complete", "incomplete"} for report in (observed, analyzed)):
++        raise ValueError("expected version 1 console reports")
++    if observed["status"] == "complete" and type(observed.get("outcome_matches")) is not bool:
++        raise ValueError("complete runtime report must include a boolean outcome_matches")
++    text_keys = ("revision", "snapshot", "console", "scenario_digest")
++    list_keys = ("source_dirs", "argv")
++    for key in (*text_keys, *list_keys):
++        value = observed.get(key)
++        if key in text_keys:
++            valid = isinstance(value, str) and bool(value)
++        else:
++            valid = isinstance(value, list) and all(isinstance(part, str) for part in value)
++        if not valid or value != analyzed.get(key):
++            raise ValueError(f"console reports differ or are missing the binding: {key}")
++    if analyzed.get("query_mode") != "forward" or "target_filter" not in analyzed or analyzed["target_filter"] is not None:
++        raise ValueError("the static report must cover the unfiltered forward scenario")
++    if joined_target_ids(observed) != joined_target_ids(analyzed):
++        raise ValueError("console reports differ in target identities")
++
++    rows = []
++    static_complete = analyzed["status"] == "complete"
++    root = "console:" + observed["console"]
++    for row in observed["targets"]:
++        observation = row["observation"]
++        permitted = {"entered", "unseen"} if observed["status"] == "complete" else {"unknown"}
++        if observation not in permitted:
++            raise ValueError("runtime verdict contradicts its report status")
++        target = row["target"]
++        evidence = []
++        if static_complete:
++            evidence = [result for result in analyzed["results"]
++                        if result["root"] == root and result["target"] == target]
++            relationships = {result["relationship"] for result in evidence}
++            if "reachable" in relationships:
++                status = "possible"
++            elif "conditionally-retained" in relationships:
++                status = "conditionally-retained"
++            else:
++                status = "unresolved" if analyzed["gaps"] else "no-modeled-path"
++        else:
++            status = "unknown"
++        rows.append({**row, "static": status, "witnesses": evidence})
++
++    complete = static_complete and observed["status"] == "complete"
++    details = {
++        "runtime": {key: observed[key] for key in ("status", "scope", "trace_window", "trusted_base", "policy_digest",
++                                                    "runtime_snapshot", "interpreter", "exit", "stdout",
++                                                    "stdout_base64", "outcome_matches", "reason") if key in observed},
++        "static": {key: analyzed[key] for key in ("status", "context", "metadata", "model", "extractor",
++                                                  "failure_version", "failure_scope", "code", "reason",
++                                                  "limit") if key in analyzed},
++    }
++    report = dict(version=1, status="complete" if complete else "incomplete", targets=rows, **details)
++    report.update({key: observed[key] for key in (*text_keys, *list_keys)})
++    return report, (2 if not complete else 1 if observed.get("outcome_matches") is False else 0)
++
++
++def join_console_cli(argv):
++    parser = argparse.ArgumentParser(description=join_console.__doc__)
++    parser.add_argument("--observed", required=True, type=Path)
++    parser.add_argument("--analyzed", required=True, type=Path)
++    args = parser.parse_args(argv)
++    try:
++        report, code = join_console(json.loads(args.observed.read_bytes()), json.loads(args.analyzed.read_bytes()))
++    except (OSError, ValueError, TypeError, KeyError) as error:
++        report, code = dict(version=1, status="incomplete", reason=str(error), targets=[]), 2
++    print(json.dumps(report, sort_keys=True))
++    return code
++
++
+ if __name__ == "__main__":
+-    if sys.argv[1:2] == ["--observe-console"]:
++    if sys.argv[1:2] == ["--join-console"]:
++        sys.exit(join_console_cli(sys.argv[2:]))
++    elif sys.argv[1:2] == ["--observe-console"]:
+         sys.exit(console_cli(sys.argv[2:]))
+     elif sys.argv[1:] == ["--gate-input"]:
+         try:
+diff --git a/skills/components/references/reach.md b/skills/components/references/reach.md
+index 121d62a..074daab 100644
+--- a/skills/components/references/reach.md
++++ b/skills/components/references/reach.md
+@@ -59,6 +59,18 @@ The query recognizes a small synchronous decorator shape. A module-local factory
+ 
+ The standard-library `functools.wraps` pattern can preserve metadata on a supported wrapper. The call witness comes from the forwarding statement. A wrapper can return early without a handler witness. Rebinding, wildcard imports, unsupported effects and decorator stacks retain a dispatch gap. A selected console root with an unsupported wrapper retains its legacy body query and that gap. When the console entry itself is wrapped, the selected invocation supplies no Python call arguments.
+ 
++## Explain a limit and join runtime with static evidence
++
++Add `--explain-limits` to request structured details on a bounded query. The context limit reports the ceiling, the admitted context count, the ten highest contributors in deterministic order, and the next attempted owner and source site when available. The GND output limit reports the limited relation, the shared output bound and measured row counts the engine returned. Missing engines and other infrastructure errors have a different code. An incomplete source query exits 2.
++
++Join the observation with an unfiltered forward analysis from the same pinned scenario:
++
++```sh
++python /path/to/reach_evidence.py --join-console --observed observed.json --analyzed analyzed.json
++```
++
++The join compares the resolved revision, source digest and directories, scenario digest, command, ordered arguments and each target’s source identity. Every row keeps its runtime and static verdicts. A source witness can make a call possible, while an observed entry can still have an unresolved source path. A matched incomplete source report retains the measured runtime targets and exits 2. An identity mismatch also exits 2. The runtime report supplies a boolean outcome verdict. A completed runtime outcome mismatch exits 1 after a successful join.
++
+ ## Dispatch context suggestions
+ 
+ Add `--suggest-context` to a reach query to group unique gap rows by kind and frequency. Each
+diff --git a/skills/components/scripts/components_index.py b/skills/components/scripts/components_index.py
+index fc1b336..b9205aa 100644
+--- a/skills/components/scripts/components_index.py
++++ b/skills/components/scripts/components_index.py
+@@ -2845,7 +2845,8 @@ def pinned_reach_view(root, dest, ref, payload):
+             if not any(Path(name).is_relative_to(directory) for name in names):
+                 raise ValueError(f"missing source directory at {commit}: {directory}")
+             (dest / directory).mkdir(parents=True)
+-    return payload | {"root": str(dest), "revision": commit, "source_dir": list(map(str, dirs))}
++    return payload | {"root": str(dest), "report_root": str(root), "revision": commit,
++                      "source_dir": list(map(str, dirs))}
+ 
+ 
+ def run_reach_query(args):
+@@ -2898,6 +2899,7 @@ def main(argv: list[str] | None = None) -> int:
+     reach.add_argument('--revision')
+     reach.add_argument('--scenario', type=Path)
+     reach.add_argument('--argv-json')
++    reach.add_argument('--explain-limits', action='store_true', help='report the budget and cause of a typed limit')
+     reach.add_argument('--gnd-python', default=sys.executable)
+     commands.add_parser('write')
+     commands.add_parser('init')
+diff --git a/skills/components/scripts/python_reach.py b/skills/components/scripts/python_reach.py
+index cd13843..569224d 100644
+--- a/skills/components/scripts/python_reach.py
++++ b/skills/components/scripts/python_reach.py
+@@ -23,6 +23,9 @@ import tomllib
+ 
+ MODEL = Path(__file__).with_suffix(".orm.json")
+ UNKNOWN = ("unknown",)
++CONTEXT_LIMIT = 1000
++OUTPUT_LIMIT = 10000
++ANALYSIS_ERRORS = (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError)
+ 
+ 
+ def digest(raw):
+@@ -496,11 +499,11 @@ class Extraction:
+     def gap(self, owner, location, reason):
+         self.gaps[owner, location].add(reason)
+ 
+-    def context(self, binding):
++    def context(self, binding, location=None):
+         owner = binding[0]
+         if binding not in self.contexts:
+-            if len(self.contexts) >= 1000:
+-                raise AnalysisLimit("context_limit", "subject", f"analysis context limit reached while scheduling {owner}")
++            if len(self.contexts) >= CONTEXT_LIMIT:
++                raise context_limit(self.contexts, owner, location)
+             node = owner if owner.endswith(":<script>") else f"@call{len(self.contexts)}"
+             self.contexts[binding] = node
+             self.owners[node] = owner
+@@ -510,11 +513,11 @@ class Extraction:
+                 self.edges[node, "", owner] = ()
+         return self.contexts[binding]
+ 
+-    def call(self, owner, env, args=(), globals_at_call=()):
++    def call(self, owner, env, args=(), globals_at_call=(), location=None):
+         while args and args[-1] == UNKNOWN:
+             args = args[:-1]
+         binding = owner, args, globals_at_call, tuple(sorted(import_state(env).items()))
+-        node = self.context(binding)
++        node = self.context(binding, location)
+         if binding in self.completed:
+             env.update(self.completed[binding])
+         elif binding not in self.active:
+@@ -561,7 +564,7 @@ class Extraction:
+             if origin in active:
+                 self.circular.update(active[active.index(origin):])
+             elif marker not in env:
+-                target = self.call(origin + ":<module>", env, globals_at_call=suspended)
++                target = self.call(origin + ":<module>", env, globals_at_call=suspended, location=loc)
+                 self.edge(owner, target, [loc])
+             elif env.get(marker) == UNKNOWN:
+                 self.gap(owner, loc, "conditional import cache state")
+@@ -1110,7 +1113,7 @@ class Extraction:
+                 arguments = values + tuple(keywords.get(k, UNKNOWN) for k in formals[len(values):])
+             # During initialization a queued invocation must read the bindings
+             # at this call site, including through calls into another module.
+-            dest = self.call(key, env, arguments, self.call_globals(owner, mod, env))
++            dest = self.call(key, env, arguments, self.call_globals(owner, mod, env), location=loc)
+             if field_call:
+                 creation, declaration, invocation = proof
+                 # Keep a field join specific to its construction and call arguments.
+@@ -1138,7 +1141,7 @@ class Extraction:
+                 self.edge(owner, "load:" + file, [*([declaration] if declaration else []), loc])
+                 if execute and file in self.idx.paths:
+                     dest = self.idx.paths[file] + ":<module>"
+-                    self.edge(owner, self.call(dest, env), [*([declaration] if declaration else []), loc])
++                    self.edge(owner, self.call(dest, env, location=loc), [*([declaration] if declaration else []), loc])
+                 elif execute:
+                     self.gap(owner, loc, "loader target outside indexed sources")
+             else:
+@@ -1186,9 +1189,30 @@ class Extraction:
+ 
+ 
+ class AnalysisLimit(ValueError):
+-    def __init__(self, code, scope, message):
++    def __init__(self, code, scope, message, *, limit=None):
+         super().__init__(message)
+-        self.code, self.scope = code, scope
++        self.code, self.scope, self.limit = code, scope, limit
++
++
++def context_limit(contexts, owner, location):
++    contributors = Counter(binding[0] for binding in contexts)
++    entries = sorted(contributors.items(), key=lambda item: (-item[1], item[0]))[:10]
++    attempted = {"owner": owner}
++    if location is not None:
++        attempted["site"] = location
++    limit = dict(ceiling=CONTEXT_LIMIT, contexts=len(contexts), next=attempted,
++                 contributors=[dict(owner=name, count=count) for name, count in entries])
++    return AnalysisLimit("context_limit", "subject", f"analysis context limit reached while scheduling {owner}",
++                         limit=limit)
++
++
++def output_limit(extension, completed):
++    relation = extension["fact_type"]
++    limit = dict(relation=relation, bound=OUTPUT_LIMIT,
++                 completed_relation_rows={name: len(rows) for name, rows in completed.items()})
++    if isinstance(extension.get("rows"), list):
++        limit["relation_rows"] = len(extension["rows"])
++    return AnalysisLimit("output_limit", "subject", f"{relation}: output-limit", limit=limit)
+ 
+ 
+ def certify(api, model, population, targets, directory):
+@@ -1243,11 +1267,11 @@ def infer(extraction, registries, reverse_target=None, audit=None):
+         relations = ["reachable", "retained"]
+         if reverse_target is None:
+             relations.append("reachable_gap")
+-        check = api.check_with_extensions(MODEL, population, fact_types=relations, max_rows=10000)
++        check = api.check_with_extensions(MODEL, population, fact_types=relations, max_rows=OUTPUT_LIMIT)
+         rows = {}
+         for ext in check["extensions"]:
+             if ext["status"] == "output-limit":
+-                raise AnalysisLimit("output_limit", "subject", f"{ext['fact_type']}: output-limit")
++                raise output_limit(ext, rows)
+             if ext["status"] != "complete":
+                 raise ValueError(f"{ext['fact_type']}: {ext['status']}")
+             rows[ext["fact_type"]] = ext["rows"]
+@@ -2356,6 +2380,33 @@ def console_target(name, entries):
+     return f"{ep.module}:{ep.attr}"
+ 
+ 
++def static_identity(args, scenario, argv, revision, dirs, index):
++    identity = dict(snapshot=revision, source_dirs=list(map(str, dirs)))
++    if "revision" in args:
++        identity["revision"] = args["revision"]
++    if argv is not None:
++        identity.update(console=args["console"][0], argv=argv)
++    if scenario is not None:
++        names = (console_definition(index, name) for name in scenario["targets"])
++        targets = [{key: row[key] for key in ("target", "path", "line")} for row in names]
++        scenario_bytes = json.dumps(scenario, sort_keys=True, separators=(",", ":")).encode()
++        identity.update(targets=targets, scenario_digest=digest(scenario_bytes),
++                        query_mode=args["mode"], target_filter=args["target"])
++    return identity
++
++
++def analysis_failure(args, error, identity=None):
++    failure = dict(version=1, status="incomplete", scope=args.get("report_root", args["root"]),
++                   reason=str(error), failure_version=1, code=getattr(error, "code", "infrastructure"),
++                   failure_scope=getattr(error, "scope", "query"))
++    if identity is not None:
++        failure.update(identity)
++    limit = getattr(error, "limit", None)
++    if limit is not None and (args.get("explain_limits") or "scenario" in args):
++        failure["limit"] = limit
++    return failure
++
++
+ def report(args):
+     scenario = console_scenario(args["scenario"]) if "scenario" in args else None
+     if scenario is not None:
+@@ -2408,6 +2459,7 @@ def report(args):
+             target.startswith("file:") and target[5:] in idx.paths or
+             target.endswith(":<module>") and target.split(":")[0] in idx.modules):
+         raise AnalysisLimit("unsupported_target", "subject", f"unknown target: {target}")
++    identity = static_identity(args, scenario, argv, revision, dirs, idx)
+     audit = [] if args.get("verify_proofs") else None
+     results, gaps, roots = [], [], []
+     unproved = []
+@@ -2419,9 +2471,14 @@ def report(args):
+                 raise ValueError(f"unknown root: {entry}")
+             extraction = Extraction(idx, loaders)
+             invocation = [label.removeprefix("console:"), *argv] if argv is not None and label.startswith("console:") else None
+-            extraction.analyze(entry, argv=invocation, console=label.startswith("console:"))
+-            paths, unresolved, retained = infer(
+-                extraction, registries, target if args["mode"] == "reverse" else None, audit)
++            try:
++                extraction.analyze(entry, argv=invocation, console=label.startswith("console:"))
++                paths, unresolved, retained = infer(
++                    extraction, registries, target if args["mode"] == "reverse" else None, audit)
++            except ANALYSIS_ERRORS as error:
++                if scenario is None and not args.get("explain_limits"):
++                    raise
++                return analysis_failure(args, error, identity)
+             reached_gap_sites = {(extraction.owners.get(node, node), loc) for node, loc in unresolved}
+             retained = [row for row in retained if not row["register"].endswith(":<module>")
+                         or (row["read"], registries[row["register"], row["read"], row["handler"]][1]) in reached_gap_sites]
+@@ -2463,16 +2520,9 @@ def report(args):
+                                      reason="target-linked gap" if linked else reason,
+                                      target_gaps=[dict(owner=owner, site=loc, reason="decorated or deferred callable")
+                                                   for owner, loc in sorted(linked)]))
+-    out = dict(version=1, status="complete", snapshot=revision, model=digest(MODEL.read_bytes()),
++    out = dict(version=1, status="complete", model=digest(MODEL.read_bytes()),
+                extractor=digest(Path(__file__).read_bytes()), context=digest(raw), metadata=digest(pyproject),
+-               source_dirs=list(map(str, dirs)), roots=roots, results=results, gaps=gaps)
+-    if "revision" in args:
+-        out["revision"] = args["revision"]
+-    if argv is not None:
+-        out.update(console=args["console"][0], argv=argv)
+-    if scenario is not None:
+-        out["targets"] = [{k: row[k] for k in ("target", "path", "line")}
+-                          for name in scenario["targets"] for row in [console_definition(idx, name)]]
++               roots=roots, results=results, gaps=gaps, **identity)
+     if suggest:
+         out["dispatch_context"] = dispatch_context(idx, registrations, gaps)
+     if audit is not None:
+@@ -2518,9 +2568,8 @@ def report(args):
+ if __name__ == "__main__":
+     args = json.load(sys.stdin)
+     try:
+-        print(json.dumps(report(args), sort_keys=True))
+-    except (ValueError, TypeError, KeyError, SyntaxError, RuntimeError, OSError, ImportError, RecursionError) as error:
+-        print(json.dumps(dict(version=1, status="incomplete", scope=args["root"], reason=str(error), failure_version=1,
+-                              code=getattr(error, "code", "infrastructure"),
+-                              failure_scope=getattr(error, "scope", "query"))))
+-        sys.exit(2)
++        result = report(args)
++    except ANALYSIS_ERRORS as error:
++        result = analysis_failure(args, error)
++    print(json.dumps(result, sort_keys=True))
++    sys.exit(2 if result["status"] == "incomplete" else 0)
+diff --git a/tests/test_reach_evidence.py b/tests/test_reach_evidence.py
+index dc7495a..3f3f2e2 100644
+--- a/tests/test_reach_evidence.py
++++ b/tests/test_reach_evidence.py
+@@ -662,3 +662,61 @@ def test_console_report_distinguishes_trace_window_from_process_stdout(console_f
+     assert report["trace_window"] == "project-import-call-and-registered-shutdown-callbacks"
+     assert report["targets"][1]["observation"] == "unseen"
+     assert "scanned 2 words" in report["stdout"]
++
++
++@pytest.mark.parametrize("code", ["context_limit", "output_limit"])
++def test_gate_preserves_bounded_routing_for_typed_analysis_limits(comparison, monkeypatch, code):
++    original = ev.execute
++    expected = {"code": code, "reason": "controlled limit", "failure_scope": "subject"}
++    seen = []
++
++    def execute(python, script, request, cwd, *flags):
++        if script.name == "python_reach.py":
++            return {"version": 1, "status": "incomplete", "failure_version": 1,
++                    "limit": {"ceiling": 1000}, **expected}
++        if flags == ("--judge",):
++            seen.append(request["facts"]["bounded"])
++        return original(python, script, request, cwd, *flags)
++
++    monkeypatch.setattr(ev, "execute", execute)
++    monkeypatch.setattr(ev, "readiness", lambda worker, root: None)
++    initial = ev.verify(*comparison)
++    rows = initial["obligations"]
++    assert rows and all(row["static"] == expected for row in rows)
++    evidence = receipts(rows, head={"args": [2], "expect": 3})
++    assert ev.verify(*comparison, evidence=evidence)["ok"]
++    assert seen[-1] and {row["id"] for row in seen[-1]} == {row["id"] for row in rows}
++
++
++@pytest.mark.parametrize("outcome,expected", [(None, 2), ("false", 2), (False, 1), (True, 0)])
++def test_join_requires_a_measured_runtime_outcome(outcome, expected):
++    identity = dict(revision="pinned", snapshot="source", console="paper", scenario_digest="case",
++                    source_dirs=["src"], argv=[])
++    target = dict(target="paper.render:run", path="src/paper/render.py", line=1)
++    observed = dict(version=1, status="complete", exit=0, **identity,
++                    targets=[dict(target, observation="entered")])
++    if outcome is not None:
++        observed["outcome_matches"] = outcome
++    static = dict(version=1, status="complete", query_mode="forward", target_filter=None,
++                  results=[], gaps=[], targets=[target], **identity)
++    if expected == 2:
++        with pytest.raises(ValueError, match="outcome_matches"):
++            ev.join_console(observed, static)
++    else:
++        report, exit_code = ev.join_console(observed, static)
++        assert exit_code == expected and report["runtime"]["outcome_matches"] is outcome
++
++
++def test_join_retains_typed_failure_scope_and_version():
++    identity = dict(revision="pinned", snapshot="source", console="paper", scenario_digest="case",
++                    source_dirs=["src"], argv=[])
++    target = dict(target="paper.render:run", path="src/paper/render.py", line=1)
++    observed = dict(version=1, status="complete", outcome_matches=True, **identity,
++                    targets=[dict(target, observation="entered")])
++    static = dict(version=1, status="incomplete", query_mode="forward", target_filter=None, targets=[target],
++                  code="context_limit", failure_version=1, failure_scope="subject", **identity)
++    report, exit_code = ev.join_console(observed, static)
++    assert exit_code == 2
++    assert report["static"]["failure_version"] == 1
++    assert report["static"]["failure_scope"] == "subject"
++    assert report["targets"][0]["observation"] == "entered"
+diff --git a/tests/test_reachability.py b/tests/test_reachability.py
+index 220ec43..524c4c9 100644
+--- a/tests/test_reachability.py
++++ b/tests/test_reachability.py
+@@ -163,7 +163,7 @@ def test_local_controls_with_incomplete_evidence(project, tmp_path):
+         return folder / CLI.name
+ 
+     missing = mutated_cli("dropped", "self.evaluated.add((owner, loc))", "pass")
+-    bounded = mutated_cli("bounded", "max_rows=10000", "max_rows=1")
++    bounded = mutated_cli("bounded", "OUTPUT_LIMIT = 10000", "OUTPUT_LIMIT = 1")
+     for cli, reason in [(missing, "missing call disposition"), (bounded, "output-limit")]:
+         report = run(project, "candidates", cli=cli, code=2)
+         assert reason in report["reason"] and "candidates" not in report
+@@ -173,7 +173,7 @@ def test_local_controls_with_incomplete_evidence(project, tmp_path):
+     (many / "app.py").write_text(
+         "def hit(): pass\ndef unused(): pass\ndef start(obj):\n    hit()\n" +
+         "    obj.dynamic\n" * 40)
+-    limited = mutated_cli("gap-bound", "max_rows=10000", "max_rows=16")
++    limited = mutated_cli("gap-bound", "OUTPUT_LIMIT = 10000", "OUTPUT_LIMIT = 16")
+     full = run(many, "forward", "--entry", "app:start", cli=limited, code=2)
+     assert full["reason"] == "reachable_gap: output-limit"
+     for target, count in [("app:hit", 1), ("app:unused", 0)]:
+@@ -890,8 +890,14 @@ def test_console_prunes_before_context_allocation(console_source):
+         "import sys\n" + leaves + "def selected(): pass\n"
+         "def main():\n    if sys.argv[1:2] != ['light']:\n" + calls + "    selected()\n"
+     )
+-    wide = run(repo, "forward", "--console", "paper", code=2)
++    wide = run(repo, "forward", "--console", "paper", "--explain-limits", code=2)
+     assert wide["code"] == "context_limit"
++    limit = wide["limit"]
++    assert limit["ceiling"] == limit["contexts"] == 1000
++    assert limit["contributors"] == sorted(limit["contributors"], key=lambda row: (-row["count"], row["owner"]))
++    assert all(row["count"] == 1 for row in limit["contributors"])
++    assert limit["next"]["owner"].startswith("paper.cli:leaf_")
++    assert limit["next"]["site"].startswith("src/paper/cli.py:")
+     light = run(repo, "reverse", "--console", "paper", "--argv-json", '["light"]',
+                 "--target", "paper.cli:selected")
+     assert light["results"]
+@@ -927,7 +933,8 @@ def test_console_locally_bound_alias_negative_index_and_inequality(console_sourc
+ 
+ @requires_dispatch_gnd
+ @pytest.mark.parametrize("layout", ["dvtm", "dvtp", "sync"])
+-@pytest.mark.parametrize("case, target", [("render", "paper.render:run"), ("wrapped", "paper.wrapping:handler")])
++@pytest.mark.parametrize("case, target", [("render", "paper.render:run"), ("wrapped", "paper.wrapping:handler"),
++                                           ("mixed", "paper.scan:run")])
+ def test_pinned_static_scenario_through_delivery(console_source, layout, case, target):
+     repo, revision, scenarios = console_source
+     if layout == "sync":
+@@ -943,6 +950,10 @@ dest = "scripts/python_reach.py"
+ [[sync]]
+ source = "skills/components/scripts/python_reach.orm.json"
+ dest = "scripts/python_reach.orm.json"
++
++[[sync]]
++source = "skills/commit-checks"
++dest = ".devtools/commit-checks"
+ """)
+         subprocess.run([sys.executable, str(ROOT / "devtools/sync.py"), "apply",
+                         "--project", str(repo), "--source", str(ROOT), "--as-is"],
+@@ -953,6 +964,18 @@ dest = "scripts/python_reach.orm.json"
+     report = run(repo, "forward", "--revision", revision, "--scenario", str(scenarios / f"{case}.json"), cli=cli)
+     assert report["revision"] == revision
+     assert target in {row["target"] for row in report["results"]}
++    if case == "mixed":
++        scripts = repo / ".devtools/commit-checks/scripts" if layout == "sync" else (
++            ROOT / "plugins" / layout / "skills/commit-checks/scripts")
++        command = [sys.executable, str(scripts / "reach_evidence.py")]
++        runtime = subprocess.check_output(command + ["--observe-console", "--trusted-base", revision, "--revision",
++                                                      revision, "--scenario", str(scenarios / "mixed.json")], cwd=repo)
++        observed, analyzed = repo / "observed.json", repo / "analyzed.json"
++        observed.write_bytes(runtime)
++        analyzed.write_text(json.dumps(report))
++        joined = json.loads(subprocess.check_output(command + ["--join-console", "--observed", str(observed),
++                                                                "--analyzed", str(analyzed)], cwd=repo))
++        assert joined["targets"][0]["static"] == "unresolved"
+ 
+ 
+ @requires_dispatch_gnd
+@@ -1162,3 +1185,54 @@ def test_unsupported_console_wrapper_keeps_legacy_body_and_gap(tmp_path):
+     report = run(tmp_path, "reverse", "--console", "example", "--target", "app:handler")
+     assert report["results"]
+     assert any("decorat" in row["reason"] for row in report["gaps"])
++
++
++@requires_dispatch_gnd
++def test_console_full_report_joins_independent_lanes(console_source, tmp_path):
++    repo, revision, scenarios = console_source
++    scenario = scenarios / "mixed.json"
++    observe_tool = [sys.executable, str(ROOT / "skills/commit-checks/scripts/reach_evidence.py")]
++    runtime_file, static_file = tmp_path / "runtime.json", tmp_path / "static.json"
++    runtime = subprocess.run(observe_tool + ["--observe-console", "--trusted-base", revision, "--revision", revision,
++                                             "--scenario", str(scenario)], cwd=repo, capture_output=True)
++    assert runtime.returncode == 0, runtime.stdout
++    runtime_file.write_bytes(runtime.stdout)
++    static = run(repo, "forward", "--revision", revision, "--scenario", str(scenario))
++    static_file.write_text(json.dumps(static))
++    def join(expected):
++        result = subprocess.run(observe_tool + ["--join-console", "--observed", str(runtime_file),
++                                                "--analyzed", str(static_file)], cwd=repo, capture_output=True)
++        assert result.returncode == expected, (result.stdout, result.stderr)
++        return json.loads(result.stdout)
++    result = join(0)
++    assert {row["target"]: (row["observation"], row["static"]) for row in result["targets"]} == {
++        "paper.render:run": ("entered", "unresolved"), "paper.scan:run": ("unseen", "possible"),
++    }
++    static_file.write_text(json.dumps(static | {"targets": list(reversed(static["targets"]))}))
++    assert join(0)["targets"] == result["targets"]
++    for change in ({"revision": "0" * len(revision)}, {"argv": ["mixed", "scan"]},
++                   {"target_filter": "paper.scan:run"}, {"scenario_digest": "0" * 64}):
++        static_file.write_text(json.dumps(static | change))
++        assert join(2)["status"] == "incomplete"
++    without_engine = tmp_path / "without-gnd"
++    without_engine.write_text(f"#!/bin/sh\nexec '{sys.executable}' -S \"$@\"\n")
++    without_engine.chmod(0o755)
++    failed = run(repo, "forward", "--revision", revision, "--scenario", str(scenario),
++                 code=2, engine=without_engine)
++    assert failed["code"] == "infrastructure"
++    static_file.write_text(json.dumps(failed))
++    partial = join(2)
++    assert partial["status"] == "incomplete"
++    assert {row["observation"] for row in partial["targets"]} == {"entered", "unseen"}
++
++
++@requires_dispatch_gnd
++def test_reach_reports_actual_gnd_relation_limit(tmp_path):
++    (tmp_path / "app.py").write_text("def main():\n" + "    missing()\n" * 10001)
++    report = run(tmp_path, "forward", "--entry", "app:main", "--explain-limits", code=2)
++    assert report["code"] == "output_limit"
++    assert report["failure_scope"] == "subject"
++    limit = report["limit"]
++    assert limit["relation"] == "reachable_gap"
++    assert limit["bound"] == 10000
++    assert "relation_rows" not in limit

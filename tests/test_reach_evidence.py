@@ -1,6 +1,7 @@
 """End-to-end static inference and behavioral replay in immutable Git views."""
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -279,3 +280,467 @@ def test_lexical_import_targets(tmp_path, statement, call, expected):
     row = {"kind":"growth","path":"pkg/app.py","name":"f","anchors":[{"line":3}]}
     targets = ev.changed_calls(row,new,old)
     assert [target for target,_ in targets] == [expected]
+
+
+
+CONSOLE_CORPUS = ROOT / ".planning/milestones/python-command-reachability/notes/command-corpus"
+
+
+@pytest.fixture
+def console_fixture(tmp_path):
+    repo = tmp_path / "fixture"
+    shutil.copytree(CONSOLE_CORPUS / "project", repo)
+    git(repo, "init", "-q")
+    git(repo, "config", "user.name", "Fixture")
+    git(repo, "config", "user.email", "fixture@example.org")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "console fixture")
+    return repo, git(repo, "rev-parse", "HEAD")
+
+
+def observe(repo, revision, scenario_path, *, base=None, python=sys.executable, script=None):
+    return subprocess.run(
+        [python, str(script or SCRIPTS / "reach_evidence.py"), "--observe-console",
+         "--trusted-base", base or revision, "--revision", revision, "--scenario", str(scenario_path)],
+        cwd=repo, capture_output=True,
+    )
+
+
+def scenario(tmp_path, name="render", **changes):
+    case = json.loads((CONSOLE_CORPUS / "scenarios" / f"{name}.json").read_bytes())
+    case.update(changes)
+    path = tmp_path / "scenario.json"
+    path.write_text(json.dumps(case))
+    return path
+
+
+@pytest.mark.parametrize("name", ["render", "scan", "refusal", "wrapped", "guarded-on", "guarded-off", "mixed"])
+def test_console_corpus_matches_reference(console_fixture, name):
+    repo, revision = console_fixture
+    case_path = CONSOLE_CORPUS / "scenarios" / f"{name}.json"
+    case = json.loads(case_path.read_bytes())
+    answers = json.loads((CONSOLE_CORPUS / "answers.json").read_bytes())[name]
+    wrapper = subprocess.run(
+        [sys.executable, "-I", "reference.py", *case["argv"]],
+        cwd=repo, capture_output=True, text=True,
+    )
+    assert wrapper.returncode == case["expect_exit"]
+    assert wrapper.stdout == case["expect_stdout"]
+
+    result = observe(repo, revision, case_path)
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["status"] == "complete"
+    assert report["exit"] == wrapper.returncode
+    assert report["stdout"] == wrapper.stdout
+    assert [row["observation"] for row in report["targets"]] == answers
+
+
+def test_console_uses_pinned_sources_and_runtime_inputs(console_fixture, tmp_path):
+    repo, revision = console_fixture
+    worker = ev.load_worker(ev.worker_path())
+    expected_snapshot = worker.snapshot(worker.sources(repo, [Path("src")]))
+    (repo / "src/paper/render.py").write_text("raise AssertionError('dirty source')\n")
+    (repo / "inputs/sample.txt").write_text("dirty data\n")
+    result = observe(repo, revision, scenario(tmp_path))
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["revision"] == report["trusted_base"] == revision
+    assert report["snapshot"] == expected_snapshot
+    assert report["scope"] == "main-process-main-thread"
+    previous_binding = report["runtime_snapshot"]
+    git(repo, "restore", "src/paper/render.py")
+    updated = commit_file(repo, "inputs/sample.txt", "new data\n")
+    result = observe(repo, updated, scenario(tmp_path, expect_stdout="rendered new data\n"), base=revision)
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["snapshot"] == expected_snapshot
+    assert report["runtime_snapshot"] != previous_binding
+
+
+@pytest.mark.parametrize("result_field, wrong", [("expect_exit", 42), ("expect_stdout", "wrong")])
+def test_console_preserves_measurement_on_outcome_mismatch(console_fixture, tmp_path, result_field, wrong):
+    repo, revision = console_fixture
+    result = observe(repo, revision, scenario(tmp_path, **{result_field: wrong}))
+    report = json.loads(result.stdout)
+    assert result.returncode == 1 and report["status"] == "complete"
+    assert report["targets"][0]["observation"] == "entered"
+
+
+@pytest.mark.parametrize("kind", ["no-policy", "disabled", "redirected", "unknown", "duplicate", "ambiguous"])
+def test_console_refusals_precede_project_code(console_fixture, tmp_path, kind):
+    repo, base = console_fixture
+    app = repo / "src/paper/cli.py"
+    marker = tmp_path / "executed"
+    app.write_text(app.read_text() + f"\nPath({str(marker)!r}).touch()\n")
+    changed = {}
+    policy_file = repo / ".devtools/reachability.json"
+    if kind == "disabled":
+        enabled_policy = policy_file.read_text()
+        policy_file.write_text(enabled_policy.replace("true", "false"))
+        git(repo, "commit", "-qam", "disable trusted policy")
+        base = git(repo, "rev-parse", "HEAD")
+        policy_file.write_text(enabled_policy)
+    elif kind == "no-policy":
+        enabled_policy = policy_file.read_text()
+        git(repo, "rm", ".devtools/reachability.json")
+        git(repo, "commit", "-qm", "remove trusted policy")
+        base = git(repo, "rev-parse", "HEAD")
+        policy_file.parent.mkdir(exist_ok=True)
+        policy_file.write_text(enabled_policy)
+    elif kind == "redirected":
+        metadata = repo / "pyproject.toml"
+        metadata.write_text(metadata.read_text().replace("paper.cli:main", "paper.render:run"))
+    elif kind == "unknown":
+        changed["targets"] = ["paper.missing:run"]
+    elif kind == "duplicate":
+        changed["targets"] = ["paper.render:run", "paper.render:run"]
+    else:
+        app.write_text(app.read_text() + "\ndef main():\n    raise AssertionError\n")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "modified console snapshot")
+    revision = git(repo, "rev-parse", "HEAD")
+    result = observe(repo, revision, scenario(tmp_path, **changed), base=base)
+    assert result.returncode == 2, result.stderr
+    assert json.loads(result.stdout)["status"] == "incomplete"
+    assert not marker.exists()
+
+
+@pytest.mark.parametrize("operation", ["raise RuntimeError('broken')", "import os; os._exit(0)",
+                                      "sys.settrace(None); return 0",
+                                      "trace = sys.gettrace(); sys.settrace(None); sys.settrace(trace); return 0"])
+def test_console_unfinished_probe_has_no_negative_observations(console_fixture, tmp_path, operation):
+    repo, revision = console_fixture
+    original = (repo / "src/paper/cli.py").read_text()
+    updated = commit_file(repo, "src/paper/cli.py", original.replace(
+        "    if sys.argv", f"    {operation}\n    if sys.argv", 1
+    ))
+    result = observe(repo, updated, scenario(tmp_path), base=revision)
+    report = json.loads(result.stdout)
+    assert result.returncode == 2 and report["status"] == "incomplete"
+    assert {row["observation"] for row in report["targets"]} == {"unknown"}
+
+
+def test_console_process_stdout_and_system_exit(console_fixture, tmp_path):
+    repo, revision = console_fixture
+    original = (repo / "src/paper/cli.py").read_text()
+    updated = commit_file(repo, "src/paper/cli.py", original.replace(
+        "def main():", "def main():\n    import os, subprocess\n    os.write(1, b'descriptor\\r\\n')\n"
+        "    sys.stdout.buffer.write(b'buffer\\n')\n    sys.stdout.flush()\n"
+        "    subprocess.run([sys.executable, '-c', \"print('child')\"], check=True)\n"
+        "    raise SystemExit('refused')"
+    ))
+    case_path = scenario(tmp_path, expect_exit=1, expect_stdout="descriptor\r\nbuffer\nchild\n")
+    wrapper = subprocess.run([sys.executable, "-I", "reference.py", "render", "inputs/sample.txt"],
+                             cwd=repo, capture_output=True)
+    result = observe(repo, updated, case_path, base=revision)
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["exit"] == wrapper.returncode == 1
+    assert report["stdout"] == wrapper.stdout.decode("utf-8")
+
+
+def test_console_project_interpreter_and_preloaded_shadow(console_fixture, tmp_path):
+    repo, revision = console_fixture
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(tmp_path / "env")], check=True)
+    python = tmp_path / "env/bin/python"
+    site = Path(subprocess.check_output(
+        [python, "-I", "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True).strip())
+    (site / "console_only_dependency.py").write_text("PREFIX = 'project environment'\n")
+    original = (repo / "src/paper/cli.py").read_text()
+    updated = commit_file(repo, "src/paper/cli.py", "from console_only_dependency import PREFIX\n" + original.replace(
+        "def main():", "def main():\n    print(PREFIX)"
+    ))
+    case_path = scenario(tmp_path, expect_stdout="project environment\nrendered one two\n")
+    result = observe(repo, updated, case_path, base=revision, python=python)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["interpreter"]["executable"] == str(python)
+    (site / "paper").mkdir()
+    (site / "paper/__init__.py").write_text("")
+    (site / "paper/cli.py").write_text("def main(): return 0\n")
+    (site / "shadow.pth").write_text("import paper.cli\n")
+    result = observe(repo, updated, case_path, base=revision, python=python)
+    report = json.loads(result.stdout)
+    assert result.returncode == 2 and report["status"] == "incomplete"
+    assert all(row["observation"] == "unknown" for row in report["targets"])
+
+
+def test_console_renamed_fixture_and_space_argument(console_fixture, tmp_path):
+    repo, base = console_fixture
+    for path in sorted(repo.glob("src/paper/*.py")):
+        path.write_text(path.read_text().replace("paper", "folio").replace("def run(", "def process(")
+                        .replace(".run(", ".process("))
+    (repo / "src/paper").rename(repo / "src/folio")
+    for relative in ("reference.py", "pyproject.toml", ".devtools/reachability.json"):
+        path = repo / relative
+        path.write_text(path.read_text().replace("paper", "folio"))
+    (repo / "inputs/sample.txt").rename(repo / "inputs/spaced input.txt")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "rename fixture")
+    revision = git(repo, "rev-parse", "HEAD")
+    case = scenario(tmp_path, console="folio", argv=["render", "inputs/spaced input.txt"],
+                    targets=["folio.idle:process", "folio.render:process"])
+    result = observe(repo, revision, case)
+    assert result.returncode == 0, result.stderr
+    assert [row["observation"] for row in json.loads(result.stdout)["targets"]] == ["unseen", "entered"]
+
+
+@pytest.mark.parametrize("failure", ["timeout", "invalid-reply"])
+def test_console_control_failures_are_incomplete(console_fixture, monkeypatch, failure):
+    repo, revision = console_fixture
+    case = json.loads((CONSOLE_CORPUS / "scenarios/render.json").read_bytes())
+    run = subprocess.run
+
+    def fail_probe(args, **kwargs):
+        if "--console" not in args:
+            return run(args, **kwargs)
+        if failure == "timeout":
+            raise subprocess.TimeoutExpired(args, kwargs["timeout"])
+        Path(args[-1]).write_text("invalid")
+        return subprocess.CompletedProcess(args, 0, b"", b"")
+
+    monkeypatch.setattr(subprocess, "run", fail_probe)
+    report, exit_code = ev.observe_console(repo, trusted_base=revision, revision=revision, scenario=case)
+    assert exit_code == 2 and report["status"] == "incomplete"
+    assert {row["observation"] for row in report["targets"]} == {"unknown"}
+
+
+@pytest.mark.parametrize("layout", ["dvtm", "dvtp", "sync"])
+def test_console_from_each_delivery(console_fixture, tmp_path, layout):
+    repo, revision = console_fixture
+    if layout == "sync":
+        (repo / ".devtools.toml").write_text("""
+[[sync]]
+source = "skills/commit-checks"
+dest = ".devtools/commit-checks"
+
+[[sync]]
+source = "skills/components/scripts/python_reach.py"
+dest = "scripts/python_reach.py"
+
+[[sync]]
+source = "skills/components/scripts/python_reach.orm.json"
+dest = "scripts/python_reach.orm.json"
+""")
+        subprocess.run([sys.executable, str(ROOT / "devtools/sync.py"), "apply",
+                        "--project", str(repo), "--source", str(ROOT), "--as-is"],
+                       check=True, capture_output=True)
+        script = repo / ".devtools/commit-checks/scripts/reach_evidence.py"
+    else:
+        script = ROOT / "plugins" / layout / "skills/commit-checks/scripts/reach_evidence.py"
+    result = observe(repo, revision, scenario(tmp_path), script=script)
+    assert result.returncode == 0, result.stderr
+    assert [row["observation"] for row in json.loads(result.stdout)["targets"]] == [
+        "entered", "unseen", "unseen",
+    ]
+
+
+def test_console_runs_once_and_does_not_trace_children(console_fixture, tmp_path):
+    repo, base = console_fixture
+    marker = tmp_path / "invocations"
+    original = (repo / "src/paper/cli.py").read_text()
+    replacement = (
+        "def main():\n"
+        "    import subprocess\n"
+        "    with Path(sys.argv[3]).open('a') as count:\n"
+        "        count.write('entered\\n')\n"
+        "    subprocess.run([sys.executable, '-I', '-c', "
+        "'import sys; sys.path.insert(0, \"src\"); from paper.scan import run; "
+        "from pathlib import Path; run(Path(\"inputs/sample.txt\"))'], check=True)"
+    )
+    updated = commit_file(repo, "src/paper/cli.py", original.replace("def main():", replacement))
+    case = scenario(tmp_path, argv=["render", "inputs/sample.txt", str(marker)],
+                    expect_stdout="scanned 2 words\nrendered one two\n")
+    result = observe(repo, updated, case, base=base)
+    assert result.returncode == 0, result.stderr
+    assert marker.read_text() == "entered\n"
+    report = json.loads(result.stdout)
+    assert [row["observation"] for row in report["targets"]] == ["entered", "unseen", "unseen"]
+
+
+def test_static_console_query_does_not_import_project(console_fixture, tmp_path):
+    repo, _ = console_fixture
+    marker = tmp_path / "imported"
+    source = repo / "src/paper/cli.py"
+    source.write_text(source.read_text() + f"\nPath({str(marker)!r}).touch()\n")
+    result = ev.execute(ev.python_for_gnd(), ev.worker_path(), {
+        "root": str(repo), "source_dir": ["src"], "mode": "forward", "profile": "selected",
+        "context": None, "target": None, "console": ["paper"], "script": [], "entry": [],
+    }, repo)
+    assert result["status"] == "complete"
+    assert not marker.exists()
+
+
+@pytest.mark.parametrize("argument, expected", [(r"C:\0dir", 0), ("hidden\0token", 2)])
+def test_console_rejects_only_actual_nul(console_fixture, tmp_path, argument, expected):
+    repo, revision = console_fixture
+    result = observe(repo, revision, scenario(tmp_path, argv=["render", "inputs/sample.txt", argument]))
+    assert result.returncode == expected, result.stderr
+
+
+def test_console_traces_project_shutdown_callbacks(console_fixture, tmp_path):
+    repo, revision = console_fixture
+    original = (repo / "src/paper/cli.py").read_text()
+    updated = commit_file(repo, "src/paper/cli.py", original.replace(
+        "def main():", "def main():\n    import atexit\n    from paper.scan import run\n"
+        "    atexit.register(run, Path('inputs/sample.txt'))"
+    ))
+    result = observe(repo, updated, scenario(tmp_path, expect_stdout="rendered one two\nscanned 2 words\n"),
+                     base=revision)
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert [row["observation"] for row in report["targets"]] == ["entered", "entered", "unseen"]
+
+
+def test_console_uses_standard_library_before_project_paths(console_fixture, tmp_path):
+    repo, revision = console_fixture
+    (repo / "src/calendar.py").write_text("print('shadow calendar')\n")
+    original = (repo / "src/paper/cli.py").read_text()
+    updated = commit_file(repo, "src/paper/cli.py", "import calendar\n" + original)
+    result = observe(repo, updated, scenario(tmp_path), base=revision)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["stdout"] == "rendered one two\n"
+
+
+def test_console_rejects_preloaded_non_target_module(console_fixture, tmp_path):
+    repo, revision = console_fixture
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(tmp_path / "env")], check=True)
+    python = tmp_path / "env/bin/python"
+    site = Path(subprocess.check_output(
+        [python, "-I", "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True).strip())
+    (site / "leaked_renderer.py").write_text(
+        "import sys, types\n"
+        "module = types.ModuleType('paper.render')\n"
+        "module.__file__ = __file__\n"
+        "def run(path):\n"
+        "    from paper.scan import run as scan\n"
+        "    return scan(path)\n"
+        "module.run = run\n"
+        "sys.modules['paper.render'] = module\n"
+    )
+    (site / "preload.pth").write_text("import leaked_renderer\n")
+    result = observe(repo, revision, scenario(tmp_path, targets=["paper.scan:run", "paper.idle:run"],
+                                              expect_stdout="scanned 2 words\n"), python=python)
+    assert result.returncode == 2, result.stderr
+    report = json.loads(result.stdout)
+    assert report["status"] == "incomplete"
+    assert "paper.render" in report["reason"]
+
+
+def test_console_keeps_binary_stdout_as_observation(console_fixture, tmp_path):
+    repo, revision = console_fixture
+    original = (repo / "src/paper/cli.py").read_text()
+    updated = commit_file(repo, "src/paper/cli.py", original.replace(
+        "def main():", "def main():\n    import os\n    os.write(1, b'\\xe9')"
+    ))
+    case = scenario(tmp_path)
+    data = json.loads(case.read_bytes())
+    del data["expect_stdout"]
+    case.write_text(json.dumps(data))
+    result = observe(repo, updated, case, base=revision)
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["status"] == "complete"
+    assert report["stdout"] is None and report["stdout_base64"] == "6XJlbmRlcmVkIG9uZSB0d28K"
+    assert report["targets"][0]["observation"] == "entered"
+
+
+def test_console_report_distinguishes_trace_window_from_process_stdout(console_fixture, tmp_path):
+    repo, revision = console_fixture
+    original = (repo / "src/paper/cli.py").read_text()
+    updated = commit_file(repo, "src/paper/cli.py", original + (
+        "\nfrom paper.scan import run as scan\n"
+        "class Closer:\n"
+        "    def __del__(self, run=scan, path=Path('inputs/sample.txt')):\n"
+        "        run(path)\n"
+        "KEEP = Closer()\n"
+    ))
+    case = scenario(tmp_path, expect_stdout="rendered one two\nscanned 2 words\n")
+    result = observe(repo, updated, case, base=revision)
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["trace_window"] == "project-import-call-and-registered-shutdown-callbacks"
+    assert report["targets"][1]["observation"] == "unseen"
+    assert "scanned 2 words" in report["stdout"]
+
+
+@pytest.mark.parametrize("code", ["context_limit", "output_limit"])
+def test_gate_preserves_bounded_routing_for_typed_analysis_limits(comparison, monkeypatch, code):
+    original = ev.execute
+    expected = {"code": code, "reason": "controlled limit", "failure_scope": "subject"}
+    seen = []
+
+    def execute(python, script, request, cwd, *flags):
+        if script.name == "python_reach.py":
+            return {"version": 1, "status": "incomplete", "failure_version": 1,
+                    "limit": {"ceiling": 1000}, **expected}
+        if flags == ("--judge",):
+            seen.append(request["facts"]["bounded"])
+        return original(python, script, request, cwd, *flags)
+
+    monkeypatch.setattr(ev, "execute", execute)
+    monkeypatch.setattr(ev, "readiness", lambda worker, root: None)
+    initial = ev.verify(*comparison)
+    rows = initial["obligations"]
+    assert rows and all(row["static"] == expected for row in rows)
+    evidence = receipts(rows, head={"args": [2], "expect": 3})
+    assert ev.verify(*comparison, evidence=evidence)["ok"]
+    assert seen[-1] and {row["id"] for row in seen[-1]} == {row["id"] for row in rows}
+
+
+@pytest.mark.parametrize("outcome,expected", [(None, 2), ("false", 2), (False, 1), (True, 0)])
+def test_join_requires_a_measured_runtime_outcome(outcome, expected):
+    identity = dict(revision="pinned", snapshot="source", console="paper", scenario_digest="case",
+                    source_dirs=["src"], argv=[])
+    target = dict(target="paper.render:run", path="src/paper/render.py", line=1)
+    observed = dict(version=1, status="complete", exit=0, **identity,
+                    targets=[dict(target, observation="entered")])
+    if outcome is not None:
+        observed["outcome_matches"] = outcome
+    static = dict(version=1, status="complete", query_mode="forward", target_filter=None,
+                  results=[], gaps=[], targets=[target], **identity)
+    if expected == 2:
+        with pytest.raises(ValueError, match="outcome_matches"):
+            ev.join_console(observed, static)
+    else:
+        report, exit_code = ev.join_console(observed, static)
+        assert exit_code == expected and report["runtime"]["outcome_matches"] is outcome
+
+
+def test_join_retains_typed_failure_scope_and_version():
+    identity = dict(revision="pinned", snapshot="source", console="paper", scenario_digest="case",
+                    source_dirs=["src"], argv=[])
+    target = dict(target="paper.render:run", path="src/paper/render.py", line=1)
+    observed = dict(version=1, status="complete", outcome_matches=True, **identity,
+                    targets=[dict(target, observation="entered")])
+    static = dict(version=1, status="incomplete", query_mode="forward", target_filter=None, targets=[target],
+                  code="context_limit", failure_version=1, failure_scope="subject", **identity)
+    report, exit_code = ev.join_console(observed, static)
+    assert exit_code == 2
+    assert report["static"]["failure_version"] == 1
+    assert report["static"]["failure_scope"] == "subject"
+    assert report["targets"][0]["observation"] == "entered"
+
+
+@pytest.mark.parametrize("lane", ["runtime", "static"])
+def test_join_preserves_diagnostics_for_unbound_lanes(lane):
+    identity = dict(revision="pinned", snapshot="source", console="paper", scenario_digest="case",
+                    source_dirs=["src"], argv=[])
+    target = dict(target="paper.render:run", path="src/paper/render.py", line=1)
+    observed = dict(version=1, status="complete", outcome_matches=True, **identity,
+                    targets=[dict(target, observation="entered")])
+    static = dict(version=1, status="complete", query_mode="forward", target_filter=None,
+                  results=[], gaps=[], targets=[target], **identity)
+    incomplete = dict(version=1, status="incomplete", code="infrastructure", reason="pre-binding failure")
+    if lane == "runtime":
+        observed = incomplete
+    else:
+        static = incomplete
+    report, exit_code = ev.join_console(observed, static)
+    assert exit_code == 2
+    assert report[lane]["reason"] == "pre-binding failure"
+    assert report[lane]["code"] == "infrastructure"
+    assert lane in report["reason"]
+    if lane == "static":
+        assert report["runtime"]["targets"][0]["observation"] == "entered"
+    assert not report["targets"]
