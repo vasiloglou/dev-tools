@@ -1,0 +1,34 @@
+{
+  "base": null,
+  "claims": [
+    "C1 establishes testable source contracts and limits",
+    "C2 establishes auditable backfill with visible coverage",
+    "C3 establishes explicit phase attribution for new activity",
+    "C4 reconciles token rollups and optional priced scenarios",
+    "C5 documents and ships the supported workflow"
+  ],
+  "created": "2026-12-06T22:41:29.308655+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/development-token-accounting-plan.md",
+      "sha256": "03ada4a5ff132e50bf1d7d62a6f62da3f3ec1d33604222880557ae5b97ec510b"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/research.md",
+      "sha256": "6b983ffbc590154b6a9b05af9533ce08e4b004114da3d7f15fa3c62d9afbf38d"
+    },
+    {
+      "path": ".planning/milestones/development-token-accounting/notes/phase-1-spec.md",
+      "sha256": "7ae9c0538cab27b3f62f72bfe176913f4af770b957a0691ee0e2a80439b8a618"
+    }
+  ],
+  "head": "3540719c0668f6b30f248612e602f48d4d8be8f1",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can this plan's phase gates establish defensible token accounting for new and historical development, and which changes, if any, does the owner need to consider at the plan gate?",
+  "subject": "plan",
+  "version": 1
+}
