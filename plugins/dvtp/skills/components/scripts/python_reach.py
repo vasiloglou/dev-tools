@@ -2395,9 +2395,9 @@ def static_identity(args, scenario, argv, revision, dirs, index):
     return identity
 
 
-def analysis_failure(args, error, identity=None):
+def analysis_failure(args, error, identity=None, *, code="infrastructure"):
     failure = dict(version=1, status="incomplete", scope=args.get("report_root", args["root"]),
-                   reason=str(error), failure_version=1, code=getattr(error, "code", "infrastructure"),
+                   reason=str(error), failure_version=1, code=getattr(error, "code", code),
                    failure_scope=getattr(error, "scope", "query"))
     if identity is not None:
         failure.update(identity)
@@ -2408,10 +2408,16 @@ def analysis_failure(args, error, identity=None):
 
 
 def report(args):
-    scenario = console_scenario(args["scenario"]) if "scenario" in args else None
-    if scenario is not None:
-        args = args | {"console": [scenario["console"]], "argv": scenario["argv"]}
-    argv = console_argv(args["argv"]) if "argv" in args else None
+    argv = None
+    try:
+        scenario = console_scenario(args["scenario"]) if "scenario" in args else None
+        if scenario is not None:
+            argv = scenario["argv"]
+            args = args | {"console": [scenario["console"]], "argv": argv}
+        elif "argv" in args:
+            argv = console_argv(args["argv"])
+    except ValueError as error:
+        return analysis_failure(args, error, code="invalid_input")
     root = Path(args["root"])
     dirs = [relative(d) for d in args["source_dir"]] or [Path("src") if (root / "src").is_dir() else Path(".")]
     data = sources(root, dirs)

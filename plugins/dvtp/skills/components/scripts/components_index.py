@@ -2827,9 +2827,8 @@ def reach_relative(value):
     return path
 
 
-def pinned_reach_view(root, dest, ref, payload):
+def pinned_reach_view(root, dest, commit, payload):
     """Write the immutable inputs read by the source-only worker."""
-    commit = git_bytes(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
     names = list(tree_files(root, commit))
     default = "src" if any(Path(name).parent.is_relative_to("src") for name in names) else "."
     dirs = list(map(reach_relative, payload["source_dir"] or [default]))
@@ -2867,6 +2866,15 @@ def run_reach_query(args):
                 raise ValueError("explicit argv requires exactly one console")
             payload["argv"] = json.loads(argv_json)
         failure_code = "infrastructure"
+        if ref is not None:
+            revision = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "--verify", "--end-of-options", ref + "^{commit}"],
+                capture_output=True, text=True,
+            )
+            if revision.returncode:
+                failure_code = "invalid_input"
+                raise ValueError(f"cannot resolve revision {ref!r}: {revision.stderr.strip()}")
+            ref = revision.stdout.strip()
         with tempfile.TemporaryDirectory() if ref is not None else nullcontext() as view:
             if view is not None:
                 payload = pinned_reach_view(root, Path(view).resolve(), ref, payload)

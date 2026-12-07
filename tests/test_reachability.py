@@ -1107,7 +1107,8 @@ def test_forwarded_handler_from_shared_console_fixture(console_source, case):
     rows = [item for item in report["results"] if item["target"] == "paper.wrapping:handler"]
     assert [row["target"] for row in rows] == answers["possible"]
     if rows:
-        assert set(answers["sites"].values()) <= set(rows[0]["sites"])
+        wrapper_spans = {span for span in rows[0]["sites"] if span.startswith("src/paper/wrapping.py:")}
+        assert wrapper_spans == set(answers["sites"].values())
     assert not report["gaps"]
 
 
@@ -1245,6 +1246,26 @@ def test_console_full_report_joins_independent_lanes(console_source, tmp_path):
 ])
 def test_reach_reports_invalid_query_input(tmp_path, flags, reason):
     report = run(tmp_path, *flags, code=2)
+    assert report["code"] == "invalid_input" and report["failure_scope"] == "query"
+    assert reason in report["reason"]
+
+
+def test_reach_reports_invalid_revision(console_source):
+    repo, _, _ = console_source
+    report = run(repo, "forward", "--console", "paper", "--revision", "missing-test-ref", code=2)
+    assert report["code"] == "invalid_input"
+    assert "missing-test-ref" in report["reason"]
+
+
+@pytest.mark.parametrize("case", ["scenario", "argv"])
+def test_reach_reports_invalid_decoded_console_input(tmp_path, case):
+    if case == "scenario":
+        scenario = tmp_path / "scenario.json"
+        scenario.write_text(json.dumps(dict(version=2, console="paper", argv=[], targets=[], expect_exit=0)))
+        flags, reason = ("--scenario", str(scenario)), "scenario version 1"
+    else:
+        flags, reason = ("--console", "paper", "--argv-json", '{"a":1}'), "argv must contain strings"
+    report = run(tmp_path, "forward", *flags, code=2)
     assert report["code"] == "invalid_input" and report["failure_scope"] == "query"
     assert reason in report["reason"]
 

@@ -454,9 +454,9 @@ Generate and search the component catalog using source ASTs, never package impor
 | `review(root, areas, everything) -> list[str]` | function | 2565 | Leads for a review of the index. Each one is a place to look, not a finding. |
 | `show(root, name) -> list[str]` | function | 2767 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
 | `reach_relative(value)` | function | 2823 | (no docstring) |
-| `pinned_reach_view(root, dest, ref, payload)` | function | 2830 | Write the immutable inputs read by the source-only worker. |
-| `run_reach_query(args)` | function | 2852 | (no docstring) |
-| `main(argv) -> int` | function | 2886 | (no docstring) |
+| `pinned_reach_view(root, dest, commit, payload)` | function | 2830 | Write the immutable inputs read by the source-only worker. |
+| `run_reach_query(args)` | function | 2851 | (no docstring) |
+| `main(argv) -> int` | function | 2894 | (no docstring) |
 
 ## skills.components.scripts.python_reach — `skills/components/scripts/python_reach.py`
 Components: components.reach
@@ -571,7 +571,7 @@ Extract bounded Python source facts for a root-local GND reachability query.
 | `console_entries(root)` | function | 2368 | Read the project script mapping and the bytes that define it. |
 | `console_target(name, entries)` | function | 2375 | Resolve a console script to an indexed module-level function. |
 | `static_identity(args, scenario, argv, revision, dirs, index)` | function | 2383 | (no docstring) |
-| `analysis_failure(args, error, identity)` | function | 2398 | (no docstring) |
+| `analysis_failure(args, error, identity, *, code)` | function | 2398 | (no docstring) |
 | `report(args)` | function | 2410 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
