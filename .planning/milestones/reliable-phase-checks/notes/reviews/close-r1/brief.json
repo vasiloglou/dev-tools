@@ -1,0 +1,75 @@
+{
+  "base": null,
+  "claims": [
+    "Each of the five phase criteria groups has a completed record and the repaired integrated checkout has a complete local suite exit.",
+    "The initial full-suite failures and the historical no-receipt recovery residual are represented accurately."
+  ],
+  "created": "2026-12-07T04:28:29.751068+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/reliable-phase-checks-plan.md",
+      "sha256": "ef19d83baefbe1ff72572a322f6b3037d6e2c7cddf31f087a14f03b603c6cf23"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/001-plan.md",
+      "sha256": "00d12218c437b1eb7fdb3502cab9e9d9782694c64741cce9a24c67a4a60056d9"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/002-phase-1.md",
+      "sha256": "a856341f1201b189e2ea0c52b31c706591abd9028ae31244dfc6c615e675a7c4"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/003-phase-2.md",
+      "sha256": "f7e764a02935600fb459273a0d42f326c3f0e32884e4889b023848e57843e73a"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/004-phase-3.md",
+      "sha256": "593b4b03faae4dd3b554c37c0674f1b33a8b490a601f4dc7b1e55eef8d50d17e"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/005-phase-4.md",
+      "sha256": "e5a9a0429cb2ae897b00aef1492188854d72f018cd39cb7800c0e34245644e71"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/006-phase-5.md",
+      "sha256": "78916113b0a90eb353b2efbf87e0789d2e16ab64970b40813c503eb9db4e537d"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/007-close-repair.md",
+      "sha256": "510e2d4f9ad12c21d1361a88658530c1228bb06957b9bebfbd98311183dfa390"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/close-tests.txt",
+      "sha256": "0a062db21d8cb97f45ba1b57a3e0fb4b40ccac543ba9200275be9b483b57ebf3"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/close-repair-tests.txt",
+      "sha256": "3c2f7e3a33c097d769831bbe14fcabb4e783ca7da1880eb07475510c6c47d2d4"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/close-verification.json",
+      "sha256": "71ef0ebca0a610bc31eaa8f1daacbbc925fd0d8e274be13b20236a830a94400d"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/close-sweep.md",
+      "sha256": "7eda2815367e7f2372dc7f8b4173c08b5efe15623f04a9e999cbbf0cd03763fc"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/reviews/plan-r1/FINDINGS.md",
+      "sha256": "83a1ad58d87a438afd2190bd5384037b957ba0329f10375ade9467778c08881f"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "83ee827dda1c6fa861ddbd2a433b2505c21b77f9856c304b35756cf661764413"
+    }
+  ],
+  "head": "d3f4fe6277d3e65912f9f3dabaadabf69c17d249",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Do the local milestone records, recorded gate exits and question dispositions substantiate closure, and which concrete claims remain unsupported?",
+  "subject": "close",
+  "version": 1
+}
