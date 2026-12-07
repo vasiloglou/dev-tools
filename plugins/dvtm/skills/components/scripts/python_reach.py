@@ -1313,6 +1313,21 @@ def interrupted_bindings(env, statements):
     return {key: BOUND if key in affected else value for key, value in env.items() if key not in removed}
 
 
+def expression_writes(node):
+    """Walrus targets in the evaluated header, stopping at separately evaluated suites."""
+    pending = list(ast.iter_child_nodes(node))
+    while pending:
+        item = pending.pop()
+        if isinstance(item, (ast.stmt, ast.ExceptHandler, ast.withitem, ast.match_case)):
+            continue
+        if isinstance(item, ast.NamedExpr):
+            yield item.target.id
+        if isinstance(item, ast.Lambda):
+            pending.append(item.args)  # Defaults execute now. The lambda body has its own scope.
+        else:
+            pending.extend(ast.iter_child_nodes(item))
+
+
 def possible_module_bindings(tree, name, package):
     """Collect lexical module writes, including conditional ones, without entering inner scopes."""
     possible = set()
@@ -1322,6 +1337,7 @@ def possible_module_bindings(tree, name, package):
         node = pending.pop()
         if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
             possible.add(node.name)
+            possible.update(expression_writes(node))
             continue
         if isinstance(node, ast.ImportFrom):
             try:
@@ -1346,12 +1362,14 @@ def possible_module_bindings(tree, name, package):
     return possible, stars
 
 
-def forget_assignment_expressions(env, expressions):
+def forget_assignment_expressions(env, node):
     """Evaluation may replace an existing binding, including on a short-circuited path."""
-    for expression in expressions:
-        for node in ast.walk(expression):
-            if isinstance(node, ast.NamedExpr) and node.target.id in env:
-                env[node.target.id] = BOUND
+    targets = expression_writes(node)
+    if isinstance(node, ast.NamedExpr):
+        targets = (node.target.id, *targets)
+    for name in targets:
+        if name in env:
+            env[name] = BOUND
 
 
 class CleanupBindings:
@@ -1414,7 +1432,7 @@ class CleanupBindings:
     def suite(self, body, initial, package, observe=False):
         env = initial.copy()
         for node in body:
-            forget_assignment_expressions(env, (item for item in ast.iter_child_nodes(node) if isinstance(item, ast.expr)))
+            forget_assignment_expressions(env, node)
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 env[node.name] = BOUND
             elif isinstance(node, ast.Import):
@@ -1486,7 +1504,7 @@ class CleanupBindings:
                     matched = unmatched.copy()
                     matched.update(dict.fromkeys(writes([case.pattern]), BOUND))
                     if case.guard:
-                        forget_assignment_expressions(matched, [case.guard])
+                        forget_assignment_expressions(matched, case.guard)
                     paths.append(self.suite(case.body, matched, package, observe))
                     # Captures may already have run when a pattern or its guard fails.
                     changes = [case.pattern] + ([case.guard] if case.guard is not None else [])
@@ -1497,6 +1515,8 @@ class CleanupBindings:
                 normal = self.suite(node.body, env, package, observe)
                 exits = [self.suite(node.orelse, normal, package, observe)]
                 for handler in node.handlers:
+                    if handler.type:
+                        forget_assignment_expressions(interrupted, handler.type)
                     start = (interrupted_bindings(interrupted, node.handlers) if isinstance(node, ast.TryStar)
                              else interrupted.copy())
                     if handler.name:
@@ -1513,7 +1533,7 @@ class CleanupBindings:
             elif isinstance(node, (ast.With, ast.AsyncWith)):
                 inside = env.copy()
                 for item in node.items:
-                    forget_assignment_expressions(inside, [item.context_expr])
+                    forget_assignment_expressions(inside, item.context_expr)
                     if observe:
                         self.at[item.context_expr] = inside.copy()
                     if item.optional_vars:
@@ -1543,6 +1563,10 @@ class CleanupBindings:
             explicit = exports.get("__all__")
             if explicit and explicit[0] == "exports" and member not in explicit[1]:
                 continue
+            if explicit and (explicit[0] == "exports" or "__getattr__" in exports
+                             or "__getattr__" in self.possible.get(source, ((), ()))[0]):
+                # An explicit export list uses attribute lookup, including __getattr__.
+                return True
             if member.startswith("_") and not explicit:
                 continue
             if (not exports and source not in self.possible and source.split(".")[0] not in sys.stdlib_module_names):

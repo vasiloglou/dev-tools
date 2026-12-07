@@ -482,3 +482,26 @@ def entry(path):
                     os.unlink(handle.name)
 """
     test_reproduced_safety_review_findings(tmp_path, source, TEMPORARY, "unresolved")
+
+
+@pytest.mark.parametrize("export_list", ["['errors']", "('x',) + ('errors',)"])
+def test_star_export_can_invoke_dynamic_lookup(tmp_path, export_list):
+    package = tmp_path / "exports"
+    package.mkdir()
+    (package / "__init__.py").write_text("from .other import *\n")
+    (package / "other.py").write_text(f"__all__ = {export_list}\nx = 1\ndef __getattr__(name): return None\n")
+    (package / "errors.py").write_text("class Hidden(Exception): pass\n")
+    test_cleanup_binding_paths(tmp_path, "from exports import errors", "pass", "errors.Hidden", "unresolved")
+
+
+@pytest.mark.parametrize("header", [
+    "try: raise ValueError\n    except (socket := ValueError): pass",
+    "def h(*, x=(socket := path)): pass",
+    "class K(metaclass=(socket := type)): pass",
+])
+def test_nested_header_expression_rebinds_import(tmp_path, header):
+    test_cleanup_binding_paths(tmp_path, "", "import socket\n    " + header, "socket.timeout", "unresolved")
+
+
+def test_default_expression_can_shadow_child_module(tmp_path):
+    test_possible_export_blocks_submodule_fallback(tmp_path, "def h(x=(errors := None)): pass")

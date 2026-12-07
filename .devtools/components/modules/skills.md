@@ -512,25 +512,26 @@ Extract bounded Python source facts for a root-local GND reachability query.
 | `merge_bindings(paths)` | function | 1284 | A name must exist on every path. Its value may differ across paths. |
 | `assigned_names(target)` | function | 1293 | (no docstring) |
 | `interrupted_bindings(env, statements)` | function | 1303 | A failed reassignment can change identity, but deletion can unbind a name. |
-| `possible_module_bindings(tree, name, package)` | function | 1316 | Collect lexical module writes, including conditional ones, without entering inner scopes. |
-| `forget_assignment_expressions(env, expressions)` | function | 1349 | Evaluation may replace an existing binding, including on a short-circuited path. |
-| `CleanupBindings` | class | 1357 | Definite bindings on completion and at entry to each suppress call. |
-| `CleanupBindings.namespace(self, name)` | method | 1367 | (no docstring) |
-| `CleanupBindings.read_namespace(self, name)` | method | 1380 | (no docstring) |
-| `CleanupBindings.suite(self, body, initial, package, observe)` | method | 1414 | (no docstring) |
-| `CleanupBindings.possible_attribute(self, owner, member, seen, *, via_star)` | method | 1530 | (no docstring) |
-| `CleanupBindings.package_attribute(self, owner, member, allow_submodule)` | method | 1556 | (no docstring) |
-| `CleanupBindings.ready(self, arg, env)` | method | 1568 | (no docstring) |
-| `native_stdlib_exports(name)` | function | 1596 | (no docstring) |
-| `temporary_cleanup(body, aliases, names, bindings)` | function | 1614 | (no docstring) |
-| `temporary_protected(node, parents, aliases, names, types, bindings)` | function | 1659 | (no docstring) |
-| `temporary_source(call)` | function | 1681 | (no docstring) |
-| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 1686 | (no docstring) |
-| `temporary_effect(function, acquire, parents, external, names, bindings)` | function | 1720 | (no docstring) |
-| `known_builtin_boundary(call, names)` | function | 1779 | (no docstring) |
-| `safety_report(args, root, dirs, revision, idx)` | function | 1785 | (no docstring) |
-| `declarations(context, idx, registrations)` | function | 1872 | (no docstring) |
-| `report(args)` | function | 1935 | (no docstring) |
+| `expression_writes(node)` | function | 1316 | Walrus targets in the evaluated header, stopping at separately evaluated suites. |
+| `possible_module_bindings(tree, name, package)` | function | 1331 | Collect lexical module writes, including conditional ones, without entering inner scopes. |
+| `forget_assignment_expressions(env, node)` | function | 1365 | Evaluation may replace an existing binding, including on a short-circuited path. |
+| `CleanupBindings` | class | 1375 | Definite bindings on completion and at entry to each suppress call. |
+| `CleanupBindings.namespace(self, name)` | method | 1385 | (no docstring) |
+| `CleanupBindings.read_namespace(self, name)` | method | 1398 | (no docstring) |
+| `CleanupBindings.suite(self, body, initial, package, observe)` | method | 1432 | (no docstring) |
+| `CleanupBindings.possible_attribute(self, owner, member, seen, *, via_star)` | method | 1550 | (no docstring) |
+| `CleanupBindings.package_attribute(self, owner, member, allow_submodule)` | method | 1580 | (no docstring) |
+| `CleanupBindings.ready(self, arg, env)` | method | 1592 | (no docstring) |
+| `native_stdlib_exports(name)` | function | 1620 | (no docstring) |
+| `temporary_cleanup(body, aliases, names, bindings)` | function | 1638 | (no docstring) |
+| `temporary_protected(node, parents, aliases, names, types, bindings)` | function | 1683 | (no docstring) |
+| `temporary_source(call)` | function | 1705 | (no docstring) |
+| `unmodeled_temporary_use(function, acquire, parents, handle, aliases, names)` | function | 1710 | (no docstring) |
+| `temporary_effect(function, acquire, parents, external, names, bindings)` | function | 1744 | (no docstring) |
+| `known_builtin_boundary(call, names)` | function | 1803 | (no docstring) |
+| `safety_report(args, root, dirs, revision, idx)` | function | 1809 | (no docstring) |
+| `declarations(context, idx, registrations)` | function | 1896 | (no docstring) |
+| `report(args)` | function | 1959 | (no docstring) |
 
 ## skills.components.scripts.rules_check — `skills/components/scripts/rules_check.py`
 Components: components.rules
