@@ -1,5 +1,7 @@
 # dev-tools milestone roadmap
 
+Browse the [milestone directory](milestones/) for each milestone’s plan and records. Work awaiting integration can also be found in the [open pull requests](https://github.com/vasiloglou/dev-tools/pulls).
+
 ## Python reachability
 
 The next milestone extends the analysis from a registered handler to a specific console invocation. Each milestone plan owns its phase criteria and owner gates.
