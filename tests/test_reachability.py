@@ -1,4 +1,5 @@
 """Black-box controls for the installed Python reachability query."""
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,11 @@ CLI = ROOT / "skills/components/scripts/components_index.py"
 # CI installs GND as an isolated uv tool. Its executable lives beside its Python.
 gnd = shutil.which("gnd")
 ENGINE = os.environ.get("GND_PYTHON", str(Path(gnd).resolve().with_name("python")) if gnd else sys.executable)
+
+requires_dispatch_gnd = pytest.mark.skipif(
+    ENGINE == sys.executable and importlib.util.find_spec("gnd") is None,
+    reason="dispatch context queries require GND",
+)
 
 
 def run(project, *args, cli=CLI, code=0, engine=ENGINE):
@@ -609,6 +615,7 @@ def test_package_initializers_reuse_completed_siblings(tmp_path):
     ("name", "handler", "read_owner"),
     [("stage_table", "trim", "dispatch"), ("decorator_registry", "double", "run")],
 )
+@requires_dispatch_gnd
 def test_dispatch_context_examples_validate_same_reverse_query(tmp_path, name, handler, read_owner):
     example = ROOT / "examples/dispatch-context" / f"{name}.py"
     shutil.copy(example, tmp_path / example.name)
@@ -662,6 +669,7 @@ def test_dispatch_gap_counts_keep_distinct_reasons_at_one_span():
         ("decorator_registry", '@register("increment")', '@register("double")'),
     ],
 )
+@requires_dispatch_gnd
 def test_dispatch_suggestions_withhold_ambiguous_registration(tmp_path, name, original, replacement):
     example = (ROOT / "examples/dispatch-context" / f"{name}.py").read_text()
     (tmp_path / f"{name}.py").write_text(example.replace(original, replacement))
@@ -680,6 +688,7 @@ def test_dispatch_suggestions_withhold_ambiguous_registration(tmp_path, name, or
         ("decorator_registry", 'class Plugins:\n    @register("double")\n    def triple(value):\n        return value * 3\n'),
     ],
 )
+@requires_dispatch_gnd
 def test_dispatch_withholds_context_from_an_escaping_registration(tmp_path, name, mutation):
     examples = ROOT / "examples/dispatch-context"
     original = (examples / f"{name}.py").read_text()

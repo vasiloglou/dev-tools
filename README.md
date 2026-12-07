@@ -73,11 +73,11 @@ This repository is the canonical source. A project lists what it wants in a
 project, where they are committed. The project takes no dependency on this repository.
 
 ```bash
-python3 path/to/dev-tools/devtools/sync.py apply --project .
+uv run --no-project --python 3.11 python path/to/dev-tools/devtools/sync.py apply --project .
 ```
 
 ```bash
-python3 path/to/dev-tools/devtools/sync.py check --project .
+uv run --no-project --python 3.11 python path/to/dev-tools/devtools/sync.py check --project .
 ```
 
 - `apply` copies the files and records each one in `.devtools-receipt.json`. It writes
@@ -113,11 +113,11 @@ the `adopt-devtools` skill (`skills/adopt-devtools/SKILL.md`, read from this che
 commands that write nothing do the looking:
 
 ```bash
-python3 path/to/dev-tools/devtools/sync.py survey --project .
+uv run --no-project --python 3.11 python path/to/dev-tools/devtools/sync.py survey --project .
 ```
 
 ```bash
-python3 path/to/dev-tools/devtools/sync.py compare --project .
+uv run --no-project --python 3.11 python path/to/dev-tools/devtools/sync.py compare --project .
 ```
 
 - `survey` finds the project's copies of what is shipped here, including copies under
@@ -134,11 +134,11 @@ as it is; the roadmap, the requirements and the state are rewritten in the forma
 phase tool reads, and GSD's own files are kept in `.planning/archive/gsd/`:
 
 ```bash
-python3 path/to/dev-tools/devtools/from_gsd.py survey --project .
+uv run --no-project --python 3.11 python path/to/dev-tools/devtools/from_gsd.py survey --project .
 ```
 
 ```bash
-python3 path/to/dev-tools/devtools/from_gsd.py convert --project . --dry-run
+uv run --no-project --python 3.11 python path/to/dev-tools/devtools/from_gsd.py convert --project . --dry-run
 ```
 
 - `survey` writes nothing. It lists the plans GSD keeps (the root plan and any
@@ -204,7 +204,7 @@ lives in the project instead:
 |---|---|
 | `references/project.md` beside the skill | `.devtools/project.md` |
 | `scripts/<script>.settings.json` beside the script | `.devtools/<script>.settings.json` (same keys; none means the defaults) |
-| `python3 .claude/skills/<skill>/scripts/<script>.py` | `python3 ${CLAUDE_PLUGIN_ROOT}/skills/<skill>/scripts/<script>.py`, run from the project root |
+| `.devtools/bin/dvt-python .claude/skills/<skill>/scripts/<script>.py` | `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/<skill>/scripts/<script>.py`, run from the project root |
 | `{{devtools:planning_dir}}` filled from `.devtools.toml` | `.planning` in the milestone skills' text |
 
 Codex installs the same plugins from the same marketplace:
@@ -233,7 +233,7 @@ edit it by hand. A change to a skill is released as a new plugin version, since 
 keeps an installed version until the version number changes:
 
 ```bash
-python3 devtools/release_plugins.py bump
+uv run --no-project --python 3.11 python devtools/release_plugins.py bump
 ```
 
 runs on the branch with the change: it raises `devtools/PLUGIN_VERSION` (patch by default;
@@ -241,7 +241,7 @@ runs on the branch with the change: it raises `devtools/PLUGIN_VERSION` (patch b
 with the change. After the pull request is merged:
 
 ```bash
-python3 devtools/release_plugins.py tag --github
+uv run --no-project --python 3.11 python devtools/release_plugins.py tag --github
 ```
 
 runs on `main`. It tags `plugins-vX.Y.Z` with notes from the commits since the last release,
@@ -305,8 +305,10 @@ The site has the same account with the lanes side by side:
 
 ## Tests
 
+Install the pinned GND executable on `PATH` for the full suite. See [CONTRIBUTING.md](CONTRIBUTING.md) for the install command.
+
 ```bash
-uv run --no-project --with pytest python -m pytest tests -q
+uv run --no-project --python 3.11 --with pytest python -m pytest tests -q
 ```
 
 ## Contributing

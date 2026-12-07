@@ -11,7 +11,7 @@ project belongs in the shared skill under `skills/`, not here.
   `codex plugin add dvtm@dvt`.
 - **The released version runs, not the branch.** A phase that changes a skill is still
   run by the released text of that skill. To try the changed text, build the plugins
-  (`python3 devtools/build_plugins.py`) and start `claude --plugin-dir plugins/dvtm`.
+  (`uv run --no-project --python 3.11 python devtools/build_plugins.py`) and start `claude --plugin-dir plugins/dvtm`.
 - **Planning folder.** `.planning`. Its scaffold is `.planning/PROJECT.md`, written on
   2026-11-21 when the project took the workflow. Nothing else is scaffolded: a milestone
   adds its own folder under `.planning/milestones/`. If `PROJECT.md` is missing, restore
@@ -22,7 +22,7 @@ project belongs in the shared skill under `skills/`, not here.
   `docs/components` was not free to use.)
   - A phase runs the three component steps with the copy of the script in `plugins/`,
     from the repository root:
-    `python3 plugins/dvtm/skills/components/scripts/components_index.py`.
+    `uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py`.
   - Not the copy under `skills/`: it reads its settings from beside itself, inside the
     product.
   - Not an installed plugin older than 0.1.7: it refuses the settings file with
@@ -34,7 +34,7 @@ project belongs in the shared skill under `skills/`, not here.
   the product; they do not own work in this repository.
 
 D15 of `held-by-checks` enables `require_search` here. Install the shared hook in each
-clone with `python3 skills/commit-checks/scripts/install.py`. Before adding a module,
+clone with `uv run --no-project --python 3.11 python skills/commit-checks/scripts/install.py`. Before adding a module,
 record the search and the decision with the project's component index. Stage that
 evidence with the change. The PR workflow judges each commit even if a local hook was
 bypassed. Phase-branch registration is a local observation at advance and complete.
@@ -56,22 +56,22 @@ ship in several.
 
 ## Gates
 
-Run from the repository root, with Python 3.11 or newer.
+Run from the repository root. The commands select Python 3.11. Use the pinned GND executable on `PATH` for the full suite and GND gates. [CONTRIBUTING.md](../CONTRIBUTING.md) gives the install command.
 
 | Gate | Command |
 |---|---|
-| All tests (milestone close) | `uv run --no-project --with pytest python -m pytest tests -q` |
-| One test file (a focused gate) | `uv run --no-project --with pytest python -m pytest tests/<file>.py -q` |
-| The plugins match the skills | `python3 devtools/build_plugins.py --check` |
-| The three hand-off rules judge their examples | `python3 plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --require` |
-| The search requirement rules judge their examples | `python3 plugins/dvtp/skills/components/scripts/rules_check.py test --search --require` |
-| The trial and rehearsal rules judge their examples | `python3 plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require` |
-| The phase branch rule judges its examples | `python3 plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require` |
-| Whether a release is due | `python3 devtools/release_plugins.py status` |
-| The component index is current, and no baseline is kept (`allow_baseline` is false here; when a phase closes; `tests/test_own_index.py` runs it too) | `python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict` |
-| The index against what a change touched (before a pull request, after `git fetch origin`) | `python3 plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main` |
-| The staged change satisfies this project's component and search requirements | `python3 skills/commit-checks/scripts/check.py --staged` |
-| Every commit in the proposed branch satisfies those requirements | `python3 skills/commit-checks/scripts/check.py --range origin/main..HEAD` |
+| All tests (milestone close) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests -q` |
+| One test file (a focused gate) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests/<file>.py -q` |
+| The plugins match the skills | `uv run --no-project --python 3.11 python devtools/build_plugins.py --check` |
+| The three hand-off rules judge their examples | `uv run --no-project --python 3.11 python plugins/dvtp/skills/components/scripts/rules_check.py test --handoff --require` |
+| The search requirement rules judge their examples | `uv run --no-project --python 3.11 python plugins/dvtp/skills/components/scripts/rules_check.py test --search --require` |
+| The trial and rehearsal rules judge their examples | `uv run --no-project --python 3.11 python plugins/dvtp/skills/components/scripts/rules_check.py test --trials --require` |
+| The phase branch rule judges its examples | `uv run --no-project --python 3.11 python plugins/dvtp/skills/components/scripts/rules_check.py test --branches --require` |
+| Whether a release is due | `uv run --no-project --python 3.11 python devtools/release_plugins.py status` |
+| The component index is current, and no baseline is kept (`allow_baseline` is false here; when a phase closes; `tests/test_own_index.py` runs it too) | `uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict` |
+| The index against what a change touched (before a pull request, after `git fetch origin`) | `uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main` |
+| The staged change satisfies this project's component and search requirements | `uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged` |
+| Every commit in the proposed branch satisfies those requirements | `uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD` |
 | Reproduce the milestone-close CI matrix locally when needed | `devtools/ci_local.sh` |
 
 For a phase, run the focused tests for the change and the applicable command gates. The PR runs one Linux job to check generated files, the index and the proposed commit range. A numbered milestone close record merged into main triggers the full suite on Linux 3.11, Linux 3.14 and macOS 3.14. Run this matrix once at milestone close. Use the local matrix script to reproduce a close failure when needed.
@@ -111,7 +111,7 @@ The owner is the maintainer. `auto=true` covers the plan, spec and close rulings
 milestone it names, and none of these:
 
 - merging a pull request into `main`;
-- `python3 devtools/release_plugins.py tag`, which tags and publishes a release;
+- `uv run --no-project --python 3.11 python devtools/release_plugins.py tag`, which tags and publishes a release;
 - posting to GitHub: a comment, a review, a label, a new issue, a close.
 
 ## Record fields

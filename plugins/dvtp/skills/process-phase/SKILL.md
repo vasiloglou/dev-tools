@@ -129,6 +129,7 @@ Phase status and wave admission report the active hook and configured checks.
 The first advance requires an effective hook or an owner decision for this phase.
 For an exception, put `hook-exception NN` in the Decision cell of the owner-approved
 row in `DECISIONS.md`, using the exact phase ID, and pass `--allow-missing-hook DEC-NNN`.
+For example, write “Proceed without a hook (`hook-exception 01`).” in the Decision cell.
 An existing phase can continue to its next wave with this diagnostic and still
 supplies its ordinary wave evidence.
 

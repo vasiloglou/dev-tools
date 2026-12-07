@@ -2824,6 +2824,21 @@ def wave_override_scope(pl, nn, w, base, tip, findings):
     return f"wave-override {nn} {w} {dedup_digest(value.encode())}"
 
 
+def decision_cells(row):
+    """Read the cells of a decision row, preserving escaped pipes inside cells."""
+    return re.split(r"(?<!\\)\|", row)[1:]
+
+
+def approval_markers(cell, pattern):
+    """Find complete approval markers outside struck-out Markdown."""
+    markup = (
+        r"(?<!`)(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)"
+        r"|(?<![\\~])(?P<strike>~~?)(?![\s~]).*?(?<![\s\\~])(?P=strike)(?!~)"
+    )
+    visible = re.sub(markup, lambda span: " " if span["strike"] else span[0], cell)
+    return re.findall(rf"(?<![\w-])_*({pattern})_*(?![\w-]|\.[\w-])", visible)
+
+
 def wave_override_result(pl, nn, w, base, tip, findings, decision, row):
     if findings is None:
         return None
@@ -2831,7 +2846,8 @@ def wave_override_result(pl, nn, w, base, tip, findings, decision, row):
     scope = wave_override_scope(pl, nn, w, base, tip, findings)
     result = dict(scope=scope, findings=findings)
     if decision:
-        markers = re.findall(rf"(?<![\w-])(wave-override {PHASE_ID} \d+ [0-9a-f]{{64}})(?![\w-]|\.[\w-])", row)
+        pattern = rf"wave-override {PHASE_ID} \d+ [0-9a-f]{{64}}"
+        markers = [marker for cell in decision_cells(row) for marker in approval_markers(cell, pattern)]
         dedup_require(markers == [scope], f"{decision} does not approve this exact refusal; required marker: {scope}")
         result.update(decision=decision, decision_sha256=dedup_digest(row.encode()))
     return result
@@ -3284,9 +3300,9 @@ def require_dec(pl: Planning, dec, *, hook_phase=None) -> str:
         raise ToolError("UNKNOWN_DEC", "%s is not a row in %s/DECISIONS.md" % (dec, PLANNING),
                         "write the DEC row (reason, human approval) before using it")
     if hook_phase is not None:
-        cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", rows[0])] if len(rows) == 1 else []
+        cells = decision_cells(rows[0]) if len(rows) == 1 else []
         marker = f"hook-exception {hook_phase}"
-        if [cell for cell in cells if cell.startswith("hook-exception ")] != [marker]:
+        if len(cells) < 3 or approval_markers(cells[2], rf"hook-exception {PHASE_ID}") != [marker]:
             raise ToolError("HOOK_EXCEPTION_SCOPE", f"{dec} does not authorize a missing hook for phase {hook_phase}",
                             f"put {marker} in the Decision cell of a single owner-approved row", 1)
     return dec

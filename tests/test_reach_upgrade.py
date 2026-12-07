@@ -1,4 +1,5 @@
 """Exercise the shipped project upgrade inspector in real Git projects."""
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -484,6 +485,10 @@ def test_sync_advice_checks_delivered_release(project, tmp_path):
     assert "Reachability partial" in action(repo, "advice")
 
 
+@pytest.mark.skipif(
+    shutil.which("gnd") is None and importlib.util.find_spec("gnd") is None,
+    reason="dispatch inspection requires GND",
+)
 def test_dispatch_inspection_queries_only_the_selected_committed_root(project):
     repo, base = project
     sample = (ROOT / "examples/dispatch-context/stage_table.py").read_bytes()

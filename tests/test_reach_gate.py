@@ -197,7 +197,7 @@ def test_automatic_begin_and_trusted_phase_coordinator(project):
     (repo/".planning/ROADMAP.md").write_text("## Phase 1: Reader\n- **Slug:** reader\n- **Status:** not_started\n")
     (repo/".planning/DECISIONS.md").write_text(
         "| DEC-001 | Owner approves the missing fixture artifact |\n"
-        "| DEC-002 | hook-exception 01 | Owner approves phase 01 without a hook |\n"
+        "| DEC-002 | 2026-01-01 | hook-exception 01 | Fixture | Owner |\n"
     )
     tool = SCRIPTS.parents[2]/"plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
     args = [sys.executable,str(tool),"--root",str(repo)]

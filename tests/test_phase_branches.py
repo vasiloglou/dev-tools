@@ -46,8 +46,8 @@ class Project:
         put(self.root, ".planning/ROADMAP.md", "## Phase 1: Reader\n- **Slug:** reader\n- **Status:** not_started\n\n## Phase 2: Writer\n- **Slug:** writer\n")
         put(self.root, ".planning/DECISIONS.md",
             "| DEC-001 | Owner approves fixture setup |\n"
-            "| DEC-002 | hook-exception 01 | Owner approves phase 01 without a hook |\n"
-            "| DEC-003 | hook-exception 02 | Owner approves phase 02 without a hook |\n")
+            "| DEC-002 | 2026-01-01 | hook-exception 01 | Fixture | Owner |\n"
+            "| DEC-003 | 2026-01-01 | hook-exception 02 | Fixture | Owner |\n")
         put(self.root, self.phase + "/01-CONTEXT.md", "---\nphase: 01\n---\n")
         put(self.root, self.phase + "/01-01-PLAN.md", "---\nphase: 01\n---\n<tasks>\n### 01-01-A\n- **files:** `src/reader.py`, `modules/[literal].py`, `docs/*.rst`\n- **unit_tests:** `tests/units/`\n</tasks>\n")
         git(self.repo, "init", "-qb", "main")
