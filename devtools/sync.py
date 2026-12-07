@@ -208,12 +208,49 @@ def read_json(path: Path) -> dict:
 
 def read_receipt(project: Path) -> dict:
     path = project / RECEIPT
+    if not path.is_file():
+        return {}
     try:
-        return read_json(path)
+        receipt = read_json(path)
     except json.JSONDecodeError as error:
         raise SyncError(f"{path}: invalid JSON in sync receipt: {error}") from error
     except UnicodeDecodeError as error:
         raise SyncError(f"{path}: invalid UTF-8 in sync receipt: {error}") from error
+
+    def invalid(detail: str) -> None:
+        raise SyncError(f"{path}: invalid sync receipt: {detail}")
+
+    if not isinstance(receipt, dict):
+        invalid("expected a JSON object")
+    files = receipt.get("files")
+    if not isinstance(files, dict):
+        invalid("expected a files object")
+    for name, entry in files.items():
+        if (not isinstance(name, str) or not name or Path(name).is_absolute()
+                or ".." in Path(name).parts):
+            invalid("file paths must be relative paths inside the project")
+        if not isinstance(entry, dict):
+            invalid(f"file record for {name!r} must be an object")
+        if (not isinstance(entry.get("sha256"), str)
+                or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"])):
+            invalid(f"file record for {name!r} must have a SHA-256 digest")
+        if (not isinstance(entry.get("mode"), str)
+                or not re.fullmatch(r"0o[0-7]{3,4}", entry["mode"])):
+            invalid(f"file record for {name!r} must have a file mode")
+        if "origin" in entry and not isinstance(entry["origin"], str):
+            invalid(f"file record for {name!r} has an invalid origin")
+    if "shipped" in receipt and (not isinstance(receipt["shipped"], list)
+                                  or not all(isinstance(item, str) for item in receipt["shipped"])):
+        invalid("shipped must be a list of paths")
+    source = receipt.get("source")
+    if source is not None and not isinstance(source, dict):
+        invalid("source must be an object")
+    if isinstance(source, dict):
+        if "commit" in source and source["commit"] is not None and not isinstance(source["commit"], str):
+            invalid("source.commit must be a string or null")
+        if "dirty" in source and type(source["dirty"]) is not bool:
+            invalid("source.dirty must be a boolean")
+    return receipt
 
 
 def source_identity(source_root: Path, config: dict | None = None) -> dict:

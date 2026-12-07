@@ -38,45 +38,40 @@ from _pytest import config as pytest_config
 from _pytest.config import findpaths
 
 
-def read_settings(directory, names):
+def read_settings(directory, names, target):
     order = getattr(findpaths, "CONFIG_LOADERS_BY_NAME", names[2:])
+    target_path = directory / target
+    selected_path = findpaths.locate_config(directory, [target_path])[1]
+    selected = selected_path.relative_to(directory).as_posix() if selected_path else None
     settings = {}
-    selected = None
-    for name in order:
-        path = directory / name
-        if not path.is_file():
-            continue
-        values = findpaths.load_config_dict_from_file(path)
-        if values is not None:
-            if selected is None:
-                selected = name
-            settings[name] = {
-                key: [getattr(value, "mode", "ini"), getattr(value, "value", value)]
-                for key, value in values.items()
-            }
+    base = target_path.parent
+    while base == directory or directory in base.parents:
+        for name in order:
+            path = base / name
+            if not path.is_file():
+                continue
+            values = findpaths.load_config_dict_from_file(path)
+            if values is not None:
+                settings[path.relative_to(directory).as_posix()] = {
+                    key: [getattr(value, "mode", "ini"), getattr(value, "value", value)]
+                    for key, value in values.items()
+                }
+        if base == directory:
+            break
+        base = base.parent
     return {"selected": selected, "settings": settings}
 
 
-class SourceAudit:
-    def __init__(self):
-        self.import_roots = []
-
-    def pytest_configure(self, config):
-        self.import_roots = config.getini("pythonpath")
-
-
-def external_imports(project, roots, watched):
+def external_imports(project, watched):
     names = set()
-    for root in roots:
-        for path in watched:
-            try:
-                parts = (project / path).relative_to(root).with_suffix("").parts
-            except ValueError:
-                continue
-            if parts and parts[-1] == "__init__":
-                parts = parts[:-1]
-            if parts and all(part.isidentifier() for part in parts):
-                names.update(".".join(parts[:length]) for length in range(1, len(parts) + 1))
+    for path in watched:
+        parts = Path(path).with_suffix("").parts
+        if parts and parts[-1] == "__init__":
+            parts = parts[:-1]
+        for start in range(len(parts)):
+            suffix = parts[start:]
+            if suffix and all(part.isidentifier() for part in suffix):
+                names.update(".".join(suffix[:length]) for length in range(1, len(suffix) + 1))
 
     external = []
     for name in sorted(names):
@@ -90,24 +85,22 @@ def external_imports(project, roots, watched):
     return external
 
 
-def replay(project, pinned_config, diagnostic, watched, args):
+def replay(project, pinned_config, pinned_name, diagnostic, watched, args):
     determine_setup = pytest_config.determine_setup
 
     def candidate_setup(*args, **kwargs):
         root, inipath, *settings = determine_setup(*args, **kwargs)
-        if inipath == pinned_config:
+        if inipath and inipath.resolve() == pinned_config.resolve():
             # Keep pytest's parsed values, but resolve relative settings from
             # the snapshot without overwriting the candidate's metadata.
-            inipath = project / pinned_config.name
+            inipath = project / pinned_name
         return root, inipath, *settings
 
     pytest_config.determine_setup = candidate_setup
     roots = [project, project / "src"]
     sys.path[:0] = [str(root) for root in roots if root.is_dir()]
-    audit = SourceAudit()
-    status = pytest.main(["-c", str(pinned_config), "--rootdir", str(project), *args],
-                         plugins=[audit])
-    outside = external_imports(project, [*roots, *audit.import_roots], watched)
+    status = pytest.main(["-c", str(pinned_config), "--rootdir", str(project), *args])
+    outside = external_imports(project, watched)
     if outside:
         diagnostic.write_text("watched project module imported outside the candidate snapshot: "
                               + ", ".join(outside), encoding="utf-8")
@@ -117,10 +110,11 @@ def replay(project, pinned_config, diagnostic, watched, args):
 
 mode, *args = sys.argv[1:]
 if mode == "settings":
-    print(json.dumps(read_settings(Path(args[0]), json.loads(args[1])), sort_keys=True))
+    print(json.dumps(read_settings(Path(args[0]), json.loads(args[1]), args[2]), sort_keys=True))
 else:
-    project, config, diagnostic = map(Path, args[:3])
-    raise SystemExit(replay(project, config, diagnostic, json.loads(args[3]), args[4:]))
+    project, config = map(Path, args[:2])
+    config_name, diagnostic = args[2], Path(args[3])
+    raise SystemExit(replay(project, config, config_name, diagnostic, json.loads(args[4]), args[5:]))
 """
 CASE_FIELDS = {"id", "owner", "promise", "nodeid", "watch", "inputs", "required"}
 
@@ -190,9 +184,15 @@ def within(name, roots):
     return any(Path(name).is_relative_to(root) for root in roots)
 
 
+def case_config_paths(case):
+    path = Path(case["nodeid"].partition("::")[0])
+    directories = (path.parent, *path.parent.parents)
+    return {str(directory / name) for directory in directories for name in PYTEST_CONFIG}
+
+
 def controls(case):
     path = Path(case["nodeid"].partition("::")[0])
-    return {*case["inputs"], *PYTEST_CONFIG,
+    return {*case["inputs"], *case_config_paths(case),
             *(str(parent / "conftest.py") for parent in path.parents)}
 
 
@@ -207,9 +207,10 @@ def pytest_worker(directory):
     return str(script)
 
 
-def pytest_configuration(repo, tree, python):
-    """Ask the selected pytest to interpret configuration from a Git tree."""
-    names = sorted(tree.keys() & set(PYTEST_CONFIG))
+def pytest_configuration(repo, tree, python, case):
+    """Ask the selected pytest to choose and parse config for this protected test."""
+    config_paths = case_config_paths(case)
+    names = sorted(tree.keys() & config_paths)
     if not names:
         return {"selected": None, "settings": {}}
     with tempfile.TemporaryDirectory(prefix="python-contract-config-") as directory:
@@ -218,9 +219,14 @@ def pytest_configuration(repo, tree, python):
             mode, oid = tree[name]
             if mode not in ("100644", "100755"):
                 raise ValueError(f"{name}: pytest configuration must be a tracked regular file")
-            (root / name).write_bytes(git(repo, "cat-file", "blob", oid))
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(git(repo, "cat-file", "blob", oid))
+        test_file = case["nodeid"].partition("::")[0]
+        (root / test_file).parent.mkdir(parents=True, exist_ok=True)
         result = subprocess.run(
-            [python, "-I", "-B", pytest_worker(root), "settings", str(root), json.dumps(PYTEST_CONFIG)],
+            [python, "-I", "-B", pytest_worker(root), "settings", str(root),
+             json.dumps(PYTEST_CONFIG), test_file],
             cwd=root, env=pytest_environment(root, root), capture_output=True, text=True, timeout=10,
         )
         if result.returncode:
@@ -228,11 +234,15 @@ def pytest_configuration(repo, tree, python):
         return json.loads(result.stdout)
 
 
-def case_digest(case, tree, settings):
+def case_digest(case, tree, config):
     if case is None:
         return digest(None)
+    config_paths = case_config_paths(case)
     inputs = {name: tree.get(name) for name in controls(case)}
-    inputs.update({name: settings.get(name) for name in MIXED_CONFIG if name not in case["inputs"]})
+    settings = config["settings"]
+    inputs.update({name: settings.get(name) for name in config_paths
+                   if Path(name).name in MIXED_CONFIG and name not in case["inputs"]})
+    inputs["pytest-selected-config"] = config["selected"]
     return digest([case, inputs])
 
 
@@ -240,6 +250,7 @@ def replay_config(repo, revision, area, name):
     directory = area / "protected-config"
     directory.mkdir()
     config = directory / (name or "pytest.ini")
+    config.parent.mkdir(parents=True, exist_ok=True)
     config.write_bytes(blob(repo, revision, name, True) if name else b"[pytest]\n")
     return config
 
@@ -273,7 +284,7 @@ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
             if Path(path).parts[0] == "tests":
                 (project / safe(path)).unlink(missing_ok=True)
         for path in sorted(controls_to_replace):
-            if path in MIXED_CONFIG and path not in case["inputs"]:
+            if Path(path).name in MIXED_CONFIG and path not in case["inputs"]:
                 continue
             item = project / safe(path)
             item.unlink(missing_ok=True)
@@ -287,7 +298,7 @@ def replay(repo, source, accepted_rev, case, controls_to_replace, product_files,
         diagnostic = area / "import-origin.txt"
         junit = area / "result.xml"
         args = [python, "-I", "-B", pytest_worker(area), "replay", str(project), str(config),
-                str(diagnostic), json.dumps(watched_source), "-q", "--confcutdir", str(project),
+                config_name or "pytest.ini", str(diagnostic), json.dumps(watched_source), "-q", "--confcutdir", str(project),
                 "--junitxml", str(junit), "--", case["nodeid"]]
         result = subprocess.run(args, cwd=project, env=environment, stdin=subprocess.DEVNULL,
                                 capture_output=True, text=True, timeout=30)
@@ -333,16 +344,15 @@ def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base
     before, grants, waivers = policy(proposed if trial else raw)
     after, _, _ = policy(proposed)
     old_tree, new_tree = tree_files(repo, base), tree_files(repo, tip)
-    old_config = pytest_configuration(repo, old_tree, python)
-    new_config = old_config if all(old_tree.get(name) == new_tree.get(name) for name in PYTEST_CONFIG) else (
-        pytest_configuration(repo, new_tree, python)
-    )
+    old_config = {name: pytest_configuration(repo, old_tree, python, case)
+                  for name, case in before.items()}
+    new_config = {name: pytest_configuration(repo, new_tree, python, after.get(name) or case)
+                  for name, case in before.items()}
     if raw is not None and target_rev != base:
         target_tree = tree_files(repo, target_rev)
-        target_config = pytest_configuration(repo, target_tree, python)
-        if any(case_digest(case, target_tree, target_config["settings"])
-               != case_digest(case, old_tree, old_config["settings"])
-               for case in before.values()):
+        if any(case_digest(case, target_tree, pytest_configuration(repo, target_tree, python, case))
+               != case_digest(case, old_tree, old_config[name])
+               for name, case in before.items()):
             return 2, report | {"status": "unverified", "reason": "target contract inputs changed; reconcile with target and rerun"}
     accepted_tree = new_tree if trial else old_tree
     for case in before.values():
@@ -361,11 +371,12 @@ def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base
         snapshot = None
         for name, accepted in sorted(before.items()):
             candidate = after.get(name)
-            baseline_config = new_config if trial else old_config
+            baseline_config = new_config[name] if trial else old_config[name]
+            candidate_config = new_config[name]
             old_fingerprint = case_digest(
-                accepted, new_tree if trial else old_tree, baseline_config["settings"]
+                accepted, new_tree if trial else old_tree, baseline_config
             )
-            new_fingerprint = case_digest(candidate, new_tree, new_config["settings"])
+            new_fingerprint = case_digest(candidate, new_tree, candidate_config)
             updated = old_fingerprint != new_fingerprint
             authorized = updated and candidate is not None and {
                 "id": name, "prior": old_fingerprint, "replacement": new_fingerprint,
@@ -377,7 +388,8 @@ def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base
             accepted_rev = tip if trial or authorized else base
             binding = digest([pinned, report["policy"], runner_digest, old_fingerprint, new_fingerprint, python,
                               {p: oid for p, oid in new_tree.items() if within(p, pinned["watch"])
-                               or p in GLOBAL_INPUTS or Path(p).name == Path(__file__).name}])
+                               or p in GLOBAL_INPUTS or p in case_config_paths(pinned)
+                               or Path(p).name == Path(__file__).name}])
             inherited = previous.get(name)
             row = {"id": name, "owner": pinned["owner"], "promise": pinned["promise"], "required": accepted["required"],
                    "comparison": "cumulative" if cumulative else "phase-local",
@@ -393,7 +405,7 @@ def compare(repo, target, head, python, prior=None, inspect=False, *, phase_base
                 control_paths = controls(accepted) | (controls(candidate) if candidate is not None else set())
                 directory = area / f"case-{len(report['cases'])}"
                 directory.mkdir()
-                approved_config = new_config if trial or authorized else old_config
+                approved_config = candidate_config if trial or authorized else old_config[name]
                 watched_source = sorted(path for path in old_tree.keys() | new_tree.keys()
                                         if path.endswith(".py") and within(path, pinned["watch"]))
                 row.update(replay(repo, snapshot.root, accepted_rev, pinned, control_paths, new_tree,

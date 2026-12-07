@@ -462,3 +462,67 @@ def test_replay_does_not_use_installed_copy_of_watched_source(project, tmp_path)
     save(repo)
     row = compare(repo, "--python", str(python), code=2)["cases"][0]
     assert row["result"] == "unverified" and "outside the candidate snapshot" in row["reason"]
+
+
+def test_replay_uses_nearest_nested_pytest_config(project):
+    repo, contract = project
+    config = repo / "tests/pytest.ini"
+    config.write_text("[pytest]\nfilterwarnings = error\n")
+    (repo / "app/helper.py").write_text("def value(): return 3\n")
+    (repo / "tests/test_contract.py").write_text(
+        "from app.helper import value\n"
+        "def test_receipt_input():\n"
+        "    assert value() == 3\n"
+    )
+    contract["inputs"].append("tests/pytest.ini")
+    policy(repo, [contract])
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+
+    (repo / "app/helper.py").write_text(
+        'import warnings\ndef value():\n    warnings.warn("deprecated", DeprecationWarning)\n    return 3\n'
+    )
+    save(repo)
+    report = compare(repo, code=1)
+    assert report["cases"][0]["result"] == "violation"
+
+
+def test_replay_detects_installed_copy_for_lib_source_layout(project, tmp_path):
+    import venv
+
+    repo, contract = project
+    (repo / "lib").mkdir()
+    (repo / "app").rename(repo / "lib/mypkg")
+    (repo / "lib/mypkg/__init__.py").write_text("")
+    test = repo / "tests/test_contract.py"
+    test.write_text(
+        "from mypkg.helper import VALUE\n"
+        "def test_receipt_input():\n"
+        "    assert VALUE == 3\n"
+    )
+    contract["watch"] = ["lib"]
+    policy(repo, [contract])
+    save(repo)
+    git(repo, "branch", "-f", "base", "HEAD")
+
+    installed = tmp_path / "installed/mypkg"
+    installed.mkdir(parents=True)
+    (installed / "__init__.py").write_text("")
+    (installed / "helper.py").write_text("VALUE = 3\n")
+    env = tmp_path / "test-env"
+    venv.EnvBuilder(with_pip=False).create(env)
+    python = env / "bin/python"
+    packages = subprocess.check_output(
+        [python, "-c", "import site; print(site.getsitepackages()[0])"], text=True
+    ).strip()
+    dependencies = [entry for entry in sys.path if Path(entry).name == "site-packages"]
+    (Path(packages) / "editable-fixture.pth").write_text(
+        "\n".join([*dependencies, str(installed.parent), ""])
+    )
+    subprocess.run([python, "-I", "-c", "import pytest, mypkg.helper"], check=True)
+
+    (repo / "lib/mypkg/helper.py").write_text("VALUE = 4\n")
+    save(repo)
+    case = compare(repo, "--python", str(python), code=2)["cases"][0]
+    assert case["result"] == "unverified"
+    assert "outside the candidate snapshot" in case["reason"]

@@ -196,7 +196,7 @@ def test_receipt_input():
       <ul>
         <li>every file the branch has under <code>tests/</code> is removed from the copy;</li>
         <li>the contract's <code>inputs</code> are written back from the accepted revision;</li>
-        <li>so are the <code>conftest.py</code> files on the test's path and the accepted pytest settings. In shared configuration files such as <code>pyproject.toml</code>, replay uses the protected pytest settings and the test can still read the candidate’s project metadata.</li>
+        <li>so are the <code>conftest.py</code> files on the test's path and the accepted pytest settings selected from the test file's ancestor directories. In shared configuration files such as <code>pyproject.toml</code>, replay uses the protected pytest settings and the test can still read the candidate’s project metadata.</li>
       </ul>
       <p>A helper module or data file under <code>tests/</code> that the case needs and <code>inputs</code> does not list is therefore absent from the replay. List it.</p>
       <p>Version and build metadata edits still select cases, but they do not by themselves change accepted pytest inputs. Explicitly listing a shared configuration file in <code>inputs</code> binds all of its bytes.</p>
@@ -209,7 +209,8 @@ def test_receipt_input():
         <tr><td>A path under a contract's <code>watch</code>, on either side of a rename or deletion</td><td>That contract</td></tr>
         <tr><td>One of its <code>inputs</code>, or a <code>conftest.py</code> on its test's path</td><td>That contract</td></tr>
         <tr><td>An existing base contract’s entry, including removing it</td><td>That contract</td></tr>
-        <tr><td><code>pyproject.toml</code>, <code>tox.ini</code>, <code>setup.cfg</code>, <code>pytest.ini</code>, <code>.pytest.ini</code>, <code>pytest.toml</code> or <code>.pytest.toml</code></td><td>Every contract</td></tr>
+        <tr><td>A root-level pytest configuration file</td><td>Every contract</td></tr>
+        <tr><td>A pytest configuration file in a test file's ancestor directories</td><td>Contracts whose test path can select that file</td></tr>
         <tr><td><code>uv.lock</code>, <code>requirements.txt</code>, <code>requirements.lock</code>, <code>.python-version</code></td><td>Every contract</td></tr>
         <tr><td>A file named <code>python_contracts.py</code></td><td>Every contract</td></tr>
         <tr><td>Anything else</td><td>None. The report says <code>"selected": 0</code> and the exit is 0</td></tr>

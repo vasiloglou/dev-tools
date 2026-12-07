@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend sync.copies.read_receipt to validate the existing receipt format before check, plan and unit reporting use it; keep one shared decoder and return the established SyncError input status.",
+  "files": [
+    "devtools/sync.py"
+  ],
+  "receipts": [
+    "a1d62f8e0cdf4c4db293c1d2c36158f9"
+  ],
+  "version": 1,
+  "id": "579a0ddb98394e9b90b6fd3821fa86b6"
+}

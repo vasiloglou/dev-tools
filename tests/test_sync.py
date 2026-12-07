@@ -1788,3 +1788,19 @@ def test_safety_contract_receipt_controls(source, project, capsys):
     (project / "tools/one.py").write_text("changed")
     assert run("check", "--project", project, "--receipt-only") == 1
     assert "tools/one.py: differs from the receipt" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("raw", [
+    "[]", "null", '\"x\"', "[1]", '{"files":[]}', '{"files":{"x":null}}',
+    '{"files":{"x":{}}}', '{"files":{"../outside":{"sha256":"' + "0" * 64 + '","mode":"0o644"}}}',
+    '{"shipped":{}}', '{"source":[]}',
+])
+def test_check_rejects_receipts_with_the_wrong_json_shape(project, capsys, raw):
+    receipt = project / sync.RECEIPT
+    receipt.write_text(raw)
+
+    assert run("check", "--project", project, "--receipt-only") == 2
+    error = capsys.readouterr().err
+    assert str(receipt) in error
+    assert "invalid sync receipt" in error
+    assert "Traceback" not in error
