@@ -18,3 +18,7 @@ The plan's two completed review rounds are already retained. Independent phase a
 | 3 | Phase 1 and phase 2 records | Collection and interaction witnesses pending. |
 | 4 | Phase 2 and phase 3 records | Rollup, replay and rollout evidence pending. |
 | Close | All mandatory phases and independent close review | Close gates and question sweep pending. |
+
+## 2026-12-06 Phase 3 live witness amendment
+
+The owner selected “Authorize the bounded witnesses, up to two interactive sessions per harness and one automated reviewer launch per harness.” The permitted witnesses run in disposable checkouts, use synthetic prompts and fixtures only, and are separate from the code-review round budget. The active milestone retains its original independent-review and private-replay limits.
