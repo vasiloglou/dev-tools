@@ -1,0 +1,43 @@
+WARN `--no-project` was provided, but no project was found
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 67%]
+........................................................................ [ 71%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+.........................................s........s....s................ [ 88%]
+............................................F........................... [ 92%]
+........................................................................ [ 97%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+__ test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd[\\\\`{}`] ___
+[gw2] darwin -- Python 3.11.15 /Users/nikolaosvasiloglou/.cache/uv/builds-v0/.tmpiXPTmu/bin/python
+tests/test_tools.py:3303: in test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd
+    subprocess.run([GIT, "clone", "-q", "--local", "--branch", OLD_TAG, str(ROOT), str(old)], check=True)
+../../../../.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['/opt/homebrew/bin/git', 'clone', '-q', '--local', '--branch', 'plugins-v0.1.9', '/Users/nikolaosvasiloglou/.codex/worktrees/python-command-reachability/dev-tools', '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-11529/popen-gw2/test_pre_trial_sync_upgrades_a1/dev-tools-0.1.9']' returned non-zero exit status 128.
+----------------------------- Captured stderr call -----------------------------
+fatal: failed to create link '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-11529/popen-gw2/test_pre_trial_sync_upgrades_a1/dev-tools-0.1.9/.git/objects/ac/7e7e14b0f1254bb395b35aa12dd8d7f325bbcc': Operation not permitted
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_tools.py:2821: the file system refuses a name that is not UTF-8: [Errno 92] Illegal byte sequence: b'/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-11529/popen-gw7/test_changed_runs_when_the_bas0/outer/bad\xff'
+SKIPPED [1] tests/test_tools.py:2871: the file system refuses a name that is not UTF-8: [Errno 92] Illegal byte sequence: b'/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-11529/popen-gw7/test_changed_runs_in_a_project0/proj\xff'
+SKIPPED [1] tests/test_tools.py:2892: the file system refuses a name that is not UTF-8: [Errno 92] Illegal byte sequence: b'/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-11529/popen-gw7/test_changed_prints_a_file_who0/widget/src/widget/caf\xe9.py'
+1 failed, 1701 passed, 3 skipped in 556.92s (0:09:16)

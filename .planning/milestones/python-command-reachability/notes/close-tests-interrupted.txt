@@ -1,0 +1,14 @@
+WARN `--no-project` was provided, but no project was found
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+................
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+/Users/nikolaosvasiloglou/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/threading.py:331: KeyboardInterrupt
+(to show a full traceback on KeyboardInterrupt use --full-trace)
+376 passed in 58.03s
