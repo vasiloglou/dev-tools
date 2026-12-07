@@ -83,6 +83,9 @@ python3 path/to/dev-tools/devtools/sync.py check --project .
 - `apply` copies the files and records each one in `.devtools-receipt.json`. It writes
   nothing unless every file can be written: a file the project edited by hand needs
   `--force`, and an existing file it does not manage yet needs `--adopt`.
+  When a synced file or an `after_apply` command uses `.devtools/bin/dvt-python`,
+  sync also manages that launcher. Existing configurations can pick up the launcher
+  with their next `apply`. An explicit mapping for its destination takes precedence.
 - `check` compares the managed files with the receipt, then, run from a dev-tools
   checkout (or given `--source`), with dev-tools: it says whether an apply would change
   files, and from which commit the project was synced. `check --receipt-only` does the

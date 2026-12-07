@@ -121,7 +121,7 @@ def test_a_step_cannot_be_approved_without_its_file(project):
     assert env["data"]["problems"] == ["missing artifact: 01-CONTEXT.md"]
     phase(project, "init", "--phase", "1")
     with (project / ".planning/DECISIONS.md").open("a") as log:
-        log.write("| DEC-099 | Fixture owner permits this phase without a hook |\n")
+        log.write("| DEC-099 | Fixture owner permits this phase without a hook | hook-exception 01 |\n")
     code, env = phase(project, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
     assert code == 0, env
     code, env = phase(project, "advance", "--to", "tests_approved")
@@ -133,7 +133,7 @@ def test_gated_from_plan_approved_only_warns_for_the_first_two_steps(project):
     settings.write_text(json.dumps(dict(json.loads(settings.read_text()), gated_from="plan_approved")))
     phase(project, "setup")
     with (project / ".planning/DECISIONS.md").open("a") as log:
-        log.write("| DEC-099 | Fixture owner permits this phase without a hook |\n")
+        log.write("| DEC-099 | Fixture owner permits this phase without a hook | hook-exception 01 |\n")
     code, env = phase(project, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
     assert code == 0 and env["data"]["warnings"] == ["missing artifact: 01-CONTEXT.md"]
 
@@ -200,7 +200,7 @@ def test_a_phase_added_after_the_roadmap_was_finished_becomes_the_current_one(pr
     assert phase(project, "check", "--roadmap", "--state")[0] == 0
     phase(project, "init", "--phase", "5")
     with (project / ".planning/DECISIONS.md").open("a") as log:
-        log.write("| DEC-099 | Fixture owner permits this phase without a hook |\n")
+        log.write("| DEC-099 | Fixture owner permits this phase without a hook | hook-exception 05 |\n")
     code, env = phase(project, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
     assert code == 0 and env["data"]["phase"] == "05", env
     text = (project / ".planning/STATE.md").read_text()
@@ -3329,11 +3329,20 @@ def test_pre_trial_sync_upgrades_and_runs_a_plain_trial_without_gnd(tmp_path, mo
             code, refused = phase(root, "advance", "--to", "context_approved")
             assert code == 1 and refused["error"]["code"] == "HOOK_REQUIRED", refused
             assert (root / ".planning/STATE.md").read_bytes() == before
-            (root / ".planning/DECISIONS.md").write_text("| DEC-001 | Owner approves a hookless fixture phase |\n")
-            code, admitted = phase(root, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-001")
-            assert code == 0 and admitted["data"].pop("hook_exception") == "DEC-001", admitted
+            decisions = root / ".planning/DECISIONS.md"
+            decisions.write_text(
+                "| DEC-001 | Owner approves a logo change |\n"
+                "| DEC-002 | Owner approves a hook exception for phase 10 | hook-exception 10 |\n"
+                "| DEC-003 | Owner approves a hookless fixture phase | hook-exception 01 |\n"
+            )
+            for unrelated in ("DEC-001", "DEC-002"):
+                code, refused = phase(root, "advance", "--to", "context_approved", "--allow-missing-hook", unrelated)
+                assert code == 1 and refused["error"]["code"] == "HOOK_EXCEPTION_SCOPE", refused
+                assert (root / ".planning/STATE.md").read_bytes() == before
+            code, admitted = phase(root, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-003")
+            assert code == 0 and admitted["data"].pop("hook_exception") == "DEC-003", admitted
             assert admitted["data"].pop("readiness")["hook"]["state"] == "missing", admitted
-            assert "phase_hook_exception: DEC-001" in (root / ".planning/STATE.md").read_text()
+            assert "phase_hook_exception: DEC-003" in (root / ".planning/STATE.md").read_text()
         else:
             code, admitted = phase(root, "advance", "--to", "context_approved")
         advances.append([(code, admitted), phase(root, "advance", "--to", "tests_approved")])
@@ -4393,8 +4402,9 @@ def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(proj
     assert phase(project,"advance","--to","implemented","--override","DEC-001")[0] == 1
 
 
-@pytest.mark.parametrize("owner_override", [False, True])
-def test_parallel_wave_needs_individual_and_combined_evidence(project, owner_override):
+@pytest.mark.parametrize("marker_format", [None, "{}", "`{}`", "Confirm ({})."])
+def test_parallel_wave_needs_individual_and_combined_evidence(project, marker_format):
+    owner_override = marker_format is not None
     first, module = admitted_project(project, parallel=True)
     def g(*a):
         return subprocess.check_output(["git","-c","user.name=t","-c","user.email=t@e",*a],cwd=project,text=True).strip()
@@ -4448,7 +4458,7 @@ def test_parallel_wave_needs_individual_and_combined_evidence(project, owner_ove
         marker = proposal["data"]["proposal"]["scope"]
         g("switch", "-q", branch)
         register = project / ".planning/DECISIONS.md"
-        register.write_text(register.read_text() + f"| DEC-002 | Owner approves the duplicate finding | {marker} |\n")
+        register.write_text(register.read_text() + f"| DEC-002 | Owner approves the duplicate finding | {marker_format.format(marker)} |\n")
         g("add", str(register)); g("commit", "-qm", "scope the wave decision")
         tip = g("rev-parse", "HEAD")
         g("switch", "-q", "main")

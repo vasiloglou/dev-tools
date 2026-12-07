@@ -77,6 +77,40 @@ def test_apply_twice_changes_nothing(source, project, capsys):
     assert '"keep": 4' in capsys.readouterr().out
 
 
+def test_old_sync_config_gets_the_launcher_when_a_gate_starts_using_it(source, project, capsys):
+    config = (project / ".devtools.toml").read_bytes()
+    assert apply(source, project) == 0
+    launcher = project / ".devtools/bin/dvt-python"
+    assert not launcher.exists()
+
+    shipped = source / "devtools/dvt-python"
+    shipped.parent.mkdir()
+    shipped.write_bytes((Path(SPEC.origin).parent / "dvt-python").read_bytes())
+    shipped.chmod(0o755)
+    (source / "skills/demo/scripts/gates.json").write_text(
+        json.dumps({"check": ".devtools/bin/dvt-python .claude/skills/demo/scripts/tool.py"}))
+    assert run("check", "--project", project, "--source", source, "--strict") == 5
+    assert apply(source, project, "--dry-run") == 0
+    assert "create: .devtools/bin/dvt-python" in capsys.readouterr().out
+    assert not launcher.exists()
+
+    launcher.parent.mkdir(parents=True)
+    launcher.write_text("a project-owned launcher")
+    assert apply(source, project) == 3
+    assert launcher.read_text() == "a project-owned launcher"
+    assert not (project / ".claude/skills/demo/scripts/gates.json").exists()
+    assert apply(source, project, "--adopt") == 0
+    assert launcher.read_bytes() == shipped.read_bytes()
+    assert launcher.stat().st_mode & 0o777 == 0o755
+    assert (project / ".devtools.toml").read_bytes() == config
+    assert run("check", "--project", project, "--source", source, "--strict") == 0
+
+    launcher.unlink()
+    assert run("check", "--project", project, "--receipt-only") == 1
+    assert apply(source, project) == 0
+    assert launcher.is_file()
+
+
 def test_upstream_change_updates_an_untouched_copy(source, project):
     apply(source, project)
     (source / "scripts/one.py").write_text("ONE = 2\n")

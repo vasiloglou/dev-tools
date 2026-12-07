@@ -2831,7 +2831,7 @@ def wave_override_result(pl, nn, w, base, tip, findings, decision, row):
     scope = wave_override_scope(pl, nn, w, base, tip, findings)
     result = dict(scope=scope, findings=findings)
     if decision:
-        markers = re.findall(r"(?:^|[\s|])(wave-override \S+ \d+ [0-9a-f]{64})(?=[\s|]|$)", row)
+        markers = re.findall(rf"(?<![\w-])(wave-override {PHASE_ID} \d+ [0-9a-f]{{64}})(?![\w-]|\.[\w-])", row)
         dedup_require(markers == [scope], f"{decision} does not approve this exact refusal; required marker: {scope}")
         result.update(decision=decision, decision_sha256=dedup_digest(row.encode()))
     return result
@@ -3272,16 +3272,23 @@ def cmd_req_coverage(pl: Planning, args) -> dict:
 # --------------------------------------------------------------------------- testlock / advance / complete
 
 
-def require_dec(pl: Planning, dec) -> str:
-    """A DEC id that exists as a row in DECISIONS.md (used by re-locks and gate overrides)."""
+def require_dec(pl: Planning, dec, *, hook_phase=None) -> str:
+    """Resolve a decision row, enforcing phase scope for a missing-hook exception."""
     dec = (dec or "").strip()
     if not DEC_ID.match(dec):
         raise ToolError("NEEDS_DEC", "a DEC-NNN id is required", "add the DEC row to DECISIONS.md first", 2)
     path = pl.dir / "DECISIONS.md"
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    if not re.search(r"^\|\s*%s\s*\|" % re.escape(dec), text, re.M):
+    rows = [line for line in text.splitlines() if DEC_ROW.findall(line) == [dec]]
+    if not rows:
         raise ToolError("UNKNOWN_DEC", "%s is not a row in %s/DECISIONS.md" % (dec, PLANNING),
                         "write the DEC row (reason, human approval) before using it")
+    if hook_phase is not None:
+        cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", rows[0])] if len(rows) == 1 else []
+        marker = f"hook-exception {hook_phase}"
+        if [cell for cell in cells if cell.startswith("hook-exception ")] != [marker]:
+            raise ToolError("HOOK_EXCEPTION_SCOPE", f"{dec} does not authorize a missing hook for phase {hook_phase}",
+                            f"put {marker} in the Decision cell of a single owner-approved row", 1)
     return dec
 
 
@@ -3458,9 +3465,9 @@ def advance_locked(pl: Planning, args) -> dict:
         if readiness_exit == 1:
             if not args.allow_missing_hook:
                 raise ToolError("HOOK_REQUIRED", "commit hook is missing or ineffective",
-                                "install it or record a phase decision and pass --allow-missing-hook DEC-NNN",
+                                f"install it or record hook-exception {nn} and pass --allow-missing-hook DEC-NNN",
                                 1, {"readiness": readiness})
-            exception = require_dec(pl, args.allow_missing_hook)
+            exception = require_dec(pl, args.allow_missing_hook, hook_phase=nn)
         phase_reach_evidence(pl, nn, state, "begin")
     approved_state = {"phase_hook_exception": exception or "null"} if current == "not_started" else {}
     try:

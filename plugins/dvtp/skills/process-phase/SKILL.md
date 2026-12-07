@@ -126,9 +126,11 @@ Test selection and locks belong to the exact phase ID.
 ## Step 0 — Orient
 
 Phase status and wave admission report the active hook and configured checks.
-The first advance requires an effective hook or an owner decision for this phase supplied as
-`--allow-missing-hook DEC-NNN`. An existing phase can continue to its next wave with this diagnostic
-and still supplies its ordinary wave evidence.
+The first advance requires an effective hook or an owner decision for this phase.
+For an exception, put `hook-exception NN` in the Decision cell of the owner-approved
+row in `DECISIONS.md`, using the exact phase ID, and pass `--allow-missing-hook DEC-NNN`.
+An existing phase can continue to its next wave with this diagnostic and still
+supplies its ordinary wave evidence.
 
 - Read status, the ROADMAP block, STATE lessons and only relevant requirements,
   decisions, risks and prior results. Honor prerequisites and explicit blockers.

@@ -1,5 +1,532 @@
 {
   "rows": {
+    "33406de879a22deb1d11c9f5156e8afd0763b51a1c82fcac9188370e859160af": {
+      "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "588501b3b3d7a24a40ac190ac93da893beeaee2340c4aa49a088da1c290fb67c": {
+      "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "854c8fdef56679e2e59d0e295b536955b774f7a5183111e728f5d2b82f81b515": {
+      "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c1e244e1091fe593dfadef8fd6bc0124aa657886014a4dad625886b15279029b": {
+      "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b9e5e8750213eab65c5bb11a6b65ef9bf7a0c24fb74356bfaa89ac624f056605": {
+      "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "32b7c941a26414a22fe02dc808ac0e2ba91d9f8930dce25b330926d00c90b6cc": {
+      "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f2c2ef49614c8492d0a85ec64f2af17a9abbd533d65887306a9e2fba0f9c6c36": {
+      "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1728b81ebf4d5dea5d9585115c7f5a09cdff49f85049e7e3b9ee7b2a1d9dcabc": {
+      "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "922023956bc92a9663e71b808dd020f4fef043fff3c2fda93017ec5b35a981aa": {
+      "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "18d08517275aad7f8ac60c4f6158aff7cc64dacdeb161097161dccb761f02d4c": {
+      "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c0023ab32b30ab1ffe793a12b1d1d068f075e50203ec5e4973853d643d9e1ecc": {
+      "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3412ebb0b399e7016708f48ab5e76b4e592af01bc6e44488f0ee6a1e25341e02": {
+      "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c0ce889d3a6906d9f1ebd4e54c496f3e2296a232e5ec09cf550efff40e0dd1d1": {
+      "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d8afe31bfc66bce19aa4ffae6c0f7b80b4ab22fcc55039017bca43921a5e3a17": {
+      "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "52acdf9e11618de7fc7e45b55c600f69d0cc082047bae5b249d451fa579e8507": {
+      "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f7db1fd0ff27d6beee7cc18a0057376e7ddbf108a66d9cbc9694070183a3e8c6": {
+      "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "68809a74ab06dce82b6126ae85957ea054bab75f2994f91ee95c6c7b662f94f1": {
+      "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fe1c60702c3532ac123ea42d87eca8d3281d298970f5c5d6235850d90991dec9": {
+      "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "584a4f48a3be8a76e239ebd7dabcfb160e4905505d30d1900c3d3a881fdbb693": {
+      "disposition": "The builder checks the packaged upgrade inspector in both snapshots. The reachability upgrade fixtures exercise its reporting behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "04f4ab624ff8e7177bc59ed4a1732aba9bfe8e7aa576ab0c1877396a395af128": {
+      "disposition": "The builder checks the packaged index in both snapshots. Component search fixtures exercise staged and historical comparisons separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "69a49b444f87254e6ffff3a848dcd5c4a4ad972339b2bb16803cc976698f9c23": {
+      "disposition": "The builder checks the packaged index in both snapshots. Component search fixtures exercise staged and historical comparisons separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a29fcc9d30b866fcaf6dc3e084ba3863714d54757a7c58ad4686c503fd304239": {
+      "disposition": "The builder checks the packaged index in both snapshots. Component search fixtures exercise staged and historical comparisons separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7ebe96fafcf536c64f531c1f4c1e7cb5114d1b869f295eb7f73be462f53d2b56": {
+      "disposition": "The builder checks the packaged analyzer in both snapshots. The reachability fixtures exercise dispatch behavior separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "482f84ede1780fb8f97455767726f4557b79a19795df201e1c0c2eee3ae79fcb": {
+      "disposition": "The builder checks the packaged hand-off inspector in both snapshots. The hand-off fixtures exercise hook discovery separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f8aed97cdf88ac47b4bcca1f0827dce153f1bd9179c1fd8b897ebd76ca8ba8b5": {
+      "disposition": "The builder checks the packaged hand-off inspector in both snapshots. The hand-off fixtures exercise hook discovery separately.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b8d359e7467c1a63e3be8bb0320a153ce543bcb0236a435b06b1d85928e96a37": {
+      "disposition": "The builder checks the packaged phase driver at both snapshots. The phase-entry and wave fixtures separately exercise scoped exceptions and exact markers in Markdown.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "eb2e8fc82786cc755cc59842dfbf3d0b4bafb67791862a861f0184526894d94e": {
+      "disposition": "The builder checks the packaged phase driver at both snapshots. The phase-entry and wave fixtures separately exercise scoped exceptions and exact markers in Markdown.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4d10022f22c39677f1dc6d5072152cc99b6218ae3cf550cb9f2d1a7c806879bd": {
+      "disposition": "The builder checks the packaged phase driver at both snapshots. The phase-entry and wave fixtures separately exercise scoped exceptions and exact markers in Markdown.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7941e7d4f4cf9c083735def03dd8bc4ad4897f46595a1decd6cb9fdf7deada31": {
+      "disposition": "The builder checks the packaged phase driver at both snapshots. The phase-entry and wave fixtures separately exercise scoped exceptions and exact markers in Markdown.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c18d95e6562436dee787883ad0929203cff83bcc3763281c4d8db8916f2b2e4e": {
+      "disposition": "The builder checks the packaged phase driver at both snapshots. The phase-entry and wave fixtures separately exercise scoped exceptions and exact markers in Markdown.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "11f5e81e4d98660e20ec21c4cfee26f91b00e373c6374ec99249bd695f04d92f": {
+      "disposition": "The builder checks the packaged phase driver at both snapshots. The phase-entry and wave fixtures separately exercise scoped exceptions and exact markers in Markdown.",
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "faa5d1a611e232b6068c16977a3d12130bbbdb5db5de4495176caee401ba0aae": {
       "disposition": "The plugin builder reports current generated output at both snapshots. The plugin layout and pin-generation tests check the generated artifacts.",
       "base": {

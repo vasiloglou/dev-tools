@@ -45,8 +45,8 @@
     </li>
     <li>
       <h3>Make the change and run the tests</h3>
-      <p>The tests cover the sync command and the scripts a project runs after a sync. They need Python 3.11 or newer.</p>
-<pre class="code">uv run --no-project --with pytest python -m pytest tests -q</pre>
+      <p>The tests cover the sync command and the scripts a project runs after a sync. For the full suite, use Python 3.11 or newer and install the pinned GND executable on <code>PATH</code> using the command in <a href="https://github.com/vasiloglou/dev-tools/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+<pre class="code">uv run --no-project --python 3.11 --with pytest python -m pytest tests -q</pre>
       <p>One test fails while dev-tools' index of its own code (<code>.devtools/components/</code>) is out of date, which a change to a script under <code>skills/</code> or <code>devtools/</code> usually makes it. The failure names the command that regenerates the index; commit the result with the change.</p>
     </li>
     <li>
