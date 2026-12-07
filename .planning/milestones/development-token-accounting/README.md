@@ -1,9 +1,7 @@
 # Development token accounting
 
-Draft milestone for tracking Claude Code and Codex consumption by phase and model, with historical recovery for projects already underway.
+The [plan gate](001-plan.md) records delegated approval for the four phases. Phase 1 starts with the spec and fixture gate. See [auto intake](notes/auto-intake.md) for review and local evidence authorization.
 
 - [Research and local pilot](notes/research.md)
 - [Milestone plan](notes/development-token-accounting-plan.md)
-- [Phase 1 draft spec](notes/phase-1-spec.md)
-
-The four phases are proposed. See the [Opus findings](notes/reviews/plan-r2/FINDINGS.md) and [Fable findings](notes/reviews/plan-r3/FINDINGS.md). The current draft addresses both rounds. Fable reviewed the draft before its findings were applied. The plan gate and phase 1 spec gate are pending.
+- [Phase 1 specification](notes/phase-1-spec.md)
