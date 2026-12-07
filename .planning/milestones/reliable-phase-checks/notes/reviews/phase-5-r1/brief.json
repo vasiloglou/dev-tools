@@ -1,0 +1,147 @@
+{
+  "base": "077f14a",
+  "claims": [
+    "Both examples identify the relevant source span and establish a conditional relationship in the same reverse query with the supplied context. Unsupported dispatch remains visible.",
+    "Grouped counts reconcile to distinct raw rows, and the inspector queries only a selected committed root."
+  ],
+  "created": "2026-12-07T04:12:55.154073+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/reviews/phase-5-r1/diff.patch",
+      "sha256": "0bfc19b8019bdb4f02c1814e23ed13483877ff0be21b8beb59e314f24a196481"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "34abe536e0d2985675377011a4ad0023967101fee1b1c6e3e7ce3706e63ca09e"
+    },
+    {
+      "path": ".devtools/components/decisions/b2599e4439f24284a2317f1a94b69d88.json",
+      "sha256": "46cf022014d096b61f3c07254c7c0d62c13f4868a1cb48602d7ff875a63e8735"
+    },
+    {
+      "path": ".devtools/components/decisions/e769bb36d6914c46a8557c0f1eefe698.json",
+      "sha256": "b2e0899e58d72c9fd421c862ad54f58ca378d6f9b9ec0f2089b641bc1f11afd5"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "2634e34e87e024acf85ec5d2f5305815c06f668df6cb299e86c84421eb1193c9"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "5b12c0085acc14274f33382e0422691740002d91397f8787e20d8403f8948737"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "286efde49a317bfa3895b15a1e782bc090c5ba40f71ca0f9c6eaae470d1dfb68"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "9b990a16698ddac2f54534dfae559cc23a6eb4e4c5b46b5543da71424797eef0"
+    },
+    {
+      "path": "examples/dispatch-context/README.md",
+      "sha256": "4780f35421f35b9ac87d8d7eb13c8b90434bc2c2ae236589d34720c2c94807de"
+    },
+    {
+      "path": "examples/dispatch-context/decorator_registry.context.json",
+      "sha256": "86ea2707d77d76fb5d9ee3c4e06c85bb1e670ea5d4a98981ea10f9de425f753c"
+    },
+    {
+      "path": "examples/dispatch-context/stage_table.context.json",
+      "sha256": "02e7ff49f5fb1d91fd26f0c92ea840b4eb227e6b6f5e9d4fbee81011dbc2ecc9"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "98fe84ca20ed9113c06e613dae7eab2cfc75836baea9c74c34a408905580359a"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "c8ecdec366f111355a7b212352cfcb2da6e6b69876cffd3e6b5a14041a5123ae"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "1a3f491917c2b4883c69d00914aea35f6cf7bf35711dbd449b5d11c37409a2a9"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/references/reach.md",
+      "sha256": "870130733e8d5b36e415e0d519f5e74b614fbab4c0edb9a97cbddd13ed4a69c9"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/components_index.py",
+      "sha256": "2dc3ba36d8a95d60f7744b50dfe431951a10352a2b96f9bae2c500500ee3ffda"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/python_reach.py",
+      "sha256": "77aeedf7a33b755f66e49bbcecfdc925aa7ab54bd6008b381fe13517d84be020"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "b386081e37f192e69407569c19968d4a96df2b4e613700e57c87f3ed2d7d5f08"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "c8ecdec366f111355a7b212352cfcb2da6e6b69876cffd3e6b5a14041a5123ae"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "1a3f491917c2b4883c69d00914aea35f6cf7bf35711dbd449b5d11c37409a2a9"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/references/reach.md",
+      "sha256": "870130733e8d5b36e415e0d519f5e74b614fbab4c0edb9a97cbddd13ed4a69c9"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/components_index.py",
+      "sha256": "2dc3ba36d8a95d60f7744b50dfe431951a10352a2b96f9bae2c500500ee3ffda"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/python_reach.py",
+      "sha256": "77aeedf7a33b755f66e49bbcecfdc925aa7ab54bd6008b381fe13517d84be020"
+    },
+    {
+      "path": "skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "c8ecdec366f111355a7b212352cfcb2da6e6b69876cffd3e6b5a14041a5123ae"
+    },
+    {
+      "path": "skills/commit-checks/scripts/reach_upgrade.py",
+      "sha256": "1a3f491917c2b4883c69d00914aea35f6cf7bf35711dbd449b5d11c37409a2a9"
+    },
+    {
+      "path": "skills/components/references/reach.md",
+      "sha256": "4c69e3132ce2b72590abad1e8cc2791b15f8a261ccc8226a2dfeb54197bdaf09"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "2dc3ba36d8a95d60f7744b50dfe431951a10352a2b96f9bae2c500500ee3ffda"
+    },
+    {
+      "path": "skills/components/scripts/python_reach.py",
+      "sha256": "77aeedf7a33b755f66e49bbcecfdc925aa7ab54bd6008b381fe13517d84be020"
+    },
+    {
+      "path": "tests/test_reachability.py",
+      "sha256": "099463dce79ea3c826c07dcece4d0f5d3c031a790ddc37ed86031e882b6661db"
+    },
+    {
+      "path": ".planning/milestones/reliable-phase-checks/notes/phase-5-spec.md",
+      "sha256": "a4fd337386056e93d961eadfaae5503917be1e548cca8f44fad251785c122af5"
+    },
+    {
+      "path": "examples/dispatch-context/stage_table.py",
+      "sha256": "0f8917d99dce91ddb4b732ebee57668e64a602f092173257ab585cc7c65a28e5"
+    },
+    {
+      "path": "examples/dispatch-context/decorator_registry.py",
+      "sha256": "144f781d61059180a1ddf65c3058d5b6b5b6d385d86c3d39c7e6be7aed1a6216"
+    }
+  ],
+  "head": "077f14a95c8fcb5b7a74fae0693da2f7a0d32985",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "For which valid Python source and inspection cases, if any, do the approved dispatch context claims fail?",
+  "subject": "phase",
+  "version": 1
+}
