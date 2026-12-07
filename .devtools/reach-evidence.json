@@ -748,6 +748,23 @@
         "stdout": ""
       }
     },
+    "a79b57e4b1c153c0641bedfb46ac9c8efc17e159f7188dbf68c6dc01683d4888": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root copies the review helper into both plugins. The replay checks those packaged files. The synthetic review tests exercise opted-in capture on supported Python and plain-review fallback on older Python.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ab3bf1309bf543b72feb80d680c69990051abf325fde4d1585df87b1c7a46d59": {
       "base": {
         "argv": [

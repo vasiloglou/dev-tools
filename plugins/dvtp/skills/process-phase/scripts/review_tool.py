@@ -593,7 +593,7 @@ def cmd_run(args, settings) -> int:
 
 def reviewer_command(argv, root, journal, run, sink, log):
     timeout = run["timeout_minutes"] * 60
-    if journal is not None:
+    if journal is not None and sys.version_info >= (3, 11):
         for parent in Path(__file__).resolve().parents:
             scripts = parent / "coders" / "scripts"
             if not (scripts / "usage_capture.py").is_file():
@@ -611,6 +611,7 @@ def reviewer_command(argv, root, journal, run, sink, log):
                 return code
             finally:
                 sys.path.pop(0)
+    if journal is not None:
         run["usage_capture"] = "setup_unavailable"
     return subprocess.run(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=sink, stderr=log,
                           timeout=timeout, check=False).returncode

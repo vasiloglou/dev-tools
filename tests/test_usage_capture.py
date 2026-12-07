@@ -5,11 +5,13 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import runpy
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -119,6 +121,53 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(report["coverage"]["observations"], 2)
         self.assertEqual(report["totals"]["fresh_input"]["known"], 80)
         self.assertEqual(report["coverage"]["assigned_by_phase"], {"phase-1": 1, "phase-2": 1})
+
+    def test_capture_import_keeps_in_window_observations_from_earlier_runs(self):
+        scenarios = (
+            ("phase-1", "2026-12-05T23:50:00+00:00", "2026-12-05T23:55:00+00:00", 30),
+            ("phase-2", "2026-12-05T23:59:00+00:00", "2026-12-06T00:01:00+00:00", 40),
+            ("phase-3", "2026-12-06T10:00:00+00:00", "2026-12-06T10:01:00+00:00", 60),
+        )
+        for phase, _, _, count in scenarios:
+            self.arm(phase)
+            self.hook("codex", "UserPromptSubmit", turn=phase)
+            trace = self.codex_trace(phase, f"response-{phase}", count)
+            self.hook("codex", "Stop", turn=phase, path=trace)
+        state = self.state()
+        for run, (_, started, ended, _) in zip(state["runs"], scenarios, strict=True):
+            run.update(started=started, ended=ended)
+            run["observations"][0]["timestamp"] = ended
+        self.journal.write_text(json.dumps(state))
+
+        report = json.loads(self.invoke(HISTORY, [
+            "import", "--repo", self.repo, "--start", "2026-12-06", "--end", "2026-12-07",
+            "--snapshot", self.base / "private-replay" / "observations.json", "--journal", self.journal,
+        ]))
+        self.assertEqual(report["coverage"]["assigned_by_phase"], {"phase-2": 1, "phase-3": 1})
+        self.assertEqual(report["coverage"]["capture"]["statuses"], {"completed": 2})
+        self.assertEqual(report["totals"]["fresh_input"]["known"], 80)
+
+    def test_review_usage_on_older_python_preserves_the_plain_review(self):
+        review = runpy.run_path(str(REVIEW))
+        folder = self.repo / "legacy-round"
+        folder.mkdir()
+        (folder / "brief.json").write_text(json.dumps({"files": []}))
+        (folder / "run.json").write_text(json.dumps({
+            "state": "starting", "argv": [sys.executable, "-c", "print('Plain review')"],
+            "stdout": "review.md", "reviewer": "claude", "model": "synthetic", "timeout_minutes": 1,
+        }))
+
+        # This module cannot be imported on Python 3.9. Simulate that boundary
+        # without requiring a legacy interpreter on the test runner.
+        with mock.patch.object(sys, "version_info", (3, 9, 6)), mock.patch.dict(
+            sys.modules, {"usage_capture": None},
+        ):
+            self.assertEqual(review["watch"](self.repo, folder, self.journal), 0)
+        self.assertEqual((folder / "review.md").read_text(), "Plain review\n")
+        state = json.loads((folder / "run.json").read_bytes())
+        self.assertEqual(state["state"], "done")
+        self.assertEqual(state["usage_capture"], "setup_unavailable")
+        self.assertFalse(self.journal.exists())
 
     def test_milestone_only_capture(self):
         self.invoke(CAPTURE, ["arm", "--journal", self.journal, "--repo", self.repo,

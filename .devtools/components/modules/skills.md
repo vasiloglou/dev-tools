@@ -93,23 +93,23 @@ Recover bounded project token observations from authorized local traces.
 | `read_capture_state(path)` | function | 368 | (no docstring) |
 | `resolve_capture_bindings(captured, issues)` | function | 384 | (no docstring) |
 | `merge_capture(journal, repo, roots, observations, start, end, issues)` | function | 399 | (no docstring) |
-| `build_snapshot(args)` | function | 442 | (no docstring) |
-| `report(snapshot)` | function | 471 | (no docstring) |
-| `write_private(path, snapshot)` | function | 501 | (no docstring) |
-| `shape(value, required, optional)` | function | 563 | (no docstring) |
-| `count_map(value, allowed)` | function | 569 | (no docstring) |
-| `validate_observations(rows, start, end)` | function | 575 | (no docstring) |
-| `read_snapshot(path, expected)` | function | 621 | (no docstring) |
-| `direct_model(provider, model)` | function | 670 | (no docstring) |
-| `ttl_minutes(ttl)` | function | 678 | (no docstring) |
-| `read_prices(path)` | function | 682 | (no docstring) |
-| `price_event(row, rates)` | function | 717 | (no docstring) |
-| `usd(amount)` | function | 743 | (no docstring) |
-| `price_summary(events, rates)` | function | 747 | (no docstring) |
-| `scope_totals(events, rates)` | function | 769 | (no docstring) |
-| `rollup(events, rates)` | function | 784 | (no docstring) |
-| `replay(args)` | function | 807 | (no docstring) |
-| `main(argv) -> int` | function | 828 | (no docstring) |
+| `build_snapshot(args)` | function | 446 | (no docstring) |
+| `report(snapshot)` | function | 475 | (no docstring) |
+| `write_private(path, snapshot)` | function | 505 | (no docstring) |
+| `shape(value, required, optional)` | function | 567 | (no docstring) |
+| `count_map(value, allowed)` | function | 573 | (no docstring) |
+| `validate_observations(rows, start, end)` | function | 579 | (no docstring) |
+| `read_snapshot(path, expected)` | function | 625 | (no docstring) |
+| `direct_model(provider, model)` | function | 674 | (no docstring) |
+| `ttl_minutes(ttl)` | function | 682 | (no docstring) |
+| `read_prices(path)` | function | 686 | (no docstring) |
+| `price_event(row, rates)` | function | 721 | (no docstring) |
+| `usd(amount)` | function | 747 | (no docstring) |
+| `price_summary(events, rates)` | function | 751 | (no docstring) |
+| `scope_totals(events, rates)` | function | 773 | (no docstring) |
+| `rollup(events, rates)` | function | 788 | (no docstring) |
+| `replay(args)` | function | 811 | (no docstring) |
+| `main(argv) -> int` | function | 832 | (no docstring) |
 
 ## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
 Components: coders.capture
@@ -651,20 +651,20 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | `preconditions(name) -> list[str]` | function | 550 | (no docstring) |
 | `cmd_run(args, settings) -> int` | function | 561 | (no docstring) |
 | `reviewer_command(argv, root, journal, run, sink, log)` | function | 594 | (no docstring) |
-| `watch(root, out, journal) -> int` | function | 618 | (no docstring) |
-| `rounds(paths) -> list[Path]` | function | 652 | (no docstring) |
-| `alive(pid) -> bool` | function | 664 | (no docstring) |
-| `run_state(run) -> str` | function | 672 | (no docstring) |
-| `split_row(line) -> list[str]` | function | 679 | The cells of a table row, with or without its outer pipes. |
-| `ledger_rows(text) -> list[dict]` | function | 687 | The rows of the findings table: from its Id header to the next heading or table, |
-| `says_none(text) -> bool` | function | 712 | (no docstring) |
-| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 716 | (no docstring) |
-| `cmd_status(args, settings) -> int` | function | 756 | (no docstring) |
-| `run_gh(args) -> str` | function | 828 | (no docstring) |
-| `pr_view(number) -> dict` | function | 838 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 844 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 889 | (no docstring) |
-| `main(argv) -> int` | function | 919 | (no docstring) |
+| `watch(root, out, journal) -> int` | function | 619 | (no docstring) |
+| `rounds(paths) -> list[Path]` | function | 653 | (no docstring) |
+| `alive(pid) -> bool` | function | 665 | (no docstring) |
+| `run_state(run) -> str` | function | 673 | (no docstring) |
+| `split_row(line) -> list[str]` | function | 680 | The cells of a table row, with or without its outer pipes. |
+| `ledger_rows(text) -> list[dict]` | function | 688 | The rows of the findings table: from its Id header to the next heading or table, |
+| `says_none(text) -> bool` | function | 713 | (no docstring) |
+| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 717 | (no docstring) |
+| `cmd_status(args, settings) -> int` | function | 757 | (no docstring) |
+| `run_gh(args) -> str` | function | 829 | (no docstring) |
+| `pr_view(number) -> dict` | function | 839 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 845 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 890 | (no docstring) |
+| `main(argv) -> int` | function | 920 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
 Components: phase.coder_pool
@@ -946,20 +946,20 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | `preconditions(name) -> list[str]` | function | 550 | (no docstring) |
 | `cmd_run(args, settings) -> int` | function | 561 | (no docstring) |
 | `reviewer_command(argv, root, journal, run, sink, log)` | function | 594 | (no docstring) |
-| `watch(root, out, journal) -> int` | function | 618 | (no docstring) |
-| `rounds(paths) -> list[Path]` | function | 652 | (no docstring) |
-| `alive(pid) -> bool` | function | 664 | (no docstring) |
-| `run_state(run) -> str` | function | 672 | (no docstring) |
-| `split_row(line) -> list[str]` | function | 679 | The cells of a table row, with or without its outer pipes. |
-| `ledger_rows(text) -> list[dict]` | function | 687 | The rows of the findings table: from its Id header to the next heading or table, |
-| `says_none(text) -> bool` | function | 712 | (no docstring) |
-| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 716 | (no docstring) |
-| `cmd_status(args, settings) -> int` | function | 756 | (no docstring) |
-| `run_gh(args) -> str` | function | 828 | (no docstring) |
-| `pr_view(number) -> dict` | function | 838 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 844 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 889 | (no docstring) |
-| `main(argv) -> int` | function | 919 | (no docstring) |
+| `watch(root, out, journal) -> int` | function | 619 | (no docstring) |
+| `rounds(paths) -> list[Path]` | function | 653 | (no docstring) |
+| `alive(pid) -> bool` | function | 665 | (no docstring) |
+| `run_state(run) -> str` | function | 673 | (no docstring) |
+| `split_row(line) -> list[str]` | function | 680 | The cells of a table row, with or without its outer pipes. |
+| `ledger_rows(text) -> list[dict]` | function | 688 | The rows of the findings table: from its Id header to the next heading or table, |
+| `says_none(text) -> bool` | function | 713 | (no docstring) |
+| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 717 | (no docstring) |
+| `cmd_status(args, settings) -> int` | function | 757 | (no docstring) |
+| `run_gh(args) -> str` | function | 829 | (no docstring) |
+| `pr_view(number) -> dict` | function | 839 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 845 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 890 | (no docstring) |
+| `main(argv) -> int` | function | 920 | (no docstring) |
 
 ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
 Components: phase.test_selection

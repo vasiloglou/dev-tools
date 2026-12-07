@@ -400,7 +400,11 @@ def merge_capture(journal, repo, roots, observations, start, end, issues):
     state = read_capture_state(journal)
     authorized = {digest(str(root)) for root in roots}
     project = project_identity(repo)
-    dated = [run for run in state["runs"] if wanted_time(run["started"], start, end)]
+    dated = [
+        run for run in state["runs"]
+        if wanted_time(run["started"], start, end)
+        or any(wanted_time(row["timestamp"], start, end) for row in run["observations"])
+    ]
     runs = [run for run in dated if run.get("project") == project
             or (run.get("project") is None and run["worktree"] in authorized)]
     if len(dated) > len(runs):
