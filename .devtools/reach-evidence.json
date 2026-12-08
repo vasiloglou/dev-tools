@@ -102,6 +102,23 @@
         "stdout": ""
       }
     },
+    "16ba110ef1f8f0d9e7889ba3bac28bd38fc05c2e70e0cfaaa8185e2107ce6a77": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The old PR brief's commit-available arm becomes an explicit historical rendering input. The build root packages the reviewer without invoking this branch. The focused PR fixture verifies that the packet remains bound after fetch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1762c592ca2c94016d2f74d3d8c6831a82a673e077901430365f73a8f47daa4c": {
       "base": {
         "argv": [
@@ -510,6 +527,23 @@
         "stdout": ""
       }
     },
+    "9087baad229e6d91146af2f92c3171fec54abc923364162241b963abf489bb3c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The former two-reviewer name guard becomes a bound check against the supported roster. The build root packages both snapshots without loading reviewer settings. Focused tests cover legacy routes, added selectors and the effort ceiling.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "91172fb842ff074dbbec300c900566bb3299f2a9be15aeb5f005ffb858c801aa": {
       "base": {
         "argv": [
@@ -672,6 +706,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "af3b746923d715a1322775cdf20e9a32c3bc77de87454b6bbfc3f8e216f38606": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The old PR brief's commit-unavailable arm becomes an explicit historical rendering input. The build root packages the reviewer without invoking this branch. The focused missing-to-fetched PR fixture covers preservation of the historical rendering.",
       "head": {
         "argv": [
           "--check"
