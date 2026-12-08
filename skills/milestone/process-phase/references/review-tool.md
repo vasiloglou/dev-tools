@@ -15,6 +15,35 @@ Using the helper is not consent to a review. The owner's choice of instrument,
 and of a paid model, still comes first (`review-convergence.md`, the project's
 plan-review bar); the helper only makes the chosen review the same every time.
 
+## Projects using the review panel
+
+Set `panel_policy` to `required` in the project's
+`.devtools/review_tool.settings.json` to use the shared panel. Configure
+`panel_coordinator` with a project ID and absolute database and witness paths.
+Required mode checks coordinator evidence and refuses legacy launch, status
+and posting. Activation requires live qualification and verification in both
+profiles.
+
+Write the ordinary brief first. Then run these local commands with the same
+profile, refs and verdict options before and after the separately authorized
+panel round. Include the moving refs that pin a diff. For a PR both head and
+base must match the reviewed revisions. Use `--verdict READY --verdict REVISE`
+when the caller uses those words. The default verdict tokens are `APPROVE` and
+`CHANGES_REQUESTED`.
+
+```bash
+review_tool.py panel-prepare <dir> --ref refs/heads/<reviewed-branch>
+review_tool.py panel-gate <dir> --ref refs/heads/<reviewed-branch> \
+    --round-id <round> --driver codex --packet-sha256 <approved-sha256>
+```
+
+The second command checks the canonical brief and current coordinator and
+returns the different-harness answer. A synthesis report, a legacy review
+file, or a synthetic round cannot fill this gate. Use `--purpose
+single_reviewer_exception` only for the separately approved exception round.
+For Light advisory review use `panel-prepare --profile light`; keep the
+synthesis and raw advisory findings separate from the Full gate-bearing answer.
+
 ## One round is one folder
 
 Put each round in its own folder under the milestone's notes, named for its
@@ -154,3 +183,20 @@ reviewed head SHA, the review word for word and the ledger, with a warning when
 the PR's head has moved since. **Posting is publishing on the owner's behalf:**
 show the owner the text, and pass `--yes` only on their approval for this PR.
 A round is posted once; `--again` posts it a second time.
+
+### Panel Phase 1 transport
+
+The internal panel entry points freeze the existing bound brief into one
+UTF-8 packet and bind the recipient tuples and profile to a single-use
+authorization. CLI recipes are configured independently of the existing
+single-review routes. The offline macOS boundary probes deny outside reads,
+writes, unapproved process execution and network access. The API request
+builder sends one packet message without tools, pins the model and high effort
+and refuses endpoint redirects or OpenRouter backend fallback.
+
+The coordinator's transactional state has a separate rollback witness.
+A verified incident holds the stable seat across both profiles and replacement
+pins. Only the owner can readmit a qualified pin at the current generation.
+Qualification uses registered synthetic packets, and its evidence cannot be
+used as a project review. A panel stays ineligible until its trusted runtime
+is qualified and the owner activates it. Phase 1 adds no panel CLI.

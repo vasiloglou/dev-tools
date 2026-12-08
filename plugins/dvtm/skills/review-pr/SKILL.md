@@ -38,6 +38,12 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> brief <dir> --subject pr --pr <N> --
 - If `brief` refuses (no `gh` login, the PR moved, a credential file named),
   tell the owner what it printed; do not work around it.
 
+For a panel-required project, hand the pinned PR brief to `review-panel` and
+use Full with the current PR head and base refs. Read the coordinator gate
+answer using the [shared reference](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-tool.md)
+before using the findings ledger. Keep the posting approval separate. If
+either ref moved, prepare a fresh brief before asking for authorization.
+
 ## 2. Run it in the other harness
 
 ```bash

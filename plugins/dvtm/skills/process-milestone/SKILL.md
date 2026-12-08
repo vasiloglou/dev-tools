@@ -156,10 +156,13 @@ without explicit owner authorization for that action. Preserve unrelated user ch
 After all mandatory phases have their own completed gates and records, evaluate
 the milestone's actual exit predicates and impact closure. Perform the required
 independent close review; phase reviews do not substitute for it. Before
-citing any review, run the helper's `status` over the milestone's review
-rounds where they exist: a file it calls unreviewed carries no review
-opinion. Review only within explicitly selected instrument/credential/agent
+citing any legacy review, run the helper's `status` over the milestone's review
+rounds where they exist. Use current coordinator evidence for the panel. Review only within explicitly selected instrument/credential/agent
 authority.
+
+For a panel-required project, use `review-panel` with Full for the plan and
+close review. Verify each named round with the shared `panel-gate` helper
+before citing it. Retain the separate owner ruling on the close.
 
 Sweep inherited and newly discovered questions. Every row is resolved with
 evidence, accepted as an explicit residual, or deferred to a named owner/target.
