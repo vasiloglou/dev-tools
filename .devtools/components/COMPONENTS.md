@@ -29,6 +29,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: components.index
 - api equivalent provider token pricing: coders.usage
 - apply sync: sync.copies
+- architecture ontology: components.ontology
 - archive gsd files: migrate.from_gsd
 - arm phase journal: coders.capture
 - as-is: sync.copies
@@ -236,6 +237,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - not current: sync.copies
 - one script runs another: components.index
 - one-line git answer (one_line): cleanup.scan
+- ontology snapshot: components.ontology
 - outside allowlist: phase.codex_gate
 - package cache: cleanup.scan
 - parallel tracks: phase.coder_pool
@@ -283,6 +285,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - rebuild plugins: plugins.build
 - receipt: sync.copies
 - receipt only: sync.copies
+- reconcile evidence: components.ontology
 - record interrupted turn: coders.capture
 - record rounds: coders.attribution
 - recover development tokens: coders.usage
@@ -341,6 +344,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - skill lint: phase.state
 - slash commands in note: handoff.notes
 - snapshot of the checkout: handoff.notes
+- source census: components.ontology
 - source encoding: components.index
 - spec_from_file_location: components.index
 - split index: cleanup.scan
@@ -525,6 +529,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_tools.py, tests/test_index_cache.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). search and --check read a parse cache in $XDG_CACHE_HOME/components-index/, outside the checkout, and drop cache files older than 30 days. review's leads read from the modules (same names, docstrings, size, entry points) cover the counted modules, so count_extra_dirs reaches them; the import graph stays within package_dir. In a plugin install the settings come from the current folder's checkout, whatever --root says.
 - reread: Expose opt-in limit details and pinned query scope. Distinguish invalid invocation options and unresolved revisions from engine startup failure.
+
+### components.ontology
+- does: Reconcile module facts with a tracked Git source census, verify reviewed responsibility and relationship evidence against pinned source bytes, and publish deterministic architecture snapshots with active, stale and historical mappings.
+- verbs: architecture ontology, reconcile evidence, source census, ontology snapshot
+- status: experimental
+- modules: devtools/ontology_snapshot.py
+- uses: (none)
+- used_by: (none)
+- tests: tests/test_ontology_snapshot.py
 
 ### components.reach
 - does: Extract Python source facts for selected entry points and use GND to explain possible call paths, file dependencies, conditional retention and gaps in removal evidence. Track callback reassignments across conditional branches and literal-loop iterations, and qualify global bindings that module-level control flow may change. Track module globals separately from class locals and retain suspended namespaces across circular imports. Reuse completed module initializers across imports and calls on each modeled path. Reconstruct and replay finite certificates and report typed limitations. Reports advisory JSON decode escape paths and temporary report ownership failures rooted at explicitly selected Python entries. Track direct stream failures and identify indirect stream use as unresolved before publication and recognize guarded cleanup, including qualified suppress arguments and local annotations. Resolve names at cleanup entry across imports, reexports, conditional assignment and deletion, and bind function parameters in their declaring scope. Visit guarded cleanup inside loops, match arms and exception groups. Check explicit star exports including dynamic attribute lookup, cached submodule attributes, assignment expressions in evaluated headers, failed match guards and captured writes from functions or classes. Evaluate bindings at suppress entry and retain an independent leak finding when another operation has uncertain cleanup.

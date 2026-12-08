@@ -73,6 +73,22 @@ Move a project's planning folder from GSD to the dev-tools phase workflow.
 | `survey_lines(model) -> list` | function | 1259 | (no docstring) |
 | `main(argv) -> int` | function | 1356 | (no docstring) |
 
+## devtools.ontology_snapshot — `devtools/ontology_snapshot.py`
+Components: components.ontology
+Build a review-bound architecture snapshot from component facts and Git.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `digest(data) -> str` | function | 17 | (no docstring) |
+| `encode(data) -> bytes` | function | 21 | (no docstring) |
+| `git(root, *args) -> bytes` | function | 25 | (no docstring) |
+| `relative_path(value) -> PurePosixPath` | function | 29 | (no docstring) |
+| `build_inventory(root, revision, prefixes, owners) -> dict` | function | 36 | (no docstring) |
+| `mapping_state(mapping, components, inventory, reviews) -> str` | function | 68 | (no docstring) |
+| `snapshot(root, facts_bytes, mappings, prefixes, previous, reviews) -> dict` | function | 110 | (no docstring) |
+| `publish(path, data) -> None` | function | 180 | (no docstring) |
+| `main() -> None` | function | 193 | (no docstring) |
+
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release
 Release the Claude Code plugins in plugins/ (dvtp, dvtm).

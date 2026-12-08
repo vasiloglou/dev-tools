@@ -1,0 +1,10 @@
+{
+  "session_id": "c84ddfd5-69bb-41d2-8387-3ed09b0754ea",
+  "duration_ms": 256610,
+  "duration_api_ms": 256508,
+  "is_error": false,
+  "model": [
+    "claude-fable-5-2"
+  ],
+  "exit": 0
+}

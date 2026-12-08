@@ -1,0 +1,100 @@
+[
+  {
+    "id": "M1",
+    "assertion": "sync.copies owns marker-based detection of other planning tools.",
+    "components": [
+      "sync.copies"
+    ],
+    "author": "Codex implementation session",
+    "reviewer": "Claude Code 51721763-c49f-4bbb-a81f-f7e5524be13e",
+    "ruling": "public-mapping-review-r1/M1",
+    "evidence": [
+      {
+        "path": "devtools/sync.py",
+        "start": 865,
+        "end": 878,
+        "sha256": "6d38a1074a8ba55304d53d93942d0d7b528ae9eeab9aea90edd5d218cf254be5"
+      }
+    ],
+    "relation": "owns",
+    "responsibility": "detect.planning_markers",
+    "review_sha256": "22001cfaabbf66ae58f9e8ac8582226bc5797945d59874cf58b47d6217c75e07"
+  },
+  {
+    "id": "M2",
+    "assertion": "plugins.release owns advancing the plugin version.",
+    "components": [
+      "plugins.release"
+    ],
+    "author": "Codex implementation session",
+    "reviewer": "Claude Code 51721763-c49f-4bbb-a81f-f7e5524be13e",
+    "ruling": "public-mapping-review-r1/M2",
+    "evidence": [
+      {
+        "path": "devtools/release_plugins.py",
+        "start": 135,
+        "end": 140,
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      }
+    ],
+    "relation": "owns",
+    "responsibility": "advance.plugin_version",
+    "review_sha256": "22001cfaabbf66ae58f9e8ac8582226bc5797945d59874cf58b47d6217c75e07"
+  },
+  {
+    "id": "R1",
+    "assertion": "migrate.from_gsd delegates marker-based detection of other planning tools to sync.copies.",
+    "components": [
+      "migrate.from_gsd",
+      "sync.copies"
+    ],
+    "author": "Codex implementation session",
+    "reviewer": "Claude Code 51721763-c49f-4bbb-a81f-f7e5524be13e",
+    "ruling": "public-mapping-review-r1/R1",
+    "evidence": [
+      {
+        "path": "devtools/from_gsd.py",
+        "start": 493,
+        "end": 495,
+        "sha256": "cf725430f91439fda385e595c6513cb71773315162218b124abe017e709ba781"
+      },
+      {
+        "path": "devtools/sync.py",
+        "start": 865,
+        "end": 878,
+        "sha256": "6d38a1074a8ba55304d53d93942d0d7b528ae9eeab9aea90edd5d218cf254be5"
+      }
+    ],
+    "relation": "delegates",
+    "review_sha256": "22001cfaabbf66ae58f9e8ac8582226bc5797945d59874cf58b47d6217c75e07",
+    "responsibility": "detect.planning_markers"
+  },
+  {
+    "id": "R2",
+    "assertion": "plugins.release delegates plugin regeneration to plugins.build.",
+    "components": [
+      "plugins.release",
+      "plugins.build"
+    ],
+    "author": "Codex implementation session",
+    "reviewer": "Claude Code 51721763-c49f-4bbb-a81f-f7e5524be13e",
+    "ruling": "public-mapping-review-r1/R2",
+    "evidence": [
+      {
+        "path": "devtools/release_plugins.py",
+        "start": 141,
+        "end": 141,
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      },
+      {
+        "path": "devtools/build_plugins.py",
+        "start": 237,
+        "end": 262,
+        "sha256": "02ee8cf2d441014718a2bee6bc44de6b8b1ec91e3e24bfa73c3e56191c7886ce"
+      }
+    ],
+    "relation": "delegates",
+    "review_sha256": "22001cfaabbf66ae58f9e8ac8582226bc5797945d59874cf58b47d6217c75e07",
+    "responsibility": "regenerate.plugins"
+  }
+]
