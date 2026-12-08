@@ -74,7 +74,7 @@ Run from the repository root. The commands select Python 3.11. Use the pinned GN
 | Every commit in the proposed branch satisfies those requirements | `uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD` |
 | Reproduce the milestone-close CI matrix locally when needed | `devtools/ci_local.sh` |
 
-For a phase, run the focused tests for the change and the applicable command gates. The PR runs one Linux job to check generated files, the index and the proposed commit range. A numbered milestone close record merged into main triggers the full suite on Linux 3.11, Linux 3.14 and macOS 3.14. Run this matrix once at milestone close. Use the local matrix script to reproduce a close failure when needed.
+For a phase, run the focused tests for the change and the applicable command gates. The PR runs one Linux job to check generated files, the index and the proposed commit range. A numbered milestone close record or a change to `.github/workflows/gates.yml` merged into main triggers the full suite on Linux 3.11, Linux 3.14 and macOS 3.14. Run this matrix once at milestone close. Use the local matrix script to reproduce a close failure when needed.
 
 
 ## Review instrument
