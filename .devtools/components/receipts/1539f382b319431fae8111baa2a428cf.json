@@ -1,0 +1,73 @@
+{
+  "query": "independent reviewer",
+  "time": "2026-12-07T20:16:14.151809+00:00",
+  "head": "462bc237e0c58edbefbaf290c0f52149c000170f",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "review.rounds"
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.record_search",
+        "skills.components.scripts.components_index.show"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.review_tool.pick_reviewer",
+        "skills.milestone.process-phase.scripts.review_tool.cmd_reviewer",
+        "skills.milestone.process-phase.scripts.review_tool.command",
+        "skills.milestone.process-phase.scripts.review_tool.reviewer_command"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.review_tool.pick_reviewer",
+        "skills.phase.process-phase.scripts.review_tool.cmd_reviewer",
+        "skills.phase.process-phase.scripts.review_tool.command",
+        "skills.phase.process-phase.scripts.review_tool.reviewer_command"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "coders.capture"
+    }
+  ],
+  "version": 1,
+  "id": "1539f382b319431fae8111baa2a428cf"
+}

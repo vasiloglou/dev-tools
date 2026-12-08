@@ -755,48 +755,58 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `plugin_root(script)` | function | 74 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 83 | The git checkout that holds the working directory, or the working directory. |
-| `Stop` | class(Exception) | 151 | The command cannot run; exit 2 with this message. |
-| `load_settings(path) -> dict` | function | 155 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
-| `now(precise) -> str` | function | 179 | (no docstring) |
-| `sha256(path) -> str` | function | 184 | (no docstring) |
-| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 188 | (no docstring) |
-| `repo_root() -> Path` | function | 193 | (no docstring) |
-| `looks_secret(path) -> bool` | function | 201 | (no docstring) |
-| `write_json(path, data) -> None` | function | 205 | (no docstring) |
-| `read_json(path) -> dict` | function | 211 | (no docstring) |
-| `shown(root, path) -> str` | function | 215 | A path as a brief names it: relative to the repository when inside it. |
-| `unquote(path) -> str` | function | 223 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
-| `strip_prefix(path) -> str` | function | 243 | (no docstring) |
-| `header_paths(line) -> list[str]` | function | 247 | Both paths of a 'diff --git' line, quoted or not. |
-| `split_diff(text) -> list[tuple[list[str], str]]` | function | 260 | (paths, block) for each file of a unified git diff. The paths come from the block's |
-| `without_secrets(text) -> tuple[str, list[str]]` | function | 285 | The diff without any block that names a credential file on either side, and every |
-| `cmd_brief(args, settings) -> int` | function | 299 | (no docstring) |
-| `brief_text(root, out, brief) -> str` | function | 411 | (no docstring) |
-| `ledger_text(out) -> str` | function | 478 | (no docstring) |
-| `load_brief(path) -> tuple[Path, dict]` | function | 497 | (no docstring) |
-| `changed_files(root, out, brief) -> list[str]` | function | 505 | (no docstring) |
-| `pick_reviewer(args, settings) -> str` | function | 516 | (no docstring) |
-| `cmd_reviewer(args, settings) -> int` | function | 530 | Print the effective reviewer role without starting a reviewer. |
-| `command(name, settings) -> tuple[list[str], str]` | function | 541 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
-| `preconditions(name) -> list[str]` | function | 555 | (no docstring) |
-| `cmd_run(args, settings) -> int` | function | 566 | (no docstring) |
-| `reviewer_command(argv, root, journal, run, sink, log)` | function | 599 | (no docstring) |
-| `watch(root, out, journal) -> int` | function | 624 | (no docstring) |
-| `rounds(paths) -> list[Path]` | function | 658 | (no docstring) |
-| `alive(pid) -> bool` | function | 670 | (no docstring) |
-| `run_state(run) -> str` | function | 678 | (no docstring) |
-| `split_row(line) -> list[str]` | function | 685 | The cells of a table row, with or without its outer pipes. |
-| `ledger_rows(text) -> list[dict]` | function | 693 | The rows of the findings table: from its Id header to the next heading or table, |
-| `says_none(text) -> bool` | function | 718 | (no docstring) |
-| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 722 | (no docstring) |
-| `cmd_status(args, settings) -> int` | function | 762 | (no docstring) |
-| `run_gh(args) -> str` | function | 834 | (no docstring) |
-| `pr_view(number) -> dict` | function | 844 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 850 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 895 | (no docstring) |
-| `main(argv) -> int` | function | 925 | (no docstring) |
+| `plugin_root(script)` | function | 78 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 87 | The git checkout that holds the working directory, or the working directory. |
+| `Stop` | class(Exception) | 181 | The command cannot run; exit 2 with this message. |
+| `load_settings(path) -> dict` | function | 185 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
+| `now(precise) -> str` | function | 217 | (no docstring) |
+| `sha256(path) -> str` | function | 222 | (no docstring) |
+| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 226 | (no docstring) |
+| `repo_root() -> Path` | function | 231 | (no docstring) |
+| `looks_secret(path) -> bool` | function | 239 | (no docstring) |
+| `write_json(path, data) -> None` | function | 243 | (no docstring) |
+| `read_json(path) -> dict` | function | 249 | (no docstring) |
+| `shown(root, path) -> str` | function | 253 | A path as a brief names it: relative to the repository when inside it. |
+| `unquote(path) -> str` | function | 261 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
+| `strip_prefix(path) -> str` | function | 281 | (no docstring) |
+| `header_paths(line) -> list[str]` | function | 285 | Both paths of a 'diff --git' line, quoted or not. |
+| `split_diff(text) -> list[tuple[list[str], str]]` | function | 298 | (paths, block) for each file of a unified git diff. The paths come from the block's |
+| `without_secrets(text) -> tuple[str, list[str]]` | function | 323 | The diff without any block that names a credential file on either side, and every |
+| `cmd_brief(args, settings) -> int` | function | 337 | (no docstring) |
+| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 449 | (no docstring) |
+| `ledger_text(out) -> str` | function | 517 | (no docstring) |
+| `load_brief(path) -> tuple[Path, dict]` | function | 536 | (no docstring) |
+| `changed_files(root, out, brief) -> list[str]` | function | 544 | (no docstring) |
+| `pick_reviewer(args, settings) -> str` | function | 555 | (no docstring) |
+| `cmd_reviewer(args, settings) -> int` | function | 569 | Print the effective reviewer role without starting a reviewer. |
+| `command(name, settings) -> tuple[list[str], str]` | function | 584 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
+| `preconditions(name) -> list[str]` | function | 607 | (no docstring) |
+| `cmd_run(args, settings) -> int` | function | 618 | (no docstring) |
+| `reviewer_command(argv, root, journal, run, sink, log)` | function | 678 | (no docstring) |
+| `bound_packet(root, out, brief) -> str` | function | 703 | The model must receive the represented question, claims, and file inventory. |
+| `review_packet(root, brief) -> str` | function | 717 | Read only allowlisted text and require that its bytes still match the brief. |
+| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 744 | Keep provider credentials and packets on the configured endpoint. |
+| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 747 | (no docstring) |
+| `api_review(run, packet) -> str` | function | 751 | (no docstring) |
+| `kimi_profile(scratch, packet, env) -> Path` | function | 774 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
+| `gemini_profile(scratch, env) -> None` | function | 828 | Preserve the selected auth and supply a single isolated high-thinking model. |
+| `kimi_result(run, home, output) -> str` | function | 876 | (no docstring) |
+| `packet_cli_review(run, packet) -> str` | function | 897 | (no docstring) |
+| `packet_review(root, out, run, brief) -> None` | function | 941 | (no docstring) |
+| `watch(root, out, journal) -> int` | function | 961 | (no docstring) |
+| `rounds(paths) -> list[Path]` | function | 1004 | (no docstring) |
+| `alive(pid) -> bool` | function | 1016 | (no docstring) |
+| `run_state(run) -> str` | function | 1024 | (no docstring) |
+| `split_row(line) -> list[str]` | function | 1031 | The cells of a table row, with or without its outer pipes. |
+| `ledger_rows(text) -> list[dict]` | function | 1039 | The rows of the findings table: from its Id header to the next heading or table, |
+| `says_none(text) -> bool` | function | 1064 | (no docstring) |
+| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 1068 | (no docstring) |
+| `cmd_status(args, settings) -> int` | function | 1108 | (no docstring) |
+| `run_gh(args) -> str` | function | 1184 | (no docstring) |
+| `pr_view(number) -> dict` | function | 1194 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 1200 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 1245 | (no docstring) |
+| `main(argv) -> int` | function | 1275 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
 Components: phase.coder_pool
@@ -1070,48 +1080,58 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `plugin_root(script)` | function | 74 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 83 | The git checkout that holds the working directory, or the working directory. |
-| `Stop` | class(Exception) | 151 | The command cannot run; exit 2 with this message. |
-| `load_settings(path) -> dict` | function | 155 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
-| `now(precise) -> str` | function | 179 | (no docstring) |
-| `sha256(path) -> str` | function | 184 | (no docstring) |
-| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 188 | (no docstring) |
-| `repo_root() -> Path` | function | 193 | (no docstring) |
-| `looks_secret(path) -> bool` | function | 201 | (no docstring) |
-| `write_json(path, data) -> None` | function | 205 | (no docstring) |
-| `read_json(path) -> dict` | function | 211 | (no docstring) |
-| `shown(root, path) -> str` | function | 215 | A path as a brief names it: relative to the repository when inside it. |
-| `unquote(path) -> str` | function | 223 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
-| `strip_prefix(path) -> str` | function | 243 | (no docstring) |
-| `header_paths(line) -> list[str]` | function | 247 | Both paths of a 'diff --git' line, quoted or not. |
-| `split_diff(text) -> list[tuple[list[str], str]]` | function | 260 | (paths, block) for each file of a unified git diff. The paths come from the block's |
-| `without_secrets(text) -> tuple[str, list[str]]` | function | 285 | The diff without any block that names a credential file on either side, and every |
-| `cmd_brief(args, settings) -> int` | function | 299 | (no docstring) |
-| `brief_text(root, out, brief) -> str` | function | 411 | (no docstring) |
-| `ledger_text(out) -> str` | function | 478 | (no docstring) |
-| `load_brief(path) -> tuple[Path, dict]` | function | 497 | (no docstring) |
-| `changed_files(root, out, brief) -> list[str]` | function | 505 | (no docstring) |
-| `pick_reviewer(args, settings) -> str` | function | 516 | (no docstring) |
-| `cmd_reviewer(args, settings) -> int` | function | 530 | Print the effective reviewer role without starting a reviewer. |
-| `command(name, settings) -> tuple[list[str], str]` | function | 541 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
-| `preconditions(name) -> list[str]` | function | 555 | (no docstring) |
-| `cmd_run(args, settings) -> int` | function | 566 | (no docstring) |
-| `reviewer_command(argv, root, journal, run, sink, log)` | function | 599 | (no docstring) |
-| `watch(root, out, journal) -> int` | function | 624 | (no docstring) |
-| `rounds(paths) -> list[Path]` | function | 658 | (no docstring) |
-| `alive(pid) -> bool` | function | 670 | (no docstring) |
-| `run_state(run) -> str` | function | 678 | (no docstring) |
-| `split_row(line) -> list[str]` | function | 685 | The cells of a table row, with or without its outer pipes. |
-| `ledger_rows(text) -> list[dict]` | function | 693 | The rows of the findings table: from its Id header to the next heading or table, |
-| `says_none(text) -> bool` | function | 718 | (no docstring) |
-| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 722 | (no docstring) |
-| `cmd_status(args, settings) -> int` | function | 762 | (no docstring) |
-| `run_gh(args) -> str` | function | 834 | (no docstring) |
-| `pr_view(number) -> dict` | function | 844 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 850 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 895 | (no docstring) |
-| `main(argv) -> int` | function | 925 | (no docstring) |
+| `plugin_root(script)` | function | 78 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 87 | The git checkout that holds the working directory, or the working directory. |
+| `Stop` | class(Exception) | 181 | The command cannot run; exit 2 with this message. |
+| `load_settings(path) -> dict` | function | 185 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
+| `now(precise) -> str` | function | 217 | (no docstring) |
+| `sha256(path) -> str` | function | 222 | (no docstring) |
+| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 226 | (no docstring) |
+| `repo_root() -> Path` | function | 231 | (no docstring) |
+| `looks_secret(path) -> bool` | function | 239 | (no docstring) |
+| `write_json(path, data) -> None` | function | 243 | (no docstring) |
+| `read_json(path) -> dict` | function | 249 | (no docstring) |
+| `shown(root, path) -> str` | function | 253 | A path as a brief names it: relative to the repository when inside it. |
+| `unquote(path) -> str` | function | 261 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
+| `strip_prefix(path) -> str` | function | 281 | (no docstring) |
+| `header_paths(line) -> list[str]` | function | 285 | Both paths of a 'diff --git' line, quoted or not. |
+| `split_diff(text) -> list[tuple[list[str], str]]` | function | 298 | (paths, block) for each file of a unified git diff. The paths come from the block's |
+| `without_secrets(text) -> tuple[str, list[str]]` | function | 323 | The diff without any block that names a credential file on either side, and every |
+| `cmd_brief(args, settings) -> int` | function | 337 | (no docstring) |
+| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 449 | (no docstring) |
+| `ledger_text(out) -> str` | function | 517 | (no docstring) |
+| `load_brief(path) -> tuple[Path, dict]` | function | 536 | (no docstring) |
+| `changed_files(root, out, brief) -> list[str]` | function | 544 | (no docstring) |
+| `pick_reviewer(args, settings) -> str` | function | 555 | (no docstring) |
+| `cmd_reviewer(args, settings) -> int` | function | 569 | Print the effective reviewer role without starting a reviewer. |
+| `command(name, settings) -> tuple[list[str], str]` | function | 584 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
+| `preconditions(name) -> list[str]` | function | 607 | (no docstring) |
+| `cmd_run(args, settings) -> int` | function | 618 | (no docstring) |
+| `reviewer_command(argv, root, journal, run, sink, log)` | function | 678 | (no docstring) |
+| `bound_packet(root, out, brief) -> str` | function | 703 | The model must receive the represented question, claims, and file inventory. |
+| `review_packet(root, brief) -> str` | function | 717 | Read only allowlisted text and require that its bytes still match the brief. |
+| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 744 | Keep provider credentials and packets on the configured endpoint. |
+| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 747 | (no docstring) |
+| `api_review(run, packet) -> str` | function | 751 | (no docstring) |
+| `kimi_profile(scratch, packet, env) -> Path` | function | 774 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
+| `gemini_profile(scratch, env) -> None` | function | 828 | Preserve the selected auth and supply a single isolated high-thinking model. |
+| `kimi_result(run, home, output) -> str` | function | 876 | (no docstring) |
+| `packet_cli_review(run, packet) -> str` | function | 897 | (no docstring) |
+| `packet_review(root, out, run, brief) -> None` | function | 941 | (no docstring) |
+| `watch(root, out, journal) -> int` | function | 961 | (no docstring) |
+| `rounds(paths) -> list[Path]` | function | 1004 | (no docstring) |
+| `alive(pid) -> bool` | function | 1016 | (no docstring) |
+| `run_state(run) -> str` | function | 1024 | (no docstring) |
+| `split_row(line) -> list[str]` | function | 1031 | The cells of a table row, with or without its outer pipes. |
+| `ledger_rows(text) -> list[dict]` | function | 1039 | The rows of the findings table: from its Id header to the next heading or table, |
+| `says_none(text) -> bool` | function | 1064 | (no docstring) |
+| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 1068 | (no docstring) |
+| `cmd_status(args, settings) -> int` | function | 1108 | (no docstring) |
+| `run_gh(args) -> str` | function | 1184 | (no docstring) |
+| `pr_view(number) -> dict` | function | 1194 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 1200 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 1245 | (no docstring) |
+| `main(argv) -> int` | function | 1275 | (no docstring) |
 
 ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
 Components: phase.test_selection

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend the canonical review.rounds dispatcher, brief and watcher with bounded packet reviewers.",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "1539f382b319431fae8111baa2a428cf"
+  ],
+  "version": 1,
+  "id": "9efb1098c99d43a4a5909ac175c86828"
+}

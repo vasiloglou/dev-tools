@@ -81,7 +81,7 @@ For a phase, run the focused tests for the change and the applicable command gat
 
 - **Instrument.** process-phase's review helper (`review_tool.py`), with its defaults:
   the reviewer is the other tool (Codex when Claude Code drives, Claude Code when Codex
-  drives). There is no `.devtools/review_tool.settings.json`.
+  drives). `.devtools/review_tool.settings.json` selects this project's models and sets its `high` effort ceiling.
 - **Plan-review bar.** The default: one independent reviewer in a different tool, for the
   milestone plan and for the milestone close.
 - **Where rounds are kept.** A phase's rounds in its milestone's `notes/reviews/`; a pull

@@ -623,3 +623,242 @@ def test_r3_f7_a_rounds_own_diff_is_in_the_coverage_report(project):
     review(project, "run", "reviews/pr7", "--wait")
     code, out = review(project, "status", "reviews/pr7", "--format", "json")
     assert {"path": "reviews/pr7/diff.patch", "state": "reviewed", "round": "reviews/pr7"} in json.loads(out)["coverage"]
+
+
+@pytest.mark.parametrize(("name", "model"), [
+    ("kimi", "k3.1-pro"), ("glm", "glm-5.4"),
+    ("qwen", "qwen/qwen4-max"), ("gemini", "gemini-3.1-pro-preview"),
+    ("deepseek", "deepseek/deepseek-v4.1-flash-1017"),
+])
+def test_explicit_provider_reports_configured_model_without_launch(project, name, model):
+    settings = project / SCRIPT.replace(".py", ".settings.json")
+    settings.write_text(json.dumps({name + "_model": model, "max_review_effort": "high"}))
+    code, out = review(project, "reviewer", "--reviewer", name)
+    assert code == 0, out
+    assert json.loads(out)["model"] == model
+    assert calls(project) == []
+
+
+def test_project_ceiling_refuses_ultra_before_reviewer_launch(project):
+    settings = project / SCRIPT.replace(".py", ".settings.json")
+    settings.write_text(json.dumps({"max_review_effort": "high", "codex_effort": "ultra"}))
+    code, out = review(project, "reviewer", "--driver", "claude")
+    assert code == 2 and "high" in out
+    assert calls(project) == []
+
+
+def test_api_reviewer_missing_key_refuses_before_creating_run(project):
+    project.joinpath(SCRIPT.replace(".py", ".settings.json")).write_text(
+        json.dumps({"glm_model": "glm-5.4"})
+    )
+    assert plan_brief(project)[0] == 0
+    code, out = review(project, "run", "reviews/plan-r1", "--reviewer", "glm", "--wait",
+                       ZAI_API_KEY="")
+    assert code == 1 and "ZAI_API_KEY" in out
+    assert not project.joinpath("reviews/plan-r1/run.json").exists()
+
+
+def test_api_packet_refuses_retargeted_symlink(project):
+    settings = project / SCRIPT.replace(".py", ".settings.json")
+    settings.write_text(json.dumps({"qwen_model": "qwen/qwen4-max"}))
+    assert plan_brief(project)[0] == 0
+    original = project / "notes/plan.md"
+    outside = project.parent / "outside.md"
+    outside.write_bytes(original.read_bytes())
+    original.unlink()
+    original.symlink_to(outside)
+    code, out = review(project, "run", "reviews/plan-r1", "--reviewer", "qwen", "--wait",
+                       OPENROUTER_API_KEY="fake")
+    assert code == 1 and "outside" in out
+    assert not project.joinpath("reviews/plan-r1/run.json").exists()
+
+
+def packet_runner(project, monkeypatch, name, model):
+    spec = importlib.util.spec_from_file_location("packet_review_tool", project / SCRIPT)
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    monkeypatch.chdir(project)
+    monkeypatch.setattr(tool, "load_settings", lambda: {
+        **tool.DEFAULT_SETTINGS, name + "_model": model, "max_review_effort": "high",
+    })
+    assert plan_brief(project)[0] == 0
+    return tool
+
+
+@pytest.mark.parametrize(("name", "model", "key", "effort_field"), [
+    ("glm", "glm-5.4", "ZAI_API_KEY", "reasoning_effort"),
+    ("qwen", "qwen/qwen4-max", "OPENROUTER_API_KEY", "reasoning"),
+    ("deepseek", "deepseek/deepseek-v4.1-flash-1017", "OPENROUTER_API_KEY", "reasoning"),
+])
+@pytest.mark.parametrize("result_kind", ["valid", "wrong_model", "missing_model", "missing_verdict", "redirect"])
+def test_api_packet_runs_at_high_and_rejects_unverifiable_responses(
+        project, monkeypatch, name, model, key, effort_field, result_kind):
+    import io
+    import urllib.error
+
+    tool = packet_runner(project, monkeypatch, name, model)
+    monkeypatch.setenv(key, "synthetic-test-key")
+    captured = []
+    response = {"model": model, "choices": [{"message": {"content": "VERDICT: APPROVE"}}]}
+    if result_kind == "wrong_model":
+        response["model"] = "some-other-model"
+    if result_kind == "missing_model":
+        del response["model"]
+    if result_kind == "missing_verdict":
+        response["choices"][0]["message"]["content"] = "This is a plan."
+
+    class FakeOpener:
+        def open(self, request, timeout):
+            captured.append(json.loads(request.data))
+            if result_kind == "redirect":
+                raise urllib.error.HTTPError(request.full_url, 302, "private details", {}, None)
+            return io.BytesIO(json.dumps(response).encode())
+
+    def build_opener(handler):
+        assert handler.redirect_request(None, None, 302, "", {}, "https://other.invalid") is None
+        return FakeOpener()
+
+    monkeypatch.setattr(tool.urllib.request, "build_opener", build_opener)
+    expected_exit = 0 if result_kind == "valid" else 1
+    assert tool.main(["run", "reviews/plan-r1", "--reviewer", name, "--wait"]) == expected_exit
+    assert len(captured) == 1
+    request = captured[0]
+    assert request[effort_field] == ("high" if name == "glm" else {"effort": "high"})
+    if key == "OPENROUTER_API_KEY":
+        assert request["provider"] == {"require_parameters": True}
+    assert "tools" not in request and "models" not in request and "hunter2" not in str(request)
+    assert "Phase 1 adds totals" in str(request) and "synthetic-test-key" not in str(request)
+    out = project / "reviews/plan-r1"
+    run = json.loads((out / "run.json").read_text())
+    assert run["state"] == ("done" if expected_exit == 0 else "failed")
+    assert (out / "review.md").exists() == (expected_exit == 0)
+    assert "synthetic-test-key" not in (out / "run.json").read_text()
+    assert "private details" not in (out / "review.log").read_text()
+    if result_kind == "missing_verdict":
+        assert "This is a plan." in (out / "review.log").read_text()
+    if result_kind == "valid":
+        brief = out / "brief.json"
+        brief.write_text(brief.read_text() + "\n")
+        (out / "FINDINGS.md").write_text("No findings.\n")
+        assert tool.main(["status", "reviews/plan-r1"]) == 1
+
+
+@pytest.mark.parametrize(("name", "model"), [("kimi", "k3.1-pro"), ("gemini", "gemini-3.1-pro-preview")])
+def test_cli_packet_uses_isolated_profile_and_persists_serving_model(project, monkeypatch, name, model):
+    tool = packet_runner(project, monkeypatch, name, model)
+    marker = project / "notes/plan.md"
+    digest = sha(marker)
+    account = project.parent / "kimi-account"
+    (account / "credentials").mkdir(parents=True)
+    (account / "config.toml").write_text(
+        '[models."kimi-code/k3.1-pro"]\nmodel="k3.1-pro"\nmax_context_size=1048576\n'
+        'capabilities=["thinking"]\nsupport_efforts=["low","high","max"]\n'
+        '[providers."managed:kimi-code"]\ntype="kimi"\nbase_url="https://api.kimi.ai/coding/v1"\n'
+        '[providers."managed:kimi-code".oauth]\nstorage="file"\nkey="oauth/test"\n'
+        'oauth_host="https://auth.kimi.ai"\n'
+    )
+    monkeypatch.setenv("KIMI_CODE_HOME", str(account))
+    gemini_account = project.parent / "gemini-account"
+    (gemini_account / ".gemini").mkdir(parents=True)
+    (gemini_account / ".gemini/settings.json").write_text(
+        '// local configuration\n{"selectedAuthType":"oauth-personal", /* keep auth */ "url":"https://example.invalid"}'
+    )
+    monkeypatch.setenv("GEMINI_CLI_HOME", str(gemini_account))
+    monkeypatch.setenv("ZAI_API_KEY", "must-not-reach-review-cli")
+    monkeypatch.setenv("LC_SECRET_TOKEN", "must-not-reach-review-cli")
+    monkeypatch.setenv("HTTPS_PROXY", "http://127.0.0.1:9191")
+    original_run = subprocess.run
+
+    def invoke(argv, *args, **kwargs):
+        if argv[0] != name:
+            return original_run(argv, *args, **kwargs)
+        if argv[1:] == ["--version"]:
+            if name == "gemini":
+                raise subprocess.TimeoutExpired(argv, kwargs["timeout"])
+            return subprocess.CompletedProcess(argv, 0, "1.2.3", "")
+        scratch = kwargs["cwd"]
+        assert not scratch.is_relative_to(project)
+        env = kwargs["env"]
+        assert "ZAI_API_KEY" not in env and "LC_SECRET_TOKEN" not in env
+        assert env["HTTPS_PROXY"] == "http://127.0.0.1:9191"
+        if name == "kimi":
+            prompt = Path(argv[argv.index("--agent-file") + 1]).read_text()
+            assert "tools: []" in prompt and "Phase 1 adds totals" in prompt and "hunter2" not in prompt
+            home = Path(env["KIMI_CODE_HOME"])
+            assert 'effort = "high"' in (home / "config.toml").read_text()
+            wire = home / "sessions/example/agents/main/wire.jsonl"
+            wire.parent.mkdir(parents=True)
+            wire.write_text(
+                '{"type":"profile.bind","thinkingEffort":"high","activeToolNames":[]}\n'
+                '{"type":"turn.ended","replyModel":{"model":"k3.1-pro"},"modelSteps":[{"model":"k3.1-pro"}]}\n'
+            )
+            answer = '{"role":"assistant","content":"VERDICT: APPROVE"}\n'
+        else:
+            assert "Phase 1 adds totals" in kwargs["input"] and "hunter2" not in kwargs["input"]
+            assert argv[argv.index("--approval-mode") + 1] == "plan"
+            settings = json.loads((scratch / ".gemini/settings.json").read_text())
+            assert settings["tools"]["core"] == ["__no_review_tools__"]
+            assert settings["security"]["auth"]["selectedType"] == "oauth-personal"
+            assert settings["modelConfigs"]["overrides"][0]["modelConfig"]["generateContentConfig"] == {
+                "thinkingConfig": {"thinkingLevel": "HIGH"},
+            }
+            answer = json.dumps({"stats": {"models": {model: {}}}, "response": "VERDICT: APPROVE"})
+        return subprocess.CompletedProcess(argv, 0, answer, "")
+
+    monkeypatch.setattr(tool.subprocess, "run", invoke)
+    monkeypatch.setattr(tool.shutil, "which", lambda _: "/fixture/cli")
+    assert tool.main(["run", "reviews/plan-r1", "--reviewer", name, "--wait"]) == 0
+    assert sha(marker) == digest
+    out = project / "reviews/plan-r1"
+    run = json.loads((out / "run.json").read_text())
+    assert (run["state"], run["observed_model"]) == ("done", model)
+    assert run["cli_version"] == ("1.2.3" if name == "kimi" else None)
+    assert (out / "review.md").read_text() == "VERDICT: APPROVE"
+    finish = out / "FINDINGS.md"
+    finish.write_text("No findings.\n")
+    assert tool.main(["status", "reviews/plan-r1"]) == 0
+
+
+def test_packet_reviewer_refuses_when_json_question_differs_from_brief(project):
+    project.joinpath(SCRIPT.replace(".py", ".settings.json")).write_text(json.dumps({"glm_model": "glm-5.4"}))
+    assert plan_brief(project)[0] == 0
+    original = project / "reviews/plan-r1/brief.json"
+    data = json.loads(original.read_text())
+    data["question"] = "This was not the displayed question."
+    original.write_text(json.dumps(data))
+    code, out = review(project, "run", "reviews/plan-r1", "--reviewer", "glm", "--wait", ZAI_API_KEY="fake")
+    assert code == 1 and "BRIEF.md and brief.json disagree" in out
+    assert not (original.parent / "run.json").exists()
+
+
+def test_packet_reviewer_refuses_dedup_before_launch(project):
+    project.joinpath(SCRIPT.replace(".py", ".settings.json")).write_text(json.dumps({"glm_model": "glm-5.4"}))
+    code, out = review(project, "brief", "reviews/dedup-r1", "--subject", "dedup",
+                       "--question", "Find duplicates", "--file", "notes/plan.md")
+    assert code == 0, out
+    code, out = review(project, "run", "reviews/dedup-r1", "--reviewer", "glm", "--wait", ZAI_API_KEY="fake")
+    assert code == 1 and "dedup requires a checkout-based reviewer" in out
+    assert not (project / "reviews/dedup-r1/run.json").exists()
+
+
+def test_packet_pr_brief_remains_bound_after_reported_head_is_fetched(project, monkeypatch):
+    tool = packet_runner(project, monkeypatch, "glm", "glm-5.4")
+    code, out = review(project, "brief", "reviews/pr-r1", "--subject", "pr", "--pr", "7",
+                       "--question", "Review the confirmed diff")
+    assert code == 0, out
+    round_dir = project / "reviews/pr-r1"
+    brief = json.loads((round_dir / "brief.json").read_text())
+    assert "not in your checkout" in (round_dir / "BRIEF.md").read_text()
+    monkeypatch.setattr(tool, "git", lambda *a, **kw: subprocess.CompletedProcess(a, 0, "", ""))
+    assert "Review the confirmed diff" in tool.bound_packet(project, round_dir, brief)
+    assert "hunter2" not in tool.bound_packet(project, round_dir, brief)
+
+
+@pytest.mark.parametrize(("key", "expected"), [("GOOGLE_API_KEY", "vertex-ai"), ("GEMINI_API_KEY", "gemini-api-key")])
+def test_gemini_isolated_profile_selects_the_auth_type_for_its_key(project, tmp_path, monkeypatch, key, expected):
+    tool = packet_runner(project, monkeypatch, "gemini", "gemini-3.1-pro-preview")
+    scope = tmp_path / "profile"
+    scope.mkdir()
+    tool.gemini_profile(scope, {"GEMINI_CLI_HOME": str(tmp_path / "empty-home"), key: "test-key"})
+    profile = json.loads((scope / ".gemini/settings.json").read_text())
+    assert profile["security"]["auth"]["selectedType"] == expected
