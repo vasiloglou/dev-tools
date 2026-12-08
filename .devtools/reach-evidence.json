@@ -9571,6 +9571,23 @@
         "stdout": ""
       }
     },
+    "6948ac45621411c70e06695ac94490b2d190460cca3f088a93cf27a09f9f43c3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The old invalid-base error arm is superseded by exact commit resolution; the builder only packages the helper. Both archived revisions must pass public build --check; brief rejection is separately covered by review-tool tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6955beb395fcadb58686f58ef3fbce7d0cefb0b582710ff58a470bdee584325a": {
       "base": {
         "argv": [
@@ -19695,6 +19712,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e44ba6f52c9ad3181e4c394bc28816ac2fbfece095e0c188ae41153ee45a338e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The old during-brief PR-head error arm is superseded by the PR metadata freshness checks; the builder only packages the helper. Both archived revisions must pass public build --check; brief rejection is separately covered by review-tool tests.",
       "head": {
         "argv": [
           "--check"
