@@ -121,7 +121,7 @@ class CaptureTest(unittest.TestCase):
                 "--milestone", "fixture", "--phase", "phase-1", "--session", "thread-a",
                 "--harness", "codex"]
         run = subprocess.check_output(gate, cwd=self.repo, text=True).strip()
-        self.hook("codex", "Stop", path=self.codex_trace("turn-a", "one", 40, writer="0.0.1"))
+        self.hook("codex", "Stop", path=self.codex_trace("turn-a", "one", 40, writer="unversioned"))
         done = [*gate, "--completed", run]
         result = subprocess.run(done, cwd=self.repo, text=True, capture_output=True)
         self.assertNotEqual(result.returncode, 0)

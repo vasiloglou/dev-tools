@@ -132,8 +132,12 @@ For each phase, use `process-phase PHASE MILESTONE` with the effective auto sett
    refactoring, and record/commit under process-phase's contracts.
 4. Audit every criterion against measured evidence. Skipped lanes,
    collection-only checks and missing reviewer results are not completed gates.
-5. Recompute readiness and proceed to the next phase without another permission
-   request when the existing authorization covers it.
+5. Recompute readiness. With auto=true, approval carries forward, but each native
+   implementation phase still needs a fresh driver prompt after arming and a
+   completed measured turn before advancing. A stream controller may launch
+   those driver turns without another owner decision. Without a controller,
+   stop at the prompt boundary and resume on the next owner message. Do not
+   treat auto approval as capture evidence.
 
 If a phase is blocked, name the exact missing input/decision/evidence and continue
 independent work the plan authorizes. Do not bypass a dependency or mark a phase

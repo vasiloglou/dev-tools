@@ -1,0 +1,33 @@
+{
+  "base": null,
+  "claims": [
+    "Versioned Codex and Claude usage rows with valid counters can complete the phase gate.",
+    "Auto mode crosses the required turn boundaries before implementation and completion."
+  ],
+  "created": "2026-12-08T03:41:52.030598+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-106-r3/diff.patch",
+      "sha256": "eba86a942e4ab9069058820b9609c4643ff04c0cd0d63bb9940538fef445b5d6"
+    },
+    {
+      "path": ".planning/reviews/pr-106-r2/FINDINGS.md",
+      "sha256": "f663ef59a6afeda0aefdade1a62e937734ff9ccf59d21e73e099d999f853f1d7"
+    }
+  ],
+  "head": "dca2dc7ee81b9907a3a694c89e35e9341a7f26f1",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "d87dd092315d492f29704c3336759f6ce2e60a76",
+    "head": "dca2dc7ee81b9907a3a694c89e35e9341a7f26f1",
+    "number": 106,
+    "title": "Enforce development token capture in milestone phases",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/106"
+  },
+  "question": "Do the repaired versioned trace adapter and phase instructions resolve the two blocking findings from round two, and what breaks on this head?",
+  "subject": "pr",
+  "version": 1
+}
