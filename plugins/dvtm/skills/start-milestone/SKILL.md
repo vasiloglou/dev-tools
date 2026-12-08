@@ -24,6 +24,10 @@ phase execution and its owner gates.
 instrument, test and gate commands, standing design rules and any
 project-specific record fields, and it governs project-specific matters.
 
+## Phase token recording
+
+Include required private token capture in each numbered phase. Before handing off implementation, follow the arm and live driver check in the process-phase skill. Require its completed-run check before accepting the phase record or advancing, including in auto mode. A missing observation blocks completion.
+
 ## Resolve the milestone and scope
 
 Accept `start-milestone <milestone>` or “plan the next milestone.” This is

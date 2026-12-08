@@ -31,6 +31,12 @@ searched and reused (step 1), the index changes with the code (step 3), and its
 check against the phase's changed files is a gate in the record (step 6). A
 project with no index skips all three; nothing else in this skill depends on it.
 
+## Required phase token recording
+
+Before the implementation driver's first prompt, run the coders skill's `scripts/usage_capture.py arm --repo DIR --milestone NAME --phase phase-N` with the plugin Python launcher. This is required in manual and auto mode. Use the same private journal for arm, hooks and checks. The default is `~/.local/state/dev-tools-usage/journal.json`; an existing integration can pass `--journal FILE` throughout. Configure the submit and stop event source as described in the coders skill and authorize its local trace root. Arm again on each phase or worktree switch.
+
+Inside each implementation turn and before editing, run `usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` with the actual driver's session ID and harness (`codex` or `claude`). Retain the returned run ID. After that turn ends, repeat the check with `--completed RUN_ID` for each implementation turn before recording phase completion. Refuse to advance on a nonzero exit. Record commands with private identifiers redacted and their exits. A controller can supervise a measured driver and continue under delegated approval. A native driver crosses prompt boundaries after arming and before completion; if no controller is available, stop at that boundary and resume on the next prompt. A phase switch takes effect at the next submit. Recheck on resume or hand-off with the new driver's identity. Get the session ID from the controller's thread/session ID or the matching driver's CODEX_THREAD_ID or CLAUDE_CODE_SESSION_ID. Use the same check arguments with `--runs` to recover lost run IDs and inspect interrupted or superseded turns. The listing is diagnostic. Record any interrupted, failed or superseded turn as a gap and re-verify the affected work in a fresh measured driver turn before advancing. Retain its successful completion check. The completion report includes observed counters, unknown rows and trace-level issues; these issues can cover other turns in the same trace. Verify before changing the milestone or phase binding. If a private journal path is refused because a directory is symlinked, pass the canonical private path with `--journal` to all commands.
+
 ## Reachability evidence for enabled projects
 
 Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file and its phase-specific Git ref under `refs/devtools/reach-start/` through merges and rebases. The ref follows the phase path across branch renames. On hand-off transfer the original ref from the originating checkout. Each independent phase uses its own state path. Before recording completion, stage the proposed changes and run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
@@ -57,10 +63,10 @@ names; this table is the contract.
 | 0 | **Harvest** the phase's obligations from every source that assigns one | the obligations table that opens the spec note | no |
 | 1 | **Spec** | `notes/phase-N-spec.md` | STOP in manual mode |
 | 2 | **Owner gate** — approve or amend; optional review over the spec bytes | owner decisions, recorded in the spec with a mark | STOP in manual mode |
-| 3 | **Implement + verify** | code + tests; the plan's section 9 row and the phase's impact-closure gates run | no |
+| 3 | **Implement + verify** | code + tests; the plan's section 9 row and the phase's impact-closure gates run | prompt boundary after arming for native capture |
 | 4 | **Adversarial review of the diff** | the review round (`notes/reviews/phase-N-r1/`: brief, review, findings ledger) + one regression test per finding | no |
 | 5 | **Refactoring review** | the record's `Refactoring review` section | no |
-| 6 | **Record + commit** | `milestones/<milestone>/NNN-phase-N.md` + a commit in the record contract's grammar | done; a STOP only as step 6 says |
+| 6 | **Record + commit** | `milestones/<milestone>/NNN-phase-N.md` + a commit in the record contract's grammar | measured turn must finish first; then done |
 
 `notes/` is the milestone's own folder, `.planning/milestones/<milestone>/notes/`
 ([record format](references/milestone-record-format.md)).
@@ -125,8 +131,7 @@ for the named scope. This is a skill argument, not a command-line flag.
 With `auto=true`, the user's explicit delegation supplies approval at steps 1
 and 2. Complete the spec and implementability sweep before recording each
 ruling as **delegated approval (auto=true)** with date, authorization, chosen
-instrument, exact artifact SHA-256, budget and compatibility decisions. Then
-continue without a confirmation pause. Never label these agent decisions a
+instrument, exact artifact SHA-256, budget and compatibility decisions. Then continue without a new approval request, crossing the capture prompt boundaries stated above. Never label these agent decisions a
 human reading of the artifact. Apply the same recorded delegation to amendments
 and changed corpus answers within the authorized scope; retain the prior answer
 and explain the change. The default instrument still follows
@@ -255,8 +260,7 @@ a new run. The owner must explicitly request one for a named subject and
 scope. Focused verification still follows the phase's impact boundary; earlier
 evidence never becomes evidence about changed bytes.
 
-In manual mode, wait for the owner’s go-ahead. In auto mode, begin implementation
-as soon as the verified spec has its recorded delegated ruling.
+In manual mode, wait for the owner’s go-ahead. In auto mode, record the delegated ruling, arm capture, and begin implementation in a fresh driver turn. A native driver pauses at that prompt boundary; a stream controller can launch the turn under the existing delegation.
 
 ## Step 3 — Implement + verify
 
@@ -346,6 +350,8 @@ A refactor **seen but deferred** is an open-questions row with a named target
 milestone. Never silent debt.
 
 ## Step 6 — Record + commit
+
+Run the completed-turn checks from Required phase token recording before writing the record. Include each command’s exit and the observed coverage. A failed or missing check blocks the record.
 
 The record is the phase's completion. Contract, scope tokens, the phase-specific
 extensions to the base record format, and the commit grammar are in
