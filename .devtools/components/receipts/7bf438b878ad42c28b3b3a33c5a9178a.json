@@ -1,0 +1,74 @@
+{
+  "query": "usage capture hook",
+  "time": "2026-12-08T06:20:59.196714+00:00",
+  "head": "0fd67a3048a8329e9c666ba7d6a6e33004a1b533",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/usage_capture.py",
+      "symbols": [
+        "skills.coders.scripts.usage_capture.hook",
+        "skills.coders.scripts.usage_capture.capture_review"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.ToolError",
+        "skills.phase.process-phase.scripts.phase_tool.synced_commit_inspector",
+        "skills.phase.process-phase.scripts.phase_tool.require_dec",
+        "skills.phase.process-phase.scripts.phase_tool.phase_reach_evidence"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "coders.capture"
+    },
+    {
+      "kind": "component",
+      "id": "coders.usage"
+    },
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/usage_accounting.py",
+      "symbols": [
+        "skills.coders.scripts.usage_accounting.counter",
+        "skills.coders.scripts.usage_accounting.read_capture_state",
+        "skills.coders.scripts.usage_accounting.resolve_capture_bindings",
+        "skills.coders.scripts.usage_accounting.merge_capture"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "7bf438b878ad42c28b3b3a33c5a9178a"
+}
