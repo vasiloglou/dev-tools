@@ -1,0 +1,11 @@
+{
+  "codex_model": "gpt-6.2-astra",
+  "codex_effort": "high",
+  "claude_model": "claude-fable-5-2",
+  "max_review_effort": "high",
+  "kimi_model": "k3.1-pro",
+  "glm_model": "glm-5.4",
+  "qwen_model": "qwen/qwen4-max",
+  "gemini_model": "gemini-3.1-pro-preview",
+  "deepseek_model": "deepseek/deepseek-v4.1-flash-1017"
+}

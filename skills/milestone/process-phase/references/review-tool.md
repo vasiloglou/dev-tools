@@ -76,27 +76,34 @@ are prose.
   Codex driving gets Claude Code in print mode, in plan mode (`claude -p
   --permission-mode plan`). A fresh session of the same tool is not independent
   (`agent-delegation.md`). `--reviewer` overrides it for one run.
-- **Preconditions first.** `run` checks that every listed file still has the
-  bytes the brief names, and that the reviewer's CLI is on PATH (and, for Codex,
-  `codex login status`). If either fails, nothing is launched; tell the owner.
-  The background watcher checks the bytes once more just before it starts the
-  reviewer, and records a failed run if they moved.
-  Each CLI uses its own login; the helper reads no `.env` and passes no key.
-- **In the background, stdin closed.** A review takes minutes, so `run` starts
-  it detached and returns; `--wait` keeps it in the foreground. The reviewer's
-  stdin is closed, or it can wait for input forever. The prompt names only the
-  brief's path, so no reviewed bytes pass through argv.
-- **Word for word.** The answer is `review.md`, unedited; the reviewer's log is
-  `review.log`. `run.json` holds the command (the folder written as `{dir}`), the
-  model, the exit, and the SHA-256 of the brief and of the review. A reviewer
-  that exits non-zero, writes nothing, or outlives `timeout_minutes` is recorded
-  as failed, and a failed review is not a review.
+- **Preconditions first.** The helper checks the brief's file digests before
+  launch. The background watcher checks again before dispatch. Codex requires
+  its existing CLI login.
+- **Explicit provider routes.** Use `--reviewer kimi`, `glm`, `qwen`,
+  `gemini`, or `deepseek` to send only the listed, digest-verified text to one reviewer. These routes
+  have no checkout tools. Kimi Code and Gemini CLI run from private temporary
+  profiles. GLM uses the Z.ai Coding Plan API with `ZAI_API_KEY`. Qwen and
+  DeepSeek use OpenRouter with `OPENROUTER_API_KEY`. Supply secrets through the invoking
+  environment. The helper does not read a repository dotenv file or record keys.
+- **Effort and identity.** Kimi `k3.1-pro`, GLM `glm-5.4`, Qwen
+  `qwen/qwen4-max`, Gemini `gemini-3.1-pro-preview`, and DeepSeek
+  `deepseek/deepseek-v4.1-flash-1017` use the provider's `high` setting. These routes reject missing serving-model evidence, model
+  substitutions and responses without a terminal verdict. `max_review_effort =
+  "high"` also caps Codex and Claude in the project. An empty setting retains
+  legacy defaults for those two routes.
+- **Run evidence.** `--wait` keeps the runner in the foreground. The reviewer
+  response goes to `review.md` and diagnostics go to `review.log`. For packet
+  reviewers, `run.json` records the route, requested and observed model, and the
+  request or session effort control. Failed routes cannot complete a round.
 
-Settings, in `scripts/review_tool.settings.json` (the sync writes it from the
-project's `.devtools.toml`): `reviewer`, `codex_model` (empty: Codex's
-default), `codex_effort` (default `high`), `claude_model` (default `opus`) and
-`timeout_minutes` (default 60). `run --dry-run` prints the command and starts
-nothing.
+Plugin settings live in `.devtools/review_tool.settings.json`. A synced
+runner reads its adjacent `review_tool.settings.json`. The settings are
+`reviewer` (default `auto`), `codex_model`, `codex_effort` (default `high`),
+`claude_model` (default `opus`), `kimi_model`, `glm_model`, `qwen_model`,
+`gemini_model`, `deepseek_model`, `max_review_effort`, and `timeout_minutes` (default 60).
+Set a model explicitly before selecting a packet reviewer. Use
+`reviewer --reviewer <name>` to check model selection and `run --dry-run` to
+print the launch recipe without contacting a provider.
 
 ## The findings ledger
 
