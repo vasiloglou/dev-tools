@@ -1,0 +1,7 @@
+# Phase 1 spec ruling
+
+Delegated approval (auto=true), 2026-12-07. The owner selected the appointments in the execution chat. This ruling applies to the phase 1 spec at SHA-256 c42c5832aa8811fa776bd29c71712c39b9d8b48743e2f6bc576088619d10fbe8 and the six-phase plan at e95cf91a9678cb9d138bdd02b59d542d0d6730727d1a676019b00b5d8c433923. The plan ruling in 001-plan.md stands.
+
+Approve D1–D3. The prose spec governs this evidence phase. The owner is the source labeller and custodian. One fresh Claude Code session independently labels from source. A separate fresh Claude Code session makes blinded decisions in phase 3. This Codex chat authors public vocabulary and implements ranking. The owner alone routes the private packets and retains original labels, session identifiers, exposure log and revealing outputs. Start the decision session only after candidate freeze. No additional spec review selected.
+
+A1–A3 are feasible with a clean pinned checkout, isolated custody and the appointed readers. A4 uses the available local CI-pinned GND executable on the two public families. A5 requires the independent semantic witness and measured human effort. Apply the 60-minute ceiling and the plan's pilot-miss ruling. Retain competing family assignments, verified endpoints and a public dangling-endpoint control. Freeze the family key before tuning. Broader historical suites have no changed product consumer in this phase. Run focused A1–A5 only. Phase diff and close review remain separate from both reader appointments.

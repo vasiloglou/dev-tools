@@ -1,0 +1,153 @@
+Independently review each public assertion, using the evidence below. Give accept, amend or reject for each, precise replacement text where amended, citations and reasons. Flag unsupported generalizations. Return the four decisions and packet SHA-256. You are the public mapping reviewer only.
+
+# Public mapping review packet
+
+Author: Codex implementation session. Source commit: 314499028d906e3ef41633959ef3b7af95fc7f5d. The four module digests are in INPUTS.sha256. The fact export SHA-256 is fac24a7f64c6ab31b14041adf0fc9161df66c250e2796b25bccf263333c0dc5c. All rows await an independent ruling.
+
+| ID | Proposed assertion | Inspect at the pinned commit |
+|---|---|---|
+| M1 | sync.copies owns detection of other planning systems. | devtools/sync.py, other_plans, lines 870–889, enumerates markers and returns detected tools. |
+| M2 | plugins.release owns advancing the plugin version. | devtools/release_plugins.py, cmd_bump, lines 135–143, chooses the next version and writes the version file. |
+| R1 | migrate.from_gsd delegates planning-system detection to sync.copies. | devtools/from_gsd.py, other_plans, lines 493–495, calls sync.other_plans and projects the result into migration records. |
+| R2 | plugins.release delegates plugin regeneration to plugins.build. | devtools/release_plugins.py line 141 calls build_plugins.main. devtools/build_plugins.py lines 237–261 computes and writes the generated files. |
+
+The facts export binds all four paths to their indexed component IDs. Its two component_runs entries describe observed module loads at from_gsd.py:49 and release_plugins.py:35. The call sites above supply the narrower interpretation in R1 and R2. The PNG remains unsupported and the synthetic absent endpoint remains invalid.
+
+For each row the independent reviewer records accept, amend or reject, a source citation and a reason. Bind the ruling to this packet digest, identify reviewer and date, and record actual review minutes. An amendment identifies the exact revised assertion and its support. This packet contains public development examples only.
+
+
+Packet SHA-256 b777424afd8056319de742f1bd3911de0831530ec47c42da0ad3a824690cedbe
+
+devtools/sync.py
+865: OTHER_PLANS = [(".specify", "Spec Kit"), ("specs/*/spec.md", "Spec Kit"), ("openspec", "OpenSpec"),
+866:                (".kiro/specs", "Kiro"), (".bmad-core", "BMAD"), ("bmad", "BMAD"), (".taskmaster", "Task Master"),
+867:                (".agent-os", "Agent OS")]
+868: 
+869: 
+870: def other_plans(project: Path, planning: Path | None = None) -> list[tuple[str, str]]:
+871:     """(path, tool) for each other planning tool whose files are here, and for a planning
+872:     folder that holds a roadmap or a state the phase tool did not write."""
+873:     found = {}
+874:     for pattern, tool in OTHER_PLANS:
+875:         hit = next(iter(sorted(project.glob(pattern))), None)
+876:         if hit is not None:
+877:             found.setdefault(tool, hit.relative_to(project).as_posix() + ("/" if hit.is_dir() else ""))
+878:     out = [(sign, tool) for tool, sign in found.items()]
+879:     if planning is not None:
+880:         try:
+881:             state = (planning / "STATE.md").read_text(encoding="utf-8") if (planning / "STATE.md").is_file() else None
+882:             roadmap = (planning / "ROADMAP.md").read_text(encoding="utf-8") if (planning / "ROADMAP.md").is_file() else None
+883:         except (OSError, UnicodeDecodeError):
+884:             state = roadmap = None
+885:         foreign = (state is not None and not re.search(r"(?m)^current_phase:", state)) or \
+886:             (roadmap is not None and not re.search(r"(?m)^## Phase \d", roadmap))
+887:         if foreign:
+888:             out.append((planning.relative_to(project).as_posix() + "/", "a plan in a format the phase tool does not read"))
+889:     return out
+890: 
+
+devtools/from_gsd.py
+49: _SYNC = importlib.util.spec_from_file_location("sync", Path(__file__).resolve().with_name("sync.py"))
+50: sync = importlib.util.module_from_spec(_SYNC)
+51: _SYNC.loader.exec_module(sync)
+
+devtools/from_gsd.py
+493: def other_plans(project: Path) -> list:
+494:     """Other planning tools whose files are in the project. The move does not read them."""
+495:     return [{"tool": tool, "sign": sign} for sign, tool in sync.other_plans(project)]
+
+devtools/from_gsd.py
+643:                    % (planning_dir, ARCHIVE, ", ".join(half), planning_dir, planning_dir, planning_dir))
+644:     if not signs:
+645:         plan = [name for name in ("ROADMAP.md", "STATE.md", "REQUIREMENTS.md") if (planning / name).is_file()]
+646:         others = other_plans(project)
+647:         raise Stop("%s/ has no PROJECT.md, no config.json and no GSD state: this is not a GSD project. %s%s"
+648:                    % (planning_dir,
+649:                       ("It holds %s in another format, and no tool moves that: rewrite the plan by hand, as "
+650:                        "'Coming from another planning tool' in skills/adopt-devtools/SKILL.md says"
+
+devtools/release_plugins.py
+35: SPEC = importlib.util.spec_from_file_location("build_plugins", ROOT / "devtools" / "build_plugins.py")
+36: build_plugins = importlib.util.module_from_spec(SPEC)
+37: SPEC.loader.exec_module(build_plugins)
+
+devtools/release_plugins.py
+65: def parse(version: str) -> tuple[int, int, int]:
+66:     match = build_plugins.SEMVER.match(version)
+67:     if not match:
+68:         raise Stop(f"{version!r} is not a version like 1.2.3")
+69:     return tuple(int(n) for n in match.groups())
+70: 
+71: 
+72: def next_version(current: str, part: str) -> str:
+73:     if build_plugins.SEMVER.match(part):
+74:         if parse(part) <= parse(current):
+75:             raise Stop(f"{part} is not above the current version {current}")
+76:         return part
+77:     major, minor, patch = parse(current)
+78:     if part == "major":
+79:         return f"{major + 1}.0.0"
+80:     if part == "minor":
+81:         return f"{major}.{minor + 1}.0"
+82:     if part == "patch":
+83:         return f"{major}.{minor}.{patch + 1}"
+84:     raise Stop(f"bump takes patch, minor, major or a version, not {part!r}")
+
+devtools/release_plugins.py
+135: def cmd_bump(args) -> int:
+136:     current = build_plugins.version()
+137:     tags = released()
+138:     floor = max(parse(current), tags[-1][0] if tags else (0, 0, 0))
+139:     new = next_version(".".join(map(str, floor)), args.part)
+140:     build_plugins.VERSION_FILE.write_text(new + "\n", encoding="utf-8")
+141:     build_plugins.main([])
+142:     print(f"plugins: {current} -> {new}; commit devtools/PLUGIN_VERSION and plugins/ with the change")
+143:     return 0
+
+devtools/build_plugins.py
+209: def build() -> dict[Path, bytes]:
+210:     hits: dict[str, int] = {}
+211:     out: dict[Path, bytes] = {}
+212:     for name, spec in PLUGINS.items():
+213:         for dest, data in build_plugin(name, spec, hits).items():
+214:             out[OUT / name / dest] = data
+215:     every = REWRITES + [rule for spec in PLUGINS.values() for rule in spec["rewrites"]]
+216:     unused = [pattern for pattern, _ in every if not hits.get(pattern)]
+217:     if unused:
+218:         raise SystemExit("rewrites that matched nothing (update REWRITES):\n  " + "\n  ".join(unused))
+219:     marketplace = {
+220:         "name": MARKETPLACE_NAME,
+221:         "owner": OWNER,
+222:         "description": "The dev-tools development-process skills as Claude Code plugins. Install one workflow.",
+
+devtools/build_plugins.py
+237: def main(argv=None) -> int:
+238:     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+239:     parser.add_argument("--check", action="store_true", help="report files a build would change; write nothing")
+240:     args = parser.parse_args(argv)
+241:     wanted = build()
+242:     changed = stale(wanted)
+243:     if args.check:
+244:         for path in changed:
+245:             print(f"stale: {path}")
+246:         if changed:
+247:             print("run: python3 devtools/build_plugins.py", file=sys.stderr)
+248:         return 1 if changed else 0
+249:     for path in sorted(p for p in (OUT.rglob("*") if OUT.is_dir() else []) if p.is_file()):
+250:         if path not in wanted:
+251:             path.unlink()
+252:     for path, data in wanted.items():
+253:         path.parent.mkdir(parents=True, exist_ok=True)
+254:         if not path.is_file() or path.read_bytes() != data:
+255:             path.write_bytes(data)
+256:         if path in MODES and path.stat().st_mode & 0o777 != MODES[path]:
+257:             path.chmod(MODES[path])
+258:     for path in sorted((p for p in OUT.rglob("*") if p.is_dir()), reverse=True):
+259:         if not any(path.iterdir()):
+260:             path.rmdir()
+261:     print(f"{len(changed)} file(s) written or removed" if changed else "plugins are up to date")
+262:     return 0
+
+[{"component": "migrate.from_gsd", "path": "devtools/from_gsd.py"}, {"component": "plugins.build", "path": "devtools/build_plugins.py"}, {"component": "plugins.release", "path": "devtools/release_plugins.py"}, {"component": "sync.copies", "path": "devtools/sync.py"}]
+
+[{"callee": "sync.copies", "caller": "migrate.from_gsd", "loads": [["devtools/from_gsd.py", "devtools/sync.py", 49, "loads"]], "stated": false}, {"callee": "plugins.build", "caller": "plugins.release", "loads": [["devtools/release_plugins.py", "devtools/build_plugins.py", 35, "loads"]], "stated": false}]

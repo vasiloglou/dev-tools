@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "inventory": {
+    "ambiguities": [],
+    "census": [
+      {
+        "disposition": "frontier",
+        "path": "devtools/build_plugins.py",
+        "reference_ids": [
+          "frontier:build-plugins"
+        ]
+      },
+      {
+        "disposition": "frontier",
+        "path": "devtools/from_gsd.py",
+        "reference_ids": [
+          "frontier:from-gsd"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "devtools/release_plugins.py",
+        "reference_ids": [
+          "ev-changed-since-function",
+          "ev-cmd-bump-function",
+          "ev-cmd-status-function",
+          "ev-cmd-tag-function",
+          "ev-git-function",
+          "ev-main-function",
+          "ev-next-version-function",
+          "ev-notes-function",
+          "ev-only-version-function",
+          "ev-parse-function",
+          "ev-released-function",
+          "ev-stop-class"
+        ]
+      },
+      {
+        "disposition": "frontier",
+        "path": "devtools/sync.py",
+        "reference_ids": [
+          "frontier:sync"
+        ]
+      },
+      {
+        "disposition": "frontier",
+        "path": "docs/assets/shots/components.png",
+        "reference_ids": [
+          "frontier:components"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "byte_length": 9827,
+        "encoding": "utf-8",
+        "evidence_id": "ev-changed-since-function",
+        "excerpt_sha256": "fce05287c0c27d653f23d93639339010570ea773008bd7fc77dcf397c5b33724",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 107,
+          "line_start": 103,
+          "symbol": "changed_since"
+        },
+        "media_type": "text/x-python",
+        "path": "devtools/release_plugins.py",
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      },
+      {
+        "byte_length": 9827,
+        "encoding": "utf-8",
+        "evidence_id": "ev-cmd-bump-function",
+        "excerpt_sha256": "2a2e26433166eed6a97c013b82f01f469e4377dcdd7be7a2baa4e7fb1c0ff34e",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 143,
+          "line_start": 135,
+          "symbol": "cmd_bump"
+        },
+        "media_type": "text/x-python",
+        "path": "devtools/release_plugins.py",
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      },
+      {
+        "byte_length": 9827,
+        "encoding": "utf-8",
+        "evidence_id": "ev-cmd-status-function",
+        "excerpt_sha256": "4769e6654bd7ab0a4ae3343435471adf0d42d2eee19a683a5989d02cb7574372",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 132,
+          "line_start": 110,
+          "symbol": "cmd_status"
+        },
+        "media_type": "text/x-python",
+        "path": "devtools/release_plugins.py",
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      },
+      {
+        "byte_length": 9827,
+        "encoding": "utf-8",
+        "evidence_id": "ev-cmd-tag-function",
+        "excerpt_sha256": "be9cac62375b0b22bab80a4a146c05bcb5051567be22c43173bdfe4bc2afac3b",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 193,
+          "line_start": 155,
+          "symbol": "cmd_tag"
+        },
+        "media_type": "text/x-python",
+        "path": "devtools/release_plugins.py",
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      },
+      {
+        "byte_length": 9827,
+        "encoding": "utf-8",
+        "evidence_id": "ev-git-function",
+        "excerpt_sha256": "52951f55edf2696c1a6978c988e3af609c67f599a954e47629c2178f2186f498",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 52,
+          "line_start": 48,
+          "symbol": "git"
+        },
+        "media_type": "text/x-python",
+        "path": "devtools/release_plugins.py",
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      },
+      {
+        "byte_length": 9827,
+        "encoding": "utf-8",
+        "evidence_id": "ev-main-function",
+        "excerpt_sha256": "7618118c0ed88d5e13631a382f0223b4aa31b4f18185842af6a3676c83759334",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 217,
+          "line_start": 196,
+          "symbol": "main"
+        },
+        "media_type": "text/x-python",
+        "path": "devtools/release_plugins.py",
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      },
+      {
+        "byte_length": 9827,
+        "encoding": "utf-8",
+        "evidence_id": "ev-next-version-function",
+        "excerpt_sha256": "c6cff5f2668f55f61e410e8ad4dff8e3e834bf5e1a3d2249395292599f951eb5",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 84,
+          "line_start": 72,
+          "symbol": "next_version"
+        },
+        "media_type": "text/x-python",
+        "path": "devtools/release_plugins.py",
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      },
+      {
+        "byte_length": 9827,
+        "encoding": "utf-8",
+        "evidence_id": "ev-notes-function",
+        "excerpt_sha256": "96b4acd747c65498fe09d64ea3330b273541bbc1c85af5a1431a8113c37bb2ea",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 152,
+          "line_start": 146,
+          "symbol": "notes"
+        },
+        "media_type": "text/x-python",
+        "path": "devtools/release_plugins.py",
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      },
+      {
+        "byte_length": 9827,
+        "encoding": "utf-8",
+        "evidence_id": "ev-only-version-function",
+        "excerpt_sha256": "22eb322796f49e6a3840ec63d7c367aa8795dc43a8131aa0df3129ec3ce99c54",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 100,
+          "line_start": 87,
+          "symbol": "only_version"
+        },
+        "media_type": "text/x-python",
+        "path": "devtools/release_plugins.py",
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      },
+      {
+        "byte_length": 9827,
+        "encoding": "utf-8",
+        "evidence_id": "ev-parse-function",
+        "excerpt_sha256": "ab4582329c1b6465978315566e0eedf44966e21992b58873c6bd0213eb995942",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 69,
+          "line_start": 65,
+          "symbol": "parse"
+        },
+        "media_type": "text/x-python",
+        "path": "devtools/release_plugins.py",
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      },
+      {
+        "byte_length": 9827,
+        "encoding": "utf-8",
+        "evidence_id": "ev-released-function",
+        "excerpt_sha256": "2187de582bff78eb73b00e6ab6b460e98185281100788c62bcf4d60ea8b684bf",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 62,
+          "line_start": 55,
+          "symbol": "released"
+        },
+        "media_type": "text/x-python",
+        "path": "devtools/release_plugins.py",
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      },
+      {
+        "byte_length": 9827,
+        "encoding": "utf-8",
+        "evidence_id": "ev-stop-class",
+        "excerpt_sha256": "0c5b02f7cf8170e1454583c1c523423d9cb748006ffe10cebfc3cc6c793c05f9",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 45,
+          "line_start": 44,
+          "symbol": "Stop"
+        },
+        "media_type": "text/x-python",
+        "path": "devtools/release_plugins.py",
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b"
+      }
+    ],
+    "frontier": [
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:build-plugins",
+        "path": "devtools/build_plugins.py",
+        "reason": "dynamic-construct",
+        "sha256": "02ee8cf2d441014718a2bee6bc44de6b8b1ec91e3e24bfa73c3e56191c7886ce"
+      },
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:from-gsd",
+        "path": "devtools/from_gsd.py",
+        "reason": "dynamic-construct",
+        "sha256": "cf725430f91439fda385e595c6513cb71773315162218b124abe017e709ba781"
+      },
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:sync",
+        "path": "devtools/sync.py",
+        "reason": "dynamic-construct",
+        "sha256": "6d38a1074a8ba55304d53d93942d0d7b528ae9eeab9aea90edd5d218cf254be5"
+      },
+      {
+        "detail": "selected file contains a NUL byte",
+        "frontier_id": "frontier:components",
+        "path": "docs/assets/shots/components.png",
+        "reason": "binary",
+        "sha256": "e454cebd01b5f9108acc8e6a67b5954b4147a2306e2844cb1efbd706d733112e"
+      }
+    ],
+    "scope": {
+      "excluded_roots": [],
+      "max_file_bytes": 2097152,
+      "max_files": 10000,
+      "max_total_bytes": 33554432,
+      "repository_root": "/private/tmp/arch-pilot-run/bundle",
+      "selected_roots": [
+        {
+          "category": "source",
+          "path": "devtools"
+        },
+        {
+          "category": "docs",
+          "path": "docs/assets/shots"
+        }
+      ]
+    }
+  },
+  "modeled_elements": [
+    {
+      "element_id": "object:plugin_version",
+      "element_kind": "object-type",
+      "model_pointer": "/object_types/0",
+      "evidence_ids": [
+        "ev-next-version-function",
+        "ev-cmd-bump-function"
+      ]
+    }
+  ],
+  "proposals": [],
+  "outputs": [
+    {
+      "path": "model.orm.yaml",
+      "sha256": "79969fe59e01249ec518ea020111dec9801e288663b10027fa56e2f0bf89c45a"
+    },
+    {
+      "path": "model.verbalization.txt",
+      "sha256": "73eccf842418129de51a42fabcefbc019b578ea438c4d828131aa8d1683a8759"
+    },
+    {
+      "path": "model.recovery.json",
+      "sha256": null
+    }
+  ]
+}

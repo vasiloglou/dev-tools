@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "plan": {
+    "path": ".planning/milestones/architecture-ontology/notes/architecture-ontology-plan.md",
+    "sha256": "e95cf91a9678cb9d138bdd02b59d542d0d6730727d1a676019b00b5d8c433923",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "Six-phase architecture ontology milestone",
+    "criteria": [
+      "Assess whether each phase has feasible dependencies, accountable work and a falsifiable completion gate.",
+      "Judge whether first-use bootstrap blocks every new milestone and phase until a repository ontology is verified, including upgrade and recovery.",
+      "Evaluate routine maintenance, GND integration, evaluation independence and the Fable 5.2 GitHub Pages documentation phase.",
+      "Cite the plan for each concern, prioritize concrete consequences and distinguish blockers from optional improvements.",
+      "After the file-read tool returns, finish the review by emitting a non-empty final assistant message in the required GND JSON Lines format. A successful tool read is only an intermediate action.",
+      "Begin that final message immediately with the JSON head object on its own line. Put digest verification, explanation and commentary inside the specified JSON fields. Use one JSON line per concern and stop after the last object. Apply this format to every disposition."
+    ]
+  }
+}
