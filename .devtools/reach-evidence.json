@@ -1,5 +1,56 @@
 {
   "rows": {
+    "67142aed8e87e5691c09cc0544e27c0b61f99d9538f2279829cf5e7598ec912d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The configured build root still packages the historical importer. The private journal filter now omits other projects' counts. test_shared_journal_report_hides_foreign_run_counts checks the user-visible change against two repositories.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f0edf579a61b8c765940abe517b61ab5c13f74cdf556beb65cfbfe43f15af8ef": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The configured build root still packages the historical importer. The private journal filter now omits other projects' counts. test_shared_journal_report_hides_foreign_run_counts checks the user-visible change against two repositories.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ffdcb6e3cc37140a8cb0a36b702a240f42ec3350624519b00587e0334b077de3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The configured build root still packages the historical importer. The private journal filter now omits other projects' counts. test_shared_journal_report_hides_foreign_run_counts checks the user-visible change against two repositories.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "01d5742389d46318c9dd7f7a0fc06cc29aedd2b6862fbe1f6246dc19e0989f96": {
       "base": {
         "argv": [

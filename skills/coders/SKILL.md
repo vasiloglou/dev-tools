@@ -55,6 +55,9 @@ Git supplies renamed paths, edit ranges and prior line ownership. A merge contri
 
 ## Count development tokens
 
+The milestone workflow requires phase capture. Arm before the implementation prompt, run `usage_capture.py check --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` inside that prompt, then supply its returned ID with `--completed RUN_ID` after the turn finishes. All three commands (arm, hook, check) default to the same private `~/.local/state/dev-tools-usage/journal.json`. An explicit `--journal FILE` selects another location throughout. Unsupported native writers require a supported client version before the completed check can succeed.
+
+
 The scripts below live in this skill's `scripts/` directory in either plugin variant. Run them with Python 3.11 or newer.
 
 - `usage_accounting.py import` recovers observations for the specified Git project and UTC date window from owner-authorized local Claude Code and Codex traces. Put the private snapshot outside the project's worktrees. Add `--journal FILE` to include opted-in capture.

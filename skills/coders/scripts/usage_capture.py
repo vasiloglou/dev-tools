@@ -72,10 +72,67 @@ def arm(location, repo, milestone, phase, role):
     if worktree is None:
         raise ValueError("arm requires a Git worktree")
     with transaction(location, worktree) as state:
-        state["worktrees"][history.digest(str(worktree))] = {
+        key = history.digest(str(worktree))
+        previous = state["worktrees"].get(key, {})
+        binding = {
             "milestone": milestone, "phase": phase, "role": role,
             "project": history.project_identity(worktree),
         }
+        same_phase = all(previous.get(k) == binding[k] for k in ("project", "milestone", "phase"))
+        activation = previous.get("activation") if same_phase else None
+        state["worktrees"][key] = {**binding, "activation": activation or now()}
+
+
+def driver_coverage(run):
+    rows = [row for row in run["observations"] if row.get("role") == "implementation"]
+    return {"id": run["id"], "status": run["status"], "observations": len(rows),
+            "tokens": history.summarize(rows),
+            "trace_issues": {key: count for key, count in run.get("issues", {}).items() if count}}
+
+
+def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs):
+    worktree = history.git_owner(repo.resolve())
+    if worktree is None:
+        raise ValueError("phase check requires a Git worktree")
+    path = private_path(location, worktree)
+    if path.parent.exists() and path.parent.stat().st_mode & 0o077:
+        raise ValueError("usage journal directory must be private")
+    state = history.read_capture_state(path)
+    key = history.digest(str(worktree))
+    binding = state["worktrees"].get(key, {})
+    expected = {"project": history.project_identity(worktree), "milestone": milestone,
+                "phase": phase, "role": "implementation"}
+    if not binding.get("activation") or any(binding.get(k) != v for k, v in expected.items()):
+        raise ValueError("arm the implementation worktree for this milestone and phase before its next prompt")
+    identity = identifier(harness, session)
+    if identity is None:
+        raise ValueError("supply the implementation driver's session ID")
+    candidates = [run for run in state["runs"]
+                  if run.get("worktree") == key and run.get("harness") == harness
+                  and run.get("session") == identity
+                  and all(run.get(k) == v for k, v in binding.items())]
+    if list_runs:
+        return json.dumps([driver_coverage(run) for run in candidates])
+    if completed is None:
+        active = [run for run in candidates if run["status"] == "open"]
+        if len(active) != 1:
+            raise ValueError("start a fresh driver prompt after arming; verify the submit hook and journal path")
+        return active[0]["id"]
+    for run in candidates:
+        if run["id"] == completed:
+            if (run["status"] == "completed" and run["measurement"] == "observed"
+                    and any(row.get("role") == "implementation" for row in run["observations"])):
+                return json.dumps(driver_coverage(run))
+            if run["status"] in {"failed", "interrupted", "superseded"}:
+                raise ValueError(f"driver run {run['status']}. Inspect --runs, record the gap and "
+                                 "re-verify affected work in a new measured implementation turn.")
+            reasons = ", ".join(sorted(k for k, count in run.get("issues", {}).items() if count))
+            detail = reasons or "no completed driver observation"
+            raise ValueError(
+                f"driver run {run['status']}, usage {run['measurement']}: {detail}. "
+                "Verify the stop hook, trace root and supported writer version."
+            )
+    raise ValueError("no matching driver run for this activation; use the ID printed at entry")
 
 
 def identifier(harness, value):
@@ -309,19 +366,33 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     armer = sub.add_parser("arm")
-    armer.add_argument("--journal", type=Path, required=True)
+    default_journal = Path.home().resolve() / ".local/state/dev-tools-usage/journal.json"
+    armer.add_argument("--journal", type=Path, default=default_journal)
     armer.add_argument("--repo", type=Path, default=Path.cwd())
     armer.add_argument("--milestone", required=True)
     armer.add_argument("--phase", help="omit for work spanning the milestone")
     armer.add_argument("--role", choices=ROLES, default="implementation")
+    checker = sub.add_parser("check")
+    checker.add_argument("--journal", type=Path, default=default_journal)
+    checker.add_argument("--repo", type=Path, default=Path.cwd())
+    checker.add_argument("--milestone", required=True)
+    checker.add_argument("--phase", required=True)
+    checker.add_argument("--harness", choices=history.HARNESSES, required=True)
+    checker.add_argument("--session", required=True)
+    mode = checker.add_mutually_exclusive_group()
+    mode.add_argument("--completed", metavar="RUN_ID")
+    mode.add_argument("--runs", action="store_true", help="list scoped runs for recovery")
     observer = sub.add_parser("hook")
-    observer.add_argument("--journal", type=Path, required=True)
+    observer.add_argument("--journal", type=Path, default=default_journal)
     observer.add_argument("--harness", choices=history.HARNESSES, required=True)
     observer.add_argument("--trace-root", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == "arm":
             arm(args.journal, args.repo, args.milestone, args.phase, args.role)
+        elif args.command == "check":
+            print(check_phase(args.journal, args.repo, args.milestone, args.phase, args.harness,
+                              args.session, args.completed, args.runs))
         else:
             event = history.decode(sys.stdin.buffer.read())
             hook(args.journal, args.harness, event, args.trace_root)

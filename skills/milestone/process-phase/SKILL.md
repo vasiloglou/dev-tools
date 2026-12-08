@@ -29,6 +29,12 @@ searched and reused (step 1), the index changes with the code (step 3), and its
 check against the phase's changed files is a gate in the record (step 6). A
 project with no index skips all three; nothing else in this skill depends on it.
 
+## Required phase token recording
+
+Before the implementation driver's first prompt, run the coders skill's `scripts/usage_capture.py arm --repo DIR --milestone NAME --phase phase-N` with the plugin Python launcher. This is required in manual and auto mode. Use the same private journal for arm, hooks and checks. The default is `~/.local/state/dev-tools-usage/journal.json`; an existing integration can pass `--journal FILE` throughout. Configure the submit and stop event source as described in the coders skill and authorize its local trace root. Arm again on each phase or worktree switch.
+
+Inside each implementation turn and before editing, run `usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID` with the actual driver's session ID and harness (`codex` or `claude`). Retain the returned run ID. After that turn ends, repeat the check with `--completed RUN_ID` for each implementation turn before recording phase completion. Refuse to advance on a nonzero exit. Record commands with private identifiers redacted and their exits. A controller can supervise a measured driver; a native driver crosses prompt boundaries after arming and before completion. A phase switch takes effect at the next submit. Recheck on resume or hand-off with the new driver's identity. Get the session ID from the controller's thread/session ID or the matching driver's CODEX_THREAD_ID or CLAUDE_CODE_SESSION_ID. Use the same check arguments with `--runs` to recover lost run IDs and inspect interrupted or superseded turns. The listing is diagnostic. Record any interrupted, failed or superseded turn as a gap and re-verify the affected work in a fresh measured driver turn before advancing. Retain its successful completion check. The completion report includes observed counters, unknown rows and trace-level issues; these issues can cover other turns in the same trace. Verify before changing the milestone or phase binding. If a private journal path is refused because a directory is symlinked, pass the canonical private path with `--journal` to all commands.
+
 ## Reachability evidence for enabled projects
 
 Use the project's commit-checks companion when the cumulative base enables `.devtools/reachability.json`. At phase entry, record the target and starting revisions with `.devtools/bin/dvt-python <commit-checks>/scripts/reach_gate.py begin --target <target-ref> --state <phase-notes>/reach-start.json`. Retain this file and its phase-specific Git ref under `refs/devtools/reach-start/` through merges and rebases. The ref follows the phase path across branch renames. On hand-off transfer the original ref from the originating checkout. Each independent phase uses its own state path. Before recording completion, stage the proposed changes and run `.devtools/bin/dvt-python <commit-checks>/scripts/reach_gate.py phase --target <target-ref> --state <phase-notes>/reach-start.json`. Record its exit and retain its investigation report with phase evidence. The phase-state workflow's first advance and complete commands perform these checks automatically with the numbered phase anchor.
@@ -344,6 +350,8 @@ A refactor **seen but deferred** is an open-questions row with a named target
 milestone. Never silent debt.
 
 ## Step 6 — Record + commit
+
+Run the completed-turn checks from Required phase token recording before writing the record. Include each command’s exit and the observed coverage. A failed or missing check blocks the record.
 
 The record is the phase's completion. Contract, scope tokens, the phase-specific
 extensions to the base record format, and the commit grammar are in

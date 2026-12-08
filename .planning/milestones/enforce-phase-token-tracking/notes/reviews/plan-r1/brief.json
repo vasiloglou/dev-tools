@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-08T02:12:11.986598+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/enforce-phase-token-tracking/notes/enforce-phase-token-tracking-plan.md",
+      "sha256": "7f9779d8cac7fc88ffe92789a1b15e485dab825ee58e3af7ef52fa8d7b21a9ed"
+    },
+    {
+      "path": ".planning/milestones/enforce-phase-token-tracking/notes/phase-1-spec.md",
+      "sha256": "7a965537c87eaa391f75d43272df5092a688de8a035f7e6ca69de57f25561d76"
+    }
+  ],
+  "head": "347b915facecfa883b7a06add769a185232277c7",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the phase deliver and prove default enforced driver token capture without breaking existing users?",
+  "subject": "plan",
+  "version": 1
+}

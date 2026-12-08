@@ -413,8 +413,6 @@ def merge_capture(journal, repo, roots, observations, start, end, issues):
     ]
     runs = [run for run in dated if run.get("project") == project
             or (run.get("project") is None and run["worktree"] in authorized)]
-    if len(dated) > len(runs):
-        issues["excluded_capture_runs"] += len(dated) - len(runs)
     retired = sum(run["worktree"] not in authorized for run in runs)
     captured = [row for run in runs for row in run["observations"]
                 if wanted_time(row["timestamp"], start, end)]

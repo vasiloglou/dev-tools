@@ -85,6 +85,98 @@ class CaptureTest(unittest.TestCase):
         path.write_text("".join(json.dumps(item) + "\n" for item in events))
         return path
 
+    def test_phase_gate_binds_the_exact_driver_turn_and_activation(self):
+        home_alias = self.base / "home-link"
+        home_alias.symlink_to(self.base, target_is_directory=True)
+        env = {**os.environ, "HOME": str(home_alias)}
+        def call(*args):
+            return subprocess.run([sys.executable, str(CAPTURE), *args], cwd=self.repo,
+                                  env=env, text=True, capture_output=True)
+        binding = ["--milestone", "fixture", "--phase", "phase-1"]
+        gate = ["check", *binding, "--harness", "codex", "--session", "thread-a"]
+        self.assertNotEqual(call(*gate).returncode, 0)
+        self.assertEqual(call("arm", *binding).returncode, 0)
+        self.journal = self.base / ".local/state/dev-tools-usage/journal.json"
+        self.assertNotEqual(call(*gate).returncode, 0)
+        self.hook("codex", "UserPromptSubmit")
+        entered = call(*gate)
+        self.assertEqual(entered.returncode, 0, entered.stderr)
+        run = entered.stdout.strip()
+        self.assertRegex(run, "^[0-9a-f]{64}$")
+        self.assertNotEqual(call(*gate[:-1], "thread-b").returncode, 0)
+        self.assertNotEqual(call(*gate, "--completed", run).returncode, 0)
+        self.hook("codex", "Stop", path=self.codex_trace("turn-a", "one", 40))
+        self.assertEqual(call("arm", *binding).returncode, 0)
+        self.assertEqual(call(*gate, "--completed", run).returncode, 0)
+        self.assertNotEqual(call(*gate, "--completed", "0" * 64).returncode, 0)
+        self.arm("phase-2")
+        self.assertNotEqual(call(*gate, "--completed", run).returncode, 0)
+        self.arm("phase-1")
+        self.assertNotEqual(call(*gate, "--completed", run).returncode, 0)
+
+    def test_completed_gate_refuses_unmeasured_child_only_and_interrupted_runs(self):
+        self.arm("phase-1")
+        self.hook("codex", "UserPromptSubmit")
+        gate = [sys.executable, str(CAPTURE), "check", "--journal", str(self.journal),
+                "--milestone", "fixture", "--phase", "phase-1", "--session", "thread-a",
+                "--harness", "codex"]
+        run = subprocess.check_output(gate, cwd=self.repo, text=True).strip()
+        self.hook("codex", "Stop", path=self.codex_trace("turn-a", "one", 40, writer="0.0.1"))
+        done = [*gate, "--completed", run]
+        result = subprocess.run(done, cwd=self.repo, text=True, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unsupported", result.stderr)
+        self.hook("codex", "UserPromptSubmit", turn="two")
+        run = subprocess.check_output(gate, cwd=self.repo, text=True).strip()
+        self.hook("codex", "Interrupt", turn="two", path=self.codex_trace("two", "second", 50))
+        done[-1] = run
+        result = subprocess.run(done, cwd=self.repo, text=True, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("interrupted", result.stderr)
+        state = self.state()
+        state["runs"][-1]["status"] = "completed"
+        state["runs"][-1]["observations"][0]["role"] = "subagent"
+        self.journal.write_text(json.dumps(state))
+        self.assertNotEqual(subprocess.run(done, cwd=self.repo, capture_output=True).returncode, 0)
+
+    def test_phase_gate_recovery_and_coverage_on_role_switch(self):
+        self.arm("phase-1")
+        self.hook("codex", "UserPromptSubmit")
+        self.hook("codex", "UserPromptSubmit", turn="two")
+        self.hook("codex", "Stop", turn="two", path=self.codex_trace("two", "second", 50))
+        check = ["check", "--journal", self.journal, "--milestone", "fixture", "--phase", "phase-1",
+                 "--harness", "codex", "--session", "thread-a"]
+        self.arm("phase-1", role="review")
+        self.arm("phase-1")
+        rows = json.loads(self.invoke(CAPTURE, [*check, "--runs"]))
+        stale, finished = rows
+        self.assertEqual(stale["status"], "superseded")
+        self.assertEqual(finished["status"], "completed")
+        report = json.loads(self.invoke(CAPTURE, [*check, "--completed", finished["id"]]))
+        self.assertEqual(report["observations"], 1)
+        self.assertEqual(report["tokens"]["output"]["known"], 5)
+        self.assertIn("trace_issues", report)
+
+    def test_shared_journal_report_hides_foreign_run_counts(self):
+        from datetime import timedelta
+        self.arm("phase-1")
+        self.hook("codex", "UserPromptSubmit")
+        self.hook("codex", "Stop", path=self.codex_trace("turn-a", "one", 40))
+        today = datetime.now(timezone.utc).date()
+        def imported(name):
+            return json.loads(self.invoke(HISTORY, ["import", "--repo", self.repo,
+                              "--journal", self.journal, "--start", today, "--end", today + timedelta(days=1),
+                              "--snapshot", self.base / "snapshots" / name]))
+        before = imported("before.json")
+        other = self.base / "other"
+        other.mkdir()
+        git(other, "init", "-q")
+        self.arm("phase-1", repository=other)
+        self.hook("codex", "UserPromptSubmit", repository=other)
+        after = imported("after.json")
+        self.assertEqual(before["coverage"], after["coverage"])
+        self.assertEqual(before["totals"], after["totals"])
+
     def test_unarmed_hook_leaves_no_private_state(self):
         self.hook("codex", "UserPromptSubmit")
         self.assertFalse(self.journal.exists())
