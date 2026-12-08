@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "expectations": {
+    "agreement": "agreed",
+    "disagreement": "contested",
+    "single": "single-reviewer",
+    "none": "no-findings",
+    "uncertain": "unresolved",
+    "outage": {"completed": 2, "roster": 7, "coverage": "insufficient"}
+  }
+}

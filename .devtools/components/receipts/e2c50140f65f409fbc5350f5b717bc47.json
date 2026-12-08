@@ -1,0 +1,64 @@
+{
+  "query": "dedup audit",
+  "time": "2026-12-08T03:16:58.497289+00:00",
+  "head": "b835643fa31b40f74b2791d8e4c6c54b7405c6cd",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.cmd_dedup_audit",
+        "skills.phase.process-phase.scripts.phase_tool.dedup_require",
+        "skills.phase.process-phase.scripts.phase_tool.dedup_revision",
+        "skills.phase.process-phase.scripts.phase_tool.dedup_path",
+        "skills.phase.process-phase.scripts.phase_tool.dedup_digest"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "review.rounds"
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/python_reach.py",
+      "symbols": [
+        "skills.components.scripts.python_reach.infer"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "e2c50140f65f409fbc5350f5b717bc47"
+}

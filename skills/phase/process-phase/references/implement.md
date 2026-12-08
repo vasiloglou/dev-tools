@@ -218,7 +218,9 @@ that result. Do not silently run another whole suite or claim stale coverage.
 
 For adopted plans the duplication audit below is mandatory. Additional general code review is optional. If the
 user requests review, or there is a concrete correctness concern that inspection
-can resolve, use `phase-code-reviewer` once on the relevant diff. Reuse valid
+can resolve, use Light advisory review of the scoped diff through
+`review-panel` in a panel-required project. In legacy projects, use
+`phase-code-reviewer` once on the relevant diff. Reuse valid
 test results; reproduce only the uncertain behavior with a focused test.
 
 Only actual correctness/acceptance failures need fixes. Style, size and speculative
@@ -269,6 +271,14 @@ For a project using coders, the supervisor stamps the re-lock commit with its ow
 - To leave: required acceptance/focused results are current and green, `check --testlock NN` clean, then `advance --to implemented`. Verify reuses these results and performs the one final full regression run; no fresh verifier is mandatory.
 
 ### Independent duplication audit for adopted plans
+
+In a panel-required project, the returned command prepares a Full panel digest.
+Use `review-panel` with the existing structured audit brief and packet.
+Once the coordinator has current evidence from a project-panel round, write
+`review/panel-round.json` beside its brief with `round_id` and
+`packet_sha256` from that panel round. The checker recomputes the brief's
+digest and reads the independent answer directly from the coordinator before
+validating the existing audit schema and inventory.
 
 Prepare a fresh round with `phase_tool.py dedup-audit NN-MM --base BASE_SHA --candidate CANDIDATE_SHA --driver codex` (use claude when Claude Code implements). Run the returned argv in the project root. Use full Git commit IDs. The reviewer receives the product diff, inventory and component index. Never forward an implementation conversation. Inspect candidate definitions at the named commit. Use `--round 2` to preserve the original review after a repair. The checker trusts the local review runner and the recorded implementer identity. Commit the full audit directory with its plan.
 

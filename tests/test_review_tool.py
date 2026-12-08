@@ -862,3 +862,1279 @@ def test_gemini_isolated_profile_selects_the_auth_type_for_its_key(project, tmp_
     tool.gemini_profile(scope, {"GEMINI_CLI_HOME": str(tmp_path / "empty-home"), key: "test-key"})
     profile = json.loads((scope / ".gemini/settings.json").read_text())
     assert profile["security"]["auth"]["selectedType"] == expected
+
+
+@pytest.fixture
+def panel(tmp_path):
+    import runpy
+
+    module = runpy.run_path(str(ROOT / "skills/milestone/process-phase/scripts/review_tool.py"))
+    database = tmp_path / "coordinator"
+    witness = tmp_path / "witness"
+    database.mkdir()
+    witness.mkdir()
+    coordinator = module["PanelCoordinator"](database / "state.db", witness / "head", "fixture")
+    coordinator.initialize(owner_ruling="fixture owner initialization")
+    pins, adapters, seen, unavailable, corrupt = {}, {}, [], set(), {}
+    for name in module["PANEL_SEATS"]:
+        transport = "api" if name in module["API_ROUTES"] else "cli"
+        backend = "provider" if name in ("qwen", "deepseek") else None
+        model = module["MODELS"].get(name, name + "-fixture")
+        pin = module["RoutePin"](name, transport, module["PANEL_ENDPOINTS"][name], backend,
+                                model, "fixture", "1.0", "a" * 64, "b" * 64, "c" * 64, 20_000)
+        pins[name] = pin
+
+        def project(payload, recipient, pin=pin):
+            return module["PanelProjection"](payload, pin.endpoint, pin.backend, pin.model,
+                                            recipient.native_effort, pin.policy_digest)
+
+        def send(projection, timeout, pin=pin):
+            seen.append((pin.seat, projection))
+            result = module["PanelResponse"]("completed", pin.model, pin.backend, projection.effort,
+                                             pin.policy_digest, module["panel_digest"](projection.payload),
+                                             "Fixture review\nVERDICT: READY")
+            return result._replace(**corrupt.get(pin.seat, {}))
+
+        adapters[name] = module["PanelTransport"](pin.digest(), lambda name=name: name not in unavailable,
+                                                 project, send)
+
+    return module, {"coordinator": coordinator, "pins": pins, "transports": adapters}, seen, unavailable, corrupt
+
+
+def qualify_panel(panel, profile, names=None, prefix="qual", incident=""):
+    m, settings, *_ = panel
+    coordinator = settings["coordinator"]
+    names = names or m["PANEL_SEATS"]
+    packet = m["panel_fixture"]("qualification-v1", profile)
+    recipients, incidents = [], []
+    with coordinator.transaction() as state:
+        for name in names:
+            seat = state["seats"][name]
+            recipients.append(m["panel_recipient"](settings["pins"][name], seat["generation"], profile))
+            if incident:
+                incidents.append((name, seat["hold"]))
+    for name in names:
+        coordinator.record_offline(settings["pins"][name], profile, "d" * 64, owner_ruling="fixture")
+    grant = m["PanelAuthorization"](prefix + "-" + profile, "qualification", packet.sha256,
+                                    profile, tuple(recipients))
+    auth = m["QualificationAuthorization"](grant, packet.fixture_id, len(packet.payload), 20_000,
+                                            tuple((name, "d" * 64) for name in names), tuple(incidents))
+    coordinator.authorize(grant, owner_ruling="synthetic fixture grant", qualification=auth)
+    preflight = m["preflight_synthetic_qualification"](packet.fixture_id, settings=settings, authorization=auth)
+    assert not preflight.outcomes
+    for admission in preflight.admissions:
+        assert m["review_frozen_packet"](packet, admission=admission, timeout_seconds=1).status == "completed"
+    assert m["finalize_panel_round"](coordinator, grant.round_id)["eligibility"] == "eligible"
+    return grant.round_id
+
+
+def panel_verification(panel, profile, prefix="verify"):
+    m, settings, *_ = panel
+    coordinator = settings["coordinator"]
+    packet = m["panel_fixture"]("qualification-v1", profile)
+    with coordinator.transaction() as state:
+        recipients = tuple(m["panel_recipient"](settings["pins"][name], state["seats"][name]["generation"], profile)
+                           for name in m["PANEL_SEATS"])
+    grant = m["PanelAuthorization"](prefix + "-" + profile, "panel_verification", packet.sha256, profile, recipients)
+    coordinator.authorize(grant, owner_ruling="synthetic verification grant")
+    return packet, grant, m["preflight_panel_verification"](packet.fixture_id, settings=settings, authorization=grant)
+
+
+def accept_panel(panel):
+    m, settings, *_ = panel
+    rounds = {profile: qualify_panel(panel, profile) for profile in m["PANEL_PROFILES"]}
+    for pin in settings["pins"].values():
+        settings["coordinator"].accept_pin(pin, 0, rounds, owner_ruling="fixture live evidence")
+    return rounds
+
+
+def test_panel_seven_frozen_payloads_and_effort(panel):
+    m, settings, seen, *_ = panel
+    rounds = accept_panel(panel)
+    seen.clear()
+    verification = {}
+    for profile in m["PANEL_PROFILES"]:
+        packet, grant, result = panel_verification(panel, profile)
+        assert len(result.admissions) == 7
+        for admission in result.admissions:
+            assert m["review_frozen_packet"](packet, admission=admission, timeout_seconds=1).status == "completed"
+        assert m["finalize_panel_round"](settings["coordinator"], grant.round_id)["eligibility"] == "eligible"
+        assert len(seen) == 7
+        for seat, request in seen:
+            assert request.payload == packet.payload
+            assert request.effort == ("medium" if seat in ("codex", "claude") and profile == "light" else "high")
+            assert not request.tools
+            if seat in m["API_ROUTES"]:
+                wire = json.loads(m["panel_api_request"](request, seat))
+                assert wire["messages"] == [{"role": "user", "content": packet.payload.decode()}]
+                assert "tools" not in wire
+                if seat in ("qwen", "deepseek"):
+                    assert wire["provider"]["allow_fallbacks"] is False
+        verification[profile] = grant.round_id
+        seen.clear()
+    settings["coordinator"].activate(verification, owner_ruling="fixture activation")
+    for round_id in (*rounds.values(), *verification.values()):
+        with pytest.raises(m["PanelRefusal"], match="route_unqualified"):
+            m["panel_gate_evidence"](settings["coordinator"], round_id, "codex")
+
+
+def test_panel_preflight_requires_exact_sealed_purpose_and_recipient(panel):
+    m, settings, seen, *_ = panel
+    packet = m["panel_fixture"]("qualification-v1", "light")
+    pin = settings["pins"]["codex"]
+    settings["coordinator"].record_offline(pin, "light", "d" * 64, owner_ruling="fixture")
+    grant = m["PanelAuthorization"]("q", "qualification", packet.sha256, "light",
+                                    (m["panel_recipient"](pin, 0, "light"),))
+    auth = m["QualificationAuthorization"](grant, packet.fixture_id, len(packet.payload), 1000,
+                                            (("codex", "d" * 64),))
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    with pytest.raises(m["PanelRefusal"], match="unsafe_input"):
+        m["preflight_synthetic_qualification"]("src/private.py", settings=settings, authorization=auth)
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        m["preflight_synthetic_qualification"](packet.fixture_id, settings=settings,
+                                                 authorization=auth._replace(byte_count=1))
+    wrong = grant.recipients[0]._replace(native_effort="xhigh")
+    wrong_auth = auth._replace(grant=grant._replace(recipients=(wrong,)))
+    settings["coordinator"].authorize(wrong_auth.grant, owner_ruling="fixture grant", qualification=wrong_auth)
+    result = m["preflight_synthetic_qualification"](packet.fixture_id, settings=settings, authorization=wrong_auth)
+    assert result.outcomes[0].reason == "authorization_invalid"
+    assert not seen
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        m["preflight_synthetic_qualification"](packet.fixture_id, settings=settings, authorization=auth)
+
+
+def test_panel_midround_availability_is_seat_local(panel):
+    m, settings, seen, unavailable, _ = panel
+    accept_panel(panel)
+    packet, grant, result = panel_verification(panel, "full")
+    first, second, *rest = result.admissions
+    seen.clear()
+    assert m["review_frozen_packet"](packet, admission=first, timeout_seconds=1).status == "completed"
+    unavailable.add(second.recipient.seat)
+    assert m["review_frozen_packet"](packet, admission=second, timeout_seconds=1).reason == "route_unavailable"
+    for admission in rest:
+        m["review_frozen_packet"](packet, admission=admission, timeout_seconds=1)
+    report = m["finalize_panel_round"](settings["coordinator"], grant.round_id)
+    assert report["eligibility"] == "eligible" and len(seen) == 6
+
+
+def test_panel_hold_spans_profiles_and_survives_rollback(panel):
+    m, settings, seen, _, corrupt = panel
+    accept_panel(panel)
+    coordinator = settings["coordinator"]
+    light, grant, light_result = panel_verification(panel, "light")
+    full, full_grant, full_result = panel_verification(panel, "full")
+    seen.clear()
+    old = coordinator.database.read_bytes()
+    corrupt["codex"] = {"status": "provider_error", "model": "unexpected"}
+    out = m["review_frozen_packet"](light, admission=light_result.admissions[0], timeout_seconds=1)
+    assert out.reason == "identity_unverified"
+    assert m["finalize_panel_round"](coordinator, grant.round_id)["eligibility"] == "held"
+    assert m["review_frozen_packet"](full, admission=full_result.admissions[0], timeout_seconds=1).reason == "seat_held_or_superseded"
+    assert m["finalize_panel_round"](coordinator, full_grant.round_id)["eligibility"] == "held"
+    assert len(seen) == 1
+    with coordinator.transaction() as state:
+        assert state["seats"]["codex"]["generation"] == 1
+        assert state["seats"]["codex"]["hold"]
+    coordinator.database.write_bytes(old)
+    with pytest.raises(m["PanelRefusal"], match="safety_state_unavailable"):
+        with coordinator.transaction():
+            pass
+
+
+@pytest.mark.parametrize("seat", ["codex", "claude", "kimi", "gemini"])
+def test_panel_cli_boundary(tmp_path, seat):
+    import runpy
+    import socket
+
+    required = os.environ.get("DVT_REQUIRE_PANEL_BOUNDARY") == "1"
+    if sys.platform != "darwin" or not Path("/usr/bin/clang").is_file():
+        if required:
+            pytest.fail("the real macOS boundary is unavailable")
+        pytest.skip("macOS boundary probe")
+    m = runpy.run_path(str(ROOT / "skills/milestone/process-phase/scripts/review_tool.py"))
+    scratch = tmp_path / seat
+    scratch.mkdir()
+    outside = tmp_path / "outside"
+    outside.write_text("sentinel")
+    inside = scratch / "inside"
+    inside.write_text("fixture")
+    source = tmp_path / "probe.c"
+    source.write_text(r'''
+#include <arpa/inet.h>
+#include <fcntl.h>
+#include <stdlib.h>
+#include <sys/socket.h>
+#include <sys/wait.h>
+#include <unistd.h>
+int main(int argc, char **argv) {
+    int fd = open(argv[1], O_RDWR);
+    char c;
+    if (fd < 0 || read(fd, &c, 1) != 1 || write(fd, "x", 1) != 1) return 10;
+    close(fd);
+    if (open(argv[2], O_RDONLY) >= 0) return 11;
+    if (open(argv[2], O_WRONLY) >= 0) return 12;
+    pid_t child = fork();
+    if (child < 0) return 13;
+    if (!child) { execl("/usr/bin/true", "true", NULL); _exit(17); }
+    int status;
+    if (waitpid(child, &status, 0) != child || !WIFEXITED(status) || WEXITSTATUS(status) != 17) return 14;
+    struct sockaddr_in addr = {0};
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons((unsigned short)atoi(argv[3]));
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd >= 0 && connect(fd, (struct sockaddr *)&addr, sizeof(addr)) == 0) return 15;
+    if (fd >= 0) close(fd);
+    if (argc > 4) {
+        addr.sin_port = htons((unsigned short)atoi(argv[4]));
+        fd = socket(AF_INET, SOCK_STREAM, 0);
+        if (fd < 0 || connect(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) return 16;
+        close(fd);
+    }
+    return 0;
+}
+''')
+    executable = tmp_path / "probe"
+    subprocess.run(["/usr/bin/clang", str(source), "-o", str(executable)], check=True, capture_output=True)
+    try:
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            result = m["panel_boundary_run"](executable,
+                                               (str(inside), str(outside), str(listener.getsockname()[1])),
+                                               scratch, (), b"", 5)
+    except PermissionError as error:
+        if required:
+            pytest.fail(str(error))
+        pytest.skip("host sandbox disallows nested boundary probes")
+    if result.returncode == 71 and b"sandbox_apply" in result.stderr and not required:
+        pytest.skip("host sandbox disallows nested boundary probes")
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    assert outside.read_text() == "sentinel"
+
+    with socket.socket() as denied, socket.socket() as gateway:
+        for listener in (denied, gateway):
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+        port = gateway.getsockname()[1]
+        result = m["panel_boundary_run"](executable, (str(inside), str(outside),
+                                           str(denied.getsockname()[1]), str(port)),
+                                           scratch, (), b"", 5, gateway_port=port)
+        assert result.returncode == 0, result.stderr.decode(errors="replace")
+        gateway.settimeout(1)
+        with gateway.accept()[0]:
+            pass
+    assert outside.read_text() == "sentinel"
+
+
+def test_panel_successor_cannot_bypass_owner_readmission(panel):
+    m, settings, seen, _, corrupt = panel
+    accept_panel(panel)
+    coordinator = settings["coordinator"]
+    packet, grant, result = panel_verification(panel, "light")
+    corrupt["codex"] = {"tool_requested": True}
+    m["review_frozen_packet"](packet, admission=result.admissions[0], timeout_seconds=1)
+    corrupt.clear()
+    with coordinator.transaction() as state:
+        incident = state["seats"]["codex"]["hold"]
+    # A replaced route can collect new evidence without becoming the selected production pin.
+    successor = settings["pins"]["codex"]._replace(policy_digest="e" * 64, client_version="2.0")
+    old_adapter = settings["transports"]["codex"]
+    def project(payload, recipient):
+        return old_adapter.project(payload, recipient)._replace(policy_digest=successor.policy_digest)
+    def send(projection, timeout):
+        return old_adapter.send(projection, timeout)._replace(policy_digest=successor.policy_digest)
+    settings["pins"]["codex"] = successor
+    settings["transports"]["codex"] = m["PanelTransport"](successor.digest(), old_adapter.available, project, send)
+    rounds = {profile: qualify_panel(panel, profile, ("codex",), "requalification", incident)
+              for profile in m["PANEL_PROFILES"]}
+    for profile in m["PANEL_PROFILES"]:
+        _, _, refused = panel_verification(panel, profile, prefix="held")
+        assert refused.outcomes[0].reason == "seat_held_or_superseded"
+    with pytest.raises(m["PanelRefusal"], match="seat_held_or_superseded"):
+        coordinator.accept_pin(successor, 0, rounds, owner_ruling="stale ruling", incident=incident)
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        coordinator.accept_pin(successor, 1, {"light": rounds["light"]},
+                               owner_ruling="incomplete ruling", incident=incident)
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        coordinator.accept_pin(successor, 1, rounds, owner_ruling="", incident=incident)
+    coordinator.accept_pin(successor, 1, rounds, owner_ruling="approve exact successor", incident=incident)
+    with coordinator.transaction() as state:
+        assert state["seats"]["codex"]["selected"] == successor.digest()
+        assert state["seats"]["codex"]["generation"] == 2
+    assert m["finalize_panel_round"](coordinator, grant.round_id)["eligibility"] == "held"
+    assert len(panel_verification(panel, "full", prefix="readmitted")[2].admissions) == 7
+
+
+def test_panel_freezes_named_document_and_refuses_stale_bytes(panel, tmp_path):
+    m, _, seen, *_ = panel
+    root = tmp_path.resolve() / "subject"
+    root.mkdir()
+    round_dir = root / "review"
+    round_dir.mkdir()
+    document = root / "spec.md"
+    document.write_text("# Spec\nPrice: $5 and café\n", encoding="utf-8")
+    brief = {"subject": "spec", "question": "Check the spec.", "claims": [], "pr": None, "base": None,
+             "head": "", "dirty": False, "files": [{"path": "spec.md", "sha256": m["sha256"](document)}],
+             "notes": [], "deleted": [], "left_out": [], "panel_profile": "full",
+             "answer_contract": {"form": "text_final_verdict", "allowed_verdicts": ["READY", "REVISE"]}}
+    (round_dir / "BRIEF.md").write_text(m["brief_text"](root, round_dir, brief))
+    packet = m["freeze_panel_packet"](root, round_dir, brief)
+    assert json.loads(packet.payload)["review"]["files"][0]["text"] == "# Spec\nPrice: $5 and café\n"
+    assert m["panel_answer"](packet, "Earlier: VERDICT: REVISE\nVERDICT: READY\n")
+    assert not m["panel_answer"](packet, "VERDICT: READY\nadditional text")
+    document.write_text("# Revised\n")
+    with pytest.raises(m["PanelRefusal"], match="stale_subject"):
+        packet.verify()
+    assert not seen
+
+
+def test_panel_cli_recipes_cap_effort_and_disable_tool_configuration(panel, tmp_path):
+    m, settings, _, _, _ = panel
+    for name in ("codex", "claude", "kimi", "gemini"):
+        pin = settings["pins"][name]
+        light, light_config = m["panel_cli_recipe"](pin, "light", tmp_path)
+        full, full_config = m["panel_cli_recipe"](pin, "full", tmp_path)
+        assert not any("xhigh" in arg for arg in light + full)
+        if name == "codex":
+            assert 'model_reasoning_effort="medium"' in light and 'model_reasoning_effort="high"' in full
+            assert light_config["mcp_servers"] == {}
+        if name == "claude":
+            assert light[light.index("--tools") + 1] == full[full.index("--tools") + 1] == ""
+            assert light_config["maxEffortLevel"] == full_config["maxEffortLevel"] == "high"
+        if name == "kimi":
+            assert light_config["agent"] == {"tools": [], "subagents": []}
+            assert full_config["thinking"]["effort"] == "high"
+        if name == "gemini":
+            assert light_config["tools"]["core"] == ["__no_review_tools__"]
+            assert full_config["modelConfigs"]["overrides"][0]["modelConfig"]["generateContentConfig"]["thinkingConfig"]["thinkingLevel"] == "HIGH"
+
+
+def project_panel_fixture(panel, tmp_path, round_id, purpose="project_panel"):
+    m, settings, *_ = panel
+    root = (tmp_path / "project" / round_id).resolve()
+    root.mkdir(parents=True)
+    round_dir = root / "review"
+    round_dir.mkdir()
+    document = root / "spec.md"
+    document.write_text("Frozen project document")
+    brief = {"subject": "spec", "question": "Review the frozen document.", "claims": [], "pr": None,
+             "base": None, "head": "", "dirty": False, "files": [{"path": "spec.md", "sha256": m["sha256"](document)}],
+             "notes": [], "deleted": [], "left_out": [], "panel_profile": "full",
+             "answer_contract": {"form": "text_final_verdict", "allowed_verdicts": ["READY", "REVISE"]}}
+    (round_dir / "BRIEF.md").write_text(m["brief_text"](root, round_dir, brief))
+    packet = m["freeze_panel_packet"](root, round_dir, brief)
+    seats = m["PANEL_SEATS"] if purpose == "project_panel" else ("codex",)
+    with settings["coordinator"].transaction() as state:
+        recipients = tuple(m["panel_recipient"](settings["pins"][seat], state["seats"][seat]["generation"], "full")
+                           for seat in seats)
+    grant = m["PanelAuthorization"](round_id, purpose, packet.sha256, "full", recipients, "codex")
+    settings["coordinator"].authorize(grant, owner_ruling="fixture project authorization")
+    return packet, grant, document
+
+
+def activate_panel_fixture(panel, enlarged=False):
+    m, settings, *_ = panel
+    accept_panel(panel)
+    verification = {}
+    for profile in m["PANEL_PROFILES"]:
+        packet, grant, ready = panel_verification(panel, profile)
+        for admission in ready.admissions:
+            assert m["review_frozen_packet"](packet, admission=admission, timeout_seconds=1).status == "completed"
+        m["finalize_panel_round"](settings["coordinator"], grant.round_id)
+        verification[profile] = grant.round_id
+    settings["coordinator"].activate(verification, owner_ruling="fixture activation")
+    if enlarged:
+        with settings["coordinator"].transaction() as state:
+            for seat in state["seats"].values():
+                for record in seat["pins"][seat["selected"]].values():
+                    record["capacity"] = 10_000
+
+
+def test_panel_refuses_detached_contract_or_unsealed_fixture(panel, tmp_path):
+    m, settings, seen, *_ = panel
+    packet, _, _ = project_panel_fixture(panel, tmp_path, "smuggled")
+    with pytest.raises(m["PanelRefusal"], match="unsafe_input"):
+        packet._replace(answer_contract=b'{"form":"text"}').verify()
+    counterfeit = packet._replace(fixture_id="qualification-v1")
+    pin = settings["pins"]["codex"]
+    settings["coordinator"].record_offline(pin, "full", "d" * 64, owner_ruling="fixture")
+    grant = m["PanelAuthorization"]("smuggled", "qualification", packet.sha256, "full",
+                                    (m["panel_recipient"](pin, 0, "full"),))
+    auth = m["QualificationAuthorization"](grant, counterfeit.fixture_id, len(packet.payload), 20_000,
+                                            (("codex", "d" * 64),))
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        run = m.get("_panel_preflight", m.get("panel_preflight"))
+        run(counterfeit, settings=settings, grant=grant, qualification=auth)
+    assert not seen
+
+
+def test_project_panel_gate_evidence_uses_bound_repo_and_current_generations(panel, tmp_path):
+    m, settings, seen, *_ = panel
+    coordinator = settings["coordinator"]
+    packet, grant, _ = project_panel_fixture(panel, tmp_path, "inactive")
+    result = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    assert result.outcomes[0].reason == "route_unqualified" and not seen
+    activate_panel_fixture(panel)
+    packet, grant, _ = project_panel_fixture(panel, tmp_path, "oversize")
+    result = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    assert "packet_too_large" in {out.reason for out in result.outcomes}
+    with coordinator.transaction() as state:
+        for seat in state["seats"].values():
+            seat["pins"][seat["selected"]]["full"]["capacity"] = 10_000
+    packet, grant, _ = project_panel_fixture(panel, tmp_path, "project-good")
+    result = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    for admission in result.admissions:
+        assert m["review_frozen_packet"](packet, admission=admission, timeout_seconds=1).status == "completed"
+    assert m["finalize_panel_round"](coordinator, grant.round_id)["eligibility"] == "eligible"
+    evidence = m["panel_gate_evidence"](coordinator, grant.round_id, "codex")
+    assert evidence.answer.endswith("VERDICT: READY") and len(evidence.completed) == 7
+    exception, exception_grant, _ = project_panel_fixture(panel, tmp_path, "exception", "single_reviewer_exception")
+    result = m["preflight_panel_round"](exception, settings=settings, authorization=exception_grant)
+    assert len(result.admissions) == 1
+    assert m["review_frozen_packet"](exception, admission=result.admissions[0], timeout_seconds=1).status == "completed"
+    m["finalize_panel_round"](coordinator, exception_grant.round_id)
+    evidence = m["panel_gate_evidence"](coordinator, exception_grant.round_id, "codex")
+    assert evidence.purpose == "single_reviewer_exception" and evidence.roster_size == 1
+    stale, stale_grant, document = project_panel_fixture(panel, tmp_path, "stale")
+    result = m["preflight_panel_round"](stale, settings=settings, authorization=stale_grant)
+    document.write_text("Changed during review")
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        m["review_frozen_packet"](stale._replace(root=None), admission=result.admissions[0], timeout_seconds=1)
+    assert m["review_frozen_packet"](stale, admission=result.admissions[0], timeout_seconds=1).reason == "stale_subject"
+    assert m["finalize_panel_round"](coordinator, stale_grant.round_id)["eligibility"] == "stale"
+    with coordinator.transaction() as state:
+        coordinator.incident(state, exception_grant.round_id, "codex", "boundary_violation")
+    for round_id in (grant.round_id, exception_grant.round_id):
+        with pytest.raises(m["PanelRefusal"], match="route_unqualified"):
+            m["panel_gate_evidence"](coordinator, round_id, "codex")
+
+
+def test_panel_witness_repair_preserves_hold_and_rejects_relatch(panel, monkeypatch):
+    m, settings, *_ = panel
+    coordinator = settings["coordinator"]
+    accept_panel(panel)
+    _, grant, _ = panel_verification(panel, "full")
+    write = coordinator.write_witness
+    def failed_write(_):
+        raise OSError("interrupted after database commit")
+    monkeypatch.setattr(coordinator, "write_witness", failed_write)
+    with pytest.raises(m["PanelRefusal"], match="safety_state_unavailable"):
+        with coordinator.transaction() as state:
+            coordinator.incident(state, grant.round_id, "codex", "boundary_violation")
+    monkeypatch.setattr(coordinator, "write_witness", write)
+    with pytest.raises(m["PanelRefusal"], match="safety_state_unavailable"):
+        with coordinator.transaction():
+            pass
+    coordinator.recover_witness(owner_ruling="fixture recovery")
+    with coordinator.transaction() as state:
+        assert state["seats"]["codex"]["hold"]
+        assert state["rounds"][grant.round_id]["eligibility"] == "held"
+    coordinator.database.unlink()
+    coordinator.witness.unlink()
+    with pytest.raises(m["PanelRefusal"], match="safety_state_unavailable"):
+        coordinator.initialize(owner_ruling="must not erase prior state")
+
+
+def test_panel_recover_interrupted_attempt_is_not_gate_evidence(panel):
+    m, settings, *_ = panel
+    activate_panel_fixture(panel)
+    _, grant, result = panel_verification(panel, "full", prefix="crash")
+    coordinator = settings["coordinator"]
+    with coordinator.transaction() as state:
+        state["rounds"][grant.round_id]["attempts"]["codex"] = {"status": "started", "started": True}
+    report = m["finalize_panel_round"](coordinator, grant.round_id, recover=True)
+    assert report["eligibility"] == "interrupted"
+    assert report["attempts"]["codex"]["status"] == "interrupted"
+    assert report["attempts"]["claude"]["reason"] == "round_halted"
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        m["review_frozen_packet"](m["panel_fixture"]("qualification-v1", "full"),
+                                   admission=result.admissions[0], timeout_seconds=1)
+
+
+def test_panel_gate_rejects_single_success_and_unrecorded_exception(panel, tmp_path):
+    m, settings, _, unavailable, _ = panel
+    activate_panel_fixture(panel, enlarged=True)
+    packet, grant, _ = project_panel_fixture(panel, tmp_path, "partial-gate")
+    result = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    first, *remaining = result.admissions
+    assert m["review_frozen_packet"](packet, admission=first, timeout_seconds=1).status == "completed"
+    unavailable.update(admission.recipient.seat for admission in remaining)
+    for admission in remaining:
+        assert m["review_frozen_packet"](packet, admission=admission, timeout_seconds=1).reason == "route_unavailable"
+    coordinator = settings["coordinator"]
+    m["finalize_panel_round"](coordinator, grant.round_id)
+    with pytest.raises(m["PanelRefusal"], match="route_unqualified"):
+        m["panel_gate_evidence"](coordinator, grant.round_id, "codex")
+    bogus = grant._replace(round_id="unrecorded", purpose="single_reviewer_exception",
+                           recipients=(grant.recipients[0],))
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        m["preflight_panel_round"](packet, settings=settings, authorization=bogus)
+
+
+def test_panel_api_transport_serializes_and_maps_network_failure(panel, monkeypatch):
+    import http.client
+    import io
+    import urllib.request
+
+    m, settings, *_ = panel
+    pin = settings["pins"]["glm"]
+    monkeypatch.setenv("ZAI_API_KEY", "synthetic-key")
+    packet = m["panel_fixture"]("qualification-v1", "full")
+    unbound = m["panel_api_transport"](pin)
+    assert not unbound.available()
+    with pytest.raises(m["PanelRefusal"], match="effort_unverified"):
+        unbound.send(unbound.project(packet.payload, m["panel_recipient"](pin, 0, "full")), 1)
+    pin = pin._replace(effort_contract_digest=m["panel_api_effort_contract"](pin))
+    transport = m["panel_api_transport"](pin)
+    assert transport.available()
+    projection = transport.project(packet.payload, m["panel_recipient"](pin, 0, "full"))
+    requests = []
+
+    class Opener:
+        def open(self, request, timeout):
+            requests.append(json.loads(request.data))
+            if len(requests) == 1:
+                raise http.client.IncompleteRead(b"truncated")
+            return io.BytesIO(m["panel_json"]({
+                "model": pin.model, **({"reasoning_effort": "high"} if len(requests) == 2 else {}),
+                "choices": [{"finish_reason": "stop", "message": {"content": "VERDICT: READY"}}],
+            }))
+
+    monkeypatch.setattr(urllib.request, "build_opener", lambda *args: Opener())
+    assert transport.send(projection, 1).status == "provider_error"
+    response = transport.send(projection, 1)
+    assert (response.status, response.effort, response.effort_evidence) == ("completed", "high", "provider_observed")
+    attested = transport.send(projection, 1)
+    assert (attested.effort, attested.effort_evidence) == ("high", "contract_attested")
+    assert all(req["messages"][0]["content"].encode() == packet.payload for req in requests)
+    assert "VERDICT: READY" in json.loads(packet.payload)["answer_instruction"]
+
+
+def test_panel_diff_requires_moving_reference(panel, tmp_path):
+    m, settings, *_ = panel
+    root = (tmp_path / "branch").resolve()
+    root.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
+    def commit_file(text):
+        (root / "script.py").write_text(text)
+        subprocess.run(["git", "-C", str(root), "add", "script.py"], check=True)
+        subprocess.run(["git", "-C", str(root), "-c", "user.name=Fixture", "-c",
+                        "user.email=fixture@example.invalid", "commit", "-qm", "fixture"], check=True)
+        return m["git"](root, "rev-parse", "HEAD").stdout.strip()
+    base = commit_file("print(1)\n")
+    head = commit_file("print(2)\n")
+    round_dir = root / "review"
+    round_dir.mkdir()
+    diff = round_dir / "diff.patch"
+    diff.write_text(m["git"](root, "diff", base, head).stdout)
+    brief = {"subject": "phase", "question": "Review the frozen fixture.", "claims": [], "pr": None,
+             "base": base, "head": head, "dirty": False, "files": [{"path": "review/diff.patch", "sha256": m["sha256"](diff)}],
+             "notes": [], "deleted": [], "left_out": [], "panel_profile": "full",
+             "answer_contract": {"form": "text"}}
+    (round_dir / "BRIEF.md").write_text(m["brief_text"](root, round_dir, brief))
+    with pytest.raises(m["PanelRefusal"], match="unsafe_input"):
+        m["freeze_panel_packet"](root, round_dir, brief)
+    packet = m["freeze_panel_packet"](root, round_dir, brief | {"panel_refs": {"refs/heads/main": head}})
+    packet.verify()
+    commit_file("print(3)\n")
+    with pytest.raises(m["PanelRefusal"], match="stale_subject"):
+        packet.verify()
+
+
+def test_review_panel_scheduler_bounds_concurrency_and_orders_gate_seat(panel):
+    import threading
+
+    m, settings, seen, _, _ = panel
+    accept_panel(panel)
+    seen.clear()
+    lock = threading.Lock()
+    active = 0
+    peak = 0
+    started = []
+    for name, adapter in settings["transports"].items():
+        def send(projection, timeout, adapter=adapter, name=name):
+            nonlocal active, peak
+            with lock:
+                active += 1
+                peak = max(peak, active)
+                started.append(name)
+            try:
+                time.sleep(0.06)
+                return adapter.send(projection, timeout)
+            finally:
+                with lock:
+                    active -= 1
+        settings["transports"][name] = adapter._replace(send=send)
+    for profile in m["PANEL_PROFILES"]:
+        started.clear()
+        seen.clear()
+        packet, grant, admitted = panel_verification(panel, profile)
+        report = m["run_panel_round"](packet, admitted, gate_seat="gemini")
+        assert report["eligibility"] == "eligible"
+        assert "gemini" in started[:3]
+        assert len(started) == len(set(started)) == 7
+        assert all(request.payload == packet.payload for _, request in seen)
+        assert m["finalize_panel_round"](settings["coordinator"], grant.round_id) == report
+        summary = m["panel_synthesis"](report, [])
+        assert summary["completed"] == 7 and summary["packet_sha256"] == packet.sha256
+    assert 1 < peak <= 3
+
+
+def test_review_panel_scheduler_deadline_stops_pending_and_keeps_report(panel):
+    import threading
+
+    m, settings, seen, _, _ = panel
+    accept_panel(panel)
+    seen.clear()
+    release = threading.Event()
+    for name, adapter in settings["transports"].items():
+        def send(projection, timeout, adapter=adapter):
+            release.wait(timeout=1)
+            return adapter.send(projection, timeout)
+        settings["transports"][name] = adapter._replace(send=send)
+    packet, grant, admitted = panel_verification(panel, "light")
+    try:
+        report = m["run_panel_round"](packet, admitted, deadline_seconds=0.15)
+        assert report["eligibility"] == "interrupted"
+        statuses = [answer["status"] for answer in report["attempts"].values()]
+        assert statuses.count("refused") >= 4
+        assert len(statuses) == 7
+    finally:
+        release.set()
+    deadline = time.monotonic() + 2
+    while len(seen) < statuses.count("interrupted") and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert len(seen) <= 3
+    assert m["finalize_panel_round"](settings["coordinator"], grant.round_id) == report
+
+
+def test_review_panel_synthesis_validates_evidence_and_renders_coverage(panel, tmp_path):
+    m, _, _, _, _ = panel
+    responses = {"codex": "The receipt can be replayed.", "claude": "Replaying the receipt is rejected.",
+                 "kimi": "The receipt can be replayed."}
+    report = {"purpose": "project_panel", "eligibility": "eligible", "packet": "a" * 64,
+              "attempts": {seat: {"status": "completed", "answer": answer} for seat, answer in responses.items()}}
+    def citation(seat, stance="support"):
+        answer = responses[seat]
+        return {"seat": seat, "quote": answer, "stance": stance, "sha256": m["panel_digest"](answer.encode())}
+    clusters = [
+        {"id": "a", "claim": "Replay is possible", "citations": [citation("codex"), citation("kimi")]},
+        {"id": "b", "claim": "Observed clash", "citations": [citation("codex"), citation("claude", "refute")]},
+        {"id": "c", "claim": "One observation", "citations": [citation("codex")]},
+        {"id": "d", "claim": "Unresolved match", "unresolved": True, "citations": [citation("claude", "refute")]},
+    ]
+    expected = ["agreed", "contested", "single-reviewer", "unresolved"]
+    result = m["panel_synthesis"](report, clusters)
+    assert [finding["status"] for finding in result["findings"]] == expected
+    assert result["coverage"] == "sufficient"
+    fake = clusters[2] | {"citations": [citation("codex") | {"quote": "invented"}]}
+    with pytest.raises(m["PanelRefusal"], match="answer_invalid"):
+        m["panel_synthesis"](report, [fake])
+    del report["attempts"]["kimi"]
+    result = m["panel_synthesis"](report, [])
+    assert result["coverage"] == "insufficient" and result["roster"] == 7
+    assert result["completed"] == 2
+    assert not result["findings"]
+    assert result["outcomes"]["kimi"] == "missing"
+    with pytest.raises(m["PanelRefusal"], match="answer_invalid"):
+        m["panel_synthesis"](report | {"eligibility": "held"}, [clusters[2]])
+
+
+def test_review_panel_published_helper_reads_authoritative_state(panel, tmp_path):
+    m, settings, _, _, _ = panel
+    activate_panel_fixture(panel, enlarged=True)
+    packet, grant, _ = project_panel_fixture(panel, tmp_path, "real-local-report")
+    admitted = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    report = m["run_panel_round"](packet, admitted)
+    assert m["panel_synthesis"](report, [])["coverage"] == "sufficient"
+    coordinator = settings["coordinator"]
+    claims = tmp_path / "claims.json"
+    claims.write_text("[]")
+    project_root = tmp_path / "configured"
+    project_root.mkdir()
+    subprocess.run(["git", "init", "-q", str(project_root)], check=True)
+    config_dir = project_root / ".devtools"
+    config_dir.mkdir()
+    (config_dir / "review_tool.settings.json").write_text(json.dumps({
+        "panel_coordinator": {"database": str(coordinator.database), "witness": str(coordinator.witness),
+                              "project": coordinator.project}}))
+    args = ["panel-synthesis", "--round-id", grant.round_id, "--clusters", str(claims)]
+    for product in ("dvtm", "dvtp"):
+        plugin = ROOT / "plugins" / product / "skills"
+        assert (plugin / "review-panel" / "SKILL.md").is_file()
+        result = subprocess.run([sys.executable, str(plugin / "process-phase/scripts/review_tool.py"), *args],
+                                cwd=project_root, check=True, capture_output=True, text=True)
+        assert json.loads(result.stdout) == m["panel_synthesis"](report, [])
+    claims.write_text('[{"id":"x","claim":"Invented","citations":[]}]')
+    result = subprocess.run([sys.executable, str(ROOT / "plugins/dvtm/skills/process-phase/scripts/review_tool.py"), *args],
+                            cwd=project_root, capture_output=True, text=True)
+    assert result.returncode == 2 and "answer_invalid" in result.stderr
+
+
+def test_review_panel_late_timeout_keeps_earlier_results(panel):
+    m, settings, _, _, _ = panel
+    accept_panel(panel)
+    for seat, adapter in settings["transports"].items():
+        def send(projection, timeout, adapter=adapter, seat=seat):
+            if seat == "deepseek":
+                time.sleep(timeout)
+                return m["PanelResponse"]("timeout", None, None, projection.effort,
+                                          projection.policy_digest, m["panel_digest"](projection.payload))
+            time.sleep(0.035)
+            return adapter.send(projection, timeout)
+        settings["transports"][seat] = adapter._replace(send=send)
+    packet, _, admitted = panel_verification(panel, "light")
+    report = m["run_panel_round"](packet, admitted, deadline_seconds=0.6)
+    assert report["eligibility"] == "eligible"
+    assert report["attempts"]["deepseek"]["reason"] == "deadline_exceeded"
+    assert sum(row["status"] == "completed" for row in report["attempts"].values()) == 6
+
+
+def test_review_panel_rejects_invalid_schedule_without_stranding_round(panel):
+    m, settings, seen, _, _ = panel
+    accept_panel(panel)
+    seen.clear()
+    packet, grant, admitted = panel_verification(panel, "light", prefix="invalid")
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        m["run_panel_round"](packet, admitted, gate_seat="unrecognized")
+    report = m["current_panel_report"](settings["coordinator"], grant.round_id)
+    assert report["eligibility"] == "refused"
+    assert len(report["attempts"]) == 7 and not seen
+
+
+def test_review_panel_declines_dispatch_after_admission_budget_is_gone(panel, monkeypatch):
+    from types import SimpleNamespace
+
+    m, settings, seen, _, _ = panel
+    accept_panel(panel)
+    seen.clear()
+    packet, _, admitted = panel_verification(panel, "light", prefix="skipped")
+    clock = iter((0.0, 0.57))
+    monkeypatch.setitem(m["run_panel_round"].__globals__, "time", SimpleNamespace(monotonic=lambda: next(clock)))
+    report = m["run_panel_round"](packet, admitted, deadline_seconds=0.6)
+    assert report["eligibility"] == "refused" and not seen
+    assert {row["reason"] for row in report["attempts"].values()} == {"deadline_exceeded"}
+
+
+def test_review_panel_rejects_trivial_substring(panel):
+    m, _, _, _, _ = panel
+    answer = "The receipt can be replayed."
+    report = {"purpose": "project_panel", "eligibility": "eligible", "packet": "a" * 64,
+              "attempts": {"codex": {"status": "completed", "answer": answer}}}
+    claim = [{"id": "fabricated", "claim": "Wrong", "citations": [
+        {"seat": "codex", "quote": "e", "stance": "support", "sha256": m["panel_digest"](answer.encode())}]}]
+    with pytest.raises(m["PanelRefusal"], match="answer_invalid"):
+        m["panel_synthesis"](report, claim)
+
+
+def configure_panel(root, coordinator):
+    settings = root / ".devtools/review_tool.settings.json"
+    settings.parent.mkdir(exist_ok=True)
+    settings.write_text(json.dumps({"panel_policy": "required", "panel_coordinator": {
+        "database": str(coordinator.database), "witness": str(coordinator.witness), "project": coordinator.project}}))
+
+
+def test_panel_caller_gate_binds_brief_checkout_driver_and_purpose(panel, tmp_path):
+    m, settings, *_ = panel
+    activate_panel_fixture(panel, enlarged=True)
+    packet, grant, document = project_panel_fixture(panel, tmp_path, "caller-gate")
+    root = document.parent
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    configure_panel(root, settings["coordinator"])
+    round_dir = root / "review"
+    brief = {"subject": "spec", "question": "Review the frozen document.", "claims": [], "pr": None,
+             "base": None, "head": "", "dirty": False, "files": [{"path": "spec.md", "sha256": m["sha256"](document)}],
+             "notes": [], "deleted": [], "left_out": []}
+    (round_dir / "brief.json").write_text(json.dumps(brief))
+    admitted = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    m["run_panel_round"](packet, admitted)
+    coordinator = settings["coordinator"]
+    state_before = (coordinator.database.read_bytes(), coordinator.witness.read_bytes())
+    options = ["review", "--verdict", "READY", "--verdict", "REVISE"]
+    gate = ["panel-gate", *options, "--round-id", grant.round_id, "--driver", "claude",
+            "--packet-sha256", packet.sha256]
+    synced = root / ".claude/skills/process-phase/scripts/review_tool.py"
+    synced.parent.mkdir(parents=True)
+    synced.write_bytes((ROOT / "skills/milestone/process-phase/scripts/review_tool.py").read_bytes())
+    targets = [synced, *(ROOT / f"plugins/{product}/skills/process-phase/scripts/review_tool.py"
+                         for product in ("dvtm", "dvtp"))]
+    for script in targets:
+        def call(*args, cwd=root):
+            return subprocess.run([sys.executable, str(script), *args], cwd=cwd, capture_output=True, text=True)
+
+        prepared = call("panel-prepare", *options)
+        assert prepared.returncode == 0, prepared.stderr
+        assert json.loads(prepared.stdout)["packet_sha256"] == packet.sha256
+        result = call(*gate)
+        assert result.returncode == 0, result.stderr
+        evidence = json.loads(result.stdout)
+        assert evidence["purpose"] == "project_panel"
+        assert evidence["gate_seat"] == "codex" and evidence["roster_size"] == 7
+        assert evidence["packet_sha256"] == packet.sha256
+        assert call(*gate, "--driver", "codex").returncode == 2
+        assert call(*gate, "--purpose", "single_reviewer_exception").returncode == 2
+        assert call(*gate, "--packet-sha256", "0" * 64).returncode == 2
+        for legacy in (("run", "review", "--dry-run"), ("post", "review"), ("status", "review")):
+            refused = call(*legacy)
+            assert refused.returncode == 2 and "coordinator-backed" in refused.stderr
+    assert (coordinator.database.read_bytes(), coordinator.witness.read_bytes()) == state_before
+    nested = root / "review"
+    refused = call("run", "absent", "--dry-run", cwd=nested)
+    assert refused.returncode == 2 and "coordinator-backed" in refused.stderr
+    document.write_text("Changed project document")
+    assert call(*gate).returncode == 2
+    (root / ".devtools/review_tool.settings.json").write_text('{"panel_policy":"legacy"}')
+    assert "requires panel_policy" in call(*gate).stderr
+
+
+def test_panel_caller_requires_exact_checkout_even_for_matching_bytes(panel, tmp_path):
+    m, settings, *_ = panel
+    activate_panel_fixture(panel, enlarged=True)
+    packet, grant, _ = project_panel_fixture(panel, tmp_path, "checkout-binding")
+    admitted = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    m["run_panel_round"](packet, admitted)
+    copy = tmp_path / "other-project"
+    copy.mkdir()
+    (copy / "spec.md").write_bytes((packet.root / "spec.md").read_bytes())
+    runtime = {"panel_coordinator": {"database": str(settings["coordinator"].database),
+                                    "witness": str(settings["coordinator"].witness),
+                                    "project": settings["coordinator"].project}}
+    assert m["read_panel_gate"](runtime, packet, grant.round_id, "claude", packet.sha256)["gate_seat"] == "codex"
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        m["read_panel_gate"](runtime, packet._replace(root=copy), grant.round_id, "claude", packet.sha256)
+
+
+@pytest.mark.parametrize("subject", ["pr", "spec"])
+def test_panel_pr_prepare_pins_remote_head_and_base(project, monkeypatch, subject):
+    m = __import__("runpy").run_path(str(ROOT / "skills/milestone/process-phase/scripts/review_tool.py"))
+    root = project.resolve()
+    def git(*args):
+        return subprocess.check_output(["git", "-c", "core.hooksPath=/dev/null", *args],
+                                       cwd=root, text=True).strip()
+
+    base = git("rev-parse", "HEAD")
+    (root / "src/app.py").write_text("def total():\n    return 2\n")
+    git("add", "src/app.py")
+    git("commit", "-qm", "candidate")
+    head = git("rev-parse", "HEAD")
+    refs = ("refs/heads/review-base", "refs/heads/review-head")
+    git("update-ref", refs[0], base)
+    git("update-ref", refs[1], head)
+    pr = {"number": 7, "url": "https://example.test/pr/7", "title": "One diff",
+          "headRefOid": head, "baseRefOid": base}
+    scope = m["panel_caller_packet"].__globals__
+    def gh(args):
+        if args[:2] == ["pr", "diff"]:
+            return git("diff", base, head)
+        assert args == ["pr", "view", "7", "--json", "number,url,title,headRefOid,baseRefOid"]
+        return json.dumps(pr)
+    monkeypatch.setitem(scope, "run_gh", gh)
+    monkeypatch.chdir(root)
+    assert m["main"](["brief", "review", "--subject", subject, "--pr", "7", "--file", "src/app.py",
+                      "--question", "Review this diff."]) == 0
+    out, brief = m["load_brief"]("review")
+    packet = m["panel_caller_packet"](root, out, brief, "full", refs)
+    assert json.loads(packet.inventory)["refs"][refs[1]] == head
+    with pytest.raises(m["PanelRefusal"], match="stale_subject"):
+        m["panel_caller_packet"](root, out, brief, "full", (refs[0], "refs/missing"))
+    pr["baseRefOid"] = head
+    with pytest.raises(m["PanelRefusal"], match="stale_subject"):
+        m["panel_caller_packet"](root, out, brief, "full", refs)
+
+
+def test_panel_dedup_uses_bound_coordinator_answer_end_to_end(panel, tmp_path):
+    from test_tools import commit as commit_phase_project, new_project, phase, planned
+
+    m, settings, _, _, overrides = panel
+    activate_panel_fixture(panel, enlarged=True)
+    root = new_project(tmp_path)
+    planned(root)
+    commit_phase_project(root)
+    base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    (root / "src/widget/panel_audit.py").write_text("def checked():\n    return 1\n")
+    commit_phase_project(root)
+    tip = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    coordinator = settings["coordinator"]
+    configure_panel(root, coordinator)
+    args = ("dedup-audit", "01-01", "--base", base, "--candidate", tip, "--driver", "codex")
+    code, envelope = phase(root, *args)
+    assert code == 0, envelope
+    audit = envelope["data"]
+    round_dir = root / audit["folder"] / "review"
+    packet = m["panel_caller_packet"](root, round_dir, json.loads((round_dir / "brief.json").read_bytes()), "full")
+    prepared = subprocess.check_output(audit["run"], cwd=root, text=True)
+    assert json.loads(prepared)["packet_sha256"] == packet.sha256
+    with coordinator.transaction() as state:
+        recipients = tuple(m["panel_recipient"](settings["pins"][seat], state["seats"][seat]["generation"], "full")
+                           for seat in m["PANEL_SEATS"])
+    grant = m["PanelAuthorization"]("dedup-fixture", "project_panel", packet.sha256, "full", recipients, "claude")
+    coordinator.authorize(grant, owner_ruling="local test authorization")
+    rows = [dict(id=row["id"], verdict="ok", search="existing capability", counterpart=None,
+                 reason="no competing implementation") for row in audit["inventory"]]
+    raw = json.dumps({"packet_sha256": audit["packet_sha256"], "rows": rows})
+    for seat in m["PANEL_SEATS"]:
+        overrides[seat] = {"answer": f"```json\n{raw}\n```"}
+    admitted = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    assert m["run_panel_round"](packet, admitted)["eligibility"] == "eligible"
+    binding = round_dir / "panel-round.json"
+    binding.write_text(json.dumps({"round_id": grant.round_id, "packet_sha256": packet.sha256}))
+    code, envelope = phase(root, "check", "--dedup", "01-01")
+    assert code == 0, envelope
+    evidence = envelope["data"]["audit"]["evidence"]
+    assert evidence == {"kind": "project_panel", "round_id": grant.round_id,
+                        "packet_sha256": packet.sha256, "gate_seat": "claude"}
+    binding.write_text(json.dumps({"round_id": grant.round_id, "packet_sha256": "0" * 64}))
+    code, envelope = phase(root, "check", "--dedup", "01-01")
+    assert code == 1 and "authorization_invalid" in json.dumps(envelope)
+
+
+
+def test_panel_gate_requires_configured_panel(project):
+    code, detail = review(project, "panel-gate", "absent", "--round-id", "other",
+                          "--packet-sha256", "0" * 64, "--driver", "codex")
+    assert code == 2 and "requires panel_policy" in detail
+
+
+def test_panel_read_transaction_refuses_state_mutation(panel):
+    m, settings, *_ = panel
+    coordinator = settings["coordinator"]
+    before = coordinator.witness.read_bytes()
+    with pytest.raises(m["PanelRefusal"], match="safety_state_unavailable"):
+        with coordinator.transaction(read_only=True) as state:
+            state["project"] = "rewritten"
+    assert coordinator.witness.read_bytes() == before
+
+
+def synthetic_campaign(module, settings):
+    """Four fixed one-use rounds share the same persistent synthetic-only coordinator."""
+    coordinator = settings["coordinator"]
+    qualification = {}
+    for purpose in ("qualification", "panel_verification"):
+        for profile in module["PANEL_PROFILES"]:
+            packet = module["panel_fixture"]("qualification-v1", profile)
+            round_id = f"synthetic-v1-{purpose}-{profile}"
+            with coordinator.transaction(read_only=True) as state:
+                recipients = tuple(module["panel_recipient"](settings["pins"][seat],
+                                   state["seats"][seat]["generation"], profile) for seat in module["PANEL_SEATS"])
+                previous = state["rounds"].get(round_id)
+                authorized = round_id in state["authorizations"]
+            grant = module["PanelAuthorization"](round_id, purpose, packet.sha256, profile, recipients)
+            if previous is None:
+                auth = None
+                if purpose == "qualification":
+                    offline = tuple((r.seat, settings["offline"][profile][r.seat]) for r in recipients)
+                    for seat, digest in offline:
+                        coordinator.record_offline(settings["pins"][seat], profile, digest,
+                                                   owner_ruling="approved synthetic route configuration")
+                    auth = module["QualificationAuthorization"](grant, packet.fixture_id, len(packet.payload),
+                                                               len(packet.payload), offline)
+                if not authorized:
+                    coordinator.authorize(grant, qualification=auth, owner_ruling="28-call synthetic check")
+                if auth:
+                    admitted = module["preflight_synthetic_qualification"](packet.fixture_id, settings=settings,
+                                                                           authorization=auth)
+                else:
+                    admitted = module["preflight_panel_verification"](packet.fixture_id, settings=settings,
+                                                                       authorization=grant)
+                previous = module["run_panel_round"](packet, admitted)
+            assert previous["eligibility"] == "eligible", (round_id, previous["eligibility"])
+            assert previous["packet"] == packet.sha256
+            assert previous["recipients"] == {r.seat: r._asdict() for r in recipients}
+            assert {s: a["status"] for s, a in previous["attempts"].items()} == {
+                r.seat: "completed" for r in recipients}
+            if purpose == "qualification":
+                qualification[profile] = round_id
+        if purpose == "qualification":
+            for recipient in recipients:
+                coordinator.accept_pin(settings["pins"][recipient.seat], recipient.seat_generation, qualification,
+                                       owner_ruling="synthetic verification only")
+
+
+def test_synthetic_campaign_budget_and_replay(panel):
+    module, settings, seen, *_ = panel
+    settings["offline"] = {p: {seat: "d" * 64 for seat in module["PANEL_SEATS"]} for p in module["PANEL_PROFILES"]}
+    synthetic_campaign(module, settings)
+    assert len(seen) == 28
+    synthetic_campaign(module, settings)
+    assert len(seen) == 28
+
+
+@pytest.mark.parametrize(("seat", "driver", "model", "light_effort"), [
+    ("glm", "codex", "gpt-6.2-sol", "medium"),
+    ("qwen", "claude", "claude-sonnet-5-5", "medium"),
+    ("deepseek", "gemini", "gemini-3-flash-preview", "high"),
+])
+def test_replacement_route_reuses_native_cli_controls(panel, tmp_path, seat, driver, model, light_effort):
+    module, settings, *_ = panel
+    old = settings["pins"][seat]
+    pin = old._replace(transport="cli", cli_driver=driver, endpoint=module["PANEL_ENDPOINTS"][driver],
+                       backend=None, model=model)
+    assert pin.digest() != old.digest()
+    assert pin.effort("light") == light_effort
+    assert pin.effort("full") == "high"
+    for profile in module["PANEL_PROFILES"]:
+        args, controls = module["panel_cli_recipe"](pin, profile, tmp_path)
+        assert model in args
+        original = settings["pins"][driver]._replace(model=model)
+        assert (args, controls) == module["panel_cli_recipe"](original, profile, tmp_path)
+    with pytest.raises(module["PanelRefusal"], match="route_unqualified"):
+        module["panel_api_transport"](pin)
+    with pytest.raises(module["PanelRefusal"], match="route_unqualified"):
+        pin._replace(endpoint=old.endpoint).digest()
+
+
+def synthetic_cli_response(module, projection, report):
+    """Validate the trusted bridge's decoded wire observation against the admitted request."""
+    expected = {
+        "payload": projection.payload.decode("utf-8"),
+        "endpoint": projection.endpoint,
+        "model": projection.model,
+        "effort": projection.effort,
+        "policy_digest": projection.policy_digest,
+        "tools": [],
+    }
+    if not isinstance(report, dict) or report.get("observed_request") != expected:
+        return module["PanelResponse"]("invalid_response", None, None, projection.effort, None, None)
+    try:
+        response = module["PanelResponse"](**report["response"])
+    except (KeyError, TypeError):
+        return module["PanelResponse"]("invalid_response", None, None, projection.effort, None, None)
+    if response.effort_evidence != "provider_observed":
+        return response._replace(effort=None)
+    return response
+
+
+@pytest.mark.parametrize("seat", ["codex", "claude", "kimi", "gemini"])
+def test_synthetic_cli_response_binds_wire_observation(panel, seat):
+    module, settings, *_ = panel
+    pin = settings["pins"][seat]
+    packet = module["panel_fixture"]("qualification-v1", "light")
+    recipient = module["panel_recipient"](pin, 0, "light")
+    adapter = settings["transports"][seat]
+    projection = adapter.project(packet.payload, recipient)
+    response = adapter.send(projection, 1)._replace(effort_evidence="provider_observed")
+    observed = projection._asdict() | {"payload": projection.payload.decode(), "tools": []}
+    del observed["backend"]
+    report = {"observed_request": observed, "response": response._asdict()}
+    assert synthetic_cli_response(module, projection, report) == response
+    for key, drift in {"payload": "extra context", "endpoint": "https://wrong.test",
+                       "model": "wrong-model", "effort": "xhigh", "tools": ["shell"],
+                       "policy_digest": "bad"}.items():
+        invalid = report | {"observed_request": observed | {key: drift}}
+        assert synthetic_cli_response(module, projection, invalid).policy_digest is None
+    report["response"]["effort_evidence"] = None
+    assert synthetic_cli_response(module, projection, report).effort is None
+
+
+def test_panel_live_synthetic(request):
+    """Opt in by selecting the exact node and supplying the approved route manifest."""
+    if not any(arg.endswith("::test_panel_live_synthetic") for arg in request.config.args):
+        pytest.skip("select the live synthetic node explicitly")
+    import runpy
+    import tempfile
+
+    module = runpy.run_path(str(ROOT / "skills/milestone/process-phase/scripts/review_tool.py"))
+    home = Path.home() / ".local/state/dev-tools/review-panel-synthetic-v1"
+    manifest = home / "routes.json"
+    if not manifest.is_file():
+        pytest.fail(f"missing live route configuration: {manifest}; zero dispatches")
+    routes = json.loads(manifest.read_bytes())
+    assert set(routes) == set(module["PANEL_SEATS"])
+    unavailable = {seat: route["missing_evidence"] for seat, route in routes.items()
+                   if "missing_evidence" in route}
+    if unavailable:
+        pytest.fail(f"route preflight refused before dispatch: {unavailable}", pytrace=False)
+    models = json.loads((ROOT / ".devtools/review_tool.settings.json").read_bytes())
+    expected_replacements = {"glm": ("codex", "gpt-6.2-sol"),
+                             "qwen": ("claude", "claude-sonnet-5-5"),
+                             "deepseek": ("gemini", "gemini-3-flash-preview")}
+    settings = {"pins": {}, "transports": {}, "offline": {"light": {}, "full": {}}}
+
+    def cli_transport(pin, bridge):
+        def invoke(operation, data, timeout):
+            if module["sha256"](bridge) != pin.launcher_digest:
+                pytest.fail(f"{pin.seat} launcher digest changed")
+            with tempfile.TemporaryDirectory() as scratch:
+                run = subprocess.run([str(bridge), operation], cwd=scratch,
+                                     env={"PATH": "/usr/bin:/bin", "HOME": scratch},
+                                     input=module["panel_json"](data), capture_output=True, timeout=timeout)
+            if run.returncode:
+                raise RuntimeError(f"{pin.seat} {operation} exited {run.returncode}")
+            return json.loads(run.stdout)
+
+        def available():
+            controls = invoke("preflight", pin._asdict(), 15)
+            return controls == {"pin_digest": pin.digest(), "tools": [], "read_only": True,
+                                "single_request": True, "observe_final_request": True,
+                                "efforts": {p: pin.effort(p) for p in module["PANEL_PROFILES"]}}
+
+        def project(payload, recipient):
+            return module["PanelProjection"](payload, pin.endpoint, pin.backend, pin.model,
+                                             recipient.native_effort, pin.policy_digest)
+
+        def send(projection, timeout):
+            result = invoke("send", projection._asdict() | {"payload": projection.payload.decode()}, timeout)
+            return synthetic_cli_response(module, projection, result)
+
+        return module["PanelTransport"](pin.digest(), available, project, send)
+
+    for seat, route in routes.items():
+        pin = module["RoutePin"](**route["pin"])
+        pin.validate()
+        assert pin.seat == seat and pin.transport == "cli"
+        assert (pin.driver(), pin.model) == expected_replacements.get(seat, (seat, models[seat + "_model"]))
+        for profile in module["PANEL_PROFILES"]:
+            proof = route["offline"][profile]
+            path = Path(proof["path"])
+            assert path.is_absolute() and module["sha256"](path) == proof["sha256"]
+            settings["offline"][profile][seat] = proof["sha256"]
+        bridge = Path(route["bridge"])
+        assert bridge.is_absolute() and module["sha256"](bridge) == pin.launcher_digest
+        transport = cli_transport(pin, bridge)
+        assert transport.available(), f"{seat} unavailable; initial preflight refused"
+        settings["pins"][seat] = pin
+        settings["transports"][seat] = transport
+
+    directory = home / "campaign"
+    witness = directory / "witness"
+    coordinator = module["PanelCoordinator"](directory / "state.db", witness / "head", "synthetic-v1")
+    try:
+        directory.mkdir(mode=0o700)
+    except FileExistsError:
+        pass
+    else:
+        witness.mkdir(mode=0o700)
+        coordinator.initialize(owner_ruling="dedicated synthetic-only campaign, 28 sends maximum")
+    settings["coordinator"] = coordinator
+    synthetic_campaign(module, settings)
+
+
+@pytest.mark.parametrize("driver", ["codex", "claude", "kimi", "gemini"])
+def test_panel_wire_gateway_validates_and_consumes_one_request(panel, driver):
+    from concurrent.futures import ThreadPoolExecutor
+
+    module, settings, *_ = panel
+    pin = settings["pins"][driver]
+    packet = module["panel_fixture"]("qualification-v1", "full").payload
+    text = packet.decode()
+    model = pin.model
+    if driver == "codex":
+        path = "/v1/responses"
+        body = {"model": model, "reasoning": {"effort": "high"},
+                "input": [{"role": "user", "content": [{"type": "input_text", "text": text}]}]}
+    elif driver == "claude":
+        path = "/v1/messages?beta=true"
+        body = {"model": model, "output_config": {"effort": "high"},
+                "messages": [{"role": "user", "content": text}]}
+    elif driver == "kimi":
+        path = "/v1/chat/completions"
+        body = {"model": model, "thinking": {"type": "enabled", "effort": "high"},
+                "messages": [{"role": "user", "content": text}]}
+    else:
+        path = f"/v1beta/models/{model}:streamGenerateContent?alt=sse"
+        body = {"generationConfig": {"thinkingConfig": {"thinkingLevel": "HIGH"}},
+                "contents": [{"role": "user", "parts": [{"text": text}]}],
+                "tools": [{"functionDeclarations": []}]}
+    raw = module["panel_json"](body)
+    wire_digest = module["panel_digest"](raw)
+    gateway = module["PanelWireAdmission"](pin, "full", packet, path, wire_digest)
+    forwarded = []
+
+    def forward(data):
+        forwarded.append(data)
+        raise OSError("mock upstream connection failed after sending")
+
+    for change in (body | {"context": "unexpected"}, body | {"tools": [{"name": "shell"}]}):
+        with pytest.raises(module["PanelRefusal"], match="control_mismatch"):
+            gateway.send(path, module["panel_json"](change), forward)
+    with pytest.raises(module["PanelRefusal"], match="control_mismatch"):
+        gateway.send("/wrong", raw, forward)
+    with pytest.raises(module["PanelRefusal"], match="control_mismatch"):
+        gateway.send(path, b'{"tools":[],' + raw[1:-1] + b',"tools":[]}', forward)
+    assert not forwarded
+
+    def send(_):
+        try:
+            gateway.send(path, raw, forward)
+        except (OSError, module["PanelRefusal"]) as error:
+            return str(error)
+
+    with ThreadPoolExecutor(max_workers=3) as workers:
+        outcomes = list(workers.map(send, range(3)))
+    assert outcomes.count("mock upstream connection failed after sending") == 1
+    assert outcomes.count("authorization_invalid") == 2
+    assert forwarded == [raw]
+
+
+def test_panel_wire_gateway_listens_only_on_private_local_path(panel):
+    import urllib.error
+    import urllib.request
+
+    module, settings, *_ = panel
+    pin = settings["pins"]["claude"]
+    packet = module["panel_fixture"]("qualification-v1", "full").payload
+    body = {"model": pin.model, "output_config": {"effort": "high"},
+            "messages": [{"role": "user", "content": packet.decode()}]}
+    raw = module["panel_json"](body)
+    path = "/v1/messages?beta=true"
+    admission = module["PanelWireAdmission"](pin, "full", packet, path, module["panel_digest"](raw))
+    calls = []
+
+    def forward(data):
+        calls.append(data)
+        return 200, "application/json", b'{"result":"fixture"}'
+
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with module["panel_wire_gateway"](admission, forward) as (url, port):
+            with pytest.raises(urllib.error.HTTPError, match="404"):
+                opener.open(f"http://127.0.0.1:{port}" + path, data=raw, timeout=2)
+            assert not calls
+            with opener.open(url + path, data=raw, timeout=2) as response:
+                assert response.read() == b'{"result":"fixture"}'
+            with pytest.raises(urllib.error.HTTPError, match="400"):
+                opener.open(url + path, data=raw, timeout=2)
+            assert calls == [raw]
+    except PermissionError as error:
+        if os.environ.get("DVT_REQUIRE_PANEL_BOUNDARY") == "1":
+            pytest.fail(str(error))
+        pytest.skip("host sandbox disallows loopback listeners")
+
+
+def test_synced_required_policy_is_not_relaxed_by_project_settings(project):
+    default = project / SCRIPT.replace(".py", ".settings.json")
+    coordinator = {"database": "/example/state", "witness": "/example/witness", "project": "fixture"}
+    default.write_text(json.dumps({"panel_policy": "required", "panel_coordinator": coordinator}))
+    override = project / ".devtools/review_tool.settings.json"
+    override.parent.mkdir(exist_ok=True)
+    for raw in ('{}', '{"panel_policy":"legacy"}'):
+        override.write_text(raw)
+        code, detail = review(project, "run", "absent", "--dry-run")
+        assert code == 2 and "coordinator-backed" in detail
+
+
+def test_panel_wire_gateway_closes_admission_on_shutdown(panel):
+    module, settings, *_ = panel
+    pin = settings["pins"]["claude"]
+    packet = module["panel_fixture"]("qualification-v1", "full").payload
+    body = {"model": pin.model, "output_config": {"effort": "high"},
+            "messages": [{"role": "user", "content": packet.decode()}]}
+    raw = module["panel_json"](body)
+    path = "/v1/messages?beta=true"
+    admission = module["PanelWireAdmission"](pin, "full", packet, path, module["panel_digest"](raw))
+
+    def forward(data):
+        pytest.fail("closed gateway forwarded a request")
+
+    try:
+        with module["panel_wire_gateway"](admission, forward):
+            pass
+    except PermissionError as error:
+        if os.environ.get("DVT_REQUIRE_PANEL_BOUNDARY") == "1":
+            pytest.fail(str(error))
+        pytest.skip("host sandbox disallows loopback listeners")
+    with pytest.raises(module["PanelRefusal"], match="authorization_invalid"):
+        admission.send(path, raw, forward)

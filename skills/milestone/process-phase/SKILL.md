@@ -315,8 +315,10 @@ A single reviewer is admissible for a phase diff **and the record must say
 tool) remains the bar for plan review and milestone close. Invocation, prompt
 shape, the reproduce-before-believe rule, the retained-evidence sanitization
 trap, and what a review that finds nothing still owes are in
-[`references/review-and-record.md`](references/review-and-record.md). Where the
-project names no instrument of its own, the review helper
+[`references/review-and-record.md`](references/review-and-record.md). For a
+panel-required project, use `review-panel` for independent spec and phase diff
+reviews, with Full and the current `panel-gate` result before using the ledger.
+Where the project names no instrument of its own, the review helper
 ([`references/review-tool.md`](references/review-tool.md)) writes the brief,
 runs the reviewer in the other harness and keeps the findings ledger.
 

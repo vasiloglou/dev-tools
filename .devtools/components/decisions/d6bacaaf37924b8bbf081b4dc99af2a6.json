@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the canonical frozen brief and coordinator gate evidence for project callers.",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "cbe212b943694e43843d77a262e1d3fb"
+  ],
+  "version": 1,
+  "id": "d6bacaaf37924b8bbf081b4dc99af2a6"
+}

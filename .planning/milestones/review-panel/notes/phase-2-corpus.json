@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "fixtures": [
+    {"id": "agreement", "responses": {"codex": "The receipt can be replayed.", "claude": "The receipt can be replayed."}},
+    {"id": "disagreement", "responses": {"codex": "The receipt can be replayed.", "claude": "Replaying the receipt is rejected."}},
+    {"id": "single", "responses": {"codex": "The receipt can be replayed.", "claude": "No findings."}},
+    {"id": "none", "responses": {"codex": "No findings.", "claude": "No findings."}},
+    {"id": "uncertain", "responses": {"codex": "The receipt can be replayed.", "claude": "The other receipt can be replayed."}},
+    {"id": "outage", "responses": {"codex": "No findings.", "claude": "No findings."}, "unavailable": ["kimi", "glm", "qwen", "gemini", "deepseek"]}
+  ]
+}

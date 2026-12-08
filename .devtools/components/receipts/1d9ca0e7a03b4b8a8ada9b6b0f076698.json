@@ -1,0 +1,81 @@
+{
+  "query": "review packet findings",
+  "time": "2026-12-08T02:57:22.199606+00:00",
+  "head": "aa4b60fb134b24198c93cf956721a04b446c4138",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "review.rounds"
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.review_tool.review_packet",
+        "skills.milestone.process-phase.scripts.review_tool.api_review",
+        "skills.milestone.process-phase.scripts.review_tool.packet_cli_review",
+        "skills.milestone.process-phase.scripts.review_tool.packet_review",
+        "skills.milestone.process-phase.scripts.review_tool.freeze_panel_packet"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.review_tool.review_packet",
+        "skills.phase.process-phase.scripts.review_tool.api_review",
+        "skills.phase.process-phase.scripts.review_tool.packet_cli_review",
+        "skills.phase.process-phase.scripts.review_tool.packet_review",
+        "skills.phase.process-phase.scripts.review_tool.freeze_panel_packet"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.review"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/rules_check.py",
+      "symbols": [
+        "skills.components.scripts.rules_check.SearchFinding",
+        "skills.components.scripts.rules_check.domains",
+        "skills.components.scripts.rules_check.findings",
+        "skills.components.scripts.rules_check.search_requirement"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "1d9ca0e7a03b4b8a8ada9b6b0f076698"
+}

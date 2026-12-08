@@ -196,3 +196,7 @@ dest = ".claude/skills/coders"
 
 [sync.settings."scripts/coders_tool.settings.json"]
 index_script = "scripts/components_index.py"
+
+[[sync]]
+source = "skills/review-panel"
+dest = ".claude/skills/review-panel"

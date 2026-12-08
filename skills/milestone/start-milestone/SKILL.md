@@ -156,8 +156,9 @@ tool) and the bounded convergence rules from
 Select a review instrument explicitly; using this skill does not activate
 any review instrument or authorize reviewer subagents. Where the project names
 none, the one to offer is process-phase's
-[review helper](../process-phase/references/review-tool.md), with
-`--subject plan`. Never claim a review
+[review helper](../process-phase/references/review-tool.md). Follow its
+`review-panel` instructions for panel-required projects and use Full for this
+review. Use `--subject plan` for the brief. Never claim a review
 opinion over amended bytes that were not reviewed.
 
 The plan review and the plan gate are recorded in the plan-gate record of the

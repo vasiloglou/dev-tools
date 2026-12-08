@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Use the panel gate answer with the existing audit packet, findings schema, and caller validation.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "e2c50140f65f409fbc5350f5b717bc47"
+  ],
+  "version": 1,
+  "id": "6d3ad6aa4db14711ade988367cf3e301"
+}

@@ -2465,6 +2465,23 @@
         "stdout": ""
       }
     },
+    "1c5d5e05dd8035737b1e2e5b7f3bfce2f94100cf6c74d9708adfd01944bedaf7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1c7bfb6ab8485874e4ba9348c65644fd89940623a4cfaa07a7ee1db01e82487b": {
       "base": {
         "argv": [
@@ -2618,6 +2635,23 @@
         "stdout": ""
       }
     },
+    "1de1eab7672de6495db0b6ff172203dbf254eb7deba151768f46f27cb5fe2170": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1e017f49b9895d0a613fe4fef94da9dc62aea0f07c107182085fb3916a4402e2": {
       "base": {
         "argv": [
@@ -2644,6 +2678,23 @@
         "stdout": ""
       },
       "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1fd6337b0ba02c58c12f9f5c074c269627930cf934aad138c236546d0f17ff93": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder only packages the review helper. Caller fixtures separately verify the frozen packet in both plugins and a synced copy, including stale bytes and checkout binding.",
       "head": {
         "argv": [
           "--check"
@@ -3468,6 +3519,23 @@
         "stdout": ""
       }
     },
+    "29d4ce78529c9f6f334a7166cf88be19fa6040578bd9102c20f35605d0b60cc9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder only packages the review helper. Review fixtures separately exercise exact pinned base and PR head, and check that a moved PR is refused.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "29e3a5e62e1e716c69f3fee922f32224655b036df611c4864fdc925292c02774": {
       "base": {
         "argv": [
@@ -3944,6 +4012,23 @@
         "stdout": ""
       }
     },
+    "2ef7617616bc1554aa27624c50cecc06ca1489ed8fc8b866e417fb0d29a325f8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2f97b057f71f433cb8d6ec3c923a6e3c837741a8f6e86e9e5203d720dfeec3ef": {
       "base": {
         "argv": [
@@ -4106,6 +4191,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "30cf3873e71dffee2112e250b5dc32db9fa7efb86f5663ddba8cfddb097489c9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
       "head": {
         "argv": [
           "--check"
@@ -4344,6 +4446,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "338bddfca2d795947bf0ecc6c59eef0be7b49d20cd8ed0f037196db1cad90d77": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The scheduler retains the reviewer disposition at prior lines [1696, 1702] and stops late results overwriting deadlines. The configured build root packages the helper without dispatch. Focused scheduler and outcome tests exercise the behavior.",
       "head": {
         "argv": [
           "--check"
@@ -6851,6 +6970,23 @@
         "stdout": ""
       }
     },
+    "4ff2ea5298ce538a365ee3e845fd83e5671684636b996e9d4c65690a8ac8ccfe": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5007c5b1d54bc68e2f8969d0fce922317fb7d9f7e90f0e2f322ed3fe506df75e": {
       "base": {
         "argv": [
@@ -8500,6 +8636,23 @@
         "stdout": ""
       }
     },
+    "61777daafdaf86bf775a2aac46583f264af3c181aee6730222b6a5f8c8118c84": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "618576af4ca78967922529ff165fe65644fcadf944571df54ace40c34417543b": {
       "base": {
         "argv": [
@@ -10081,6 +10234,23 @@
         "stdout": ""
       }
     },
+    "7332b34cf36019c4f9fed02861108f84e96a433a515d754da7dbd524eab3d254": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The scheduler retains the reviewer disposition at prior lines [1668, 1669] and stops late results overwriting deadlines. The configured build root packages the helper without dispatch. Focused scheduler and outcome tests exercise the behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "733918596e6f0a238b38bc4e7663bb9e9ec1fc7d2449f528ab1b0a54a7376541": {
       "base": {
         "argv": [
@@ -10192,6 +10362,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "744edf5325efbe08c86335b39f3726f33e4ab4524ec08232247bf13b93743fa1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The scheduler retains the reviewer disposition at prior lines [1688, 1693] and stops late results overwriting deadlines. The configured build root packages the helper without dispatch. Focused scheduler and outcome tests exercise the behavior.",
       "head": {
         "argv": [
           "--check"
@@ -10362,6 +10549,23 @@
         "stdout": ""
       },
       "disposition": "The builder copies the installer. Temporary Git clones exercise active and manual hook discovery, refusal, the phase exception, and the enabled-base and absent/declined policy states.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "765ec05d4480a32408a435af5c17c491c33b59c47925199f01edcb9412e1b4e4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder only packages the review helper. Review fixtures separately exercise exact pinned base and PR head, and check that a moved PR is refused.",
       "head": {
         "argv": [
           "--check"
@@ -11033,6 +11237,23 @@
         "stdout": ""
       }
     },
+    "7bf3a05308a4bc886c27c3a76b25e55b49432f76841c52a1be597eee9fd0f0d8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder only packages the review helper. Caller fixtures separately verify the frozen packet in both plugins and a synced copy, including stale bytes and checkout binding.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7bf61bee2136dae22c9c20efbe23ab06ca159753e9bf8fd6ef9e2100d7b03842": {
       "base": {
         "argv": [
@@ -11501,6 +11722,23 @@
         "stdout": ""
       },
       "disposition": "The builder copies the inspector. The temporary custom sync path fixture exercises managed and manually chained hooks without invoking a receipt-selected program.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8221619eb5626eca49f55ad38dcb89a599078d79a204ed5734f13822129f3828": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder only packages the review helper. Caller fixtures separately verify the frozen packet in both plugins and a synced copy, including stale bytes and checkout binding.",
       "head": {
         "argv": [
           "--check"
@@ -12793,6 +13031,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "903fcd298924d8377a78f057f18a6d7e7ac5ace091826a0d8d63df27feb31c6d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
       "head": {
         "argv": [
           "--check"
@@ -15929,6 +16184,23 @@
         "stdout": ""
       }
     },
+    "b7991feef311a50b884701dc9ea51b2aec2efa1e2a1c81233be4d35220bd2071": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b7c5d99511e1264481ac593aad9bc7a0f3fe6db11f234306a7518842707e78cf": {
       "base": {
         "argv": [
@@ -16966,6 +17238,23 @@
         "stdout": ""
       }
     },
+    "c5b1548f965efe9b38feb85fc95cf95402fdfe73ac75250ce497f381220d1013": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder only packages the review helper. Review fixtures separately exercise exact pinned base and PR head, and check that a moved PR is refused.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c5b6e3343626bcc600822b8c4c47eff5c93554728abbd924d8263c54776a6e47": {
       "base": {
         "argv": [
@@ -17918,6 +18207,23 @@
         "stdout": ""
       }
     },
+    "cf8eb2a4c82ddfc36a1e46d81ee3a7ed82603a36dc60f025a44a34fb16258529": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The scheduler retains the reviewer disposition at prior lines [1647, 1654] and stops late results overwriting deadlines. The configured build root packages the helper without dispatch. Focused scheduler and outcome tests exercise the behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d066a32d68dd44c8e6f69528f008b2eaf67d85cd5b468627c8c50681aeab065b": {
       "base": {
         "argv": [
@@ -18003,6 +18309,23 @@
         "stdout": ""
       }
     },
+    "d11c480911ef818f14dc8b6aaf95ebfe7243fdde4d8d48a6458b43c0307b106e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d147be2abf870c33240fd8ca975c4209b88bf954174442f16d6a380bb045bbfb": {
       "base": {
         "argv": [
@@ -18046,6 +18369,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d1906a66a4584d1116593f92f7ac176f1ff997de85fb8808682319b01467ed40": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder only packages the review helper. Review fixtures separately exercise exact pinned base and PR head, and check that a moved PR is refused.",
       "head": {
         "argv": [
           "--check"
@@ -20145,6 +20485,23 @@
         "stdout": ""
       }
     },
+    "ee37e48d3411ee6658c99682f21af6ad259ec340a387c668f124e4960ef37fb7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ee5ed92822162059d36b456e3ae2bcbadc51dfaac313a3a697f5b5f693c59ab0": {
       "base": {
         "argv": [
@@ -20536,6 +20893,23 @@
         "stdout": ""
       }
     },
+    "f24c53c7ede9a8d6bf350d37c9a22f5f863a76be0b6166e12d263358e855b784": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f2b3205e16501e461c1f0875e1fab016f762919fa137f001eb436c6e66e4a3d6": {
       "base": {
         "argv": [
@@ -20774,6 +21148,23 @@
         "stdout": ""
       }
     },
+    "f46bdc44dd9d4df597c3fa8c0d206a8dc208fa8fcb18e1d1180f6b96d6211d36": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f4715149bee2f9cf10786b575bd35e7501b4646f897ce945e0e1838f90b492b2": {
       "base": {
         "argv": [
@@ -20885,6 +21276,23 @@
         "stdout": ""
       },
       "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f59965b2da9d1a6df4559263c9bbab0ec0e390fdcda4a0352be7344731e01a04": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
       "head": {
         "argv": [
           "--check"
@@ -21888,6 +22296,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:prepare directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ffd299673522895755962c3646371a17d0e96475117b24d0a172d6a64ce20506": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
       "head": {
         "argv": [
           "--check"
