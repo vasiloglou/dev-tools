@@ -33,10 +33,15 @@ def test_the_script_runs_every_gate_of_the_workflow():
         assert gate in body or gate + " -p no:cacheprovider" in body, gate
 
 
-def test_full_matrix_runs_only_on_a_milestone_close_push():
+def test_full_matrix_runs_on_main_for_a_milestone_close_or_workflow_change():
     triggers, jobs = WORKFLOW.split("jobs:\n", 1)
     phase, close = jobs.split("\n  gates:\n", 1)
-    assert '    branches: [main]\n    paths:\n      - ".planning/milestones/*/[0-9][0-9][0-9]-close.md"' in triggers
+    assert (
+        "    branches: [main]\n"
+        "    paths:\n"
+        '      - ".planning/milestones/*/[0-9][0-9][0-9]-close.md"\n'
+        '      - ".github/workflows/gates.yml"\n'
+    ) in triggers
     assert "if: github.event_name == 'pull_request'" in phase
     assert "if: github.event_name == 'push'" in close
     assert "matrix:" not in phase and "pytest tests -q" not in phase
@@ -45,6 +50,7 @@ def test_full_matrix_runs_only_on_a_milestone_close_push():
     assert 'runner="$RUNNER_TEMP/reach-base/$runner"' in phase
     assert 'python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"' in phase
     assert "matrix:" in close and "pytest tests" in close
+    assert "    timeout-minutes: 60\n" in close
 
 
 def test_the_script_installs_the_gnd_the_workflow_installs():
