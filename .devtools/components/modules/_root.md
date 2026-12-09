@@ -75,27 +75,10 @@ Move a project's planning folder from GSD to the dev-tools phase workflow.
 
 ## devtools.ontology_snapshot — `devtools/ontology_snapshot.py`
 Components: components.ontology
-Build a review-bound architecture snapshot from component facts and Git.
+Run the delivered ontology snapshot command from a development checkout.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `digest(data) -> str` | function | 20 | (no docstring) |
-| `encode(data) -> bytes` | function | 24 | (no docstring) |
-| `git_environment() -> dict[str, str]` | function | 29 | (no docstring) |
-| `git(root, *args, selected_index) -> bytes` | function | 34 | (no docstring) |
-| `relative_path(value) -> PurePosixPath` | function | 41 | (no docstring) |
-| `build_inventory(root, revision, prefixes, owners) -> dict` | function | 48 | (no docstring) |
-| `mapping_state(mapping, components, inventory, reviews) -> str` | function | 80 | (no docstring) |
-| `snapshot(root, facts_bytes, mappings, prefixes, previous, reviews, *, maintenance) -> dict` | function | 124 | (no docstring) |
-| `check_mapping_review(mapping, raw) -> None` | function | 209 | (no docstring) |
-| `renamed_paths(root, old, new) -> dict[str, str]` | function | 223 | (no docstring) |
-| `mechanical_move(old, new, moves) -> bool` | function | 235 | (no docstring) |
-| `selected_checkout(root, staged, base)` | function | 243 | Materialize a clean, isolated checkout of the staged index or committed tip. |
-| `view_bytes(root, path) -> bytes` | function | 271 | (no docstring) |
-| `check_consultation(root, data, prior_bytes) -> None` | function | 279 | (no docstring) |
-| `check_current(result) -> None` | function | 296 | (no docstring) |
-| `publish(path, data) -> None` | function | 305 | (no docstring) |
-| `main() -> None` | function | 318 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release

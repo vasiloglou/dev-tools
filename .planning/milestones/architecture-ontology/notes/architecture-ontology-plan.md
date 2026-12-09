@@ -136,3 +136,11 @@ Phase 3 delivers exact responsibility, component and assertion lookup against cu
 ## Amendment A3: Gate D residuals
 
 The owner accepted the verified maintenance checks on 2026-12-08 and directed completion of Phases 5 and 6 in auto mode. The first run remains recorded. The actual six workflow rehearsals, independently issued fixture rulings and active manual-effort measurements remain explicit residuals. Phase 4 closes on the independently labelled mechanical checks, local entry-point checks and independent implementation review with verified dispositions. Phase 5 proceeds with the existing admission requirements.
+
+## Amendment A4 — Gate E residuals and local closure
+
+On 2026-12-09 the owner approved accepting the documented Gate E gaps and closing Phases 5 and 6 locally. The owner also authorized publishing the guide and kept merging on hold. Earlier criteria and original results remain above and in the evidence ledger.
+
+Phase 5 closes on the verified subset: signed admission and refusals, selected-view verification, local retry and cancellation, independent fixture mapping review, mechanical populated replay, and the focused regression, generation and component checks. Retain the 24-regular-module cold rehearsal, valid elapsed and active human effort measurements, full delivery and workflow matrix, incremental repair, and open review hardening as residuals. The current verification checks continue to govern starts.
+
+Phase 6 closes at its pre-merge predicate, including the Fable draft, local review dispositions, independent adopter replay and link checks. Live publication, deployment identity, served-content comparison and milestone close remain pending. The existing Pages deployment reads from main. The owner retained the merge hold when authorizing publication.

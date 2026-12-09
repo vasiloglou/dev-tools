@@ -190,11 +190,15 @@ def test_staged_and_range_maintenance_use_only_the_selected_view(tmp_path):
 
     run("--mappings", mappings, "--review", review, "--output", baseline, "--require-current")
     original = baseline.read_bytes()
+    state = root / ".git/dvt-ontology"
+    state.mkdir()
+    stored = state / f"snapshot-{hashlib.sha256(original).hexdigest()}.json"
+    stored.write_bytes(original)
     receipt = root / "consultation.json"
     receipt.write_text(json.dumps({"version": 1, "head": base, "hits": [], "query": "scan.source",
                                    "ontology": {"sha256": hashlib.sha256(original).hexdigest()}}))
     options = ("--mappings", mappings.name, "--review", review.name,
-               "--consultation", receipt.name, "--previous", baseline, "--check-only")
+               "--consultation", receipt.name, "--previous", stored, "--check-only")
     config = root / ".devtools/commit-checks.settings.json"
     config.parent.mkdir()
     hook_command = [sys.executable, str(CLI), "--root", ".", "--source", "src",
@@ -217,6 +221,9 @@ def test_staged_and_range_maintenance_use_only_the_selected_view(tmp_path):
     hook("--staged", expected=2)
     git(root, "add", mappings.name)
     verified = json.loads(run("--staged", *options))
+    stored.write_bytes(b"changed")
+    run("--staged", *options, expected=2, reason="invalid content-addressed prior")
+    stored.write_bytes(original)
     assert verified["tree"] == git(root, "write-tree")
     assert verified["view"] == "staged" and verified["base"] == base
     run("--hook-view", *options, expected=2, reason="commit check's selected view")

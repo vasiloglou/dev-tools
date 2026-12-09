@@ -85,7 +85,7 @@ dest = "conftest.py"
 [[sync]]
 source = "skills/components"
 dest = ".claude/skills/components"
-exclude = ["scripts/components_index.py", "scripts/python_reach.py", "scripts/python_reach.orm.json"]
+exclude = ["scripts/components_index.py", "scripts/python_reach.py", "scripts/python_reach.orm.json", "scripts/ontology_admission.py", "scripts/ontology_snapshot.py"]
 
 # Optional: the project's own rules about its components (references/rules.md in the
 # skill). The check needs GND; without it the check prints `skip:` and passes.
@@ -115,6 +115,14 @@ extra_source_dirs = []
 docs_dir = "docs/components"
 script_path = "scripts/components_index.py"
 # verb_list = "shared"   # for a large catalog: list only the verbs two or more entries use
+
+[[sync]]
+source = "skills/components/scripts/ontology_admission.py"
+dest = "scripts/ontology_admission.py"
+
+[[sync]]
+source = "skills/components/scripts/ontology_snapshot.py"
+dest = "scripts/ontology_snapshot.py"
 
 # handle-issue reads a GitHub issue, reproduces and classes it, and routes it to a fix, the
 # plan or a reply. It has no values or settings of its own.

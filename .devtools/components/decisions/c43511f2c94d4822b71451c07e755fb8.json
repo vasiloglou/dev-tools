@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Deliver the existing reconciler beside the admission command, retaining the development checkout driver.",
+  "files": [
+    "skills/components/scripts/ontology_snapshot.py"
+  ],
+  "receipts": [
+    "d237bea0659946ce9c93292f9cc7b7b5"
+  ],
+  "version": 1,
+  "id": "c43511f2c94d4822b71451c07e755fb8"
+}

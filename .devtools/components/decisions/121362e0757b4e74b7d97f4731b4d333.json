@@ -1,0 +1,12 @@
+{
+  "action": "new",
+  "reason": "Reuse the snapshot reconciler and structural exporter. Admission alone owns durable requests and scope and signature verification.",
+  "files": [
+    "skills/components/scripts/ontology_admission.py"
+  ],
+  "receipts": [
+    "d237bea0659946ce9c93292f9cc7b7b5"
+  ],
+  "version": 1,
+  "id": "121362e0757b4e74b7d97f4731b4d333"
+}
