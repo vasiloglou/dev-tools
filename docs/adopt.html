@@ -610,6 +610,17 @@ paper.scan:run  unseen / possible</pre>
     <pre>python3 &lt;release&gt;/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main --dispatch-root COMMAND --json</pre>
   </div>
 </div></section>
+<section id="ontology-admission"><div class="wrap">
+  <h2>Verify the ontology before a new start</h2>
+  <p>New milestone and phase workflows use the admission command delivered by the components skill. Commit <code>.devtools/ontology-policy.json</code>, covering every tracked path with either a source scope or a justified exclusion. Define the reviewer identities and keys the project owner authorizes. Source ownership records need independent signed rulings. A populated project with missing or stale evidence stays pending.</p>
+  <p>Use Python 3.11 or newer, Git, and OpenSSH with <code>ssh-keygen -Y</code>. These commands use the synced location. For a plugin, run <code>&lt;release&gt;/skills/components/scripts/ontology_admission.py</code> instead.</p>
+  <pre>python3 scripts/ontology_admission.py --root . start --kind milestone --target release
+python3 scripts/ontology_admission.py --root . start --kind phase --target 01
+python3 scripts/ontology_admission.py --root . status --kind phase --target 01
+python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</pre>
+  <p>Pass <code>--exporter</code> when the component exporter lives elsewhere. A pending response identifies the input to repair. Commit the repaired inputs and resume the same target. Use <code>cancel</code> to retire a pending request. Admission records live in the local Git administration directory.</p>
+  <p><a href="ontology.html">Read the component ontology walkthrough →</a></p>
+</div></section>
 </main>
 
 <footer><div class="wrap">
