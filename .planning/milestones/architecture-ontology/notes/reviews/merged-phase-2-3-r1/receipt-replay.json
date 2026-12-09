@@ -1,0 +1,6 @@
+{
+  "fresh_receipt_eligible": true,
+  "locators_changed": true,
+  "eligible_with_dirty_rust_source": true,
+  "eligible_after_committed_rust_edit": true
+}

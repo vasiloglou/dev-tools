@@ -1,0 +1,12 @@
+{
+  "state": "done",
+  "reviewer": "claude",
+  "model": "claude-fable-5-2",
+  "effort": "high",
+  "exit": 0,
+  "brief_sha256": "10ec7e644da6c68352bdf3856f0f0143d25363fd3bd34b00cabbed760f3dbceb",
+  "review_sha256": "2e12c458419b02cfa7a08785e9888caf6b80f1eb2f4663820b87c04fd9f6d561",
+  "duration_api_ms": 441595,
+  "mode": "fresh Claude Code print session, tools disabled",
+  "stop_reason": "end_turn"
+}

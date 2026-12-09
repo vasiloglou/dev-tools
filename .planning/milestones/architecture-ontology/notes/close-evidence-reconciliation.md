@@ -42,3 +42,7 @@ During Phase 4 the independent custodian executed six frozen mechanical pairs wi
 The post-merge focused repeat reported 35 tests passed on the merged tree. The project's GitHub workflow runs its full Linux 3.11, Linux 3.14 and macOS 3.14 matrix after the numbered milestone close record reaches main. The focus run and Phase checks have separate scope. Formal publication of the close record and the ensuing matrix remain pending.
 
 A supplemental local replay removed the exporter from the successful public-fixture invocation. The verifier returned pending with exit 3, preserved the verified receipt byte for byte and resumed the same request with exit 0 once the exporter was restored. See [exporter recovery replay](close-exporter-recovery.json). This personally replayed control is separate from the independent adopter's earlier walkthrough. Historical public mapping and Phase 2 implementation review sessions recorded 76.704 and 256.610 seconds of elapsed duration. Historical mapping author effort remains unmeasured.
+
+## Merged code review follow-up
+
+The owner directed a fresh review of the public merged Phase 2 repairs and Phase 3 fallback. Fable 5.2 reviewed the product at 11abff4 and returned CHANGES_REQUESTED. See the [merged-code review record](../010-merged-code-review.md). The review coverage gap identified in the original close review has new independent evidence. The repaired head passed local focused tests and cumulative replay. The local fixes are separate from the merged product and the live Pages deployment.
