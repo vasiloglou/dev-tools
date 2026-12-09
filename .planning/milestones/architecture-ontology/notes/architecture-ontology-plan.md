@@ -144,3 +144,11 @@ On 2026-12-09 the owner approved accepting the documented Gate E gaps and closin
 Phase 5 closes on the verified subset: signed admission and refusals, selected-view verification, local retry and cancellation, independent fixture mapping review, mechanical populated replay, and the focused regression, generation and component checks. Retain the 24-regular-module cold rehearsal, valid elapsed and active human effort measurements, full delivery and workflow matrix, incremental repair, and open review hardening as residuals. The current verification checks continue to govern starts.
 
 Phase 6 closes at its pre-merge predicate, including the Fable draft, local review dispositions, independent adopter replay and link checks. Live publication, deployment identity, served-content comparison and milestone close remain pending. The existing Pages deployment reads from main. The owner retained the merge hold when authorizing publication.
+
+## Owner rulings after A4
+
+On 2026-12-09 the owner wrote “merge approvwd”, lifting the hold for the ontology product changes and their guide. GitHub required a code-owner review on PR #110. After the merge attempt was refused and the chat named the required administrator bypass for that PR, the owner wrote “I approve”. CI succeeded before the bypass was used. This authority was specific to PR #110. The guide was deployed and verified on the merge commit. See [deployment evidence](close-evidence-reconciliation.md).
+
+The 2026-12-08 direction “bypass all that crap” was recorded in [Phase 2](../004-phase-2.md) in response to the independent mutation-key appointment and freeze. The mutation expectations remain implementation-authored. This record of the earlier ruling leaves the independently reviewed public mapping dispositions and the remaining A1 requirements in force.
+
+The owner continued the milestone in auto mode and on 2026-12-09 wrote “go on” after the chat identified the separate independent close review. The [close review](reviews/close-r1/review.md) is a distinct round. The original Phase 5 and 6 records retain their pre-merge observations. The publication status is superseded by the live deployment evidence above.

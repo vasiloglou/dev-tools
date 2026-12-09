@@ -1,0 +1,12 @@
+{
+  "subject": "close",
+  "created": "2026-12-09T22:52:28.807818+00:00",
+  "source_commit": "11abff45b7b2be8e5ff886ac672278b2542102fe",
+  "files": [
+    {
+      "path": ".planning/milestones/architecture-ontology/notes/reviews/close-r1/BRIEF.md",
+      "sha256": "55e1151a5c1d19ea1f0658b0ca2d87b8ea9dbceb47d668757b8ef0b5fdeab6f9"
+    }
+  ],
+  "transport": "public excerpts embedded in BRIEF.md"
+}
