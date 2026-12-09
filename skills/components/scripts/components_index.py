@@ -1600,6 +1600,38 @@ def phase_register(root, tree):
     return name, set(re.findall(r'^\|\s*(DEC-\d{3})\s*\|', (register or b'').decode('utf-8'), re.M))
 
 
+def ontology_receipt_current(root, tree, head, catalogue, binding):
+    """Check the bound snapshot, catalogue and cited source in the selected view."""
+    try:
+        raw = view_file(root, tree, binding['path'])
+        if raw is None or hashlib.sha256(raw).hexdigest() != binding['sha256']:
+            return False
+        snapshot = search_json(binding['path'], raw)
+        if snapshot['format'] != 'devtools-ontology/1' or snapshot['revision'] != head:
+            return False
+        mappings = snapshot['mappings']
+        if not isinstance(mappings, dict):
+            return False
+        if view_file(root, tree, catalogue) != view_file(root, head, catalogue):
+            return False
+        source_digests = {}
+        for identifier in binding['mappings']:
+            row = mappings[identifier]
+            locators = row['mapping']['evidence']
+            if row['state'] != 'active' or not locators:
+                return False
+            for locator in locators:
+                name = locator['path']
+                if name not in source_digests:
+                    source = view_file(root, tree, name)
+                    source_digests[name] = hashlib.sha256(source).hexdigest() if source is not None else None
+                if source_digests[name] != locator['sha256']:
+                    return False
+    except (KeyError, TypeError, ValueError):
+        return False
+    return True
+
+
 def search_facts(root, files, revision, docs=None, *, tree=None, baseline=False):
     docs = BASE if docs is None else docs
     modules = sorted(path for path in files if path.endswith('.py'))
@@ -1611,12 +1643,6 @@ def search_facts(root, files, revision, docs=None, *, tree=None, baseline=False)
     observed_by_receipt = {}
     eligible = set()
     ancestry = {}
-    prior_sources = {}
-
-    def search_sources(view):
-        return {path: raw for path, raw in view.items()
-                if path.endswith('.py') or path == docs + 'COMPONENTS.md'}
-
     for receipt, row in search_records(files, 'receipts', docs, baseline=baseline):
         head = row['head']
         observed = set(row['modules'])
@@ -1624,17 +1650,8 @@ def search_facts(root, files, revision, docs=None, *, tree=None, baseline=False)
         if head not in ancestry:
             ancestry[head] = git(root, 'merge-base', head, revision, check=False).strip() == head
         binding = row.get('ontology')
-        current = True
-        if binding:
-            raw = view_file(root, tree, binding['path'])
-            current = raw is not None and hashlib.sha256(raw).hexdigest() == binding['sha256']
-            if current and ancestry[head]:
-                snapshot = search_json(binding['path'], raw)
-                if head not in prior_sources:
-                    prior_sources[head] = search_sources(search_inputs(root, head))
-                current = (isinstance(snapshot, dict) and snapshot.get('revision') == head
-                           and search_sources(files) == prior_sources[head])
-        if ancestry[head] and current:
+        if ancestry[head] and (
+                not binding or ontology_receipt_current(root, tree, head, docs + 'COMPONENTS.md', binding)):
             eligible.add(receipt)
             add('eligible', receipt=receipt)
         for path in sorted(observed):
@@ -1921,7 +1938,7 @@ def ontology_search(root: Path, path: str, query: str, entries: list[dict], limi
             or git(root, 'status', '--porcelain', '--untracked-files=no')):
         raise SearchInputError("ontology snapshot does not match the clean current Git view")
 
-    available = {entry['id']: entry for entry in entries if not subsystem(entry) and not is_retired(entry)}
+    listed = {entry['id']: entry for entry in entries if not subsystem(entry)}
     requested = query.strip().casefold()
     ranked = {}
     supported = {}
@@ -1969,8 +1986,11 @@ def ontology_search(root: Path, path: str, query: str, entries: list[dict], limi
             relation = mapping['relation']
             names = mapping['components']
             if ((relation, len(names)) not in {('owns', 1), ('delegates', 2)}
-                    or len(set(names)) != len(names) or any(name not in available for name in names)):
+                    or len(set(names)) != len(names) or any(name not in listed for name in names)):
                 raise ValueError("reviewed mapping has invalid component endpoints")
+            if any(is_retired(listed[name]) for name in names):
+                stale += 1
+                continue
             subject = names[0]
             target = f' -> {names[1]}' if relation == 'delegates' else ''
             summary = (f'{relation} {subject}{target}: {mapping["assertion"]} '
@@ -1994,7 +2014,7 @@ def ontology_search(root: Path, path: str, query: str, entries: list[dict], limi
                  for summary in supported.get(component, {}).values()
                  if summary != ranked[component][1]['summary']]
     try:
-        observed = data['structure']['evidence']
+        observed = data.get('structure', {}).get('evidence', {})
         for key, label, field in (('component_uses', 'imports', 'imports'), ('component_runs', 'loads', 'loads')):
             for edge in observed.get(key, []):
                 caller, callee = edge['caller'], edge['callee']

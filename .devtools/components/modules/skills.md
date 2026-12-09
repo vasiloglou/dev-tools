@@ -417,49 +417,50 @@ Generate and search the component catalog using source ASTs, never package impor
 | `record_strings(record, key)` | function | 1558 | (no docstring) |
 | `view_file(root, tree, name) -> bytes \| None` | function | 1565 | (no docstring) |
 | `phase_register(root, tree)` | function | 1582 | (no docstring) |
-| `search_facts(root, files, revision, docs, *, tree, baseline)` | function | 1603 | (no docstring) |
-| `search_comparison(root, parent, tree, revision, label, staged)` | function | 1672 | (no docstring) |
-| `search_views(root, base, staged, revision_range)` | function | 1719 | (no docstring) |
-| `lead_names(data, path)` | function | 1742 | Optional duplicate leads can only use sources with readable definitions. |
-| `judge_search(root, comparisons, *, stdout)` | function | 1750 | (no docstring) |
-| `search_file_paths(root, names)` | function | 1767 | Give the two evidence writers the same project-relative spelling as Git. |
-| `check_search_brief(root, args)` | function | 1780 | (no docstring) |
-| `record_search(root, query, hits, ontology) -> str` | function | 1838 | Publish a complete receipt under an independent id for each explicit search. |
-| `write_record(root, kind, record)` | function | 1849 | (no docstring) |
-| `search(root, query, limit, *, entries, modules, external, cache, exclude_terms) -> list[dict]` | function | 1868 | The hits that share a word with the query, best first, each with its ``matched`` words. |
-| `ontology_search(root, path, query, entries, limit)` | function | 1908 | Look up exact IDs in current reviewed assertions and show their source provenance. |
-| `coverage_line(root, entries) -> str` | function | 2013 | (no docstring) |
-| `generated_paths(root) -> set[str]` | function | 2020 | (no docstring) |
-| `external_skips(root) -> dict[str, str]` | function | 2025 | Explain recorded inventories that cannot be reproduced by this installation. |
-| `generated_bytes(text) -> bytes` | function | 2042 | A generated file's text as it is written and checked: UTF-8, with a module name that is not UTF-8 (held as |
-| `stale_files(root, files) -> list[str]` | function | 2048 | Return sorted stale or missing index paths without writing or printing. |
-| `write_or_check(root, check, strict) -> int` | function | 2058 | (no docstring) |
-| `git(root, *args, check) -> str` | function | 2091 | Output of a git command run in `root`; '' when it fails and `check` is off. |
-| `shown(text) -> str` | function | 2104 | Text as one line of output or of a generated page holds it: a backslash doubled, and each character that is |
-| `git_bytes(root, *args) -> bytes` | function | 2112 | The output of a git command run in `root`, as the bytes git wrote: no newline translated, no name decoded. |
-| `git_paths(root, *args) -> list[str]` | function | 2123 | The fields of a git command run with -z, each a name as the file system spells it. |
-| `tree_files(root, tree)` | function | 2132 | Regular blob paths at an immutable tree, relative to the project's root. |
-| `files_at(root, commit, paths) -> dict[str, bytes]` | function | 2139 | The bytes each path (relative to `root`) had at a commit, read with one git process. |
-| `package_imports(root) -> dict[str, set[str]]` | function | 2176 | Each package module -> the package modules it imports at run time. |
-| `draft(root, entries, only, by_importers) -> list[str]` | function | 2182 | Stub entries for the modules no component covers: a starting point, never a catalog. |
-| `resolve_base(root, base) -> tuple[str, str]` | function | 2241 | The ref to compare with for `base`, and a line to print when it is not the one asked for ('' otherwise). |
-| `base_snapshot(root, base) -> tuple[str, str, dict, list[dict], dict, str, dict]` | function | 2273 | The checkout as it was at the merge base with `base`. |
-| `capability_functions(data, path) -> list[dict]` | function | 2309 | The public callable shapes and query text in an indexed Python module. |
-| `prior_capabilities(root, anchor, entries)` | function | 2326 | Read indexed module capabilities from the same base that the check judges. |
-| `capability_leads(root, anchor, paths, entries, blobs)` | function | 2340 | Rank the strongest prior counterpart for each changed public callable. |
-| `changed(root, base, strict) -> int` | function | 2369 | Check the index against the files that differ from the merge base with `base`. |
-| `attribute_stores(root, modules, base_blobs)` | function | 2540 | Direct attribute stores in these modules, from the same bytes as the facts view. |
-| `facts(root, base, modules, notes) -> dict` | function | 2553 | The catalog, the import graph and the run-time loads as rows of facts, for a rule checker. |
-| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 2639 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
-| `is_retired(entry) -> bool` | function | 2672 | (no docstring) |
-| `outside_importers(root, package) -> dict[str, list[str]]` | function | 2676 | Package module -> the files in tests/ and the extra source directories that import it. |
-| `some(items, cap) -> str` | function | 2694 | (no docstring) |
-| `review(root, areas, everything) -> list[str]` | function | 2699 | Leads for a review of the index. Each one is a place to look, not a finding. |
-| `show(root, name) -> list[str]` | function | 2901 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
-| `reach_relative(value)` | function | 2957 | (no docstring) |
-| `pinned_reach_view(root, dest, commit, payload)` | function | 2964 | Write the immutable inputs read by the source-only worker. |
-| `run_reach_query(args)` | function | 2985 | (no docstring) |
-| `main(argv) -> int` | function | 3028 | (no docstring) |
+| `ontology_receipt_current(root, tree, head, catalogue, binding)` | function | 1603 | Check the bound snapshot, catalogue and cited source in the selected view. |
+| `search_facts(root, files, revision, docs, *, tree, baseline)` | function | 1635 | (no docstring) |
+| `search_comparison(root, parent, tree, revision, label, staged)` | function | 1689 | (no docstring) |
+| `search_views(root, base, staged, revision_range)` | function | 1736 | (no docstring) |
+| `lead_names(data, path)` | function | 1759 | Optional duplicate leads can only use sources with readable definitions. |
+| `judge_search(root, comparisons, *, stdout)` | function | 1767 | (no docstring) |
+| `search_file_paths(root, names)` | function | 1784 | Give the two evidence writers the same project-relative spelling as Git. |
+| `check_search_brief(root, args)` | function | 1797 | (no docstring) |
+| `record_search(root, query, hits, ontology) -> str` | function | 1855 | Publish a complete receipt under an independent id for each explicit search. |
+| `write_record(root, kind, record)` | function | 1866 | (no docstring) |
+| `search(root, query, limit, *, entries, modules, external, cache, exclude_terms) -> list[dict]` | function | 1885 | The hits that share a word with the query, best first, each with its ``matched`` words. |
+| `ontology_search(root, path, query, entries, limit)` | function | 1925 | Look up exact IDs in current reviewed assertions and show their source provenance. |
+| `coverage_line(root, entries) -> str` | function | 2033 | (no docstring) |
+| `generated_paths(root) -> set[str]` | function | 2040 | (no docstring) |
+| `external_skips(root) -> dict[str, str]` | function | 2045 | Explain recorded inventories that cannot be reproduced by this installation. |
+| `generated_bytes(text) -> bytes` | function | 2062 | A generated file's text as it is written and checked: UTF-8, with a module name that is not UTF-8 (held as |
+| `stale_files(root, files) -> list[str]` | function | 2068 | Return sorted stale or missing index paths without writing or printing. |
+| `write_or_check(root, check, strict) -> int` | function | 2078 | (no docstring) |
+| `git(root, *args, check) -> str` | function | 2111 | Output of a git command run in `root`; '' when it fails and `check` is off. |
+| `shown(text) -> str` | function | 2124 | Text as one line of output or of a generated page holds it: a backslash doubled, and each character that is |
+| `git_bytes(root, *args) -> bytes` | function | 2132 | The output of a git command run in `root`, as the bytes git wrote: no newline translated, no name decoded. |
+| `git_paths(root, *args) -> list[str]` | function | 2143 | The fields of a git command run with -z, each a name as the file system spells it. |
+| `tree_files(root, tree)` | function | 2152 | Regular blob paths at an immutable tree, relative to the project's root. |
+| `files_at(root, commit, paths) -> dict[str, bytes]` | function | 2159 | The bytes each path (relative to `root`) had at a commit, read with one git process. |
+| `package_imports(root) -> dict[str, set[str]]` | function | 2196 | Each package module -> the package modules it imports at run time. |
+| `draft(root, entries, only, by_importers) -> list[str]` | function | 2202 | Stub entries for the modules no component covers: a starting point, never a catalog. |
+| `resolve_base(root, base) -> tuple[str, str]` | function | 2261 | The ref to compare with for `base`, and a line to print when it is not the one asked for ('' otherwise). |
+| `base_snapshot(root, base) -> tuple[str, str, dict, list[dict], dict, str, dict]` | function | 2293 | The checkout as it was at the merge base with `base`. |
+| `capability_functions(data, path) -> list[dict]` | function | 2329 | The public callable shapes and query text in an indexed Python module. |
+| `prior_capabilities(root, anchor, entries)` | function | 2346 | Read indexed module capabilities from the same base that the check judges. |
+| `capability_leads(root, anchor, paths, entries, blobs)` | function | 2360 | Rank the strongest prior counterpart for each changed public callable. |
+| `changed(root, base, strict) -> int` | function | 2389 | Check the index against the files that differ from the merge base with `base`. |
+| `attribute_stores(root, modules, base_blobs)` | function | 2560 | Direct attribute stores in these modules, from the same bytes as the facts view. |
+| `facts(root, base, modules, notes) -> dict` | function | 2573 | The catalog, the import graph and the run-time loads as rows of facts, for a rule checker. |
+| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 2659 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
+| `is_retired(entry) -> bool` | function | 2692 | (no docstring) |
+| `outside_importers(root, package) -> dict[str, list[str]]` | function | 2696 | Package module -> the files in tests/ and the extra source directories that import it. |
+| `some(items, cap) -> str` | function | 2714 | (no docstring) |
+| `review(root, areas, everything) -> list[str]` | function | 2719 | Leads for a review of the index. Each one is a place to look, not a finding. |
+| `show(root, name) -> list[str]` | function | 2921 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
+| `reach_relative(value)` | function | 2977 | (no docstring) |
+| `pinned_reach_view(root, dest, commit, payload)` | function | 2984 | Write the immutable inputs read by the source-only worker. |
+| `run_reach_query(args)` | function | 3005 | (no docstring) |
+| `main(argv) -> int` | function | 3048 | (no docstring) |
 
 ## skills.components.scripts.ontology_admission — `skills/components/scripts/ontology_admission.py`
 Components: components.ontology
@@ -493,17 +494,17 @@ Build a review-bound architecture snapshot from component facts and Git.
 | `relative_path(value) -> PurePosixPath` | function | 42 | (no docstring) |
 | `build_inventory(root, revision, prefixes, owners, manual) -> dict` | function | 49 | (no docstring) |
 | `mapping_state(mapping, components, inventory, reviews) -> str` | function | 83 | (no docstring) |
-| `snapshot(root, facts_bytes, mappings, prefixes, previous, reviews, *, maintenance, manual) -> dict` | function | 127 | (no docstring) |
-| `check_mapping_review(mapping, raw) -> None` | function | 213 | (no docstring) |
-| `renamed_paths(root, old, new) -> dict[str, str]` | function | 227 | (no docstring) |
-| `mechanical_move(old, new, moves) -> bool` | function | 239 | (no docstring) |
-| `selected_checkout(root, staged, base)` | function | 247 | Materialize a clean, isolated checkout of the staged index or committed tip. |
-| `view_bytes(root, path) -> bytes` | function | 275 | (no docstring) |
-| `previous_snapshot(root, path, maintenance) -> bytes` | function | 283 | (no docstring) |
-| `check_consultation(root, data, prior_bytes) -> None` | function | 303 | (no docstring) |
-| `check_current(result) -> None` | function | 320 | (no docstring) |
-| `publish(path, data) -> None` | function | 329 | (no docstring) |
-| `main() -> None` | function | 342 | (no docstring) |
+| `snapshot(root, facts_bytes, mappings, prefixes, previous, reviews, *, maintenance, manual) -> dict` | function | 130 | (no docstring) |
+| `check_mapping_review(mapping, raw) -> None` | function | 219 | (no docstring) |
+| `renamed_paths(root, old, new) -> dict[str, str]` | function | 233 | (no docstring) |
+| `mechanical_move(old, new, moves) -> bool` | function | 245 | (no docstring) |
+| `selected_checkout(root, staged, base)` | function | 253 | Materialize a clean, isolated checkout of the staged index or committed tip. |
+| `view_bytes(root, path) -> bytes` | function | 281 | (no docstring) |
+| `previous_snapshot(root, path, maintenance) -> bytes` | function | 289 | (no docstring) |
+| `check_consultation(root, data, prior_bytes) -> None` | function | 309 | (no docstring) |
+| `check_current(result) -> None` | function | 326 | (no docstring) |
+| `publish(path, data) -> None` | function | 335 | (no docstring) |
+| `main() -> None` | function | 348 | (no docstring) |
 
 ## skills.components.scripts.python_reach — `skills/components/scripts/python_reach.py`
 Components: components.reach

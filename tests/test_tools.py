@@ -5020,6 +5020,7 @@ def test_wave_replays_a_legacy_planning_rename_receipt(project):
 
 def test_ontology_search_receipt_and_stale_evidence(project):
     import hashlib
+    import runpy
 
     index_settings(project, require_search=True)
     catalogue = project / "docs/components/COMPONENTS.md"
@@ -5032,23 +5033,31 @@ def test_ontology_search_receipt_and_stale_evidence(project):
     )
     source = project / "src/widget/job.py"
     source.write_text("def queue_render():\n    pass\n")
+    scanner = project / "src/widget/scanner.rs"
+    scanner.write_text("fn scan() {}\n")
+    (project / "src/widget/support.rs").write_text("fn support() {}\n")
     commit(project)
     head = git_in(project, "rev-parse", "HEAD")
-    tree = git_in(project, "rev-parse", "HEAD^{tree}")
     file = project / "snapshot.json"
-    data = {
-        "format": "devtools-ontology/1", "revision": head, "tree": tree,
-        "inventory": {"support.rs": {"disposition": "unsupported"}},
-        "structure": {"evidence": {}},
-        "mappings": {"r1": {"state": "active", "mapping": {
-            "responsibility": "dispatch.inventory", "relation": "delegates",
-            "assertion": "Dispatch inventory enumeration to the scanner.",
-            "components": ["widget.job", "widget.scan"], "ruling": "review-1",
-            "author": "fixture author", "reviewer": "fixture reviewer", "review_sha256": "1" * 64,
-            "evidence": [{"path": "src/widget/job.py", "start": 1, "end": 2,
-                          "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}],
-        }}},
+    facts = {"format": "devtools-facts/1", "revision": head, "facts": {
+        "component_is_listed": [{"component": "widget.job"}, {"component": "widget.scan"}],
+        "component_has_module": [{"component": "widget.job", "path": "src/widget/job.py"},
+                                 {"component": "widget.scan", "path": "src/widget/__init__.py"}],
+    }}
+    review = b"Synthetic review artifact for the public fixture."
+    review_sha = hashlib.sha256(review).hexdigest()
+    mapping = {
+        "id": "r1", "responsibility": "dispatch.inventory", "relation": "delegates",
+        "assertion": "Dispatch inventory enumeration to the scanner.",
+        "components": ["widget.job", "widget.scan"], "ruling": "review-1",
+        "author": "fixture author", "reviewer": "fixture reviewer", "review_sha256": review_sha,
+        "evidence": [{"path": path.relative_to(project).as_posix(), "start": 1, "end": 1,
+                      "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for path in (source, scanner)],
     }
+    build = runpy.run_path(str(ROOT / "skills/components/scripts/ontology_snapshot.py"))
+    data = build["snapshot"](project, json.dumps(facts).encode(), [mapping], ["src"], None,
+                             {review_sha: review}, manual={"src/widget/scanner.rs": "widget.scan"})
+    build["check_current"](data)
     file.write_text(json.dumps(data))
     result = run_index(project, "search", "--ontology", file.name, "--record", "dispatch.inventory")
     assert result.returncode == 0, result.stderr
@@ -5059,6 +5068,11 @@ def test_ontology_search_receipt_and_stale_evidence(project):
     receipt_dir = project / "docs/components/receipts"
     binding = json.loads((receipt_dir / f"{enhanced}.json").read_text())["ontology"]
     assert binding["path"] == file.name and binding["mappings"] == ["r1"]
+    for exact_id in ("r1", "widget.scan"):
+        exact = run_index(project, "search", "--ontology", file.name, exact_id)
+        assert exact.returncode == 0 and "delegates widget.job -> widget.scan" in exact.stdout
+    missing = run_index(project, "search", "--ontology", file.name, "unrelated-id")
+    assert missing.returncode == 0 and "ontology abstains" in missing.stdout
 
     result = run_index(project, "search", "--record", "enumerate entries")
     assert result.returncode == 0, result.stderr
@@ -5068,6 +5082,16 @@ def test_ontology_search_receipt_and_stale_evidence(project):
     assert before.returncode == 0, before.stderr
     eligible = json.loads(before.stdout)["comparisons"][0]["head"]["eligible"]
     assert {"receipt": enhanced} in eligible and {"receipt": legacy} in eligible
+
+    (project / "src/widget/extra.py").write_text("def unrelated():\n    pass\n")
+    unrelated = run_index(project, "facts", "--search")
+    assert unrelated.returncode == 0, unrelated.stderr
+    assert json.loads(unrelated.stdout)["comparisons"][0]["head"]["eligible"] == eligible
+    scanner.write_text("fn renamed() {}\n")
+    changed_scanner = run_index(project, "facts", "--search")
+    assert changed_scanner.returncode == 0, changed_scanner.stderr
+    assert json.loads(changed_scanner.stdout)["comparisons"][0]["head"]["eligible"] == [{"receipt": legacy}]
+    scanner.write_text("fn scan() {}\n")
 
     data["mappings"]["r1"]["state"] = "stale"
     file.write_text(json.dumps(data))
@@ -5085,6 +5109,18 @@ def test_ontology_search_receipt_and_stale_evidence(project):
     assert json.loads(changed.stdout)["comparisons"][0]["head"]["eligible"] == [{"receipt": legacy}]
     result = run_index(project, "search", "--ontology", file.name, "dispatch.inventory")
     assert result.returncode == 2 and "clean current Git view" in result.stderr
+
+    source.write_text("def queue_render():\n    pass\n")
+    scanner.write_text("fn renamed() {}\n")
+    git_in(project, "add", file.name, scanner.relative_to(project).as_posix(),
+           receipt_dir.relative_to(project).as_posix())
+    staged = run_index(project, "facts", "--search", "--staged")
+    assert staged.returncode == 0, staged.stderr
+    assert json.loads(staged.stdout)["comparisons"][0]["head"]["eligible"] == [{"receipt": legacy}]
+    git_in(project, "commit", "-m", "Edit cited Rust source")
+    cumulative = run_index(project, "facts", "--search", "--range", f"{head}..HEAD")
+    assert cumulative.returncode == 0, cumulative.stderr
+    assert json.loads(cumulative.stdout)["comparisons"][0]["head"]["eligible"] == [{"receipt": legacy}]
 
 
 def test_required_panel_dedup_refuses_legacy_review(project):
