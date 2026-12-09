@@ -1516,6 +1516,16 @@ def validate_search_record(kind, identifier, row):
                 or not isinstance(h.get('id'), str) for h in hits) or not isinstance(row.get('time'), str)):
             raise SearchInputError(f'incomplete search receipt: {identifier}')
         record_strings(row, 'modules')
+        binding = row.get('ontology')
+        if binding is not None:
+            if (not isinstance(binding, dict) or not isinstance(binding.get('path'), str)
+                    or not isinstance(binding.get('sha256'), str)
+                    or not re.fullmatch(r'[0-9a-f]{64}', binding['sha256'])):
+                raise SearchInputError(f'invalid ontology binding: {identifier}')
+            path = Path(binding['path'])
+            if path.is_absolute() or '..' in path.parts or path == Path('.'):
+                raise SearchInputError(f'invalid ontology snapshot path: {identifier}')
+            record_strings(binding, 'mappings')
     else:
         reason = row.get('reason')
         if kind == 'overrides' and (not isinstance(reason, str) or not reason.strip()):
@@ -1601,13 +1611,30 @@ def search_facts(root, files, revision, docs=None, *, tree=None, baseline=False)
     observed_by_receipt = {}
     eligible = set()
     ancestry = {}
+    prior_sources = {}
+
+    def search_sources(view):
+        return {path: raw for path, raw in view.items()
+                if path.endswith('.py') or path == docs + 'COMPONENTS.md'}
+
     for receipt, row in search_records(files, 'receipts', docs, baseline=baseline):
         head = row['head']
         observed = set(row['modules'])
         observed_by_receipt[receipt] = observed
         if head not in ancestry:
             ancestry[head] = git(root, 'merge-base', head, revision, check=False).strip() == head
-        if ancestry[head]:
+        binding = row.get('ontology')
+        current = True
+        if binding:
+            raw = view_file(root, tree, binding['path'])
+            current = raw is not None and hashlib.sha256(raw).hexdigest() == binding['sha256']
+            if current and ancestry[head]:
+                snapshot = search_json(binding['path'], raw)
+                if head not in prior_sources:
+                    prior_sources[head] = search_sources(search_inputs(root, head))
+                current = (isinstance(snapshot, dict) and snapshot.get('revision') == head
+                           and search_sources(files) == prior_sources[head])
+        if ancestry[head] and current:
             eligible.add(receipt)
             add('eligible', receipt=receipt)
         for path in sorted(observed):
@@ -1808,12 +1835,14 @@ def check_search_brief(root, args):
     return 0
 
 
-def record_search(root: Path, query: str, hits: list[dict]) -> str:
+def record_search(root: Path, query: str, hits: list[dict], ontology=None) -> str:
     """Publish a complete receipt under an independent id for each explicit search."""
     receipt = {'query': query,
                'time': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                'head': git(root, 'rev-parse', '--verify', 'HEAD').strip(),
                'modules': sorted(counted_modules(root)), 'hits': hits}
+    if ontology is not None:
+        receipt['ontology'] = ontology
     return write_record(root, 'receipts', receipt)
 
 
@@ -1874,6 +1903,111 @@ def search(root: Path, query: str, limit: int | None = 5, *,
     # On a tie a retired component comes after the others: the first hit is the one to call.
     ranked.sort(key=lambda pair: (-pair[0], order[pair[1]['kind']], pair[1].get('retired', False), pair[1]['id']))
     return [h for _, h in ranked[:None if limit is None else max(0, limit)]]
+
+
+def ontology_search(root: Path, path: str, query: str, entries: list[dict], limit: int):
+    """Look up exact IDs in current reviewed assertions and show their source provenance."""
+    relative = Path(path)
+    if relative.is_absolute() or '..' in relative.parts or relative == Path('.'):
+        raise SearchInputError("expected a project-relative ontology snapshot path")
+    raw = view_file(root, None, path)
+    if raw is None:
+        raise SearchInputError("ontology snapshot must be a regular project-relative file")
+    data = search_json(path, raw)
+    revision = git(root, 'rev-parse', '--verify', 'HEAD').strip()
+    tree = git(root, 'rev-parse', '--verify', 'HEAD^{tree}').strip()
+    if (not isinstance(data, dict) or data.get('format') != 'devtools-ontology/1'
+            or data.get('revision') != revision or data.get('tree') != tree
+            or git(root, 'status', '--porcelain', '--untracked-files=no')):
+        raise SearchInputError("ontology snapshot does not match the clean current Git view")
+
+    available = {entry['id']: entry for entry in entries if not subsystem(entry) and not is_retired(entry)}
+    requested = query.strip().casefold()
+    ranked = {}
+    supported = {}
+    source_bytes = {}
+
+    def offer(component, authority, summary, mapping):
+        score = (component.casefold() == requested, authority)
+        hit = {'kind': 'component', 'id': component, 'summary': summary, 'matched': [query]}
+        supported.setdefault(component, {})[mapping] = summary
+        if component not in ranked or score > ranked[component][0]:
+            ranked[component] = (score, hit)
+
+    try:
+        rows = data['mappings']
+        inventory = data['inventory']
+        if not isinstance(rows, dict) or not isinstance(inventory, dict):
+            raise ValueError("expected mapping and census objects")
+        unknown = sum(row['disposition'] in ('unresolved', 'unsupported') for row in inventory.values())
+        stale = sum(row['state'] == 'stale' for row in rows.values())
+        if any(row['state'] not in ('active', 'stale') for row in rows.values()):
+            raise ValueError("invalid mapping state")
+        for identifier, row in sorted(rows.items()):
+            if row['state'] != 'active':
+                continue
+            mapping = row['mapping']
+            for field in ('ruling', 'author', 'reviewer', 'responsibility', 'assertion', 'review_sha256'):
+                if not isinstance(mapping[field], str) or not mapping[field].strip():
+                    raise ValueError(f"invalid reviewed mapping field: {field}")
+            if (not re.fullmatch(r'[0-9a-f]{64}', mapping['review_sha256'])
+                    or mapping['author'].strip() == mapping['reviewer'].strip()
+                    or not mapping['evidence']):
+                raise ValueError("mapping has no independent ruling and source evidence")
+            spans = []
+            for loc in mapping['evidence']:
+                filename = loc['path']
+                if filename not in source_bytes:
+                    blob = view_file(root, tree, filename)
+                    source_bytes[filename] = (hashlib.sha256(blob).hexdigest(), len(blob.splitlines())) if blob else None
+                item = source_bytes[filename]
+                if (not item or item[0] != loc['sha256'] or type(loc['start']) is not int
+                        or type(loc['end']) is not int or not 1 <= loc['start'] <= loc['end'] <= item[1]):
+                    raise ValueError(f"reviewed source locator is stale: {filename}")
+                spans.append(f'{shown(filename)}:{loc["start"]}-{loc["end"]}')
+            locations = ', '.join(spans)
+            relation = mapping['relation']
+            names = mapping['components']
+            if ((relation, len(names)) not in {('owns', 1), ('delegates', 2)}
+                    or len(set(names)) != len(names) or any(name not in available for name in names)):
+                raise ValueError("reviewed mapping has invalid component endpoints")
+            subject = names[0]
+            target = f' -> {names[1]}' if relation == 'delegates' else ''
+            summary = (f'{relation} {subject}{target}: {mapping["assertion"]} '
+                       f'[{locations}; ruling {mapping["ruling"]}]')
+            identifiers = {identifier, mapping['responsibility'], *names}
+            if requested not in {name.casefold() for name in identifiers}:
+                continue
+            for position, component in enumerate(names):
+                alias = f'delegate target: {summary}' if position == 1 else summary
+                offer(component, 3 if relation == 'owns' else 2 - position, alias, identifier)
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError) as exc:
+        raise SearchInputError(f'invalid ontology snapshot: {exc}') from exc
+
+    ordered = sorted(ranked.values(), key=lambda item: (
+        *(-value for value in item[0]), item[1]['id'],
+    ))[:max(0, limit)]
+    hits = [hit for _, hit in ordered]
+    selected = {hit['id'] for hit in hits}
+    relations = [f'additional reviewed assertion: {component}: {summary}'
+                 for component in sorted(selected)
+                 for summary in supported.get(component, {}).values()
+                 if summary != ranked[component][1]['summary']]
+    try:
+        observed = data['structure']['evidence']
+        for key, label, field in (('component_uses', 'imports', 'imports'), ('component_runs', 'loads', 'loads')):
+            for edge in observed.get(key, []):
+                caller, callee = edge['caller'], edge['callee']
+                if caller in selected and callee in selected and edge[field]:
+                    sources = json.dumps(edge[field], ensure_ascii=True)
+                    relations.append(f'observed {label}: {caller} -> {callee} [{sources}]')
+    except (AttributeError, KeyError, TypeError) as exc:
+        raise SearchInputError(f'invalid ontology structural evidence: {exc}') from exc
+    binding = {'path': Path(path).as_posix(), 'sha256': hashlib.sha256(raw).hexdigest(),
+               'mappings': sorted({key for component in selected for key in supported.get(component, {})})}
+    return hits, binding, sorted(set(relations)), (
+        f'ontology coverage: {unknown} unsupported or unresolved paths, {stale} stale mappings'
+    )
 
 
 def coverage_line(root: Path, entries: list[dict]) -> str:
@@ -2919,6 +3053,7 @@ def main(argv: list[str] | None = None) -> int:
     find.add_argument('--record', action='store_true', help='write a search receipt under the index')
     find.add_argument('--limit', type=int, default=5)
     find.add_argument('--explain', action='store_true', help='show the query words each hit matched')
+    find.add_argument('--ontology', metavar='PATH', help='look up an exact ID in a current ontology snapshot')
     find.add_argument('--no-cache', action='store_true', help='the same as --no-cache before the command')
     decide = commands.add_parser('decision', help='record a reuse decision for named files')
     decide.add_argument('--file', action='append', required=True)
@@ -3012,6 +3147,24 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == 'brief':
             return check_search_brief(args.root, args)
         if args.command == 'search':
+            if args.ontology is not None:
+                if args.limit < 1:
+                    raise SearchInputError('ontology search requires a positive hit limit')
+                query = ' '.join(args.words)
+                entries = read_components(args.root)
+                hits, binding, relations, ontology_coverage = ontology_search(args.root, args.ontology, query, entries, args.limit)
+                for hit in hits:
+                    reason = f' [{", ".join(hit["matched"])}]' if args.explain else ''
+                    print(f'component {hit["id"]}{reason}: {hit["summary"]}')
+                for relation in relations:
+                    print(relation)
+                if not hits:
+                    print('ontology abstains: no supported component matched')
+                print(ontology_coverage)
+                if args.record:
+                    displayed = [{'kind': hit['kind'], 'id': hit['id']} for hit in hits]
+                    print('receipt:', record_search(args.root, query, displayed, binding))
+                return 0
             hits = search(args.root, ' '.join(args.words), None, cache=not args.no_cache)
             displayed = []
             budget = 7000

@@ -281,6 +281,9 @@ the main paths through the system are not described
 </div></section>
 
 <section><div class="wrap narrow">
+  <h2>Search a current ontology snapshot</h2>
+  <p>Pass <code>--ontology PATH</code> to <code>components search</code> to query a project-relative snapshot for the clean current Git view. Supply an exact responsibility ID, assertion ID, or component ID. Results show reviewed assertions and observed relationships with their source locations. The lookup abstains when the ID has no current reviewed assertion and counts unsupported or unresolved paths. Use ordinary component search for free-text discovery. Add <code>--record</code> to bind the receipt to the snapshot digest and the reviewed mapping IDs it used.</p>
+
   <h2>A search receipt before a new module</h2>
   <p>The <a href="adopt.html">adoption examples</a> install a pre-commit hook that checks the staged tree. Assign each new module to its component in the same commit. The strict change check also flags new callers of deprecated or duplicate components and asks for a <code>reread:</code> response when a component’s code changes. A project still building its index can commit unrelated work with old modules left unassigned. The delivered PR job evaluates each commit against its parent, so a later correction leaves the original failure visible.</p>
   <p>A project can enable <code>require_search</code> to check for a recorded search and a reuse decision. In this scratch checkout the first staged change has neither. The second cites a search taken after <code>src/read.py</code> existed. The third cites a search taken before the file was added.</p>
