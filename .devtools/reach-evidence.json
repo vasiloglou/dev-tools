@@ -9418,6 +9418,23 @@
         "stdout": ""
       }
     },
+    "67a6ceff09bda59ea56718b7182c6273c2a86f29182d650b230a33b7a356d845": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Completion computes the successor before writing roadmap state so pending ontology admission cannot publish the next phase. Dependency diagnostics remain available. Both archived builders run --check; the phase dependency and activation fixtures exercise roadmap behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "67e79299c4b1e4319f369ba77ef483df71977e32ebfa09e0932284e5c8c5b75c": {
       "base": {
         "argv": [
@@ -14909,6 +14926,23 @@
         "stdout": ""
       }
     },
+    "a6f464e28f542136a957de58d6358d525d6dd732cfe79a5ca9b0bc5fe2914791": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The ancestry eligibility arm now also checks the snapshot binding of ontology receipts. Legacy receipts still use ancestry. The configured builder root does not execute the search handler. Both archived revisions replay build --check; the ontology receipt test exercises legacy and snapshot receipt eligibility.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a70abd36c1b4416d2f7df0b798a8f14fbd62723bf978096f5217ff0f3e90b7a6": {
       "base": {
         "argv": [
@@ -18760,6 +18794,23 @@
         "stdout": ""
       },
       "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d6967e882442a10215cd905f802a132faa81c4983180c553bfa62188064f7377": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The not-started transition still checks hook readiness and captures reachability after the ontology admission check. The configured builder root packages the phase tool. Both archived builders run --check; the automatic begin and trusted coordinator test exercises hook refusal and the phase anchor.",
       "head": {
         "argv": [
           "--check"
