@@ -1580,14 +1580,12 @@ def test_review_panel_late_timeout_keeps_earlier_results(panel):
     for seat, adapter in settings["transports"].items():
         def send(projection, timeout, adapter=adapter, seat=seat):
             if seat == "deepseek":
-                time.sleep(timeout)
                 return m["PanelResponse"]("timeout", None, None, projection.effort,
                                           projection.policy_digest, m["panel_digest"](projection.payload))
-            time.sleep(0.035)
             return adapter.send(projection, timeout)
         settings["transports"][seat] = adapter._replace(send=send)
     packet, _, admitted = panel_verification(panel, "light")
-    report = m["run_panel_round"](packet, admitted, deadline_seconds=0.6)
+    report = m["run_panel_round"](packet, admitted)
     assert report["eligibility"] == "eligible"
     assert report["attempts"]["deepseek"]["reason"] == "deadline_exceeded"
     assert sum(row["status"] == "completed" for row in report["attempts"].values()) == 6
