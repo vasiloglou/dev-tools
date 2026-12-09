@@ -154,8 +154,8 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
 | `run_check(root, env, label, argv)` | function | 284 | (no docstring) |
 | `command_overrides(root, paths, phase, planning)` | function | 298 | (no docstring) |
 | `check_view(root, env, parent, paths, staged, sha, merge)` | function | 323 | (no docstring) |
-| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 408 | (no docstring) |
-| `main()` | function | 443 | (no docstring) |
+| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 410 | (no docstring) |
+| `main()` | function | 445 | (no docstring) |
 
 ## skills.commit-checks.scripts.install — `skills/commit-checks/scripts/install.py`
 Components: commits.install

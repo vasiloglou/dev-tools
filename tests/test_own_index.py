@@ -166,7 +166,8 @@ def test_the_index_shows_which_script_runs_which():
         call = (ROOT / path).read_text().splitlines()[int(line) - 1]
         found.append((path, component, how, "spec_from_file_location" in call, "run(" in call or "run_path(" in call))
     assert len({row.split(" ")[0] for row in unread}) == len(unread), "each run-time call site should occupy its own line"
-    assert sorted(found) == sorted([("skills/coders/scripts/coders_tool.py", "(coders.attribution)", "runs", False, True),
+    assert sorted(found) == sorted([("devtools/ontology_snapshot.py", "(components.ontology)", "runs", False, False),
+                                    ("skills/coders/scripts/coders_tool.py", "(coders.attribution)", "runs", False, True),
                                     ("skills/components/scripts/components_index.py", "(components.index)", "runs", False, True),
                                     ("skills/phase/process-phase/scripts/codex_gate.py", "(phase.codex_gate)", "runs", False, True),
                                     (rules_script, "(components.rules)", "loads", True, False)]

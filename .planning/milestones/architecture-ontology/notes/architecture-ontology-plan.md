@@ -132,3 +132,7 @@ On 2026-12-07 the owner approved the Gate A scope amendment after the [public tr
 The owner approved the fallback on 2026-12-08: “Yes, approve the fallback. Keep the Gate C miss on record and finish the remaining phases in auto mode.” The frozen ranking trial and its manifest remain historical evidence. Improved ranking, full related retrieval, unsupported abstention and paired decision usefulness remain open residuals.
 
 Phase 3 delivers exact responsibility, component and assertion lookup against current reviewed evidence and keeps the original free-text search. A public test of explicit lookup, abstention, direction, provenance and receipt invalidation replaces the ranking acceptance criteria for completion. The sealed ranking result remains a miss. Phase 4 applies its maintenance requirements to this explicit lookup and the original search. Phase 5 retains its verified admission requirements. Phase 6 documents and rehearses the delivered behavior. Closure reports the failed ranking trial separately.
+
+## Amendment A3: Gate D residuals
+
+The owner accepted the verified maintenance checks on 2026-12-08 and directed completion of Phases 5 and 6 in auto mode. The first run remains recorded. The actual six workflow rehearsals, independently issued fixture rulings and active manual-effort measurements remain explicit residuals. Phase 4 closes on the independently labelled mechanical checks, local entry-point checks and independent implementation review with verified dispositions. Phase 5 proceeds with the existing admission requirements.

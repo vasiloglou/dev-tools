@@ -1941,7 +1941,7 @@ def ontology_search(root: Path, path: str, query: str, entries: list[dict], limi
             raise ValueError("expected mapping and census objects")
         unknown = sum(row['disposition'] in ('unresolved', 'unsupported') for row in inventory.values())
         stale = sum(row['state'] == 'stale' for row in rows.values())
-        if any(row['state'] not in ('active', 'stale') for row in rows.values()):
+        if any(row['state'] not in ('active', 'stale', 'withdrawn') for row in rows.values()):
             raise ValueError("invalid mapping state")
         for identifier, row in sorted(rows.items()):
             if row['state'] != 'active':
