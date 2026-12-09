@@ -1,0 +1,7 @@
+=== Header ===
+Complete deterministic ORM review; version=1 model_id="plugin-release-pilot" source={"kind":"codebase"}
+
+=== Object Types ===
+[object-type:plugin_version] PluginVersion is a value of type String. canonical={"id":"plugin_version","kind":"value","name":"PluginVersion","primitive":"String"}
+
+=== Fact Types ===

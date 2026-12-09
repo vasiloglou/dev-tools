@@ -1,0 +1,223 @@
+import hashlib
+import json
+import runpy
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FORMAT = "devtools-ontology-admission/1"
+
+
+def encoded(data):
+    return (json.dumps(data, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode()
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+@pytest.mark.parametrize("delivery", ["dvtm", "synced"])
+@pytest.mark.parametrize("source_name", ["core.py", "core.rs"])
+def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, delivery, source_name):
+    root = tmp_path / "repo"
+    root.mkdir()
+
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+
+    def commit():
+        git("add", "-A")
+        git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture")
+
+    git("init", "-q")
+    src = root / "src"
+    docs = root / "docs/components"
+    reviews = root / "review"
+    config = root / ".devtools"
+    for folder in (src, docs, reviews, config):
+        folder.mkdir(parents=True)
+    source = src / source_name
+    source.write_text("def core():\n    return 1\n" if source.suffix == ".py" else "fn core() {}\n")
+    name = source.relative_to(root).as_posix()
+    settings = {"package_dir": "src", "import_prefix": "sample", "docs_dir": "docs/components"}
+    (config / "components_index.settings.json").write_bytes(encoded(settings))
+    (docs / "COMPONENTS.md").write_text(
+        f"# Fixture\n\n### sample.core\n- does: Own fixture operations.\n"
+        f"- verbs: fixture operation\n- status: canonical\n- modules: {name}\n"
+    )
+    if delivery == "synced":
+        tools = root / "scripts"
+        tools.mkdir()
+        for file in ("components_index.py", "ontology_snapshot.py", "ontology_admission.py"):
+            shutil.copyfile(ROOT / "skills/components/scripts" / file, tools / file)
+        (tools / "components_index.settings.json").write_bytes(encoded(settings))
+        shutil.copytree(ROOT / "skills/phase/process-phase", root / ".claude/skills/process-phase")
+    else:
+        tools = ROOT / "plugins/dvtm/skills/components/scripts"
+
+    key = tmp_path / "reviewer-key"
+    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
+    public = " ".join(key.with_suffix(".pub").read_text().split()[:2])
+    policy = {"format": FORMAT, "repository": "fixture",
+              "sources": ["src"], "exclusions": {".devtools": "policy", "docs": "catalogue",
+                                                    "review": "review records", "scripts": "delivery tools",
+                                                    ".claude": "synced workflow", ".planning": "planning state",
+                                                    "AGENTS.md": "workflow pointer"},
+              "authors": {"implementer": "codex"},
+              "reviewers": {"reviewer": {"authors": ["implementer"], "harness": "claude", "public_key": public,
+                                           "approved_on": "2000-01-01", "valid_until": "2099-12-31"}},
+              "mappings": "review/mappings.json",
+              "reviews": [{"record": "review/ruling.json", "signature": "review/message.sig"}]}
+    if source.suffix != ".py":
+        policy["manual_sources"] = {name: "sample.core"}
+    policy_file = config / "ontology-policy.json"
+    policy_file.write_bytes(encoded(policy))
+    mapping = {"id": "core", "responsibility": "core.operation", "relation": "owns",
+               "assertion": "Own fixture operations", "components": ["sample.core"],
+               "author": "implementer", "reviewer": "reviewer", "ruling": "one",
+               "evidence": [{"path": name, "start": 1, "end": 1, "sha256": sha(source.read_bytes())}]}
+    ruling = encoded({"format": "devtools-ontology-review/1", "mapping_sha256": sha(encoded(mapping)),
+                      "author": "implementer", "reviewer": "reviewer", "ruling": "one",
+                      "disposition": "accepted"})
+    (reviews / "ruling.json").write_bytes(ruling)
+    (reviews / "mappings.json").write_bytes(encoded([dict(mapping, review_sha256=sha(ruling))]))
+    message = reviews / "message"
+    message.write_bytes(encoded({"format": FORMAT, "policy_sha256": sha(policy_file.read_bytes()),
+                                 "repository": "fixture", "review_sha256": sha(ruling)}))
+    subprocess.run(["ssh-keygen", "-Y", "sign", "-f", str(key), "-n", "devtools-ontology-review", str(message)],
+                   capture_output=True, check=True)
+    message.unlink()
+    state = root / ".git/dvt-ontology"
+
+    def run(action, target, expected=0, kind="phase"):
+        args = [sys.executable, str(tools / "ontology_admission.py"), "--root", str(root),
+                action, "--kind", kind, "--target", target]
+        result = subprocess.run(args, cwd=root, capture_output=True, text=True)
+        assert result.returncode == expected, result.stdout + result.stderr
+        return json.loads(result.stdout)
+
+    phase_tool = ((root / ".claude/skills") if delivery == "synced" else
+                  (ROOT / "plugins/dvtp/skills")) / "process-phase/scripts/phase_tool.py"
+
+    def phase(*args, expected=0):
+        result = subprocess.run([sys.executable, str(phase_tool), "--root", str(root), "--format", "json", *args],
+                                cwd=root, capture_output=True, text=True)
+        assert result.returncode == expected, result.stdout + result.stderr
+        return json.loads(result.stdout)
+
+    signature = reviews / "message.sig"
+    valid_signature = signature.read_bytes()
+    signature.write_text("invalid signature\n")
+    commit()
+    pending = run("start", "phase-1", expected=3)
+    assert pending["status"] == "pending"
+    assert "signature" in pending["reason"]
+    assert run("status", "phase-1")["id"] == pending["id"]
+    assert not (state / "verified.json").exists()
+    assert run("resume", "never-started", expected=3)["status"] == "absent"
+    denied = phase("setup", "--name", "fixture", expected=3)
+    assert denied["error"]["code"] == "ONTOLOGY_PENDING"
+    assert not (root / ".planning/STATE.md").exists()
+    run("start", "cancelled-phase", expected=3)
+    assert run("cancel", "cancelled-phase")["status"] == "cancelled"
+    run("start", "cancelled-phase", expected=3)
+    signature.write_bytes(valid_signature)
+    commit()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first, second = list(pool.map(lambda _: run("resume", "phase-1"), range(2)))
+    assert first["id"] == second["id"] == pending["id"]
+    assert sum(result.get("reuse", False) for result in (first, second)) == 1
+    assert run("resume", "cancelled-phase", expected=3)["status"] == "cancelled"
+    assert run("start", "milestone-1", kind="milestone")["receipt_sha256"] == first["receipt_sha256"]
+    verified = (state / "verified.json").read_bytes()
+    assert json.loads(verified)["source_count"] == 1
+    assert phase("setup", "--name", "fixture")["ok"]
+    assert (root / ".planning/STATE.md").is_file()
+    assert run("status", "phase-roadmap", kind="milestone")["artifact"] == ".planning/STATE.md"
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert all(result["ok"] for result in pool.map(lambda _: phase("init", "--phase", "1"), range(2)))
+    assert len(list((root / ".planning/phases").glob("01-*"))) == 1
+    assert phase("init", "--phase", "1")["ok"]
+    assert len(list((root / ".planning/phases").glob("01-*"))) == 1
+    assert run("status", "01")["artifact"].endswith("/01-CONTEXT.md")
+    for i in range(5):
+        assert run("start", "phase-1")["reuse"]
+    omitted = root / "0-omitted.py"
+    omitted.write_text("def omitted():\n    pass\n")
+    commit()
+    result = run("start", "phase-2", expected=3)
+    assert result["reason"] == "census needs exactly one scope disposition for 0-omitted.py"
+    assert verified == (state / "verified.json").read_bytes()
+
+
+def test_empty_admission_and_forged_marker(tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    root.mkdir()
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    tool = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
+    missing = subprocess.run([sys.executable, str(tool), "--root", str(root), "--format", "json", "setup"],
+                             capture_output=True, text=True)
+    assert missing.returncode == 3
+    assert json.loads(missing.stdout)["error"]["code"] == "ONTOLOGY_PENDING"
+    assert not (root / ".planning").exists()
+    config = root / ".devtools"
+    config.mkdir()
+    key = tmp_path / "scope-reviewer"
+    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
+    public = " ".join(key.with_suffix(".pub").read_text().split()[:2])
+    policy_path = ".devtools/ontology-policy.json"
+    signature_path = ".devtools/review.sig"
+    policy = encoded({
+        "format": FORMAT, "repository": "empty", "sources": [], "exclusions": {".devtools": "owner policy"},
+        "authors": {"author": "codex"},
+        "reviewers": {"reviewer": {"authors": ["author"], "harness": "human", "public_key": public,
+                                   "approved_on": "2000-01-01", "valid_until": "2099-12-31"}},
+        "zero_source_review": {"author": "author", "reviewer": "reviewer", "signature": signature_path},
+    })
+    (root / policy_path).write_bytes(policy)
+    message = tmp_path / "review"
+    message.write_bytes(encoded({"format": FORMAT, "repository": "empty", "policy_sha256": sha(policy),
+                                 "zero_source": [policy_path, signature_path]}))
+    subprocess.run(["ssh-keygen", "-Y", "sign", "-f", str(key), "-n", "devtools-ontology-review", str(message)],
+                   capture_output=True, check=True)
+    shutil.copyfile(message.with_suffix(".sig"), root / signature_path)
+    subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+                    "commit", "-qm", "empty census"], check=True)
+    state = root / ".git/dvt-ontology"
+    state.mkdir(exist_ok=True)
+    (state / "verified.json").write_text('{"status":"current"}')
+    result = subprocess.run([sys.executable, str(ROOT / "plugins/dvtp/skills/components/scripts/ontology_admission.py"),
+                             "--root", str(root), "start", "--kind", "phase", "--target", "1"],
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert json.loads(result.stdout)["status"] == "admitted"
+    assert json.loads((state / "verified.json").read_bytes())["source_count"] == 0
+
+    scripts = ROOT / "plugins/dvtp/skills/components/scripts"
+    monkeypatch.syspath_prepend(str(scripts))
+    module = runpy.run_path(str(scripts / "ontology_admission.py"))
+    operate = module["operate"]
+    publish = operate.__globals__["publish"]
+
+    def interrupt_before_start(path, data):
+        if path.name.startswith("request-") and json.loads(data)["status"] == "admitted":
+            raise InterruptedError("interrupted after verification")
+        publish(path, data)
+
+    with monkeypatch.context() as interruption:
+        interruption.setitem(operate.__globals__, "publish", interrupt_before_start)
+        with pytest.raises(InterruptedError):
+            operate(root, scripts / "components_index.py", "start", "phase", "retry")
+    original = (state / "verified.json").read_bytes()
+    assert operate(root, scripts / "components_index.py", "status", "phase", "retry")[0]["status"] == "pending"
+    first, code = operate(root, scripts / "components_index.py", "resume", "phase", "retry")
+    repeated, repeated_code = operate(root, scripts / "components_index.py", "resume", "phase", "retry")
+    assert code == repeated_code == 0 and repeated["id"] == first["id"] and repeated["reuse"]
+    assert (state / "verified.json").read_bytes() == original

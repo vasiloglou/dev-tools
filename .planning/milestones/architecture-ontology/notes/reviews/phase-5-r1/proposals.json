@@ -1,0 +1,342 @@
+[
+  {
+    "assertion": "Execute selected cleanup rows",
+    "author": "phase5-implementation",
+    "components": [
+      "cleanup.scan"
+    ],
+    "evidence": [
+      {
+        "end": 1605,
+        "path": "skills/disk-cleanup/scripts/disk_cleanup.py",
+        "sha256": "8e66c6895e4224c3a283b4c5c729306f49939c539a80e89b0ec513b22aa0879d",
+        "start": 1588
+      }
+    ],
+    "id": "cleanup.scan",
+    "relation": "owns",
+    "responsibility": "cleanup.scan.remove_rows",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-cleanup.scan"
+  },
+  {
+    "assertion": "Parse recorded coder attribution trailers",
+    "author": "phase5-implementation",
+    "components": [
+      "coders.attribution"
+    ],
+    "evidence": [
+      {
+        "end": 109,
+        "path": "skills/coders/scripts/coders_tool.py",
+        "sha256": "76914c48aaa2a044c2e918a1ac5c698b3031cea4099bc9d7217160ad459bc9f8",
+        "start": 92
+      }
+    ],
+    "id": "coders.attribution",
+    "relation": "owns",
+    "responsibility": "coders.attribution.parse_trailer",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-coders.attribution"
+  },
+  {
+    "assertion": "Run configured checks on a selected Git view",
+    "author": "phase5-implementation",
+    "components": [
+      "commits.check"
+    ],
+    "evidence": [
+      {
+        "end": 218,
+        "path": "skills/commit-checks/scripts/check.py",
+        "sha256": "870703f38119086515c068cbefef4d810ddbd1ed9c10c648d94f293320476f74",
+        "start": 201
+      }
+    ],
+    "id": "commits.check",
+    "relation": "owns",
+    "responsibility": "commits.check.check_view",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-commits.check"
+  },
+  {
+    "assertion": "Deliver commit-check support files",
+    "author": "phase5-implementation",
+    "components": [
+      "commits.install"
+    ],
+    "evidence": [
+      {
+        "end": 97,
+        "path": "skills/commit-checks/scripts/install.py",
+        "sha256": "d4550a62295b2d4ac1fba859ea269fdcbcf86add496aefbb92080061715f26b1",
+        "start": 81
+      }
+    ],
+    "id": "commits.install",
+    "relation": "owns",
+    "responsibility": "commits.install.deliver",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-commits.install"
+  },
+  {
+    "assertion": "Dispatch the component index CLI",
+    "author": "phase5-implementation",
+    "components": [
+      "components.index"
+    ],
+    "evidence": [
+      {
+        "end": 2731,
+        "path": "skills/components/scripts/components_index.py",
+        "sha256": "5c7a38214e3d8fa59644f6ee9faafbc7fbf521f41bf4cbb591301106fca114e7",
+        "start": 2714
+      }
+    ],
+    "id": "components.index",
+    "relation": "owns",
+    "responsibility": "components.index.main",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-components.index"
+  },
+  {
+    "assertion": "Enumerate source files for Python reachability",
+    "author": "phase5-implementation",
+    "components": [
+      "components.reach"
+    ],
+    "evidence": [
+      {
+        "end": 44,
+        "path": "skills/components/scripts/python_reach.py",
+        "sha256": "6ac35e862e48ac213cb8d4db58ff986301a99ac5b76c0c10d36e764d41050bfa",
+        "start": 34
+      }
+    ],
+    "id": "components.reach",
+    "relation": "owns",
+    "responsibility": "components.reach.sources",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-components.reach"
+  },
+  {
+    "assertion": "Parse an architectural area pair",
+    "author": "phase5-implementation",
+    "components": [
+      "components.rules"
+    ],
+    "evidence": [
+      {
+        "end": 1176,
+        "path": "skills/components/scripts/rules_check.py",
+        "sha256": "6aa2d0e91d72bbc1fd6d7f086bbf38efdd36d8584816adf56264b8254126f4f6",
+        "start": 1167
+      }
+    ],
+    "id": "components.rules",
+    "relation": "owns",
+    "responsibility": "components.rules.area_pair",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-components.rules"
+  },
+  {
+    "assertion": "Read the recorded hand-off inventory",
+    "author": "phase5-implementation",
+    "components": [
+      "handoff.notes"
+    ],
+    "evidence": [
+      {
+        "end": 1156,
+        "path": "skills/dev-handoff/scripts/handoff.py",
+        "sha256": "93d9f3b9effd6654384ebcdf0856b3c888f9b11ee806254b38e1ce4c4282e1d5",
+        "start": 1139
+      }
+    ],
+    "id": "handoff.notes",
+    "relation": "owns",
+    "responsibility": "handoff.notes.read_inventory",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-handoff.notes"
+  },
+  {
+    "assertion": "Convert a GSD project to the development workflow",
+    "author": "phase5-implementation",
+    "components": [
+      "migrate.from_gsd"
+    ],
+    "evidence": [
+      {
+        "end": 1181,
+        "path": "devtools/from_gsd.py",
+        "sha256": "cf725430f91439fda385e595c6513cb71773315162218b124abe017e709ba781",
+        "start": 1164
+      }
+    ],
+    "id": "migrate.from_gsd",
+    "relation": "owns",
+    "responsibility": "migrate.from_gsd.convert",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-migrate.from_gsd"
+  },
+  {
+    "assertion": "Resolve the eligible coder pool for a request",
+    "author": "phase5-implementation",
+    "components": [
+      "phase.coder_pool"
+    ],
+    "evidence": [
+      {
+        "end": 447,
+        "path": "skills/phase/process-phase/scripts/coder_pool.py",
+        "sha256": "7d22c78fb0d6c9ff4d876efb07ba8d8752d8ebcf50b505610e13ec393a6f678d",
+        "start": 430
+      }
+    ],
+    "id": "phase.coder_pool",
+    "relation": "owns",
+    "responsibility": "phase.coder_pool.resolve",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-phase.coder_pool"
+  },
+  {
+    "assertion": "Run project checks for the Codex phase gate",
+    "author": "phase5-implementation",
+    "components": [
+      "phase.codex_gate"
+    ],
+    "evidence": [
+      {
+        "end": 132,
+        "path": "skills/phase/process-phase/scripts/codex_gate.py",
+        "sha256": "b76100bba5d96943fbb8df8f8437914a449bfc0a825c1790c928ccfca516faf9",
+        "start": 115
+      }
+    ],
+    "id": "phase.codex_gate",
+    "relation": "owns",
+    "responsibility": "phase.codex_gate.run_project_checks",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-phase.codex_gate"
+  },
+  {
+    "assertion": "Initialize phase planning artifacts",
+    "author": "phase5-implementation",
+    "components": [
+      "phase.state"
+    ],
+    "evidence": [
+      {
+        "end": 675,
+        "path": "skills/phase/process-phase/scripts/phase_tool.py",
+        "sha256": "78d203e6ae6752717a5403cc746254e7fab1c1fdd186dfee2836484aa50220ee",
+        "start": 658
+      }
+    ],
+    "id": "phase.state",
+    "relation": "owns",
+    "responsibility": "phase.state.cmd_init",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-phase.state"
+  },
+  {
+    "assertion": "Select tests by phase during pytest collection",
+    "author": "phase5-implementation",
+    "components": [
+      "phase.test_selection"
+    ],
+    "evidence": [
+      {
+        "end": 60,
+        "path": "skills/phase/pytest/phase_selection.py",
+        "sha256": "fb3aa9072b96e0f994059f99a031ef9593374ba57db30926b39850cfb2303e8b",
+        "start": 43
+      }
+    ],
+    "id": "phase.test_selection",
+    "relation": "owns",
+    "responsibility": "phase.test_selection.pytest_collection_modifyitems",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-phase.test_selection"
+  },
+  {
+    "assertion": "Build the generated plugin trees",
+    "author": "phase5-implementation",
+    "components": [
+      "plugins.build"
+    ],
+    "evidence": [
+      {
+        "end": 226,
+        "path": "devtools/build_plugins.py",
+        "sha256": "02ee8cf2d441014718a2bee6bc44de6b8b1ec91e3e24bfa73c3e56191c7886ce",
+        "start": 209
+      }
+    ],
+    "id": "plugins.build",
+    "relation": "owns",
+    "responsibility": "plugins.build.build",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-plugins.build"
+  },
+  {
+    "assertion": "Advance the plugin version",
+    "author": "phase5-implementation",
+    "components": [
+      "plugins.release"
+    ],
+    "evidence": [
+      {
+        "end": 143,
+        "path": "devtools/release_plugins.py",
+        "sha256": "54448b8665cd5876366e95373016b030be26f77efecfc1f3e3a24801ae1bb83b",
+        "start": 135
+      }
+    ],
+    "id": "plugins.release",
+    "relation": "owns",
+    "responsibility": "plugins.release.cmd_bump",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-plugins.release"
+  },
+  {
+    "assertion": "Sanitize a recorded review",
+    "author": "phase5-implementation",
+    "components": [
+      "review.rounds"
+    ],
+    "evidence": [
+      {
+        "end": 881,
+        "path": "skills/milestone/process-phase/scripts/review_tool.py",
+        "sha256": "674070ebc9a8b5437520dfc047ebd69d61a4310a0a56a0d4dab749ba9ef299d6",
+        "start": 864
+      }
+    ],
+    "id": "review.rounds",
+    "relation": "owns",
+    "responsibility": "review.rounds.cmd_sanitize",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-review.rounds"
+  },
+  {
+    "assertion": "Read project sync configuration",
+    "author": "phase5-implementation",
+    "components": [
+      "sync.copies"
+    ],
+    "evidence": [
+      {
+        "end": 131,
+        "path": "devtools/sync.py",
+        "sha256": "6d38a1074a8ba55304d53d93942d0d7b528ae9eeab9aea90edd5d218cf254be5",
+        "start": 114
+      }
+    ],
+    "id": "sync.copies",
+    "relation": "owns",
+    "responsibility": "sync.copies.read_config",
+    "reviewer": "fable-fixture-reviewer",
+    "ruling": "fixture-sync.copies"
+  }
+]

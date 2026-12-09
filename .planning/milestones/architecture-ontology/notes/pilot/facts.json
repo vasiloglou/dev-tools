@@ -1,0 +1,982 @@
+{
+ "evidence": {
+  "component_runs": [
+   {
+    "callee": "handoff.notes",
+    "caller": "cleanup.scan",
+    "loads": [
+     [
+      "skills/disk-cleanup/scripts/disk_cleanup.py",
+      "skills/dev-handoff/scripts/handoff.py",
+      826,
+      "runs"
+     ]
+    ],
+    "stated": false
+   },
+   {
+    "callee": "components.index",
+    "caller": "coders.attribution",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "phase.coder_pool",
+    "caller": "coders.attribution",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "phase.codex_gate",
+    "caller": "coders.attribution",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "review.rounds",
+    "caller": "coders.attribution",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "components.index",
+    "caller": "commits.check",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "components.rules",
+    "caller": "commits.check",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "phase.state",
+    "caller": "commits.check",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "commits.check",
+    "caller": "commits.install",
+    "loads": [
+     [
+      "skills/commit-checks/scripts/install.py",
+      "skills/commit-checks/scripts/check.py",
+      52,
+      "runs"
+     ]
+    ],
+    "stated": false
+   },
+   {
+    "callee": "components.index",
+    "caller": "commits.install",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "components.rules",
+    "caller": "components.index",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "components.index",
+    "caller": "components.rules",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "phase.state",
+    "caller": "components.rules",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "commits.install",
+    "caller": "handoff.notes",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "components.rules",
+    "caller": "handoff.notes",
+    "loads": [
+     [
+      "skills/dev-handoff/scripts/handoff.py",
+      "skills/components/scripts/rules_check.py",
+      1300,
+      "runs"
+     ]
+    ],
+    "stated": false
+   },
+   {
+    "callee": "sync.copies",
+    "caller": "migrate.from_gsd",
+    "loads": [
+     [
+      "devtools/from_gsd.py",
+      "devtools/sync.py",
+      49,
+      "loads"
+     ]
+    ],
+    "stated": false
+   },
+   {
+    "callee": "components.index",
+    "caller": "phase.codex_gate",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "components.rules",
+    "caller": "phase.codex_gate",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "phase.state",
+    "caller": "phase.codex_gate",
+    "loads": [
+     [
+      "skills/phase/process-phase/scripts/codex_gate.py",
+      "skills/phase/process-phase/scripts/phase_tool.py",
+      53,
+      "runs"
+     ]
+    ],
+    "stated": false
+   },
+   {
+    "callee": "components.rules",
+    "caller": "phase.state",
+    "loads": [],
+    "stated": true
+   },
+   {
+    "callee": "phase.coder_pool",
+    "caller": "phase.state",
+    "loads": [
+     [
+      "skills/phase/process-phase/scripts/phase_tool.py",
+      "skills/phase/process-phase/scripts/coder_pool.py",
+      1465,
+      "runs"
+     ]
+    ],
+    "stated": false
+   },
+   {
+    "callee": "review.rounds",
+    "caller": "phase.state",
+    "loads": [
+     [
+      "skills/phase/process-phase/scripts/phase_tool.py",
+      "skills/phase/process-phase/scripts/review_tool.py",
+      2431,
+      "runs"
+     ]
+    ],
+    "stated": false
+   },
+   {
+    "callee": "plugins.build",
+    "caller": "plugins.release",
+    "loads": [
+     [
+      "devtools/release_plugins.py",
+      "devtools/build_plugins.py",
+      35,
+      "loads"
+     ]
+    ],
+    "stated": false
+   },
+   {
+    "callee": "commits.check",
+    "caller": "sync.copies",
+    "loads": [
+     [
+      "devtools/sync.py",
+      "skills/commit-checks/scripts/reach_upgrade.py",
+      493,
+      "runs"
+     ]
+    ],
+    "stated": false
+   }
+  ],
+  "component_uses": [],
+  "cycle_groups": []
+ },
+ "facts": {
+  "area_has_rank": [],
+  "area_must_not_use": [],
+  "component_has_module": [
+   {
+    "component": "cleanup.scan",
+    "path": "skills/disk-cleanup/scripts/disk_cleanup.py"
+   },
+   {
+    "component": "coders.attribution",
+    "path": "skills/coders/scripts/coders_tool.py"
+   },
+   {
+    "component": "commits.check",
+    "path": "skills/commit-checks/scripts/check.py"
+   },
+   {
+    "component": "commits.check",
+    "path": "skills/commit-checks/scripts/reach_changes.py"
+   },
+   {
+    "component": "commits.check",
+    "path": "skills/commit-checks/scripts/reach_evidence.py"
+   },
+   {
+    "component": "commits.check",
+    "path": "skills/commit-checks/scripts/reach_gate.py"
+   },
+   {
+    "component": "commits.check",
+    "path": "skills/commit-checks/scripts/reach_probe.py"
+   },
+   {
+    "component": "commits.check",
+    "path": "skills/commit-checks/scripts/reach_upgrade.py"
+   },
+   {
+    "component": "commits.install",
+    "path": "skills/commit-checks/scripts/install.py"
+   },
+   {
+    "component": "commits.install",
+    "path": "skills/commit-checks/scripts/reach_adopt.py"
+   },
+   {
+    "component": "components.index",
+    "path": "skills/components/scripts/components_index.py"
+   },
+   {
+    "component": "components.reach",
+    "path": "skills/components/scripts/python_reach.py"
+   },
+   {
+    "component": "components.rules",
+    "path": "skills/components/scripts/rules_check.py"
+   },
+   {
+    "component": "handoff.notes",
+    "path": "skills/dev-handoff/scripts/handoff.py"
+   },
+   {
+    "component": "migrate.from_gsd",
+    "path": "devtools/from_gsd.py"
+   },
+   {
+    "component": "phase.coder_pool",
+    "path": "skills/phase/process-phase/scripts/coder_pool.py"
+   },
+   {
+    "component": "phase.codex_gate",
+    "path": "skills/phase/process-phase/scripts/codex_gate.py"
+   },
+   {
+    "component": "phase.state",
+    "path": "skills/phase/process-phase/scripts/phase_tool.py"
+   },
+   {
+    "component": "phase.test_selection",
+    "path": "skills/phase/pytest/phase_selection.py"
+   },
+   {
+    "component": "plugins.build",
+    "path": "devtools/build_plugins.py"
+   },
+   {
+    "component": "plugins.release",
+    "path": "devtools/release_plugins.py"
+   },
+   {
+    "component": "review.rounds",
+    "path": "skills/milestone/process-phase/scripts/review_tool.py"
+   },
+   {
+    "component": "review.rounds",
+    "path": "skills/phase/process-phase/scripts/review_tool.py"
+   },
+   {
+    "component": "sync.copies",
+    "path": "devtools/sync.py"
+   }
+  ],
+  "component_has_status": [
+   {
+    "component": "cleanup.scan",
+    "status": "canonical"
+   },
+   {
+    "component": "coders.attribution",
+    "status": "canonical"
+   },
+   {
+    "component": "commits.check",
+    "status": "canonical"
+   },
+   {
+    "component": "commits.install",
+    "status": "canonical"
+   },
+   {
+    "component": "components.index",
+    "status": "canonical"
+   },
+   {
+    "component": "components.reach",
+    "status": "experimental"
+   },
+   {
+    "component": "components.rules",
+    "status": "canonical"
+   },
+   {
+    "component": "handoff.notes",
+    "status": "canonical"
+   },
+   {
+    "component": "migrate.from_gsd",
+    "status": "canonical"
+   },
+   {
+    "component": "phase.coder_pool",
+    "status": "canonical"
+   },
+   {
+    "component": "phase.codex_gate",
+    "status": "canonical"
+   },
+   {
+    "component": "phase.state",
+    "status": "canonical"
+   },
+   {
+    "component": "phase.test_selection",
+    "status": "canonical"
+   },
+   {
+    "component": "plugins.build",
+    "status": "canonical"
+   },
+   {
+    "component": "plugins.release",
+    "status": "canonical"
+   },
+   {
+    "component": "review.rounds",
+    "status": "canonical"
+   },
+   {
+    "component": "sync.copies",
+    "status": "canonical"
+   }
+  ],
+  "component_has_test": [
+   {
+    "component": "cleanup.scan",
+    "path": "tests/test_disk_cleanup.py"
+   },
+   {
+    "component": "cleanup.scan",
+    "path": "tests/test_sync.py"
+   },
+   {
+    "component": "coders.attribution",
+    "path": "tests/test_coders.py"
+   },
+   {
+    "component": "coders.attribution",
+    "path": "tests/test_plugins.py"
+   },
+   {
+    "component": "commits.check",
+    "path": "tests/test_commit_checks.py"
+   },
+   {
+    "component": "commits.check",
+    "path": "tests/test_reach_upgrade.py"
+   },
+   {
+    "component": "commits.install",
+    "path": "tests/test_commit_install.py"
+   },
+   {
+    "component": "commits.install",
+    "path": "tests/test_reach_upgrade.py"
+   },
+   {
+    "component": "components.index",
+    "path": "tests/test_index_cache.py"
+   },
+   {
+    "component": "components.index",
+    "path": "tests/test_tools.py"
+   },
+   {
+    "component": "components.reach",
+    "path": "tests/test_reachability.py"
+   },
+   {
+    "component": "components.rules",
+    "path": "tests/test_phase_branch_rules.py"
+   },
+   {
+    "component": "components.rules",
+    "path": "tests/test_tools.py"
+   },
+   {
+    "component": "handoff.notes",
+    "path": "tests/test_handoff.py"
+   },
+   {
+    "component": "migrate.from_gsd",
+    "path": "tests/test_from_gsd.py"
+   },
+   {
+    "component": "phase.coder_pool",
+    "path": "tests/test_tools.py"
+   },
+   {
+    "component": "phase.codex_gate",
+    "path": "tests/test_phase_round_checks.py"
+   },
+   {
+    "component": "phase.codex_gate",
+    "path": "tests/test_tools.py"
+   },
+   {
+    "component": "phase.state",
+    "path": "tests/test_phase_branches.py"
+   },
+   {
+    "component": "phase.state",
+    "path": "tests/test_tools.py"
+   },
+   {
+    "component": "phase.test_selection",
+    "path": "tests/test_phase_selection.py"
+   },
+   {
+    "component": "phase.test_selection",
+    "path": "tests/test_tools.py"
+   },
+   {
+    "component": "plugins.build",
+    "path": "tests/test_plugins.py"
+   },
+   {
+    "component": "plugins.build",
+    "path": "tests/test_release_plugins.py"
+   },
+   {
+    "component": "plugins.release",
+    "path": "tests/test_release_plugins.py"
+   },
+   {
+    "component": "review.rounds",
+    "path": "tests/test_review_tool.py"
+   },
+   {
+    "component": "sync.copies",
+    "path": "tests/test_sync.py"
+   }
+  ],
+  "component_in_area": [
+   {
+    "area": "cleanup",
+    "component": "cleanup.scan"
+   },
+   {
+    "area": "coders",
+    "component": "coders.attribution"
+   },
+   {
+    "area": "commits",
+    "component": "commits.check"
+   },
+   {
+    "area": "commits",
+    "component": "commits.install"
+   },
+   {
+    "area": "components",
+    "component": "components.index"
+   },
+   {
+    "area": "components",
+    "component": "components.reach"
+   },
+   {
+    "area": "components",
+    "component": "components.rules"
+   },
+   {
+    "area": "handoff",
+    "component": "handoff.notes"
+   },
+   {
+    "area": "migrate",
+    "component": "migrate.from_gsd"
+   },
+   {
+    "area": "phase",
+    "component": "phase.coder_pool"
+   },
+   {
+    "area": "phase",
+    "component": "phase.codex_gate"
+   },
+   {
+    "area": "phase",
+    "component": "phase.state"
+   },
+   {
+    "area": "phase",
+    "component": "phase.test_selection"
+   },
+   {
+    "area": "plugins",
+    "component": "plugins.build"
+   },
+   {
+    "area": "plugins",
+    "component": "plugins.release"
+   },
+   {
+    "area": "review",
+    "component": "review.rounds"
+   },
+   {
+    "area": "sync",
+    "component": "sync.copies"
+   }
+  ],
+  "component_is_listed": [
+   {
+    "component": "cleanup.scan"
+   },
+   {
+    "component": "coders.attribution"
+   },
+   {
+    "component": "commits.check"
+   },
+   {
+    "component": "commits.install"
+   },
+   {
+    "component": "components.index"
+   },
+   {
+    "component": "components.reach"
+   },
+   {
+    "component": "components.rules"
+   },
+   {
+    "component": "handoff.notes"
+   },
+   {
+    "component": "migrate.from_gsd"
+   },
+   {
+    "component": "phase.coder_pool"
+   },
+   {
+    "component": "phase.codex_gate"
+   },
+   {
+    "component": "phase.state"
+   },
+   {
+    "component": "phase.test_selection"
+   },
+   {
+    "component": "plugins.build"
+   },
+   {
+    "component": "plugins.release"
+   },
+   {
+    "component": "review.rounds"
+   },
+   {
+    "component": "sync.copies"
+   }
+  ],
+  "component_runs": [
+   {
+    "callee": "handoff.notes",
+    "caller": "cleanup.scan"
+   },
+   {
+    "callee": "components.index",
+    "caller": "coders.attribution"
+   },
+   {
+    "callee": "phase.coder_pool",
+    "caller": "coders.attribution"
+   },
+   {
+    "callee": "phase.codex_gate",
+    "caller": "coders.attribution"
+   },
+   {
+    "callee": "review.rounds",
+    "caller": "coders.attribution"
+   },
+   {
+    "callee": "components.index",
+    "caller": "commits.check"
+   },
+   {
+    "callee": "components.rules",
+    "caller": "commits.check"
+   },
+   {
+    "callee": "phase.state",
+    "caller": "commits.check"
+   },
+   {
+    "callee": "commits.check",
+    "caller": "commits.install"
+   },
+   {
+    "callee": "components.index",
+    "caller": "commits.install"
+   },
+   {
+    "callee": "components.rules",
+    "caller": "components.index"
+   },
+   {
+    "callee": "components.index",
+    "caller": "components.rules"
+   },
+   {
+    "callee": "phase.state",
+    "caller": "components.rules"
+   },
+   {
+    "callee": "commits.install",
+    "caller": "handoff.notes"
+   },
+   {
+    "callee": "components.rules",
+    "caller": "handoff.notes"
+   },
+   {
+    "callee": "sync.copies",
+    "caller": "migrate.from_gsd"
+   },
+   {
+    "callee": "components.index",
+    "caller": "phase.codex_gate"
+   },
+   {
+    "callee": "components.rules",
+    "caller": "phase.codex_gate"
+   },
+   {
+    "callee": "phase.state",
+    "caller": "phase.codex_gate"
+   },
+   {
+    "callee": "components.rules",
+    "caller": "phase.state"
+   },
+   {
+    "callee": "phase.coder_pool",
+    "caller": "phase.state"
+   },
+   {
+    "callee": "review.rounds",
+    "caller": "phase.state"
+   },
+   {
+    "callee": "plugins.build",
+    "caller": "plugins.release"
+   },
+   {
+    "callee": "commits.check",
+    "caller": "sync.copies"
+   }
+  ],
+  "component_uses": [],
+  "component_uses_in_cycle": [],
+  "module_imports": [],
+  "module_is_private": [],
+  "module_runs": [
+   {
+    "run": "devtools/sync.py",
+    "runner": "devtools/from_gsd.py"
+   },
+   {
+    "run": "devtools/build_plugins.py",
+    "runner": "devtools/release_plugins.py"
+   },
+   {
+    "run": "skills/commit-checks/scripts/reach_upgrade.py",
+    "runner": "devtools/sync.py"
+   },
+   {
+    "run": "skills/commit-checks/scripts/reach_gate.py",
+    "runner": "skills/commit-checks/scripts/check.py"
+   },
+   {
+    "run": "skills/commit-checks/scripts/check.py",
+    "runner": "skills/commit-checks/scripts/install.py"
+   },
+   {
+    "run": "skills/components/scripts/rules_check.py",
+    "runner": "skills/dev-handoff/scripts/handoff.py"
+   },
+   {
+    "run": "skills/dev-handoff/scripts/handoff.py",
+    "runner": "skills/disk-cleanup/scripts/disk_cleanup.py"
+   },
+   {
+    "run": "skills/phase/process-phase/scripts/phase_tool.py",
+    "runner": "skills/phase/process-phase/scripts/codex_gate.py"
+   },
+   {
+    "run": "skills/phase/process-phase/scripts/coder_pool.py",
+    "runner": "skills/phase/process-phase/scripts/phase_tool.py"
+   },
+   {
+    "run": "skills/phase/process-phase/scripts/review_tool.py",
+    "runner": "skills/phase/process-phase/scripts/phase_tool.py"
+   }
+  ],
+  "subsystem_has_member": [
+   {
+    "component": "phase.coder_pool",
+    "subsystem": "subsystem.phase_status"
+   },
+   {
+    "component": "phase.state",
+    "subsystem": "subsystem.phase_status"
+   },
+   {
+    "component": "plugins.build",
+    "subsystem": "subsystem.release"
+   },
+   {
+    "component": "plugins.release",
+    "subsystem": "subsystem.release"
+   },
+   {
+    "component": "components.index",
+    "subsystem": "subsystem.rule_check"
+   },
+   {
+    "component": "components.rules",
+    "subsystem": "subsystem.rule_check"
+   },
+   {
+    "component": "phase.state",
+    "subsystem": "subsystem.rule_check"
+   }
+  ]
+ },
+ "format": "devtools-facts/1",
+ "revision": "314499028d906e3ef41633959ef3b7af95fc7f5d",
+ "types": {
+  "facts": {
+   "area_has_rank": {
+    "reading": "{Area} has {Rank}",
+    "roles": [
+     [
+      "area",
+      "area"
+     ],
+     [
+      "rank",
+      "rank"
+     ]
+    ]
+   },
+   "area_must_not_use": {
+    "reading": "{Area} must not use {Area}",
+    "roles": [
+     [
+      "source",
+      "area"
+     ],
+     [
+      "target",
+      "area"
+     ]
+    ]
+   },
+   "component_has_module": {
+    "reading": "{Component} holds {Path}",
+    "roles": [
+     [
+      "component",
+      "component"
+     ],
+     [
+      "path",
+      "path"
+     ]
+    ]
+   },
+   "component_has_status": {
+    "reading": "{Component} has {Status}",
+    "roles": [
+     [
+      "component",
+      "component"
+     ],
+     [
+      "status",
+      "status"
+     ]
+    ]
+   },
+   "component_has_test": {
+    "reading": "{Component} is tested in {Path}",
+    "roles": [
+     [
+      "component",
+      "component"
+     ],
+     [
+      "path",
+      "path"
+     ]
+    ]
+   },
+   "component_in_area": {
+    "reading": "{Component} is in {Area}",
+    "roles": [
+     [
+      "component",
+      "component"
+     ],
+     [
+      "area",
+      "area"
+     ]
+    ]
+   },
+   "component_is_listed": {
+    "reading": "{Component} is listed",
+    "roles": [
+     [
+      "component",
+      "component"
+     ]
+    ]
+   },
+   "component_runs": {
+    "reading": "{Component} runs {Component}",
+    "roles": [
+     [
+      "caller",
+      "component"
+     ],
+     [
+      "callee",
+      "component"
+     ]
+    ]
+   },
+   "component_uses": {
+    "reading": "{Component} uses {Component}",
+    "roles": [
+     [
+      "caller",
+      "component"
+     ],
+     [
+      "callee",
+      "component"
+     ]
+    ]
+   },
+   "component_uses_in_cycle": {
+    "reading": "{Component} uses {Component} inside a loop of imports",
+    "roles": [
+     [
+      "caller",
+      "component"
+     ],
+     [
+      "callee",
+      "component"
+     ]
+    ]
+   },
+   "module_imports": {
+    "reading": "{Path} imports {Path}",
+    "roles": [
+     [
+      "importer",
+      "path"
+     ],
+     [
+      "imported",
+      "path"
+     ]
+    ]
+   },
+   "module_is_private": {
+    "reading": "{Path} is private",
+    "roles": [
+     [
+      "path",
+      "path"
+     ]
+    ]
+   },
+   "module_runs": {
+    "reading": "{Path} runs {Path}",
+    "roles": [
+     [
+      "runner",
+      "path"
+     ],
+     [
+      "run",
+      "path"
+     ]
+    ]
+   },
+   "subsystem_has_member": {
+    "reading": "{Subsystem} includes {Component}",
+    "roles": [
+     [
+      "subsystem",
+      "subsystem"
+     ],
+     [
+      "component",
+      "component"
+     ]
+    ]
+   }
+  },
+  "values": {
+   "area": "String",
+   "component": "String",
+   "path": "String",
+   "rank": "Integer",
+   "status": "String",
+   "subsystem": "String"
+  }
+ }
+}

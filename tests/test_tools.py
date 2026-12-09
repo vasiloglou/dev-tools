@@ -5018,6 +5018,75 @@ def test_wave_replays_a_legacy_planning_rename_receipt(project):
     assert code == 0, successor
 
 
+def test_ontology_search_receipt_and_stale_evidence(project):
+    import hashlib
+
+    index_settings(project, require_search=True)
+    catalogue = project / "docs/components/COMPONENTS.md"
+    catalogue.write_text(
+        "# Widget\n\n"
+        "### widget.scan\n- does: Enumerate source entries.\n- verbs: enumerate entries\n"
+        "- status: canonical\n- modules: src/widget/__init__.py\n\n"
+        "### widget.job\n- does: Create a queued render.\n- verbs: start render\n"
+        "- status: canonical\n- modules: src/widget/job.py\n"
+    )
+    source = project / "src/widget/job.py"
+    source.write_text("def queue_render():\n    pass\n")
+    commit(project)
+    head = git_in(project, "rev-parse", "HEAD")
+    tree = git_in(project, "rev-parse", "HEAD^{tree}")
+    file = project / "snapshot.json"
+    data = {
+        "format": "devtools-ontology/1", "revision": head, "tree": tree,
+        "inventory": {"support.rs": {"disposition": "unsupported"}},
+        "structure": {"evidence": {}},
+        "mappings": {"r1": {"state": "active", "mapping": {
+            "responsibility": "dispatch.inventory", "relation": "delegates",
+            "assertion": "Dispatch inventory enumeration to the scanner.",
+            "components": ["widget.job", "widget.scan"], "ruling": "review-1",
+            "author": "fixture author", "reviewer": "fixture reviewer", "review_sha256": "1" * 64,
+            "evidence": [{"path": "src/widget/job.py", "start": 1, "end": 2,
+                          "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}],
+        }}},
+    }
+    file.write_text(json.dumps(data))
+    result = run_index(project, "search", "--ontology", file.name, "--record", "dispatch.inventory")
+    assert result.returncode == 0, result.stderr
+    assert "component widget.job" in result.stdout and "component widget.scan" in result.stdout
+    assert "delegates widget.job -> widget.scan" in result.stdout
+    assert "1 unsupported or unresolved paths" in result.stdout
+    enhanced = result.stdout.split("receipt: ")[-1].strip()
+    receipt_dir = project / "docs/components/receipts"
+    binding = json.loads((receipt_dir / f"{enhanced}.json").read_text())["ontology"]
+    assert binding["path"] == file.name and binding["mappings"] == ["r1"]
+
+    result = run_index(project, "search", "--record", "enumerate entries")
+    assert result.returncode == 0, result.stderr
+    legacy = result.stdout.split("receipt: ")[-1].strip()
+    assert "ontology" not in json.loads((receipt_dir / f"{legacy}.json").read_text())
+    before = run_index(project, "facts", "--search")
+    assert before.returncode == 0, before.stderr
+    eligible = json.loads(before.stdout)["comparisons"][0]["head"]["eligible"]
+    assert {"receipt": enhanced} in eligible and {"receipt": legacy} in eligible
+
+    data["mappings"]["r1"]["state"] = "stale"
+    file.write_text(json.dumps(data))
+    result = run_index(project, "search", "--ontology", file.name, "dispatch.inventory")
+    assert result.returncode == 0, result.stderr
+    assert "ontology abstains" in result.stdout and "1 stale mappings" in result.stdout
+    after = run_index(project, "facts", "--search")
+    assert after.returncode == 0, after.stderr
+    assert json.loads(after.stdout)["comparisons"][0]["head"]["eligible"] == [{"receipt": legacy}]
+    data["mappings"]["r1"]["state"] = "active"
+    file.write_text(json.dumps(data))
+    source.write_text("def unrelated():\n    pass\n")
+    changed = run_index(project, "facts", "--search")
+    assert changed.returncode == 0, changed.stderr
+    assert json.loads(changed.stdout)["comparisons"][0]["head"]["eligible"] == [{"receipt": legacy}]
+    result = run_index(project, "search", "--ontology", file.name, "dispatch.inventory")
+    assert result.returncode == 2 and "clean current Git view" in result.stderr
+
+
 def test_required_panel_dedup_refuses_legacy_review(project):
     planned(project)
     commit(project)

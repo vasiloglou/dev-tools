@@ -1,0 +1,7 @@
+{
+  "model": "claude-fable-5-2",
+  "stop_reason": "end_turn",
+  "duration_api_ms": 449193,
+  "terminal_reason": "completed",
+  "scope": "Unpublished Phase 5 diff, frozen spec, and pinned public synthetic fixture excerpts."
+}

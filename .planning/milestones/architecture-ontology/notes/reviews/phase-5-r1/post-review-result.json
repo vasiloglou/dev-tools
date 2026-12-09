@@ -1,0 +1,14 @@
+{
+  "runtime_change_replay_seconds": 7.333021375350654,
+  "warm_seconds": [
+    0.5904242089018226,
+    0.5634170407429338,
+    0.5163397500291467,
+    0.537685708142817,
+    0.5201767501421273
+  ],
+  "legacy_trial_status": "pending",
+  "source_count": 23,
+  "snapshot_sha256": "23e4b2ea3dbba70c65e783561ccd81004c0a8d12e30d91378b44beadc4cee0c7",
+  "replay_scope": "Already signed public fixture; runtime revalidation only."
+}

@@ -73,6 +73,13 @@ Move a project's planning folder from GSD to the dev-tools phase workflow.
 | `survey_lines(model) -> list` | function | 1259 | (no docstring) |
 | `main(argv) -> int` | function | 1356 | (no docstring) |
 
+## devtools.ontology_snapshot — `devtools/ontology_snapshot.py`
+Components: components.ontology
+Run the delivered ontology snapshot command from a development checkout.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release
 Release the Claude Code plugins in plugins/ (dvtp, dvtm).

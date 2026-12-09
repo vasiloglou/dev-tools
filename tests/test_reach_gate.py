@@ -199,7 +199,8 @@ def test_automatic_begin_and_trusted_phase_coordinator(project):
         "| DEC-001 | Owner approves the missing fixture artifact |\n"
         "| DEC-002 | 2026-01-01 | hook-exception 01 | Fixture | Owner |\n"
     )
-    tool = SCRIPTS.parents[2]/"plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
+    # Reachability also runs in legacy synced projects that have no ontology policy.
+    tool = SCRIPTS.parents[2]/"skills/phase/process-phase/scripts/phase_tool.py"
     args = [sys.executable,str(tool),"--root",str(repo)]
     initial = state.read_bytes()
     refused = command(repo,*args,"advance","--to","context_approved","--override","DEC-001")

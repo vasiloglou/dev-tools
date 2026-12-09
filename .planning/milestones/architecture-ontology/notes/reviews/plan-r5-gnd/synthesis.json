@@ -1,0 +1,401 @@
+{
+  "schema_version": 1,
+  "run_sha256": "8e1dad3df036ef07d53ade8a2ecf84b0cdf2787c8a86fd6ce298b28a34bd6bac",
+  "summary": "Four complete schema-valid responses. Codex and Gemini recommended approval. Claude and Kimi recommended revision. All 15 concerns had source-matched evidence. The leading individual concern is the lack of a durable binding between a new start and its verified ontology receipt. Quorum establishes an advisory result. The owner rules on the plan.",
+  "agreed_concerns": [
+    {
+      "group_id": "group-1",
+      "severity": "medium",
+      "title": "Name the independent phase 2 fixture custodian",
+      "summary": "Both reviewers request an independent author for the phase 2 key. Claude also requests one for phase 5.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gate-b-e-independent-authors-unappointed"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "phase-2-fixture-key-custody"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "kimi"
+      ]
+    },
+    {
+      "group_id": "group-2",
+      "severity": "low",
+      "title": "Clarify review numbering and counts",
+      "summary": "The identical plan was submitted twice. Round 3 recorded 13 reviewer concerns. Two supported one shared group and the other 11 were singletons.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "round-identity-inconsistent"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "round-3-concern-count"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "kimi"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "claude",
+      "concern_id": "admission-receipt-not-bound-to-start"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "delegate-independence-unverifiable"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "non-start-entries-blocked-by-bootstrap"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "receipt-home-and-fresh-clone"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "retrieval-pilot-gates-mandatory-phases"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "first-use-scope-approval-unassigned"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "gate-a-holdout-wording"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "pre-upgrade-phase-completion-verifier"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "receipt-expiry-undefined"
+    },
+    {
+      "reviewer_id": "claude",
+      "concern_id": "unaffected-assertions-claim-ungated"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "fable-52-availability-risk"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "rank": 1,
+      "fix_id": "fix-1",
+      "title": "Name the independent phase 2 fixture custodian",
+      "action": "Appoint the independent fixture author at the phase 2 spec gate and bind the frozen key digest. Assign the census and admission fixture author at the phase 5 spec gate.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gate-b-e-independent-authors-unappointed"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "phase-2-fixture-key-custody"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "kimi"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "gate-b-e-independent-authors-unappointed",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "phase-2-fixture-key-custody",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "fix_id": "fix-2",
+      "title": "Clarify review numbering and counts",
+      "action": "Record the round numbers, identical plan digest and difference between concern and group counts in the plan gate record.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "round-identity-inconsistent"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "round-3-concern-count"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude",
+        "kimi"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "round-identity-inconsistent",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "round-3-concern-count",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "fix_id": "fix-3",
+      "title": "Admission is only a pre-check inside upgraded entry points, so the system cannot demonstrate that every new start was admitted",
+      "action": "Require every milestone and phase start artifact to embed the admitting receipt ID and digest. Add a check in commits.check, phase verify and close that refuses a start without a valid receipt at its start revision. Add Gate E fixtures for a start created by a non-upgraded sibling plugin, by an old synced copy and by hand, each of which must be detected.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "admission-receipt-not-bound-to-start"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "admission-receipt-not-bound-to-start",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "fix_id": "fix-4",
+      "title": "The plan does not say how reviewer independence is proven, so Gate D cannot falsify a self-grant under a different label",
+      "action": "Name the identity evidence that is bound, for example the git or signing identity for humans and a harness-issued session ID plus harness name for agents. Add Gate D and E fixtures where the author reuses its own session or identity under a different reviewer label and the ruling must be refused. Otherwise, state plainly that independence is recorded, not enforced.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "delegate-independence-unverifiable"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "delegate-independence-unverifiable",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "fix_id": "fix-5",
+      "title": "Bootstrap gating of every repository-scoped entry can stall closes and reviews already in progress at upgrade, and Gate E does not test it",
+      "action": "State which entries are gated: only new-start allocation, or every repository-scoped command. If read-only and in-flight operations stay callable while the ontology is pending (component search, review, phase verify, milestone close, commits.check), list them. Add Gate E rows showing that closing an existing milestone and reviewing in-flight work after upgrade either proceed or behave exactly as specified.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "non-start-entries-blocked-by-bootstrap"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "non-start-entries-blocked-by-bootstrap",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "fix_id": "fix-6",
+      "title": "The plan does not say where the receipt lives, and Gate E has no clone, CI or second-collaborator case",
+      "action": "Fix in the plan, not only in phase 1, which artifacts are committed (accepted ontology, rulings, receipt) and which are checkout-local (pending requests, locks). Add Gate E fixtures for a fresh clone and a CI worktree of a verified repository. Each should admit through a mechanical reverify without new human rulings and within the warm-check budget.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "receipt-home-and-fresh-clone"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "receipt-home-and-fresh-clone",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "fix_id": "fix-7",
+      "title": "A small retrieval-ranking threshold blocks the owner-mandated maintenance and admission phases",
+      "action": "Separate the ranking-improvement claim from the go/no-go for phases 4\u20135. For example, make phase 4 depend only on Gate B and the Gate C correctness predicates (abstention, no false equivalence, related-pair evidence), and record the ranking gain as a reported metric or residual. Otherwise a two-case miss on 12 prompts forces an owner amendment before any owner-mandated work can continue.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "retrieval-pilot-gates-mandatory-phases"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "retrieval-pilot-gates-mandatory-phases",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "fix_id": "fix-8",
+      "title": "No owner or mechanism for approving the initial project scope required before first-use inventory",
+      "action": "Assign the initial project-scope proposal and approval explicitly, for example: bootstrap derives a proposed scope from tracked files and language coverage, the maintainer approves it inside the pending-request flow, and the approval identity and digest are bound to the verification receipt like other rulings.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "first-use-scope-approval-unassigned"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "first-use-scope-approval-unassigned",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "fix_id": "fix-9",
+      "title": "Gate A holdout wording conflicts with \u00a73 on public examples versus fresh scoring examples",
+      "action": "State in Gate A that \"public controls\" are fresh public cases kept out of all development use, and explicitly forbid reusing the two public development examples from \u00a73 in the scored families.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "gate-a-holdout-wording"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "gate-a-holdout-wording",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "fix_id": "fix-10",
+      "title": "The plan conflicts on how a phase started before upgrade completes while the ontology is still pending",
+      "action": "State whether the phase 4 completion check applies to a phase resumed from before the upgrade while bootstrap is pending. If it does not, require that the next admission build covers that phase's changes. Add one Gate E row for completing such a phase.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "pre-upgrade-phase-completion-verifier"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "pre-upgrade-phase-completion-verifier",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "fix_id": "fix-11",
+      "title": "Receipt expiry is used but not defined",
+      "action": "Define expiry as a predicate over the bound receipt fields (input manifest, contract, extractor, configuration), or say what time-to-live applies. Map it to a Gate E row.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "receipt-expiry-undefined"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "receipt-expiry-undefined",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "fix_id": "fix-12",
+      "title": "The incremental 'no regeneration' claim is never measured",
+      "action": "For each clean control, require that the digests of unaffected generated assertions match before and after the change, and that only the declared affected set is regenerated.",
+      "concerns": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "unaffected-assertions-claim-ungated"
+        }
+      ],
+      "supporting_reviewers": [
+        "claude"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "claude",
+          "concern_id": "unaffected-assertions-claim-ungated",
+          "evidence_index": 0
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "fix_id": "fix-13",
+      "title": "Fable 5.2 authoring dependency has no availability fallback",
+      "action": "Add an instrument-availability entry to \u00a76 and a disposition in phase 6 or Gate F \u2014 pinned transcript capture, an equivalent-successor ruling by the owner, or a fallback authoring path \u2014 for the case that Fable 5.2 is unavailable at phase 6 time.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "fable-52-availability-risk"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "fable-52-availability-risk",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

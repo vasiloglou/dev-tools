@@ -394,10 +394,12 @@ def check_view(root, env, parent, paths, staged, sha, merge):
     if not isinstance(commands, dict):
         raise ValueError(f"{SETTINGS}: commands must map names to argument lists")
     overrides = command_overrides(root, paths, phase.is_file() or PHASE in selected, planning)
+    command_env = dict(env, DVT_COMMIT_CHECK_VIEW="staged" if staged else "range",
+                       DVT_COMMIT_CHECK_TIP=parent if staged else sha)
     for name, argv in commands.items():
         if not name.strip() or not isinstance(argv, list) or not argv or not all(isinstance(arg, str) for arg in argv):
             raise ValueError(f"{SETTINGS}: command {name!r} needs a nonempty argument list")
-        result = run_check(root, env, name, argv)
+        result = run_check(root, command_env, name, argv)
         if result == 1 and name in overrides:
             print(overrides[name])
         else:

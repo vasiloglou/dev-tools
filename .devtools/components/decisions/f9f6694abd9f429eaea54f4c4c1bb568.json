@@ -1,0 +1,12 @@
+{
+  "action": "new",
+  "reason": "Reuse components.index facts for structural observations. Add a separate reconciler for Git census, reviewed mapping lifecycles and snapshot publication, which the index does not own.",
+  "files": [
+    "devtools/ontology_snapshot.py"
+  ],
+  "receipts": [
+    "18e7f94d536a4da6878318d4218b4e3a"
+  ],
+  "version": 1,
+  "id": "f9f6694abd9f429eaea54f4c4c1bb568"
+}

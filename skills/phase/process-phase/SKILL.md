@@ -8,6 +8,10 @@ allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bas
 
 # process-phase
 
+## Ontology admission
+
+Before writing a new workflow start, run the shared ontology admission command. Use the installed components skill's `scripts/ontology_admission.py`, or the synced copy named in `.devtools-receipt.json`. Run it from the project root as `python3 SCRIPT --root . start --kind KIND --target TARGET`. Supply `--exporter` if the installed component exporter is elsewhere. Use a stable target for the exact milestone or phase. On exit 3 keep the request pending and perform no start writes. Report the request ID and recovery action. Resume with the same kind and target after repairs. An admitted duplicate supplies the existing start ID. If the planned artifact already exists, continue from it without allocating another. A phase started under an earlier release can retain its recorded state and report the pending ontology when it resumes.
+
 ## Phase approval
 
 An explicit `auto=true` delegates routine Discuss, Specify (initial test lock),

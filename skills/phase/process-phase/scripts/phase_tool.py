@@ -381,6 +381,7 @@ class Planning:
         self.dir = root / PLANNING
         self.gnd_command = None
         self.gnd_python = None
+        self.ontology_confirmation = None
 
     def require(self) -> None:
         if not self.dir.is_dir():
@@ -672,6 +673,59 @@ CONTEXT_SKELETON = """# Phase {{PHASE}}: {{TITLE}} - Context
 """
 
 
+def ontology_governed(root: Path) -> bool:
+    if PLUGIN or (root / ".devtools/ontology-policy.json").exists():
+        return True
+    git_dir = (git(root, "rev-parse", "--absolute-git-dir") or "").strip()
+    return bool(git_dir and (Path(git_dir) / "dvt-ontology/id").is_file())
+
+
+@contextmanager
+def ontology_workflow_lock(pl: Planning, command: str):
+    """Serialize the actual planning mutation as well as its admission record."""
+    if command not in {"setup", "init", "activate", "advance", "complete"} or not ontology_governed(pl.root):
+        yield
+        return
+    lock = git(pl.root, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if not lock:
+        raise ToolError("ONTOLOGY_PENDING", "initialize the Git repository before planning", exit_code=3)
+    with registration_lock(Path(lock.strip()) / "dvt-ontology-workflow.lock", "ONTOLOGY_PENDING"):
+        yield
+
+
+def ontology_call(pl: Planning, *command: str) -> None:
+    """Use the shared admission command for repositories with an owner policy."""
+    root = pl.root
+    if not ontology_governed(root):
+        return
+    phase_tool = Path(__file__).resolve()
+    candidates = (
+        phase_tool.parent.parent.parent / "components/scripts/ontology_admission.py" if PLUGIN else None,
+        root / ".claude/skills/components/scripts/ontology_admission.py",
+        root / "scripts/ontology_admission.py",
+        root / "skills/components/scripts/ontology_admission.py",
+    )
+    tool = next((path for path in candidates if path and path.is_file()), None)
+    if tool is None:
+        raise ToolError("ONTOLOGY_PENDING", "the shared ontology admission script is missing",
+                        "install the components skill", exit_code=3)
+    exporter = tool.with_name("components_index.py")
+    if not exporter.is_file():
+        exporter = root / "scripts/components_index.py"
+    proc = subprocess.run([sys.executable, str(tool), "--root", str(root),
+                           "--exporter", str(exporter), *command],
+                          cwd=root, capture_output=True, text=True)
+    if proc.returncode:
+        raise ToolError("ONTOLOGY_PENDING", proc.stdout.strip() or proc.stderr.strip(),
+                        "repair the ontology inputs and retry the same phase", exit_code=3)
+
+
+def require_ontology_start(pl: Planning, kind: str, target: str) -> None:
+    selector = ("--kind", kind, "--target", target)
+    ontology_call(pl, "start", *selector, "--defer-start")
+    pl.ontology_confirmation = selector
+
+
 def cmd_setup(pl: Planning, args) -> dict:
     """Create the planning files a new project needs; never overwrites an existing file."""
     branch = (git(pl.root, "rev-parse", "--abbrev-ref", "HEAD") or "").strip()
@@ -696,6 +750,7 @@ def cmd_setup(pl: Planning, args) -> dict:
                         "devtools/from_gsd.py in the dev-tools checkout (its skills/move-from-gsd/SKILL.md is the guide); "
                         "any other plan is rewritten by hand (references/artifact-formats.md) or moved aside first",
                         1, {"files": foreign})
+    require_ontology_start(pl, "milestone", "phase-roadmap")
     created, kept = [], []
     pl.dir.mkdir(parents=True, exist_ok=True)
     for template in sorted(source.iterdir()):
@@ -721,6 +776,7 @@ def cmd_init(pl: Planning, args) -> dict:
     pl.require()
     nn = norm_phase(args.phase)
     phase = pl.phase(nn) or {}
+    require_ontology_start(pl, "phase", nn)
     pdir = pl.ensure_phase_dir(nn)
     subs = {"{{PHASE}}": nn, "{{TITLE}}": phase.get("title", "Phase " + nn),
             "{{SLUG}}": phase.get("slug", "phase"),
@@ -3636,6 +3692,8 @@ def advance_locked(pl: Planning, args) -> dict:
         raise ToolError("DEPENDENCIES_INCOMPLETE", "phase %s depends on %s, not complete" % (nn, ", ".join(waiting)),
                         "finish those phases first, or 'activate --phase NN --dec DEC-NNN' a phase that can start",
                         1, {"phase": nn, "from": current, "to": target, "waiting_on": waiting})
+    if current == "not_started":
+        require_ontology_start(pl, "phase", nn)
     require_phase_branches(pl, nn, state)
     accepted = []
     problems = gate_problems(pl, nn, target, accepted)
@@ -3893,6 +3951,7 @@ def cmd_activate(pl: Planning, args) -> dict:
     if any(d not in completed for d in phase["depends_on"]):
         raise ToolError("NOT_ACTIVATABLE", "phase %s has incomplete dependencies" % nn)
     dec = require_dec(pl, args.dec)
+    require_ontology_start(pl, "phase", nn)
     update_frontmatter(pl.dir / "STATE.md", {"current_phase": nn, "phase_status": "not_started",
                                            "active_step": None, "last_activity": today()})
     return {"phase": nn, "dec": dec, "phase_status": "not_started"}
@@ -4023,11 +4082,13 @@ def cmd_complete(pl: Planning, args) -> dict:
     completed = phase_list(state.get("completed_phases", ""))
     if nn not in completed:
         completed.append(nn)
+    completed = sorted(completed, key=phase_key)
+    later = open_phases(pl, completed)
+    if later:
+        require_ontology_start(pl, "phase", later[0])
     updated = []
     if set_roadmap_status(pl, nn, "complete"):
         updated.append(PLANNING + "/ROADMAP.md")
-    completed = sorted(completed, key=phase_key)
-    later = open_phases(pl, completed)
     updates = {"completed_phases": ",".join(completed), "active_step": None, "last_activity": today()}
     updates.update({"current_phase": later[0], "phase_status": "not_started"} if later
                    else {"phase_status": "complete"})
@@ -4684,7 +4745,14 @@ def main(argv=None) -> int:
         if SETTINGS_ERROR:  # after parsing, so the format and the command are the parser's; exit 2, status too
             raise ToolError("SETTINGS", SETTINGS_ERROR, "fix or remove the settings file", exit_code=2)
         pl = Planning(find_root(args.root))
-        env["data"] = COMMANDS[cmd](pl, args)
+        with ontology_workflow_lock(pl, cmd):
+            env["data"] = COMMANDS[cmd](pl, args)
+            if pl.ontology_confirmation:
+                artifact = pl.dir / "STATE.md"
+                if cmd == "init":
+                    nn = norm_phase(args.phase)
+                    artifact = pl.phase_dir(nn) / (nn + "-CONTEXT.md")
+                ontology_call(pl, "confirm", *pl.ontology_confirmation, "--artifact", rel(pl.root, artifact))
     except ToolError as exc:
         env.update(ok=False, data=exc.data, error={"code": exc.code, "message": exc.message, "hint": exc.hint})
         code = exc.exit_code

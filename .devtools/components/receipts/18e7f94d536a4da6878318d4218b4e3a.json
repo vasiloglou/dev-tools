@@ -1,0 +1,86 @@
+{
+  "query": "architecture ontology snapshot reconcile evidence component facts Git inventory",
+  "time": "2026-12-08T12:41:00.026298+00:00",
+  "head": "ad2c40e75f5f8bfd1b870a2613030347638a1823",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.base_snapshot",
+        "skills.components.scripts.components_index.facts",
+        "skills.components.scripts.components_index.component_graph",
+        "skills.components.scripts.components_index.tree_search_settings",
+        "skills.components.scripts.components_index.search_file_paths"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_plan_reuse",
+        "skills.phase.process-phase.scripts.phase_tool.rehearsal_snapshot",
+        "skills.phase.process-phase.scripts.phase_tool.rehearsal_launch_facts",
+        "skills.phase.process-phase.scripts.phase_tool.cmd_facts",
+        "skills.phase.process-phase.scripts.phase_tool.checkout_root"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/usage_accounting.py",
+      "symbols": [
+        "skills.coders.scripts.usage_accounting.git",
+        "skills.coders.scripts.usage_accounting.git_owner",
+        "skills.coders.scripts.usage_accounting.review_inventory",
+        "skills.coders.scripts.usage_accounting.select_evidence",
+        "skills.coders.scripts.usage_accounting.build_snapshot"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.snapshot",
+        "skills.dev-handoff.scripts.handoff.ignored_inventory",
+        "skills.dev-handoff.scripts.handoff._remote_inventory",
+        "skills.dev-handoff.scripts.handoff.read_inventory",
+        "skills.dev-handoff.scripts.handoff.checkout_root"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "cleanup.scan"
+    }
+  ],
+  "version": 1,
+  "id": "18e7f94d536a4da6878318d4218b4e3a"
+}

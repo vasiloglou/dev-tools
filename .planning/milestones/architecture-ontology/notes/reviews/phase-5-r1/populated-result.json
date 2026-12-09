@@ -1,0 +1,18 @@
+{
+  "cold_elapsed_seconds": 2320274.652323917,
+  "counted_regular_sources": 23,
+  "explicit_alias_exclusions": 1,
+  "inventory_paths": 1347,
+  "request_count": 1,
+  "resume_seconds": 2.024293915834278,
+  "reviewed_components": 17,
+  "ruling_response_sha256": "3f8d81f04e88ef46062b33c3f7dcce6cd1f13e6aebd9bded9c3d78f3e944fff5",
+  "snapshot_sha256": "23e4b2ea3dbba70c65e783561ccd81004c0a8d12e30d91378b44beadc4cee0c7",
+  "warm_seconds": [
+    0.16434737481176853,
+    0.1736058327369392,
+    0.19094799971207976,
+    0.17294791713356972,
+    0.16788054211065173
+  ]
+}

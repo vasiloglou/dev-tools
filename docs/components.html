@@ -281,6 +281,13 @@ the main paths through the system are not described
 </div></section>
 
 <section><div class="wrap narrow">
+  <h2>Search a current ontology snapshot</h2>
+  <p>Pass <code>--ontology PATH</code> to <code>components search</code> to query a project-relative snapshot for the clean current Git view. Supply an exact responsibility ID, assertion ID, or component ID. Results show reviewed assertions and observed relationships with their source locations. The lookup abstains when the ID has no current reviewed assertion and counts unsupported or unresolved paths. Use ordinary component search for free-text discovery. Add <code>--record</code> to bind the receipt to the snapshot digest and the reviewed mapping IDs it used.</p>
+
+  <h2>Verify ontology maintenance against the selected Git view</h2>
+  <p>Run the repository's <code>devtools/ontology_snapshot.py</code> with <code>--staged --check-only</code> before committing an annotated source change. For the cumulative committed check, replace <code>--staged</code> with <code>--range-base BASE</code>, using the revision of the preceding verified snapshot. Supply the component exporter, selected source scope, previous snapshot, and repository-relative mappings, review artifacts, and consultation receipt. The verifier exports facts from an isolated checkout of the selected view. A source edit with stale evidence stops verification. A byte-identical Git-recognized move can carry forward its prior ruling when only the locator paths change. Projects using commit checks can add the same verification to their configured commands with <code>--hook-view --check-only</code>. The verifier selects the commit check&rsquo;s staged index or committed checkout.</p>
+  <p>For new or changed semantics, provide a <code>devtools-ontology-review/1</code> JSON artifact from the independent reviewer. It contains <code>format</code>, <code>mapping_sha256</code>, <code>author</code>, <code>reviewer</code>, <code>ruling</code>, and <code>disposition</code>. The mapping digest covers the sorted, two-space-indented UTF-8 JSON object without <code>review_sha256</code>, including a final newline and ASCII escaping. The mapping in turn stores the digest of the review artifact. An explicit <code>withdrawn</code> disposition retains the preceding assertion and its evidence.</p>
+
   <h2>A search receipt before a new module</h2>
   <p>The <a href="adopt.html">adoption examples</a> install a pre-commit hook that checks the staged tree. Assign each new module to its component in the same commit. The strict change check also flags new callers of deprecated or duplicate components and asks for a <code>reread:</code> response when a component’s code changes. A project still building its index can commit unrelated work with old modules left unassigned. The delivered PR job evaluates each commit against its parent, so a later correction leaves the original failure visible.</p>
   <p>A project can enable <code>require_search</code> to check for a recorded search and a reuse decision. In this scratch checkout the first staged change has neither. The second cites a search taken after <code>src/read.py</code> existed. The third cites a search taken before the file was added.</p>
@@ -334,6 +341,7 @@ exit 0</pre></div>
     <p>The first rules show where a JSON decoding exception can escape and where temporary report output can survive a failed publication. A finding lists its source spans. An unresolved row identifies a path the query could not model. Use a focused runtime test to confirm the expected behaviour at the public boundary.</p>
     <p>These findings are advisory. The <a href="python-safety-contracts.html#advisory">Python safety contracts guide</a> says how far to trust them and how to register the runtime test as a contract that later changes replay.</p>
   </section>
+<section><div class="wrap"><p>For the policy and first-use commands, see <a href="adopt.html#ontology-admission">ontology admission</a>. <a href="ontology.html">Read the component ontology walkthrough →</a></p></div></section>
 </main>
 
 <footer><div class="wrap">

@@ -115,6 +115,12 @@ as blocked and continue independent preparation. In manual mode request the miss
 [review convergence rules](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/review-convergence.md)
 and never relabel one reviewer as a multi-reviewer review.
 
+## Ontology admission
+
+Before writing a new workflow start, run the shared ontology admission command. Use the installed components skill's `scripts/ontology_admission.py`, or the synced copy named in `.devtools-receipt.json`. Run it from the project root as `python3 SCRIPT --root . start --kind KIND --target TARGET`. Supply `--exporter` if the installed component exporter is elsewhere. For a milestone use the milestone ID. For a phase use `MILESTONE/phase-NN` in both the direct and coordinated paths. On exit 3 keep the request pending and perform no start writes. Report the request ID and recovery action. Resume with the same kind and target after repairs. An admitted duplicate supplies the existing start ID. If the planned artifact already exists, continue from it without allocating another. A phase started under an earlier release can retain its recorded state and report the pending ontology when it resumes.
+
+Use the same phase target as the direct phase workflow for each dispatched phase. Check its admission immediately before dispatch.
+
 ## Run the ready phases
 
 Select the first unfinished phase whose hard prerequisites are discharged.

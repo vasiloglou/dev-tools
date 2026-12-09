@@ -1,0 +1,12 @@
+version: 1
+model_id: plugin-release-pilot
+source:
+  kind: codebase
+object_types:
+  - id: plugin_version
+    name: PluginVersion
+    kind: value
+    primitive: String
+fact_types: []
+constraints: []
+rejected_proposals: []
