@@ -4335,6 +4335,23 @@
         "stdout": ""
       }
     },
+    "31dac7b72f6f82d0699b41ef1c27d3ee222972daa887da6e006987b4eff7a99b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Optional structural evidence defaults to an empty set. The focused builder-to-lookup fixture omits that field and exercises exact IDs and abstention. The configured builder root checks both archived deliveries with --check.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "321bab2f787063b51a3bc5d66ce1b960bd4fa84d6df72718ec4c015413f3ddf8": {
       "base": {
         "argv": [
@@ -5432,6 +5449,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3f21af2fbb8592dbacd4cee66c568130234b855ffba1aa8d4cfdd6679fef8cbe": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The local Python-only source filter was removed because it missed cited non-Python sources. The focused test shows cited Rust changes invalidate the receipt. The configured builder root checks both archived deliveries with --check.",
       "head": {
         "argv": [
           "--check"
@@ -7047,6 +7081,23 @@
         "stdout": ""
       },
       "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "51a4f108a6c07ac0a7526882ea87ccacd59cf0bbc8c778362237b35a21b9fd6f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The old lookup iteration now preserves other answers when a valid catalogue endpoint is retired. The focused exact-lookup fixture uses a builder-produced snapshot. The configured builder root checks both archived deliveries with --check.",
       "head": {
         "argv": [
           "--check"
@@ -11025,6 +11076,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7932a1eb174fc88b729704387155f6ca45761ae4b012d28f923c9e5bed9d0de0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Module owners still require a listed component. Retired components remain listed for census integrity and are ineligible as current mapping endpoints. The focused regression verifies the stale mapping and current-publication refusal. The configured builder root checks both archived deliveries with --check.",
       "head": {
         "argv": [
           "--check"
@@ -15538,6 +15606,23 @@
         "stdout": ""
       }
     },
+    "af705f078fbb690237c480790d24b84e56268cb46f23ce41bf1760bf50a839ae": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The receipt must still have an ancestral head. Its eligibility now also depends on cited current source and the bound snapshot. The focused case verifies old and enhanced receipts. The configured builder root checks both archived deliveries with --check.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "afb0a102f04b22a5805404dbac3a4469be023caa8380b7be9aae5fc63ccae539": {
       "base": {
         "argv": [
@@ -16159,6 +16244,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b6c24be1b2904d308ad0b7b6ac08e34b1a73987713af34c021d6fcb51611e028": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The old counted-source cache is removed. A new unrelated Python file leaves the receipt eligible, as verified by the focused test. The configured builder root checks both archived deliveries with --check.",
       "head": {
         "argv": [
           "--check"
@@ -17638,6 +17740,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed lines obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c8f270e39efdf5645affb4f1f2c1c5bbd0de988dfc5f00a0d911b2b701da6442": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Endpoint validation still rejects unknown component IDs. Retired listed endpoints are omitted and counted as stale. The focused snapshot fixture checks retirement and refuses a current publication. The configured builder root checks both archived deliveries with --check.",
       "head": {
         "argv": [
           "--check"
@@ -19601,6 +19720,23 @@
         "stdout": ""
       }
     },
+    "e05732ac48393438e71b37817e79f6d8f34c6da8a55fcc4a6549f1b82462b66d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Enhanced receipts validate the stored snapshot and cited source in the selected view. The focused test checks Python and Rust evidence and preserves legacy receipts. The configured builder root checks both archived deliveries with --check.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e0797080452d707878c5924b295b477b24d48b9ea1feeab13d2abd5594040e57": {
       "base": {
         "argv": [
@@ -21191,6 +21327,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:prepare directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f40ff26ff833c950fa4f0e0f4926834d680a08ffdbf50b3503aeeeeceeacd1ac": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The old receipt-wide source comparison is replaced by per-mapping source digests and catalogue comparison. The focused check exercises working, staged and cumulative Git views. The configured builder root checks both archived deliveries with --check.",
       "head": {
         "argv": [
           "--check"
