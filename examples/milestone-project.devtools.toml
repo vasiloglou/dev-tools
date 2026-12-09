@@ -157,3 +157,7 @@ dest = ".devtools/commit-checks"
 [[sync]]
 source = "examples/components-check.yml"
 dest = ".github/workflows/components-check.yml"
+
+[[sync]]
+source = "skills/review-panel"
+dest = ".claude/skills/review-panel"

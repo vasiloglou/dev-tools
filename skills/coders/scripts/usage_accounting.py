@@ -19,7 +19,6 @@ import tempfile
 HARNESSES = ("codex", "claude")
 BUCKETS = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
 WRITERS = {"codex": "0.174.0-alpha.17", "claude": "2.1.334"}
-CODEX_WRITERS = {"0.173.0", WRITERS["codex"]}
 SHA = re.compile(r"[0-9a-f]{64}")
 MODEL = re.compile(
     r"(?:(?:openai/)?(?:gpt-[0-9][A-Za-z0-9_.-]{0,91}|o[1-9](?:-[A-Za-z0-9_.-]{1,90})?|"
@@ -151,7 +150,7 @@ def counter(usage, key):
 
 
 def codex_observation(payload, metadata, issues):
-    if metadata.get("cli_version") not in CODEX_WRITERS or metadata.get("model_provider") != "openai":
+    if not isinstance(metadata.get("cli_version"), str) or not VERSION.fullmatch(metadata["cli_version"]) or metadata.get("model_provider") != "openai":
         issues["unsupported_source"] += 1
         return None
     response_id, usage = payload.get("response_id"), payload.get("usage")
@@ -176,7 +175,7 @@ def codex_observation(payload, metadata, issues):
 
 
 def claude_observation(row, issues):
-    if row.get("version") != WRITERS["claude"]:
+    if not isinstance(row.get("version"), str) or not VERSION.fullmatch(row["version"]):
         issues["unsupported_source"] += 1
         return None
     message = row.get("message")
@@ -296,6 +295,8 @@ def read_file(harness, path, roots, mappings, start, end, issues, *, window_fing
             continue
         if observation:
             item = normalized(harness, observation, at, basis)
+            if harness == "claude":
+                item["source_version"] = row["version"]
             if harness == "codex":
                 item["source_version"] = metadata["cli_version"]
                 turn = payload.get("root_turn_id") or payload.get("turn_id")
@@ -413,8 +414,6 @@ def merge_capture(journal, repo, roots, observations, start, end, issues):
     ]
     runs = [run for run in dated if run.get("project") == project
             or (run.get("project") is None and run["worktree"] in authorized)]
-    if len(dated) > len(runs):
-        issues["excluded_capture_runs"] += len(dated) - len(runs)
     retired = sum(run["worktree"] not in authorized for run in runs)
     captured = [row for run in runs for row in run["observations"]
                 if wanted_time(row["timestamp"], start, end)]

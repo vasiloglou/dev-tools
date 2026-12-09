@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse review.rounds for the Phase 1 packet, trusted transports and result lifecycle.",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "1af85bea9930422495fad4d3deefbfe9"
+  ],
+  "version": 1,
+  "id": "0273aad1c0c549d9a9615fdb557793c7"
+}

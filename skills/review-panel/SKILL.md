@@ -1,0 +1,34 @@
+---
+name: review-panel
+description: Review one pinned diff or named artifact with a seven-seat read-only panel and synthesize traceable agreement and disagreement.
+---
+
+# Review Panel
+
+Use this skill for a neutral second opinion over one pinned input. Choose Light for a short advisory review or Full for gate-bearing work. The roster is Codex, Claude, Kimi, GLM, Qwen Max, Gemini and DeepSeek. Every seat receives the same frozen authorized packet, cannot edit or run tools, and stays at high effort or lower.
+
+## Run
+
+1. Select the exact reviewed paths or diff and its refs. Freeze the subject and the requested output contract with the shared review helper. Record the profile and the different-harness gate-bearing seat for a governing review.
+2. Obtain the owner's scoped packet grant before dispatch. Resolve each approved seat through the shared coordinator. Refuse when any seat fails initial preflight or the coordinator, packet, effort, transport or safety state is unavailable. Apply holds across profiles. A single-reviewer exception is separately authorized and is never panel coverage.
+3. Use the coordinator's bounded panel runner. It starts at most three seats at once, with the gate-bearing seat in the first group. Keep one attempt per seat. Record start, cessation, refused seats and errors. No fallback route or retry follows automatically.
+4. Preserve the raw answers in the private coordinator and summarize only from admitted completed responses. Keep explicit disagreements distinct from missing or uncertain input.
+
+## Supply an independent gate answer
+
+The local preparation and gate commands require a separately authorized
+coordinator round produced by a qualified runner. Follow the shared [review helper](../process-phase/references/review-tool.md)
+in the milestone workflow. Prepare the canonical brief with `panel-prepare`.
+After a Full round, use `panel-gate` from the same project and with the
+same brief, pinned refs and approved digest. The driving harness determines
+the independent gate seat. Use Light for advisory reviews.
+
+## Synthesize
+
+Prepare a JSON array of comparisons, each with an `id`, a `claim`, and `citations`. Each citation names a `seat`, the answer's `sha256`, a verbatim `quote`, and `stance` of `support` or `refute`. Set `unresolved` on ambiguous groupings. Run the shared helper's local validation command:
+
+```bash
+python3 ../process-phase/scripts/review_tool.py panel-synthesis --round-id ROUND --clusters CLAIMS.json
+```
+
+Resolve the script path relative to the installed skill directory. Configure the authoritative `panel_coordinator` in the project's review helper settings; the command does not accept a report file. The report is advisory. Do not use it instead of coordinator-backed independent gate evidence. Fewer than three completed panel seats is insufficient coverage. A missing or held gate-bearing answer leaves the caller's gate pending. Never submit a review to an external service without the corresponding posting authorization.

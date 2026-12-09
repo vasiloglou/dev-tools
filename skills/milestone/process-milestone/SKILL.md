@@ -28,6 +28,10 @@ directory, read it first. The project owns it; it names the project's review
 instrument, test and gate commands, standing design rules and any
 project-specific record fields, and it governs project-specific matters.
 
+## Phase token recording
+
+Include required private token capture in each numbered phase. Before handing off implementation, follow the arm and live driver check in the process-phase skill. Require its completed-run check before accepting the phase record or advancing, including in auto mode. A missing observation blocks completion.
+
 ## Invocation and authority
 
 Invoke `process-milestone MILESTONE [auto=true|auto=false]`. Accept the shorthand
@@ -132,8 +136,12 @@ For each phase, use `process-phase PHASE MILESTONE` with the effective auto sett
    refactoring, and record/commit under process-phase's contracts.
 4. Audit every criterion against measured evidence. Skipped lanes,
    collection-only checks and missing reviewer results are not completed gates.
-5. Recompute readiness and proceed to the next phase without another permission
-   request when the existing authorization covers it.
+5. Recompute readiness. With auto=true, approval carries forward, but each native
+   implementation phase still needs a fresh driver prompt after arming and a
+   completed measured turn before advancing. A stream controller may launch
+   those driver turns without another owner decision. Without a controller,
+   stop at the prompt boundary and resume on the next owner message. Do not
+   treat auto approval as capture evidence.
 
 If a phase is blocked, name the exact missing input/decision/evidence and continue
 independent work the plan authorizes. Do not bypass a dependency or mark a phase
@@ -152,10 +160,13 @@ without explicit owner authorization for that action. Preserve unrelated user ch
 After all mandatory phases have their own completed gates and records, evaluate
 the milestone's actual exit predicates and impact closure. Perform the required
 independent close review; phase reviews do not substitute for it. Before
-citing any review, run the helper's `status` over the milestone's review
-rounds where they exist: a file it calls unreviewed carries no review
-opinion. Review only within explicitly selected instrument/credential/agent
+citing any legacy review, run the helper's `status` over the milestone's review
+rounds where they exist. Use current coordinator evidence for the panel. Review only within explicitly selected instrument/credential/agent
 authority.
+
+For a panel-required project, use `review-panel` with Full for the plan and
+close review. Verify each named round with the shared `panel-gate` helper
+before citing it. Retain the separate owner ruling on the close.
 
 Sweep inherited and newly discovered questions. Every row is resolved with
 evidence, accepted as an explicit residual, or deferred to a named owner/target.

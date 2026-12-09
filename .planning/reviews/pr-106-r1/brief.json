@@ -1,0 +1,34 @@
+{
+  "base": null,
+  "claims": [
+    "Require a measured implementation turn at phase entry and before completion.",
+    "Keep token evidence private and scoped to the selected project and driver.",
+    "Support recovery after interrupted or superseded turns."
+  ],
+  "created": "2026-12-08T02:47:55.877684+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-106-r1/diff.patch",
+      "sha256": "b69580368438f5ddb0ecacf40e14720e2e1bbad623860a042b36646dc9e98ac4"
+    },
+    {
+      "path": ".planning/milestones/enforce-phase-token-tracking/notes/phase-1-spec.md",
+      "sha256": "45484110a61ab97b123ea178cd625bb872df56eae722954d01286238a95104bf"
+    }
+  ],
+  "head": "5b2f8b48adba284d50a7845600f0de31e17ec8d5",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "d87dd092315d492f29704c3336759f6ce2e60a76",
+    "head": "5b2f8b48adba284d50a7845600f0de31e17ec8d5",
+    "number": 106,
+    "title": "Enforce development token capture in milestone phases",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/106"
+  },
+  "question": "Does this change enforce measured phase token capture, and what behavior does it break?",
+  "subject": "pr",
+  "version": 1
+}

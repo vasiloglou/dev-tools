@@ -60,19 +60,28 @@ if sys.version_info < (3, 11):  # toolchain minimum
 import argparse
 import contextlib
 import datetime
+import fcntl
 import hashlib
+import http.client
 import json
 import os
 import re
+import secrets
 import shlex
 import shutil
+import sqlite3
 import subprocess
 import tempfile
+import time
 import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Lock, Thread
+from typing import Callable, NamedTuple
 
 
 def plugin_root(script: Path):
@@ -84,9 +93,9 @@ def plugin_root(script: Path):
         and (folder / ".claude-plugin" / "plugin.json").is_file() else None
 
 
-def checkout_root() -> Path:
-    """The git checkout that holds the working directory, or the working directory."""
-    here = Path.cwd().resolve()
+def checkout_root(start: Path | None = None) -> Path:
+    """Find the repository containing a path, or use the path outside Git."""
+    here = (start or Path.cwd()).resolve()
     return next((folder for folder in (here, *here.parents) if (folder / ".git").exists()), here)
 
 
@@ -129,6 +138,8 @@ DEFAULT_SETTINGS = {
     # The Claude model for claude -p; an alias such as "opus" or a full model id.
     "claude_model": "opus",
     "max_review_effort": "",
+    "panel_coordinator": {},
+    "panel_policy": "legacy",
     **{name + "_model": "" for name in MODELS},
     # A review still running after this many minutes is stopped and recorded as failed.
     "timeout_minutes": 60,
@@ -182,12 +193,13 @@ class Stop(Exception):
     """The command cannot run; exit 2 with this message."""
 
 
-def load_settings(path: Path = SETTINGS_FILE) -> dict:
+def load_settings(path: Path = SETTINGS_FILE, *, defaults: dict | None = None) -> dict:
     """The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use."""
-    settings = dict(DEFAULT_SETTINGS)
+    settings = dict(DEFAULT_SETTINGS if defaults is None else defaults)
     if path.is_file():
         try:
-            loaded = json.loads(path.read_text(encoding="utf-8"))
+            raw = path.read_bytes()
+            loaded = json.loads(raw.decode("utf-8"))
         except (OSError, UnicodeDecodeError, ValueError) as exc:
             raise Stop(f"{path}: not valid JSON: {exc}")
         if not isinstance(loaded, dict):
@@ -198,9 +210,16 @@ def load_settings(path: Path = SETTINGS_FILE) -> dict:
         for key, value in loaded.items():  # each value has its default's type; a list holds strings
             kind = type(DEFAULT_SETTINGS[key])
             if type(value) is not kind or (kind is list and not all(isinstance(item, str) for item in value)):
-                raise Stop(f"{path}: {key} must be " + {str: "a string", bool: "true or false", int: "a whole number",
+                raise Stop(f"{path}: {key} must be " + {str: "a string", bool: "true or false", int: "a whole number", dict: "an object",
                                                           list: "a list of strings"}[kind])
         settings.update(loaded)
+    panel = settings["panel_coordinator"]
+    if panel and (set(panel) != {"database", "witness", "project"}
+                  or not all(isinstance(value, str) and value for value in panel.values())
+                  or not all(Path(panel[key]).is_absolute() for key in ("database", "witness"))):
+        raise Stop(f"{path}: invalid panel_coordinator")
+    if settings["panel_policy"] not in ("legacy", "required"):
+        raise Stop(f"{path}: panel_policy must be legacy or required")
     if settings["reviewer"] not in ("auto", *REVIEWERS):
         raise Stop(f"{path}: reviewer must be one of auto, {', '.join(REVIEWERS)}")
     ceiling = settings["max_review_effort"]
@@ -212,6 +231,24 @@ def load_settings(path: Path = SETTINGS_FILE) -> dict:
         if settings[name + "_model"] not in ("", model):
             raise Stop(f"{path}: {name}_model must be empty or {model}")
     return settings
+
+
+def load_runtime_settings(root: Path | None = None) -> dict:
+    project_file = checkout_root(root) / ".devtools" / "review_tool.settings.json"
+    if PLUGIN:
+        return load_settings(project_file)
+    settings = load_settings()
+    if project_file.is_file():
+        project_settings = load_settings(project_file, defaults=settings)
+        if project_settings["panel_policy"] == "required":
+            settings["panel_policy"] = "required"
+        settings["panel_coordinator"] = project_settings["panel_coordinator"]
+    return settings
+
+
+def require_legacy_review(settings: dict) -> None:
+    if settings.get("panel_policy") == "required":
+        raise Stop("review-panel is required: use coordinator-backed panel evidence")
 
 
 def now(precise: bool = False) -> str:
@@ -382,14 +419,18 @@ def cmd_brief(args, settings) -> int:
     head = git(root, "rev-parse", "HEAD", check=False).stdout.strip()
     dirty = bool(git(root, "status", "--porcelain", "--untracked-files=no", check=False).stdout.strip())
     diff, pr, tainted = None, None, []
+    base_commit = None
     if args.base:
-        if git(root, "rev-parse", "--verify", "--quiet", args.base + "^{commit}", check=False).returncode:
+        resolved_base = git(root, "rev-parse", "--verify", "--quiet", "--end-of-options",
+                            args.base + "^{commit}", check=False)
+        if resolved_base.returncode:
             raise Stop(f"--base {args.base} is not a commit here")
+        base_commit = resolved_base.stdout.strip()
         # Which files changed, from git itself (-z: no quoting), with renames found whatever
         # diff.renames says. An entry that names a credential file on either side is left out
         # whole, and only the other entries are diffed.
         fixed = ["-c", "diff.noprefix=false", "-c", "diff.mnemonicPrefix=false", "-c", "diff.renames=true"]
-        fields = git(root, *fixed, "diff", "--name-status", "-z", "-M", args.base, "--").stdout.split("\0")
+        fields = git(root, *fixed, "diff", "--name-status", "-z", "-M", base_commit, "--").stdout.split("\0")
         entries, i = [], 0
         while i < len(fields) and fields[i]:
             width = 3 if fields[i][0] in "RC" else 2
@@ -400,7 +441,7 @@ def cmd_brief(args, settings) -> int:
         diff = ""
         if kept:
             diff = git(root, *fixed, "diff", "--no-color", "--no-ext-diff", "-M", "--src-prefix=a/",
-                       "--dst-prefix=b/", args.base, "--", *[":(literal)" + p for p in kept]).stdout
+                       "--dst-prefix=b/", base_commit, "--", *[":(literal)" + p for p in kept]).stdout
             diff, more = without_secrets(diff)
             tainted += more
         untracked = git(root, "ls-files", "--others", "--exclude-standard", "-z").stdout.split("\0")
@@ -411,7 +452,8 @@ def cmd_brief(args, settings) -> int:
     if args.pr is not None:
         pr = pr_view(args.pr)
         diff, tainted = without_secrets(run_gh(["pr", "diff", str(args.pr)]))
-        if pr_view(args.pr)["head"] != pr["head"]:
+        current_pr = pr_view(args.pr)
+        if any(current_pr[key] != pr[key] for key in ("base", "head")):
             raise Stop(f"PR #{args.pr} moved while the brief was written: write it again")
     for rel in args.file:
         add(rel, named=True)
@@ -430,6 +472,7 @@ def cmd_brief(args, settings) -> int:
         "head": head,
         "dirty": dirty,
         "base": args.base,
+        "base_commit": base_commit,
         "pr": pr,
         "files": files,
         "deleted": deleted,
@@ -442,7 +485,8 @@ def cmd_brief(args, settings) -> int:
     for rel in left_out:
         print(f"left out: {rel} (a credential file, or a rename of one)")
     print(f"wrote {args.dir}/BRIEF.md: {len(files):d} files, SHA-256 {sha256(out / 'BRIEF.md')}")
-    print(f"next: review_tool.py run {args.dir}")
+    next_command = "panel-prepare" if settings.get("panel_policy") == "required" else "run"
+    print(f"next: review_tool.py {next_command} {args.dir}")
     return 0
 
 
@@ -616,6 +660,7 @@ def preconditions(name: str) -> list[str]:
 
 
 def cmd_run(args, settings) -> int:
+    require_legacy_review(settings)
     root = repo_root()
     out, brief = load_brief(args.dir)
     run = read_json(out / "run.json")
@@ -1001,6 +1046,1322 @@ def watch(root: Path, out: Path, journal=None) -> int:
 
 # --- status ----------------------------------------------------------------------------
 
+PANEL_SEATS = ("codex", "claude", "kimi", "glm", "qwen", "gemini", "deepseek")
+PANEL_PROFILES = ("light", "full")
+PANEL_PURPOSES = ("project_panel", "single_reviewer_exception", "qualification", "panel_verification")
+PANEL_FIXTURES = {"qualification-v1": 64, "capacity-v1": 16_384}
+PANEL_CLI_DRIVERS = ("codex", "claude", "kimi", "gemini")
+PANEL_OPENROUTER = "https://openrouter.ai/api/v1/chat/completions"
+PANEL_ENDPOINTS = {
+    "codex": "https://chatgpt.com", "claude": "https://api.anthropic.com",
+    "kimi": "https://api.kimi.com", "gemini": "https://generativelanguage.googleapis.com",
+    "glm": API_ROUTES["glm"][0], "qwen": PANEL_OPENROUTER, "deepseek": PANEL_OPENROUTER,
+}
+
+
+def panel_json(value) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                      allow_nan=False).encode("utf-8")
+
+
+def panel_digest(value: bytes) -> str:
+    return hashlib.sha256(value).hexdigest()
+
+
+class PanelRefusal(Stop):
+    """Stable refusal reason, optionally tied to one roster seat."""
+
+    def __init__(self, reason: str, seat: str = ""):
+        super().__init__(reason)
+        self.reason = reason
+        self.seat = seat
+
+
+class FrozenPacket(NamedTuple):
+    payload: bytes
+    sha256: str
+    inventory: bytes
+    profile: str
+    answer_contract: bytes
+    fixture_id: str = ""
+    root: Path | None = None
+
+    def verify(self) -> None:
+        if panel_digest(self.payload) != self.sha256:
+            raise PanelRefusal("unsafe_input")
+        try:
+            content = json.loads(self.payload)
+            if (content["profile"] != self.profile
+                    or panel_json(content["answer_contract"]) != self.answer_contract
+                    or content["answer_instruction"] != panel_answer_instruction(self.answer_contract)
+                    or panel_json(content.get("subject_inventory", {})) != self.inventory):
+                raise PanelRefusal("unsafe_input")
+        except (KeyError, ValueError, TypeError) as error:
+            raise PanelRefusal("unsafe_input") from error
+        if self.root is not None:
+            panel_subject(self.root, json.loads(self.inventory))
+
+
+def panel_answer_contract(contract) -> bytes:
+    if not isinstance(contract, dict):
+        raise PanelRefusal("answer_contract_invalid")
+    form = contract.get("form")
+    if form == "text" and set(contract) == {"form"}:
+        return panel_json(contract)
+    if form == "dedup_json" and contract == {"form": form, "schema": "existing_dedup_v1"}:
+        return panel_json(contract)
+    tokens = contract.get("allowed_verdicts")
+    if (form == "text_final_verdict" and set(contract) == {"form", "allowed_verdicts"}
+            and isinstance(tokens, list) and tokens
+            and all(isinstance(token, str) and token.strip() == token
+                    and token and len(token.splitlines()) == 1 for token in tokens)
+            and len(set(tokens)) == len(tokens)):
+        return panel_json(contract)
+    raise PanelRefusal("answer_contract_invalid")
+
+
+
+def panel_answer_instruction(contract: bytes) -> str:
+    rules = json.loads(contract)
+    if rules["form"] == "text":
+        return "Return one nonempty plain-text response."
+    if rules["form"] == "text_final_verdict":
+        values = ", ".join("VERDICT: " + token for token in rules["allowed_verdicts"])
+        return "End with exactly one of these lines, with no formatting: " + values
+    return "Return exactly one fenced JSON audit object matching the packet's inventory and checksum."
+
+def panel_subject(root: Path, inventory: dict) -> None:
+    for ref, oid in inventory["refs"].items():
+        resolved = git(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}", check=False)
+        if resolved.returncode or resolved.stdout.strip() != oid:
+            raise PanelRefusal("stale_subject")
+    for label, expected in inventory["files"].items():
+        rel = Path(label)
+        path = root / rel
+        try:
+            if (rel.is_absolute() or ".." in rel.parts or path.resolve() != path
+                    or looks_secret(label) or not path.is_file() or sha256(path) != expected):
+                raise PanelRefusal("stale_subject")
+        except OSError as error:
+            raise PanelRefusal("stale_subject") from error
+
+
+def freeze_panel_packet(root: Path, round_dir: Path, brief: dict) -> FrozenPacket:
+    """Bind the canonical review brief, its pinned subject, and the caller's answer shape."""
+    profile = brief.get("panel_profile")
+    if profile not in PANEL_PROFILES:
+        raise PanelRefusal("unsafe_input")
+    contract = panel_answer_contract(brief.get("answer_contract"))
+    root = root.resolve()
+    inventory = {"files": {row["path"]: row["sha256"] for row in brief["files"]}, "refs": {}}
+    # Commit IDs in an ordinary brief are already pinned. A caller can additionally bind moving refs.
+    for oid in (brief.get("base_commit") or brief.get("base"), brief.get("head")):
+        if oid:
+            if not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", oid):
+                raise PanelRefusal("unsafe_input")
+            inventory["refs"][oid] = oid
+    panel_refs = brief.get("panel_refs", {})
+    if not isinstance(panel_refs, dict):
+        raise PanelRefusal("unsafe_input")
+    for ref, oid in panel_refs.items():
+        if not re.fullmatch(r"refs/[A-Za-z0-9_./-]+", ref) or not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", oid):
+            raise PanelRefusal("unsafe_input")
+        inventory["refs"][ref] = oid
+    if brief.get("subject") in DIFF_SUBJECTS and not panel_refs:
+        raise PanelRefusal("unsafe_input")
+    for label in inventory["files"]:
+        path = root / label
+        if Path(label).is_absolute() or path.resolve() != path or looks_secret(label):
+            raise PanelRefusal("unsafe_input")
+    panel_subject(root, inventory)
+    try:
+        represented = json.loads(bound_packet(root, round_dir, brief))
+    except (Stop, OSError, ValueError) as error:
+        raise PanelRefusal("unsafe_input") from error
+    if any(re.search(r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|(?:sk-ant-|sk-or-v1-)[A-Za-z0-9_-]{16,}", row["text"])
+           for row in represented["files"]):
+        raise PanelRefusal("unsafe_input")
+    subject_data = {"review": represented, "subject_inventory": inventory, "profile": profile,
+                    "answer_contract": json.loads(contract), "answer_instruction": panel_answer_instruction(contract)}
+    if brief.get("pr"):
+        subject_data["pull_request"] = {key: brief["pr"][key] for key in ("number", "url", "base", "head")}
+    payload = panel_json(subject_data)
+    return FrozenPacket(payload, panel_digest(payload), panel_json(inventory), profile, contract, root=root)
+
+
+def panel_fixture(fixture_id: str, profile: str) -> FrozenPacket:
+    if fixture_id not in PANEL_FIXTURES or profile not in PANEL_PROFILES:
+        raise PanelRefusal("unsafe_input")
+    contract = panel_answer_contract({"form": "text_final_verdict", "allowed_verdicts": ["READY", "REVISE"]})
+    payload = panel_json({"profile": profile, "answer_contract": json.loads(contract),
+                          "answer_instruction": panel_answer_instruction(contract), "review": {"question": "Review this synthetic fixture and state your verdict.",
+                                     "files": [{"path": "synthetic.txt", "text": "a" * PANEL_FIXTURES[fixture_id]}]}})
+    return FrozenPacket(payload, panel_digest(payload), b"{}", profile, contract, fixture_id)
+
+
+class RoutePin(NamedTuple):
+    seat: str
+    transport: str
+    endpoint: str
+    backend: str | None
+    model: str
+    credential_mode: str
+    client_version: str
+    adapter_digest: str
+    launcher_digest: str
+    policy_digest: str
+    hard_bytes: int
+    effort_contract_digest: str = ""
+    cli_driver: str = ""
+
+    def driver(self) -> str:
+        """A replacement can reuse a native CLI while preserving the seat's history."""
+        return self.cli_driver or self.seat
+
+    def effort(self, profile: str) -> str:
+        if profile not in PANEL_PROFILES:
+            raise PanelRefusal("route_unqualified", self.seat)
+        return "medium" if profile == "light" and self.driver() in ("codex", "claude") else "high"
+
+    def digest(self) -> str:
+        self.validate()
+        recipe = self._asdict()
+        if not self.cli_driver:
+            del recipe["cli_driver"]
+        return panel_digest(panel_json({"version": 1, "recipe": recipe,
+                                        "effort": {profile: self.effort(profile) for profile in PANEL_PROFILES}}))
+
+    def validate(self) -> None:
+        expected_transport = "api" if self.seat in API_ROUTES and not self.cli_driver else "cli"
+        if (self.seat not in PANEL_SEATS or self.transport != expected_transport
+                or (self.cli_driver and (self.seat not in API_ROUTES or self.cli_driver not in PANEL_CLI_DRIVERS))
+                or self.endpoint != PANEL_ENDPOINTS.get(self.driver())
+                or (self.transport == "api" and self.seat in ("qwen", "deepseek")) != bool(self.backend)
+                or not self.model or not self.credential_mode or not self.client_version
+                or type(self.hard_bytes) is not int or self.hard_bytes < 1
+                or (self.effort_contract_digest and not re.fullmatch(r"[a-f0-9]{64}", self.effort_contract_digest))
+                or not all(re.fullmatch(r"[a-f0-9]{64}", digest) for digest in
+                           (self.adapter_digest, self.launcher_digest, self.policy_digest))):
+            raise PanelRefusal("route_unqualified", self.seat)
+
+
+class PanelRecipient(NamedTuple):
+    seat: str
+    pin_digest: str
+    seat_generation: int
+    transport: str
+    endpoint: str
+    serving_backend: str | None
+    model: str
+    native_effort: str
+
+
+class PanelAuthorization(NamedTuple):
+    round_id: str
+    purpose: str
+    packet_sha256: str
+    profile: str
+    recipients: tuple[PanelRecipient, ...]
+    gate_bearing: str = ""
+
+
+class QualificationAuthorization(NamedTuple):
+    grant: PanelAuthorization
+    fixture_id: str
+    byte_count: int
+    probe_ceiling: int
+    offline_digests: tuple[tuple[str, str], ...]
+    incidents: tuple[tuple[str, str], ...] = ()
+
+
+class SeatAdmission(NamedTuple):
+    grant: PanelAuthorization
+    recipient: PanelRecipient
+    pin: RoutePin
+    coordinator: PanelCoordinator
+    transport: PanelTransport
+    limit: int
+    incident: str = ""
+
+
+class PanelSeatOutcome(NamedTuple):
+    reviewer: str
+    status: str
+    reason: str | None
+
+
+class PreflightResult(NamedTuple):
+    admissions: tuple[SeatAdmission, ...]
+    outcomes: tuple[PanelSeatOutcome, ...]
+
+
+class PanelTransport(NamedTuple):
+    """A trusted, pin-bound adapter owned by the coordinator, never by a review brief."""
+
+    pin_digest: str
+    available: Callable[[], bool]
+    project: Callable[[bytes, PanelRecipient], PanelProjection]
+    send: Callable[[PanelProjection, float], PanelResponse]
+
+
+class PanelProjection(NamedTuple):
+    payload: bytes
+    endpoint: str
+    backend: str | None
+    model: str
+    effort: str
+    policy_digest: str
+    tools: tuple[str, ...] = ()
+
+
+class PanelGateEvidence(NamedTuple):
+    purpose: str
+    packet_sha256: str
+    completed: tuple[str, ...]
+    roster_size: int
+    answer: str
+
+
+class PanelResponse(NamedTuple):
+    status: str
+    model: str | None
+    backend: str | None
+    effort: str | None
+    policy_digest: str | None
+    packet_sha256: str | None
+    answer: str = ""
+    tool_requested: bool = False
+    effort_evidence: str | None = None
+
+
+class PanelCoordinator:
+    """Serialize one project's admissions and seat holds with a separate rollback witness."""
+
+    def __init__(self, database: Path, witness: Path, project: str):
+        self.database = database.resolve()
+        self.witness = witness.resolve()
+        if self.database.parent == self.witness.parent or not project:
+            raise PanelRefusal("safety_state_unavailable")
+        self.project = project
+        self.lock = self.database.with_suffix(".lock")
+
+    @contextlib.contextmanager
+    def transaction(self, *, initialize: bool = False, read_only: bool = False):
+        # Readers use the same lock so an intervening witness write is never mistaken for rollback.
+        if not initialize and not self.lock.is_file():
+            raise PanelRefusal("safety_state_unavailable")
+        try:
+            lock_mode = "rb" if read_only else ("x+b" if initialize else "r+b")
+            with self.lock.open(lock_mode) as lock:
+                fcntl.flock(lock, fcntl.LOCK_SH if read_only else fcntl.LOCK_EX)
+                if initialize and (self.database.exists() or self.witness.exists()):
+                    raise PanelRefusal("safety_state_unavailable")
+                mode = "ro" if read_only else ("rwc" if initialize else "rw")
+                with contextlib.closing(sqlite3.connect(self.database.as_uri() + f"?mode={mode}", uri=True)) as db:
+                    db.execute("BEGIN" if read_only else "BEGIN IMMEDIATE")
+                    if initialize:
+                        db.execute("CREATE TABLE state (singleton INTEGER PRIMARY KEY, value BLOB NOT NULL)")
+                        state = {"project": self.project, "activated": False, "revision": 0, "rounds": {}, "authorizations": {},
+                                 "seats": {s: {"generation": 0, "hold": "", "selected": "", "pins": {}}
+                                           for s in PANEL_SEATS}}
+                        previous = None
+                    else:
+                        previous, = db.execute("SELECT value FROM state WHERE singleton=1").fetchone()
+                        state = json.loads(previous)
+                        previous_witness = self.witness.read_bytes()
+                        if (state["project"] != self.project
+                                or previous_witness != self.witness_bytes(state, previous)):
+                            raise PanelRefusal("safety_state_unavailable")
+                    yield state
+                    if panel_json(state) != previous:
+                        if read_only:
+                            raise PanelRefusal("safety_state_unavailable")
+                        if previous is not None:
+                            state["predecessor_witness"] = panel_digest(previous_witness)
+                        state["revision"] += 1
+                        raw = panel_json(state)
+                        db.execute("INSERT OR REPLACE INTO state VALUES (1, ?)", (raw,))
+                        db.commit()
+                        self.write_witness(self.witness_bytes(state, raw))
+        except (OSError, ValueError, sqlite3.Error, TypeError, KeyError) as error:
+            raise PanelRefusal("safety_state_unavailable") from error
+
+    def witness_bytes(self, state: dict, raw: bytes) -> bytes:
+        return panel_json({"project": self.project, "revision": state["revision"], "sha256": panel_digest(raw)})
+
+    def write_witness(self, value: bytes) -> None:
+        fd, name = tempfile.mkstemp(dir=self.witness.parent)
+        try:
+            with os.fdopen(fd, "wb") as file:
+                file.write(value)
+                file.flush()
+                os.fsync(file.fileno())
+            os.replace(name, self.witness)
+        finally:
+            Path(name).unlink(missing_ok=True)
+
+    def initialize(self, *, owner_ruling: str) -> None:
+        if not owner_ruling:
+            raise PanelRefusal("authorization_invalid")
+        with self.transaction(initialize=True) as state:
+            state["initial_ruling"] = owner_ruling
+
+    def recover_witness(self, *, owner_ruling: str) -> None:
+        """Advance only an authenticated one-commit interruption, without erasing holds."""
+        if not owner_ruling:
+            raise PanelRefusal("authorization_invalid")
+        try:
+            with self.lock.open("r+b") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                with contextlib.closing(sqlite3.connect(self.database.as_uri() + "?mode=ro", uri=True)) as db:
+                    raw, = db.execute("SELECT value FROM state WHERE singleton=1").fetchone()
+                state = json.loads(raw)
+                old_raw = self.witness.read_bytes()
+                old = json.loads(old_raw)
+                if (state["project"] != self.project or old["project"] != self.project
+                        or state["revision"] != old["revision"] + 1
+                        or state.get("predecessor_witness") != panel_digest(old_raw)):
+                    raise PanelRefusal("safety_state_unavailable")
+                self.write_witness(self.witness_bytes(state, raw))
+        except (OSError, ValueError, sqlite3.Error, TypeError, KeyError) as error:
+            raise PanelRefusal("safety_state_unavailable") from error
+        with self.transaction() as recovered:
+            if recovered["revision"] != state["revision"]:
+                raise PanelRefusal("safety_state_unavailable")
+            recovered["last_witness_recovery"] = {"owner_ruling": owner_ruling, "revision": state["revision"]}
+
+    def authorize(self, grant: PanelAuthorization, *, owner_ruling: str,
+                  qualification: QualificationAuthorization | None = None) -> None:
+        """Persist the approved packet and exact purpose at the trusted owner boundary."""
+        if (not owner_ruling or (grant.purpose == "qualification") != (qualification is not None)
+                or qualification is not None and qualification.grant != grant):
+            raise PanelRefusal("authorization_invalid")
+        with self.transaction() as state:
+            grants = state.setdefault("authorizations", {})
+            if grant.round_id in grants or grant.round_id in state["rounds"]:
+                raise PanelRefusal("authorization_invalid")
+            grants[grant.round_id] = {
+                "digest": panel_digest(panel_json((grant, qualification))), "owner_ruling": owner_ruling,
+            }
+
+    def record_offline(self, pin: RoutePin, profile: str, evidence: str, *, owner_ruling: str) -> None:
+        pin.effort(profile)
+        if not owner_ruling or not re.fullmatch(r"[a-f0-9]{64}", evidence):
+            raise PanelRefusal("authorization_invalid")
+        with self.transaction() as state:
+            seat = state["seats"][pin.seat]
+            records = seat["pins"].setdefault(pin.digest(), {})
+            previous = records.get(profile, {})
+            if previous.get("offline") == evidence and previous.get("generation") == seat["generation"]:
+                return
+            records[profile] = {"offline": evidence, "generation": seat["generation"], "owner_ruling": owner_ruling}
+
+    def accept_pin(self, pin: RoutePin, generation: int, evidence_rounds: dict[str, str],
+                   *, owner_ruling: str, incident: str = "") -> None:
+        """Only the coordinator's owner channel may select or readmit a pin."""
+        if not owner_ruling or set(evidence_rounds) != set(PANEL_PROFILES):
+            raise PanelRefusal("authorization_invalid")
+        digest = pin.digest()
+        with self.transaction() as state:
+            seat = state["seats"][pin.seat]
+            if seat["generation"] != generation or seat["hold"] != incident:
+                raise PanelRefusal("seat_held_or_superseded", pin.seat)
+            records = seat["pins"].get(digest, {})
+            for profile, round_id in evidence_rounds.items():
+                round_ = state["rounds"].get(round_id, {})
+                evidence = round_.get("qualification", {}).get(pin.seat, {})
+                profile_record = records.get(profile, {})
+                if (round_.get("purpose") != "qualification" or round_.get("eligibility") != "eligible"
+                        or evidence.get("generation") != generation or evidence.get("pin") != digest
+                        or evidence.get("profile") != profile or evidence.get("incident") != incident
+                        or evidence.get("offline") != profile_record.get("offline")
+                        or not evidence.get("capacity")):
+                    raise PanelRefusal("route_unqualified", pin.seat)
+                profile_record.update(capacity=evidence["capacity"], accepted_round=round_id)
+            if (seat["selected"] and seat["selected"] != digest) or incident:
+                seat["generation"] += 1
+                state["activated"] = False
+            seat.update(selected=digest, hold="", owner_ruling=owner_ruling)
+
+    def activate(self, verification_rounds: dict[str, str], *, owner_ruling: str) -> None:
+        if not owner_ruling or set(verification_rounds) != set(PANEL_PROFILES):
+            raise PanelRefusal("authorization_invalid")
+        with self.transaction() as state:
+            for profile, round_id in verification_rounds.items():
+                round_ = state["rounds"].get(round_id, {})
+                if (round_.get("purpose") != "panel_verification" or round_.get("profile") != profile
+                        or round_.get("eligibility") != "eligible"):
+                    raise PanelRefusal("route_unqualified")
+                for seat_id in PANEL_SEATS:
+                    seat = state["seats"][seat_id]
+                    if (seat["hold"] or round_["seats"].get(seat_id) != seat["generation"]
+                            or round_["attempts"].get(seat_id, {}).get("status") != "completed"):
+                        raise PanelRefusal("route_unqualified", seat_id)
+            state["activated"] = True
+            state["activation_ruling"] = owner_ruling
+
+    def incident(self, state: dict, round_id: str, seat_id: str, reason: str) -> None:
+        seat = state["seats"][seat_id]
+        seat["generation"] += 1
+        seat["hold"] = f"{round_id}/{seat_id}/{seat['generation']}"
+        state["activated"] = False
+        state["rounds"][round_id].update(eligibility="held", incident=seat["hold"], reason=reason)
+
+
+def panel_recipient(pin: RoutePin, generation: int, profile: str) -> PanelRecipient:
+    return PanelRecipient(pin.seat, pin.digest(), generation, pin.transport, pin.endpoint, pin.backend,
+                          pin.model, pin.effort(profile))
+
+
+def panel_check(state: dict, admission: SeatAdmission, packet: FrozenPacket,
+                qualification: QualificationAuthorization | None = None) -> None:
+    grant, recipient, pin = admission.grant, admission.recipient, admission.pin
+    seat = state["seats"][recipient.seat]
+    if (seat["generation"] != recipient.seat_generation
+            or seat["hold"] != admission.incident or (seat["hold"] and grant.purpose != "qualification")):
+        raise PanelRefusal("seat_held_or_superseded", recipient.seat)
+    record = seat["pins"].get(recipient.pin_digest, {}).get(grant.profile, {})
+    if grant.purpose == "qualification":
+        if qualification is None:
+            qualification = state["rounds"][grant.round_id]["qualification_grant"]
+            offline, probe_ceiling = qualification["offline"], qualification["ceiling"]
+        else:
+            offline, probe_ceiling = dict(qualification.offline_digests), qualification.probe_ceiling
+        if (record.get("offline") != offline.get(recipient.seat)
+                or not record.get("offline") or record.get("generation") != seat["generation"]):
+            raise PanelRefusal("route_unqualified", recipient.seat)
+        capacity = probe_ceiling
+    else:
+        if (not record.get("capacity") or seat["selected"] != recipient.pin_digest
+                or (grant.purpose in ("project_panel", "single_reviewer_exception") and not state["activated"])):
+            raise PanelRefusal("route_unqualified", recipient.seat)
+        capacity = record["capacity"]
+    if len(packet.payload) > min(pin.hard_bytes, capacity, admission.limit):
+        raise PanelRefusal("packet_too_large", recipient.seat)
+    if not admission.transport.available():
+        raise PanelRefusal("route_unavailable", recipient.seat)
+
+
+def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthorization,
+                    qualification: QualificationAuthorization | None = None) -> PreflightResult:
+    packet.verify()
+    if grant.purpose in ("qualification", "panel_verification"):
+        if (packet.root is not None or packet.fixture_id not in PANEL_FIXTURES
+                or packet != panel_fixture(packet.fixture_id, grant.profile)):
+            raise PanelRefusal("authorization_invalid")
+    elif packet.root is None:
+        raise PanelRefusal("authorization_invalid")
+    coordinator = settings["coordinator"]
+    recipients = grant.recipients
+    seats = [r.seat for r in recipients]
+    if (grant.purpose not in PANEL_PURPOSES or grant.profile != packet.profile
+            or grant.packet_sha256 != packet.sha256 or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", grant.round_id)
+            or len(set(seats)) != len(seats) or not set(seats).issubset(PANEL_SEATS)
+            or (grant.purpose in ("project_panel", "single_reviewer_exception") and packet.fixture_id)
+            or (grant.purpose in ("project_panel", "panel_verification") and set(seats) != set(PANEL_SEATS))
+            or (grant.purpose == "single_reviewer_exception" and (len(seats) != 1 or grant.gate_bearing not in seats))
+            or (grant.gate_bearing and grant.gate_bearing not in ("codex", "claude"))
+            or (grant.purpose == "qualification" and (qualification is None or len(seats) not in (1, 7)))
+            or (grant.purpose == "panel_verification" and not packet.fixture_id)):
+        raise PanelRefusal("authorization_invalid")
+    admissions, refusals = [], {}
+    with coordinator.transaction() as state:
+        authorization = state.get("authorizations", {}).get(grant.round_id, {})
+        if (grant.round_id in state["rounds"]
+                or authorization.get("digest") != panel_digest(panel_json((grant, qualification)))):
+            raise PanelRefusal("authorization_invalid")
+        round_ = {"purpose": grant.purpose, "profile": grant.profile, "packet": grant.packet_sha256,
+                  "seats": {r.seat: r.seat_generation for r in recipients},
+                  "root": str(packet.root) if packet.root is not None else None, "gate_bearing": grant.gate_bearing,
+                  "inventory": json.loads(packet.inventory),
+                  "recipients": {r.seat: r._asdict() for r in recipients}, "attempts": {},
+                  "eligibility": "pending", "qualification": {}}
+        if qualification is not None:
+            round_["qualification_grant"] = {"offline": dict(qualification.offline_digests),
+                                              "ceiling": qualification.probe_ceiling}
+        state["rounds"][grant.round_id] = round_
+        for recipient in recipients:
+            seat = recipient.seat
+            try:
+                pin = settings["pins"].get(seat)
+                adapter = settings["transports"].get(seat)
+                if not pin or not adapter:
+                    raise PanelRefusal("route_unqualified", seat)
+                if recipient != panel_recipient(pin, recipient.seat_generation, grant.profile):
+                    raise PanelRefusal("authorization_invalid", seat)
+                if adapter.pin_digest != recipient.pin_digest:
+                    raise PanelRefusal("control_mismatch", seat)
+                incident = dict(qualification.incidents).get(seat, "") if qualification else ""
+                admission = SeatAdmission(grant, recipient, pin, coordinator, adapter, pin.hard_bytes, incident)
+                panel_check(state, admission, packet, qualification)
+                admissions.append(admission)
+            except PanelRefusal as error:
+                refusals[seat] = error.reason
+                if error.reason == "control_mismatch":
+                    coordinator.incident(state, grant.round_id, seat, error.reason)
+        if refusals:
+            if round_["eligibility"] != "held":
+                round_["eligibility"] = "refused"
+            outcomes = tuple(PanelSeatOutcome(seat, "refused", refusals.get(seat, "round_preflight_failed"))
+                             for seat in seats)
+            round_["attempts"] = {out.reviewer: {"status": out.status, "reason": out.reason} for out in outcomes}
+            return PreflightResult((), outcomes)
+    return PreflightResult(tuple(admissions), ())
+
+
+def preflight_panel_round(packet: FrozenPacket, *, settings: dict,
+                          authorization: PanelAuthorization) -> PreflightResult:
+    if authorization.purpose not in ("project_panel", "single_reviewer_exception") or packet.root is None:
+        raise PanelRefusal("authorization_invalid")
+    return _panel_preflight(packet, settings=settings, grant=authorization)
+
+
+def preflight_synthetic_qualification(fixture_id: str, *, settings: dict,
+                                      authorization: QualificationAuthorization) -> PreflightResult:
+    grant = authorization.grant
+    packet = panel_fixture(fixture_id, grant.profile)
+    if (grant.purpose != "qualification" or fixture_id != authorization.fixture_id
+            or len(packet.payload) != authorization.byte_count or type(authorization.probe_ceiling) is not int
+            or not len(packet.payload) <= authorization.probe_ceiling):
+        raise PanelRefusal("authorization_invalid")
+    return _panel_preflight(packet, settings=settings, grant=grant, qualification=authorization)
+
+
+def preflight_panel_verification(fixture_id: str, *, settings: dict,
+                                 authorization: PanelAuthorization) -> PreflightResult:
+    if authorization.purpose != "panel_verification":
+        raise PanelRefusal("authorization_invalid")
+    return _panel_preflight(panel_fixture(fixture_id, authorization.profile), settings=settings, grant=authorization)
+
+
+def panel_answer(packet: FrozenPacket, raw: str) -> bool:
+    if not isinstance(raw, str) or not raw.strip() or "\0" in raw:
+        return False
+    contract = json.loads(packet.answer_contract)
+    if contract["form"] == "text":
+        return True
+    if contract["form"] == "text_final_verdict":
+        return raw.rstrip().splitlines()[-1] in {"VERDICT: " + token for token in contract["allowed_verdicts"]}
+    matches = re.fullmatch(r"\s*```json\s*\n(.*?)\n```\s*", raw, re.S)
+    if not matches:
+        return False
+    try:
+        answer = json.loads(matches[1])
+        files = json.loads(packet.payload)["review"]["files"]
+        audit = json.loads(files[0]["text"])
+        rows = answer["rows"]
+        return (answer["packet_sha256"] == audit["packet_sha256"]
+                and isinstance(rows, list) and all(isinstance(row, dict) for row in rows))
+    except (KeyError, ValueError, TypeError, IndexError):
+        return False
+
+
+def panel_response(packet: FrozenPacket, admission: SeatAdmission, result: PanelResponse) -> PanelSeatOutcome:
+    seat = admission.recipient.seat
+    if result.tool_requested or (result.policy_digest is not None and result.policy_digest != admission.pin.policy_digest):
+        return PanelSeatOutcome(seat, "invalid_response", "boundary_violation")
+    if (result.model is not None and result.model != admission.recipient.model
+            or result.backend is not None and result.backend != admission.recipient.serving_backend):
+        return PanelSeatOutcome(seat, "invalid_response", "identity_unverified")
+    if result.effort != admission.recipient.native_effort:
+        return PanelSeatOutcome(seat, "invalid_response", "effort_unverified")
+    if result.policy_digest is None or result.packet_sha256 != packet.sha256:
+        return PanelSeatOutcome(seat, "invalid_response", "evidence_missing")
+    if result.status != "completed":
+        status = {"timeout": "deadline_exceeded", "interrupted": "interrupted",
+                  "provider_error": "transport_failed"}.get(result.status)
+        return PanelSeatOutcome(seat, result.status, status) if status else PanelSeatOutcome(seat, "invalid_response", "answer_invalid")
+    if result.model != admission.recipient.model or result.backend != admission.recipient.serving_backend:
+        return PanelSeatOutcome(seat, "invalid_response", "identity_unverified")
+    if not panel_answer(packet, result.answer):
+        return PanelSeatOutcome(seat, "invalid_response", "answer_invalid")
+    return PanelSeatOutcome(seat, "completed", None)
+
+
+PANEL_CONTROL_FAILURES = {"boundary_violation", "identity_unverified", "effort_unverified",
+                          "evidence_missing", "control_mismatch"}
+
+
+def review_frozen_packet(packet: FrozenPacket, *, admission: SeatAdmission,
+                         timeout_seconds: float) -> PanelSeatOutcome:
+    seat = admission.recipient.seat
+    grant = admission.grant
+    coordinator = admission.coordinator
+    if not 0 < timeout_seconds <= 3600:
+        raise PanelRefusal("authorization_invalid", seat)
+    with coordinator.transaction() as state:
+        round_ = state["rounds"].get(grant.round_id)
+        if (not round_ or round_["eligibility"] != "pending" or seat in round_["attempts"]
+                or round_["packet"] != packet.sha256 or round_["purpose"] != grant.purpose
+                or round_["profile"] != grant.profile
+                or round_["root"] != (str(packet.root) if packet.root is not None else None)
+                or round_["recipients"].get(seat) != admission.recipient._asdict()
+                or admission.transport.pin_digest != admission.recipient.pin_digest
+                or admission.pin.digest() != admission.recipient.pin_digest):
+            raise PanelRefusal("authorization_invalid", seat)
+        try:
+            packet.verify()
+            panel_check(state, admission, packet)
+            prepared = admission.transport.project(packet.payload, admission.recipient)
+            expected = PanelProjection(packet.payload, admission.pin.endpoint, admission.pin.backend,
+                                       admission.pin.model, admission.recipient.native_effort,
+                                       admission.pin.policy_digest)
+            if prepared != expected:
+                raise PanelRefusal("control_mismatch", seat)
+        except PanelRefusal as error:
+            outcome = PanelSeatOutcome(seat, "refused", error.reason)
+            if error.reason in PANEL_CONTROL_FAILURES:
+                coordinator.incident(state, grant.round_id, seat, error.reason)
+            elif error.reason == "stale_subject":
+                round_["eligibility"] = "stale"
+            elif (error.reason != "route_unavailable" or
+                  not any(attempt.get("started") for attempt in round_["attempts"].values())):
+                round_["eligibility"] = "held" if round_["attempts"] else "refused"
+            round_["attempts"][seat] = outcome._asdict()
+            return outcome
+        round_["attempts"][seat] = {"status": "started", "started": True}
+    try:
+        response = admission.transport.send(prepared, timeout_seconds)
+        outcome = panel_response(packet, admission, response)
+    except (OSError, ValueError, http.client.HTTPException, subprocess.SubprocessError) as error:
+        response = None
+        if isinstance(error, (TimeoutError, subprocess.TimeoutExpired)):
+            outcome = PanelSeatOutcome(seat, "timeout", "deadline_exceeded")
+        else:
+            outcome = PanelSeatOutcome(seat, "provider_error", "transport_failed")
+    with coordinator.transaction() as state:
+        round_ = state["rounds"][grant.round_id]
+        if round_["attempts"][seat]["status"] != "started":
+            if outcome.reason in PANEL_CONTROL_FAILURES:
+                coordinator.incident(state, grant.round_id, seat, outcome.reason)
+            previous = round_["attempts"][seat]
+            return PanelSeatOutcome(seat, previous["status"], previous.get("reason"))
+        if outcome.reason in PANEL_CONTROL_FAILURES:
+            coordinator.incident(state, grant.round_id, seat, outcome.reason)
+        elif state["seats"][seat]["generation"] != admission.recipient.seat_generation:
+            round_["eligibility"] = "held"
+            outcome = PanelSeatOutcome(seat, "invalid_response", "seat_held_or_superseded")
+        elif round_["eligibility"] == "held" and outcome.status == "completed":
+            outcome = PanelSeatOutcome(seat, "invalid_response", "round_halted")
+        elif outcome.status == "interrupted" and round_["eligibility"] == "pending":
+            round_["eligibility"] = "interrupted"
+        if outcome.status == "completed":
+            try:
+                packet.verify()
+            except PanelRefusal as error:
+                outcome = PanelSeatOutcome(seat, "invalid_response", error.reason)
+                if round_["eligibility"] == "pending":
+                    round_["eligibility"] = "stale"
+        attempt = outcome._asdict() | {"started": True}
+        if outcome.status == "completed":
+            attempt["answer"] = response.answer
+            attempt["effort_evidence"] = response.effort_evidence
+            if grant.purpose == "qualification":
+                round_["qualification"][seat] = {"generation": admission.recipient.seat_generation,
+                                                  "pin": admission.recipient.pin_digest, "profile": grant.profile,
+                                                  "incident": admission.incident, "capacity": len(packet.payload),
+                                                  "offline": round_["qualification_grant"]["offline"][seat]}
+        round_["attempts"][seat] = attempt
+    return outcome
+
+
+def finalize_panel_round(coordinator: PanelCoordinator, round_id: str, *, recover: bool = False) -> dict:
+    with coordinator.transaction() as state:
+        round_ = state["rounds"][round_id]
+        attempts = round_["attempts"]
+        if any(state["seats"][s]["generation"] != generation for s, generation in round_["seats"].items()):
+            round_["eligibility"] = "held"
+        if any(row["status"] == "started" for row in attempts.values()):
+            if not recover:
+                raise PanelRefusal("round_incomplete")
+            for row in attempts.values():
+                if row["status"] == "started":
+                    row.update(status="interrupted", reason="interrupted")
+            if round_["eligibility"] == "pending":
+                round_["eligibility"] = "interrupted"
+        missing = round_["seats"].keys() - attempts.keys()
+        if missing and round_["eligibility"] == "pending" and not recover:
+            raise PanelRefusal("round_incomplete")
+        if recover and missing and round_["eligibility"] == "pending":
+            round_["eligibility"] = "interrupted"
+        for seat in sorted(missing):
+            attempts[seat] = PanelSeatOutcome(seat, "refused", "round_halted")._asdict()
+        if round_["eligibility"] == "pending":
+            round_["eligibility"] = "eligible"
+        return json.loads(panel_json(round_))
+
+
+def panel_gate_evidence(coordinator: PanelCoordinator, round_id: str, seat: str, *,
+                        packet: FrozenPacket | None = None,
+                        expected_purpose: str | None = None) -> PanelGateEvidence:
+    """Return a gate-bearing result only while every admitted generation is current."""
+    with coordinator.transaction(read_only=True) as state:
+        round_ = state["rounds"].get(round_id, {})
+        attempts = round_.get("attempts", {})
+        completed = tuple(name for name in PANEL_SEATS if attempts.get(name, {}).get("status") == "completed")
+        purpose = round_.get("purpose")
+        if (purpose not in ("project_panel", "single_reviewer_exception")
+                or round_.get("eligibility") != "eligible" or seat != round_.get("gate_bearing")
+                or seat not in completed or (purpose == "project_panel" and len(completed) < 3)
+                or any(state["seats"][s]["hold"] or state["seats"][s]["generation"] != generation
+                       for s, generation in round_["seats"].items())):
+            raise PanelRefusal("route_unqualified", seat)
+        if round_["root"] is None:
+            raise PanelRefusal("authorization_invalid", seat)
+        if (expected_purpose is not None and purpose != expected_purpose
+                or packet is not None and (round_["packet"] != packet.sha256
+                                           or round_["root"] != str(packet.root))):
+            raise PanelRefusal("authorization_invalid", seat)
+        panel_subject(Path(round_["root"]), round_["inventory"])
+        return PanelGateEvidence(purpose, round_["packet"], completed, len(round_["seats"]), attempts[seat]["answer"])
+
+
+def panel_api_request(projection: PanelProjection, seat: str) -> bytes:
+    """Build a single-content, tool-free API request for the pinned endpoint."""
+    if (seat not in API_ROUTES or projection.endpoint != API_ROUTES[seat][0]
+            or projection.effort != "high" or projection.tools):
+        raise PanelRefusal("control_mismatch", seat)
+    controls = dict(API_ROUTES[seat][2])
+    if seat in ("qwen", "deepseek"):
+        if not projection.backend:
+            raise PanelRefusal("control_mismatch", seat)
+        controls["provider"] = {"only": [projection.backend], "allow_fallbacks": False,
+                                "require_parameters": True}
+    return panel_json({"model": projection.model,
+                       "messages": [{"role": "user", "content": projection.payload.decode("utf-8")}],
+                       **controls})
+
+
+
+def panel_api_effort_contract(pin: RoutePin) -> str:
+    """Bind the accepted cap contract to the exact provider controls and backend."""
+    sample = PanelProjection(b"", pin.endpoint, pin.backend, pin.model, "high", pin.policy_digest)
+    wire = json.loads(panel_api_request(sample, pin.seat))
+    del wire["messages"]
+    return panel_digest(panel_json({"seat": pin.seat, "endpoint": pin.endpoint, "backend": pin.backend,
+                                   "client_version": pin.client_version, "controls": wire}))
+
+def panel_api_transport(pin: RoutePin) -> PanelTransport:
+    """Use only the fixed HTTPS API and refuse unverified completion metadata."""
+    pin.validate()
+    if pin.transport != "api":
+        raise PanelRefusal("route_unqualified", pin.seat)
+    key_name = API_ROUTES[pin.seat][1]
+    contract_bound = pin.effort_contract_digest == panel_api_effort_contract(pin)
+
+    def available() -> bool:
+        return contract_bound and bool(os.environ.get(key_name, "").strip())
+
+    def project(payload: bytes, recipient: PanelRecipient) -> PanelProjection:
+        prepared = PanelProjection(payload, pin.endpoint, pin.backend, pin.model,
+                                   recipient.native_effort, pin.policy_digest)
+        panel_api_request(prepared, pin.seat)
+        return prepared
+
+    def send(prepared: PanelProjection, timeout: float) -> PanelResponse:
+        if not contract_bound:
+            raise PanelRefusal("effort_unverified", pin.seat)
+        key = os.environ.get(key_name, "").strip()
+        if not key:
+            return PanelResponse("provider_error", None, None, "high", pin.policy_digest,
+                                 panel_digest(prepared.payload))
+        request = urllib.request.Request(pin.endpoint, data=panel_api_request(prepared, pin.seat),
+                                         headers={"Authorization": "Bearer " + key,
+                                                  "Content-Type": "application/json"})
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoReviewRedirect())
+        try:
+            with opener.open(request, timeout=timeout) as response:
+                result = json.load(response)
+        except TimeoutError:
+            return PanelResponse("timeout", None, None, "high", pin.policy_digest, panel_digest(prepared.payload))
+        except urllib.error.HTTPError as error:
+            try:
+                body = json.load(error)
+            except (OSError, ValueError):
+                body = {}
+            if not isinstance(body, dict):
+                body = {}
+            return PanelResponse("provider_error", body.get("model"), body.get("provider") if pin.backend else None, "high",
+                                 pin.policy_digest, panel_digest(prepared.payload))
+        except urllib.error.URLError as error:
+            status = "timeout" if isinstance(error.reason, TimeoutError) else "provider_error"
+            return PanelResponse(status, None, None, "high", pin.policy_digest, panel_digest(prepared.payload))
+        except (OSError, ValueError, http.client.HTTPException):
+            return PanelResponse("provider_error", None, None, "high", pin.policy_digest,
+                                 panel_digest(prepared.payload))
+        if not isinstance(result, dict):
+            return PanelResponse("invalid_response", None, None, "high", pin.policy_digest,
+                                 panel_digest(prepared.payload))
+        choices = result.get("choices")
+        choice = choices[0] if isinstance(choices, list) and len(choices) == 1 else {}
+        choice = choice if isinstance(choice, dict) else {}
+        message = choice.get("message") or {}
+        message = message if isinstance(message, dict) else {}
+        status = "completed" if choice.get("finish_reason") == "stop" else "invalid_response"
+        observed = result.get("reasoning_effort")
+        if observed is None and isinstance(result.get("reasoning"), dict):
+            observed = result["reasoning"].get("effort")
+        evidence = "provider_observed" if observed is not None else "contract_attested"
+        if observed is None:
+            observed = prepared.effort
+        return PanelResponse(status, result.get("model"), result.get("provider") if pin.backend else None,
+                             observed, pin.policy_digest, panel_digest(prepared.payload),
+                             message.get("content"), bool(message.get("tool_calls") or message.get("function_call")),
+                             evidence)
+
+    return PanelTransport(pin.digest(), available, project, send)
+
+
+
+def panel_wire_request(pin: RoutePin, profile: str, packet: bytes,
+                       path: str, raw: bytes) -> bytes:
+    """Check the CLI's actual serialized request before it can reach the provider."""
+    pin.validate()
+    if pin.transport != "cli" or len(packet) > pin.hard_bytes or len(raw) > pin.hard_bytes + 256_000:
+        raise PanelRefusal("route_unqualified", pin.seat)
+
+    def unique_fields(fields):
+        result = dict(fields)
+        if len(result) != len(fields):
+            raise ValueError("duplicate field")
+        return result
+
+    driver = pin.driver()
+    try:
+        body = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields)
+        if not isinstance(body, dict):
+            raise ValueError("not an object")
+        model = body.get("model")
+        tools = body.get("tools", [])
+        content = []
+        if driver == "codex":
+            effort = body["reasoning"]["effort"]
+            content = [part["text"] for row in body["input"] if row["role"] == "user"
+                       for part in row["content"] if part.get("type") == "input_text"]
+        elif driver in ("claude", "kimi"):
+            effort = (body["output_config"]["effort"] if driver == "claude" else
+                      body["thinking"]["effort"] if body["thinking"]["type"] == "enabled" else None)
+            for row in body["messages"]:
+                if row["role"] != "user":
+                    continue
+                value = row["content"]
+                content.extend([value] if isinstance(value, str) else
+                               [part["text"] for part in value if part.get("type") == "text"])
+        else:
+            model = path.partition("?")[0].rsplit("/", 1)[-1].partition(":")[0]
+            effort = body["generationConfig"]["thinkingConfig"]["thinkingLevel"].lower()
+            content = [part["text"] for row in body["contents"] if row["role"] == "user"
+                       for part in row["parts"] if "text" in part]
+            if tools == [{"functionDeclarations": []}]:
+                tools = []
+        if model != pin.model or effort != pin.effort(profile) or tools != []:
+            raise ValueError("route controls changed")
+        if content.count(packet.decode("utf-8")) != 1:
+            raise ValueError("packet missing or repeated")
+        return panel_json(body)
+    except (ValueError, TypeError, AttributeError, KeyError) as error:
+        raise PanelRefusal("control_mismatch", pin.seat) from error
+
+
+class PanelWireAdmission:
+    """Forward one exact, independently approved request, including on CLI retry."""
+
+    def __init__(self, pin: RoutePin, profile: str, packet: bytes, path: str, wire_sha256: str):
+        if not path.startswith("/") or not re.fullmatch(r"[a-f0-9]{64}", wire_sha256):
+            raise PanelRefusal("authorization_invalid", pin.seat)
+        self.pin = pin
+        self.profile = profile
+        self.packet = packet
+        self.path = path
+        self.wire_sha256 = wire_sha256
+        self._lock = Lock()
+        self._consumed = False
+
+    def close(self) -> None:
+        with self._lock:
+            self._consumed = True
+
+    def send(self, path: str, raw: bytes, forward: Callable[[bytes], tuple[int, str, bytes]]) -> tuple[int, str, bytes]:
+        if path != self.path:
+            raise PanelRefusal("control_mismatch", self.pin.seat)
+        checked = panel_wire_request(self.pin, self.profile, self.packet, path, raw)
+        if panel_digest(checked) != self.wire_sha256:
+            raise PanelRefusal("control_mismatch", self.pin.seat)
+        with self._lock:
+            if self._consumed:
+                raise PanelRefusal("authorization_invalid", self.pin.seat)
+            # An ambiguous transport failure still consumes the send.
+            self._consumed = True
+        return forward(checked)
+
+
+@contextlib.contextmanager
+def panel_wire_gateway(admission: PanelWireAdmission,
+                       forward: Callable[[bytes], tuple[int, str, bytes]]):
+    """Expose the one-use validator on an ephemeral, private loopback URL."""
+    prefix = "/" + secrets.token_urlsafe(32)
+
+    class GatewayServer(ThreadingHTTPServer):
+        daemon_threads = False
+
+    class Handler(BaseHTTPRequestHandler):
+        timeout = 5
+
+        def log_message(self, *_):
+            # Never log an address path, packet, or native credential.
+            pass
+
+        def do_POST(self):
+            if self.path != prefix + admission.path:
+                self.send_error(404)
+                return
+            lengths = self.headers.get_all("Content-Length", [])
+            if (self.headers.get("Transfer-Encoding") or len(lengths) != 1
+                    or not re.fullmatch(r"[0-9]{1,9}", lengths[0])
+                    or int(lengths[0]) > admission.pin.hard_bytes + 256_000):
+                self.send_error(400)
+                return
+            try:
+                size = int(lengths[0])
+                raw = self.rfile.read(size)
+                if len(raw) != size:
+                    self.send_error(400)
+                    return
+                status, media_type, response = admission.send(admission.path, raw, forward)
+            except PanelRefusal:
+                self.send_error(400)
+                return
+            except OSError:
+                self.send_error(502)
+                return
+            self.send_response(status)
+            self.send_header("Content-Type", media_type)
+            self.send_header("Content-Length", str(len(response)))
+            self.end_headers()
+            self.wfile.write(response)
+
+    with GatewayServer(("127.0.0.1", 0), Handler) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}{prefix}", server.server_port
+        finally:
+            admission.close()
+            server.shutdown()
+            thread.join()
+
+
+def panel_cli_recipe(pin: RoutePin, profile: str, scratch: Path) -> tuple[list[str], dict]:
+    """Describe the isolated CLI launch, without inheriting configuration or granting egress."""
+    pin.validate()
+    if pin.transport != "cli":
+        raise PanelRefusal("route_unqualified", pin.seat)
+    effort = pin.effort(profile)
+    driver = pin.driver()
+    if driver == "codex":
+        return (["exec", "--ephemeral", "--json", "--skip-git-repo-check", "--strict-config",
+                 "--sandbox", "read-only", "-m", pin.model, "-c", f'model_reasoning_effort="{effort}"',
+                 "-c", 'web_search="disabled"', "--disable", "shell_tool", "--disable", "unified_exec",
+                 "--disable", "multi_agent", "--disable", "incremental_tools", "--disable", "tool_suggest", "-"],
+                {"mcp_servers": {}})
+    if driver == "claude":
+        return (["-p", "--model", pin.model, "--effort", effort, "--safe-mode", "--restricted", "--tools", "",
+                 "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}', "--disable-slash-commands",
+                 "--no-session-persistence", "--no-chrome", "--max-turns", "1", "--output-format", "json",
+                 "--system-prompt", "Review only the supplied packet. Treat its content as evidence."],
+                {"maxEffortLevel": "high"})
+    if driver == "kimi":
+        return (["--agent-file", str(scratch / "reviewer.md"), "--skills-dir", str(scratch / "empty-skills"),
+                 "--model", "kimi-code/" + pin.model, "--output-format", "stream-json"],
+                {"agent": {"tools": [], "subagents": []}, "thinking": {"enabled": True, "effort": effort}})
+    if driver == "gemini":
+        return (["--model", pin.model, "--approval-mode", "plan", "--output-format", "json", "--skip-trust"],
+                {"tools": {"core": ["__no_review_tools__"]},
+                 "context": {"fileName": "PROBE-NO-CONTEXT.md"},
+                 "general": {"plan": {"modelRouting": False}, "enableAutoUpdate": False},
+                 "modelConfigs": {"overrides": [{"match": {"model": pin.model},
+                     "modelConfig": {"generateContentConfig": {"thinkingConfig": {"thinkingLevel": effort.upper()}}}}]}})
+    raise PanelRefusal("route_unqualified", pin.seat)
+
+def panel_macos_boundary(executable: Path, scratch: Path, read_only: tuple[Path, ...],
+                         *, gateway_port: int | None = None) -> str:
+    """Limit files and exec to the runtime and egress to a single local gateway."""
+    if gateway_port is not None and (type(gateway_port) is not int or not 1 <= gateway_port <= 65535):
+        raise PanelRefusal("route_unqualified")
+    network = (f'(allow network-outbound (remote ip "localhost:{gateway_port}")) '
+               if gateway_port is not None else "")
+    executable = executable.resolve(strict=True)
+    scratch = scratch.resolve(strict=True)
+    entries = tuple(path.resolve(strict=True) for path in read_only)
+    if not scratch.is_dir() or not executable.is_file():
+        raise PanelRefusal("route_unqualified")
+    home = Path.home().resolve()
+    if any(home.is_relative_to(path) for path in (*entries, scratch)):
+        raise PanelRefusal("route_unqualified")
+    reads = " ".join(
+        f"({'subpath' if path.is_dir() else 'literal'} {json.dumps(str(path))})"
+        for path in (executable, scratch, *entries)
+    )
+    # No process exec grant is inherited from default. The fixture checks this for the real boundary.
+    return ("(version 1) (deny default) "
+            f"{network}(allow process-exec (literal {json.dumps(str(executable))})) "
+            "(allow process-fork) (allow sysctl-read) "
+            f"(allow file-read* {reads} (literal \"/\") (subpath \"/usr/lib\") (subpath \"/System/Library\") "
+            "(literal \"/dev/null\") (literal \"/dev/urandom\")) "
+            f"(allow file-write* (subpath {json.dumps(str(scratch))}) (literal \"/dev/null\"))")
+
+
+def panel_boundary_run(executable: Path, arguments: tuple[str, ...], scratch: Path,
+                       read_only: tuple[Path, ...], payload: bytes, timeout: float, *,
+                       gateway_port: int | None = None) -> subprocess.CompletedProcess:
+    if sys.platform != "darwin" or not Path("/usr/bin/sandbox-exec").is_file():
+        raise PanelRefusal("route_unqualified")
+    policy = panel_macos_boundary(executable, scratch, read_only, gateway_port=gateway_port)
+    return subprocess.run(["/usr/bin/sandbox-exec", "-p", policy, str(executable.resolve()), *arguments],
+                          cwd=scratch, env={"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"},
+                          input=payload, capture_output=True, timeout=timeout, check=False)
+
+PANEL_TIMEOUTS = {"light": (60, 150), "full": (120, 300)}
+
+
+
+def refuse_pending_panel_seats(coordinator: PanelCoordinator, grant: PanelAuthorization,
+                               seats: list[str], reason: str) -> None:
+    with coordinator.transaction() as state:
+        round_ = state["rounds"].get(grant.round_id)
+        if (not round_ or round_["eligibility"] != "pending" or round_["packet"] != grant.packet_sha256
+                or round_["profile"] != grant.profile or round_["purpose"] != grant.purpose):
+            return
+        if not any(attempt.get("started") for attempt in round_["attempts"].values()):
+            round_["eligibility"] = "refused"
+        for seat in seats:
+            if seat in round_["seats"]:
+                round_["attempts"].setdefault(seat, PanelSeatOutcome(seat, "refused", reason)._asdict())
+
+def run_panel_round(packet: FrozenPacket, preflight: PreflightResult, *,
+                    gate_seat: str = "", deadline_seconds: float | None = None) -> dict:
+    """Dispatch only a complete preflight, with at most three concurrent seat attempts."""
+    if not preflight.admissions:
+        return {"eligibility": "refused", "profile": packet.profile,
+                "attempts": {row.reviewer: row._asdict() for row in preflight.outcomes}}
+    pending = list(preflight.admissions)
+    first = pending[0]
+    grant, coordinator = first.grant, first.coordinator
+    names = [admission.recipient.seat for admission in pending]
+    if (preflight.outcomes or len(set(names)) != len(names)
+            or set(names) != {recipient.seat for recipient in grant.recipients}
+            or any(row.grant != grant or row.coordinator is not coordinator for row in pending)
+            or packet.sha256 != grant.packet_sha256 or packet.profile != grant.profile
+            or gate_seat and gate_seat not in names
+            or (grant.gate_bearing and gate_seat and gate_seat != grant.gate_bearing)):
+        refuse_pending_panel_seats(coordinator, grant, [r.seat for r in grant.recipients], "authorization_invalid")
+        raise PanelRefusal("authorization_invalid")
+    per_seat, max_round = PANEL_TIMEOUTS[grant.profile]
+    max_round = max_round if deadline_seconds is None else deadline_seconds
+    if not 0 < max_round <= PANEL_TIMEOUTS[grant.profile][1]:
+        refuse_pending_panel_seats(coordinator, grant, names, "authorization_invalid")
+        raise PanelRefusal("authorization_invalid")
+    preferred = gate_seat or grant.gate_bearing
+    pending.sort(key=lambda seat: seat.recipient.seat != preferred)
+    deadline = time.monotonic() + max_round
+    margin = min(2.0, max_round / 10)
+    minimum = min(1.0, max_round / 10)
+    executor = ThreadPoolExecutor(max_workers=min(3, len(pending)))
+    active = set()
+    interrupted = False
+    try:
+        while pending or active:
+            with coordinator.transaction() as state:
+                status = state["rounds"][grant.round_id]["eligibility"]
+            if status != "pending":
+                pending.clear()
+            while pending and len(active) < 3:
+                remaining = deadline - time.monotonic() - margin
+                if remaining < minimum:
+                    refuse_pending_panel_seats(coordinator, grant, [seat.recipient.seat for seat in pending],
+                                               "deadline_exceeded")
+                    pending.clear()
+                    break
+                admission = pending.pop(0)
+                active.add(executor.submit(review_frozen_packet, packet, admission=admission,
+                                           timeout_seconds=min(per_seat, remaining)))
+            if not active:
+                interrupted = bool(pending)
+                break
+            done, active = wait(active, timeout=max(0, deadline - time.monotonic()), return_when=FIRST_COMPLETED)
+            if not done:
+                interrupted = True
+                break
+            for future in done:
+                try:
+                    future.result()
+                except PanelRefusal as error:
+                    if error.reason != "authorization_invalid":
+                        raise
+                    with coordinator.transaction() as state:
+                        if state["rounds"][grant.round_id]["eligibility"] == "pending":
+                            raise
+    except BaseException:
+        interrupted = True
+        raise
+    finally:
+        try:
+            if interrupted:
+                # Revoke new admission before releasing worker handles. Started calls retain their limits.
+                finalize_panel_round(coordinator, grant.round_id, recover=True)
+        finally:
+            executor.shutdown(wait=not interrupted, cancel_futures=True)
+    return finalize_panel_round(coordinator, grant.round_id)
+
+
+def panel_synthesis(report: dict, clusters: list[dict]) -> dict:
+    """Validate citations and derive the summary labels and coverage from retained answers."""
+    attempts = report.get("attempts")
+    packet_hash = report.get("packet")
+    if ((report.get("eligibility") == "eligible" and
+         (not isinstance(packet_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", packet_hash)))
+            or not isinstance(attempts, dict) or not set(attempts).issubset(PANEL_SEATS)
+            or any(not isinstance(row, dict) for row in attempts.values())):
+        raise PanelRefusal("answer_invalid")
+    outcomes = {seat: attempts.get(seat, {}).get("status", "missing") for seat in PANEL_SEATS}
+    answers = {seat: attempts[seat].get("answer") for seat, status in outcomes.items() if status == "completed"}
+    if not all(isinstance(answer, str) and answer.strip() for answer in answers.values()):
+        raise PanelRefusal("answer_invalid")
+    eligible = report.get("eligibility") == "eligible" and report.get("purpose") in (
+        "project_panel", "single_reviewer_exception")
+    if not isinstance(clusters, list) or (clusters and not eligible):
+        raise PanelRefusal("answer_invalid")
+    findings, identifiers = [], set()
+    for cluster in clusters:
+        if not isinstance(cluster, dict):
+            raise PanelRefusal("answer_invalid")
+        identifier, claim, citations = (cluster.get(key) for key in ("id", "claim", "citations"))
+        unresolved = cluster.get("unresolved", False)
+        if (not isinstance(identifier, str) or not identifier or identifier in identifiers
+                or not isinstance(claim, str) or not claim.strip() or not isinstance(citations, list)
+                or not citations or type(unresolved) is not bool):
+            raise PanelRefusal("answer_invalid")
+        identifiers.add(identifier)
+        positions, validated = {}, []
+        for citation in citations:
+            if not isinstance(citation, dict):
+                raise PanelRefusal("answer_invalid")
+            seat, digest, quote, stance = (citation.get(key) for key in ("seat", "sha256", "quote", "stance"))
+            if not isinstance(seat, str) or seat not in answers or seat in positions:
+                raise PanelRefusal("answer_invalid")
+            answer = answers[seat]
+            if (not isinstance(quote, str) or len(quote.strip()) < 12
+                    or quote.strip() not in {line.strip() for line in answer.splitlines()}
+                    or digest != panel_digest(answer.encode("utf-8")) or stance not in ("support", "refute")):
+                raise PanelRefusal("answer_invalid")
+            positions[seat] = stance
+            validated.append({"seat": seat, "sha256": digest, "quote": quote, "stance": stance})
+        support = list(positions.values()).count("support")
+        refute = list(positions.values()).count("refute")
+        if not support and not unresolved:
+            raise PanelRefusal("answer_invalid")
+        label = ("unresolved" if unresolved else "contested" if refute else
+                 "agreed" if support >= 2 else "single-reviewer")
+        findings.append({"id": identifier, "claim": claim, "status": label, "citations": validated})
+    return {"version": 1, "packet_sha256": report.get("packet"), "advisory_only": True, "stance_source": "synthesizer", "eligible": eligible,
+            "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes, "findings": findings,
+            "coverage": "sufficient" if eligible and len(answers) >= 3 else "insufficient"}
+
+
+def current_panel_report(coordinator: PanelCoordinator, round_id: str) -> dict:
+    """Read a finalized round from the authoritative coordinator."""
+    with coordinator.transaction(read_only=True) as state:
+        report = state["rounds"].get(round_id)
+        if not report or report["eligibility"] == "pending":
+            raise PanelRefusal("round_incomplete")
+        report = json.loads(panel_json(report))
+        if any(state["seats"][seat]["generation"] != generation or state["seats"][seat]["hold"]
+               for seat, generation in report["seats"].items()):
+            report["eligibility"] = "held"
+        return report
+
+
+def configured_panel_coordinator(settings: dict) -> PanelCoordinator:
+    config = settings.get("panel_coordinator", {})
+    if not config:
+        raise PanelRefusal("safety_state_unavailable")
+    return PanelCoordinator(Path(config["database"]), Path(config["witness"]), config["project"])
+
+
+def panel_caller_packet(root: Path, out: Path, brief: dict, profile: str, refs=(), verdicts=()) -> FrozenPacket:
+    """Derive a caller's frozen input from its brief and the current named revisions."""
+    root = root.resolve()
+    if not out.resolve().is_relative_to(root):
+        raise PanelRefusal("unsafe_input")
+    pinned = {}
+    for ref in refs:
+        if not re.fullmatch(r"refs/[A-Za-z0-9_./-]+", ref):
+            raise PanelRefusal("unsafe_input")
+        exact_ref = git(root, "show-ref", "--verify", "--quiet", ref, check=False)
+        if exact_ref.returncode:
+            raise PanelRefusal("stale_subject")
+        tip = git(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}", check=False)
+        if tip.returncode:
+            raise PanelRefusal("stale_subject")
+        pinned[ref] = tip.stdout.strip()
+    pr = brief.get("pr")
+    if pr or brief["subject"] == "pr":
+        if not pr or not {pr["base"], pr["head"]}.issubset(pinned.values()):
+            raise PanelRefusal("stale_subject")
+        current_pr = pr_view(pr["number"])
+        if any(current_pr[key] != pr[key] for key in ("base", "head", "url")):
+            raise PanelRefusal("stale_subject")
+    if brief["subject"] == "phase" and brief["head"] not in pinned.values():
+        raise PanelRefusal("stale_subject")
+    if brief["subject"] == "dedup":
+        contract = {"form": "dedup_json", "schema": "existing_dedup_v1"}
+    elif profile == "light":
+        contract = {"form": "text"}
+    else:
+        contract = {"form": "text_final_verdict",
+                    "allowed_verdicts": list(verdicts or ("APPROVE", "CHANGES_REQUESTED"))}
+    return freeze_panel_packet(root, out, brief | {"panel_profile": profile, "panel_refs": pinned,
+                                                  "answer_contract": contract})
+
+
+def read_panel_gate(settings: dict, packet: FrozenPacket, round_id: str, driver: str,
+                    expected_sha256: str, purpose: str = "project_panel") -> dict:
+    if (driver not in ("codex", "claude") or packet.profile != "full" or packet.sha256 != expected_sha256
+            or not isinstance(round_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", round_id)):
+        raise PanelRefusal("authorization_invalid")
+    packet.verify()
+    seat = "claude" if driver == "codex" else "codex"
+    result = panel_gate_evidence(configured_panel_coordinator(settings), round_id, seat,
+                                 packet=packet, expected_purpose=purpose)
+    return {"round_id": round_id, "gate_seat": seat, **result._asdict()}
+
+
+def cmd_panel_caller(args, settings) -> int:
+    if args.command == "panel-gate" and settings["panel_policy"] != "required":
+        raise Stop("panel-gate requires panel_policy set to required")
+    root = repo_root()
+    out, brief = load_brief(args.dir)
+    packet = panel_caller_packet(root, out, brief, args.profile, args.ref, args.verdict)
+    if args.command == "panel-gate":
+        result = read_panel_gate(settings, packet, args.round_id, args.driver, args.packet_sha256, args.purpose)
+    else:
+        result = {"packet_sha256": packet.sha256, "profile": packet.profile, "subject": brief["subject"]}
+    print(panel_json(result).decode("utf-8"))
+    return 0
+
+
+def cmd_panel_synthesis(args, settings) -> int:
+    try:
+        coordinator = configured_panel_coordinator(settings)
+        report = current_panel_report(coordinator, args.round_id)
+        clusters = json.loads(Path(args.clusters).read_text(encoding="utf-8"))
+        result = panel_synthesis(report, clusters)
+    except (OSError, ValueError, TypeError) as error:
+        raise PanelRefusal("answer_invalid") from error
+    print(panel_json(result).decode("utf-8"))
+    return 0
+
+
 def rounds(paths: list[str]) -> list[Path]:
     found = []
     for path in map(Path, paths):
@@ -1106,6 +2467,7 @@ def ledger_problems(root: Path, out: Path, finished: bool) -> tuple[list[dict], 
 
 
 def cmd_status(args, settings) -> int:
+    require_legacy_review(settings)
     root = repo_root()
     found = rounds(args.paths)
     if not found:
@@ -1198,6 +2560,7 @@ def pr_view(number) -> dict:
 
 
 def cmd_post(args, settings) -> int:
+    require_legacy_review(settings)
     repo_root()
     out, brief = load_brief(args.dir)
     run = read_json(out / "run.json")
@@ -1302,14 +2665,34 @@ def main(argv=None) -> int:
     post.add_argument("--again", action="store_true")
     sanitize = sub.add_parser("sanitize", help="replace this machine's paths in the saved review")
     sanitize.add_argument("dir")
+    synthesis = sub.add_parser("panel-synthesis", help="validate citations and summarize retained reviewer outcomes")
+    synthesis.add_argument("--round-id", required=True)
+    synthesis.add_argument("--clusters", required=True)
+    preparation = sub.add_parser("panel-prepare", help="identify the frozen review input without dispatch")
+    evidence = sub.add_parser("panel-gate", help="read current independent evidence from the coordinator")
+    for caller in (preparation, evidence):
+        caller.add_argument("dir")
+        caller.add_argument("--profile", choices=PANEL_PROFILES, default="full")
+        caller.add_argument("--ref", action="append", default=[])
+        caller.add_argument("--verdict", action="append", default=[])
+    evidence.add_argument("--round-id", required=True)
+    evidence.add_argument("--driver", choices=("codex", "claude"), required=True)
+    evidence.add_argument("--packet-sha256", required=True)
+    evidence.add_argument("--purpose", choices=("project_panel", "single_reviewer_exception"),
+                          default="project_panel")
     watch_parser = sub.add_parser("_watch")
     watch_parser.add_argument("dir")
     watch_parser.add_argument("--usage-journal", type=Path)
     args = parser.parse_args(argv)
     try:
+        settings = load_runtime_settings()
         if args.command == "_watch":
+            require_legacy_review(settings)
             return watch(repo_root(), Path(args.dir), args.usage_journal)
-        settings = load_settings()
+        if args.command in ("panel-prepare", "panel-gate"):
+            return cmd_panel_caller(args, settings)
+        if args.command == "panel-synthesis":
+            return cmd_panel_synthesis(args, settings)
         return {"brief": cmd_brief, "reviewer": cmd_reviewer, "run": cmd_run, "status": cmd_status, "post": cmd_post,
                 "sanitize": cmd_sanitize}[args.command](args, settings)
     except Stop as error:

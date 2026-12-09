@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "claims": [],
+  "created": "2026-12-08T02:14:35.446141+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/enforce-phase-token-tracking/notes/enforce-phase-token-tracking-plan.md",
+      "sha256": "8ac9540185bfb52eb2e6740a4db6dc9a8ded4442a766c90cf552c9d135a0ee9c"
+    },
+    {
+      "path": ".planning/milestones/enforce-phase-token-tracking/notes/phase-1-spec.md",
+      "sha256": "92f5b26aaf67e690363fb744db402c96e5d1b7056841c84d8dabe883446b20a9"
+    }
+  ],
+  "head": "347b915facecfa883b7a06add769a185232277c7",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Are the amended entry and completion contracts implementable with the released capture representations, including turn boundaries and partial counters?",
+  "subject": "plan",
+  "version": 1
+}

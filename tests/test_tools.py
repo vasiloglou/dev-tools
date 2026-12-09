@@ -5085,3 +5085,30 @@ def test_ontology_search_receipt_and_stale_evidence(project):
     assert json.loads(changed.stdout)["comparisons"][0]["head"]["eligible"] == [{"receipt": legacy}]
     result = run_index(project, "search", "--ontology", file.name, "dispatch.inventory")
     assert result.returncode == 2 and "clean current Git view" in result.stderr
+
+
+def test_required_panel_dedup_refuses_legacy_review(project):
+    planned(project)
+    commit(project)
+    base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    (project / "src/widget/panel_audit.py").write_text("def checked():\n    return 1\n")
+    commit(project)
+    tip = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    config = project / ".devtools/review_tool.settings.json"
+    config.parent.mkdir(exist_ok=True)
+    config.write_text('{"panel_policy":"required"}')
+    args = ("dedup-audit", "01-01", "--base", base, "--candidate", tip, "--driver", "codex")
+    code, env = phase(project, *args)
+    assert code == 0, env
+    data = env["data"]
+    assert data["inventory"]
+    assert data["run"][2] == "panel-prepare"
+    prepared = subprocess.run(data["run"], cwd=project, capture_output=True, text=True)
+    assert prepared.returncode == 0, prepared.stderr
+    digest = json.loads(prepared.stdout)["packet_sha256"]
+    assert digest != data["packet_sha256"]
+    record_clean_fixture_review(project, data)
+    receipt = project / data["folder"] / "review/panel-round.json"
+    receipt.write_text(json.dumps({"round_id": "absent", "packet_sha256": digest}))
+    code, result = phase(project, "check", "--dedup", "01-01")
+    assert code == 1 and "safety_state_unavailable" in json.dumps(result)

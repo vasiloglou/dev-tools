@@ -26,6 +26,10 @@ project-specific record fields, and it governs project-specific matters.
 
 Before writing a new workflow start, run the shared ontology admission command. Use the installed components skill's `scripts/ontology_admission.py`, or the synced copy named in `.devtools-receipt.json`. Run it from the project root as `python3 SCRIPT --root . start --kind KIND --target TARGET`. Supply `--exporter` if the installed component exporter is elsewhere. For a milestone use the milestone ID. For a phase use `MILESTONE/phase-NN` in both the direct and coordinated paths. On exit 3 keep the request pending and perform no start writes. Report the request ID and recovery action. Resume with the same kind and target after repairs. An admitted duplicate supplies the existing start ID. If the planned artifact already exists, continue from it without allocating another. A phase started under an earlier release can retain its recorded state and report the pending ontology when it resumes.
 
+## Phase token recording
+
+Include required private token capture in each numbered phase. Before handing off implementation, follow the arm and live driver check in the process-phase skill. Require its completed-run check before accepting the phase record or advancing, including in auto mode. A missing observation blocks completion.
+
 ## Resolve the milestone and scope
 
 Accept `start-milestone <milestone>` or “plan the next milestone.” This is
@@ -156,8 +160,9 @@ tool) and the bounded convergence rules from
 Select a review instrument explicitly; using this skill does not activate
 any review instrument or authorize reviewer subagents. Where the project names
 none, the one to offer is process-phase's
-[review helper](../process-phase/references/review-tool.md), with
-`--subject plan`. Never claim a review
+[review helper](../process-phase/references/review-tool.md). Follow its
+`review-panel` instructions for panel-required projects and use Full for this
+review. Use `--subject plan` for the brief. Never claim a review
 opinion over amended bytes that were not reviewed.
 
 The plan review and the plan gate are recorded in the plan-gate record of the

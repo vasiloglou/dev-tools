@@ -1,0 +1,33 @@
+{
+  "base": null,
+  "claims": [
+    "Current installed Codex and Claude trace versions retain usage evidence.",
+    "Delegated phase execution follows measured turn boundaries."
+  ],
+  "created": "2026-12-08T03:30:07.245049+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-106-r2/diff.patch",
+      "sha256": "d355a93280cddbe3529c4225d0b8664a0c3232a1818686ab82de2e583c4dc523"
+    },
+    {
+      "path": ".planning/reviews/pr-106-r1/FINDINGS.md",
+      "sha256": "6588a07b84e473005d4cb355fb34d0f01f26d311ba3f741f3febb410650252d6"
+    }
+  ],
+  "head": "4b05f434b97213618a8c25b3aeda100d5eae297c",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "d87dd092315d492f29704c3336759f6ce2e60a76",
+    "head": "4b05f434b97213618a8c25b3aeda100d5eae297c",
+    "number": 106,
+    "title": "Enforce development token capture in milestone phases",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/106"
+  },
+  "question": "Do the repaired writer adapters and phase boundary instructions resolve the blocking findings from round one, and what breaks in the updated PR?",
+  "subject": "pr",
+  "version": 1
+}

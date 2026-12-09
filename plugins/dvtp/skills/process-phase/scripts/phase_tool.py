@@ -2618,6 +2618,13 @@ def audit_round(home, number=None):
     return home / ("r" + str(n))
 
 
+def audit_review_settings(helper, root):
+    try:
+        return helper["load_runtime_settings"](root)
+    except helper["Stop"] as error:
+        raise ValueError(str(error)) from error
+
+
 def cmd_dedup_audit(pl, args):
     try:
         with dedup_lock(pl):
@@ -2638,10 +2645,16 @@ def cmd_dedup_audit(pl, args):
                                        "--subject", "dedup", "--file", rel(pl.root, path), "--question",
                                        AUDIT_INSTRUCTIONS], cwd=pl.root, capture_output=True, text=True)
                 dedup_require(proc.returncode == 0, f"could not prepare independent brief: {proc.stdout} {proc.stderr}")
-            reviewer = "claude" if args.driver == "codex" else "codex"
-            return dict(inventory=packet["inventory"], folder=rel(pl.root, folder), packet_sha256=packet["packet_sha256"],
-                        run=[sys.executable,str(helper),"run",rel(pl.root, review),"--reviewer",reviewer,"--wait"]
-                        if packet["inventory"] else [])
+            command = []
+            if packet["inventory"]:
+                review_helper = runpy.run_path(str(helper))
+                if audit_review_settings(review_helper, pl.root)["panel_policy"] == "required":
+                    command = [sys.executable, str(helper), "panel-prepare", rel(pl.root, review)]
+                else:
+                    reviewer = "claude" if args.driver == "codex" else "codex"
+                    command = [sys.executable, str(helper), "run", rel(pl.root, review), "--reviewer", reviewer, "--wait"]
+            return dict(inventory=packet["inventory"], folder=rel(pl.root, folder),
+                        packet_sha256=packet["packet_sha256"], run=command)
     except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
         raise ToolError("AUDIT_FAILED", f"dedup: {exc}", exit_code=1) from exc
 
@@ -2701,17 +2714,37 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=
         return dict(scope=scope, base=packet["base"], candidate=packet["candidate"], audit=ident, rows=0)
     review = folder / "review"
     brief = json.loads((review / "brief.json").read_bytes())
-    run = json.loads((review / "run.json").read_bytes())
-    raw = (review / "review.md").read_bytes()
-    dedup_require(isinstance(brief,dict) and isinstance(run,dict), "invalid reviewer metadata")
+    dedup_require(isinstance(brief, dict), "invalid reviewer metadata")
     dedup_require(brief["subject"] == "dedup" and brief["question"] == AUDIT_INSTRUCTIONS and brief["files"] ==
                   [dict(path=rel(pl.root,path), sha256=dedup_digest(path.read_bytes()))], "wrong reviewer inputs")
-    rendered = runpy.run_path(str(SCRIPT_DIR / "review_tool.py"))["brief_text"](pl.root, review, brief)
+    helper = runpy.run_path(str(SCRIPT_DIR / "review_tool.py"))
+    rendered = helper["brief_text"](pl.root, review, brief)
     dedup_require((review / "BRIEF.md").read_text() == rendered, "brief does not bind these reviewer inputs")
-    dedup_require(run.get("reviewer") == ("claude" if saved["driver"] == "codex" else "codex") and
-                  run.get("state") == "done" and run.get("exit") == 0 and
-                  run.get("brief_sha256") == dedup_digest((review/"BRIEF.md").read_bytes()) and
-                  run.get("review_sha256") == dedup_digest(raw), "missing or changed independent review")
+    settings = audit_review_settings(helper, pl.root)
+    evidence_metadata = {"kind": "legacy"}
+    if settings["panel_policy"] == "required":
+        binding = json.loads((review / "panel-round.json").read_bytes())
+        dedup_require(isinstance(binding, dict) and set(binding) == {"round_id", "packet_sha256"},
+                      "invalid panel round binding")
+        try:
+            frozen_packet = helper["panel_caller_packet"](pl.root, review, brief, "full")
+            evidence = helper["read_panel_gate"](settings, frozen_packet, binding["round_id"],
+                                                 saved["driver"], binding["packet_sha256"])
+        except helper["Stop"] as error:
+            raise ValueError(f"dedup panel: {error}") from error
+        raw = evidence["answer"].encode()
+        evidence_metadata = {key: evidence[key] for key in ("round_id", "packet_sha256", "gate_seat")}
+        evidence_metadata["kind"] = evidence["purpose"]
+        evidence_sha256 = dedup_digest(json.dumps(evidence_metadata, sort_keys=True).encode() + b"\0" + raw)
+    else:
+        run = json.loads((review / "run.json").read_bytes())
+        raw = (review / "review.md").read_bytes()
+        dedup_require(isinstance(run, dict) and
+                      run.get("reviewer") == ("claude" if saved["driver"] == "codex" else "codex") and
+                      run.get("state") == "done" and run.get("exit") == 0 and
+                      run.get("brief_sha256") == dedup_digest((review/"BRIEF.md").read_bytes()) and
+                      run.get("review_sha256") == dedup_digest(raw), "missing or changed independent review")
+        evidence_sha256 = run["review_sha256"]
     answer = audit_answer(raw.decode())
     dedup_require(answer.get("packet_sha256") == ident, "review is for a different packet")
     rows = answer.get("rows")
@@ -2738,7 +2771,7 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=
     else:
         findings.extend(dict(kind="audit", scope=scope, refusal=refusal, **row) for row in unresolved)
     return dict(scope=scope, base=packet["base"], candidate=packet["candidate"], rows=len(rows),
-                audit=dedup_digest((ident + run["review_sha256"]).encode()))
+                evidence=evidence_metadata, audit=dedup_digest((ident + evidence_sha256).encode()))
 
 
 def wave_layout(pl, nn):

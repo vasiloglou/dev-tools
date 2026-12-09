@@ -100,6 +100,12 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
   <h2>Reading the counts</h2>
   <p>The default exclusions cover planning files and generated component indexes. Configure additional paths in <code>coders_tool.settings.json</code>. Files without historical attribution contribute to <code>unknown</code>. An optional mapping marks credited co-authors as inferred. The table measures lines and depends on the committer’s attribution and Git’s ability to follow moves.</p>
 </div></section>
+<section class="wrap"><h2>Required milestone phase capture</h2>
+<p>Arm the implementation worktree before its first development prompt. The milestone workflow checks the open driver turn before edits and verifies its measured completion after the turn ends. Both checks take the same milestone, phase, harness and driver session. Record the entry command’s run ID for the completion check. Repeat for each implementation turn.</p>
+<pre>usage_capture.py arm --repo DIR --milestone NAME --phase phase-N
+usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID
+usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID --completed RUN_ID</pre>
+<p>Arm, hook and check use <code>~/.local/state/dev-tools-usage/journal.json</code> by default. Use the same explicit journal throughout when overriding it. Enable a trusted submit and stop hook or a supported stream controller. A missing transcript, unsupported writer or unobserved turn blocks completion. See the <a href="coders.html#count-development-tokens">capture instructions</a> for supported integrations and partial counters.</p></section>
 </main>
 <footer><div class="wrap">
   <span>dev-tools · development-process skills for Claude Code and Codex</span>

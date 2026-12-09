@@ -94,6 +94,27 @@ class HistoricalUsageTest(unittest.TestCase):
         rows(self.claude / "projects" / folder / "thread.jsonl", raw, raw)
         return active
 
+    def test_versioned_current_writer_rows_retain_usage_and_replay(self):
+        active = self.seed()
+        lines = [json.loads(line) for line in active.read_text().splitlines()]
+        lines[0]["payload"]["cli_version"] = "0.174.0"
+        rows(active, *lines)
+        claude_file = next(self.claude.glob("projects/*/*.jsonl"))
+        claude_rows = [json.loads(line) for line in claude_file.read_text().splitlines()]
+        for row in claude_rows:
+            row["version"] = "2.1.335"
+        rows(claude_file, *claude_rows)
+        report = self.cli()
+        self.assertEqual(report["coverage"]["issues"].get("unsupported_source", 0), 0)
+        self.assertGreaterEqual(report["coverage"]["observations"], 2)
+        saved = json.loads(self.snapshot.read_text())
+        self.assertEqual({row["source_version"] for row in saved["observations"]},
+                         {"0.174.0", "2.1.335"})
+        completed = subprocess.run([sys.executable, str(SCRIPT), "report", "--snapshot", str(self.snapshot),
+                                    "--sha256", report["snapshot_sha256"]], text=True, capture_output=True)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertEqual(json.loads(completed.stdout)["totals"], report["totals"])
+
     def test_disjoint_totals_duplicates_and_idempotent_private_replay(self):
         self.seed()
         report = self.cli()

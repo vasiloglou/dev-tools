@@ -1,0 +1,110 @@
+{
+  "codex": {
+    "model": "gpt-6.2-astra",
+    "endpoint": "https://chatgpt.com",
+    "effort": {
+      "light": "medium",
+      "full": "high"
+    },
+    "transport": "cli",
+    "executable": "/opt/homebrew/lib/node_modules/@openai/codex/bin/codex.js",
+    "version": "codex-cli 0.174.0",
+    "executable_sha256": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+    "missing_evidence": [
+      "bound live egress policy and final outbound request observation"
+    ]
+  },
+  "claude": {
+    "model": "claude-fable-5-2",
+    "endpoint": "https://api.anthropic.com",
+    "effort": {
+      "light": "medium",
+      "full": "high"
+    },
+    "transport": "cli",
+    "executable": "/opt/homebrew/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.337 (Claude Code)",
+    "executable_sha256": "75b51a9f6ec341865954479a8ea2096e4831222816712b51bb32ace1ee45657f",
+    "missing_evidence": [
+      "bound live egress policy and final outbound request observation"
+    ]
+  },
+  "kimi": {
+    "model": "k3.1-pro",
+    "endpoint": "https://api.kimi.com",
+    "effort": {
+      "light": "high",
+      "full": "high"
+    },
+    "transport": "cli",
+    "executable": "/Users/nikolaosvasiloglou/.kimi-code/bin/kimi",
+    "version": "2.9.1",
+    "executable_sha256": "697a310dc8780212a58dc11450ae9668f2b914767c1480d6473bad114671780c",
+    "missing_evidence": [
+      "bound live egress policy and final outbound request observation"
+    ]
+  },
+  "glm": {
+    "model": "gpt-6.2-sol",
+    "endpoint": "https://chatgpt.com",
+    "effort": {
+      "light": "medium",
+      "full": "high"
+    },
+    "transport": "cli",
+    "executable": "/opt/homebrew/lib/node_modules/@openai/codex/bin/codex.js",
+    "version": "codex-cli 0.174.0",
+    "executable_sha256": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+    "missing_evidence": [
+      "bound live egress policy and final outbound request observation"
+    ],
+    "cli_driver": "codex"
+  },
+  "qwen": {
+    "model": "claude-sonnet-5-5",
+    "endpoint": "https://api.anthropic.com",
+    "effort": {
+      "light": "medium",
+      "full": "high"
+    },
+    "transport": "cli",
+    "executable": "/opt/homebrew/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.337 (Claude Code)",
+    "executable_sha256": "75b51a9f6ec341865954479a8ea2096e4831222816712b51bb32ace1ee45657f",
+    "missing_evidence": [
+      "bound live egress policy and final outbound request observation"
+    ],
+    "cli_driver": "claude"
+  },
+  "gemini": {
+    "model": "gemini-3.1-pro-preview",
+    "endpoint": "https://generativelanguage.googleapis.com",
+    "effort": {
+      "light": "high",
+      "full": "high"
+    },
+    "transport": "cli",
+    "executable": "/opt/homebrew/lib/node_modules/@google/gemini-cli/bundle/gemini.js",
+    "version": "0.72.1",
+    "executable_sha256": "d608d3cd24e382b5c0bc937fd36f00b4a1e2e5b0e2ae31207d3aad2d79b79b75",
+    "missing_evidence": [
+      "bound live egress policy and final outbound request observation"
+    ]
+  },
+  "deepseek": {
+    "model": "gemini-3-flash-preview",
+    "endpoint": "https://generativelanguage.googleapis.com",
+    "effort": {
+      "light": "high",
+      "full": "high"
+    },
+    "transport": "cli",
+    "executable": "/opt/homebrew/lib/node_modules/@google/gemini-cli/bundle/gemini.js",
+    "version": "0.72.1",
+    "executable_sha256": "d608d3cd24e382b5c0bc937fd36f00b4a1e2e5b0e2ae31207d3aad2d79b79b75",
+    "missing_evidence": [
+      "bound live egress policy and final outbound request observation"
+    ],
+    "cli_driver": "gemini"
+  }
+}
