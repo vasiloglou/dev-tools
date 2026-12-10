@@ -38,6 +38,10 @@ prompt. The reasoning is on the site:
   is reused instead of written again. The agent can build it for a codebase that has
   none, check it against every change, and review it from the top: repair the index and
   list the code changes it would suggest.
+- **Architecture ontology.** Review component ownership and source evidence before a
+  governed workflow starts. Exact lookup opens a reviewed assertion with its ruling and
+  source lines. The component index remains the entry point for free-text discovery.
+  [Component ontology walkthrough](https://vasiloglou.github.io/dev-tools/ontology.html).
 - **Recorded component searches.** Projects can turn on `require_search` to require
   a search receipt and reuse decision for new or grown modules. The staged check,
   pull-request range and coder brief use the same GND rule vocabulary.
@@ -196,6 +200,14 @@ plugin in the project's `.claude/settings.json`, so every teammate gets it.
 When upgrading from `dvt-phase` or `dvt-milestone`, uninstall the old plugin, refresh the
 `dvt` marketplace and install `dvtp@dvt` or `dvtm@dvt`, respectively. Update project
 settings and any saved commands that use the old namespace.
+
+Release 0.1.84 delivers ontology admission in both plugins. Update the installed
+plugin from the `dvt` marketplace or sync the updated components skill. The
+repository owner commits the source census policy and obtains independent signed
+ownership rulings before a governed start can proceed. Start requests with missing
+or stale evidence return `pending` with exit 3. Commit the repaired inputs and
+resume with the same kind and target.
+[Ontology adoption and upgrade](https://vasiloglou.github.io/dev-tools/adopt.html#ontology-admission).
 
 After updating dvtm or dvtp, complete the per-project upgrade with the
 [required historical backfill and replay check for opted-in projects](https://vasiloglou.github.io/dev-tools/token-accounting.html#post-upgrade).
