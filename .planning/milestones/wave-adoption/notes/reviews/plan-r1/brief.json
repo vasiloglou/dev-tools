@@ -1,0 +1,25 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-10T22:50:16.536020+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/wave-adoption/notes/wave-adoption-plan.md",
+      "sha256": "54fc795810c952d583d4af9afcbbe7c7826c3e402345d6e8ba7e6259d31a05b5"
+    },
+    {
+      "path": ".planning/milestones/wave-adoption/notes/phase-1-spec.md",
+      "sha256": "4ad332be190af42cab2adefda02b1e6ee73f885f4d50536307d18c385b4e5fe5"
+    }
+  ],
+  "head": "93ccbe136c98828ebfaaafa14f56de4cd4e572f4",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does this plan and contract address issue 120 and the owner-directed removal of ontology signature verification, with measurable cases and precisely bounded approval?",
+  "subject": "plan",
+  "version": 1
+}
