@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+from test_ontology_admission import install_signed_empty_policy
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("build_plugins", ROOT / "devtools/build_plugins.py")
 build_plugins = importlib.util.module_from_spec(SPEC)
@@ -94,9 +96,10 @@ def test_scripts_are_copied_byte_for_byte_with_their_mode():
                 assert copy.stat().st_mode & 0o777 == script.stat().st_mode & 0o777
 
 
-def test_phase_tool_in_a_plugin_reads_the_projects_settings(installed):
+def test_phase_tool_in_a_plugin_reads_the_projects_settings(installed, tmp_path):
     plugin, project = installed("dvtp")
     (project / ".devtools/phase_tool.settings.json").write_text('{"planning_dir": "plan"}')
+    install_signed_empty_policy(project, tmp_path)
     done = run(project, plugin / "skills/process-phase/scripts/phase_tool.py", "setup", "--name", "demo")
     assert done.returncode == 0, done.stdout + done.stderr
     assert (project / "plan/STATE.md").is_file() and not (project / ".planning").exists()
@@ -178,11 +181,12 @@ def test_claude_validates_the_plugins_and_the_marketplace(folder):
     assert done.returncode == 0, done.stdout + done.stderr
 
 
-def test_a_rule_change_in_a_plugin_project_needs_a_decision(installed):
+def test_a_rule_change_in_a_plugin_project_needs_a_decision(installed, tmp_path):
     plugin, project = installed("dvtp")
     tool = plugin / "skills/process-phase/scripts/phase_tool.py"
     who = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
     subprocess.run(["git", "checkout", "-q", "-b", "main"], cwd=project, check=True)
+    install_signed_empty_policy(project, tmp_path)
     assert run(project, tool, "setup").returncode == 0
     subprocess.run(["git", "add", "-A"], cwd=project, check=True)
     subprocess.run(["git", *who, "commit", "-q", "-m", "setup"], cwd=project, check=True)
