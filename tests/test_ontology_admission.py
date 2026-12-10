@@ -73,6 +73,9 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
               "reviews": [{"record": "review/ruling.json"}]}
     if source.suffix != ".py":
         policy["manual_sources"] = {name: "sample.core"}
+    if delivery == "dvtm":
+        policy["reviewers"]["reviewer"]["public_key"] = "obsolete key without a signing role"
+        policy["reviews"][0]["signature"] = "review/legacy-signature-that-does-not-exist.sig"
     policy_file = config / "ontology-policy.json"
     policy_file.write_bytes(encoded(policy))
     mapping = {"id": "core", "responsibility": "core.operation", "relation": "owns",
@@ -118,6 +121,18 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
     assert run("cancel", "cancelled-phase")["status"] == "cancelled"
     run("start", "cancelled-phase", expected=3)
     ruling_path.write_bytes(ruling)
+    reviewer = policy["reviewers"]["reviewer"]
+    reviewer["valid_until"] = "2001-01-01"
+    policy_file.write_bytes(encoded(policy))
+    commit()
+    assert "authorization is not current" in run("resume", "phase-1", expected=3)["reason"]
+    reviewer["valid_until"] = "2099-12-31"
+    reviewer["harness"] = "codex"
+    policy_file.write_bytes(encoded(policy))
+    commit()
+    assert "no independent reviewer authorization" in run("resume", "phase-1", expected=3)["reason"]
+    reviewer["harness"] = "claude"
+    policy_file.write_bytes(encoded(policy))
     commit()
     with ThreadPoolExecutor(max_workers=2) as pool:
         first, second = list(pool.map(lambda _: run("resume", "phase-1"), range(2)))

@@ -5,7 +5,7 @@ Owner-directed scope, 2026-12-10. Milestone admission exited 0 for request
 The owner first approved the evidence lane and DEC-backed command, then directed
 removal of ontology signature verification and publication of the fix. The
 bootstrap repair and implementation candidate preceded this admission record.
-The owner authorized the scope in chat. Independent review of this plan is pending.
+The owner authorized the scope in chat. Independent review ran on the first draft and requested changes. The revision below responds to those findings and awaits review of the revised bytes.
 
 ## 0. Binding design rules
 Apply the standing rules in `.devtools/project.md`. Retain evidence that
@@ -18,7 +18,8 @@ ruling on committed ontology ownership, and the phase 13.5 reproduction.
 ## 2. Contract and product behavior
 The ontology gate uses repository-authorized reviewers and committed rulings.
 The phase gate can consume an immutable adoption receipt for an exact committed
-DEC, branch tip and approved plan set.
+DEC, branch tip and approved plan set. Verification and completion require the
+committed receipt recorded by the implemented gate.
 
 ## 3. Dependencies and artifact homes
 The repository ontology policy and rulings live under `.devtools/`.
@@ -41,7 +42,9 @@ zero-source policies must state their reviewed path list.
 ## 6. Risks and controls
 Stale DEC reuse, extra changes on the reviewed branch, edited receipts, and
 stale ontology ownership each need a refusal control. Existing wave admission
-and ordinary verification retain their independent checks.
+and ordinary verification retain their independent checks. The verifier now trusts
+reviewer attribution in the committed Git view. Repository governance supplies
+the boundary for who may publish those rulings.
 
 ## 7. Out of scope
 Changing a consumer project's real phase state. Recreating historical wave
@@ -59,5 +62,10 @@ Ontology admission, package delivery and ownership maintenance run in
 
 ## 10. Owner decisions and open questions
 The owner approved the scope, independent human reviewer and one-year term.
-The latest ruling removes all ontology signature verification. No request was
-made to change phase 13.5 in the consumer repository.
+The latest ruling removes all ontology signature verification. The owner's publication instruction covers opening the #120 PR, merging it
+and cutting its plugin release. The PR's `Fixes #120` links the issue so GitHub
+closes it on merge. No authority was given to edit the consumer phase branch.
+
+The 13.5 reproduction uses a synthetic repository with the reported wave and plan
+counts. The normal gate is tested both before admission and with one admission
+and zero acceptances. The consumer's live branch was outside this verification.

@@ -57,9 +57,9 @@ The released admission tool ran against a disposable clone of the same baseline 
 
 The disposable clone was removed after the rehearsal. The owner approved the claims and directed removal of signature verification. Committed rulings bind the claims and exact source bytes. The two changed source locators were refreshed to cover the requested admission and wave-adoption changes.
 
-## Owner review and signing
+## Owner review and committed rulings
 
-1. The owner approved the scope and claims on 2026-12-10 and selected `vasiloglou` as the independent human signer for the Codex-authored claims. The policy records one year of UTC dates, through 2027-12-09 inclusive.
+1. The owner approved the scope and claims on 2026-12-10 and selected `vasiloglou` as the independent human reviewer for the Codex-authored claims. The policy records one year of UTC dates, through 2027-12-09 inclusive.
 2. Commit the policy, mappings, and independent ownership rulings together. The policy identifies the owner as the independent human reviewer, with the approved validity window.
 3. Resume the existing `wave-adoption` admission using the committed files and the updated verifier.
 

@@ -297,4 +297,4 @@ Run `phase_tool.py wave-adopt NN --head FULL_REVIEWED_SHA --dec DEC-NNN`, then
 `phase_tool.py advance --to implemented` before making any further commits.
 Commit the adoption receipt with the state transition. The receipt binds the
 reviewed commit, approved plan set and DEC and states that adoption ran no wave
-audits. Continue through Verify and Close using their usual gates.
+audits. Verify and Close require the committed receipt to remain intact.

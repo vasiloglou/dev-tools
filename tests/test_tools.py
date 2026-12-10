@@ -4509,19 +4509,22 @@ def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
     assert phase(project, "dedup-init", nn)[0] == 0
     assert phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")[0] == 0
     commit(project)
+    implement = ("advance", "--to", "implemented", "--override", "DEC-001")
+    code, result = phase(project, *implement)
+    assert code == 1 and result["data"]["hard"] == ["dedup: missing wave admitted evidence"], result
     assert phase(project, "wave-start", nn, "1")[0] == 0
     for module in sources:
         module.write_text("def run(): return 1\n")
     commit(project)
 
-    implement = ("advance", "--to", "implemented", "--override", "DEC-001")
     code, result = phase(project, *implement)
     assert code == 1 and result["data"]["hard"] == ["dedup: missing wave accepted evidence"], result
     code, result = phase(project, "wave-adopt", nn, "--propose")
     assert code == 0 and not result["data"]["audits_run"], result
     proposal = result["data"]
     adopt = ("wave-adopt", nn, "--head", proposal["head"], "--dec", "DEC-002")
-    assert phase(project, *adopt)[0] == 1
+    code, result = phase(project, *adopt)
+    assert code == 1 and "must identify one decision" in result["error"]["message"], result
     decisions.write_text(decisions.read_text() + f"| DEC-002 | Recover 13.5 | ~~{proposal['marker']}~~ |\n")
     commit(project)
     code, result = phase(project, *adopt)
@@ -4533,6 +4536,16 @@ def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
     commit(project)
     code, result = phase(project, *adopt)
     assert code == 1 and "may only add the scoped DEC" in result["error"]["message"], result
+    git_in(project, "reset", "--hard", proposal["head"])
+    sources[-1].write_text("def run(): return 3\n")
+    commit(project)
+    code, result = phase(project, "wave-adopt", nn, "--propose")
+    assert code == 0, result
+    different_head = result["data"]["head"]
+    decisions.write_text(decisions.read_text() + f"| DEC-002 | Recover 13.5 | {proposal['marker']} |\n")
+    commit(project)
+    code, result = phase(project, "wave-adopt", nn, "--head", different_head, "--dec", "DEC-002")
+    assert code == 1 and "does not approve this exact adoption" in result["error"]["message"], result
     sources[-1].write_text(original)
     commit(project)
     code, result = phase(project, *adopt)
@@ -4547,7 +4560,8 @@ def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
     altered = json.loads(content)
     altered["audits_run"] = True
     receipt.write_text(json.dumps(altered))
-    assert phase(project, *implement)[0] == 1
+    code, result = phase(project, *implement)
+    assert code == 1 and "dedup: wave adoption receipt changed" in result["data"]["hard"], result
     receipt.write_bytes(content)
     code, result = phase(project, *implement)
     assert code == 0, result
@@ -4555,8 +4569,15 @@ def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
     code, result = phase(project, "advance", "--to", "verified")
     assert code == 1 and any("VERIFICATION.md" in reason for reason in result["data"]["problems"]), result
     (folder / f"{nn}-VERIFICATION.md").write_text(f"Reviewed fixture evidence: `{receipt.relative_to(folder)}`\n")
+    code, result = phase(project, "advance", "--to", "verified")
+    assert code == 1 and any("commit and retain" in reason for reason in result["data"]["hard"]), result
+    commit(project)
     code, result = phase(project, "advance", "--to", "verified", "--override", "DEC-001")
     assert code == 0, result
+    receipt.unlink()
+    code, result = phase(project, "complete", "--phase", nn)
+    assert code == 1 and "tracked evidence" in result["error"]["message"], result
+    receipt.write_bytes(content)
     code, result = phase(project, "complete", "--phase", nn)
     assert code == 0 and nn in result["data"]["completed_phases"], result
 

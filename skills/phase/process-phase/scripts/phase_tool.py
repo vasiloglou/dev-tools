@@ -3349,6 +3349,22 @@ def wave_adoption(pl, nn, ref, tip, reviewed, decision=None):
     return dict(result, approval_head=tip, decision=decision, decision_sha256=dedup_digest(row.encode()))
 
 
+def require_retained_adoption(pl, nn, state):
+    """Require the committed adoption receipt retained by the implementation gate."""
+    pointer = json.loads(state.get("dedup_wave_adoptions", "{}")).get(nn)
+    if pointer is None:
+        return
+    head = pointer["approval_head"]
+    dedup_require(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", head), "invalid wave adoption head")
+    _, evidence = dedup_locations(pl, nn)
+    path = evidence / "adoptions" / (head + ".json")
+    receipt = dedup_read(pl.root, path)
+    committed = git(pl.root, "rev-parse", "--verify", "HEAD:" + rel(pl.root, path))
+    dedup_require(receipt and committed and receipt.get("phase") == nn and receipt.get("audits_run") is False
+                  and dedup_digest(path.read_bytes()) == pointer["sha256"],
+                  "commit and retain the wave adoption receipt before verification or completion")
+
+
 def cmd_wave_adopt(pl, args):
     try:
         with dedup_lock(pl):
@@ -3751,6 +3767,11 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None) -> list:
             return problems
         return problems + ["missing artifact: " + m for m in missing_artifacts(pl, nn, "verified")
                 if m.endswith("VERIFICATION.md")]
+    if target == "verified":
+        try:
+            require_retained_adoption(pl, nn, pl.state())
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            problems.append("dedup: " + str(exc))
     if STATUSES.index(target) < STATUSES.index(GATED_FROM):
         if target == "tests_approved":
             problems.extend("missing artifact: " + m for m in missing_artifacts(pl, nn, target)
@@ -3822,6 +3843,14 @@ def advance_locked(pl: Planning, args) -> dict:
         phase_reach_evidence(pl, nn, state, "begin", getattr(args, "safety_python", None))
     approved_state = {"phase_hook_exception": exception or "null"} if current == "not_started" else {}
     try:
+        if target == "implemented" and accepted:
+            receipt = accepted[0]
+            head = receipt["approval_head"]
+            _, evidence = dedup_locations(pl, nn)
+            adopted = json.loads(state.get("dedup_wave_adoptions", "{}"))
+            path = evidence / "adoptions" / (head + ".json")
+            adopted[nn] = dict(approval_head=head, sha256=dedup_digest(path.read_bytes()))
+            approved_state["dedup_wave_adoptions"] = json.dumps(adopted, sort_keys=True)
         if target == "tests_approved":
             dedup_init(pl, nn)
         if target == "plan_approved":
@@ -4170,6 +4199,10 @@ def cmd_complete(pl: Planning, args) -> dict:
         raise ToolError("NOT_VERIFIED", "phase %s must be the current phase with status verified" % nn,
                         "run the Verify step and advance --to verified first")
     require_phase_branches(pl, nn, state)
+    try:
+        require_retained_adoption(pl, nn, state)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise ToolError("GATE_BLOCKED", f"dedup: {exc}", exit_code=1) from exc
     pdir = pl.phase_dir(nn)
     if pdir:
         sources = [pdir / (nn + "-" + suffix + ".md") for suffix in ("DISCUSSION-LOG", "VERIFICATION")]

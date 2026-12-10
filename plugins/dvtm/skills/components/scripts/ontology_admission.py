@@ -151,7 +151,7 @@ def verify(root: Path, state: Path, exporter: Path, identity: str) -> dict:
             raise Pending("the zero-source census needs an independent scope ruling")
         require_reviewer(policy, scope["reviewer"], scope["author"])
         if scope.get("paths") != sorted(tracked):
-            raise Pending("the zero-source ruling must list every tracked path in sorted order")
+            raise Pending("the zero-source ruling must list every tracked path in sorted order under zero_source_review.paths")
         result = {"format": "devtools-ontology/1", "revision": revision,
                   "tree": git(root, "rev-parse", f"{revision}^{{tree}}").decode().strip(),
                   "inventory": {name: {"disposition": "outside_scope"} for name in sorted(tracked)},
@@ -184,7 +184,7 @@ def verify(root: Path, state: Path, exporter: Path, identity: str) -> dict:
         witnessed = {(locator["path"], row["components"][0]) for row in active if row["relation"] == "owns"
                      for locator in row["evidence"]}
         if set(manual.items()) - witnessed:
-            raise Pending("manual sources need signed evidence for every declared path")
+            raise Pending("manual sources need committed rulings for every declared path")
         result = snapshot(root, facts, active, prefixes, None, reviewed, manual=manual)
         check_current(result)
         if set(result["inventory"]) != tracked:

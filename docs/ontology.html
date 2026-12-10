@@ -77,7 +77,7 @@
 
 <section id="sign"><div class="wrap prose">
   <h2>Review and commit the ownership ruling</h2>
-  <p>A ruling contains <code>format: devtools-ontology-review/1</code>, the <code>mapping_sha256</code>, <code>author</code>, <code>reviewer</code>, <code>ruling</code>, and <code>disposition</code>. Compute the mapping digest before adding <code>review_sha256</code>, then add the digest of the ruling file to the mapping. Encode hashed JSON with sorted keys, two-space indentation, ASCII escaping, UTF-8 and a final newline. The reviewer checks the assertion and its source locators. Commit the reviewed policy, mappings and rulings together.</p>
+  <p>A ruling contains <code>format: devtools-ontology-review/1</code>, the <code>mapping_sha256</code>, <code>author</code>, <code>reviewer</code>, <code>ruling</code>, and <code>disposition</code>. Compute the mapping digest before adding <code>review_sha256</code>, then add the digest of the ruling file to the mapping. Encode hashed JSON with sorted keys, two-space indentation, ASCII escaping, UTF-8 and a final newline. The reviewer checks the assertion and its source locators. Commit the reviewed policy, mappings and rulings together. Admission trusts reviewer attribution in the committed Git view. The repository owner controls who can approve and publish that view.</p>
   <p>For a zero-source project, list each tracked path in <code>zero_source_review.paths</code> in sorted order, alongside its <code>author</code> and <code>reviewer</code>. Include the committed policy itself. If you have an old zero-source policy, migrate its scope ruling by adding that exact path list. Remove the old signature from the repository or include its path in the list.</p>
 </div></section>
 
