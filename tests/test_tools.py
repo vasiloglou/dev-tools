@@ -4572,6 +4572,14 @@ def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
     code, result = phase(project, "advance", "--to", "verified")
     assert code == 1 and any("commit and retain" in reason for reason in result["data"]["hard"]), result
     commit(project)
+    changed_receipt = json.loads(content)
+    changed_receipt["marker"] += " edited"
+    receipt.write_text(json.dumps(changed_receipt))
+    commit(project)
+    code, result = phase(project, "advance", "--to", "verified", "--override", "DEC-001")
+    assert code == 1 and any("commit and retain" in reason for reason in result["data"]["hard"]), result
+    receipt.write_bytes(content)
+    commit(project)
     code, result = phase(project, "advance", "--to", "verified", "--override", "DEC-001")
     assert code == 0, result
     receipt.unlink()

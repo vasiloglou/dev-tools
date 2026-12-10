@@ -1,6 +1,6 @@
 # Repository ontology bootstrap
 
-The owner approved the census and ownership claims on 2026-12-10. Source baseline is `main` at `9dcf832c31b4323a66028193bcf6ebb1645fbd9f`. The `wave-adoption` milestone for issue #120 is pending admission.
+The owner approved the census and ownership claims on 2026-12-10. Source baseline is `main` at `9dcf832c31b4323a66028193bcf6ebb1645fbd9f`. The `wave-adoption` milestone for issue #120 was admitted using the committed rulings.
 
 ## Proposed scope
 
@@ -14,7 +14,7 @@ The census classifies all 2,321 baseline paths. It governs 46 paths across 20 im
 | Other paths | 2,196 | 0 |
 | Total | 2,321 | 46 |
 
-The proposed scope covers executable behavior and the inputs that drive it. It excludes authored skill and agent instructions, templates, examples, tests, public documentation, and historical records from signed ownership in this first baseline. Authored skill exclusions name exact files so new paths under a skill receive their own scope decision. Generated plugin copies are excluded in favor of their canonical implementations. The phase copy of `review_tool.py` is a Git symlink and the regular target in the milestone skill supplies the ownership evidence. `devtools/PLUGIN_VERSION` is a release counter, while the implementation that changes and publishes it is governed.
+The proposed scope covers executable behavior and the inputs that drive it. It excludes authored skill and agent instructions, templates, examples, tests, public documentation, and historical records from governed ownership in this first baseline. Authored skill exclusions name exact files so new paths under a skill receive their own scope decision. Generated plugin copies are excluded in favor of their canonical implementations. The phase copy of `review_tool.py` is a Git symlink and the regular target in the milestone skill supplies the ownership evidence. `devtools/PLUGIN_VERSION` is a release counter, while the implementation that changes and publishes it is governed.
 
 ## Proposed ownership
 
