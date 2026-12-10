@@ -285,3 +285,16 @@ Prepare a fresh round with `phase_tool.py dedup-audit NN-MM --base BASE_SHA --ca
 Run `phase_tool.py check --dedup NN-MM --base BASE_SHA --candidate CANDIDATE_SHA`. A true empty Python inventory records a deterministic result without a model. Other changed product languages require per-file review and explicit definitions, including a reason for a no-additions verdict. Any outstanding duplicate or parallel path requires a repaired candidate and fresh review or a one-line disposition in the plan SUMMARY. Use `dedup-retain: PACKET_SHA256/FINDING_ID reason`; for an individual non-Python definition append its one-based position to the finding ID, for example `FINDING_ID.1`.
 
 When upgrading during implementation, identify the reachable commit with the owner-approved plans and run `dedup-init NN --approved-rev FULL_SHA` at plan_approved. Commit the contract. Identical legacy plans can continue without recreating old wave evidence. For an additional plan, run `phase_tool.py advance --to gaps_found` and follow the plan reference to register it, get reapproval and admit its wave. An edited plan also requires a plan-specific base, reapproval and a new admission. An adopted wave can use an earlier producer only after the checker resolves the actual definition in its integrated source.
+
+### Adopt work that predates wave admission
+
+On the active registered phase branch, commit the implementation and approved plans.
+Run `phase_tool.py wave-adopt NN --propose` to get the reviewed head and decision
+marker. Put that exact marker in the Decision cell of a new owner-approved DEC
+in `.planning/DECISIONS.md`. Commit just the added DEC row.
+
+Run `phase_tool.py wave-adopt NN --head FULL_REVIEWED_SHA --dec DEC-NNN`, then
+`phase_tool.py advance --to implemented` before making any further commits.
+Commit the adoption receipt with the state transition. The receipt binds the
+reviewed commit, approved plan set and DEC and states that adoption ran no wave
+audits. Continue through Verify and Close using their usual gates.

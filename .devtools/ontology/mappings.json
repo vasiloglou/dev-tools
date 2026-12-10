@@ -1,0 +1,578 @@
+[
+  {
+    "assertion": "Discover development artifacts and assess or apply cleanup to explicitly selected rows.",
+    "author": "codex",
+    "components": [
+      "cleanup.scan"
+    ],
+    "evidence": [
+      {
+        "end": 1670,
+        "path": "skills/disk-cleanup/scripts/disk_cleanup.py",
+        "sha256": "c276fbb013ca22cd7f476cbf5d702ada47c51512036d5cf9c4501a4764bb82d5",
+        "start": 1663
+      }
+    ],
+    "id": "cleanup.scan",
+    "relation": "owns",
+    "responsibility": "cleanup.artifact_inventory",
+    "review_sha256": "dfb7dc152916a4a29144090db56bc1c9cdcd31b1f8015df69933e7e7c9768982",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-cleanup.scan-1"
+  },
+  {
+    "assertion": "Record and check coder attribution, inspect contributions, and manage configured coder trials.",
+    "author": "codex",
+    "components": [
+      "coders.attribution"
+    ],
+    "evidence": [
+      {
+        "end": 1184,
+        "path": "skills/coders/scripts/coders_tool.py",
+        "sha256": "1cf9a26dfd109ce9b3bcb1a4cd826da95755c65ef80efb047e51458ca7ab6bed",
+        "start": 1177
+      }
+    ],
+    "id": "coders.attribution",
+    "relation": "owns",
+    "responsibility": "coders.commit_attribution",
+    "review_sha256": "d7afecb47ab9c9e8a5b84094a5fd312bda3a4ef3fbfaa064e5009da2f7a97ad2",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-coders.attribution-1"
+  },
+  {
+    "assertion": "Bind opt-in harness events to a repository phase and record observed turn evidence.",
+    "author": "codex",
+    "components": [
+      "coders.capture"
+    ],
+    "evidence": [
+      {
+        "end": 204,
+        "path": "skills/coders/scripts/usage_capture.py",
+        "sha256": "80d7e0d5aea640c20cdae1c852f14dbb6173446c1c1a5669e6c1598bdeb8cb32",
+        "start": 197
+      }
+    ],
+    "id": "coders.capture",
+    "relation": "owns",
+    "responsibility": "coders.turn_capture",
+    "review_sha256": "25bee42247ec65297174772aefefbd891fc2c2c81a1a26b92fceb7c8ededd344",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-coders.capture-1"
+  },
+  {
+    "assertion": "Import and aggregate usage observations and verify backfill by replay.",
+    "author": "codex",
+    "components": [
+      "coders.usage"
+    ],
+    "evidence": [
+      {
+        "end": 931,
+        "path": "skills/coders/scripts/usage_accounting.py",
+        "sha256": "85ea4991e07304a0beb307744933da772f8b03a77e1af977b17e96df4ef26041",
+        "start": 924
+      }
+    ],
+    "id": "coders.usage",
+    "relation": "owns",
+    "responsibility": "coders.usage_replay",
+    "review_sha256": "3feb36956550fedf4adf0c9e47de7c6e319567ea1938a9a343c234130630cb89",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-coders.usage-1"
+  },
+  {
+    "assertion": "Run staged and committed gate checks, classify reachability and safety obligations, and replay their evidence.",
+    "author": "codex",
+    "components": [
+      "commits.check"
+    ],
+    "evidence": [
+      {
+        "end": 77,
+        "path": ".github/workflows/gates.yml",
+        "sha256": "6115c471fabf15d08f72e722ed8ed5c2549ff473f86f89c625b1b98a1f852aa2",
+        "start": 72
+      },
+      {
+        "end": 24,
+        "path": "devtools/ci_local.sh",
+        "sha256": "0f7f8c7b5d3a5b0857fa5f1a768a490e3935c6a5c4d25382143962a12b6a992f",
+        "start": 19
+      },
+      {
+        "end": 39,
+        "path": "skills/commit-checks/references/components-check.yml",
+        "sha256": "b29a0b4d8a418f23f9da96dfa3ee1eba6e3f217adc3cf14e284d46636980b647",
+        "start": 34
+      },
+      {
+        "end": 330,
+        "path": "skills/commit-checks/scripts/check.py",
+        "sha256": "c3797e590368ead3f06bad9e214a7aa6cfc9753902f4724f5930f62a94cccb8a",
+        "start": 323
+      },
+      {
+        "end": 540,
+        "path": "skills/commit-checks/scripts/python_contracts.py",
+        "sha256": "57ee382bc4cf92558e95904fcbe48f8de453cea718f040880d46912e0798f766",
+        "start": 533
+      },
+      {
+        "end": 190,
+        "path": "skills/commit-checks/scripts/reach_changes.py",
+        "sha256": "064fc5643c49a5b548e4374755903a227dea045486a9ce018c3c2b754b747503",
+        "start": 183
+      },
+      {
+        "end": 21,
+        "path": "skills/commit-checks/scripts/reach_evidence.orm.json",
+        "sha256": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
+        "start": 16
+      },
+      {
+        "end": 322,
+        "path": "skills/commit-checks/scripts/reach_evidence.py",
+        "sha256": "de3a2d2b59731c79cb88e8ca9efdbf816644b6dc788444b20a72bc7713ecca36",
+        "start": 315
+      },
+      {
+        "end": 117,
+        "path": "skills/commit-checks/scripts/reach_gate.py",
+        "sha256": "c30795812603a4506e95e23d06ac34b9becf8ddc0376168a944d6de1b99d9cdb",
+        "start": 111
+      },
+      {
+        "end": 28,
+        "path": "skills/commit-checks/scripts/reach_probe.py",
+        "sha256": "891dba99388419dd6670796715392ef29ecf20a59440e920312cbf072fb0e16a",
+        "start": 21
+      },
+      {
+        "end": 238,
+        "path": "skills/commit-checks/scripts/reach_upgrade.py",
+        "sha256": "9d138388d048308d4897ede7ff1de200a5aaa0a42fa8fa787280f890f24ac1aa",
+        "start": 231
+      }
+    ],
+    "id": "commits.check",
+    "relation": "owns",
+    "responsibility": "commits.gate_verification",
+    "review_sha256": "10a83893d7a57b3a1b4773c0c6aff6e78666b4f632b19cd60779a8c8adfa1883",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-commits.check-1"
+  },
+  {
+    "assertion": "Install and inspect the commit gate, including reachability adoption and the local launchers.",
+    "author": "codex",
+    "components": [
+      "commits.install"
+    ],
+    "evidence": [
+      {
+        "end": 7,
+        "path": "skills/commit-checks/hooks/dvt-python",
+        "sha256": "5f78f5b565a0fc6f6cdf845b7cf99503c1a39d61f4928d4b16bf56dc94efaa87",
+        "start": 2
+      },
+      {
+        "end": 18,
+        "path": "skills/commit-checks/hooks/pre-commit",
+        "sha256": "9ea75bb0c75cc454c18c73feaf0a0373baffbe661c1cd27f6f1e3fe456e6d956",
+        "start": 17
+      },
+      {
+        "end": 4,
+        "path": "skills/commit-checks/references/toolchain.json",
+        "sha256": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
+        "start": 1
+      },
+      {
+        "end": 7,
+        "path": "skills/commit-checks/references/upgrade-prior.json",
+        "sha256": "efea7db55d0ca726c5d7befd323a5a2ad058f903879ae1a3afe08f77cc6c331a",
+        "start": 1
+      },
+      {
+        "end": 201,
+        "path": "skills/commit-checks/scripts/install.py",
+        "sha256": "8f513ddbb31a0f30a924488fc491f1b61329a17a9db9b973a3653aef32199d72",
+        "start": 194
+      },
+      {
+        "end": 280,
+        "path": "skills/commit-checks/scripts/reach_adopt.py",
+        "sha256": "e4e04e09a5dd3803d0e92671da020508c8c844aa67cfc9eb61c1b797536379f0",
+        "start": 273
+      }
+    ],
+    "id": "commits.install",
+    "relation": "owns",
+    "responsibility": "commits.hook_installation",
+    "review_sha256": "3cc136a3e1501fac703f93dfd9954753e8ca090d0661fe7a16c07dc05e59ccaf",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-commits.install-1"
+  },
+  {
+    "assertion": "Read, search, and verify the component catalogue, composition, and module ownership.",
+    "author": "codex",
+    "components": [
+      "components.index"
+    ],
+    "evidence": [
+      {
+        "end": 3055,
+        "path": "skills/components/scripts/components_index.py",
+        "sha256": "2a7f6fddfa952c4602b747e6fd37e226e1cb2d108c3a47e37726d6c358b75a8b",
+        "start": 3048
+      }
+    ],
+    "id": "components.index",
+    "relation": "owns",
+    "responsibility": "components.catalogue",
+    "review_sha256": "0078ed9dacc4de018cd5a327ca01537f1a631403898697ad0c061c2336b451b5",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-components.index-1"
+  },
+  {
+    "assertion": "Reconcile component snapshots and verify independently reviewed ownership before starting governed work.",
+    "author": "codex",
+    "components": [
+      "components.ontology"
+    ],
+    "evidence": [
+      {
+        "end": 7,
+        "path": "devtools/ontology_snapshot.py",
+        "sha256": "9a5cf7ce6b946629e6f289b5e214756fbc6bbc9715d191448448e8b08bed2cdb",
+        "start": 1
+      },
+      {
+        "end": 102,
+        "path": "skills/components/scripts/ontology_admission.py",
+        "sha256": "f4577c238b09ea9e92c199b7280612b1f34b4881f248d3859b85eec48d142d34",
+        "start": 96
+      },
+      {
+        "end": 137,
+        "path": "skills/components/scripts/ontology_snapshot.py",
+        "sha256": "52319ff1370dfeb48fc61ed3f3619aa91aefc564b1710e550d130dee99fad176",
+        "start": 130
+      }
+    ],
+    "id": "components.ontology",
+    "relation": "owns",
+    "responsibility": "components.ontology_admission",
+    "review_sha256": "d8c501788f45e9517c66b3d5c102887b0f20afc241e82c25c3c48e49462eae76",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-components.ontology-2"
+  },
+  {
+    "assertion": "Extract Python reachability facts and explain possible paths and analysis limits.",
+    "author": "codex",
+    "components": [
+      "components.reach"
+    ],
+    "evidence": [
+      {
+        "end": 21,
+        "path": "skills/components/scripts/python_reach.orm.json",
+        "sha256": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+        "start": 16
+      },
+      {
+        "end": 2417,
+        "path": "skills/components/scripts/python_reach.py",
+        "sha256": "f2011bce4b75dff9bd320743cc053f600fa9ac066edf8029a4a94f68cd88a24e",
+        "start": 2410
+      }
+    ],
+    "id": "components.reach",
+    "relation": "owns",
+    "responsibility": "components.reach_queries",
+    "review_sha256": "3143d5ee961540cc778a2af7ff3275e90e136e7a32628076c32f389dc8449be0",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-components.reach-1"
+  },
+  {
+    "assertion": "Judge repository component, branch, hand-off, trial, and search observations against their rule definitions.",
+    "author": "codex",
+    "components": [
+      "components.rules"
+    ],
+    "evidence": [
+      {
+        "end": 7,
+        "path": "skills/components/references/handoff-rules.json",
+        "sha256": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36",
+        "start": 1
+      },
+      {
+        "end": 26,
+        "path": "skills/components/references/phase-branch-rules.json",
+        "sha256": "865f3fcc94c6dc29457c0d40e8d37550eb302bc695bcc15fe758e6d49274c6f9",
+        "start": 21
+      },
+      {
+        "end": 97,
+        "path": "skills/components/references/phase-trial-rules.json",
+        "sha256": "c8cd9ad2b8150aa7e43ffd78a444983bc5d51d62eb757c46c74b63f2ef183b50",
+        "start": 92
+      },
+      {
+        "end": 180,
+        "path": "skills/components/references/search-rules.json",
+        "sha256": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
+        "start": 175
+      },
+      {
+        "end": 1286,
+        "path": "skills/components/scripts/rules_check.py",
+        "sha256": "8acf08a3d8cd78ef062927dee20e69b7c1c8906b68ede42d4d846bbd0e574b32",
+        "start": 1279
+      }
+    ],
+    "id": "components.rules",
+    "relation": "owns",
+    "responsibility": "components.rule_judgment",
+    "review_sha256": "ac9017ea590e9f10c17a0c7e744da8b41045448ba50767002d74ab58a7c3e220",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-components.rules-1"
+  },
+  {
+    "assertion": "Record and validate development transfer evidence and resume from a hand-off.",
+    "author": "codex",
+    "components": [
+      "handoff.notes"
+    ],
+    "evidence": [
+      {
+        "end": 45,
+        "path": "skills/dev-handoff/references/handoff.orm.json",
+        "sha256": "1da98a2a95c6e1ca844ba3de19a0399e3df10d80ec7f5050ebc611a39e5b6b99",
+        "start": 40
+      },
+      {
+        "end": 1339,
+        "path": "skills/dev-handoff/scripts/handoff.py",
+        "sha256": "df6c6be018060fdbfd64bd537ab3600b21468c692ac8426ee87d6f2577cda27f",
+        "start": 1332
+      }
+    ],
+    "id": "handoff.notes",
+    "relation": "owns",
+    "responsibility": "handoff.branch_transfer",
+    "review_sha256": "c51e331515cb2561ea9221e98408a2ab3bd511f47b2fa4e090dc99f3f7d25f7a",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-handoff.notes-1"
+  },
+  {
+    "assertion": "Survey and convert a GSD planning tree while preserving the source material.",
+    "author": "codex",
+    "components": [
+      "migrate.from_gsd"
+    ],
+    "evidence": [
+      {
+        "end": 1177,
+        "path": "devtools/from_gsd.py",
+        "sha256": "2049280b1552aeeb676c74f772eef7d3ce68e1882fd3db6a44de157d0a1fc31f",
+        "start": 1170
+      }
+    ],
+    "id": "migrate.from_gsd",
+    "relation": "owns",
+    "responsibility": "migration.gsd_conversion",
+    "review_sha256": "5a9252c9075517b221dbe29a56d715120185d52b70ce3b262a2cccf0053ffca8",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-migrate.from_gsd-1"
+  },
+  {
+    "assertion": "Resolve configured coder accounts and effective track capacity.",
+    "author": "codex",
+    "components": [
+      "phase.coder_pool"
+    ],
+    "evidence": [
+      {
+        "end": 443,
+        "path": "skills/phase/process-phase/scripts/coder_pool.py",
+        "sha256": "6866806de363e90ecd652cc29c33a654d35226d19c0bef4538a38e2befc2d81f",
+        "start": 436
+      }
+    ],
+    "id": "phase.coder_pool",
+    "relation": "owns",
+    "responsibility": "phase.coder_pool",
+    "review_sha256": "29721c2a57582a1888690915f5c5c30a04438e7b49ce5765865e7fed8342efea",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-phase.coder_pool-1"
+  },
+  {
+    "assertion": "Check a Codex turn against the configured phase scope and project checks.",
+    "author": "codex",
+    "components": [
+      "phase.codex_gate"
+    ],
+    "evidence": [
+      {
+        "end": 128,
+        "path": "skills/phase/process-phase/scripts/codex_gate.py",
+        "sha256": "b289de57247475bfae6f22974a340d6cf07e6ab8c1cec6501d65cecd947b0105",
+        "start": 121
+      }
+    ],
+    "id": "phase.codex_gate",
+    "relation": "owns",
+    "responsibility": "phase.codex_scope_gate",
+    "review_sha256": "2b4c08796c48689de532e7aaafc4f2f3d72aa1941b4fbd3b7c8c2c33d5f31889",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-phase.codex_gate-1"
+  },
+  {
+    "assertion": "Maintain phase state, approval gates, approved plan sets, and wave admission and acceptance evidence.",
+    "author": "codex",
+    "components": [
+      "phase.state"
+    ],
+    "evidence": [
+      {
+        "end": 6,
+        "path": "skills/phase/process-phase/scripts/gates.json",
+        "sha256": "7c5977ae516642b14caa3fa1f50660511bd6c1eff7297eba8804577e505837a7",
+        "start": 1
+      },
+      {
+        "end": 3331,
+        "path": "skills/phase/process-phase/scripts/phase_tool.py",
+        "sha256": "a981a0d5fdc0a1d6b610129dd627778c0a9287e2713c2bc6c09c72763396c2b0",
+        "start": 3325
+      }
+    ],
+    "id": "phase.state",
+    "relation": "owns",
+    "responsibility": "phase.workflow_state",
+    "review_sha256": "6d765920701f745fcd85b88ed924b5259101b1dd31788c959cd1217744fe481e",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-phase.state-2"
+  },
+  {
+    "assertion": "Select pytest cases for the requested or already completed phases.",
+    "author": "codex",
+    "components": [
+      "phase.test_selection"
+    ],
+    "evidence": [
+      {
+        "end": 50,
+        "path": "skills/phase/pytest/phase_selection.py",
+        "sha256": "fb3aa9072b96e0f994059f99a031ef9593374ba57db30926b39850cfb2303e8b",
+        "start": 43
+      }
+    ],
+    "id": "phase.test_selection",
+    "relation": "owns",
+    "responsibility": "phase.pytest_selection",
+    "review_sha256": "9a03f671b7785be89e801930d1084b6878e949867c91911403e9361f73e6547f",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-phase.test_selection-1"
+  },
+  {
+    "assertion": "Generate plugin distributions and their toolchain bindings from canonical source files.",
+    "author": "codex",
+    "components": [
+      "plugins.build"
+    ],
+    "evidence": [
+      {
+        "end": 272,
+        "path": "devtools/build_plugins.py",
+        "sha256": "ed896a1c27985fb06db97c0e707799d04b32961ef2ab47c3f34f5937b77fdf23",
+        "start": 265
+      },
+      {
+        "end": 7,
+        "path": "devtools/dvt-python",
+        "sha256": "5f78f5b565a0fc6f6cdf845b7cf99503c1a39d61f4928d4b16bf56dc94efaa87",
+        "start": 2
+      },
+      {
+        "end": 4,
+        "path": "devtools/toolchain.json",
+        "sha256": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
+        "start": 1
+      }
+    ],
+    "id": "plugins.build",
+    "relation": "owns",
+    "responsibility": "plugins.artifact_generation",
+    "review_sha256": "5d72e18618181776298d84cfab9288bb4f2882159d520d8a00aff3f534d8b43f",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-plugins.build-1"
+  },
+  {
+    "assertion": "Bump the shipped plugin version and tag and publish a verified release.",
+    "author": "codex",
+    "components": [
+      "plugins.release"
+    ],
+    "evidence": [
+      {
+        "end": 169,
+        "path": "devtools/release_plugins.py",
+        "sha256": "dcd5d11f152e9ff1d9c5c6a719e1fecb0971da3d1377baa5ea0c75a838355a36",
+        "start": 162
+      }
+    ],
+    "id": "plugins.release",
+    "relation": "owns",
+    "responsibility": "plugins.release_publication",
+    "review_sha256": "beaa57a7d3a4c4a076d67fb5fd33e2166ed1b492c0e68a219aa40936fd89ef07",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-plugins.release-1"
+  },
+  {
+    "assertion": "Prepare, run, and verify independent review rounds and their bound evidence.",
+    "author": "codex",
+    "components": [
+      "review.rounds"
+    ],
+    "evidence": [
+      {
+        "end": 2476,
+        "path": "skills/milestone/process-phase/scripts/review_tool.py",
+        "sha256": "709b21ca62125d9b5a334e8f25491e898ba1da15035b1847719dab52105ac8f5",
+        "start": 2469
+      }
+    ],
+    "id": "review.rounds",
+    "relation": "owns",
+    "responsibility": "review.independent_rounds",
+    "review_sha256": "0df2deb3f407027ace3c5a6ee87dd74031485c05881272523ae1c2af0a125584",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-review.rounds-1"
+  },
+  {
+    "assertion": "Survey and reconcile copies of development tooling delivered to consumer projects.",
+    "author": "codex",
+    "components": [
+      "sync.copies"
+    ],
+    "evidence": [
+      {
+        "end": 1577,
+        "path": "devtools/sync.py",
+        "sha256": "c140f32b1974046069bcadd1efcc5eb6129848dd9a6f1bec47d877a38d92c845",
+        "start": 1570
+      }
+    ],
+    "id": "sync.copies",
+    "relation": "owns",
+    "responsibility": "sync.consumer_delivery",
+    "review_sha256": "53b0e534ee6276e706e947049317a5e0e5af29f8e797f37c4a3f10f810e6b095",
+    "reviewer": "vasiloglou",
+    "ruling": "bootstrap-sync.copies-1"
+  }
+]

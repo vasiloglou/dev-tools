@@ -30,15 +30,15 @@
 <section id="upgrade"><div class="wrap prose">
   <h2>Install or upgrade the components skill</h2>
   <p>Release 0.1.84 includes the admission, snapshot and index scripts in both plugins. Refresh the <code>dvt</code> marketplace and update dvtp or dvtm. If you sync the skill into your project, use <code>.devtools-receipt.json</code> to locate the delivered scripts. The examples below use the phase sync layout.</p>
-  <p>Before a governed start, commit the source census policy and the independently signed ownership evidence. An installation or sync supplies the tooling. Requests stay pending while the required repository inputs are missing or stale.</p>
+  <p>Before a governed start, commit the source census policy and the independent ownership rulings. An installation or sync supplies the tooling. Requests stay pending while the required repository inputs are missing or stale.</p>
 </div></section>
 
 <section id="policy"><div class="wrap prose">
   <h2>Set the repository policy</h2>
-  <p>Install the components skill from either plugin or sync it into the project. The examples use <code>scripts/</code>, the synced destination in the sample configuration. With a plugin, use its <code>skills/components/scripts/</code> directory. Run the scripts with Python 3.11 or newer from the repository root. OpenSSH&rsquo;s <code>ssh-keygen</code> verifies review signatures.</p>
-  <p>Commit <code>.devtools/ontology-policy.json</code> under the repository owner&rsquo;s review. Set <code>format</code> to <code>devtools-ontology-admission/1</code> and select a stable repository name in <code>repository</code>. List source path prefixes in <code>sources</code> and give each other tracked prefix a reason in <code>exclusions</code>. The two sets must cover every tracked path exactly once. List the mapping file in <code>mappings</code> and each ruling and signature under <code>reviews</code> as a <code>record</code> and <code>signature</code> pair.</p>
-  <p>In <code>authors</code>, map each author ID to its harness. In <code>reviewers</code>, authorize a distinct person or harness for specific author IDs. For each reviewer give <code>authors</code>, <code>harness</code>, one Ed25519 <code>public_key</code>, <code>approved_on</code>, and <code>valid_until</code>. Dates are UTC calendar dates. An author and an agent reviewer must use different harnesses.</p>
-  <p>This one-source fixture shape assumes that all tracked paths are under the listed prefixes. Adjust the paths and dates and insert the reviewer&rsquo;s single-line <code>ssh-ed25519</code> public key.</p>
+  <p>Install the components skill from either plugin or sync it into the project. The examples use <code>scripts/</code>, the synced destination in the sample configuration. With a plugin, use its <code>skills/components/scripts/</code> directory. Run the scripts with Python 3.11 or newer from the repository root.</p>
+  <p>Commit <code>.devtools/ontology-policy.json</code> under the repository owner&rsquo;s review. Set <code>format</code> to <code>devtools-ontology-admission/1</code> and select a stable repository name in <code>repository</code>. List source path prefixes in <code>sources</code> and give each other tracked prefix a reason in <code>exclusions</code>. The two sets must cover every tracked path exactly once. List the mapping file in <code>mappings</code> and each ruling under <code>reviews</code> by its <code>record</code> path.</p>
+  <p>In <code>authors</code>, map each author ID to its harness. In <code>reviewers</code>, authorize a distinct person or harness for specific author IDs. For each reviewer give <code>authors</code>, <code>harness</code>, <code>approved_on</code>, and <code>valid_until</code>. Dates are UTC calendar dates. An author and an agent reviewer must use different harnesses.</p>
+  <p>This one-source fixture shape assumes that all tracked paths are under the listed prefixes. Adjust the paths and dates.</p>
   <pre>{
   &quot;format&quot;: &quot;devtools-ontology-admission/1&quot;,
   &quot;repository&quot;: &quot;sample&quot;,
@@ -60,7 +60,6 @@
         &quot;implementer&quot;
       ],
       &quot;harness&quot;: &quot;claude&quot;,
-      &quot;public_key&quot;: &quot;ssh-ed25519 REPLACE_WITH_REVIEWER_PUBLIC_KEY&quot;,
       &quot;approved_on&quot;: &quot;2026-12-08&quot;,
       &quot;valid_until&quot;: &quot;2027-12-08&quot;
     }
@@ -68,36 +67,18 @@
   &quot;mappings&quot;: &quot;review/mappings.json&quot;,
   &quot;reviews&quot;: [
     {
-      &quot;record&quot;: &quot;review/ruling.json&quot;,
-      &quot;signature&quot;: &quot;review/ruling.sig&quot;
+      &quot;record&quot;: &quot;review/ruling.json&quot;
     }
   ]
 }</pre>
-  <p>Classify policy, mappings, reviews, receipts, and any committed copy of a snapshot within the census. Keep temporary signing messages and the untracked lookup copy outside the selected source prefixes. Settle the policy before signing. A change to its bytes invalidates earlier signatures.</p>
-  <p>Export component facts for Python source. For non-Python source, <code>manual_sources</code> maps each tracked path to its component and requires signed ownership evidence for that path. Each governed component needs a reviewed ownership assertion.</p>
+  <p>Classify policy, mappings, reviews, receipts, and any committed copy of a snapshot within the census.</p>
+  <p>Export component facts for Python source. For non-Python source, <code>manual_sources</code> maps each tracked path to its component and requires a committed ownership ruling for that path. Each governed component needs a reviewed ownership assertion.</p>
 </div></section>
 
 <section id="sign"><div class="wrap prose">
-  <h2>Review and sign the ownership record</h2>
-  <p>A ruling contains <code>format: devtools-ontology-review/1</code>, the <code>mapping_sha256</code>, <code>author</code>, <code>reviewer</code>, <code>ruling</code>, and <code>disposition</code>. Compute the mapping digest from the mapping object before adding <code>review_sha256</code>. Add the digest of the ruling file as <code>review_sha256</code> on the mapping. The reviewer checks the assertion and source locators before signing an envelope.</p>
-  <p>The envelope is an object with <code>format: devtools-ontology-admission/1</code>, <code>policy_sha256</code> of the exact committed policy bytes, <code>repository</code> from the policy, and <code>review_sha256</code> of the exact ruling bytes. Encode hashed JSON objects and the envelope with sorted keys, two-space indentation, ASCII escaping, UTF-8 and a final newline. Sign the envelope using the reviewer&rsquo;s own key.</p>
-  <pre>python3 - &lt;&lt;&#x27;PYCODE&#x27;
-import hashlib, json, pathlib, subprocess
-policy = subprocess.check_output([&quot;git&quot;, &quot;show&quot;, &quot;HEAD:.devtools/ontology-policy.json&quot;])
-ruling = pathlib.Path(&quot;review/ruling.json&quot;).read_bytes()
-envelope = {
-    &quot;format&quot;: &quot;devtools-ontology-admission/1&quot;,
-    &quot;policy_sha256&quot;: hashlib.sha256(policy).hexdigest(),
-    &quot;repository&quot;: json.loads(policy)[&quot;repository&quot;],
-    &quot;review_sha256&quot;: hashlib.sha256(ruling).hexdigest(),
-}
-pathlib.Path(&quot;review-message.json&quot;).write_bytes(
-    (json.dumps(envelope, sort_keys=True, indent=2, ensure_ascii=True) + &quot;\n&quot;).encode())
-PYCODE
-ssh-keygen -Y sign -f &quot;$REVIEWER_KEY&quot; -n devtools-ontology-review review-message.json
-mv review-message.json.sig review/ruling.sig</pre>
-  <p>First commit the settled owner policy. The signature path must match the policy. The signing envelope is temporary, and the private key stays with the authorized reviewer. Commit the ruling, signature and mappings together. Dates use <code>YYYY-MM-DD</code>; reviewer authorization includes both endpoint dates in UTC.</p>
-  <p>For a zero-source project, give each tracked path an exclusion and set <code>zero_source_review</code> in the policy with <code>author</code>, <code>reviewer</code>, and a committed <code>signature</code> path. The reviewer signs the same envelope format with a <code>zero_source</code> field containing the sorted list of all tracked paths in place of <code>review_sha256</code>. Include the signature path itself in that list.</p>
+  <h2>Review and commit the ownership ruling</h2>
+  <p>A ruling contains <code>format: devtools-ontology-review/1</code>, the <code>mapping_sha256</code>, <code>author</code>, <code>reviewer</code>, <code>ruling</code>, and <code>disposition</code>. Compute the mapping digest before adding <code>review_sha256</code>, then add the digest of the ruling file to the mapping. Encode hashed JSON with sorted keys, two-space indentation, ASCII escaping, UTF-8 and a final newline. The reviewer checks the assertion and its source locators. Commit the reviewed policy, mappings and rulings together.</p>
+  <p>For a zero-source project, list each tracked path in <code>zero_source_review.paths</code> in sorted order, alongside its <code>author</code> and <code>reviewer</code>. Include the committed policy itself. If you have an old zero-source policy, migrate its scope ruling by adding that exact path list. Remove the old signature from the repository or include its path in the list.</p>
 </div></section>
 
 <section id="start"><div class="wrap prose">
@@ -105,7 +86,7 @@ mv review-message.json.sig review/ruling.sig</pre>
   <p>Use the same kind and target for the whole operation. This example uses a standalone phase ID. Direct and coordinated milestone phases use <code>MILESTONE/phase-NN</code>.</p>
   <pre>python3 scripts/ontology_admission.py --root . start --kind phase --target 01
 python3 scripts/ontology_admission.py --root . status --kind phase --target 01</pre>
-  <p>For a new milestone, use <code>start --kind milestone --target release</code>. Admission reads committed policies, sources, mappings and signatures, so work from a checkout with no uncommitted changes to tracked files. An invalid signature or an unclassified source path returns <code>pending</code> with exit 3. Review the reason, commit the corrected inputs and resume. The start remains pending until verification succeeds. Retrying the same admitted operation returns its existing start ID.</p>
+  <p>For a new milestone, use <code>start --kind milestone --target release</code>. Admission reads committed policies, sources, mappings and rulings, so work from a checkout with no uncommitted changes to tracked files. A missing or stale ruling or an unclassified source path returns <code>pending</code> with exit 3. Review the reason, commit the corrected inputs and resume. The start remains pending until verification succeeds. Retrying the same admitted operation returns its existing start ID.</p>
   <pre>python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</pre>
   <p>To retire a pending request, use the separate cancellation command. A cancelled request retains its ID and cannot be resumed.</p>
   <pre>python3 scripts/ontology_admission.py --root . cancel --kind phase --target 01</pre>
@@ -133,7 +114,7 @@ python3 scripts/ontology_snapshot.py --root . \
 
 <section id="evidence"><div class="wrap prose">
   <h2>Rehearsal evidence</h2>
-  <p>Local fixtures cover Python, manually reviewed Rust, an empty source census, signature refusal and repair, concurrent retries, and staged and cumulative maintenance. The relevance-ranking trial remains a miss. The supported ontology operation is exact lookup alongside the existing free-text search.</p>
+  <p>Local fixtures cover Python, manually reviewed Rust, an empty source census, ruling refusal and repair, concurrent retries, and staged and cumulative maintenance. The relevance-ranking trial remains a miss. The supported ontology operation is exact lookup alongside the existing free-text search.</p>
 </div></section>
 </main>
 <footer><div class="wrap">

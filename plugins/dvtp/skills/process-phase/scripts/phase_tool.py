@@ -3322,6 +3322,50 @@ def wave_context(pl, nn):
     return ref, head
 
 
+def wave_adoption(pl, nn, ref, tip, reviewed, decision=None):
+    """Bind a retrospective adoption to approved plans, a branch tip and a committed DEC."""
+    dedup_require((git(pl.root, "symbolic-ref", "-q", "HEAD") or "").strip() == ref,
+                  "run from the registered phase branch")
+    dedup_require(git(pl.root, "status", "--porcelain", "--untracked-files=no") == "",
+                  "commit tracked changes before wave adoption")
+    reviewed = dedup_revision(pl.root, reviewed, explicit=True)
+    plan_set = json.loads(pl.state().get("dedup_plan_sets", "{}")).get(nn)
+    dedup_require(plan_set, "record the approved plan set before wave adoption")
+    scope = dict(phase=nn, ref=ref, head=reviewed, plan_set=plan_set)
+    fingerprint = dedup_digest(json.dumps(scope, sort_keys=True).encode())
+    marker = f"wave-adopt {nn} {fingerprint}"
+    result = dict(version=1, **scope, marker=marker, audits_run=False)
+    if decision is None:
+        return result
+
+    row, register = wave_decision(pl, nn, reviewed, tip, decision)
+    changed = git(pl.root, "diff", "--name-only", "-z", reviewed, tip, "--")
+    dedup_require(changed is not None and set(filter(None, changed.split("\0"))) == {register},
+                  "the phase branch may only add the scoped DEC after the reviewed head")
+    cells = decision_cells(row)
+    pattern = rf"wave-adopt {PHASE_ID} [0-9a-f]{{64}}"
+    dedup_require(len(cells) >= 3 and approval_markers(cells[2], pattern) == [marker],
+                  f"{decision} does not approve this exact adoption: {marker}")
+    return dict(result, approval_head=tip, decision=decision, decision_sha256=dedup_digest(row.encode()))
+
+
+def cmd_wave_adopt(pl, args):
+    try:
+        with dedup_lock(pl):
+            nn = norm_phase(args.phase)
+            ref, tip = wave_context(pl, nn)
+            _, _, _, home = wave_layout(pl, nn)
+            if args.propose:
+                dedup_require(args.head is None, "--head is only used with --dec")
+                return wave_adoption(pl, nn, ref, tip, tip)
+            dedup_require(args.head, "supply the reviewed commit with --head")
+            receipt = wave_adoption(pl, nn, ref, tip, args.head, args.dec)
+            dedup_publish(pl.root, home.parent / "adoptions" / (tip + ".json"), receipt)
+            return receipt
+    except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
+        raise ToolError("WAVE_BLOCKED", f"dedup: {exc}", exit_code=1) from exc
+
+
 def wave_producers(pl, names, plans, head):
     locations = []
     for name in names:
@@ -3685,7 +3729,14 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None) -> list:
             if dedup_read(pl.root, marker):
                 ref, head = wave_context(pl, nn)
                 plans, waves, legacy, home = wave_layout(pl, nn)
-                wave_previous(pl, nn, plans, waves, home, None, head)
+                adoption = dedup_read(pl.root, home.parent / "adoptions" / (head + ".json"))
+                if adoption:
+                    current = wave_adoption(pl, nn, ref, head, adoption["head"], adoption["decision"])
+                    dedup_require(adoption == current, "wave adoption receipt changed")
+                    if accepted is not None:
+                        accepted.append(adoption)
+                else:
+                    wave_previous(pl, nn, plans, waves, home, None, head)
         except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
             problems.append("dedup: " + str(exc))
     if target == "implemented" and SETTINGS["paid_entry_points"]:
@@ -3796,6 +3847,8 @@ def advance_locked(pl: Planning, args) -> dict:
     warnings = ["missing artifact: " + m for m in missing_artifacts(pl, nn, artifact_status)]
     if override:
         warnings.append("gate overridden by %s: %s" % (override, "; ".join(problems)))
+    if target == "implemented" and accepted:
+        warnings.append(f"waves adopted under {accepted[0]['decision']}. Adoption ran no wave audits.")
     if not set_roadmap_status(pl, nn, target):
         warnings.append("ROADMAP.md has no Status line for phase %s" % nn)
     return {"phase": nn, "from": current, "to": target, "active_step": NEXT_STEP[target],
@@ -4647,7 +4700,7 @@ def cmd_facts(pl: Planning, args) -> dict:
 
 
 COMMANDS = {
-    "wave-start": cmd_wave, "wave-accept": cmd_wave, "dedup-audit": cmd_dedup_audit, "dedup-init": cmd_dedup_init, "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
+    "wave-start": cmd_wave, "wave-accept": cmd_wave, "wave-adopt": cmd_wave_adopt, "dedup-audit": cmd_dedup_audit, "dedup-init": cmd_dedup_init, "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
     "req-coverage": cmd_req_coverage, "testlock": cmd_testlock, "advance": cmd_advance,
     "complete": cmd_complete, "branch": cmd_branch, "migration-check": cmd_migration_check,
     "trial": cmd_trial, "rehearsal": cmd_rehearsal,
@@ -4725,6 +4778,12 @@ def build_parser() -> Parser:
             p.add_argument("--dec")
             p.add_argument("--propose-override", action="store_true",
                            help="return the exact decision marker for verified refusals without accepting")
+    p = sub.add_parser("wave-adopt", parents=[common])
+    p.add_argument("phase")
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--propose", action="store_true")
+    mode.add_argument("--dec")
+    p.add_argument("--head")
     p = sub.add_parser("dedup-audit", parents=[common])
     p.add_argument("scope")
     p.add_argument("--base", required=True)

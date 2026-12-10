@@ -1,0 +1,227 @@
+{
+  "authors": {
+    "codex": "codex"
+  },
+  "exclusions": {
+    ".claude": "This repository's Claude Code settings.",
+    ".claude-plugin": "Generated marketplace metadata. Its builder and inputs are governed.",
+    ".devtools": "Repository policy, the component catalogue, and verification evidence.",
+    ".github/CODEOWNERS": "Repository contributor metadata and review routing.",
+    ".github/pull_request_template.md": "Repository contributor metadata and review routing.",
+    ".gitignore": "Git working-tree hygiene.",
+    ".planning": "Development plans, historical records, and review evidence.",
+    "AGENTS.md": "Repository workflow instructions.",
+    "CLAUDE.md": "Repository workflow instructions.",
+    "CONTRIBUTING.md": "Contribution policy and instructions.",
+    "LICENSE": "License terms.",
+    "NOTICE": "Legal notices.",
+    "README.md": "Project documentation.",
+    "agents": "Authored agent prompts. Instructional surfaces have no separately reviewed executable ownership in this first baseline.",
+    "devtools/PLUGIN_VERSION": "Release counter. Version publication is governed through the release implementation.",
+    "docs": "Published site, assets, and captures. They are maintained as documentation.",
+    "examples": "Consumer-facing examples and reference configurations. They do not operate this repository's gates.",
+    "plugins": "Generated plugin copies. Their authored implementations and operative inputs are governed.",
+    "skills/adopt-devtools/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/coders/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/commit-checks/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/components/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/components/references/build.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/components/references/reach.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/components/references/reader-brief.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/components/references/review.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/components/references/rules.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/dev-handoff/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/dev-handoff/agents/openai.yaml": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/dev-handoff/references/handoff.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/dev-takeover/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/dev-takeover/agents/openai.yaml": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/disk-cleanup/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/disk-cleanup/agents/openai.yaml": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/handle-issue/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/handle-issue/agents/openai.yaml": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/process-milestone/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/process-milestone/agents/openai.yaml": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/process-phase/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/process-phase/references/agent-delegation.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/process-phase/references/architect-overrides.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/process-phase/references/milestone-record-format.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/process-phase/references/review-and-record.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/process-phase/references/review-convergence.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/process-phase/references/review-tool.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/process-phase/references/spec-note-contract.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/process-phase/references/standing-rules.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/process-phase/references/verification-selection.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/review-pr/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/review-pr/agents/openai.yaml": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/start-milestone/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/milestone/start-milestone/agents/openai.yaml": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/move-from-gsd/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/phase-tests/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/phase-tests/evals/evals.json": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/phase-tests/references/checklist.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/phase-tests/references/examples.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/evals/evals.json": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/references/artifact-formats.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/references/close.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/references/discuss.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/references/gates.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/references/implement.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/references/orient.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/references/plan.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/references/specify.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/references/trials.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/references/verify.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/scripts/review_tool.py": "Git symlink delivery alias. Its canonical milestone review tool is governed.",
+    "skills/phase/process-phase/templates/BRIEF.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/CONTEXT.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/DEFERRED.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/DISCUSSION-LOG.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/PLAN.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/PROVE.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/RESEARCH.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/SUMMARY.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/TESTS.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/UAT.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/VERIFICATION.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/continue-here.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/planning/DECISIONS.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/planning/GLOSSARY.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/planning/MANIFESTO.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/planning/MIGRATION.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/planning/OPEN-QUESTIONS.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/planning/README.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/planning/REQUIREMENTS.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/planning/RISKS.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/planning/ROADMAP.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/planning/STATE.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/phase/process-phase/templates/planning/planned-paths.txt": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/review-panel/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "tests": "Verification, test fixtures, and acceptance evidence for the governed implementation."
+  },
+  "format": "devtools-ontology-admission/1",
+  "manual_sources": {
+    ".github/workflows/gates.yml": "commits.check",
+    "devtools/ci_local.sh": "commits.check",
+    "devtools/dvt-python": "plugins.build",
+    "devtools/toolchain.json": "plugins.build",
+    "skills/commit-checks/hooks/dvt-python": "commits.install",
+    "skills/commit-checks/hooks/pre-commit": "commits.install",
+    "skills/commit-checks/references/components-check.yml": "commits.check",
+    "skills/commit-checks/references/toolchain.json": "commits.install",
+    "skills/commit-checks/references/upgrade-prior.json": "commits.install",
+    "skills/commit-checks/scripts/reach_evidence.orm.json": "commits.check",
+    "skills/components/references/handoff-rules.json": "components.rules",
+    "skills/components/references/phase-branch-rules.json": "components.rules",
+    "skills/components/references/phase-trial-rules.json": "components.rules",
+    "skills/components/references/search-rules.json": "components.rules",
+    "skills/components/scripts/python_reach.orm.json": "components.reach",
+    "skills/dev-handoff/references/handoff.orm.json": "handoff.notes",
+    "skills/phase/process-phase/scripts/gates.json": "phase.state"
+  },
+  "mappings": ".devtools/ontology/mappings.json",
+  "repository": "vasiloglou/dev-tools",
+  "reviewers": {
+    "vasiloglou": {
+      "approved_on": "2026-12-10",
+      "authors": [
+        "codex"
+      ],
+      "harness": "human",
+      "valid_until": "2027-12-09"
+    }
+  },
+  "reviews": [
+    {
+      "record": ".devtools/ontology/reviews/cleanup.scan.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/coders.attribution.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/coders.capture.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/coders.usage.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/commits.check.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/commits.install.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/components.index.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/components.ontology.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/components.reach.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/components.rules.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/handoff.notes.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/migrate.from_gsd.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/phase.coder_pool.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/phase.codex_gate.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/phase.state.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/phase.test_selection.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/plugins.build.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/plugins.release.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/review.rounds.json"
+    },
+    {
+      "record": ".devtools/ontology/reviews/sync.copies.json"
+    }
+  ],
+  "sources": [
+    ".github/workflows",
+    "devtools/build_plugins.py",
+    "devtools/ci_local.sh",
+    "devtools/dvt-python",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "devtools/toolchain.json",
+    "skills/coders/scripts",
+    "skills/commit-checks/hooks",
+    "skills/commit-checks/references/components-check.yml",
+    "skills/commit-checks/references/toolchain.json",
+    "skills/commit-checks/references/upgrade-prior.json",
+    "skills/commit-checks/scripts",
+    "skills/components/references/handoff-rules.json",
+    "skills/components/references/phase-branch-rules.json",
+    "skills/components/references/phase-trial-rules.json",
+    "skills/components/references/search-rules.json",
+    "skills/components/scripts",
+    "skills/dev-handoff/references/handoff.orm.json",
+    "skills/dev-handoff/scripts",
+    "skills/disk-cleanup/scripts",
+    "skills/milestone/process-phase/scripts",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/gates.json",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/pytest"
+  ]
+}

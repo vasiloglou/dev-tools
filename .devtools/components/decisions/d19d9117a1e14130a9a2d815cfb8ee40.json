@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Retain the existing reviewer authority and exact ruling digest checks while removing SSH signature verification",
+  "files": [
+    "skills/components/scripts/ontology_admission.py"
+  ],
+  "receipts": [
+    "70c2f93008d146509ac89aaaa8892d3d"
+  ],
+  "version": 1,
+  "id": "d19d9117a1e14130a9a2d815cfb8ee40"
+}
