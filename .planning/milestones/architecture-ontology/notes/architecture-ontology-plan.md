@@ -152,3 +152,7 @@ On 2026-12-09 the owner wrote “merge approvwd”, lifting the hold for the ont
 The 2026-12-08 direction “bypass all that crap” was recorded in [Phase 2](../004-phase-2.md) in response to the independent mutation-key appointment and freeze. The mutation expectations remain implementation-authored. This record of the earlier ruling leaves the independently reviewed public mapping dispositions and the remaining A1 requirements in force.
 
 The owner continued the milestone in auto mode and on 2026-12-09 wrote “go on” after the chat identified the separate independent close review. The [close review](reviews/close-r1/review.md) is a distinct round. The original Phase 5 and 6 records retain their pre-merge observations. The publication status is superseded by the live deployment evidence above.
+
+## Amendment A5 — final historical effort ruling
+
+On 2026-12-09 the owner wrote, “I approve both. Use the administrator bypass for PR #111, record the unmeasured Phase 2 author effort as a residual, and finish closing the milestone in auto mode.” The historical author-effort measurement remains unavailable. The verified census, mapping provenance boundary, invalidation and replay evidence remain in force. This ruling supersedes the Phase 2 effort-record obligation for closure only. It does not alter the underlying results in A1 or the other residuals. See the [close record](../012-close.md).

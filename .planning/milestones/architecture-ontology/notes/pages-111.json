@@ -1,0 +1,48 @@
+{
+  "commit": "98296efaed801f4c7905b59d557b8d5adaebe165",
+  "deployment": {
+    "created_at": "2026-12-10T02:52:15Z",
+    "id": 8429556057,
+    "ref": "main",
+    "sha": "98296efaed801f4c7905b59d557b8d5adaebe165"
+  },
+  "run": {
+    "conclusion": "success",
+    "headSha": "98296efaed801f4c7905b59d557b8d5adaebe165",
+    "status": "completed",
+    "url": "https://github.com/vasiloglou/dev-tools/actions/runs/48459903555"
+  },
+  "comparison": "byte-for-byte compared against Git blobs",
+  "pages": [
+    {
+      "url": "https://vasiloglou.github.io/dev-tools/ontology.html",
+      "status": 200,
+      "sha256": "85276faa616cf7dc012fda0a0fd41f83513ada736e014a6a0a5c61d43e71508d",
+      "incoming_link_verified": false
+    },
+    {
+      "url": "https://vasiloglou.github.io/dev-tools/adopt.html",
+      "status": 200,
+      "sha256": "3759f5c03fea4de5bdf5331a9ccba42053c6ec4139b2b6be433a223dcb294d40",
+      "incoming_link_verified": true
+    },
+    {
+      "url": "https://vasiloglou.github.io/dev-tools/components.html",
+      "status": 200,
+      "sha256": "ce8f8344ed2e08856462a3923bbf87dfe8ac973e91c1f17975761db020f1bde0",
+      "incoming_link_verified": true
+    },
+    {
+      "url": "https://vasiloglou.github.io/dev-tools/milestone.html",
+      "status": 200,
+      "sha256": "563845bc86031cfe860bacd84f3a02050f7f7a367f083c1af1889d61955f9d65",
+      "incoming_link_verified": true
+    },
+    {
+      "url": "https://vasiloglou.github.io/dev-tools/phase.html",
+      "status": 200,
+      "sha256": "8f99fcfce008de71e3f1ac826cc7650d50fc809e6a52b1c2887962c780c6eeaf",
+      "incoming_link_verified": true
+    }
+  ]
+}

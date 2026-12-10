@@ -46,3 +46,11 @@ A supplemental local replay removed the exporter from the successful public-fixt
 ## Merged code review follow-up
 
 The owner directed a fresh review of the public merged Phase 2 repairs and Phase 3 fallback. Fable 5.2 reviewed the product at 11abff4 and returned CHANGES_REQUESTED. See the [merged-code review record](../010-merged-code-review.md). The review coverage gap identified in the original close review has new independent evidence. The repaired head passed local focused tests and cumulative replay. The local fixes are separate from the merged product and the live Pages deployment.
+
+## Final close disposition
+
+The owner approved the administrator bypass for PR #111 and accepted the unmeasured historical Phase 2 author effort as an explicit residual on 2026-12-09. This scope leaves the original measurement gap visible and preserves the A1–A4 rulings. The public review elapsed durations are retained as separate measurements.
+
+PR #111 reached main as `98296efaed801f4c7905b59d557b8d5adaebe165` after its Phase checks succeeded on head `c8270e38c97e94841a69dbb19cd41ffed8de32b9`. The independent follow-up returned READY for the exact product repairs in `44c9f9b`. The first close review's CHANGES_REQUESTED verdict remains intact. The merged-code review and the repair review supply the previously missing independent coverage of the Phase 2 repairs and Phase 3 fallback.
+
+The milestone's numbered close record uses the measured results and the accepted residuals. The full platform matrix runs after that numbered record reaches main.
