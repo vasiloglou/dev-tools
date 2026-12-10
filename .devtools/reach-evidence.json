@@ -11747,6 +11747,23 @@
         "stdout": ""
       }
     },
+    "7f7c47aa7465f60b96a70f236b2853112a72bdbb3904e041e4a4821030797708": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The unsigned admission fixtures verify reviewer authority and committed ruling evidence.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "808414abdf68d9ab0d16af8bc347d27a7fec35c2faa125738033774b646f9bfe": {
       "base": {
         "argv": [
@@ -11909,6 +11926,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "82daada1e09f215f3670f8204943243daaa822e0b4ce2c8f535529a31f51c794": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The 13.5 fixture and ordinary wave tests exercise the changed phase transitions.",
       "head": {
         "argv": [
           "--check"
@@ -14824,6 +14858,23 @@
         "stdout": ""
       }
     },
+    "a4913a43188ac4ccedafc67057ed0a80666e3bc54fbd10f5f5158134673e5847": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The 13.5 fixture and ordinary wave tests exercise the changed phase transitions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a5134d796f563cbd605745aab9a6c63283d2213c1ab5af69a9d560060494b623": {
       "base": {
         "argv": [
@@ -16473,6 +16524,23 @@
         "stdout": ""
       }
     },
+    "b8b14051432806240463778fac93fe60784cc8665b145f87c9a15f586abb43a7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The unsigned admission fixtures verify reviewer authority and committed ruling evidence.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b8d359e7467c1a63e3be8bb0320a153ce543bcb0236a435b06b1d85928e96a37": {
       "base": {
         "argv": [
@@ -16635,6 +16703,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_gate:pinned_locations directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bbe280e243a4861de802c89986057a28479536400de62b7561307468f7fc8c68": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The 13.5 fixture and ordinary wave tests exercise the changed phase transitions.",
       "head": {
         "argv": [
           "--check"
@@ -17281,6 +17366,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c2c011f751aae4a9306813d829d7e4c84d6d2a6f81d47fbf7b3d327c83608940": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The 13.5 fixture and ordinary wave tests exercise the changed phase transitions.",
       "head": {
         "argv": [
           "--check"
