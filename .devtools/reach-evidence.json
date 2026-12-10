@@ -5661,6 +5661,23 @@
         "stdout": ""
       }
     },
+    "41fcfcb311a06f4ae08ef519909e2c234c1d38d481401a662d8e939445181d80": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify shipped plugin files. The phase regression checks both the reopened planning gate and the verification artifact required after implementation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4258b761d08176b7e23f5e050315ec95ab5e14039b6f604e5ebc594ed26f3234": {
       "base": {
         "argv": [
@@ -9962,6 +9979,23 @@
         "stdout": ""
       }
     },
+    "6cc8ee8d6d71eb51ce47a40a7a94e8bdb0ba08f78083f6415554d72dd495d44a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify shipped plugin files. The phase regression checks both the reopened planning gate and the verification artifact required after implementation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6d0b0160d9b84db86f9573c2b71c4f4a0c26129989d68ce26613e7f0fa02c5a6": {
       "base": {
         "argv": [
@@ -10090,6 +10124,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6ef039427f21623f78040e2adf34e41dc2a33b574ef762844a9b4e3bdf61f657": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify shipped plugin files. The phase regression confirms that approved plan additions preserve earlier wave evidence and that an unaudited product change still blocks the next wave.",
       "head": {
         "argv": [
           "--check"
@@ -14535,6 +14586,23 @@
         "stdout": ""
       }
     },
+    "a28f6c36bf72028ade3aaa3f27e722a36c760ad9afa301cc53c5a6f91728eb7f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify shipped plugin files. The phase regression exercises approval, gap planning, reapproval and implementation through advance.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a293c00b4b0851ce0fa73a86493f42fffc635f2de42d606d5fcb03a39719027d": {
       "base": {
         "argv": [
@@ -15683,6 +15751,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in infer. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b0629e72bd0dc88c5470f4e9b2f00992191de73308dcf06c507040a7f4d3071e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify shipped plugin files. The phase regression exercises both routes into gaps_found through the public advance command.",
       "head": {
         "argv": [
           "--check"
@@ -20171,6 +20256,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e70df32bd91c26d9cdebe287301e22b8df51a09afb5fed6211910e6824cea94c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify shipped plugin files. The phase regression exercises approval, gap planning, reapproval and implementation through advance.",
       "head": {
         "argv": [
           "--check"

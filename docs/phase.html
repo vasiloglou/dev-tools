@@ -84,6 +84,7 @@
     <li>
       <h3>Plan <span class="gate">you approve</span></h3>
       <p>Before planning new code, the agent searches the <a href="components.html">component index</a> for every capability the phase needs and writes down what it found. Each task in the plan names the tests it turns green and the files it may touch. An advisory check reads the plans of the phase together and lists any agreed test that no task turns green and any requirement the plans and the roadmap disagree on.</p>
+      <p>If a plan is added after approval, run <code>phase_tool.py advance --to gaps_found</code>, register the plan with <code>dedup-init NN --gap-plan NN-MM --base COMMIT</code>, and get the updated plan set approved. Put added plans in waves after any accepted waves.</p>
       <p class="leaves"><strong>Leaves behind:</strong> one or more plans, each with a Reuse section.</p>
     </li>
     <li>

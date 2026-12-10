@@ -4419,6 +4419,69 @@ def admitted_project(project, parallel=False):
     return first, module
 
 
+def test_approved_phase_can_register_added_plan_and_finish(project):
+    first = planned(project)
+    module = project / "src/widget/jobs.py"
+    module.write_text("def run(): return 1\n")
+    first.write_text(PLAN.replace("src/widget/scan.py", "src/widget/jobs.py"))
+    decisions = project / ".planning/DECISIONS.md"
+    decisions.write_text("| DEC-001 | Fixture waiver |\n")
+    commit(project)
+    state(project, phase_status="tests_approved")
+    assert phase(project, "dedup-init", "01")[0] == 0
+    approve = ("advance", "--to", "plan_approved", "--override", "DEC-001")
+    implement = ("advance", "--to", "implemented", "--override", "DEC-001")
+    assert phase(project, *approve)[0] == 0
+    commit(project)
+
+    def head():
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+
+    def accept_wave(number, plan):
+        base = head()
+        code, env = phase(project, "wave-start", "01", number)
+        assert code == 0, env
+        assert phase(project, "dedup-audit", plan, "--base", base, "--candidate", base, "--driver", "codex")[0] == 0
+        code, env = phase(project, "wave-accept", "01", number, "--candidate", base)
+        assert code == 0, env
+
+    accept_wave("1", "01-01")
+    base = head()
+    contract = first.with_name("01-DEDUP-CONTRACT.json")
+    original_contract = contract.read_bytes()
+    state_path = project / ".planning/STATE.md"
+    original_state = state_path.read_bytes()
+    second = first.with_name("01-02-PLAN.md")
+    second.write_text(first.read_text().replace("01-01", "01-02").replace("wave: 1", "wave: 2"))
+    code, env = phase(project, *implement)
+    assert code == 1 and any("approved plan inventory changed" in p for p in env["data"]["hard"]), env
+    code, env = phase(project, "advance", "--to", "gaps_found")
+    assert code == 0, env
+    assert phase(project, *approve)[0] == 1
+    assert phase(project, "wave-start", "01", "2")[0] == 1
+    assert phase(project, "dedup-init", "01", "--gap-plan", "01-02", "--base", base)[0] == 0
+    code, env = phase(project, *approve)
+    assert code == 0, env
+    assert contract.read_bytes() == original_contract
+    manifests = first.parent / "01-EVIDENCE/dedup/plan-sets"
+    assert len(list(manifests.glob("*.json"))) == 2
+    assert state_path.read_bytes() != original_state
+    commit(project)
+    assert phase(project, *implement)[0] == 1
+    original_source = module.read_text()
+    module.write_text("def run(): return 2\n")
+    commit(project)
+    code, env = phase(project, "wave-start", "01", "2")
+    assert code == 1 and "phase branch moved after reviewed integration" in env["error"]["message"], env
+    module.write_text(original_source)
+    commit(project)
+    accept_wave("2", "01-02")
+    code, env = phase(project, *implement)
+    assert code == 0, env
+    code, env = phase(project, "advance", "--to", "gaps_found")
+    assert code == 1 and "missing artifact: 01-VERIFICATION.md" in env["data"]["problems"], env
+
+
 def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(project):
     first, module = admitted_project(project)
     def g(*args):

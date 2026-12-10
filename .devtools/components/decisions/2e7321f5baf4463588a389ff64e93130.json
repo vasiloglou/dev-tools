@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend existing phase.state plan approval and wave boundary checks to recognize committed additions recorded in plan-set manifests",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "70483361d9994598afb7280c6bce4700",
+    "5c6d39fc54784d87be25b3054b6ff678"
+  ],
+  "version": 1,
+  "id": "2e7321f5baf4463588a389ff64e93130"
+}
