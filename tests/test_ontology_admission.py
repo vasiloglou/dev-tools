@@ -156,19 +156,11 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
     assert verified == (state / "verified.json").read_bytes()
 
 
-def test_empty_admission_and_forged_marker(tmp_path, monkeypatch):
-    root = tmp_path / "repo"
-    root.mkdir()
-    subprocess.run(["git", "init", "-q", str(root)], check=True)
-    tool = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
-    missing = subprocess.run([sys.executable, str(tool), "--root", str(root), "--format", "json", "setup"],
-                             capture_output=True, text=True)
-    assert missing.returncode == 3
-    assert json.loads(missing.stdout)["error"]["code"] == "ONTOLOGY_PENDING"
-    assert not (root / ".planning").exists()
+def install_signed_empty_policy(root, signing_home):
+    """Commit the signed zero-source policy of a fixture with only .devtools metadata."""
     config = root / ".devtools"
-    config.mkdir()
-    key = tmp_path / "scope-reviewer"
+    config.mkdir(exist_ok=True)
+    key = signing_home / "scope-reviewer"
     subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
     public = " ".join(key.with_suffix(".pub").read_text().split()[:2])
     policy_path = ".devtools/ontology-policy.json"
@@ -181,15 +173,31 @@ def test_empty_admission_and_forged_marker(tmp_path, monkeypatch):
         "zero_source_review": {"author": "author", "reviewer": "reviewer", "signature": signature_path},
     })
     (root / policy_path).write_bytes(policy)
-    message = tmp_path / "review"
+    subprocess.run(["git", "-C", str(root), "add", "--", ".devtools"], check=True)
+    staged = subprocess.check_output(["git", "-C", str(root), "ls-files", "-z"]).decode().split("\0")
+    paths = sorted({name for name in staged if name} | {signature_path})
+    message = signing_home / "review"
     message.write_bytes(encoded({"format": FORMAT, "repository": "empty", "policy_sha256": sha(policy),
-                                 "zero_source": [policy_path, signature_path]}))
+                                 "zero_source": paths}))
     subprocess.run(["ssh-keygen", "-Y", "sign", "-f", str(key), "-n", "devtools-ontology-review", str(message)],
                    capture_output=True, check=True)
     shutil.copyfile(message.with_suffix(".sig"), root / signature_path)
     subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
     subprocess.run(["git", "-C", str(root), "-c", "user.name=test", "-c", "user.email=test@example.invalid",
                     "commit", "-qm", "empty census"], check=True)
+
+
+def test_empty_admission_and_forged_marker(tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    root.mkdir()
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    tool = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
+    missing = subprocess.run([sys.executable, str(tool), "--root", str(root), "--format", "json", "setup"],
+                             capture_output=True, text=True)
+    assert missing.returncode == 3
+    assert json.loads(missing.stdout)["error"]["code"] == "ONTOLOGY_PENDING"
+    assert not (root / ".planning").exists()
+    install_signed_empty_policy(root, tmp_path)
     state = root / ".git/dvt-ontology"
     state.mkdir(exist_ok=True)
     (state / "verified.json").write_text('{"status":"current"}')

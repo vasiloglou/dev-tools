@@ -35,6 +35,9 @@ class Project:
             put(install, ".claude-plugin/plugin.json", "{}")
             for unit, dest in [("skills/components", "components"), ("skills/phase/process-phase", "process-phase")]:
                 shutil.copytree(ROOT / unit, install / "skills" / dest, ignore=shutil.ignore_patterns("__pycache__"))
+            # These fixtures exercise branch transitions after admission. The real
+            # verifier is exercised with signed policies in test_ontology_admission.
+            put(install, "skills/components/scripts/ontology_admission.py", "raise SystemExit(0)\n")
             tool = install / "skills/process-phase/scripts/phase_tool.py"
         self.tool = tool
         self.state = self.root / ".planning/STATE.md"
