@@ -12,7 +12,6 @@ import re
 import secrets
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 
 from ontology_snapshot import check_current, check_mapping_review, digest, encode, git, git_environment
 from ontology_snapshot import publish, relative_path, selected_checkout, snapshot
@@ -20,7 +19,6 @@ from ontology_snapshot import publish, relative_path, selected_checkout, snapsho
 
 POLICY = ".devtools/ontology-policy.json"
 FORMAT = "devtools-ontology-admission/1"
-SIGN_NAMESPACE = "devtools-ontology-review"
 
 
 class Pending(ValueError):
@@ -82,49 +80,25 @@ def selected_scope(root: Path, policy: dict) -> tuple[list[str], set[str], set[s
     return [str(prefix) for prefix in prefixes], included, tracked
 
 
-def reviewer_key(policy: dict, signer: str, author: str) -> str:
-    rule = policy["reviewers"].get(signer)
+def require_reviewer(policy: dict, reviewer: str, author: str) -> None:
+    """Check the owner-approved reviewer and its validity window."""
+    rule = policy["reviewers"].get(reviewer)
     author_harness = policy["authors"].get(author)
-    if (not rule or not author_harness or signer == author or author not in rule["authors"]
+    if (not rule or not author_harness or reviewer == author or author not in rule["authors"]
             or (rule["harness"] != "human" and rule["harness"] == author_harness)
-            or not re.fullmatch(r"[a-zA-Z0-9_.@-]+", signer)):
-        raise Pending(f"no independent reviewer authorization for {signer}")
+            or not re.fullmatch(r"[a-zA-Z0-9_.@-]+", reviewer)):
+        raise Pending(f"no independent reviewer authorization for {reviewer}")
     today = datetime.now(timezone.utc).date()
     if not date.fromisoformat(rule["approved_on"]) <= today <= date.fromisoformat(rule["valid_until"]):
-        raise Pending(f"reviewer authorization is not current: {signer}")
-    key = rule["public_key"]
-    if not re.fullmatch(r"ssh-ed25519 [A-Za-z0-9+/=]+", key):
-        raise Pending("reviewer policy requires a single Ed25519 public key")
-    return key
+        raise Pending(f"reviewer authorization is not current: {reviewer}")
 
 
-def verify_signature(signer: str, key: str, message: bytes, signature: bytes, workspace: Path) -> None:
-    allowed = workspace / "allowed_signers"
-    allowed.write_text(f"{signer} {key}\n")
-    sig = workspace / "signature"
-    sig.write_bytes(signature)
-    result = subprocess.run(
-        ["ssh-keygen", "-Y", "verify", "-f", str(allowed), "-I", signer,
-         "-n", SIGN_NAMESPACE, "-s", str(sig)],
-        input=message, capture_output=True,
-    )
-    if result.returncode:
-        raise Pending(f"review signature did not verify: {signer}")
-
-
-def verify_review(policy: dict, policy_sha: str, mapping: dict,
-                  reviewed: dict[str, tuple[bytes, bytes]], workspace: Path) -> None:
-    signer = mapping["reviewer"]
-    key = reviewer_key(policy, signer, mapping["author"])
+def verify_review(policy: dict, mapping: dict, reviewed: dict[str, bytes]) -> None:
+    require_reviewer(policy, mapping["reviewer"], mapping["author"])
     sha = mapping["review_sha256"]
     if sha not in reviewed:
-        raise Pending(f"missing signed review artifact for {mapping['id']}")
-    raw, signature = reviewed[sha]
-    check_mapping_review(mapping, raw)
-    # The signature cannot be moved to a policy with different delegated authority.
-    message = encode({"format": FORMAT, "policy_sha256": policy_sha,
-                      "repository": policy["repository"], "review_sha256": sha})
-    verify_signature(signer, key, message, signature, workspace)
+        raise Pending(f"missing committed review artifact for {mapping['id']}")
+    check_mapping_review(mapping, reviewed[sha])
 
 
 def verify(root: Path, state: Path, exporter: Path, identity: str) -> dict:
@@ -174,14 +148,10 @@ def verify(root: Path, state: Path, exporter: Path, identity: str) -> dict:
     if not included:
         scope = policy.get("zero_source_review")
         if not isinstance(scope, dict):
-            raise Pending("the zero-source census needs an independent scope signature")
-        signer = scope["reviewer"]
-        key = reviewer_key(policy, signer, scope["author"])
-        signature = tracked_bytes(root, revision, scope["signature"])
-        message = encode({"format": FORMAT, "policy_sha256": policy_sha, "repository": policy["repository"],
-                          "zero_source": sorted(tracked)})
-        with TemporaryDirectory(prefix="ontology-signatures-") as folder:
-            verify_signature(signer, key, message, signature, Path(folder))
+            raise Pending("the zero-source census needs an independent scope ruling")
+        require_reviewer(policy, scope["reviewer"], scope["author"])
+        if scope.get("paths") != sorted(tracked):
+            raise Pending("the zero-source ruling must list every tracked path in sorted order under zero_source_review.paths")
         result = {"format": "devtools-ontology/1", "revision": revision,
                   "tree": git(root, "rev-parse", f"{revision}^{{tree}}").decode().strip(),
                   "inventory": {name: {"disposition": "outside_scope"} for name in sorted(tracked)},
@@ -204,20 +174,18 @@ def verify(root: Path, state: Path, exporter: Path, identity: str) -> dict:
         reviewed = {}
         for entry in policy["reviews"]:
             raw = tracked_bytes(root, revision, entry["record"])
-            reviewed[digest(raw)] = (raw, tracked_bytes(root, revision, entry["signature"]))
+            reviewed[digest(raw)] = raw
         manual = policy.get("manual_sources", {})
         if not isinstance(manual, dict) or not manual.keys() <= included:
             raise Pending("manual source paths must be included in the independent census")
-        with TemporaryDirectory(prefix="ontology-signatures-") as folder:
-            for mapping in mappings:
-                verify_review(policy, policy_sha, mapping, reviewed, Path(folder))
+        for mapping in mappings:
+            verify_review(policy, mapping, reviewed)
         active = [row for row in mappings if row.get("disposition", "accepted") == "accepted"]
         witnessed = {(locator["path"], row["components"][0]) for row in active if row["relation"] == "owns"
                      for locator in row["evidence"]}
         if set(manual.items()) - witnessed:
-            raise Pending("manual sources need signed evidence for every declared path")
-        result = snapshot(root, facts, active, prefixes, None,
-                          {sha: data[0] for sha, data in reviewed.items()}, manual=manual)
+            raise Pending("manual sources need committed rulings for every declared path")
+        result = snapshot(root, facts, active, prefixes, None, reviewed, manual=manual)
         check_current(result)
         if set(result["inventory"]) != tracked:
             raise Pending("exported inventory disagrees with the tracked census")

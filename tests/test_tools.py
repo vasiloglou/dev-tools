@@ -4482,6 +4482,114 @@ def test_approved_phase_can_register_added_plan_and_finish(project):
     assert code == 1 and "missing artifact: 01-VERIFICATION.md" in env["data"]["problems"], env
 
 
+def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
+    nn = "13.5"
+    assert phase(project, "setup")[0] == 0
+    planning = project / ".planning"
+    roadmap = ROADMAP.split("## Phase 2:")[0]
+    (planning / "ROADMAP.md").write_text(roadmap.replace("Phase 1: Scan", "Phase 13.5: Scan"))
+    code, result = phase(project, "init", "--phase", nn)
+    assert code == 0, result
+    folder = planning / "phases/13.5-scan"
+    sources = []
+    for number in range(1, 15):
+        source = f"src/widget/task_{number:02}.py"
+        module = project / source
+        module.write_text("def run(): return 0\n")
+        sources.append(module)
+        plan_id = f"{nn}-{number:02}"
+        plan = (PLAN.replace("01-01", plan_id).replace('phase: "01"', f'phase: "{nn}"')
+                .replace("p01_", "p13_5_").replace("src/widget/scan.py", source)
+                .replace("wave: 1", f"wave: {(number + 1) // 2}"))
+        (folder / f"{plan_id}-PLAN.md").write_text(plan)
+    decisions = planning / "DECISIONS.md"
+    decisions.write_text("| DEC-001 | Fixture waiver |\n")
+    commit(project)
+    state(project, current_phase=f'"{nn}"', phase_status="tests_approved")
+    assert phase(project, "dedup-init", nn)[0] == 0
+    assert phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")[0] == 0
+    commit(project)
+    implement = ("advance", "--to", "implemented", "--override", "DEC-001")
+    code, result = phase(project, *implement)
+    assert code == 1 and result["data"]["hard"] == ["dedup: missing wave admitted evidence"], result
+    assert phase(project, "wave-start", nn, "1")[0] == 0
+    for module in sources:
+        module.write_text("def run(): return 1\n")
+    commit(project)
+
+    code, result = phase(project, *implement)
+    assert code == 1 and result["data"]["hard"] == ["dedup: missing wave accepted evidence"], result
+    code, result = phase(project, "wave-adopt", nn, "--propose")
+    assert code == 0 and not result["data"]["audits_run"], result
+    proposal = result["data"]
+    adopt = ("wave-adopt", nn, "--head", proposal["head"], "--dec", "DEC-002")
+    code, result = phase(project, *adopt)
+    assert code == 1 and "must identify one decision" in result["error"]["message"], result
+    decisions.write_text(decisions.read_text() + f"| DEC-002 | Recover 13.5 | ~~{proposal['marker']}~~ |\n")
+    commit(project)
+    code, result = phase(project, *adopt)
+    assert code == 1 and "does not approve this exact adoption" in result["error"]["message"], result
+    git_in(project, "reset", "--hard", proposal["head"])
+    original = sources[-1].read_text()
+    decisions.write_text(decisions.read_text() + f"| DEC-002 | Recover 13.5 | {proposal['marker']} |\n")
+    sources[-1].write_text("def run(): return 2\n")
+    commit(project)
+    code, result = phase(project, *adopt)
+    assert code == 1 and "may only add the scoped DEC" in result["error"]["message"], result
+    git_in(project, "reset", "--hard", proposal["head"])
+    sources[-1].write_text("def run(): return 3\n")
+    commit(project)
+    code, result = phase(project, "wave-adopt", nn, "--propose")
+    assert code == 0, result
+    different_head = result["data"]["head"]
+    decisions.write_text(decisions.read_text() + f"| DEC-002 | Recover 13.5 | {proposal['marker']} |\n")
+    commit(project)
+    code, result = phase(project, "wave-adopt", nn, "--head", different_head, "--dec", "DEC-002")
+    assert code == 1 and "does not approve this exact adoption" in result["error"]["message"], result
+    sources[-1].write_text(original)
+    commit(project)
+    code, result = phase(project, *adopt)
+    assert code == 0 and not result["data"]["audits_run"], result
+    assert result["data"]["head"] == proposal["head"] and result["data"]["decision"] == "DEC-002"
+    assert phase(project, *adopt) == (code, result)
+    evidence = folder / f"{nn}-EVIDENCE/dedup"
+    assert len(list((evidence / "waves").rglob("admitted.json"))) == 1
+    assert not list((evidence / "waves").rglob("accepted.json"))
+    receipt, = (evidence / "adoptions").glob("*.json")
+    content = receipt.read_bytes()
+    altered = json.loads(content)
+    altered["audits_run"] = True
+    receipt.write_text(json.dumps(altered))
+    code, result = phase(project, *implement)
+    assert code == 1 and "dedup: wave adoption receipt changed" in result["data"]["hard"], result
+    receipt.write_bytes(content)
+    code, result = phase(project, *implement)
+    assert code == 0, result
+    assert "waves adopted under DEC-002. Adoption ran no wave audits." in result["data"]["warnings"]
+    code, result = phase(project, "advance", "--to", "verified")
+    assert code == 1 and any("VERIFICATION.md" in reason for reason in result["data"]["problems"]), result
+    (folder / f"{nn}-VERIFICATION.md").write_text(f"Reviewed fixture evidence: `{receipt.relative_to(folder)}`\n")
+    code, result = phase(project, "advance", "--to", "verified")
+    assert code == 1 and any("commit and retain" in reason for reason in result["data"]["hard"]), result
+    commit(project)
+    changed_receipt = json.loads(content)
+    changed_receipt["marker"] += " edited"
+    receipt.write_text(json.dumps(changed_receipt))
+    commit(project)
+    code, result = phase(project, "advance", "--to", "verified", "--override", "DEC-001")
+    assert code == 1 and any("commit and retain" in reason for reason in result["data"]["hard"]), result
+    receipt.write_bytes(content)
+    commit(project)
+    code, result = phase(project, "advance", "--to", "verified", "--override", "DEC-001")
+    assert code == 0, result
+    receipt.unlink()
+    code, result = phase(project, "complete", "--phase", nn)
+    assert code == 1 and "tracked evidence" in result["error"]["message"], result
+    receipt.write_bytes(content)
+    code, result = phase(project, "complete", "--phase", nn)
+    assert code == 0 and nn in result["data"]["completed_phases"], result
+
+
 def test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate(project):
     first, module = admitted_project(project)
     def g(*args):

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the existing approved plan inventory, decision marker parser and immutable wave evidence locations for retrospective adoption",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "c6059075c33c415badb414733264727b"
+  ],
+  "version": 1,
+  "id": "12a9659454304bdbb4b33e6c054a4a4f"
+}

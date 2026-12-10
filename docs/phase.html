@@ -90,6 +90,7 @@
     <li>
       <h3>Implement</h3>
       <p>The agent supervises; a separate coding agent writes the code, one failing test at a time. Each round is checked before it is accepted: a round that touched a file outside its list, or changed a locked test, is rejected whole. The round check also runs the project checks that apply to the working tree, including new files, and writes the result to the phase evidence folder. Independent tasks can run side by side in separate working copies, on <a href="#coders">more than one coding assistant</a>.</p>
+      <p>When implementation predates wave admission, use <code>phase_tool.py wave-adopt NN --propose</code> on the registered phase branch. Record the returned marker in a new owner-approved DEC and commit that decision. Run <code>phase_tool.py wave-adopt NN --head FULL_REVIEWED_SHA --dec DEC-NNN</code>, then advance to <code>implemented</code> and commit the receipt with the state change. Verification and completion require the retained, committed receipt. It identifies the adopted commit and records that adoption ran no wave audits.</p>
       <p class="leaves"><strong>Leaves behind:</strong> the code, one commit per task, and a short summary of what was done and what deviated from the plan.</p>
     </li>
     <li>

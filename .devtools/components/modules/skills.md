@@ -468,18 +468,17 @@ Build and verify a repository's ontology before a governed start.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Pending` | class(ValueError) | 26 | The start has no current verified ontology. |
-| `object_json(data) -> dict` | function | 30 | (no docstring) |
-| `tracked_bytes(root, revision, name) -> bytes` | function | 37 | (no docstring) |
-| `state_dir(root) -> Path` | function | 45 | (no docstring) |
-| `repository_id(state) -> str` | function | 50 | (no docstring) |
-| `selected_scope(root, policy) -> tuple[list[str], set[str], set[str]]` | function | 57 | (no docstring) |
-| `reviewer_key(policy, signer, author) -> str` | function | 85 | (no docstring) |
-| `verify_signature(signer, key, message, signature, workspace) -> None` | function | 101 | (no docstring) |
-| `verify_review(policy, policy_sha, mapping, reviewed, workspace) -> None` | function | 115 | (no docstring) |
-| `verify(root, state, exporter, identity) -> dict` | function | 130 | (no docstring) |
-| `operate(root, exporter, action, kind, target, *, defer_start, artifact) -> tuple[dict, int]` | function | 238 | (no docstring) |
-| `main() -> None` | function | 307 | (no docstring) |
+| `Pending` | class(ValueError) | 24 | The start has no current verified ontology. |
+| `object_json(data) -> dict` | function | 28 | (no docstring) |
+| `tracked_bytes(root, revision, name) -> bytes` | function | 35 | (no docstring) |
+| `state_dir(root) -> Path` | function | 43 | (no docstring) |
+| `repository_id(state) -> str` | function | 48 | (no docstring) |
+| `selected_scope(root, policy) -> tuple[list[str], set[str], set[str]]` | function | 55 | (no docstring) |
+| `require_reviewer(policy, reviewer, author) -> None` | function | 83 | Check the owner-approved reviewer and its validity window. |
+| `verify_review(policy, mapping, reviewed) -> None` | function | 96 | (no docstring) |
+| `verify(root, state, exporter, identity) -> dict` | function | 104 | (no docstring) |
+| `operate(root, exporter, action, kind, target, *, defer_start, artifact) -> tuple[dict, int]` | function | 206 | (no docstring) |
+| `main() -> None` | function | 275 | (no docstring) |
 
 ## skills.components.scripts.ontology_snapshot — `skills/components/scripts/ontology_snapshot.py`
 Components: components.ontology
@@ -1149,52 +1148,55 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
 | `wave_replay(pl, nn, w, names, accepted, folder)` | function | 3280 | Re-derive waived findings and bind them to the integration's original result. |
 | `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 3292 | (no docstring) |
 | `wave_context(pl, nn)` | function | 3313 | (no docstring) |
-| `wave_producers(pl, names, plans, head)` | function | 3325 | (no docstring) |
-| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 3361 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
-| `cmd_wave(pl, args)` | function | 3390 | (no docstring) |
-| `cmd_check(pl, args) -> dict` | function | 3490 | (no docstring) |
-| `cmd_req_coverage(pl, args) -> dict` | function | 3559 | (no docstring) |
-| `require_dec(pl, dec, *, hook_phase) -> str` | function | 3571 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
-| `cmd_testlock(pl, args) -> dict` | function | 3591 | (no docstring) |
-| `set_roadmap_status(pl, nn, status) -> bool` | function | 3632 | (no docstring) |
-| `evidence_problems(pl, nn) -> list` | function | 3644 | (no docstring) |
-| `gate_problems(pl, nn, target, accepted) -> list` | function | 3652 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
-| `cmd_advance(pl, args) -> dict` | function | 3719 | (no docstring) |
-| `advance_locked(pl, args) -> dict` | function | 3726 | (no docstring) |
-| `phase_registrations(state)` | function | 3808 | Explicit local branches by phase, including the single name in older state files. |
-| `switched_phase_branches(state, nn)` | function | 3828 | Save the departing phase's primary registration before an enabled project advances. |
-| `branch_facts(pl, nn, state, trials)` | function | 3837 | Observe local commits relative to the base and the phase's other registered heads. |
-| `check_phase_branches(pl, nn, state, trials)` | function | 3913 | (no docstring) |
-| `require_phase_branches(pl, nn, state)` | function | 3919 | (no docstring) |
-| `cmd_branch(pl, args) -> dict` | function | 3927 | Show the primary branch, set it, or register an existing local branch for the phase. |
-| `phase_branch_command(pl, args)` | function | 3939 | (no docstring) |
-| `validate_requirements(pl, completed) -> int` | function | 3974 | (no docstring) |
-| `cmd_activate(pl, args) -> dict` | function | 3990 | (no docstring) |
-| `protected_safety_tool(root, revision, directory)` | function | 4009 | Copy committed verifier modules before trusting code selected by a phase. |
-| `phase_safety_contracts(pl, nn, target, mode, python)` | function | 4030 | Use the shared comparison at regular phase entry and completion. |
-| `phase_reach_evidence(pl, nn, state, mode, python)` | function | 4065 | Capture the reach baseline on entry and verify it before marking completion. |
-| `cmd_complete(pl, args) -> dict` | function | 4112 | (no docstring) |
-| `module_name(token)` | function | 4162 | (no docstring) |
-| `cmd_migration_check(pl, args) -> dict` | function | 4172 | (no docstring) |
-| `golden_base(pl, state, explicit)` | function | 4201 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
-| `rehearsal_json(value) -> str` | function | 4215 | (no docstring) |
-| `rehearsal_store(path, value) -> None` | function | 4219 | Publish a completed receipt or probe result without exposing a partial write. |
-| `rehearsal_folder(pl, nn) -> Path` | function | 4232 | (no docstring) |
-| `rehearsal_snapshot(root, paths) -> tuple` | function | 4242 | Hash tracked and nonignored untracked files, including Git's executable mode. |
-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 4277 | Only committed, unmodified records for this exact launch are potential overrides. |
-| `cmd_rehearsal(pl, args) -> dict` | function | 4302 | (no docstring) |
-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 4381 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 4426 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
-| `probe_rehearsals(pl, nn) -> list` | function | 4477 | (no docstring) |
-| `check_rehearsal_probes(pl, nn) -> list` | function | 4481 | (no docstring) |
-| `cmd_golden_diff(pl, args) -> dict` | function | 4485 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
-| `cmd_evidence_check(pl, args) -> dict` | function | 4505 | (no docstring) |
-| `trial_checker(pl) -> Path` | function | 4550 | (no docstring) |
-| `judge_phase_facts(pl, facts, family) -> list` | function | 4567 | (no docstring) |
-| `cmd_facts(pl, args) -> dict` | function | 4592 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
-| `build_parser() -> Parser` | function | 4658 | (no docstring) |
-| `render_md(env) -> str` | function | 4763 | (no docstring) |
-| `main(argv) -> int` | function | 4783 | (no docstring) |
+| `wave_adoption(pl, nn, ref, tip, reviewed, decision)` | function | 3325 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
+| `require_retained_adoption(pl, nn, state)` | function | 3352 | Require the committed adoption receipt retained by the implementation gate. |
+| `cmd_wave_adopt(pl, args)` | function | 3368 | (no docstring) |
+| `wave_producers(pl, names, plans, head)` | function | 3385 | (no docstring) |
+| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 3421 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
+| `cmd_wave(pl, args)` | function | 3450 | (no docstring) |
+| `cmd_check(pl, args) -> dict` | function | 3550 | (no docstring) |
+| `cmd_req_coverage(pl, args) -> dict` | function | 3619 | (no docstring) |
+| `require_dec(pl, dec, *, hook_phase) -> str` | function | 3631 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
+| `cmd_testlock(pl, args) -> dict` | function | 3651 | (no docstring) |
+| `set_roadmap_status(pl, nn, status) -> bool` | function | 3692 | (no docstring) |
+| `evidence_problems(pl, nn) -> list` | function | 3704 | (no docstring) |
+| `gate_problems(pl, nn, target, accepted) -> list` | function | 3712 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+| `cmd_advance(pl, args) -> dict` | function | 3791 | (no docstring) |
+| `advance_locked(pl, args) -> dict` | function | 3798 | (no docstring) |
+| `phase_registrations(state)` | function | 3890 | Explicit local branches by phase, including the single name in older state files. |
+| `switched_phase_branches(state, nn)` | function | 3910 | Save the departing phase's primary registration before an enabled project advances. |
+| `branch_facts(pl, nn, state, trials)` | function | 3919 | Observe local commits relative to the base and the phase's other registered heads. |
+| `check_phase_branches(pl, nn, state, trials)` | function | 3995 | (no docstring) |
+| `require_phase_branches(pl, nn, state)` | function | 4001 | (no docstring) |
+| `cmd_branch(pl, args) -> dict` | function | 4009 | Show the primary branch, set it, or register an existing local branch for the phase. |
+| `phase_branch_command(pl, args)` | function | 4021 | (no docstring) |
+| `validate_requirements(pl, completed) -> int` | function | 4056 | (no docstring) |
+| `cmd_activate(pl, args) -> dict` | function | 4072 | (no docstring) |
+| `protected_safety_tool(root, revision, directory)` | function | 4091 | Copy committed verifier modules before trusting code selected by a phase. |
+| `phase_safety_contracts(pl, nn, target, mode, python)` | function | 4112 | Use the shared comparison at regular phase entry and completion. |
+| `phase_reach_evidence(pl, nn, state, mode, python)` | function | 4147 | Capture the reach baseline on entry and verify it before marking completion. |
+| `cmd_complete(pl, args) -> dict` | function | 4194 | (no docstring) |
+| `module_name(token)` | function | 4248 | (no docstring) |
+| `cmd_migration_check(pl, args) -> dict` | function | 4258 | (no docstring) |
+| `golden_base(pl, state, explicit)` | function | 4287 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+| `rehearsal_json(value) -> str` | function | 4301 | (no docstring) |
+| `rehearsal_store(path, value) -> None` | function | 4305 | Publish a completed receipt or probe result without exposing a partial write. |
+| `rehearsal_folder(pl, nn) -> Path` | function | 4318 | (no docstring) |
+| `rehearsal_snapshot(root, paths) -> tuple` | function | 4328 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 4363 | Only committed, unmodified records for this exact launch are potential overrides. |
+| `cmd_rehearsal(pl, args) -> dict` | function | 4388 | (no docstring) |
+| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 4467 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 4512 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+| `probe_rehearsals(pl, nn) -> list` | function | 4563 | (no docstring) |
+| `check_rehearsal_probes(pl, nn) -> list` | function | 4567 | (no docstring) |
+| `cmd_golden_diff(pl, args) -> dict` | function | 4571 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+| `cmd_evidence_check(pl, args) -> dict` | function | 4591 | (no docstring) |
+| `trial_checker(pl) -> Path` | function | 4636 | (no docstring) |
+| `judge_phase_facts(pl, facts, family) -> list` | function | 4653 | (no docstring) |
+| `cmd_facts(pl, args) -> dict` | function | 4678 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+| `build_parser() -> Parser` | function | 4744 | (no docstring) |
+| `render_md(env) -> str` | function | 4855 | (no docstring) |
+| `main(argv) -> int` | function | 4875 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.review_tool — `skills/phase/process-phase/scripts/review_tool.py`
 Components: review.rounds

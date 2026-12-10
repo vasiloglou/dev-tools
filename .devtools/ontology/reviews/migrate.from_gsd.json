@@ -1,0 +1,8 @@
+{
+  "author": "codex",
+  "disposition": "accepted",
+  "format": "devtools-ontology-review/1",
+  "mapping_sha256": "e4bdeb8962b88b419762da30b11b3dae48fc21b5ce244a13e127a0cd869e34ec",
+  "reviewer": "vasiloglou",
+  "ruling": "bootstrap-migrate.from_gsd-1"
+}

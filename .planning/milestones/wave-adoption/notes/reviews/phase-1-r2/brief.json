@@ -1,0 +1,109 @@
+{
+  "base": "2c579482",
+  "base_commit": "2c579482eb38cf95fc9f4c4fe2186ff74515c4b5",
+  "claims": [],
+  "created": "2026-12-10T23:01:54.013211+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/wave-adoption/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "19783a4a431609f6affd150fa40c852f6c750467f81ffe1021c6b740799be4fe"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "027346ce18315bdfd9f1ff368a42b3c8ed13a1456a5b0315531063907a90d1c0"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "a5f007b954b86d340d0b7b7a5c0b30497742b9cb12466733cac68cbca564efff"
+    },
+    {
+      "path": ".devtools/ontology/REVIEW.md",
+      "sha256": "1ecf11d55075e1029c67f574f07c610990f7836209904a385ab02d49ba039f6d"
+    },
+    {
+      "path": ".devtools/ontology/mappings.json",
+      "sha256": "783a4059042741121a090d04b9af9c1757c080fa38d4da090f7cb168a85f7271"
+    },
+    {
+      "path": ".devtools/ontology/reviews/components.ontology.json",
+      "sha256": "602c424fd7cba622e8bdc42f3a1cdafd44e4375be85cf7f47c90d0085c62cc25"
+    },
+    {
+      "path": ".devtools/ontology/reviews/phase.state.json",
+      "sha256": "1fd5a11e63a97a6d111279429419461559c701a4d71142942c11d4cec0e6c504"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "085f0d0cb10b648d04616514fb028012164c7455c35f6b41d868f146a04c3951"
+    },
+    {
+      "path": ".planning/milestones/wave-adoption/notes/phase-1-spec.md",
+      "sha256": "621fd7fec8666f9f9511c931f43e23adc51b476f35cce50a215a30f2fa849968"
+    },
+    {
+      "path": ".planning/milestones/wave-adoption/notes/wave-adoption-plan.md",
+      "sha256": "dfd6d62bc196dd88510ea139d94f93002f575ee022020601dc7f8e7d5e1ced03"
+    },
+    {
+      "path": "docs/ontology.html",
+      "sha256": "5564a5db96f13aaeb103f538c3fb00e818b8632084b1bc35c2d44f00e17980d3"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "7a9435619adda57250e06b8b6d2de814223dfc9b27c9feb93b3876a8b66f0b4a"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "972b548a99015b9adfb1f810df430cae3dcdbf2226df215b34557d77f8547c43"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/ontology_admission.py",
+      "sha256": "50896035a5f70d8fde525818a6853599ba9ff995259f9e918088a65196dc54bc"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "972b548a99015b9adfb1f810df430cae3dcdbf2226df215b34557d77f8547c43"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/ontology_admission.py",
+      "sha256": "50896035a5f70d8fde525818a6853599ba9ff995259f9e918088a65196dc54bc"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/implement.md",
+      "sha256": "5a552ccf309b6543c4d485d1bdd29561090fb4b1dec1671f32c6d569841754b2"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "6944787306d93908657cd5d353a604545ee3bbc45820353c08d4c75f0197daa5"
+    },
+    {
+      "path": "skills/components/scripts/ontology_admission.py",
+      "sha256": "50896035a5f70d8fde525818a6853599ba9ff995259f9e918088a65196dc54bc"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "362c80be72f8f72e03efe1506ba1551630396e88487a7e7a80ac01e75f00f02a"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "6944787306d93908657cd5d353a604545ee3bbc45820353c08d4c75f0197daa5"
+    },
+    {
+      "path": "tests/test_ontology_admission.py",
+      "sha256": "b131387b073d23dc85892b35e82de4a05decf6d7d8a7c971913901a393d20a3c"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "752f374146256c99372a0ed3c1348b100b74e0e4637c87fc79d300b0f595df49"
+    }
+  ],
+  "head": "9fc70fb4f0f31bfce2940f3b33a23d56861acf41",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Focused follow-up: does the repair retain the exact adoption receipt through Verify and Complete, reject stale DEC and reviewer authority, and keep the ordinary wave path working? Read the diff and relevant fixture only. Keep the answer brief.",
+  "subject": "phase",
+  "version": 1
+}

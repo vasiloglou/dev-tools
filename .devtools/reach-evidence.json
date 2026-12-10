@@ -3043,6 +3043,23 @@
         "stdout": ""
       }
     },
+    "249a45541b5804b24d517e457ed8991fed4800cede18b97140ed4810ebbd351a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The 13.5 and ordinary wave fixtures exercise phase transitions and the retained-receipt checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "249b86978d114c0783df9d5aab8a7cabdcb4c5c51559472cd83f516a0477d2c9": {
       "base": {
         "argv": [
@@ -3460,6 +3477,40 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:companions directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "28e75a552f2892567999c852a9947a666b678acf63f97a19b8f1202f6fa4c962": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The ontology fixtures exercise unsigned admission and refusal of stale or unauthorized rulings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "293f9e0630676fb8787f1e386a545929fcb59fb0886af6598bff5e82e5ce977d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The 13.5 and ordinary wave fixtures exercise phase transitions and the retained-receipt checks.",
       "head": {
         "argv": [
           "--check"
@@ -9367,6 +9418,23 @@
         "stdout": ""
       }
     },
+    "6633eec331046131dbafbea8adc4bfdb7a117d7c904586f04e4d3193b3e08327": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The 13.5 and ordinary wave fixtures exercise phase transitions and the retained-receipt checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "663b0734a9aab34902378b564719df2151bbe80dd63a566d527e0f5600e21f8b": {
       "base": {
         "argv": [
@@ -9435,6 +9503,23 @@
         "stdout": ""
       }
     },
+    "668e8e7cc325c2bd5e15181af487492a3b8ef743d4da135182a9bc5dab387ff9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The 13.5 and ordinary wave fixtures exercise phase transitions and the retained-receipt checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6702a50931202ceb1c6c22eb983837dc6d933bda8e70838b4bbc74e0d5429b29": {
       "base": {
         "argv": [
@@ -9461,6 +9546,23 @@
         "stdout": ""
       },
       "disposition": "The configured build root still packages the historical importer. The private journal filter now omits other projects' counts. test_shared_journal_report_hides_foreign_run_counts checks the user-visible change against two repositories.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "67399eee1f241c8a5c4165b8c9044a0585fb894995c0bf6e97c6898f31569778": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The ontology fixtures exercise unsigned admission and refusal of stale or unauthorized rulings.",
       "head": {
         "argv": [
           "--check"
@@ -15249,6 +15351,23 @@
         "stdout": ""
       }
     },
+    "a965ff225258b5f0d667ffc05de47252f947dd59b85586794107449cb6fe4c29": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The 13.5 and ordinary wave fixtures exercise phase transitions and the retained-receipt checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a9b9b923eecf831eceb137e0d093e352be66ec6fdb13c974ff08f5a7aac8b506": {
       "base": {
         "argv": [
@@ -16312,6 +16431,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed lines obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b68d0290c45a592431f3e6d351da83205201c9007a326e874f4abe60ac7ab7be": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The 13.5 and ordinary wave fixtures exercise phase transitions and the retained-receipt checks.",
       "head": {
         "argv": [
           "--check"
@@ -22126,6 +22262,23 @@
         "stdout": ""
       },
       "disposition": "The plugin builder reports current generated output at both snapshots. The plugin layout and pin-generation tests check the generated artifacts.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "faeb1208a8a1f7abdde939395b13e26eccebbfaf5eb81c32fa3579af385c9479": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder check on both revisions to verify generated files. The 13.5 and ordinary wave fixtures exercise phase transitions and the retained-receipt checks.",
       "head": {
         "argv": [
           "--check"

@@ -61,21 +61,21 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
     else:
         tools = ROOT / "plugins/dvtm/skills/components/scripts"
 
-    key = tmp_path / "reviewer-key"
-    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
-    public = " ".join(key.with_suffix(".pub").read_text().split()[:2])
     policy = {"format": FORMAT, "repository": "fixture",
               "sources": ["src"], "exclusions": {".devtools": "policy", "docs": "catalogue",
                                                     "review": "review records", "scripts": "delivery tools",
                                                     ".claude": "synced workflow", ".planning": "planning state",
                                                     "AGENTS.md": "workflow pointer"},
               "authors": {"implementer": "codex"},
-              "reviewers": {"reviewer": {"authors": ["implementer"], "harness": "claude", "public_key": public,
+              "reviewers": {"reviewer": {"authors": ["implementer"], "harness": "claude",
                                            "approved_on": "2000-01-01", "valid_until": "2099-12-31"}},
               "mappings": "review/mappings.json",
-              "reviews": [{"record": "review/ruling.json", "signature": "review/message.sig"}]}
+              "reviews": [{"record": "review/ruling.json"}]}
     if source.suffix != ".py":
         policy["manual_sources"] = {name: "sample.core"}
+    if delivery == "dvtm":
+        policy["reviewers"]["reviewer"]["public_key"] = "obsolete key without a signing role"
+        policy["reviews"][0]["signature"] = "review/legacy-signature-that-does-not-exist.sig"
     policy_file = config / "ontology-policy.json"
     policy_file.write_bytes(encoded(policy))
     mapping = {"id": "core", "responsibility": "core.operation", "relation": "owns",
@@ -87,12 +87,6 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
                       "disposition": "accepted"})
     (reviews / "ruling.json").write_bytes(ruling)
     (reviews / "mappings.json").write_bytes(encoded([dict(mapping, review_sha256=sha(ruling))]))
-    message = reviews / "message"
-    message.write_bytes(encoded({"format": FORMAT, "policy_sha256": sha(policy_file.read_bytes()),
-                                 "repository": "fixture", "review_sha256": sha(ruling)}))
-    subprocess.run(["ssh-keygen", "-Y", "sign", "-f", str(key), "-n", "devtools-ontology-review", str(message)],
-                   capture_output=True, check=True)
-    message.unlink()
     state = root / ".git/dvt-ontology"
 
     def run(action, target, expected=0, kind="phase"):
@@ -111,13 +105,12 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
         assert result.returncode == expected, result.stdout + result.stderr
         return json.loads(result.stdout)
 
-    signature = reviews / "message.sig"
-    valid_signature = signature.read_bytes()
-    signature.write_text("invalid signature\n")
+    ruling_path = reviews / "ruling.json"
+    ruling_path.write_bytes(encoded({"disposition": "rejected"}))
     commit()
     pending = run("start", "phase-1", expected=3)
     assert pending["status"] == "pending"
-    assert "signature" in pending["reason"]
+    assert "missing committed review artifact" in pending["reason"]
     assert run("status", "phase-1")["id"] == pending["id"]
     assert not (state / "verified.json").exists()
     assert run("resume", "never-started", expected=3)["status"] == "absent"
@@ -127,7 +120,19 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
     run("start", "cancelled-phase", expected=3)
     assert run("cancel", "cancelled-phase")["status"] == "cancelled"
     run("start", "cancelled-phase", expected=3)
-    signature.write_bytes(valid_signature)
+    ruling_path.write_bytes(ruling)
+    reviewer = policy["reviewers"]["reviewer"]
+    reviewer["valid_until"] = "2001-01-01"
+    policy_file.write_bytes(encoded(policy))
+    commit()
+    assert "authorization is not current" in run("resume", "phase-1", expected=3)["reason"]
+    reviewer["valid_until"] = "2099-12-31"
+    reviewer["harness"] = "codex"
+    policy_file.write_bytes(encoded(policy))
+    commit()
+    assert "no independent reviewer authorization" in run("resume", "phase-1", expected=3)["reason"]
+    reviewer["harness"] = "claude"
+    policy_file.write_bytes(encoded(policy))
     commit()
     with ThreadPoolExecutor(max_workers=2) as pool:
         first, second = list(pool.map(lambda _: run("resume", "phase-1"), range(2)))
@@ -156,32 +161,22 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
     assert verified == (state / "verified.json").read_bytes()
 
 
-def install_signed_empty_policy(root, signing_home):
-    """Commit the signed zero-source policy of a fixture with only .devtools metadata."""
+def install_empty_policy(root):
+    """Commit an independent zero-source ruling for the exact tracked path list."""
     config = root / ".devtools"
     config.mkdir(exist_ok=True)
-    key = signing_home / "scope-reviewer"
-    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
-    public = " ".join(key.with_suffix(".pub").read_text().split()[:2])
+    subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+    staged = subprocess.check_output(["git", "-C", str(root), "ls-files", "-z"]).decode().split("\0")
     policy_path = ".devtools/ontology-policy.json"
-    signature_path = ".devtools/review.sig"
+    paths = sorted({name for name in staged if name} | {policy_path})
     policy = encoded({
         "format": FORMAT, "repository": "empty", "sources": [], "exclusions": {".devtools": "owner policy"},
         "authors": {"author": "codex"},
-        "reviewers": {"reviewer": {"authors": ["author"], "harness": "human", "public_key": public,
+        "reviewers": {"reviewer": {"authors": ["author"], "harness": "human",
                                    "approved_on": "2000-01-01", "valid_until": "2099-12-31"}},
-        "zero_source_review": {"author": "author", "reviewer": "reviewer", "signature": signature_path},
+        "zero_source_review": {"author": "author", "reviewer": "reviewer", "paths": paths},
     })
     (root / policy_path).write_bytes(policy)
-    subprocess.run(["git", "-C", str(root), "add", "--", ".devtools"], check=True)
-    staged = subprocess.check_output(["git", "-C", str(root), "ls-files", "-z"]).decode().split("\0")
-    paths = sorted({name for name in staged if name} | {signature_path})
-    message = signing_home / "review"
-    message.write_bytes(encoded({"format": FORMAT, "repository": "empty", "policy_sha256": sha(policy),
-                                 "zero_source": paths}))
-    subprocess.run(["ssh-keygen", "-Y", "sign", "-f", str(key), "-n", "devtools-ontology-review", str(message)],
-                   capture_output=True, check=True)
-    shutil.copyfile(message.with_suffix(".sig"), root / signature_path)
     subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
     subprocess.run(["git", "-C", str(root), "-c", "user.name=test", "-c", "user.email=test@example.invalid",
                     "commit", "-qm", "empty census"], check=True)
@@ -197,7 +192,7 @@ def test_empty_admission_and_forged_marker(tmp_path, monkeypatch):
     assert missing.returncode == 3
     assert json.loads(missing.stdout)["error"]["code"] == "ONTOLOGY_PENDING"
     assert not (root / ".planning").exists()
-    install_signed_empty_policy(root, tmp_path)
+    install_empty_policy(root)
     state = root / ".git/dvt-ontology"
     state.mkdir(exist_ok=True)
     (state / "verified.json").write_text('{"status":"current"}')
@@ -229,3 +224,11 @@ def test_empty_admission_and_forged_marker(tmp_path, monkeypatch):
     repeated, repeated_code = operate(root, scripts / "components_index.py", "resume", "phase", "retry")
     assert code == repeated_code == 0 and repeated["id"] == first["id"] and repeated["reuse"]
     assert (state / "verified.json").read_bytes() == original
+
+    added = root / ".devtools/added.json"
+    added.write_text("{}")
+    subprocess.run(["git", "-C", str(root), "add", "--", str(added)], check=True)
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+                    "commit", "-qm", "change the reviewed empty census"], check=True)
+    refused, exit_code = operate(root, scripts / "components_index.py", "start", "phase", "different-census")
+    assert exit_code == 3 and "ruling must list every tracked path" in refused["reason"]

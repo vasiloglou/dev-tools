@@ -1,0 +1,258 @@
+{
+  "base": "9dcf832c",
+  "base_commit": "9dcf832c31b4323a66028193bcf6ebb1645fbd9f",
+  "claims": [
+    "The 13.5 fixture reaches complete through an exact DEC and retains audit provenance",
+    "Independent committed ontology rulings remain bound to source without SSH signature verification"
+  ],
+  "created": "2026-12-10T22:52:50.506495+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/wave-adoption/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "c9ffe07b1a1b0dfba7bee16c3a72ee23498aa7bfd88b95b291ff97bd72a2bbec"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "646b2b9786b154e433f5917c5d4480c9572904d40b9b259d1cadebd3efc43804"
+    },
+    {
+      "path": ".devtools/components/decisions/12a9659454304bdbb4b33e6c054a4a4f.json",
+      "sha256": "e23572641ac4ce141c57977ba3756393354bf566c2b3a03a1a50e75bde919a2f"
+    },
+    {
+      "path": ".devtools/components/decisions/d19d9117a1e14130a9a2d815cfb8ee40.json",
+      "sha256": "12ef8065f0b0d218bd589877630d677479052e8a0e649a94591bd83b4289857a"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "45105457ad7f391a1afdcf02864d97ac2b7f60c072d5e6a05398f6aab3d71e5d"
+    },
+    {
+      "path": ".devtools/components/receipts/70c2f93008d146509ac89aaaa8892d3d.json",
+      "sha256": "3992d3467eeb61f38daa8ed3d8ed280aa07085e34c89158bf07141d637f90f83"
+    },
+    {
+      "path": ".devtools/components/receipts/c6059075c33c415badb414733264727b.json",
+      "sha256": "d00abb7524fade1510fc756e0c3c7ccc695a8c9aa427f2826205575546cefd0a"
+    },
+    {
+      "path": ".devtools/ontology-policy.json",
+      "sha256": "dd5dbe21e743d095de019303421d0337a3c062a2d8e074057af3069ea21883fb"
+    },
+    {
+      "path": ".devtools/ontology/REVIEW.md",
+      "sha256": "b8fbb031c78c243f32c7111f7e41fc0ae57fc2c5cf4132abe9dc6308eb2d888d"
+    },
+    {
+      "path": ".devtools/ontology/mappings.json",
+      "sha256": "8dac778b7835ece7097a0877387ca8aceff79b9a59bcf89e3235ce7715dedb67"
+    },
+    {
+      "path": ".devtools/ontology/reviews/cleanup.scan.json",
+      "sha256": "dfb7dc152916a4a29144090db56bc1c9cdcd31b1f8015df69933e7e7c9768982"
+    },
+    {
+      "path": ".devtools/ontology/reviews/coders.attribution.json",
+      "sha256": "d7afecb47ab9c9e8a5b84094a5fd312bda3a4ef3fbfaa064e5009da2f7a97ad2"
+    },
+    {
+      "path": ".devtools/ontology/reviews/coders.capture.json",
+      "sha256": "25bee42247ec65297174772aefefbd891fc2c2c81a1a26b92fceb7c8ededd344"
+    },
+    {
+      "path": ".devtools/ontology/reviews/coders.usage.json",
+      "sha256": "3feb36956550fedf4adf0c9e47de7c6e319567ea1938a9a343c234130630cb89"
+    },
+    {
+      "path": ".devtools/ontology/reviews/commits.check.json",
+      "sha256": "10a83893d7a57b3a1b4773c0c6aff6e78666b4f632b19cd60779a8c8adfa1883"
+    },
+    {
+      "path": ".devtools/ontology/reviews/commits.install.json",
+      "sha256": "3cc136a3e1501fac703f93dfd9954753e8ca090d0661fe7a16c07dc05e59ccaf"
+    },
+    {
+      "path": ".devtools/ontology/reviews/components.index.json",
+      "sha256": "0078ed9dacc4de018cd5a327ca01537f1a631403898697ad0c061c2336b451b5"
+    },
+    {
+      "path": ".devtools/ontology/reviews/components.ontology.json",
+      "sha256": "d8c501788f45e9517c66b3d5c102887b0f20afc241e82c25c3c48e49462eae76"
+    },
+    {
+      "path": ".devtools/ontology/reviews/components.reach.json",
+      "sha256": "3143d5ee961540cc778a2af7ff3275e90e136e7a32628076c32f389dc8449be0"
+    },
+    {
+      "path": ".devtools/ontology/reviews/components.rules.json",
+      "sha256": "ac9017ea590e9f10c17a0c7e744da8b41045448ba50767002d74ab58a7c3e220"
+    },
+    {
+      "path": ".devtools/ontology/reviews/handoff.notes.json",
+      "sha256": "c51e331515cb2561ea9221e98408a2ab3bd511f47b2fa4e090dc99f3f7d25f7a"
+    },
+    {
+      "path": ".devtools/ontology/reviews/migrate.from_gsd.json",
+      "sha256": "5a9252c9075517b221dbe29a56d715120185d52b70ce3b262a2cccf0053ffca8"
+    },
+    {
+      "path": ".devtools/ontology/reviews/phase.coder_pool.json",
+      "sha256": "29721c2a57582a1888690915f5c5c30a04438e7b49ce5765865e7fed8342efea"
+    },
+    {
+      "path": ".devtools/ontology/reviews/phase.codex_gate.json",
+      "sha256": "2b4c08796c48689de532e7aaafc4f2f3d72aa1941b4fbd3b7c8c2c33d5f31889"
+    },
+    {
+      "path": ".devtools/ontology/reviews/phase.state.json",
+      "sha256": "6d765920701f745fcd85b88ed924b5259101b1dd31788c959cd1217744fe481e"
+    },
+    {
+      "path": ".devtools/ontology/reviews/phase.test_selection.json",
+      "sha256": "9a03f671b7785be89e801930d1084b6878e949867c91911403e9361f73e6547f"
+    },
+    {
+      "path": ".devtools/ontology/reviews/plugins.build.json",
+      "sha256": "5d72e18618181776298d84cfab9288bb4f2882159d520d8a00aff3f534d8b43f"
+    },
+    {
+      "path": ".devtools/ontology/reviews/plugins.release.json",
+      "sha256": "beaa57a7d3a4c4a076d67fb5fd33e2166ed1b492c0e68a219aa40936fd89ef07"
+    },
+    {
+      "path": ".devtools/ontology/reviews/review.rounds.json",
+      "sha256": "0df2deb3f407027ace3c5a6ee87dd74031485c05881272523ae1c2af0a125584"
+    },
+    {
+      "path": ".devtools/ontology/reviews/sync.copies.json",
+      "sha256": "53b0e534ee6276e706e947049317a5e0e5af29f8e797f37c4a3f10f810e6b095"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "542f23231c7d21d7c0b4b027535edb17b385f740d018d538087098e20772ce20"
+    },
+    {
+      "path": ".planning/milestones/wave-adoption/notes/phase-1-spec.md",
+      "sha256": "4ad332be190af42cab2adefda02b1e6ee73f885f4d50536307d18c385b4e5fe5"
+    },
+    {
+      "path": ".planning/milestones/wave-adoption/notes/reach-start.json",
+      "sha256": "114be0d81a504084c2c2f660205a1770509191d0fc81455c4a764fe361979b74"
+    },
+    {
+      "path": ".planning/milestones/wave-adoption/notes/wave-adoption-plan.md",
+      "sha256": "54fc795810c952d583d4af9afcbbe7c7826c3e402345d6e8ba7e6259d31a05b5"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "08f2bc419c1cbc3521935975a0892f29bbb16e994eff9e0a6fde5af95eaccd5f"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "fad65c197ffc3d4410416a26bc7be151e7bd57d4bdcffcea31fedc1ac55b0320"
+    },
+    {
+      "path": "docs/ontology.html",
+      "sha256": "16cf6bb606c0c82969b601ee519c3f23b46dbb9022465075bd7697af2e52a9ff"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "0f47994dd2c935c001dbe2025d5d038ce24e0c87ce66aa69d284e714c62b76e4"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "9b6c8825872bfb991da6041aa5d488e9f1c3dd7cf38a9e349bf35b78abc82a7c"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "b52f3031641b366e736b63b980819eed1753d7e1d659ae2fe2daa8aa89af121d"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/ontology_admission.py",
+      "sha256": "f4577c238b09ea9e92c199b7280612b1f34b4881f248d3859b85eec48d142d34"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "60f2b10576a17adc60f9a71e981530acc4dc05c9241d99487e591527f717127b"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "b52f3031641b366e736b63b980819eed1753d7e1d659ae2fe2daa8aa89af121d"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/ontology_admission.py",
+      "sha256": "f4577c238b09ea9e92c199b7280612b1f34b4881f248d3859b85eec48d142d34"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/implement.md",
+      "sha256": "4e8cf404db8a71fa82d652a3fc594bb9a708a61990142658f688f88dff1a0410"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "a981a0d5fdc0a1d6b610129dd627778c0a9287e2713c2bc6c09c72763396c2b0"
+    },
+    {
+      "path": "skills/components/scripts/ontology_admission.py",
+      "sha256": "f4577c238b09ea9e92c199b7280612b1f34b4881f248d3859b85eec48d142d34"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "798b867a2e8689aced3ee158d3ebc70ede1ad9a1bb9ece7eeebb100172d3efca"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "a981a0d5fdc0a1d6b610129dd627778c0a9287e2713c2bc6c09c72763396c2b0"
+    },
+    {
+      "path": "tests/test_ontology_admission.py",
+      "sha256": "3ebfe837fcb911037ca493c261d4c58dbbd5896a8b9e7ea314ac7c96a1362e41"
+    },
+    {
+      "path": "tests/test_phase_branches.py",
+      "sha256": "2b819c631aa9dbf17e09c2b1e1443e7ce95af6d9878a5c7b35a00abe2a493e24"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "be8ff7a677f03218e70bab0676badffd2294b521edd568484c738d1b3d1746fe"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "b59ceda4edbbf81209959f6ac1b617f6366af0913434ab43947de84c9688f6f4"
+    },
+    {
+      "path": ".planning/milestones/wave-adoption/notes/reviews/plan-r1/BRIEF.md",
+      "sha256": "eeb7ddb51bda62f785fc284a3966f84931c68250f1b845845f7980c363213aba"
+    },
+    {
+      "path": ".planning/milestones/wave-adoption/notes/reviews/plan-r1/FINDINGS.md",
+      "sha256": "5187984719e48cbeb71268fe6ffb5bfba85d6beef9865ef069a1473505c22991"
+    },
+    {
+      "path": ".planning/milestones/wave-adoption/notes/reviews/plan-r1/brief.json",
+      "sha256": "210afc586d255343970575b29f24f02630c09566461f889fad44791d0b4a3519"
+    },
+    {
+      "path": ".planning/milestones/wave-adoption/notes/reviews/plan-r1/review.md",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".planning/milestones/wave-adoption/notes/reviews/plan-r1/run.json",
+      "sha256": "4a0d4a74eae0cc65ffe729d106360049d9821a072a56f6797c38a4868fd58637"
+    }
+  ],
+  "head": "2c579482eb38cf95fc9f4c4fe2186ff74515c4b5",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/wave-adoption/notes/reviews/plan-r1/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/wave-adoption/notes/reviews/plan-r1/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/wave-adoption/notes/reviews/plan-r1/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/wave-adoption/notes/reviews/plan-r1/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/wave-adoption/notes/reviews/plan-r1/run.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "What reproducible defects or acceptance gaps remain in the #120 changes?",
+  "subject": "phase",
+  "version": 1
+}
