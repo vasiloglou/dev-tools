@@ -129,6 +129,13 @@ Git revision saved at tests_approved. A future producer can be named by plan,
 task, target and optional symbol in a candidate object if it belongs to a
 transitive prerequisite in an earlier wave. Omit line for future producers.
 
+To add a plan after the plan set was approved, run
+`phase_tool.py advance --to gaps_found` from `plan_approved`. This transition
+can be used before a verification report exists. Keep approved plans in place
+and put the new plans in waves after any accepted waves. Register each new
+plan against the full reachable commit it will build on, then use the plan
+gate above to approve and commit the updated plan set before dispatch.
+
 For a project upgraded at tests_approved run `phase_tool.py dedup-init NN`.
 For a legacy phase at gaps_found use `dedup-init NN --approved-rev COMMIT`
 with the full reachable commit containing the approved plans. For each new
