@@ -2,6 +2,7 @@ import hashlib
 import json
 import shlex
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 
@@ -58,6 +59,8 @@ def test_mutations_and_atomic_refusal(tmp_path):
     commit(["src/original.py"])
     mappings.write_text(json.dumps([mapping]))
     for invalid in ({**mapping, "id": 7}, {
+        **mapping, "responsibility": "original.operation ",
+    }, {
         **mapping,
         "evidence": [{"path": "src/opaque.rs", "start": 1, "end": 1,
                       "sha256": hashlib.sha256((src / "opaque.rs").read_bytes()).hexdigest()}],
@@ -75,6 +78,14 @@ def test_mutations_and_atomic_refusal(tmp_path):
     assert output.read_bytes() == initial_bytes
 
     original_facts = facts.read_bytes()
+    retired = json.loads(original_facts)
+    retired["facts"]["component_has_status"] = [{"component": "sample.owner", "status": "deprecated"}]
+    facts.write_text(json.dumps(retired))
+    run("--previous", str(output), "--require-current", code=2)
+    assert output.read_bytes() == initial_bytes
+    assert run("--previous", str(output))["mappings"]["m1"]["state"] == "stale"
+    output.write_bytes(initial_bytes)
+
     omitted = json.loads(original_facts)
     omitted["facts"]["component_has_module"] = []
     facts.write_text(json.dumps(omitted))
@@ -307,3 +318,23 @@ def test_staged_and_range_maintenance_use_only_the_selected_view(tmp_path):
     git(root, "add", mappings.name, "withdraw-review.json")
     assert json.loads(run(*withdraw_args))["view"] == "staged"
     assert updated.read_bytes() == (json.dumps(refreshed, sort_keys=True, ensure_ascii=True, indent=2) + "\n").encode()
+
+    # Input can omit a previously published withdrawal without making it stale.
+    module = runpy.run_path(str(CLI.parent.parent / "skills/components/scripts/ontology_snapshot.py"))
+    pre_commit.unlink()
+    git(root, "commit", "-qm", "record reviewed withdrawal")
+    current_facts = module["encode"]({**refreshed["structure"], "revision": git(root, "rev-parse", "HEAD")})
+    withdrawn = module["snapshot"](root, current_facts, [good, retained], ["src"], refreshed, {
+        good["review_sha256"]: (root / "withdraw-review.json").read_bytes(),
+        retained["review_sha256"]: (root / "keep-review.json").read_bytes(),
+    }, maintenance=True)
+    mappings.write_text(json.dumps([retained]))
+    git(root, "add", mappings.name)
+    git(root, "commit", "-qm", "prune recorded withdrawal")
+    current_facts = module["encode"]({**refreshed["structure"], "revision": git(root, "rev-parse", "HEAD")})
+    pruned = module["snapshot"](root, current_facts, [retained], ["src"], withdrawn, {
+        retained["review_sha256"]: (root / "keep-review.json").read_bytes(),
+    }, maintenance=True)
+    module["check_current"](pruned)
+    assert pruned["mappings"]["scan"] == withdrawn["mappings"]["scan"]
+    assert pruned["mappings"]["scan"]["state"] == "withdrawn"

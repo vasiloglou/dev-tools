@@ -1,0 +1,10 @@
+{
+  "brief_with_current_rust_source_exit": 0,
+  "brief_with_stale_rust_source_exit": 1,
+  "stale_receipt_ineligible": true,
+  "staged_current_receipt_eligible": true,
+  "range_current_receipt_eligible": true,
+  "staged_stale_receipt_ineligible": true,
+  "range_stale_receipt_ineligible": true,
+  "snapshot_digest_unchanged": "f1cea021d5e6c1b80549ca0a5910e03a499879a3b7ac75902fc45e048a90dd2c"
+}

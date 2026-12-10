@@ -85,6 +85,9 @@ def mapping_state(mapping: dict, components: set[str], inventory: dict,
     for field in ("id", "author", "reviewer", "ruling", "assertion", "responsibility", "review_sha256"):
         if not isinstance(mapping[field], str) or not mapping[field].strip():
             raise ValueError(f"mapping {field} must be a nonblank string")
+    for field in ("id", "responsibility"):
+        if mapping[field] != mapping[field].strip():
+            raise ValueError(f"mapping {field} must not have surrounding whitespace")
     if mapping["review_sha256"] not in reviews:
         raise ValueError("the referenced review artifact is missing or changed")
     if mapping.get("disposition", "accepted") not in ("accepted", "withdrawn"):
@@ -135,10 +138,13 @@ def snapshot(root: Path, facts_bytes: bytes, mappings: list, prefixes: list,
         raise ValueError("component facts must describe the selected HEAD revision")
 
     rows = facts["facts"]
-    components = {row["component"] for row in rows["component_is_listed"]}
+    listed = {row["component"] for row in rows["component_is_listed"]}
+    retired = {row["component"] for row in rows.get("component_has_status", [])
+               if row["status"] in {"deprecated", "duplicate-of"}}
+    components = listed - retired
     owners = {}
     for row in rows["component_has_module"]:
-        if row["component"] not in components:
+        if row["component"] not in listed:
             raise ValueError("component module fact has an unknown endpoint")
         owners.setdefault(row["path"], set()).add(row["component"])
     owners = {path: sorted(names) for path, names in owners.items()}
@@ -194,7 +200,7 @@ def snapshot(root: Path, facts_bytes: bytes, mappings: list, prefixes: list,
         accepted[identifier] = {"state": "withdrawn" if withdrawal else state, "mapping": mapping}
     for identifier, row in last.items():
         if identifier not in accepted:
-            accepted[identifier] = {"state": "stale", "mapping": row["mapping"]}
+            accepted[identifier] = row if row["state"] == "withdrawn" else {"state": "stale", "mapping": row["mapping"]}
         if accepted[identifier] != row:
             history[encode(row)] = row
     return {

@@ -1,0 +1,12 @@
+{
+  "subject": "phase",
+  "created": "2026-12-09T23:14:20.739029+00:00",
+  "source_commit": "11abff45b7b2be8e5ff886ac672278b2542102fe",
+  "files": [
+    {
+      "path": ".planning/milestones/architecture-ontology/notes/reviews/merged-phase-2-3-r1/BRIEF.md",
+      "sha256": "10ec7e644da6c68352bdf3856f0f0143d25363fd3bd34b00cabbed760f3dbceb"
+    }
+  ],
+  "scope": "Public merged Phase 2 reconciliation and Phase 3 lookup excerpts"
+}

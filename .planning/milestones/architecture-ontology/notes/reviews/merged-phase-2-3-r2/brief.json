@@ -1,0 +1,12 @@
+{
+  "subject": "phase",
+  "created": "2026-12-09T23:34:51.663497+00:00",
+  "source_commit": "44c9f9b673fd634f4f4eaf8e7d812c88f016bd2d",
+  "files": [
+    {
+      "path": ".planning/milestones/architecture-ontology/notes/reviews/merged-phase-2-3-r2/BRIEF.md",
+      "sha256": "55a3063a3756f070d34f59620780068ab0d989b8e78c527a4d7a62864babef2d"
+    }
+  ],
+  "scope": "Exact product repair diff, no sealed or private data"
+}

@@ -1,0 +1,5 @@
+{
+  "signed_withdrawal_state": "withdrawn",
+  "removed_withdrawal_state": "stale",
+  "current_verification": "stale reviewed mappings prevent verified publication"
+}

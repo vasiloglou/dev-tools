@@ -1,0 +1,49 @@
+{
+  "commit": "11abff45b7b2be8e5ff886ac672278b2542102fe",
+  "verified_at_utc": "2026-12-09T22:55:47.753065+00:00",
+  "verifier": "Codex, direct HTTPS fetch and git show byte comparison",
+  "deployment_id": 8424794336,
+  "github_actions_run": "https://github.com/vasiloglou/dev-tools/actions/runs/48420525725",
+  "pages": [
+    {
+      "url": "https://vasiloglou.github.io/dev-tools/ontology.html",
+      "status": 200,
+      "served_sha256": "85276faa616cf7dc012fda0a0fd41f83513ada736e014a6a0a5c61d43e71508d",
+      "repository_sha256": "85276faa616cf7dc012fda0a0fd41f83513ada736e014a6a0a5c61d43e71508d",
+      "byte_for_byte_match": true,
+      "incoming_link_verified": null
+    },
+    {
+      "url": "https://vasiloglou.github.io/dev-tools/adopt.html",
+      "status": 200,
+      "served_sha256": "3759f5c03fea4de5bdf5331a9ccba42053c6ec4139b2b6be433a223dcb294d40",
+      "repository_sha256": "3759f5c03fea4de5bdf5331a9ccba42053c6ec4139b2b6be433a223dcb294d40",
+      "byte_for_byte_match": true,
+      "incoming_link_verified": true
+    },
+    {
+      "url": "https://vasiloglou.github.io/dev-tools/components.html",
+      "status": 200,
+      "served_sha256": "437d006a9f63afafe32dafaeb6306c5a7ca4c220c8c8c7f6356e1617652f9fa8",
+      "repository_sha256": "437d006a9f63afafe32dafaeb6306c5a7ca4c220c8c8c7f6356e1617652f9fa8",
+      "byte_for_byte_match": true,
+      "incoming_link_verified": true
+    },
+    {
+      "url": "https://vasiloglou.github.io/dev-tools/milestone.html",
+      "status": 200,
+      "served_sha256": "563845bc86031cfe860bacd84f3a02050f7f7a367f083c1af1889d61955f9d65",
+      "repository_sha256": "563845bc86031cfe860bacd84f3a02050f7f7a367f083c1af1889d61955f9d65",
+      "byte_for_byte_match": true,
+      "incoming_link_verified": true
+    },
+    {
+      "url": "https://vasiloglou.github.io/dev-tools/phase.html",
+      "status": 200,
+      "served_sha256": "8f99fcfce008de71e3f1ac826cc7650d50fc809e6a52b1c2887962c780c6eeaf",
+      "repository_sha256": "8f99fcfce008de71e3f1ac826cc7650d50fc809e6a52b1c2887962c780c6eeaf",
+      "byte_for_byte_match": true,
+      "incoming_link_verified": true
+    }
+  ]
+}

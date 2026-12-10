@@ -1,0 +1,8 @@
+{
+  "scope": "Disposable already signed public fixture",
+  "normal_start_exit": 0,
+  "unavailable_exporter_exit": 3,
+  "recovery_exit": 0,
+  "retained_receipt_sha256": "840316cbd0f8a60672969fb606f21d2dd67941f6e9e9345f79f966c4e574f6d6",
+  "same_recovered_request": true
+}
