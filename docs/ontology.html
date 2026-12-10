@@ -27,6 +27,12 @@
   <p class="lede">Use existing component search to discover responsibilities. Use an exact ontology lookup to open a reviewed assertion and see the source that supports it.</p>
 </div></div>
 
+<section id="upgrade"><div class="wrap prose">
+  <h2>Install or upgrade the components skill</h2>
+  <p>Release 0.1.84 includes the admission, snapshot and index scripts in both plugins. Refresh the <code>dvt</code> marketplace and update dvtp or dvtm. If you sync the skill into your project, use <code>.devtools-receipt.json</code> to locate the delivered scripts. The examples below use the phase sync layout.</p>
+  <p>Before a governed start, commit the source census policy and the independently signed ownership evidence. An installation or sync supplies the tooling. Requests stay pending while the required repository inputs are missing or stale.</p>
+</div></section>
+
 <section id="policy"><div class="wrap prose">
   <h2>Set the repository policy</h2>
   <p>Install the components skill from either plugin or sync it into the project. The examples use <code>scripts/</code>, the synced destination in the sample configuration. With a plugin, use its <code>skills/components/scripts/</code> directory. Run the scripts with Python 3.11 or newer from the repository root. OpenSSH&rsquo;s <code>ssh-keygen</code> verifies review signatures.</p>
@@ -99,7 +105,7 @@ mv review-message.json.sig review/ruling.sig</pre>
   <p>Use the same kind and target for the whole operation. This example uses a standalone phase ID. Direct and coordinated milestone phases use <code>MILESTONE/phase-NN</code>.</p>
   <pre>python3 scripts/ontology_admission.py --root . start --kind phase --target 01
 python3 scripts/ontology_admission.py --root . status --kind phase --target 01</pre>
-  <p>For a new milestone, use <code>start --kind milestone --target release</code>. Admission reads committed policies, sources, mappings and signatures. An invalid signature or an unclassified source path returns <code>pending</code> with exit 3. Review the reason, commit the corrected inputs and resume. The start remains pending until verification succeeds. Retrying the same admitted operation returns its existing start ID.</p>
+  <p>For a new milestone, use <code>start --kind milestone --target release</code>. Admission reads committed policies, sources, mappings and signatures, so work from a checkout with no uncommitted changes to tracked files. An invalid signature or an unclassified source path returns <code>pending</code> with exit 3. Review the reason, commit the corrected inputs and resume. The start remains pending until verification succeeds. Retrying the same admitted operation returns its existing start ID.</p>
   <pre>python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</pre>
   <p>To retire a pending request, use the separate cancellation command. A cancelled request retains its ID and cannot be resumed.</p>
   <pre>python3 scripts/ontology_admission.py --root . cancel --kind phase --target 01</pre>

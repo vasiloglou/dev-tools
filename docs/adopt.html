@@ -613,12 +613,13 @@ paper.scan:run  unseen / possible</pre>
 <section id="ontology-admission"><div class="wrap">
   <h2>Verify the ontology before a new start</h2>
   <p>New milestone and phase workflows use the admission command delivered by the components skill. Commit <code>.devtools/ontology-policy.json</code>, covering every tracked path with either a source scope or a justified exclusion. Define the reviewer identities and keys the project owner authorizes. Source ownership records need independent signed rulings. A populated project with missing or stale evidence stays pending.</p>
-  <p>Use Python 3.11 or newer, Git, and OpenSSH with <code>ssh-keygen -Y</code>. These commands use the synced location. For a plugin, run <code>&lt;release&gt;/skills/components/scripts/ontology_admission.py</code> instead.</p>
+  <p>Release 0.1.84 includes the admission and snapshot scripts in the components skill of both plugins. Refresh the <code>dvt</code> marketplace and update dvtp or dvtm. For a synced project, update the components skill and use the script paths recorded in <code>.devtools-receipt.json</code>. The owner still supplies the policy, mappings and independent signed rulings.</p>
+  <p>Use Python 3.11 or newer, Git, and OpenSSH with <code>ssh-keygen -Y</code>. These examples use the phase sync layout under <code>scripts/</code>. The milestone sample keeps the scripts under <code>.claude/skills/components/scripts/</code>. With a plugin, use its <code>skills/components/scripts/</code> path and run from the project root.</p>
   <pre>python3 scripts/ontology_admission.py --root . start --kind milestone --target release
 python3 scripts/ontology_admission.py --root . start --kind phase --target 01
 python3 scripts/ontology_admission.py --root . status --kind phase --target 01
 python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</pre>
-  <p>Pass <code>--exporter</code> when the component exporter lives elsewhere. A pending response identifies the input to repair. Commit the repaired inputs and resume the same target. Use <code>cancel</code> to retire a pending request. Admission records live in the local Git administration directory.</p>
+  <p>Pass <code>--exporter</code> when the component exporter lives elsewhere. Start from a checkout with no uncommitted changes to tracked files. A pending response exits 3 and identifies the input to repair. Commit the corrected inputs and resume with the same kind and target. Use <code>cancel</code> to retire a pending request. Admission records live in the local Git administration directory.</p>
   <p><a href="ontology.html">Read the component ontology walkthrough →</a></p>
 </div></section>
 </main>
