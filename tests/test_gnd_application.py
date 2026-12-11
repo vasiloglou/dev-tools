@@ -9,19 +9,33 @@ import pytest
 
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "gnd-application"
-INSTALL = ('uv tool install --python 3.11 "get-nick-done[synth] @ '
-           'git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"')
+GND_REPO = "https://github.com/vasiloglou/gnd-public"
+GND_COMMIT = "391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+INSTALL = f'uv tool install --python 3.11 "get-nick-done[synth] @ git+{GND_REPO}@{GND_COMMIT}"'
 
 
 @pytest.fixture(scope="module")
 def python_for_gnd():
+    return find_pinned_python()
+
+
+def find_pinned_python():
+    probe = dedent("""
+        import json, sys
+        from importlib.metadata import distribution
+        from gnd import api
+        source = json.loads(distribution("get-nick-done").read_text("direct_url.json"))
+        vcs = source.get("vcs_info", {})
+        sys.exit(0 if source.get("url") == sys.argv[1] and vcs.get("vcs") == "git"
+                 and vcs.get("commit_id") == sys.argv[2] else 1)
+    """)
     candidates = [sys.executable]
     executable = shutil.which("gnd")
     if executable:
         candidates.append(Path(executable).resolve().with_name("python"))
     for python in candidates:
         if Path(python).is_file() and subprocess.run(
-            [python, "-c", "from gnd import api"], capture_output=True
+            [python, "-I", "-c", probe, GND_REPO, GND_COMMIT], capture_output=True
         ).returncode == 0:
             return python
     pytest.fail(f"Install the pinned GND executable on PATH with {INSTALL}")
@@ -178,3 +192,136 @@ def test_missing_selection(run_app):
             raise SystemExit(app.main(["17"]))
     """)
     assert_error(proc, 2, "selected")
+
+
+@pytest.mark.parametrize("code", ["0", "1", "lookup unavailable"])
+def test_provider_exit(run_app, code):
+    proc = run_app(code, code="""
+        import sys
+        from unittest.mock import patch
+        import select_number as app
+        def provider(number):
+            sys.exit(int(sys.argv[1]) if sys.argv[1].isdigit() else sys.argv[1])
+        with patch("gnd.api.transition") as checker:
+            status = app.main(["17"], providers={"is_prime": provider})
+            checker.assert_not_called()
+        sys.exit(status)
+    """)
+    assert_error(proc, 2, "binding error", "is_prime", "SystemExit")
+
+
+def test_provider_interrupt(run_app):
+    proc = run_app(code="""
+        from unittest.mock import Mock
+        import select_number as app
+        try:
+            app.main(["17"], providers={"is_prime": Mock(side_effect=KeyboardInterrupt)})
+        except KeyboardInterrupt:
+            pass
+        else:
+            raise AssertionError("interrupt swallowed")
+    """)
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout == ""
+
+
+@pytest.mark.parametrize("term", ['"number"', '17', '"$"'])
+def test_unsupported_term(run_app, tmp_path, term):
+    model = tmp_path / "model.orm.yaml"
+    model.write_text(model.read_text().replace('"$number"', term, 1))
+    proc = run_app(code="""
+        from unittest.mock import Mock, patch
+        import select_number as app
+        provider = Mock(return_value=True)
+        with patch("gnd.api.transition") as checker:
+            status = app.main(["17"], providers={"is_prime": provider})
+            provider.assert_not_called()
+            checker.assert_not_called()
+        raise SystemExit(status)
+    """)
+    if term == '"$"':
+        assert_error(proc, 2, "GND", "no declared parameter")
+    else:
+        assert_error(proc, 2, "binding error", "is_prime")
+
+
+def test_operation_parameter(run_app, tmp_path):
+    model = tmp_path / "model.orm.yaml"
+    model.write_text(model.read_text().replace("name: number, object_type", "name: n, object_type")
+                     .replace("$number", "$n"))
+    proc = run_app("17")
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout == "17\n"
+
+
+def test_unsupported_effect(run_app, tmp_path):
+    model = tmp_path / "model.orm.yaml"
+    model.write_text(model.read_text().replace("selected", "chosen"))
+    assert_error(run_app("17"), 2, "binding error", "selected")
+
+
+@pytest.mark.parametrize("answer", [True, False])
+def test_provider_diagnostic(run_app, answer):
+    proc = run_app(str(answer), code="""
+        import sys
+        import select_number as app
+        def provider(number):
+            print("99")
+            return sys.argv[1] == "True"
+        raise SystemExit(app.main(["17"], providers={"is_prime": provider}))
+    """)
+    assert proc.returncode == (0 if answer else 1), proc.stderr
+    assert proc.stdout == ("17\n" if answer else "")
+    assert "99" in proc.stderr.splitlines()
+
+
+@pytest.mark.parametrize("case,diagnostic", [
+    ("violated-zero", "violated"), ("accepted-one", "accepted"),
+    ("unready", "accepted"), ("truthy-ready", "accepted"), ("bool-row", "selected"),
+])
+def test_output_guard(run_app, case, diagnostic):
+    proc = run_app(case, code="""
+        import sys
+        from unittest.mock import patch
+        import select_number as app
+        case = sys.argv[1]
+        report = app.select_number(1)["report"]
+        report.update(outcome="accepted", exit_code=0, acceptance_ready=True)
+        if case == "violated-zero":
+            report["outcome"] = "violated"
+        elif case == "accepted-one":
+            report["exit_code"] = 1
+        elif case == "bool-row":
+            report["transition"]["computed_post"]["facts"]["selected"] = [{"number": True}]
+        else:
+            report["acceptance_ready"] = 1 if case == "truthy-ready" else False
+        with patch("gnd.api.transition", return_value=report):
+            raise SystemExit(app.main(["1"]))
+    """)
+    assert_error(proc, 2, diagnostic)
+
+
+@pytest.mark.parametrize("url,revision", [
+    (GND_REPO, "0" * 40),
+    ("https://example.org/other", GND_COMMIT),
+])
+def test_reject_unpinned_distribution(tmp_path, monkeypatch, url, revision):
+    import venv
+
+    env = tmp_path / "env"
+    venv.EnvBuilder().create(env)
+    python = env / "bin" / "python"
+    site = Path(subprocess.check_output(
+        [python, "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True
+    ).strip())
+    (site / "gnd.py").write_text("api = object()\n")
+    metadata = site / "get_nick_done-1.dist-info"
+    metadata.mkdir()
+    (metadata / "METADATA").write_text("Name: get-nick-done\nVersion: 1\n")
+    (metadata / "direct_url.json").write_text(json.dumps({
+        "url": url, "vcs_info": {"vcs": "git", "commit_id": revision},
+    }))
+    monkeypatch.setattr(sys, "executable", str(python))
+    monkeypatch.setenv("PATH", str(env / "bin"))
+    with pytest.raises(pytest.fail.Exception, match="Install the pinned GND"):
+        find_pinned_python()

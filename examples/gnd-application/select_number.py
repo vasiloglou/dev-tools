@@ -1,5 +1,6 @@
 """Evaluate one bound predicate and let GND check the select operation."""
 
+from contextlib import redirect_stdout
 import json
 from math import isqrt
 from pathlib import Path
@@ -26,19 +27,31 @@ def select_number(number: int, *, providers=None, model_path: Path = MODEL):
     if type(number) is not int:
         raise ValueError("expected one integer")
     model = load_model(model_path)
-    operation, = model.operations
-    precondition, = operation["preconditions"]
-    atom, = precondition["require"]
-    name = atom["fact_type"]
-    arguments = {"number": number}
-    row = {role: arguments[variable.removeprefix("$")] for role, variable in atom["bind"].items()}
+    match model.operations:
+        case [{"parameters": [{"name": parameter}], "preconditions": [precondition]} as operation]:
+            arguments = {parameter: number}
+        case _:
+            raise BindingError("expected one operation with one parameter and one precondition")
+
+    variable = f"${parameter}"
+    match precondition:
+        case {"require": [{"fact_type": name, "bind": dict() as bindings}]}:
+            if list(bindings.values()) != [variable]:
+                raise BindingError(f"{name} must bind one role to {variable}")
+            row = dict.fromkeys(bindings, number)
+        case _:
+            raise BindingError("expected one required predicate with a bound role")
+    selection = {"fact_type": "selected", "bind": {"number": variable}}
+    if operation.get("effects") != [{"assert": selection}]:
+        raise BindingError(f"expected one effect asserting selected.number from {variable}")
     if providers is None:
         providers = {"is_prime": is_prime}
     if name not in providers:
         raise BindingError(f"missing provider for {name}")
     try:
-        observed = providers[name](**row)
-    except Exception as exc:
+        with redirect_stdout(sys.stderr):
+            observed = providers[name](**row)
+    except (Exception, SystemExit) as exc:
         raise BindingError(f"{name} provider raised {type(exc).__name__}: {exc}") from exc
     if type(observed) is not bool:
         raise BindingError(f"{name} must return bool, got {type(observed).__name__}")
@@ -82,7 +95,8 @@ def main(argv, *, providers=None, model_path: Path = MODEL):
             return 2
         rows = report["transition"]["computed_post"]["facts"].get("selected")
         if rows != [{"number": number}] or type(rows[0]["number"]) is not int:
-            raise ValueError("expected selected row for the requested integer")
+            print("output error: expected selected row for the requested integer", file=sys.stderr)
+            return 2
         print(rows[0]["number"])
         return 0
     except BindingError as exc:
