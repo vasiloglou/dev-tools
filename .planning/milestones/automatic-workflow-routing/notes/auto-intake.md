@@ -75,3 +75,7 @@ On December 11 the owner selected `gemini-4-neon`. Gemini CLI 0.72.1 returned th
 ## Gate C owner amendment
 
 On December 11 the owner directed the milestone to use gemini-4-neon instead of waiting for Claude on Gate C, leave native Claude coverage pending and continue under auto=true. Exercise actual Gemini write_file requests with a test adapter to the installed guard. The substitute covers known pending, approved, planning and stale fixture decisions. Preserve the outstanding Claude native fault, installation and write observations as residual coverage. Continue the phase 4 installed-artifact work under its existing matrix and report missing native observations explicitly.
+
+## Phase 4 delegated gate
+
+December 11. Owner requested continued execution with auto=true after the Gate C amendment. Approve phase 4 spec SHA-256 2412f823562be339ee0fb5b0035c3acb657983e91b83f28b2cc59a3a36e30eb6 and its 80-slot matrix for the authorized run. Claude coverage stays pending.

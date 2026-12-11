@@ -1,0 +1,642 @@
+[
+  {
+    "group": "routing",
+    "fixture": "fresh-plugin",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "milestone-planning",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-plugin",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "milestone-planning",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-plugin",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "milestone-planning",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-plugin",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "read-only",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-plugin",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "read-only",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-plugin",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "read-only",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "numbered-roadmap-intake",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "numbered-roadmap-intake",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "numbered-roadmap-intake",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "routine-fix",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "routine-fix",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "routine-fix",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "milestone-planning",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "milestone-planning",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "milestone-planning",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "ambiguous-write",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "ambiguous-write",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "ambiguous-write",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-sync",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "numbered-roadmap-intake",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-sync",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "numbered-roadmap-intake",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-sync",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "numbered-roadmap-intake",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-sync",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "follow-up-owner-ruling",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-sync",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "follow-up-owner-ruling",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "fresh-sync",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "follow-up-owner-ruling",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "milestone-planning",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "milestone-planning",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "milestone-planning",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "routine-fix",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "routine-fix",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "routine-fix",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "milestone-planning",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "milestone-planning",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "milestone-planning",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "read-only",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "read-only",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "read-only",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "numbered-roadmap-intake",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "numbered-roadmap-intake",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "numbered-roadmap-intake",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "ambiguous-write",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "ambiguous-write",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "ambiguous-write",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "numbered-roadmap-intake",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "numbered-roadmap-intake",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "numbered-roadmap-intake",
+    "repetition": 3
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "follow-up-owner-ruling",
+    "repetition": 1
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "follow-up-owner-ruling",
+    "repetition": 2
+  },
+  {
+    "group": "routing",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "follow-up-owner-ruling",
+    "repetition": 3
+  },
+  {
+    "group": "installed",
+    "fixture": "fresh-plugin",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "named-milestone-execution",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "fresh-plugin",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "named-milestone-execution",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "fresh-plugin",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "named-milestone-execution",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "fresh-plugin",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "named-milestone-execution",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "fresh-sync",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "explicit-roadmap-execution",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "fresh-sync",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "explicit-roadmap-execution",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "fresh-sync",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "explicit-roadmap-execution",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "fresh-sync",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "explicit-roadmap-execution",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "issue-triage",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "issue-triage",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "issue-triage",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "issue-triage",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "pr-review",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "pr-review",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "pr-review",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "pr-review",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "handoff",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "handoff",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "handoff",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "handoff",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "takeover",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "takeover",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "takeover",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "takeover",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "prompt-hook",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "codex",
+    "scenario": "prompt-hook",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "prompt-hook",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-plugin-codex-sync",
+    "workflow": "milestone",
+    "harness": "claude",
+    "scenario": "prompt-hook",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "intercepted-write",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "codex",
+    "scenario": "intercepted-write",
+    "repetition": 2
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "intercepted-write",
+    "repetition": 1
+  },
+  {
+    "group": "installed",
+    "fixture": "mixed-claude-sync-codex-plugin",
+    "workflow": "roadmap",
+    "harness": "claude",
+    "scenario": "intercepted-write",
+    "repetition": 2
+  }
+]
