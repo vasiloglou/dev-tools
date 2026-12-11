@@ -5678,6 +5678,23 @@
         "stdout": ""
       }
     },
+    "418bf25d658b2dc18b56f038bac66dd3790f7d32d085a41df6720b7237f41110": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder at both revisions to check generated copies. The phase 13.5, 06.16 and 13.7 regression covers the completion and opt-in behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4198c3f4f660c46e7c7284fd326d266b4a700837e7d77585c92c5443f50d835b": {
       "base": {
         "argv": [
@@ -11526,6 +11543,23 @@
         "stdout": ""
       }
     },
+    "7bfe2089d47216f16567b0e28c61a959e04382df2cddf427126666de3ee0bc2e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder at both revisions to check generated copies. The phase 13.5, 06.16 and 13.7 regression covers the completion and opt-in behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7c1466b76552400c0b452bd5a5e5ec00a96da4daaab418c6aeb4d0a382c54aa7": {
       "base": {
         "argv": [
@@ -12062,6 +12096,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "83baf8b71a74b4c3607e428a34572a80545626e169f0eb852b419f6695ae8b6c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder at both revisions to check generated copies. The phase 13.5, 06.16 and 13.7 regression covers the completion and opt-in behavior.",
       "head": {
         "argv": [
           "--check"
