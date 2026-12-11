@@ -17,3 +17,11 @@ The planning checkout's ontology admission was `3b9a48499e0bccc774b94c9adb7b3e4c
 ### Status · independent plan review
 
 An isolated settings file selecting `gemini-4-neon` with released `review_tool.py reviewer --reviewer gemini` exited 2 with `gemini_model must be empty or gemini-3.1-pro-preview`. Gemini CLI 0.72.1 `--list-models` exited 0 and omitted the requested model. No packet went to Gemini. The earlier Claude attempt exited 1 at the weekly limit. A valid authorized independent verdict is needed before the plan gate. The owner was asked about the unavailable model.
+
+### 2026-12-11 · CLI update and review evidence
+
+The owner asked “can you update the gemini CLI it should support gemini-4-neon”. The existing npm installation was updated with `npm install --global @google/gemini-cli@latest`. Version 0.73.0 replaces 0.72.1. The updated model list still omits Neon. The isolated helper preflight again exited 2. There is no authority to substitute Gemini 3.1 Pro for Neon.
+
+The previously dispatched GLM 5.4 review exited 0 with CHANGES_REQUESTED. Its two findings were reproduced against the preserved inputs in 58690369. This historical review supplies no opinion on the repairs. A fresh independent review of the repaired plan is pending.
+
+A separate `agy models` lookup timed out, then returned only Gemini 4 Hydrogen variants. The Antigravity CLI version changed from 1.0.16 to 1.5.29 during those lookups. No review packet was sent and no substitute was selected.

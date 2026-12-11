@@ -1,6 +1,6 @@
 # Route dependency updates to active workers
 
-Draft · 2026-12-11 · 4 phases · auto=false. Claude Code reached its weekly limit in plan-r1. See notes/reviews for subsequent independent verdicts and reviewed digests. Plan gate and [phase 1 spec](phase-1-spec.md) ruling pending.
+Draft amended 2026-12-11 after [plan-r2](reviews/plan-r2/review.md). Four phases. [Execution authority](auto-intake.md) now includes auto=true. The plan gate and [phase 1 spec](phase-1-spec.md) ruling are pending.
 
 Find whether timely notice of a contract change prevents a dependent worker from redoing work. Completion requires every criterion in §4, the measured adoption decision in §9, compatibility evidence and a reviewed close record. A negative result can close the experiment.
 
@@ -13,7 +13,7 @@ Apply all seven project rules in [project policy](../../../../.devtools/project.
 
 ## 1. Scope, sources and authority
 
-Planning baseline `fa7dc5308443bc88264c4c340465f0d3b8dc01c7`. Admission `3b9a48499e0bccc774b94c9adb7b3e4c0d79d4bae11b36dea71d992edfc2c07c`. The owner requested plans for [#112](https://github.com/vasiloglou/dev-tools/issues/112). The December 10 research note “Route development updates by dependency” motivates a trial. Published benchmark results supply hypotheses. All budgets below are proposals.
+Planning baseline `fa7dc5308443bc88264c4c340465f0d3b8dc01c7`. Admission `3b9a48499e0bccc774b94c9adb7b3e4c0d79d4bae11b36dea71d992edfc2c07c`. The owner requested plans for [#112](https://github.com/vasiloglou/dev-tools/issues/112). The December 10 research note “Route development updates by dependency” motivates a trial. Published benchmark results supply hypotheses. The trial budget is recorded in §10.
 
 | Source and obligation | Phase and gate |
 |---|---|
@@ -30,7 +30,7 @@ The driver maintains the current contract revision per phase and assignment. A p
 
 ## 3. Dependencies and artifact homes
 
-Start R1 after the plan and spec gates. R2 follows R1, R3 follows R2 and R4 follows R3. The [context plan](../../agent-context-selection/notes/agent-context-selection-plan.md) consumes the recorded baseline.
+Start R1 after the plan and spec gates. R2 follows R1, R3 follows R2 and R4 follows R3. The separate agent-context-selection milestone consumes the recorded baseline at C3.
 Keep fixtures under `tests/fixtures/dependency_routing/`, trial definitions and redacted run tables in milestone-local `notes/trial/`, reviews in `notes/reviews/` and numbered records at milestone root. Private traces stay in the capture journal. Pin the integrated revision before each phase.
 
 ## 4. Phases and criteria
@@ -74,10 +74,24 @@ Use released dvtm. Use review_tool.py with --subject plan and an independent rev
 - **R3** Use the pinned trial or compatibility cases in §4. Fix the exact invocation in the phase spec before execution. Account for all 18 runs, including failures. Apply §9 before proposing rollout.
 - **R4** Use the pinned trial or compatibility cases in §4. Fix the exact invocation in the phase spec before execution. Exercise the selected workflow from a fresh project on both harnesses. Default legacy work and frozen review inputs remain compatible.
 
-Two fixtures × three arms × three repeats. Compare single implementer, ordinary native delegation with steering allowed and the same delegation with coordinator notices. Give both parallel arms the same producer event at the same checkpoint. Count stale edits, retries, duplicated changes, missed dependencies, first verified use, message count, focused and integration results, total tokens and elapsed time. Advance only with fewer stale edits in at least two of three dependent pairs, zero new correctness or review failures and at most 10% median token and time overhead on independent work versus native. A tie retains native steering. If relay time exceeds 25% of publication-to-use delay in two dependent runs, propose a separate paired direct-delivery trial under a new budget.
+### Matched comparison (plan-r2 F1, 2026-12-11)
 
-Alternate order within pairs. Pin clients, model settings, workload, isolation, tools, prompts except treatment, and test inputs. Use positive baseline denominators. Missing runs or usage make the decision inconclusive. Record failures against the original denominator. Require exit 0 for focused tests, generated plugin and strict index checks when applicable. Re-run affected checks after any relevant input changes. Live run authorization and cost cap must precede launch.
+Use one dependent fixture (a shared JSON field changes) and one independent fixture (the producer changes a contract outside the reader's assignment). Each has three repeats of three arms, for 18 assigned runs. The single implementer is descriptive. Each pair compares ordinary native Codex delegation, with steering allowed, against identical delegation with coordinator notices on the same fixture and repeat. Deliver the same producer event at the same checkpoint in both parallel arms. Alternate native-first and routed-first across repeats, starting in opposite orders across fixtures.
+
+Record stale edits at edit time, retries, duplicated changes, missed dependencies, messages, first verified use, first cause of each redo, focused and integration exits, independent verdict, total tokens across participants and wall time per run. Use one monotonic driver clock for publication, relay dispatch and verified use. Count all participants once, including coordination. Measure the same interval from assignment to final result in both arms. Include failed slots, never substitute repeats.
+
+Adopt only if all three conditions hold.
+
+1. In at least two of the three dependent pairs the routed run has strictly fewer stale edits. A tie is no win.
+2. No pair adds a correctness or review failure. Compare each required focused check, integration check and independent review with the matching native result across both fixtures. Require a successful routed result on each check for adoption.
+3. Separately for total tokens and wall time, take the median of the three independent per-repeat ratios (routed minus native) / native. Both medians must be at most 0.10.
+
+For each of the three routed dependent runs, divide publication-to-relay-dispatch time by publication-to-first-verified-use time for that same update. If at least two ratios exceed 0.25, propose a separate paired direct-delivery trial under a new budget. This comparison does not change the adoption rule.
+
+Missing runs, usage or required observations, or a nonpositive required denominator, make the comparison inconclusive. Preserve native steering on an inconclusive or negative result. A missing mandatory run still blocks the R3 completion claim. A fully observed failure counts in its assigned slot.
+
+Pin clients, model settings, workload, isolation, tools, prompts except treatment, and test inputs. Require exit 0 for focused tests, generated plugin and strict index checks when applicable. Re-run affected checks after any relevant input changes. Live run authorization and cost cap must precede launch.
 
 ## 10. Owner decisions and open questions
 
-Rule on §9 thresholds, run budget and the optional product surface. Resolve phase 1 decisions in its spec. No delegation recorded. Exact live runner commands depend on the approved trial environment.
+The 2026-12-11 owner intake limits R3 to 18 runs and R4 to two compatibility checks on existing subscriptions, $0 extra spend. No paid fallback. The plan gate rules on §9 and the conditional, opt-in surface in R4. The R1 spec binds edit-time scoring and addresses incomplete observations. Freeze live commands in the relevant specs before execution.
