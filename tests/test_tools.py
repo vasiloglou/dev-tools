@@ -4292,6 +4292,41 @@ def test_out_of_order_phase_pins_its_own_base(project):
     assert not list(project.glob(".planning/phases/01-*/*DEDUP-CONTRACT.json"))
 
 
+def test_audit_accepts_the_packet_file_hash_the_brief_names(project):
+    """#125: the brief asks the reviewer to verify the packet file's SHA-256."""
+    planned(project)
+    (project/"src/widget/submit.py").write_text("def submit():\n    pass\n")
+    commit(project)
+    def head():
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    base = head()
+    (project/"src/widget/scan.py").write_text("def schedule():\n    pass\n")
+    commit(project)
+    code, env = phase(project, "dedup-audit", "01-01", "--base", base, "--candidate", head(), "--driver", "codex")
+    assert code == 0, env
+    data = env["data"]
+    import hashlib
+    review = project / data["folder"] / "review"
+    file_hash = hashlib.sha256((project / data["folder"] / "packet.json").read_bytes()).hexdigest()
+    assert file_hash != data["packet_sha256"] and file_hash in (review/"BRIEF.md").read_text()
+    rows = [dict(id=r["id"], verdict="ok", counterpart=None, search="submit queue", reason="reviewed scope")
+            for r in data["inventory"]]
+    def submit(packet):
+        raw = ("```json\n" + json.dumps({"packet_sha256": packet, "rows": rows}) + "\n```\n").encode()
+        (review/"review.md").write_bytes(raw)
+        (review/"run.json").write_text(json.dumps(dict(state="done", exit=0, reviewer="claude",
+            brief_sha256=hashlib.sha256((review/"BRIEF.md").read_bytes()).hexdigest(),
+            review_sha256=hashlib.sha256(raw).hexdigest())))
+        return phase(project, "check", "--dedup", "01-01")[0]
+    assert submit(data["packet_sha256"]) == 0
+    assert submit(file_hash) == 0
+    assert submit("0" * 64) == 1
+    packet_file = project / data["folder"] / "packet.json"
+    packet_file.write_bytes(packet_file.read_bytes() + b"\n")
+    assert submit(file_hash) == 1
+    assert "packet file differs from its published form" in json.dumps(phase(project, "check", "--dedup", "01-01")[1])
+
+
 def test_audit_requires_rows_and_summary_for_parallel_path(project):
     plan = planned(project)
     (project/"src/widget/submit.py").write_text("def submit():\n    pass\n")
@@ -4313,6 +4348,13 @@ def test_audit_requires_rows_and_summary_for_parallel_path(project):
     assert phase(project, "check", "--dedup", "01-01")[0] == 1
     import hashlib
     review = project / data["folder"] / "review"
+    packet_bytes = (review.parent / "packet.json").read_bytes()
+    packet_id = json.loads(packet_bytes)["packet_sha256"]
+    file_hash = hashlib.sha256(packet_bytes).hexdigest()
+    assert file_hash != packet_id
+    assert f"Verify its SHA-256 is `{file_hash}`" in brief
+    assert "Copy the top-level `packet_sha256` value from the verified packet into the response" in brief
+
     def submit(rows, author="claude", packet=None):
         answer = {"packet_sha256": packet or data["packet_sha256"], "rows": rows}
         raw = ("```json\n" + json.dumps(answer) + "\n```\n").encode()
@@ -4337,7 +4379,13 @@ def test_audit_requires_rows_and_summary_for_parallel_path(project):
     summary.write_text(prefix + function["id"] + " Compatibility entry until migration completes\n")
     assert result() == 1
     summary.write_text(summary.read_text() + prefix + file_row["id"] + ".1 Existing TypeScript consumers\n")
+    submit(rows, packet=packet_id)
     assert result() == 0
+    submit(rows, packet=file_hash)
+    assert result() == 0
+    submit(rows, packet="0" * 64)
+    code, env = phase(project, "check", "--dedup", "01-01")
+    assert code == 1 and "review is for a different packet" in messages(env)
     submit(rows[:-1])
     assert result() == 1
     submit(rows, author="codex")
@@ -4347,7 +4395,15 @@ def test_audit_requires_rows_and_summary_for_parallel_path(project):
     submit(rows)
     (review/"review.md").write_text((review/"review.md").read_text() + "edited")
     assert result() == 1
-    submit(rows)
+    # A completed round from before the hash clarification still binds its original brief.
+    brief_path = review / "brief.json"
+    metadata = json.loads(brief_path.read_text())
+    question = metadata["question"]
+    metadata["question"] = question.split("\nCopy the top-level", 1)[0]
+    brief_path.write_text(json.dumps(metadata))
+    (review / "BRIEF.md").write_text(brief.replace(question, metadata["question"]))
+    submit(rows, packet=packet_id)
+    assert result() == 0
     (project/"docs/components/COMPONENTS.md").write_text("changed index\n")
     assert result() == 1
 
