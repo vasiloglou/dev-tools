@@ -4146,9 +4146,11 @@ def advance_locked(pl: Planning, args) -> dict:
         warnings.append(f"waves adopted under {accepted[0]['decision']}. Adoption ran no wave audits.")
     if not set_roadmap_status(pl, nn, target):
         warnings.append("ROADMAP.md has no Status line for phase %s" % nn)
-    return {"phase": nn, "from": current, "to": target, "active_step": NEXT_STEP[target],
-            "warnings": warnings, "override": override, "moved_override": moved_override,
-            "readiness": readiness, "hook_exception": exception}
+    result = {"phase": nn, "from": current, "to": target, "active_step": NEXT_STEP[target],
+              "warnings": warnings, "override": override, "readiness": readiness, "hook_exception": exception}
+    if moved_override:  # only a waived branch movement adds the key; other outputs keep their shape
+        result["moved_override"] = moved_override
+    return result
 
 
 BRANCH_NAME = re.compile("^" + re.escape(SETTINGS["branch_prefix"]) + r"(\d{2,}(?:\.\d+){0,3})-[a-z0-9-]+$")

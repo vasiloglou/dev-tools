@@ -5372,7 +5372,7 @@ def test_supervisor_relock_of_another_phase_after_accepted_waves(project, case):
     code, env = phase(project, *implement)
     if case in ("candidate", "supervisor"):
         # Admitted on its own: no branch-movement waiver was needed (#134).
-        assert code == 0 and env["data"]["moved_override"] is None, env
+        assert code == 0 and "moved_override" not in env["data"], env
     elif case == "product":
         assert code == 1 and any("phase branch moved after reviewed integration" in p
                                  for p in env["data"]["hard"]), (case, env)
