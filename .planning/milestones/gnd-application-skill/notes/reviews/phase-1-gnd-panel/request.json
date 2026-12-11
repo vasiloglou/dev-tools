@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": "spec.md",
+    "media_type": "text/markdown",
+    "sha256": "0852ba8381256b6cb504ce94504e652021ea934ff5b88311e30cd6554f7d26bd"
+  },
+  "results": {
+    "path": "results.md",
+    "media_type": "text/markdown",
+    "sha256": "dfc04172cf76a56272aef8acaacabd14188a8784e8b4fcf022f79580761183bc"
+  },
+  "delta": {
+    "path": "delta.md",
+    "media_type": "text/markdown",
+    "sha256": "1831e02b486da39a4176f88e3fd39cfda8a8eac52f0c7fe259df61bffead2eea"
+  },
+  "rubric": {
+    "name": "GND application phase 1 repair 8f094979",
+    "criteria": [
+      "Assess the six reviewed repairs to provider exits, bindings and names, output isolation, checker output validation and the GND revision pin. Cite an artifact and reproduction for each material concern.",
+      "Judge the one-candidate adapter against the approved spec and amendment. Account for accepted, violated and unavailable verification separately.",
+      "Identify any gap in focused tests or the interpretation of measured results. Give enough evidence to distinguish a blocking defect from an optional improvement."
+    ]
+  }
+}
