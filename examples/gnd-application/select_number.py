@@ -1,0 +1,96 @@
+"""Evaluate one bound predicate and let GND check the select operation."""
+
+import json
+from math import isqrt
+from pathlib import Path
+import sys
+
+
+MODEL = Path(__file__).with_name("model.orm.yaml")
+
+
+class BindingError(ValueError):
+    """The requested predicate could not supply a Boolean observation."""
+
+
+def is_prime(number: int) -> bool:
+    return number >= 2 and all(number % d for d in range(2, isqrt(number) + 1))
+
+
+def select_number(number: int, *, providers=None, model_path: Path = MODEL):
+    from gnd import api
+    from gnd.model import load_model
+    from gnd.population import load_population_bytes
+    from gnd.transition import model_digest, operations_digest
+
+    if type(number) is not int:
+        raise ValueError("expected one integer")
+    model = load_model(model_path)
+    operation, = model.operations
+    precondition, = operation["preconditions"]
+    atom, = precondition["require"]
+    name = atom["fact_type"]
+    arguments = {"number": number}
+    row = {role: arguments[variable.removeprefix("$")] for role, variable in atom["bind"].items()}
+    if providers is None:
+        providers = {"is_prime": is_prime}
+    if name not in providers:
+        raise BindingError(f"missing provider for {name}")
+    try:
+        observed = providers[name](**row)
+    except Exception as exc:
+        raise BindingError(f"{name} provider raised {type(exc).__name__}: {exc}") from exc
+    if type(observed) is not bool:
+        raise BindingError(f"{name} must return bool, got {type(observed).__name__}")
+
+    population = {
+        "population": {"model": model_path.name, "model_id": model.model_id,
+                       "source": "synthetic", "covers": ["selected"]},
+        "facts": {name: [row] if observed else [], "selected": []},
+    }
+    pre = load_population_bytes(json.dumps(population).encode(), source="input.json", model=model)
+    steps = {
+        "steps_schema": 1, "model": model_path.name, "model_digest": model_digest(model),
+        "operations_digest": operations_digest(model.operations),
+        "steps": [{"op": operation["id"], "bindings": arguments}],
+    }
+    report = api.transition(model, pre, steps)
+    return {"report": report, "evaluations": [{"fact_type": name, "bindings": row, "result": observed}]}
+
+
+def main(argv, *, providers=None, model_path: Path = MODEL):
+    try:
+        if len(argv) != 1:
+            raise ValueError
+        number = int(argv[0])
+    except ValueError:
+        print("input error: expected one integer", file=sys.stderr)
+        return 2
+
+    try:
+        report = select_number(number, providers=providers, model_path=model_path)["report"]
+        verdict = report["outcome"], report["exit_code"]
+        if verdict == ("violated", 1):
+            print("GND violated", file=sys.stderr)
+            for step in report["transition"]["steps"]:
+                for finding in step["verdicts"]:
+                    if finding["verdict"] == "fail":
+                        print(finding["locator"], finding["message"], file=sys.stderr)
+            return 1
+        if verdict != ("accepted", 0) or report["acceptance_ready"] is not True:
+            print(f"GND {verdict[0]} (exit {verdict[1]})", file=sys.stderr)
+            return 2
+        rows = report["transition"]["computed_post"]["facts"].get("selected")
+        if rows != [{"number": number}] or type(rows[0]["number"]) is not int:
+            raise ValueError("expected selected row for the requested integer")
+        print(rows[0]["number"])
+        return 0
+    except BindingError as exc:
+        print(f"binding error: {exc}", file=sys.stderr)
+    except Exception as exc:
+        print(f"GND error: {type(exc).__name__}: {exc}", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
