@@ -447,16 +447,16 @@
       {
         "end": 682,
         "path": "skills/phase/process-phase/scripts/phase_tool.py",
-        "sha256": "f933fbb6c0fd3c9547ecab1642514be85eedda7290b49cd14929b159f1b5d888",
+        "sha256": "1d2803816170e9e8c0037257e21906ad81ab5978767cdba9635a6bebc824f25d",
         "start": 676
       }
     ],
     "id": "phase.state",
     "relation": "owns",
     "responsibility": "phase.workflow_state",
-    "review_sha256": "dfec01960b8c93ab82ccf214c600e74fda65db80654dcd6abb50d93c37017d59",
+    "review_sha256": "b2f4be7d128266ac9ffb5dc1d3e94231557c39f6dfd3e2c9c683e6a47217c88c",
     "reviewer": "vasiloglou",
-    "ruling": "pr-admission-refresh-phase.state"
+    "ruling": "pr-130-integration-phase.state"
   },
   {
     "assertion": "Select pytest cases for the requested or already completed phases.",
@@ -541,18 +541,18 @@
     ],
     "evidence": [
       {
-        "end": 2476,
+        "end": 2477,
         "path": "skills/milestone/process-phase/scripts/review_tool.py",
-        "sha256": "709b21ca62125d9b5a334e8f25491e898ba1da15035b1847719dab52105ac8f5",
-        "start": 2469
+        "sha256": "52efd0aaf4c9ee6f6715c92ce477098918d9f6cb370569377187c27e27f1a69e",
+        "start": 2470
       }
     ],
     "id": "review.rounds",
     "relation": "owns",
     "responsibility": "review.independent_rounds",
-    "review_sha256": "0df2deb3f407027ace3c5a6ee87dd74031485c05881272523ae1c2af0a125584",
+    "review_sha256": "74650725c77b1ecb7fc4d3be1fd2bf6ace36fe24fdd7c6161e3c523d9c347f42",
     "reviewer": "vasiloglou",
-    "ruling": "bootstrap-review.rounds-1"
+    "ruling": "pr-130-integration-review.rounds"
   },
   {
     "assertion": "Survey and reconcile copies of development tooling delivered to consumer projects.",
