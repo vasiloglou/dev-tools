@@ -29,7 +29,7 @@ import time
 HERE = Path(__file__).resolve()
 DEFAULT_SETTINGS = {
     "exclude": [".planning/", ".devtools/components/", "docs/components/"],
-    "tools": ["claude", "codex", "gemini", "qwen", "kimi"],
+    "tools": ["claude", "codex", "agy", "qwen", "kimi"],
     "coauthor_map": {},
     "pool_script": "",
     "index_script": "",
@@ -72,10 +72,12 @@ def load_settings(root):
             raise ValueError(f"{key}: expected a list of names")
     if not all(re.fullmatch(TOOL, v) for v in settings["tools"]):
         raise ValueError("tools: invalid tool name")
+    # Read older credit without making the retired CLI available for new work.
+    settings["history_tools"] = values.get("tools", [*settings["tools"], "gemini"])
     if not isinstance(settings["coauthor_map"], dict):
         raise ValueError("coauthor_map: expected an object")
     for name, coder in settings["coauthor_map"].items():
-        if not name or not isinstance(coder, str) or coder_name(parse_trailer(coder, settings["tools"])) != coder:
+        if not name or not isinstance(coder, str) or coder_name(parse_trailer(coder, settings["history_tools"])) != coder:
             raise ValueError("coauthor_map: expected coder names")
     if type(settings["interval_days"]) is not int or settings["interval_days"] < 1:
         raise ValueError("interval_days: expected a positive integer")
@@ -130,7 +132,7 @@ def coder_name(parsed):
 def coder_of(trailers, coauthors, settings):
     if trailers:
         try:
-            names = {coder_name(parse_trailer(v, settings["tools"])) for v in trailers}
+            names = {coder_name(parse_trailer(v, settings["history_tools"])) for v in trailers}
         except Refused:
             names = set()
         inferred = False
@@ -258,7 +260,7 @@ def check_rows(root, base, pending, settings, phase_tasks=None):
             if not trailers:
                 raise Refused("no Coded-By trailer")
             for value in trailers:
-                parse_trailer(value, settings["tools"])
+                parse_trailer(value, settings["tools"] if sha == "(pending)" else settings["history_tools"])
         except Refused as exc:
             rows.append(dict(commit=sha, subject=subject, why=str(exc), paths=len(paths), first_path=paths[0]))
 
@@ -537,7 +539,7 @@ def print_report(report):
               f"{share['numerator']}/{share['denominator']} ({rate})", sep="\t")
 
 
-PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code", "gemini": "@google/gemini-cli",
+PACKAGE_NAMES = {"codex": "@openai/codex", "claude": "@anthropic-ai/claude-code",
                  "qwen": "@qwen-code/qwen-code"}
 
 
@@ -648,7 +650,7 @@ def versions(root, args, settings):
             installed = version_probe([tool, "--version"], limit)
             package = PACKAGE_NAMES.get(tool)
             latest = version_probe(["npm", "view", package, "version"], limit) if package and not args.no_latest else "unknown"
-            update = f"npm install -g {package}@latest" if package else ""
+            update = "agy update" if tool == "agy" else (f"npm install -g {package}@latest" if package else "")
             probes[tool] = dict(installed=installed, latest=latest, update_command=update)
         row.update(probes[tool], last_answered=previous.isoformat() if previous else None)
     if args.json:
@@ -749,7 +751,7 @@ def store_rounds(root, path, incoming, settings, replace=False, idempotent=False
         else:
             import fcntl
             fcntl.flock(lock, fcntl.LOCK_EX)
-        rows = read_rounds(path, settings["tools"])
+        rows = read_rounds(path, settings["history_tools"])
         for row in incoming:
             key = validate_round(row, settings["tools"])
             if key in rows and not replace and not (idempotent and rows[key] == row):
@@ -773,7 +775,7 @@ def read_phase_rounds(root, phase, settings):
     else:
         phases = root / settings["phases_dir"]
         paths = [round_path(root, p.parent, settings) for p in sorted(phases.glob("*/" + ROUND_FILE))]
-    return {str(p.parent.relative_to(root)): read_rounds(p, settings["tools"]) for p in paths if p.exists()}
+    return {str(p.parent.relative_to(root)): read_rounds(p, settings["history_tools"]) for p in paths if p.exists()}
 
 
 def check_round_commits(root, phase, phase_tasks, settings):
@@ -811,7 +813,7 @@ def check_round_commits(root, phase, phase_tasks, settings):
         elif commits:
             fields = commits[0][1]
             try:
-                claimed = {coder_name(parse_trailer(v, settings["tools"])) for v in fields[b"coded-by"]}
+                claimed = {coder_name(parse_trailer(v, settings["history_tools"])) for v in fields[b"coded-by"]}
                 if fields[b"task"] != [task] or claimed != coders:
                     problem = f"{task} requires one Task trailer and coders {', '.join(sorted(coders))}"
             except Refused as exc:
@@ -1089,7 +1091,7 @@ def trial(root, args, settings):
     roster = trial_candidates(policy, args.task, args.primary, args.request)
     if not roster or not policy["max_runs_per_phase"]:
         return dict(selected=[])
-    ledger = read_rounds(phase / ROUND_FILE, settings["tools"])
+    ledger = read_rounds(phase / ROUND_FILE, settings["history_tools"])
     def available(reserve=None):
         return available_trials(root, phase, args.task, roster, policy["max_runs_per_phase"], ledger, reserve)
     if args.coder is not None:

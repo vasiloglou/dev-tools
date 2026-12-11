@@ -508,10 +508,10 @@ ace2f59 docs(03): plan phase (1 plans)
     <li><strong>No review loops by default.</strong> Code review is optional. A failed test leads to a fix, not to a round of reports about the failure.</li>
   </ul>
   <h2 id="coders">More than one coding assistant</h2>
-  <p>During Implement the code is written by a coding assistant run from the command line: Codex, Gemini or Claude Code. A project names the ones it uses in one small file, and independent tasks are spread over them, each in its own working copy. A developer can add a file of their own, kept out of git, for a second account or a different limit.</p>
+  <p>During Implement the code is written by a coding assistant run from the command line, such as Codex, Antigravity CLI or Claude Code. A project names the ones it uses in one small file, and independent tasks are spread over them, each in its own working copy. A developer can add a file of their own, kept out of git, for a second account or a different limit.</p>
 <pre class="code"><span class="dim"># .devtools/coders.toml: the team's file</span>
 <span class="k">[roles]</span>
-coders = ["codex", "gemini"]
+coders = ["codex", "agy"]
 
 <span class="k">[parallel]</span>
 max_tracks = 6
@@ -519,7 +519,9 @@ max_tracks = 6
 <span class="k">[coders.codex]</span>
 effort = "medium"
 
-<span class="k">[coders.gemini]</span>
+<span class="k">[coders.agy]</span>
+model = "gemini-4-neon-high"
+effort = "high"
 risk = "medium"
 
 <span class="dim"># .devtools/coders.local.toml: one developer's own</span>
@@ -534,13 +536,13 @@ accounts = [
 coders:
   codex/work: model= effort=medium risk=any
   codex/personal: model= effort=medium risk=any CODEX_HOME=~/.codex-personal
-  gemini/default: model= effort= risk=medium
+  agy/default: model=gemini-4-neon-high effort=high risk=medium
 parallel:
   max_tracks: 6
   max_sessions_per_account: 4
   capacity: 12
   effective_tracks: 6</pre></div>
-  <p class="caption">Three places to send work, and at most six tasks at once. An empty model means the assistant's own default. Gemini is marked for medium-risk tasks only.</p>
+  <p class="caption">Three places to send work, and at most six tasks at once. An empty model means the assistant's own default. Antigravity CLI (<code>agy</code>) takes medium-risk tasks only in this example. Use <code>agy models</code> to check which models your account offers.</p>
   <h3>Two models on one account</h3>
   <p>Entries in <code>roles.coders</code> can name a tool and model together. This pool gives two Qwen models one shared session slot.</p>
   <div class="terminal"><pre>coders:

@@ -28,18 +28,18 @@
     ],
     "evidence": [
       {
-        "end": 1184,
+        "end": 1186,
         "path": "skills/coders/scripts/coders_tool.py",
-        "sha256": "1cf9a26dfd109ce9b3bcb1a4cd826da95755c65ef80efb047e51458ca7ab6bed",
-        "start": 1177
+        "sha256": "5951114b1c657a7907570aa7d768a536b3ba206e2ace5c9435d240771ec7de0b",
+        "start": 1179
       }
     ],
     "id": "coders.attribution",
     "relation": "owns",
     "responsibility": "coders.commit_attribution",
-    "review_sha256": "d7afecb47ab9c9e8a5b84094a5fd312bda3a4ef3fbfaa064e5009da2f7a97ad2",
+    "review_sha256": "10fd03c9d8b72b582c41497a58c6b5d39cbe6d4b498db677119c7779896af12d",
     "reviewer": "vasiloglou",
-    "ruling": "bootstrap-coders.attribution-1"
+    "ruling": "agy-cli-coders.attribution-1"
   },
   {
     "assertion": "Bind opt-in harness events to a repository phase and record observed turn evidence.",
@@ -357,16 +357,16 @@
       {
         "end": 1339,
         "path": "skills/dev-handoff/scripts/handoff.py",
-        "sha256": "df6c6be018060fdbfd64bd537ab3600b21468c692ac8426ee87d6f2577cda27f",
+        "sha256": "517c0feffc5dd42daef66aa56843ed42391adbbcb2a5f4f1fa2ea376d83c2c5c",
         "start": 1332
       }
     ],
     "id": "handoff.notes",
     "relation": "owns",
     "responsibility": "handoff.branch_transfer",
-    "review_sha256": "c51e331515cb2561ea9221e98408a2ab3bd511f47b2fa4e090dc99f3f7d25f7a",
+    "review_sha256": "98131ebc3449817874dfbc4e1638850a80b52c1cd82aa311fb131a501c15181d",
     "reviewer": "vasiloglou",
-    "ruling": "bootstrap-handoff.notes-1"
+    "ruling": "agy-cli-handoff.notes-1"
   },
   {
     "assertion": "Survey and convert a GSD planning tree while preserving the source material.",
@@ -399,16 +399,16 @@
       {
         "end": 443,
         "path": "skills/phase/process-phase/scripts/coder_pool.py",
-        "sha256": "6866806de363e90ecd652cc29c33a654d35226d19c0bef4538a38e2befc2d81f",
+        "sha256": "2c2aceb1fd50a81e653404033630a7faabeb6652179bb0729bdf967089d61e79",
         "start": 436
       }
     ],
     "id": "phase.coder_pool",
     "relation": "owns",
     "responsibility": "phase.coder_pool",
-    "review_sha256": "29721c2a57582a1888690915f5c5c30a04438e7b49ce5765865e7fed8342efea",
+    "review_sha256": "168ef9c65287f6c1155e113c88011ab63aa3f00dfa4503a6c424b201959084ee",
     "reviewer": "vasiloglou",
-    "ruling": "bootstrap-phase.coder_pool-1"
+    "ruling": "agy-cli-phase.coder_pool-1"
   },
   {
     "assertion": "Check a Codex turn against the configured phase scope and project checks.",

@@ -9,7 +9,7 @@
       "refused_part": null
     },
     "vendor": {
-      "value": "gemini/acme/Model-1.2:v3",
+      "value": "agy/acme/Model-1.2:v3",
       "refused_part": null
     },
     "attributes": {
