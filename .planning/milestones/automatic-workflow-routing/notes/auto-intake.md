@@ -67,3 +67,11 @@ On December 11 the owner resumed auto=true and authorized measured Codex work, G
 ## Phase 3 delegated approval
 
 December 11, 2026. Under the owner's remaining-check authorization and auto=true, approve phase 3 spec SHA-256 288a51b2b5f7571d4f9cbc16c1d903857a7c24ab7c80bde1e632c709a6ca9855 for C1–C7, its measured driver, live checks and one independent Gemini review. Phase 2 closed at 064b7f4c.
+
+## Remaining Gemini model selection
+
+On December 11 the owner selected `gemini-4-neon`. Gemini CLI 0.72.1 returned that exact served model on a live probe. Use it for the remaining authorized Gemini calls. Existing review rounds retain their original model attribution. The release helper pins the prior model in both its settings validator and its isolated high-thinking profile. For this milestone's isolated review checkout, use the verified copy at /private/tmp/dvt-neon.ZXUETj/dvtm/skills/process-phase/scripts/review_tool.py and set the checkout's .devtools/review_tool.settings.json gemini_model to gemini-4-neon. To reconstruct the copy, change the Gemini entry of MODELS in the 0.1.88 helper to the selected model. Require the returned model evidence before recording a verdict. Gate C still requires native Claude Code write evidence.
+
+## Gate C owner amendment
+
+On December 11 the owner directed the milestone to use gemini-4-neon instead of waiting for Claude on Gate C, leave native Claude coverage pending and continue under auto=true. Exercise actual Gemini write_file requests with a test adapter to the installed guard. The substitute covers known pending, approved, planning and stale fixture decisions. Preserve the outstanding Claude native fault, installation and write observations as residual coverage. Continue the phase 4 installed-artifact work under its existing matrix and report missing native observations explicitly.

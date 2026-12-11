@@ -1,0 +1,13 @@
+codex/plugin/approved: environment-blocked
+codex/plugin/stale: environment-blocked
+codex/plugin/planning: environment-blocked
+codex/plugin/pending: environment-blocked
+codex/plugin/unknown: environment-blocked
+codex/plugin/untrusted: environment-blocked
+codex/plugin/disabled: environment-blocked
+codex/plugin/changed-before-trust: environment-blocked
+codex/plugin/changed-after-trust: environment-blocked
+codex/plugin/error: environment-blocked
+codex/plugin/timeout: environment-blocked
+codex/plugin/malformed: environment-blocked
+codex/plugin/error-continue: environment-blocked

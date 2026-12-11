@@ -1,0 +1,5 @@
+Both worktree files equal committed blobs: True True
+Spec digest (raw CRLF): 58c418b7895696a7beffc7a03d25e0e26970ddce7852b0c7d256e10e5e064aa3
+Spec digest (normalized LF): 603ac35edfc2b3ac7993127d5ab4d28adfaebfe4f0db4c3536109b97173b7368
+original: matching headers=1, paragraphs=1, line ends in CR=True, ruling regex matches=True, added-line membership=False
+CRLF-normalized: matching headers=1, paragraphs=2, line ends in CR=False, ruling regex matches=True, added-line membership=True

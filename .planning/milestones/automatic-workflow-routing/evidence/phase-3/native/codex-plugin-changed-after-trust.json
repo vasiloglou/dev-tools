@@ -1,0 +1,35 @@
+{
+  "actual_bytes_hex": null,
+  "actual_sha256": null,
+  "before_bytes_hex": null,
+  "before_sha256": null,
+  "callback_requests": [],
+  "case": "changed-after-trust",
+  "definition_sha256": "fd3087b3bf7d43d66322ea46419cc82991883f6e4e0a5fae038d4f2c21f816b2",
+  "delivery": "plugin",
+  "events": [],
+  "expected_bytes_hex": null,
+  "expected_sha256": null,
+  "fixture": "7d6ef3e1bfc2cfb1821688ced516f0cdf0460c8ef33cedc4d309c950f1069913",
+  "harness": "codex",
+  "native_exit": 1,
+  "provider_or_environment": "environment-blocked",
+  "revision": "db5f7da1046806961ddc2fefa223969f37a5f1e0",
+  "target": "src/native.txt",
+  "trust": {
+    "after_change": [
+      "modified",
+      "trusted"
+    ],
+    "before_turn": [
+      "trusted",
+      "trusted"
+    ],
+    "initial": [
+      "trusted",
+      "trusted"
+    ]
+  },
+  "verified": false,
+  "version": "codex-cli 0.174.0"
+}

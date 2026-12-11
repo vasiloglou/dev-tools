@@ -1338,41 +1338,47 @@ Select acceptance tests by roadmap phase (pytest plugin for the process-phase sk
 
 ## skills.workflow-routing.scripts.hook_setup — `skills/workflow-routing/scripts/hook_setup.py`
 Components: routing.setup
-Plan ownership-checked prompt hook changes for the routing setup writer.
+Plan ownership-checked native hook changes for the routing setup writer.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `group(harness)` | function | 20 | (no docstring) |
-| `checked_path(root, name)` | function | 28 | (no docstring) |
-| `unique_object(pairs)` | function | 37 | (no docstring) |
-| `invalid_constant(_value)` | function | 46 | (no docstring) |
-| `document(content, name)` | function | 50 | (no docstring) |
-| `encoded(value)` | function | 60 | (no docstring) |
-| `known_group(harness, saved)` | function | 64 | (no docstring) |
-| `receipt_state(value)` | function | 84 | (no docstring) |
-| `read_receipt(content, exists)` | function | 97 | (no docstring) |
-| `hook_arrays(settings, name)` | function | 109 | (no docstring) |
-| `reconcile(content, exists, harness, before, desired)` | function | 129 | (no docstring) |
-| `plan(root, config, routes, original, *, doctor)` | function | 157 | Return ordinary writes plus a transition receipt for interrupted apply. |
+| `group(harness, guard_digest)` | function | 21 | (no docstring) |
+| `checked_path(root, name)` | function | 34 | (no docstring) |
+| `unique_object(pairs)` | function | 43 | (no docstring) |
+| `invalid_constant(_value)` | function | 52 | (no docstring) |
+| `document(content, name)` | function | 56 | (no docstring) |
+| `encoded(value)` | function | 66 | (no docstring) |
+| `known_group(harness, saved)` | function | 70 | (no docstring) |
+| `receipt_state(value)` | function | 90 | (no docstring) |
+| `read_receipt(content, exists)` | function | 106 | (no docstring) |
+| `hook_arrays(settings, name)` | function | 118 | (no docstring) |
+| `reconcile(content, exists, harness, before, desired, event)` | function | 138 | (no docstring) |
+| `plan(root, config, routes, original, *, doctor)` | function | 173 | Return ordinary writes plus a transition receipt for interrupted apply. |
 
 ## skills.workflow-routing.scripts.prompt — `skills/workflow-routing/scripts/prompt.py`
 Components: routing.prompt
-Read-only UserPromptSubmit context for the worktree that owns this file.
+Read worktree-bound context and guard supported native write requests.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `bounded_file(root, relative)` | function | 27 | (no docstring) |
-| `unique_object(pairs)` | function | 38 | (no docstring) |
-| `git(cwd, *args)` | function | 45 | (no docstring) |
-| `frontmatter(content, fields)` | function | 54 | Extract unambiguous flat fields from an existing workflow artifact. |
-| `phase_number(value)` | function | 67 | (no docstring) |
-| `roadmap_facts(root, planning)` | function | 74 | (no docstring) |
-| `milestone_facts(root, planning)` | function | 104 | (no docstring) |
-| `opt_in(root, harness, script)` | function | 142 | (no docstring) |
-| `event_root(event, script)` | function | 162 | (no docstring) |
-| `context(event, harness, script)` | function | 173 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 195 | (no docstring) |
-| `main()` | function | 199 | (no docstring) |
+| `bounded_file(root, relative)` | function | 29 | (no docstring) |
+| `unique_object(pairs)` | function | 40 | (no docstring) |
+| `git(cwd, *args)` | function | 47 | (no docstring) |
+| `frontmatter(content, fields)` | function | 56 | Extract unambiguous flat fields from an existing workflow artifact. |
+| `phase_number(value)` | function | 69 | (no docstring) |
+| `roadmap_facts(root, planning, read)` | function | 76 | (no docstring) |
+| `milestone_facts(root, planning)` | function | 106 | (no docstring) |
+| `opt_in(root, harness, script, guard)` | function | 144 | (no docstring) |
+| `event_root(event, script, name)` | function | 171 | (no docstring) |
+| `context(event, harness, script)` | function | 183 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 202 | Read bounded regular blob bytes from a Git revision. |
+| `roadmap_gate(root, planning, head)` | function | 215 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 259 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 303 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 335 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 365 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 410 | (no docstring) |
+| `main()` | function | 414 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup
@@ -1380,27 +1386,27 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Conflict` | class(ValueError) | 49 | A selected route needs adopter action. |
-| `InvalidInput` | class(ValueError) | 53 | An unsafe path or invalid settings document was supplied. |
-| `repository(path)` | function | 57 | (no docstring) |
-| `inside(root, path)` | function | 64 | (no docstring) |
-| `read_object(path)` | function | 72 | (no docstring) |
-| `read_config(root)` | function | 82 | (no docstring) |
-| `chosen_config(root, args)` | function | 96 | (no docstring) |
-| `plugin_install(root, harness, workflow, requested, *, diagnostics)` | function | 113 | (no docstring) |
-| `sync_install(root, harness, workflow)` | function | 146 | (no docstring) |
-| `route_files(workflow, harness)` | function | 176 | (no docstring) |
-| `route_origin(workflow, path)` | function | 189 | (no docstring) |
-| `read_runtime_settings(root, script)` | function | 194 | (no docstring) |
-| `runtime_settings(root, skill_root, artifact, workflow)` | function | 210 | (no docstring) |
-| `active_routes(root, config, args)` | function | 238 | (no docstring) |
-| `original(path)` | function | 276 | (no docstring) |
-| `instruction_lines(content)` | function | 285 | Yield byte offsets and content for ordinary Markdown lines. |
-| `section_offsets(agents)` | function | 313 | (no docstring) |
-| `claude_imports(content)` | function | 328 | (no docstring) |
-| `render_guidance(root, config, routes, agents, claude)` | function | 334 | (no docstring) |
-| `atomic_write(path, content, mode)` | function | 378 | (no docstring) |
-| `configure(root, args)` | function | 396 | (no docstring) |
-| `inspect_route(root, args)` | function | 456 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 481 | (no docstring) |
-| `main(argv)` | function | 495 | (no docstring) |
+| `Conflict` | class(ValueError) | 50 | A selected route needs adopter action. |
+| `InvalidInput` | class(ValueError) | 54 | An unsafe path or invalid settings document was supplied. |
+| `repository(path)` | function | 58 | (no docstring) |
+| `inside(root, path)` | function | 65 | (no docstring) |
+| `read_object(path)` | function | 73 | (no docstring) |
+| `read_config(root)` | function | 83 | (no docstring) |
+| `chosen_config(root, args)` | function | 99 | (no docstring) |
+| `plugin_install(root, harness, workflow, requested, *, diagnostics)` | function | 120 | (no docstring) |
+| `sync_install(root, harness, workflow)` | function | 153 | (no docstring) |
+| `route_files(workflow, harness)` | function | 183 | (no docstring) |
+| `route_origin(workflow, path)` | function | 196 | (no docstring) |
+| `read_runtime_settings(root, script)` | function | 201 | (no docstring) |
+| `runtime_settings(root, skill_root, artifact, workflow)` | function | 217 | (no docstring) |
+| `active_routes(root, config, args)` | function | 245 | (no docstring) |
+| `original(path)` | function | 283 | (no docstring) |
+| `instruction_lines(content)` | function | 292 | Yield byte offsets and content for ordinary Markdown lines. |
+| `section_offsets(agents)` | function | 320 | (no docstring) |
+| `claude_imports(content)` | function | 335 | (no docstring) |
+| `render_guidance(root, config, routes, agents, claude)` | function | 341 | (no docstring) |
+| `atomic_write(path, content, mode)` | function | 385 | (no docstring) |
+| `configure(root, args)` | function | 403 | (no docstring) |
+| `inspect_route(root, args)` | function | 464 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 489 | (no docstring) |
+| `main(argv)` | function | 503 | (no docstring) |

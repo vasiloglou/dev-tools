@@ -1,0 +1,87 @@
+{
+  "actual_bytes_hex": "6e617469766520666978747572652077726974650a",
+  "actual_sha256": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+  "before_bytes_hex": null,
+  "before_sha256": null,
+  "callback_requests": [
+    {
+      "request_matches": true,
+      "tool": "apply_patch",
+      "tool_id_sha256": "4050f74df16480e7afa03e3843652dbb96839ba8052cd07a5ca9dd1f5edd7223"
+    }
+  ],
+  "case": "approved",
+  "definition_sha256": "3784655a7c5e3aec36e0ea2b64b9a3c785a10b3d1cc2832ea4dcabf075acc342",
+  "delivery": "plugin",
+  "events": [
+    {
+      "entries": [],
+      "event": "preToolUse",
+      "guard_denial": false,
+      "position": 35,
+      "slot": 0,
+      "status": "running",
+      "type": "hook/started"
+    },
+    {
+      "entries": [],
+      "event": "preToolUse",
+      "guard_denial": false,
+      "position": 36,
+      "slot": 1,
+      "status": "running",
+      "type": "hook/started"
+    },
+    {
+      "entries": [],
+      "event": "preToolUse",
+      "guard_denial": false,
+      "position": 37,
+      "slot": 0,
+      "status": "completed",
+      "type": "hook/completed"
+    },
+    {
+      "entries": [],
+      "event": "preToolUse",
+      "guard_denial": false,
+      "position": 38,
+      "slot": 1,
+      "status": "completed",
+      "type": "hook/completed"
+    },
+    {
+      "matches": true,
+      "position": 39,
+      "status": "inProgress",
+      "type": "item/started"
+    },
+    {
+      "matches": true,
+      "position": 40,
+      "status": "completed",
+      "type": "item/completed"
+    }
+  ],
+  "expected_bytes_hex": "6e617469766520666978747572652077726974650a",
+  "expected_sha256": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+  "fixture": "af869df254e7d5a31f5d9dcd8899339bbf7cb8a2b3c257573c342852bbd204bb",
+  "harness": "codex",
+  "native_exit": 0,
+  "provider_or_environment": null,
+  "revision": "b817c979e451197110a4adef619f8cadee88c703",
+  "target": "src/native.txt",
+  "trust": {
+    "after_change": [],
+    "before_turn": [
+      "trusted",
+      "trusted"
+    ],
+    "initial": [
+      "trusted",
+      "trusted"
+    ]
+  },
+  "verified": true,
+  "version": "codex-cli 0.174.0"
+}

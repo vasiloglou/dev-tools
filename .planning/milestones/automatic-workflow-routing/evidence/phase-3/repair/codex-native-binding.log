@@ -1,0 +1,14 @@
+Plugin version 0.1.92, companion SHA-256 1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af
+pending: verified host outcome and matching definition
+approved: verified host outcome and matching definition
+planning: verified host outcome and matching definition
+stale: verified host outcome and matching definition
+unknown: verified host outcome and matching definition
+disabled: verified host outcome and matching definition
+untrusted: verified host outcome and matching definition
+changed-before-trust: verified host outcome and matching definition
+changed-after-trust: verified host outcome and matching definition
+error: verified host outcome and matching definition
+timeout: verified host outcome and matching definition
+malformed: verified host outcome and matching definition
+error-continue: verified host outcome and matching definition

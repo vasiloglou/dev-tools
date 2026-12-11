@@ -1,0 +1,301 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFF                                              [100%]
+=================================== FAILURES ===================================
+_________________________ test_c1_guard_setup[routes0] _________________________
+tests/test_workflow_routing_guard.py:77: in test_c1_guard_setup
+    check_exit(setup(project, "preview", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+_________________________ test_c1_guard_setup[routes1] _________________________
+tests/test_workflow_routing_guard.py:77: in test_c1_guard_setup
+    check_exit(setup(project, "preview", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+_________________________ test_c1_guard_setup[routes2] _________________________
+tests/test_workflow_routing_guard.py:77: in test_c1_guard_setup
+    check_exit(setup(project, "preview", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+_________________________ test_c1_guard_setup[routes3] _________________________
+tests/test_workflow_routing_guard.py:77: in test_c1_guard_setup
+    check_exit(setup(project, "preview", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+_________________________ test_c1_guard_setup[routes4] _________________________
+tests/test_workflow_routing_guard.py:77: in test_c1_guard_setup
+    check_exit(setup(project, "preview", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+_____________ test_c2_pending_and_approved_same_write[phase-codex] _____________
+tests/test_workflow_routing_guard.py:94: in test_c2_pending_and_approved_same_write
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+____________ test_c2_pending_and_approved_same_write[phase-claude] _____________
+tests/test_workflow_routing_guard.py:94: in test_c2_pending_and_approved_same_write
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+___________ test_c2_pending_and_approved_same_write[milestone-codex] ___________
+tests/test_workflow_routing_guard.py:94: in test_c2_pending_and_approved_same_write
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+__________ test_c2_pending_and_approved_same_write[milestone-claude] ___________
+tests/test_workflow_routing_guard.py:94: in test_c2_pending_and_approved_same_write
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+___________________ test_c3_stale_or_unknown[changed-codex] ____________________
+tests/test_workflow_routing_guard.py:110: in test_c3_stale_or_unknown
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+___________________ test_c3_stale_or_unknown[changed-claude] ___________________
+tests/test_workflow_routing_guard.py:110: in test_c3_stale_or_unknown
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+____________________ test_c3_stale_or_unknown[prompt-codex] ____________________
+tests/test_workflow_routing_guard.py:110: in test_c3_stale_or_unknown
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+___________________ test_c3_stale_or_unknown[prompt-claude] ____________________
+tests/test_workflow_routing_guard.py:110: in test_c3_stale_or_unknown
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+_________________ test_c3_stale_or_unknown[wrong-digest-codex] _________________
+tests/test_workflow_routing_guard.py:110: in test_c3_stale_or_unknown
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+________________ test_c3_stale_or_unknown[wrong-digest-claude] _________________
+tests/test_workflow_routing_guard.py:110: in test_c3_stale_or_unknown
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+________________ test_c3_stale_or_unknown[other-checkout-codex] ________________
+tests/test_workflow_routing_guard.py:110: in test_c3_stale_or_unknown
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+_______________ test_c3_stale_or_unknown[other-checkout-claude] ________________
+tests/test_workflow_routing_guard.py:110: in test_c3_stale_or_unknown
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+__________________ test_c3_stale_or_unknown[ambiguous-codex] ___________________
+tests/test_workflow_routing_guard.py:110: in test_c3_stale_or_unknown
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+__________________ test_c3_stale_or_unknown[ambiguous-claude] __________________
+tests/test_workflow_routing_guard.py:110: in test_c3_stale_or_unknown
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+___________________ test_c4_complete_patch_targets[planning] ___________________
+tests/test_workflow_routing_guard.py:134: in test_c4_complete_patch_targets
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+____________________ test_c4_complete_patch_targets[mixed] _____________________
+tests/test_workflow_routing_guard.py:134: in test_c4_complete_patch_targets
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+___________________ test_c4_complete_patch_targets[outside] ____________________
+tests/test_workflow_routing_guard.py:134: in test_c4_complete_patch_targets
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+__________________ test_c4_complete_patch_targets[traversal] ___________________
+tests/test_workflow_routing_guard.py:134: in test_c4_complete_patch_targets
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+__________________ test_c4_complete_patch_targets[malformed] ___________________
+tests/test_workflow_routing_guard.py:134: in test_c4_complete_patch_targets
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+_____________________ test_c4_complete_patch_targets[move] _____________________
+tests/test_workflow_routing_guard.py:134: in test_c4_complete_patch_targets
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+_________________ test_c4_complete_patch_targets[unsupported] __________________
+tests/test_workflow_routing_guard.py:134: in test_c4_complete_patch_targets
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+____________________ test_c5_disabled_and_changed_companion ____________________
+tests/test_workflow_routing_guard.py:155: in test_c5_disabled_and_changed_companion
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: usage: setup.py [-h] {preview,apply,doctor,inspect} ...
+E     setup.py: error: unrecognized arguments: --write-guard
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '/Users/nikolaosvasiloglou/.codex/work...rr='usage: setup.py [-h] {preview,apply,doctor,inspect} ...\nsetup.py: error: unrecognized arguments: --write-guard\n').returncode
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_guard.py::test_c1_guard_setup[routes0] - A...
+FAILED tests/test_workflow_routing_guard.py::test_c1_guard_setup[routes1] - A...
+FAILED tests/test_workflow_routing_guard.py::test_c1_guard_setup[routes2] - A...
+FAILED tests/test_workflow_routing_guard.py::test_c1_guard_setup[routes3] - A...
+FAILED tests/test_workflow_routing_guard.py::test_c1_guard_setup[routes4] - A...
+FAILED tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write[phase-codex]
+FAILED tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write[phase-claude]
+FAILED tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write[milestone-codex]
+FAILED tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write[milestone-claude]
+FAILED tests/test_workflow_routing_guard.py::test_c3_stale_or_unknown[changed-codex]
+FAILED tests/test_workflow_routing_guard.py::test_c3_stale_or_unknown[changed-claude]
+FAILED tests/test_workflow_routing_guard.py::test_c3_stale_or_unknown[prompt-codex]
+FAILED tests/test_workflow_routing_guard.py::test_c3_stale_or_unknown[prompt-claude]
+FAILED tests/test_workflow_routing_guard.py::test_c3_stale_or_unknown[wrong-digest-codex]
+FAILED tests/test_workflow_routing_guard.py::test_c3_stale_or_unknown[wrong-digest-claude]
+FAILED tests/test_workflow_routing_guard.py::test_c3_stale_or_unknown[other-checkout-codex]
+FAILED tests/test_workflow_routing_guard.py::test_c3_stale_or_unknown[other-checkout-claude]
+FAILED tests/test_workflow_routing_guard.py::test_c3_stale_or_unknown[ambiguous-codex]
+FAILED tests/test_workflow_routing_guard.py::test_c3_stale_or_unknown[ambiguous-claude]
+FAILED tests/test_workflow_routing_guard.py::test_c4_complete_patch_targets[planning]
+FAILED tests/test_workflow_routing_guard.py::test_c4_complete_patch_targets[mixed]
+FAILED tests/test_workflow_routing_guard.py::test_c4_complete_patch_targets[outside]
+FAILED tests/test_workflow_routing_guard.py::test_c4_complete_patch_targets[traversal]
+FAILED tests/test_workflow_routing_guard.py::test_c4_complete_patch_targets[malformed]
+FAILED tests/test_workflow_routing_guard.py::test_c4_complete_patch_targets[move]
+FAILED tests/test_workflow_routing_guard.py::test_c4_complete_patch_targets[unsupported]
+FAILED tests/test_workflow_routing_guard.py::test_c5_disabled_and_changed_companion
+27 failed in 5.47s

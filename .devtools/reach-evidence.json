@@ -4029,6 +4029,23 @@
         "stdout": ""
       }
     },
+    "2e747bc10957eae07971665ccde2e370bc1471b99943fd16f38628fac8ce29a1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on the comparison base and candidate. Its entry does not call the callback or setup handlers. The companion distinguishes prompt and guard receipt bindings while preserving the enabled harness check. C1 and C5 cover absent opt-in, disabled hooks and changed companion bytes.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2e76aea58a0374fead1126dffa1c85369ea908576a4ad48cf1065d9e0d5bbe34": {
       "base": {
         "argv": [
@@ -4718,6 +4735,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "35bea9cc26dafe04cd83945b53fdd390d6f0867a795d515bfda56321926db8de": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on the comparison base and candidate. Its entry does not call the callback or setup handlers. The companion dispatches prompt and guard modes independently. Phase 2 and C5 cover prompt compatibility and a malformed guard callback failure.",
       "head": {
         "argv": [
           "--check"
@@ -6282,6 +6316,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "46a42c2c21bcb3f66b3dd7b19d9681e6ce03a585aecc28d0fe379d16330bc84b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on the comparison base and candidate. Its entry does not call the callback or setup handlers. The existing worktree check binds the declared native event to the deployed companion. Phase 2 and C3 exercise unrelated and different worktrees.",
       "head": {
         "argv": [
           "--check"
@@ -9605,6 +9656,23 @@
         "stdout": ""
       }
     },
+    "66882000040493a2ca6e5205803ed0235c89a5f91eb5dd65d201c51bbf5f3e57": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on the comparison base and candidate. Its entry does not call the callback or setup handlers. The companion distinguishes prompt and guard receipt bindings while preserving the enabled harness check. C1 and C5 cover absent opt-in, disabled hooks and changed companion bytes.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "668c7dc432fff3efef5351b2925cfa6199552f7a19de36c7c99e925207dcfcfd": {
       "base": {
         "argv": [
@@ -12835,6 +12903,23 @@
         "stdout": ""
       }
     },
+    "89be72db964bdfdf887c04f101c9e15653b5b1ed96d0156969f9f05c62a0c38e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on the comparison base and candidate. Its entry does not call the callback or setup handlers. Setup accepts the existing version-one routing config and its optional guard opt-in. C1 covers default setup, preview and removal of the option.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8a1cfd39975524fd8fb5857f33a2e34bb8dac97854602ecd4e4f5813a8ee69c9": {
       "base": {
         "argv": [
@@ -15487,6 +15572,23 @@
         "stdout": ""
       }
     },
+    "a85a09d24bd5b81bdb9a7eb7c99fd740e30c1abdd60f0399d040f331abc63d5a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on the comparison base and candidate. Its entry does not call the callback or setup handlers. The cumulative comparison reevaluates plugin shipment with the new guard bytes. The builder packages routing scripts, and the plugin and setup suites verify selection and installed parity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a87accda50e583cf7ffedd5d93acf6f785d3eecea7142cad1ad24e9e2aacb274": {
       "base": {
         "argv": [
@@ -16499,6 +16601,23 @@
         "stdout": ""
       },
       "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b5240434eeab75f67948198b812118f73b15ed8bd7972fbc1155a0cd97d4a266": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on the comparison base and candidate. Its entry does not call the callback or setup handlers. The setup planner preserves the prompt receipt and reconciles the independently owned guard in its existing write transaction. The C1 lifecycle and phase 2 interrupted-apply controls exercise that transaction.",
       "head": {
         "argv": [
           "--check"
@@ -18649,6 +18768,23 @@
         "stdout": ""
       }
     },
+    "ccbe3fae22f9fb15b2b3e3815007349eb6e4e6f6d898e6bca668e2d4440171ed": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on the comparison base and candidate. Its entry does not call the callback or setup handlers. The companion distinguishes prompt and guard receipt bindings while preserving the enabled harness check. C1 and C5 cover absent opt-in, disabled hooks and changed companion bytes.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cd45cf0602ba53677dc646f55b46ea99ff7860eb2fad1fd6cedf070273fca2fa": {
       "base": {
         "argv": [
@@ -19474,6 +19610,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.install:unit_location directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d6fed5feffe88e3fc1e18c8bf8700bfc675d5c82dff905be952b854539d76aba": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on the comparison base and candidate. Its entry does not call the callback or setup handlers. The receipt reader still accepts phase 2 prompt-only states and verifies the guard registration against the delivered digest. C1 covers upgrade and removal.",
       "head": {
         "argv": [
           "--check"

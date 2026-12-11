@@ -30,3 +30,31 @@ session to reload project settings. Doctor verifies the files. Observe a real
 prompt to verify activation. The callback supplies read-only workflow and
 state facts, using `unknown` when it cannot bind them to this checkout.
 The owning workflow still decides whether an owner gate permits changes.
+
+Add `--write-guard` to preview and apply to also register a `PreToolUse`
+handler for each enabled harness. Subsequent applies preserve the selection.
+Apply with `--no-write-guard` to remove just that handler. A Codex companion
+upgrade changes the definition and requires a new trust review.
+
+The guard covers Codex `apply_patch` at the worktree root and Claude Code
+`Write` and `Edit`. A recognized pending gate blocks implementation writes.
+To continue planning during a pending gate, keep every destination in the
+current phase's planning files. For a milestone, use its phase spec or
+`notes/auto-intake.md`. For a roadmap, use its state, roadmap, decisions,
+or phase-prefixed Markdown in the current phase folder.
+
+Roadmap approval requires corroborated committed `plan_approved` state on
+the named phase branch and unchanged plans bound to the status revision.
+Milestone approval support is limited to a current `docs(phase-N)` commit
+that adds the delegated ruling naming the exact committed phase spec's
+SHA-256 in `notes/auto-intake.md`. The working files must match that revision.
+When phase authority is ambiguous or outside these conventions, the guard
+leaves the decision to the harness. A known pending gate also denies malformed
+or unbound destinations, including a mixed planning and implementation patch.
+
+The guard requests `onFailure: "block"` for these tools on harness versions
+that support it. Use Claude Code 2.1.295 or later and a Codex build that
+supports `onFailure` on synchronous `PreToolUse` command hooks. Check native
+activation in a disposable worktree. Shell, MCP, other edit paths and disabled
+or untrusted definitions are outside this guard. Use the repository's
+commit-range check to enforce required commit evidence independently of hooks.

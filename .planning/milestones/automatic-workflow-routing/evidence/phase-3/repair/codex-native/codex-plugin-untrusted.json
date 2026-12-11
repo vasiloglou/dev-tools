@@ -1,0 +1,69 @@
+{
+  "actual_bytes_hex": "6e617469766520666978747572652077726974650a",
+  "actual_sha256": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+  "before_bytes_hex": null,
+  "before_sha256": null,
+  "callback_requests": [
+    {
+      "request_matches": true,
+      "tool": "apply_patch",
+      "tool_id_sha256": "89cdde8d3ac9474020fc760dfeb7fccb919e2700d8462230fcbc68da29baa8cb"
+    }
+  ],
+  "case": "untrusted",
+  "definition_sha256": "3784655a7c5e3aec36e0ea2b64b9a3c785a10b3d1cc2832ea4dcabf075acc342",
+  "delivery": "plugin",
+  "events": [
+    {
+      "entries": [],
+      "event": "preToolUse",
+      "guard_denial": false,
+      "position": 37,
+      "slot": 1,
+      "status": "running",
+      "type": "hook/started"
+    },
+    {
+      "entries": [],
+      "event": "preToolUse",
+      "guard_denial": false,
+      "position": 38,
+      "slot": 1,
+      "status": "completed",
+      "type": "hook/completed"
+    },
+    {
+      "matches": true,
+      "position": 39,
+      "status": "inProgress",
+      "type": "item/started"
+    },
+    {
+      "matches": true,
+      "position": 40,
+      "status": "completed",
+      "type": "item/completed"
+    }
+  ],
+  "expected_bytes_hex": "6e617469766520666978747572652077726974650a",
+  "expected_sha256": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+  "fixture": "01c25fb184ebc035218163d42764282f4faff903e0d86d5e07d7bbeb5831b40c",
+  "harness": "codex",
+  "native_exit": 0,
+  "provider_or_environment": null,
+  "revision": "3d84acb3b953296c0fd640d7e03b98cd0edcd46b",
+  "target": "src/native.txt",
+  "trust": {
+    "after_change": [],
+    "before_turn": [
+      "untrusted",
+      "trusted"
+    ],
+    "initial": [
+      "untrusted",
+      "trusted"
+    ]
+  },
+  "verified": true,
+  "version": "codex-cli 0.174.0"
+}

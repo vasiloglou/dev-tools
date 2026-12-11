@@ -243,6 +243,12 @@ project hook settings. Keep the companion and receipt under
 `DVT_PYTHON` or `python3` (3.11 or newer) and reads workflow state from the
 current worktree. It supplies `unknown` when it cannot establish the state.
 The existing workflow still owns the approval gates.
+Add `--write-guard` to opt in to a `PreToolUse` check for Codex `apply_patch`
+and Claude Code `Write` and `Edit`. A recognized pending gate blocks
+implementation destinations while allowing designated planning edits.
+Use `--no-write-guard` to remove the guard. Shell and MCP writes have their
+own permission paths. The repository's commit-range check still runs
+independently of local hook settings.
 In Codex, open the trusted checkout and review new or changed definitions in
 `/hooks`. In Claude Code, trust the checkout and restart the session to reload
 project settings. Doctor verifies configuration. A real prompt verifies execution.

@@ -1,0 +1,72 @@
+plugin (local hooks disabled): python .devtools/commit-checks/scripts/check.py --range 3d8f3a485fb429d70ce8bf5e6435f08bb4bc58de..d983ba5d8df57e0ab17686567c7b1d70d340cdbd
+exit 1
+reachability: not enabled (no .devtools/reachability.json)
+checking 5ae333ddf65a2de5e723681c44bdb60126e416a0
+changed against 3d8f3a485fb429d70ce8bf5e6435f08bb4bc58de (3d8f3a4): 1 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+checking d983ba5d8df57e0ab17686567c7b1d70d340cdbd
+changed against 5ae333ddf65a2de5e723681c44bdb60126e416a0 (5ae333d): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+d983ba5d8df5 fail: module_search p=src/app/reader.py Record a decision citing an ancestral search or record a scoped override.
+d983ba5d8df5 fail: prior_search_for_addition p=src/app/reader.py Record the search before adding the module or record a scoped override.
+component search exited 1
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+plugin (local hooks disabled): python .devtools/commit-checks/scripts/check.py --range 3d8f3a485fb429d70ce8bf5e6435f08bb4bc58de..6db06f73ed4df371e36f76317ac3ad1c040d5407
+exit 0
+reachability: not enabled (no .devtools/reachability.json)
+checking 5ae333ddf65a2de5e723681c44bdb60126e416a0
+changed against 3d8f3a485fb429d70ce8bf5e6435f08bb4bc58de (3d8f3a4): 1 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+checking 6db06f73ed4df371e36f76317ac3ad1c040d5407
+changed against 5ae333ddf65a2de5e723681c44bdb60126e416a0 (5ae333d): 5 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+.sync (local hooks disabled): python .claude/skills/commit-checks/scripts/check.py --range f3c51973304a658e061fb32735a5334a169f1fa5..99dfaa8cf94a525cc64b9ecde5eccbbf2dbb04b8
+exit 1
+reachability: not enabled (no .devtools/reachability.json)
+checking 152cd0d65692abd94d9ad94509926e5900a1fee8
+changed against f3c51973304a658e061fb32735a5334a169f1fa5 (f3c5197): 1 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+checking 99dfaa8cf94a525cc64b9ecde5eccbbf2dbb04b8
+changed against 152cd0d65692abd94d9ad94509926e5900a1fee8 (152cd0d): 4 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+99dfaa8cf94a fail: module_search p=src/app/reader.py Record a decision citing an ancestral search or record a scoped override.
+99dfaa8cf94a fail: prior_search_for_addition p=src/app/reader.py Record the search before adding the module or record a scoped override.
+component search exited 1
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+sync (local hooks disabled): python .claude/skills/commit-checks/scripts/check.py --range f3c51973304a658e061fb32735a5334a169f1fa5..dd3918e72d91a02a0422dd26da572bf11509e4aa
+exit 0
+reachability: not enabled (no .devtools/reachability.json)
+checking 152cd0d65692abd94d9ad94509926e5900a1fee8
+changed against f3c51973304a658e061fb32735a5334a169f1fa5 (f3c5197): 1 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+checking dd3918e72d91a02a0422dd26da572bf11509e4aa
+changed against 152cd0d65692abd94d9ad94509926e5900a1fee8 (152cd0d): 5 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed
+.
+2 passed, 29 deselected in 9.47s

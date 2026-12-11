@@ -1,4 +1,4 @@
-"""Plan ownership-checked prompt hook changes for the routing setup writer."""
+"""Plan ownership-checked native hook changes for the routing setup writer."""
 
 import hashlib
 import json
@@ -10,6 +10,7 @@ import shlex
 COMPANION = ".devtools/workflow-routing/prompt.py"
 RECEIPT = ".devtools/workflow-routing/hooks.json"
 EVENT = "UserPromptSubmit"
+GUARD = "PreToolUse"
 DESTINATIONS = {"codex": ".codex/hooks.json", "claude": ".claude/settings.json"}
 ACTIVATION = {
     "codex": "restart Codex in this checkout, then review and trust the definition in /hooks",
@@ -17,12 +18,17 @@ ACTIVATION = {
 }
 
 
-def group(harness):
+def group(harness, guard_digest=None):
     command = (
         'root=$(git rev-parse --show-toplevel) || exit 0; '
         f'exec "${{DVT_PYTHON:-python3}}" -I -B "$root/{COMPANION}" {harness}'
     )
-    return {"hooks": [{"type": "command", "command": command, "timeout": 2}]}
+    handler = {"type": "command", "command": command, "timeout": 2}
+    if guard_digest is None:
+        return {"hooks": [handler]}
+    handler["command"] = command.replace("|| exit 0", "|| exit 1") + f" --guard {guard_digest}"
+    handler["onFailure"] = "block"
+    return {"matcher": "apply_patch" if harness == "codex" else "Write|Edit", "hooks": [handler]}
 
 
 def checked_path(root, name):
@@ -84,7 +90,7 @@ def known_group(harness, saved):
 def receipt_state(value):
     if value is None:
         return
-    if (not isinstance(value, dict) or set(value) != {"config", "planning_dir", "sha256", "handlers"}
+    if (not isinstance(value, dict) or set(value) - {"guards"} != {"config", "planning_dir", "sha256", "handlers"}
             or not isinstance(value["config"], dict) or not isinstance(value["planning_dir"], str)
             or not isinstance(value["sha256"], str) or not re.fullmatch("[a-f0-9]{64}", value["sha256"])
             or not isinstance(value["handlers"], dict) or not value["handlers"].keys() <= DESTINATIONS.keys()):
@@ -92,6 +98,9 @@ def receipt_state(value):
     for harness, saved in value["handlers"].items():
         if not known_group(harness, saved):
             raise ValueError(f"{RECEIPT}: invalid managed {harness} definition")
+    expected = {harness: group(harness, value["sha256"]) for harness in value["handlers"]}
+    if value.get("guards", {}) != (expected if value["config"].get("write_guard") is True else {}):
+        raise ValueError(f"{RECEIPT}: invalid managed write guard definition")
 
 
 def read_receipt(content, exists):
@@ -126,18 +135,25 @@ def hook_arrays(settings, name):
     return hooks
 
 
-def reconcile(content, exists, harness, before, desired):
+def reconcile(content, exists, harness, before, desired, event):
     name = DESTINATIONS[harness]
     settings = document(content, name) if exists else {}
     hooks = hook_arrays(settings, name)
-    groups = hooks.get(EVENT, [])
+    groups = hooks.get(event, [])
     known = [candidate for candidate in before if candidate is not None]
     matches = [index for index, item in enumerate(groups) if item in known]
-    reserved = [handler["command"] for item in [*known, group(harness), desired] if item is not None
+    reserved = [handler["command"] for item in [*known, desired] if item is not None
                 for handler in item["hooks"]]
-    definitions = sum(handler.get("command") in reserved for item in groups for handler in item["hooks"])
+    command_prefix = group(harness, "" if event == GUARD else None)["hooks"][0]["command"]
+
+    def is_reserved(handler):
+        command = handler.get("command", "")
+        return command in reserved or (command == command_prefix if event == EVENT
+                                       else command.startswith(command_prefix))
+
+    definitions = sum(is_reserved(handler) for item in groups for handler in item["hooks"])
     if len(matches) > 1 or definitions != len(matches) or (not matches and None not in before):
-        raise ValueError(f"{name}: missing, duplicate, unowned or edited managed {EVENT} handler; "
+        raise ValueError(f"{name}: missing, duplicate, unowned or edited managed {event} handler; "
                          "restore the exact definition from the routing receipt before retrying")
     actual = groups[matches[0]] if matches else None
     if actual == desired:
@@ -147,9 +163,9 @@ def reconcile(content, exists, harness, before, desired):
     else:
         groups.append(desired)
     if groups:
-        hooks[EVENT] = groups
+        hooks[event] = groups
     else:
-        hooks.pop(EVENT)
+        hooks.pop(event)
     settings["hooks"] = hooks
     return encoded(settings)
 
@@ -180,6 +196,8 @@ def plan(root, config, routes, original, *, doctor):
         "sha256": hashlib.sha256(source).hexdigest(),
         "handlers": {harness: group(harness) for harness in routes},
     }
+    if config.get("write_guard"):
+        desired["guards"] = {harness: group(harness, desired["sha256"]) for harness in routes}
     if pending and current != desired:
         raise ValueError(f"{RECEIPT}: rerun interrupted apply with the original delivery options and bytes")
 
@@ -192,13 +210,19 @@ def plan(root, config, routes, original, *, doctor):
         raise ValueError(f"{COMPANION}: companion is missing; rerun routing apply")
     after = {COMPANION: source}
     for harness, name in DESTINATIONS.items():
-        old = [state["handlers"].get(harness) if state else None for state in options]
-        new = desired["handlers"].get(harness)
-        if new is None and all(item is None for item in old):
+        if harness not in desired["handlers"] and not any(
+            state and harness in state["handlers"] for state in options
+        ):
             continue
         paths[name] = checked_path(root, name)
         before[name] = original(paths[name])
-        after[name] = reconcile(before[name][0], before[name][1] is not None, harness, old, new)
+        content, mode = before[name]
+        for event, key in ((EVENT, "handlers"), (GUARD, "guards")):
+            old = [state.get(key, {}).get(harness) if state else None for state in options]
+            new = desired.get(key, {}).get(harness)
+            if new is not None or any(item is not None for item in old):
+                content = reconcile(content, mode is not None or bool(content), harness, old, new, event)
+        after[name] = content
     final = encoded({"version": 1, "current": desired})
     if receipt is not None and not pending and current == desired:
         final = before[RECEIPT][0]

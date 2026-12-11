@@ -1,0 +1,4 @@
+version in the tree: 0.1.92
+released: 0.1.88 (plugins-v0.1.88)
+18 plugin file(s) changed since plugins-v0.1.88
+0.1.92 is ready: after the merge, run `release_plugins.py tag` on main

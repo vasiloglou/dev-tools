@@ -1,0 +1,4 @@
+search rules: no new findings
+capability: skills/workflow-routing/scripts/prompt.py:commit_file matches sync.copies / devtools/sync.py:read_commit (commit, file, git, read). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/prompt.py:roadmap_gate matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_adoption (bind, branch, plan). Record reuse/adapt/reject.
+changed against f961db0c (f961db0): 254 file(s) differ; 0 to fix, 0 warning(s), 0 to reread

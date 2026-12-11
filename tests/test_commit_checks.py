@@ -229,6 +229,56 @@ def test_ancestral_search_and_new_assignment_satisfy_both_checks(repo):
     assert out.count("component search exited 0") == 2
 
 
+@pytest.mark.parametrize("delivery", ("plugin", "sync"))
+def test_gate_c_commit_evidence_with_local_hook_disabled(repo, delivery):
+    units = ("components", "commit-checks")
+    settings = {"package_dir": "src/app", "docs_dir": "catalog", "require_search": True}
+    if delivery == "plugin":
+        plugin = ROOT / "plugins/dvtm"
+        put(repo, ".devtools/components_index.settings.json", settings)
+        run(repo, sys.executable, plugin / "skills/commit-checks/scripts/install.py", "--root", repo)
+        checker = repo / ".devtools/commit-checks/scripts/check.py"
+        index = repo / ".devtools/commit-checks/plugin/skills/components/scripts/components_index.py"
+    else:
+        put(repo, ".devtools.toml", "\n".join(
+            f'[[sync]]\nsource = "skills/{unit}"\ndest = ".claude/skills/{unit}"\n' for unit in units
+        ))
+        run(repo, sys.executable, ROOT / "devtools/sync.py", "apply", "--project", ".",
+            "--source", ROOT, "--as-is")
+        checker = repo / ".claude/skills/commit-checks/scripts/check.py"
+        index = repo / ".claude/skills/components/scripts/components_index.py"
+        settings["script_path"] = index.relative_to(repo).as_posix()
+        index.with_suffix(".settings.json").write_text(json.dumps(settings))
+    (repo / "src/app").mkdir(parents=True)
+    run(repo, sys.executable, index, "write")
+    git(repo, "config", "core.hooksPath", ".empty-hooks")
+    base = commit(repo, "equip independent evidence check")
+    receipt = run(repo, sys.executable, index, "search", "--record", "read file").split("receipt: ")[-1].strip()
+    commit(repo, "search before implementation")
+    name = "src/app/reader.py"
+    put(repo, name, "def read():\n    return 1\n")
+    assign(repo, index, name)
+    bad = commit(repo, "add reader without required search decision")
+    refusal = run(repo, sys.executable, checker, "--range", base + ".." + bad, code=1)
+    assert "module_search" in refusal and "component index exited 0" in refusal
+
+    git(repo, "switch", "-qc", "with-evidence", bad + "^")
+    git(repo, "checkout", bad, "--", name, "catalog")
+    run(repo, sys.executable, index, "decision", "--action", "new", "--reason", "A new reader is needed",
+        "--file", name, "--receipt", receipt)
+    good = commit(repo, "add same reader with required search decision")
+    assert git(repo, "rev-parse", bad + ":" + name) == git(repo, "rev-parse", good + ":" + name)
+    acceptance = run(repo, sys.executable, checker, "--range", base + ".." + good)
+    assert acceptance.count("component search exited 0") == 2
+    checker_path = checker.relative_to(repo)
+    for tip, code, outcome in ((bad, 1, refusal), (good, 0, acceptance)):
+        # Output contains only fixture diagnostics and sanitized snapshot paths.
+        sanitized = outcome.replace(str(repo), "<fixture>")
+        sanitized = "\n".join(line for line in sanitized.splitlines() if "/checkout" not in line)
+        print(f"{delivery} (local hooks disabled): python {checker_path} --range {base}..{tip}\n"
+              f"exit {code}\n{sanitized}")
+
+
 def test_judged_settings_symlink_cannot_read_the_working_tree(repo):
     outside = put(repo.parent, "other-settings.json", {"commands": {}})
     settings = repo / SETTINGS

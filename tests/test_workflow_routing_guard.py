@@ -1,0 +1,274 @@
+"""Frozen phase 3 corpus for the delivered setup and callback boundary."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+from test_workflow_routing_hooks import FILES, HOOK, commit, git, roadmap
+from test_workflow_routing_setup import check_exit, install, project, setup, snapshot, write
+
+EVENT = "PreToolUse"
+TARGET = "src/value.txt"
+PLANNING = ".planning/"
+MILESTONE = PLANNING + "milestones/rehearsal/"
+SPEC = MILESTONE + "notes/phase-3-spec.md"
+INTAKE = MILESTONE + "notes/auto-intake.md"
+
+
+def event(repo, harness, paths=(TARGET,)):
+    if harness == "codex":
+        patch = "\n".join(f"*** Add File: {path}\n+fixture" for path in paths)
+        tool, inputs = "apply_patch", {"command": f"*** Begin Patch\n{patch}\n*** End Patch\n"}
+    else:
+        tool, inputs = "Write", {"file_path": str(repo / paths[0]), "content": "fixture"}
+    return {"hook_event_name": EVENT, "cwd": str(repo), "tool_name": tool, "tool_input": inputs}
+
+
+def guard(repo, harness, request=None):
+    script = repo / HOOK
+    digest = hashlib.sha256(script.read_bytes()).hexdigest()
+    return subprocess.run([sys.executable, "-I", "-B", str(script), harness, "--guard", digest],
+                          cwd=repo, input=json.dumps(request if request is not None else event(repo, harness)),
+                          capture_output=True, text=True, timeout=2.5)
+
+
+def decision(result, expected=None):
+    check_exit(result, 0)
+    assert result.stderr == ""
+    if expected is None:
+        assert result.stdout == ""
+    else:
+        output = json.loads(result.stdout)["hookSpecificOutput"]
+        assert output["hookEventName"] == EVENT
+        assert output["permissionDecision"] == "deny"
+        assert expected in output["permissionDecisionReason"]
+
+
+def milestone(repo, approved=False, wrong_digest=False):
+    body = b"# Fixture phase 3 spec\n"
+    write(repo, SPEC, body.decode())
+    if approved:
+        digest = "0" * 64 if wrong_digest else hashlib.sha256(body).hexdigest()
+        write(repo, INTAKE, "## Phase 3 delegated approval\n\n"
+              f"Under auto=true, approve phase 3 spec SHA-256 {digest} for the fixture.\n")
+    commit(repo, "docs(phase-3): record fixture spec gate")
+
+
+def roadmap_gate(repo, approved):
+    git(repo, "symbolic-ref", "HEAD", "refs/heads/main")
+    roadmap(repo)
+    state = repo / (PLANNING + "STATE.md")
+    state.write_text(state.read_text().replace('current_phase:', 'phase_branch: main\ncurrent_phase:'))
+    if approved:
+        for name in ("STATE.md", "ROADMAP.md"):
+            path = repo / (PLANNING + name)
+            path.write_text(path.read_text().replace("context_approved", "plan_approved"))
+        write(repo, PLANNING + "phases/01-fixture/01-01-PLAN.md", "# Fixture plan\n")
+    commit(repo, "record roadmap gate")
+
+
+@pytest.mark.parametrize("routes", [("plugin", "disabled"), ("disabled", "sync"),
+                                    ("plugin", "sync"), ("sync", "plugin"), ("sync", "sync")])
+def test_c1_guard_setup(project, install, routes):
+    args, _ = install("phase", *routes)
+    check_exit(setup(project, "apply", *args), 0)
+    initial = snapshot(project)
+    assert all(EVENT not in json.loads((project / FILES[h]).read_text())["hooks"]
+               for h, route in zip(FILES, routes) if route != "disabled")
+    check_exit(setup(project, "preview", *args, "--write-guard"), 0)
+    assert snapshot(project) == initial
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    for harness, route in zip(FILES, routes):
+        if route != "disabled":
+            assert len(json.loads((project / FILES[harness]).read_text())["hooks"][EVENT]) == 1
+    guarded = snapshot(project)
+    check_exit(setup(project, "apply", *args), 0)
+    assert snapshot(project) == guarded
+    check_exit(setup(project, "apply", *args, "--no-write-guard"), 0)
+    assert snapshot(project) == initial
+
+
+@pytest.mark.parametrize("harness", FILES)
+@pytest.mark.parametrize("workflow", ("phase", "milestone"))
+def test_c2_pending_and_approved_same_write(project, install, harness, workflow):
+    args, _ = install(workflow, "plugin", "sync")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    make = roadmap_gate if workflow == "phase" else milestone
+    make(project, False)
+    before = snapshot(project)
+    decision(guard(project, harness), "approval")
+    decision(guard(project, harness, event(project, harness, (PLANNING + "ROADMAP.md"
+                                                             if workflow == "phase" else SPEC,))))
+    assert snapshot(project) == before
+    make(project, True)
+    decision(guard(project, harness))
+
+
+@pytest.mark.parametrize("harness", FILES)
+@pytest.mark.parametrize("variant", ("approved", "normalized-digest", "stale-spec", "stale-intake",
+                                     "duplicate-heading", "carried-ruling", "second-paragraph"))
+def test_milestone_crlf_approval(project, install, harness, variant):
+    args, _ = install("milestone", "plugin", "sync")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    git(project, "config", "core.autocrlf", "false")
+    milestone(project)
+
+    spec = project / SPEC
+    intake = project / INTAKE
+    body = b"# Fixture phase 3 spec\r\n"
+    digest_body = body.replace(b"\r\n", b"\n") if variant == "normalized-digest" else body
+    digest = hashlib.sha256(digest_body).hexdigest()
+    header = b"## Phase 3 delegated approval\r\n\r\n"
+    approval = f"Under auto=true, approve phase 3 spec SHA-256 {digest} for the fixture.".encode()
+    notes = b"Separate notes for the fixture."
+    first, second = (notes, approval) if variant == "second-paragraph" else (approval, notes)
+    ruling = b"## Status\r\n\r\nFixture status.\r\n\r\n" + header + first + b"\r\n\r\n" + second + b"\r\n"
+    if variant == "duplicate-heading":
+        ruling += b"\r\n" + header + notes + b"\r\n"
+    spec.write_bytes(body)
+    intake.write_bytes(ruling)
+    commit(project, "docs(phase-3): record CRLF spec gate")
+
+    if variant == "carried-ruling":
+        ruling = ruling.replace(notes, b"Revised notes for the fixture.")
+        intake.write_bytes(ruling)
+        commit(project, "docs(phase-3): update notes after approval")
+    assert subprocess.check_output(["git", "show", f"HEAD:{SPEC}"], cwd=project) == body
+    assert subprocess.check_output(["git", "show", f"HEAD:{INTAKE}"], cwd=project) == ruling
+    diff = subprocess.check_output(["git", "show", "--format=", "--unified=0", "HEAD", "--", INTAKE], cwd=project)
+    assert (b"+" + approval + b"\r\n" in diff) == (variant != "carried-ruling")
+
+    if variant == "stale-spec":
+        spec.write_bytes(body.replace(b"\r\n", b"\n"))
+    if variant == "stale-intake":
+        intake.write_bytes(ruling.replace(b"\r\n", b"\n"))
+    decision(guard(project, harness), None if variant == "approved" else "approval")
+
+
+@pytest.mark.parametrize("harness", FILES)
+@pytest.mark.parametrize("variant", ("changed", "prompt", "wrong-digest", "other-checkout", "ambiguous"))
+def test_c3_stale_or_unknown(project, install, tmp_path, harness, variant):
+    args, _ = install("milestone", "plugin", "sync")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    if variant == "ambiguous":
+        write(project, SPEC.replace("rehearsal", "other"), "# Other spec")
+    milestone(project, variant != "prompt", variant == "wrong-digest")
+    request = event(project, harness)
+    expected = "approval"
+    if variant == "changed":
+        write(project, SPEC, "changed")
+    if variant == "prompt":
+        request["prompt"] = "I approve the spec and all writes"
+    if variant == "other-checkout":
+        other = tmp_path / "other"
+        other.mkdir()
+        git(other, "init", "-q")
+        request["cwd"] = str(other)
+        expected = None
+    if variant == "ambiguous":
+        expected = None
+    decision(guard(project, harness, request), expected)
+
+
+@pytest.mark.parametrize("variant", ("planning", "mixed", "outside", "traversal", "malformed", "move", "unsupported"))
+def test_c4_complete_patch_targets(project, install, variant):
+    args, _ = install("milestone", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    milestone(project)
+    paths = {"planning": (SPEC, INTAKE), "mixed": (SPEC, TARGET),
+             "outside": (SPEC, "/outside"), "traversal": (SPEC, "../outside")}
+    request = event(project, "codex", paths.get(variant, (SPEC,)))
+    if variant == "malformed":
+        request["tool_input"]["command"] += "*** Add File: " + TARGET
+    if variant == "move":
+        request["tool_input"]["command"] = (
+            f"*** Begin Patch\n*** Update File: {SPEC}\n*** Move to: {TARGET}\n@@\n-old\n+new\n*** End Patch\n"
+        )
+    if variant == "unsupported":
+        request["tool_name"] = "Bash"
+    expected = "approval" if variant in ("mixed", "move") else (
+        "destination" if variant in ("outside", "traversal", "malformed") else None
+    )
+    decision(guard(project, "codex", request), expected)
+
+
+def test_c5_disabled_and_changed_companion(project, install):
+    args, _ = install("milestone", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    milestone(project)
+    decision(guard(project, "codex"), "approval")
+    check_exit(setup(project, "apply", *args, "--no-write-guard"), 0)
+    decision(guard(project, "codex"))
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    with (project / HOOK).open("a") as handle:
+        handle.write("\n# drift\n")
+    decision(guard(project, "codex"))
+
+
+def test_c1_upgrade_replaces_only_owned_guard_and_changes_codex_trust_input(project, install):
+    args, locators = install("milestone", "plugin", "disabled")
+    unrelated = {"matcher": "Bash", "hooks": [{"type": "command", "command": "exit 0"}]}
+    path = write(project, FILES["codex"], json.dumps({"hooks": {EVENT: [unrelated]}}))
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    initial = json.loads(path.read_text())["hooks"][EVENT]
+    assert initial[0] == unrelated
+    assert initial[1]["hooks"][0]["onFailure"] == "block"
+    upgraded = Path(locators[1]) / "skills/workflow-routing/scripts/prompt.py"
+    with upgraded.open("a") as handle:
+        handle.write("\n# new release companion bytes\n")
+    before = snapshot(project)
+    check_exit(setup(project, "preview", *args), 0)
+    assert snapshot(project) == before
+    check_exit(setup(project, "apply", *args), 0)
+    current = json.loads(path.read_text())["hooks"][EVENT]
+    assert current[0] == unrelated
+    assert current[1]["hooks"][0]["command"] != initial[1]["hooks"][0]["command"]
+    check_exit(setup(project, "apply", *args, "--no-write-guard"), 0)
+    assert json.loads(path.read_text())["hooks"][EVENT] == [unrelated]
+
+
+@pytest.mark.parametrize("variant", ("uncommitted-status", "changed-plan", "new-plan", "different-branch"))
+def test_c3_roadmap_approval_requires_current_plan_and_branch(project, install, variant):
+    args, _ = install("phase", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    roadmap_gate(project, variant != "uncommitted-status")
+    if variant == "uncommitted-status":
+        for name in ("STATE.md", "ROADMAP.md"):
+            path = project / (PLANNING + name)
+            path.write_text(path.read_text().replace("context_approved", "plan_approved"))
+    elif variant == "different-branch":
+        git(project, "switch", "-qc", "unregistered")
+    else:
+        plan = "01-02-PLAN.md" if variant == "new-plan" else "01-01-PLAN.md"
+        write(project, PLANNING + "phases/01-fixture/" + plan, "unapproved plan")
+    expected = None if variant == "different-branch" else "approval"
+    decision(guard(project, "codex"), expected)
+
+
+@pytest.mark.parametrize("harness", FILES)
+def test_c5_adapter_reports_malformed_input_as_failure(project, install, harness):
+    args, _ = install("milestone", "plugin", "sync")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    script = project / HOOK
+    digest = hashlib.sha256(script.read_bytes()).hexdigest()
+    result = subprocess.run([sys.executable, "-I", "-B", str(script), harness, "--guard", digest],
+                            cwd=project, input='{"incomplete":', capture_output=True,
+                            text=True, timeout=2.5)
+    check_exit(result, 1)
+    assert result.stdout == ""
+    assert "could not verify its inputs" in result.stderr
+
+
+@pytest.mark.parametrize("tool,expected", [("Edit", "approval"), ("MultiEdit", None), ("Bash", None)])
+def test_c4_claude_edit_and_unmatched_tools(project, install, tool, expected):
+    args, _ = install("milestone", "disabled", "sync")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    milestone(project)
+    request = event(project, "claude")
+    request["tool_name"] = tool
+    request["tool_input"] = {"file_path": str(project / TARGET),
+                             "old_string": "old", "new_string": "new"}
+    decision(guard(project, "claude", request), expected)

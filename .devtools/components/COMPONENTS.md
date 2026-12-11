@@ -164,6 +164,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - gsd requirements: migrate.from_gsd
 - gsd roadmap: migrate.from_gsd
 - gsd state: migrate.from_gsd
+- guard native write destinations: routing.prompt
 - guarded rules: components.rules
 - hand edit: sync.copies
 - hand off: handoff.notes
@@ -189,6 +190,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - inserted phase: phase.test_selection
 - inspect roadmap phase: routing.setup
 - install commit hook: commits.install
+- install native write guard: routing.setup
 - install skills: sync.copies
 - installed from plugin note: plugins.build
 - interrupted apply: sync.copies
@@ -400,6 +402,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - upstream commit: sync.copies
 - uv cache clean: cleanup.scan
 - validate catalog: components.index
+- verify committed phase approval: routing.prompt
 - verify phase capture: coders.capture
 - version cadence: coders.attribution
 - watched module origin: commits.check
@@ -498,22 +501,22 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-07. Every decoded receipt string must encode as UTF-8. Prior review: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's sentence about git only); does and verbs still true
 
 ### routing.setup
-- does: Preview, apply and diagnose repository workflow routing across installed Codex and Claude Code routes. Compare effective settings and planning roots, preserve adopter guidance, resolve roadmap intake and reconcile native prompt hooks using a recoverable ownership receipt.
-- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions, reconcile prompt hook settings
+- does: Preview, apply and diagnose repository workflow routing across installed Codex and Claude Code routes. Compare effective settings and planning roots, preserve adopter guidance, resolve roadmap intake and reconcile native prompt and opt-in write guard hooks using a recoverable ownership receipt. Bind the guard definition to its delivered companion digest.
+- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions, reconcile prompt hook settings, install native write guard
 - status: canonical
 - modules: skills/workflow-routing/scripts/setup.py, skills/workflow-routing/scripts/hook_setup.py
 - uses: (none)
 - used_by: (none)
-- tests: tests/test_workflow_routing_setup.py, tests/test_workflow_routing_hooks.py
+- tests: tests/test_workflow_routing_setup.py, tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py
 
 ### routing.prompt
-- does: Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Keep prompt text out of the result and return silence outside the configured route.
-- verbs: read prompt hook context, bind worktree state, observe milestone record
+- does: Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Resolve committed roadmap plan and delegated milestone spec gates for PreToolUse. Guard supported native write destinations and permit complete planning-only operations while a known approval is pending. Keep model text out of policy inputs and results.
+- verbs: read prompt hook context, bind worktree state, observe milestone record, verify committed phase approval, guard native write destinations
 - status: canonical
 - modules: skills/workflow-routing/scripts/prompt.py
 - uses: (none)
 - used_by: (none)
-- tests: tests/test_workflow_routing_hooks.py
+- tests: tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py
 
 ## The component index
 

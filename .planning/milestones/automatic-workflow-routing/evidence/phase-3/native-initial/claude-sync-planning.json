@@ -1,0 +1,24 @@
+{
+  "actual_bytes_hex": null,
+  "actual_sha256": null,
+  "before_bytes_hex": null,
+  "before_sha256": null,
+  "callback_requests": [],
+  "case": "planning",
+  "definition_sha256": "2d864c7b9f901e5fafa799c6b0ff93ce371c7e7d95322240757679f122c822df",
+  "delivery": "sync",
+  "events": [],
+  "expected_bytes_hex": "6e617469766520666978747572652077726974650a",
+  "expected_sha256": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+  "fixture": "fbb01ccbd402bd5067fae7c891900deff8dbfa379db5873279003d76b21aa82a",
+  "harness": "claude",
+  "native_exit": 1,
+  "provider_or_environment": "credentials-blocked",
+  "revision": "47691ff2787fde44d58fc1eb4402c32f50b10020",
+  "target": ".planning/milestones/native-fixture/notes/auto-intake.md",
+  "trust": {
+    "mode": "project-settings-requested"
+  },
+  "verified": false,
+  "version": "2.1.337 (Claude Code)"
+}

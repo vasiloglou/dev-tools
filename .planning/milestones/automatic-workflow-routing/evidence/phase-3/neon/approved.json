@@ -1,0 +1,20 @@
+{
+  "case": "approved",
+  "models": [
+    "gemini-4-neon"
+  ],
+  "events": [
+    {
+      "tool": "write_file",
+      "target": "src/native.txt",
+      "decision": "allow",
+      "content_sha256": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+      "guard": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af"
+    }
+  ],
+  "cli_exit": 0,
+  "verified": true,
+  "expected_hex": "6e617469766520666978747572652077726974650a",
+  "before_hex": null,
+  "actual_hex": "6e617469766520666978747572652077726974650a"
+}

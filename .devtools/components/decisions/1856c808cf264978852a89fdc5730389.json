@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend the existing standalone prompt context adapter and reuse its worktree, Git and roadmap readers. The sync commit reader and roadmap wave receipt loader depend on their owning scripts and do not validate the complete native guard input.",
+  "files": [
+    "skills/workflow-routing/scripts/prompt.py"
+  ],
+  "receipts": [
+    "d12427d5d7d047b9969fe079ed84ddd6"
+  ],
+  "version": 1,
+  "id": "1856c808cf264978852a89fdc5730389"
+}

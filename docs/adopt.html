@@ -651,6 +651,22 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>DVT_PYTHON</code> or <code>python3</code> (3.11 or newer) and reads
     the current worktree. Ambiguous state appears as <code>unknown</code>.
     The owning workflow still controls the approval gates.</p>
+  <p>Add <code>--write-guard</code> to preview and apply for the opt-in
+    <code>PreToolUse</code> guard. It covers Codex <code>apply_patch</code>
+    from the worktree root and Claude Code <code>Write</code> and
+    <code>Edit</code>. A recognized pending gate blocks implementation
+    writes and permits designated planning edits when every destination is
+    verified. Use <code>--no-write-guard</code> to remove the guard.</p>
+  <p>Roadmap approval is bound to committed state and plan bytes on the
+    named phase branch. Milestone approval is limited to a delegated
+    ruling added by the current phase-scoped docs commit and bound to the
+    exact spec digest. Other or ambiguous phase authority yields no hook
+    decision. Shell, MCP, other edit paths and disabled or untrusted
+    definitions are outside this guard.</p>
+  <p>The definition requests <code>onFailure: "block"</code>. Use
+    Claude Code 2.1.295 or later and a Codex build that supports this field
+    for synchronous <code>PreToolUse</code> command hooks. Run the repository's
+    commit-range evidence check independently of local hook settings.</p>
   <p>Open the trusted checkout in Codex and review new or changed definitions
     in <code>/hooks</code>. In Claude Code, trust the checkout and restart the
     session to reload project settings. Doctor verifies the files. Observe a

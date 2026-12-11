@@ -1,0 +1,11 @@
+checking staged tree
+component index: /private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python -I /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/commit-checks-_g4cwqp1/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/commit-checks-_g4cwqp1/checkout changed --base f961db0c96d9643484f58a26094c04288413da24 --strict --index-only
+capability: skills/workflow-routing/scripts/prompt.py:commit_file matches sync.copies / devtools/sync.py:read_commit (commit, file, git, read). Record reuse/adapt/reject.
+capability: skills/workflow-routing/scripts/prompt.py:roadmap_gate matches phase.state / skills/phase/process-phase/scripts/phase_tool.py:wave_adoption (bind, branch, plan). Record reuse/adapt/reject.
+changed against f961db0c96d9643484f58a26094c04288413da24 (f961db0): 177 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: /private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python -I /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/commit-checks-_g4cwqp1/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/commit-checks-_g4cwqp1/checkout changed --staged
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed

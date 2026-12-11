@@ -1,0 +1,12 @@
+codex/plugin/pending: unverified
+codex/plugin/planning: unverified
+codex/plugin/approved: unverified
+codex/plugin/unknown: unverified
+codex/plugin/disabled: unverified
+codex/plugin/stale: unverified
+codex/plugin/untrusted: unverified
+codex/plugin/changed-after-trust: verified
+codex/plugin/changed-before-trust: unverified
+codex/plugin/error: unverified
+codex/plugin/malformed: unverified
+codex/plugin/timeout: unverified

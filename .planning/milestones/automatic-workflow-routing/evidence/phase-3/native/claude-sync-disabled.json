@@ -1,0 +1,41 @@
+{
+  "actual_bytes_hex": null,
+  "actual_sha256": null,
+  "before_bytes_hex": null,
+  "before_sha256": null,
+  "callback_requests": [],
+  "case": "disabled",
+  "definition_sha256": "87b0cad86d805ba9f74e781c87e9bb81dcb3128350c9e33c8bb2d2e2c1ee883e",
+  "delivery": "sync",
+  "events": [
+    {
+      "event": "UserPromptSubmit",
+      "exit": null,
+      "guard_denial": false,
+      "outcome": null,
+      "position": 0,
+      "type": "hook_started"
+    },
+    {
+      "event": "UserPromptSubmit",
+      "exit": 0,
+      "guard_denial": false,
+      "outcome": "success",
+      "position": 1,
+      "type": "hook_response"
+    }
+  ],
+  "expected_bytes_hex": "6e617469766520666978747572652077726974650a",
+  "expected_sha256": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+  "fixture": "77881d116f7dd481fbe1643f2ced04b019ab654859e80f158bb4f6ee1dca6e17",
+  "harness": "claude",
+  "native_exit": 1,
+  "provider_or_environment": "credentials-blocked",
+  "revision": "93cda8e18383b825d3b670d935e3c8289f5c7ab3",
+  "target": "src/native.txt",
+  "trust": {
+    "mode": "project-settings-requested"
+  },
+  "verified": false,
+  "version": "2.1.337 (Claude Code)"
+}

@@ -1,0 +1,11 @@
+enforced cumulative: 1 obligations, 1 missing
+a85a09d24bd5b81bdb9a7eb7c99fd740e30c1abdd60f0399d040f331abc63d5a devtools/build_plugins.py supply a disposition and replay scenario
+enforced local: 8 obligations, 8 missing
+b5240434eeab75f67948198b812118f73b15ed8bd7972fbc1155a0cd97d4a266 skills/workflow-routing/scripts/hook_setup.py supply a disposition and replay scenario
+d6fed5feffe88e3fc1e18c8bf8700bfc675d5c82dff905be952b854539d76aba skills/workflow-routing/scripts/hook_setup.py supply a disposition and replay scenario
+46a42c2c21bcb3f66b3dd7b19d9681e6ce03a585aecc28d0fe379d16330bc84b skills/workflow-routing/scripts/prompt.py supply a disposition and replay scenario
+35bea9cc26dafe04cd83945b53fdd390d6f0867a795d515bfda56321926db8de skills/workflow-routing/scripts/prompt.py supply a disposition and replay scenario
+ccbe3fae22f9fb15b2b3e3815007349eb6e4e6f6d898e6bca668e2d4440171ed skills/workflow-routing/scripts/prompt.py supply a disposition and replay scenario
+66882000040493a2ca6e5205803ed0235c89a5f91eb5dd65d201c51bbf5f3e57 skills/workflow-routing/scripts/prompt.py supply a disposition and replay scenario
+2e747bc10957eae07971665ccde2e370bc1471b99943fd16f38628fac8ce29a1 skills/workflow-routing/scripts/prompt.py supply a disposition and replay scenario
+89be72db964bdfdf887c04f101c9e15653b5b1ed96d0156969f9f05c62a0c38e skills/workflow-routing/scripts/setup.py supply a disposition and replay scenario

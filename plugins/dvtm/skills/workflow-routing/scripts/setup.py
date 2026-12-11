@@ -19,6 +19,7 @@ if sys.version_info < (3, 11):
 from pathlib import Path
 
 SETTINGS = ".devtools/workflow-routing.json"
+WRITE_GUARD = "write_guard"
 POLICY = ".devtools/project.md"
 NAMESPACES = {"phase": "dvtp", "milestone": "dvtm"}
 DISCOVERY = {"codex": (".agents/skills", ".codex/skills"), "claude": (".claude/skills",)}
@@ -85,7 +86,9 @@ def read_config(root):
         return None
     value = read_object(path)
     routes = value.get("delivery")
-    if (set(value) != {"version", "workflow", "delivery"} or type(value["version"]) is not int
+    if (set(value) - {WRITE_GUARD} != {"version", "workflow", "delivery"}
+            or (WRITE_GUARD in value and value[WRITE_GUARD] is not True)
+            or type(value["version"]) is not int
             or value["version"] != 1 or value["workflow"] not in tuple(NAMESPACES)
             or not isinstance(routes, dict) or set(routes) != set(DISCOVERY)
             or any(item not in DELIVERY for item in routes.values())):
@@ -107,7 +110,11 @@ def chosen_config(root, args):
     }
     if not previous and all(value == "disabled" for value in routes.values()):
         raise Conflict("select at least one active harness")
-    return {"version": 1, "workflow": args.workflow, "delivery": routes}
+    config = {"version": 1, "workflow": args.workflow, "delivery": routes}
+    guard = args.write_guard if args.write_guard is not None else (previous or {}).get(WRITE_GUARD)
+    if guard:
+        config[WRITE_GUARD] = True
+    return config
 
 
 def plugin_install(root, harness, workflow, requested, *, diagnostics=None):
@@ -421,7 +428,8 @@ def configure(root, args):
             name, _ = changed[0]
             raise Conflict(f"routing setup needs reconciliation in {name}; rerun preview and apply")
         for harness, (_, policy, _, _) in routes.items():
-            print(f"{harness}: policy {policy.relative_to(root)}; UserPromptSubmit configured, "
+            events = "UserPromptSubmit and PreToolUse" if config.get(WRITE_GUARD) else "UserPromptSubmit"
+            print(f"{harness}: policy {policy.relative_to(root)}; {events} configured, "
                   f"execution and trust unverified. To activate, {hooks['ACTIVATION'][harness]}.")
         state = "configured" if routes else "disabled for both harnesses"
         print(f"{config['workflow']} routing is {state}")
@@ -500,6 +508,8 @@ def main(argv=None):
         sub.add_argument("--project", required=True, type=Path)
         if action in ("preview", "apply"):
             sub.add_argument("--workflow", choices=NAMESPACES, required=True)
+            sub.add_argument("--write-guard", action=argparse.BooleanOptionalAction, default=None,
+                             help="register the narrow native write guard for enabled harnesses")
             for harness in DISCOVERY:
                 sub.add_argument(f"--{harness}", choices=DELIVERY)
         if action == "inspect":

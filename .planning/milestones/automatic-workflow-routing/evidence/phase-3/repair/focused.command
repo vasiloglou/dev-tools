@@ -1,0 +1,1 @@
+python -m pytest tests/test_workflow_routing_guard.py tests/test_workflow_routing_hooks.py tests/test_workflow_routing_setup.py tests/test_sync.py tests/test_plugins.py tests/test_commit_checks.py -q -s --tb=short

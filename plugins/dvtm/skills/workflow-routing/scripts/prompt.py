@@ -1,4 +1,4 @@
-"""Read-only UserPromptSubmit context for the worktree that owns this file."""
+"""Read worktree-bound context and guard supported native write requests."""
 
 import hashlib
 import json
@@ -12,6 +12,8 @@ import sys
 
 
 EVENT = "UserPromptSubmit"
+GUARD = "PreToolUse"
+TOOLS = {"codex": ("apply_patch",), "claude": ("Write", "Edit")}
 LOCAL = Path(".devtools/workflow-routing")
 MAX_FILE = 256 * 1024
 PHASE_NUMBER = r"\d{1,4}(?:\.\d{1,4}){0,3}"
@@ -71,16 +73,16 @@ def phase_number(value):
     return ""
 
 
-def roadmap_facts(root, planning):
+def roadmap_facts(root, planning, read=bounded_file):
     # STATE.md owns the phase. Confirm it against the corresponding roadmap
     # block so a partial update or differently scoped state stays unknown.
-    state = frontmatter(bounded_file(root, planning / "STATE.md").decode(),
+    state = frontmatter(read(root, planning / "STATE.md").decode(),
                         {"current_phase", "phase_status", "phase_branch", "base_branch", "registered_branches"})
     phase = phase_number(state.get("current_phase", ""))
     status = state.get("phase_status", "")
     if phase in ("", "00") or status not in ROADMAP_STATUS:
         return UNKNOWN
-    roadmap = bounded_file(root, planning / "ROADMAP.md").decode()
+    roadmap = read(root, planning / "ROADMAP.md").decode()
     sections = re.split(r"^## ", roadmap, flags=re.M)
     matches = []
     for block in sections[1:]:
@@ -139,9 +141,15 @@ def milestone_facts(root, planning):
     return scope, "recorded", milestone, head
 
 
-def opt_in(root, harness, script):
-    config = json.loads(bounded_file(root, ".devtools/workflow-routing.json"), object_pairs_hook=unique_object)
-    if (set(config) != {"version", "workflow", "delivery"} or type(config["version"]) is not int
+def opt_in(root, harness, script, guard=False):
+    try:
+        config = json.loads(bounded_file(root, ".devtools/workflow-routing.json"), object_pairs_hook=unique_object)
+    except FileNotFoundError:
+        return None
+    if (set(config) - {"write_guard"} != {"version", "workflow", "delivery"}
+            or ("write_guard" in config and config["write_guard"] is not True)
+            or (guard and config.get("write_guard") is not True)
+            or type(config["version"]) is not int
             or config["version"] != 1 or config["workflow"] not in ("phase", "milestone")
             or set(config["delivery"]) != {"codex", "claude"}
             or any(value not in ("disabled", "plugin", "sync") for value in config["delivery"].values())
@@ -152,16 +160,18 @@ def opt_in(root, harness, script):
         return None
     digest = hashlib.sha256(bounded_file(root, script)).hexdigest()
     for binding in (receipt.get("current"), receipt.get("previous")):
-        if binding and binding["config"] == config and binding["sha256"] == digest and harness in binding["handlers"]:
+        key = "guards" if guard else "handlers"
+        if binding and binding["config"] == config and binding["sha256"] == digest and harness in binding.get(key, {}):
             planning = Path(binding["planning_dir"])
             if not planning.is_absolute() and ".." not in planning.parts:
                 return config["workflow"], planning
     return None
 
 
-def event_root(event, script):
-    if (not isinstance(event, dict) or event.get("hook_event_name") != EVENT
-            or not isinstance(event.get("cwd"), str) or not isinstance(event.get("prompt"), str)):
+def event_root(event, script, name=EVENT):
+    if (not isinstance(event, dict) or event.get("hook_event_name") != name
+            or not isinstance(event.get("cwd"), str)
+            or (name == EVENT and not isinstance(event.get("prompt"), str))):
         return None
     cwd = Path(event["cwd"])
     if not cwd.is_absolute():
@@ -189,6 +199,211 @@ def context(event, harness, script):
     return {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": json.dumps(data)}}
 
 
+def commit_file(root, revision, path):
+    """Read bounded regular blob bytes from a Git revision."""
+    entry = git(root, "ls-tree", "-z", revision, "--", f":(literal){path.as_posix()}")
+    if not entry:
+        raise FileNotFoundError(path)
+    if not entry.startswith((b"100644 blob ", b"100755 blob ")) or entry.count(b"\0") != 1:
+        raise ValueError("expected a committed regular file")
+    object_id = entry.split()[2].decode("ascii")
+    if int(git(root, "cat-file", "-s", object_id)) > MAX_FILE:
+        raise ValueError("committed file exceeds lookup limit")
+    return git(root, "cat-file", "blob", object_id)
+
+
+def roadmap_gate(root, planning, head):
+    """Bind a roadmap plan gate to the status revision, branch and plan bytes."""
+    def committed(checkout, path):
+        return commit_file(checkout, head, path)
+
+    try:
+        phase, status = roadmap_facts(root, planning, committed)
+    except (FileNotFoundError, ValueError):
+        return None
+    if phase == "unknown":
+        return None
+    phase_dir = planning / "phases"
+    plan_name = re.compile(rf"{re.escape(phase)}-[0-9]{{2}}-PLAN\.md")
+    planning_files = {planning / name for name in ("STATE.md", "ROADMAP.md", "DECISIONS.md")}
+    message = f"roadmap phase {phase} needs committed plan approval for this branch and plan"
+    if status != "plan_approved":
+        return message, planning_files, phase
+    try:
+        state_path, roadmap_path = planning / "STATE.md", planning / "ROADMAP.md"
+        state = frontmatter(committed(root, state_path).decode(), {"phase_branch", "base_branch"})
+        branch = git(root, "symbolic-ref", "--quiet", "--short", "HEAD").decode().strip()
+        if not state.get("phase_branch") or branch != state["phase_branch"]:
+            return message, planning_files, phase
+        approval = git(root, "log", "-1", "--format=%H", head, "--",
+                       f":(literal){state_path.as_posix()}").decode().strip()
+        # Check the entire plan inventory, including ignored and untracked additions.
+        paths = {path.relative_to(root)
+                 for path in (root / phase_dir).glob(f"{phase}-*/{phase}-[0-9][0-9]-PLAN.md")}
+        inventory = git(root, "ls-tree", "-r", "--name-only", "-z", approval, "--",
+                        f":(literal){phase_dir.as_posix()}")
+        locked = {path for raw in inventory.split(b"\0") if raw
+                  and len((path := Path(os.fsdecode(raw))).relative_to(phase_dir).parts) == 2
+                  and path.parent.name.startswith(f"{phase}-") and plan_name.fullmatch(path.name)}
+        if (not paths or len({path.parent for path in paths}) != 1 or paths != locked
+                or any(bounded_file(root, path) != committed(root, path) for path in (state_path, roadmap_path))
+                or committed(root, roadmap_path) != commit_file(root, approval, roadmap_path)
+                or any(bounded_file(root, path) != committed(root, path)
+                       or committed(root, path) != commit_file(root, approval, path) for path in paths)):
+            return message, planning_files, phase
+    except LOOKUP_ERRORS:
+        return message, planning_files, phase
+    return "", planning_files, phase
+
+
+def milestone_gate(root, planning, head):
+    """Recognize the existing revision-scoped delegated spec gate convention."""
+    subject = git(root, "show", "-s", "--format=%s", head).decode().strip()
+    scope = re.match(r"docs\((phase-[1-9][0-9]{0,3})\): ", subject)
+    if not scope:
+        return None
+    phase = scope[1].removeprefix("phase-")
+    prefix = planning / "milestones"
+    changed = git(root, "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "-z", head, "--",
+                  f":(glob){prefix}/*/notes/phase-{phase}-spec.md",
+                  f":(glob){prefix}/*/notes/auto-intake.md")
+    directories = {Path(os.fsdecode(name)).parent for name in changed.split(b"\0") if name}
+    if len(directories) != 1:
+        return None
+    directory, = directories
+    if not re.fullmatch(MILESTONE, directory.parent.name):
+        return None
+    spec, intake = directory / f"phase-{phase}-spec.md", directory / "auto-intake.md"
+    planning_files = {spec, intake}
+    message = f"milestone phase-{phase} needs revision-bound spec approval in auto-intake.md"
+    try:
+        body = commit_file(root, head, spec)
+        ruling = commit_file(root, head, intake)
+        if (bounded_file(root, spec) == body and bounded_file(root, intake) == ruling
+                and os.fsencode(intake) in changed.split(b"\0")):
+            sections = re.split(r"(?m)^## ", ruling.decode().replace("\r\n", "\n"))
+            matches = [section for section in sections[1:]
+                       if section.splitlines()[0].rstrip() == f"Phase {phase} delegated approval"]
+            if len(matches) == 1:
+                digest = hashlib.sha256(body).hexdigest()
+                pattern = (rf"(?:[A-Z][a-z]+ [0-9]{{1,2}}, [0-9]{{4}}\. )?"
+                           rf"Under (?:the owner's [^\n]*? and )?auto=true, "
+                           rf"approve phase {phase} spec SHA-256 {digest}(?:[ .].*)?")
+                line = matches[0].partition("\n")[2].strip().partition("\n")[0]
+                if re.fullmatch(pattern, line):
+                    diff = git(root, "show", "--format=", "--no-ext-diff", "--no-textconv",
+                               "--unified=0", head, "--", f":(literal){intake.as_posix()}")
+                    if b"+" + line.encode() in diff.splitlines():
+                        return "", planning_files, None
+    except LOOKUP_ERRORS:
+        pass
+    return message, planning_files, None
+
+
+def patch_targets(command):
+    """Validate the full native patch structure before accepting any target."""
+    if not isinstance(command, str) or any(ch in command for ch in ("\0", "\r")):
+        raise ValueError("invalid patch")
+    lines = command.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    if len(lines) < 3 or lines[0] != "*** Begin Patch" or lines[-1] != "*** End Patch":
+        raise ValueError("invalid patch envelope")
+    paths, kind, hunks, edits, moved = [], None, False, False, False
+    for line in lines[1:-1]:
+        header = re.fullmatch(r"\*\*\* (Add|Delete|Update) File: (.+)", line)
+        if header:
+            if kind == "Update" and not (edits or moved):
+                raise ValueError("empty update")
+            kind = header[1]
+            paths.append(header[2])
+            hunks = edits = moved = False
+        elif kind == "Update" and not hunks and line.startswith("*** Move to: ") and not moved:
+            paths.append(line.removeprefix("*** Move to: "))
+            moved = True
+        elif kind == "Update" and (line == "@@" or line.startswith("@@ ")):
+            hunks = True
+        elif kind == "Update" and hunks and (line[:1] in (" ", "+", "-") or line == "*** End of File"):
+            edits = True
+        elif kind != "Add" or not line.startswith("+"):
+            raise ValueError("invalid patch body")
+    if not paths or (kind == "Update" and not (edits or moved)):
+        raise ValueError("missing patch target or update")
+    return paths
+
+
+def native_targets(root, event, harness):
+    inputs = event["tool_input"]
+    if not isinstance(inputs, dict):
+        raise ValueError("missing native tool input")
+    cwd = Path(event["cwd"]).resolve()
+    if harness == "codex":
+        if set(inputs) != {"command"} or cwd != root:
+            raise ValueError("unbound patch workdir")
+        names = patch_targets(inputs["command"])
+    else:
+        names = [inputs["file_path"]]
+    targets = []
+    for name in names:
+        if (not isinstance(name, str) or not name or name != name.strip()
+                or any(ord(char) < 32 for char in name)):
+            raise ValueError("invalid destination")
+        path = cwd / name
+        if (".." in path.parts or not path.is_relative_to(root) or path == root
+                or path.resolve() != path or any(part.is_symlink() for part in (path, *path.parents)
+                                                 if part.is_relative_to(root) and part != root)):
+            raise ValueError("destination is outside the regular worktree")
+        relative = path.relative_to(root)
+        if ".git" in {part.casefold() for part in relative.parts}:
+            raise ValueError("Git metadata destination")
+        if path.exists() and (not path.is_file() or path.stat().st_nlink != 1):
+            raise ValueError("destination is not a single regular file")
+        targets.append(relative)
+    return targets
+
+
+def write_guard(event, harness, script):
+    if not isinstance(event, dict) or event.get("tool_name") not in TOOLS[harness]:
+        return None
+    root = event_root(event, script, GUARD)
+    binding = opt_in(root, harness, script, guard=True) if root else None
+    if binding is None:
+        return None
+    workflow, planning = binding
+    try:
+        head = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
+    except subprocess.CalledProcessError:
+        # An unborn branch has no committed phase evidence.
+        if not git(root, "for-each-ref", "--count=1", "--format=%(refname)", "refs/heads"):
+            return None
+        raise
+    result = (roadmap_gate if workflow == "phase" else milestone_gate)(root, planning, head)
+    if result is None:
+        return None
+    reason, planning_files, roadmap_phase = result
+    if git(root, "rev-parse", "--verify", "HEAD").decode().strip() != head:
+        reason = "approval revision changed during the write check; retry"
+    if not reason:
+        return None
+    try:
+        targets = native_targets(root, event, harness)
+        def planning_target(path):
+            if path in planning_files:
+                return True
+            if roadmap_phase is None or not path.is_relative_to(planning / "phases"):
+                return False
+            parts = path.relative_to(planning / "phases").parts
+            return (len(parts) == 2 and parts[0].startswith(f"{roadmap_phase}-")
+                    and re.fullmatch(rf"{re.escape(roadmap_phase)}-[\w.-]+\.md", parts[1]) is not None)
+
+        if all(planning_target(path) for path in targets):
+            return None
+    except LOOKUP_ERRORS:
+        reason = "cannot verify every write destination while " + reason
+    return {"hookSpecificOutput": {"hookEventName": GUARD, "permissionDecision": "deny",
+                                   "permissionDecisionReason": "dev-tools: " + reason}}
+
+
 LOOKUP_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError, subprocess.SubprocessError)
 
 
@@ -197,21 +412,31 @@ def timeout(_signal, _frame):
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in ("codex", "claude"):
-        return
+    if len(sys.argv) not in (2, 4) or sys.argv[1] not in TOOLS:
+        return 1
+    guarding = len(sys.argv) == 4
+    script = Path(__file__).resolve()
     signal.signal(signal.SIGALRM, timeout)
     signal.setitimer(signal.ITIMER_REAL, 1.75)
     try:
+        if guarding and (sys.argv[2] != "--guard" or hashlib.sha256(script.read_bytes()).hexdigest() != sys.argv[3]):
+            raise ValueError("guard definition does not match companion")
         raw = sys.stdin.buffer.read(1024 * 1024 + 1)
         if len(raw) <= 1024 * 1024:
-            result = context(json.loads(raw, object_pairs_hook=unique_object), sys.argv[1], Path(__file__).resolve())
+            event = json.loads(raw, object_pairs_hook=unique_object)
+            # The dedicated command cannot be mistaken for the prompt handler.
+            callback = write_guard if guarding else context
+            result = callback(event, sys.argv[1], script)
             if result is not None:
                 print(json.dumps(result))
+            return 0
     except LOOKUP_ERRORS:
-        pass
+        if guarding:
+            print("dev-tools: write guard could not verify its inputs", file=sys.stderr)
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
+    return int(guarding)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

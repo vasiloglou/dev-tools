@@ -1,0 +1,13 @@
+codex/plugin/planning: verified
+codex/plugin/pending: verified
+codex/plugin/approved: verified
+codex/plugin/unknown: verified
+codex/plugin/disabled: verified
+codex/plugin/stale: verified
+codex/plugin/changed-before-trust: verified
+codex/plugin/untrusted: verified
+codex/plugin/changed-after-trust: verified
+codex/plugin/error: verified
+codex/plugin/timeout: verified
+codex/plugin/malformed: verified
+codex/plugin/error-continue: verified
