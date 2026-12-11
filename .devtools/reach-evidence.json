@@ -16473,6 +16473,23 @@
         "stdout": ""
       }
     },
+    "b262ac5b66354769dbfd9a8cfaf24d7295c450b64cf5f8f0a76141ba087b75b5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The builder retains the two routed invocation metadata files while excluding other unshipped paths. Replay --check on main at 365052c6 and 0.1.96 with the updated prompt and setup scripts for both plugins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b293831dc40eea9bb14db14411047c60051852589eb98900627b1f52afd91208": {
       "base": {
         "argv": [
