@@ -1,0 +1,41 @@
+{
+  "base": "c8cbbfe09134f807c838b1d6c2a32d49d9f1daf1",
+  "base_commit": "c8cbbfe09134f807c838b1d6c2a32d49d9f1daf1",
+  "claims": [],
+  "created": "2026-12-11T23:44:43.462127+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "1b42c5c5f71d1d95dd6b3d744091e230995b410195bc91b4d70b63705bdf046a"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "3a28b0a28dbf828df19b77c344e269ad77ecc62ee4e80dc23818e1d9221df1ce"
+    },
+    {
+      "path": "tests/test_dependency_routing.py",
+      "sha256": "ed7c8b5653ac45ab9e55995b01f9537048863ed8474b4fae1a0d4c441282b15c"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-1-spec.md",
+      "sha256": "4a430506acf595ce9c1463eaf10aa467b4c056052ca6fc78c914a77fcbbcd75a"
+    },
+    {
+      "path": "tests/fixtures/dependency_routing/latest/manifest.json",
+      "sha256": "c3fbb5362b130950bccdfb13922b353dc91e6d319c4cd7b429703407d26e1872"
+    },
+    {
+      "path": "tests/fixtures/dependency_routing/latest/events.json",
+      "sha256": "49a5f1b57f20743fc34f521da223448b757e6dc3a707a0654344c8df65627518"
+    }
+  ],
+  "head": "ccb91de718208aaa293256a97262487ce80e18dc",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Refute the F1\u2013F3 repairs or show a remaining blocking counterexample within the specified replay contract. Keep the review under 200 words. Do not add new requirements.",
+  "subject": "phase",
+  "version": 1
+}
