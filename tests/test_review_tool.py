@@ -1,6 +1,7 @@
 """Tests for review_tool.py, the milestone workflow's review helper. Each test works in a new
 project made by the sync from examples/milestone-project.devtools.toml, with fake codex,
 claude and gh on PATH."""
+import hashlib
 import importlib.util
 import json
 import os
@@ -1773,6 +1774,10 @@ def test_panel_dedup_uses_bound_coordinator_answer_end_to_end(panel, tmp_path):
     rows = [dict(id=row["id"], verdict="ok", search="existing capability", counterpart=None,
                  reason="no competing implementation") for row in audit["inventory"]]
     raw = json.dumps({"packet_sha256": audit["packet_sha256"], "rows": rows})
+    file_hash = hashlib.sha256((root / audit["folder"] / "packet.json").read_bytes()).hexdigest()
+    for named, accepted in ((file_hash, True), ("0" * 64, False)):  # #125: the brief names the file hash
+        answer = json.dumps({"packet_sha256": named, "rows": rows})
+        assert m["panel_answer"](packet, f"```json\n{answer}\n```") is accepted
     for seat in m["PANEL_SEATS"]:
         overrides[seat] = {"answer": f"```json\n{raw}\n```"}
     admitted = m["preflight_panel_round"](packet, settings=settings, authorization=grant)

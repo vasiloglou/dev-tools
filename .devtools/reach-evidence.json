@@ -5950,6 +5950,23 @@
         "stdout": ""
       }
     },
+    "4312cb3c1a2f11f90dc0522b2af532b39905a81cbc36c26b7a494ecd51781d1a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Settings discovery now resolves the same delivery locations from either the working tree or a Git revision. The gap-wave test exercises both default and custom receipt directories. Replay the configured plugin builder on both revisions to verify delivery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "43293c5721ca8c82cb6751ae2eb7634610799c037ace190ae6a429a64952eea3": {
       "base": {
         "argv": [
@@ -10583,6 +10600,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks generated output at both snapshots. Plugin layout and pin-generation tests inspect the generated artifacts.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "700cd34d1cfaa0a4ea1100133b13236802622b959eaca8796eef0cebf6736aa1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The strict manifest-growth and new-plan checks now precede verification, discussion and receipt checks. The gap-wave regression exercises the admitted path and the refused paths. Replay the configured plugin builder on both revisions to verify delivery.",
       "head": {
         "argv": [
           "--check"
@@ -17051,6 +17085,23 @@
         "stdout": ""
       }
     },
+    "b9e394941ab22909d897f3d20d879317ef67f781f5d455b6d1dd03b8e215117e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The strict manifest-growth and new-plan checks now precede verification, discussion and receipt checks. The gap-wave regression exercises the admitted path and the refused paths. Replay the configured plugin builder on both revisions to verify delivery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b9e5e8750213eab65c5bb11a6b65ef9bf7a0c24fb74356bfaa89ac624f056605": {
       "base": {
         "argv": [
@@ -17935,6 +17986,23 @@
         "stdout": ""
       }
     },
+    "c4a0b1e44d6415789d71a683631f7920ad900d0b76030d8ab0273087cbc509e9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The strict manifest-growth and new-plan checks now precede verification, discussion and receipt checks. The gap-wave regression exercises the admitted path and the refused paths. Replay the configured plugin builder on both revisions to verify delivery.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c5159e03e328127129b93fc49cc1a2ca5332abe342f9011bf7ebcd364e5cdcbc": {
       "base": {
         "argv": [
@@ -18029,6 +18097,23 @@
         "stdout": ""
       },
       "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main. Rebind the same subject and scenarios after regenerating the plugin with pytest replay fixes.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c5f1d81d4712dea652e7c2033ce6ea4645ebda23d36ece7eacbf5545714b389e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The strict manifest-growth and new-plan checks now precede verification, discussion and receipt checks. The gap-wave regression exercises the admitted path and the refused paths. Replay the configured plugin builder on both revisions to verify delivery.",
       "head": {
         "argv": [
           "--check"
@@ -23146,6 +23231,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.context. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fdff45b5943b1da775d00fa0c7d12f2e435e2e6dca5e2984aebd047a7fd40603": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay plugin generation with --check on main at fa7dc530 and the merged routing tree. The shipped filter now includes invocation metadata while retaining other exclusions. Both plugin builds must match their tracked files, including the phase tool checksums after gap-wave integration.",
       "head": {
         "argv": [
           "--check"

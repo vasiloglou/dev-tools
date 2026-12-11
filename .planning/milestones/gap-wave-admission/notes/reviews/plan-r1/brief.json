@@ -1,0 +1,25 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-11T20:10:44.738450+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/gap-wave-admission-plan.md",
+      "sha256": "1d7d01609757e13e831f9220bf8321c773760bf904fa3e3c6c898745229d4754"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/phase-1-spec.md",
+      "sha256": "f747f4501c56755c8055a2706d75cca4ae74b35393b82157c191433ff15636a6"
+    }
+  ],
+  "head": "303aa999eaf7d43984341a7221deb2fad9695b1f",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can this plan admit the reported workflow, preserve historical replay and reject unrelated changes with measurable CLI evidence?",
+  "subject": "plan",
+  "version": 1
+}
