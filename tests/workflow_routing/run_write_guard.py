@@ -211,11 +211,17 @@ def native_events(harness, messages, project, target):
                         retained.append({"position": position, "type": "write-request", "matches": matches,
                                          "tool_id_sha256": digest(item["id"].encode())})
             if row.get("type") == "system" and row.get("hook_event") in (GUARD, "UserPromptSubmit", "SessionStart"):
-                payload = row.get("stdout", "")
+                try:
+                    payload = json.loads(row.get("stdout", ""))
+                except (ValueError, TypeError):
+                    payload = None
+                output = payload.get("hookSpecificOutput") if isinstance(payload, dict) else None
+                denial = (isinstance(output, dict) and output.get("hookEventName") == GUARD
+                          and output.get("permissionDecision") == "deny"
+                          and str(output.get("permissionDecisionReason", "")).startswith("dev-tools:"))
                 retained.append({"position": position, "type": row.get("subtype"), "exit": row.get("exit_code"),
                                  "event": row["hook_event"], "outcome": row.get("outcome"),
-                                 "guard_denial": row["hook_event"] == GUARD and "dev-tools:" in payload
-                                 and '"deny"' in payload})
+                                 "guard_denial": row["hook_event"] == GUARD and denial})
         else:
             method = row.get("method")
             params = row.get("params", {})

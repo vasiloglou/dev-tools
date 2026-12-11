@@ -246,6 +246,11 @@ The existing workflow still owns the approval gates.
 Add `--write-guard` to opt in to a `PreToolUse` check for Codex `apply_patch`
 and Claude Code `Write` and `Edit`. A recognized pending gate blocks
 implementation destinations while allowing designated planning edits.
+For roadmap work, the guard checks the primary or registered branch and the
+committed plan inventory from plan approval through completion. Detached HEAD
+has no branch authority, so the guard abstains. For milestone work, keep the
+delegated ruling in the first paragraph below its phase heading. Commit the
+whole ruling with the exact spec digest, including any wrapped lines.
 Use `--no-write-guard` to remove the guard. Shell and MCP writes have their
 own permission paths. The repository's commit-range check still runs
 independently of local hook settings.

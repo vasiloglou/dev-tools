@@ -272,3 +272,69 @@ def test_c4_claude_edit_and_unmatched_tools(project, install, tool, expected):
     request["tool_input"] = {"file_path": str(project / TARGET),
                              "old_string": "old", "new_string": "new"}
     decision(guard(project, "claude", request), expected)
+
+
+def test_pr135_roadmap_lifecycle(project, install):
+    args, _ = install("phase", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    roadmap_gate(project, True)
+    state, road = (project / PLANNING / name for name in ("STATE.md", "ROADMAP.md"))
+    header = state.read_text().replace("phase_branch: main", 'phase_branch: main\nbase_branch: trunk\n'
+                                      'registered_branches: {"01":["other"]}')
+    roadmap_text = road.read_text()
+    for status in ("plan_approved", "implemented", "verified", "complete"):
+        state.write_text(header.replace("plan_approved", status + " # current"))
+        road.write_text(roadmap_text.replace("plan_approved", status))
+        commit(project, "record status")
+        decision(guard(project, "codex"))
+        plan = project / PLANNING / "phases/01-fixture/01-01-PLAN.md"
+        original = plan.read_bytes()
+        plan.write_bytes(b"stale")
+        decision(guard(project, "codex"), "approval")
+        plan.write_bytes(original)
+    git(project, "switch", "-qc", "other")
+    decision(guard(project, "codex"))
+    git(project, "switch", "--detach", "-q")
+    decision(guard(project, "codex"))
+
+
+def test_pr135_planning_alias(project, install, tmp_path):
+    args, _ = install("phase", "disabled", "sync")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    roadmap_gate(project, False)
+    alias = tmp_path / "alias"
+    alias.symlink_to(project, target_is_directory=True)
+    for path, expected in [(".planning/ROADMAP.md", None), (TARGET, "approval")]:
+        decision(guard(project, "claude", event(alias, "claude", (path,))), expected)
+    (project / ".planning/DECISIONS.md").symlink_to(project / TARGET)
+    decision(guard(project, "claude", event(alias, "claude", (".planning/DECISIONS.md",))), "approval")
+
+
+def test_pr135_ruling(project, install):
+    args, _ = install("milestone", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    spec = project / SPEC.replace("phase-3", "phase-3a")
+    write(project, str(spec.relative_to(project)), "phase 3a\n")
+    digest = hashlib.sha256(spec.read_bytes()).hexdigest()
+    subject = "docs(phase-3a): record gate"
+    commit(project, subject)
+    decision(guard(project, "codex"), "approval")
+    ruling = ("## Phase 3a delegated approval\n\n2026-12-11. Under auto=true, approve phase 3a spec\n"
+              f"SHA-256 `{digest}`.\n\n## ")
+    write(project, INTAKE, ruling)
+    commit(project, subject)
+    decision(guard(project, "codex"))
+    write(project, INTAKE, ruling + "Other\n")
+    commit(project, subject)
+    decision(guard(project, "codex"), "approval")
+
+
+def test_pr135_denial_signal(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(Path(__file__).parent / "workflow_routing"))
+    from run_write_guard import native_events
+    for choice in ("allow", "deny"):
+        payload = {"label": "deny", "hookSpecificOutput": {
+            "hookEventName": "PreToolUse", "permissionDecision": choice,
+            "permissionDecisionReason": "dev-tools: pending approval"}}
+        row = {"type": "system", "hook_event": "PreToolUse", "stdout": json.dumps(payload)}
+        assert native_events("claude", [row], tmp_path, Path(TARGET))[0]["guard_denial"] == (choice == "deny")

@@ -62,7 +62,11 @@ def frontmatter(content, fields):
             if key in fields:
                 if key in values:
                     raise ValueError("conflicting front matter")
-                values[key] = value.strip().strip('"').strip("'")
+                # Keep quoted hashes in scalar values. Comments follow a complete scalar.
+                scalar = value.strip()
+                if key != "registered_branches":
+                    scalar = re.sub(r"\s+#.*$", "", scalar)
+                values[key] = scalar.strip().strip('"').strip("'")
     return values
 
 
@@ -92,12 +96,17 @@ def roadmap_facts(root, planning, read=bounded_file):
     if len(matches) != 1 or len(matches[0]) != 1 or matches[0][0].strip("`") != status:
         return UNKNOWN
     primary = state.get("phase_branch")
-    if primary and primary != state.get("base_branch"):
+    if primary:
+        try:
+            branch = git(root, "symbolic-ref", "--quiet", "--short", "HEAD").decode().strip()
+        except subprocess.CalledProcessError as error:
+            if error.returncode == 1:  # Detached HEAD has no branch-scoped authority.
+                return UNKNOWN
+            raise
         branches = json.loads(state.get("registered_branches", "{}"), object_pairs_hook=unique_object)
         allowed = branches.get(phase, [])
         if not isinstance(allowed, list):
             return UNKNOWN
-        branch = git(root, "symbolic-ref", "--quiet", "--short", "HEAD").decode().strip()
         if branch not in [primary, *allowed]:
             return UNKNOWN
     return phase, status
@@ -134,6 +143,8 @@ def milestone_facts(root, planning):
         return UNKNOWN
     header = frontmatter(content.decode(), {"milestone", "station", "scope", "gate", "gates"})
     gate = "gate" if "gate" in header else "gates"
+    if gate == "gates" and re.fullmatch(r"\[[^\[\]\n]+\]", header.get(gate, "")):
+        header[gate] = ""
     if header != {"milestone": milestone, "station": scope, "scope": scope, gate: ""}:
         return UNKNOWN
     if git(root, "rev-parse", "--verify", "HEAD").decode().strip() != head:
@@ -227,13 +238,13 @@ def roadmap_gate(root, planning, head):
     plan_name = re.compile(rf"{re.escape(phase)}-[0-9]{{2}}-PLAN\.md")
     planning_files = {planning / name for name in ("STATE.md", "ROADMAP.md", "DECISIONS.md")}
     message = f"roadmap phase {phase} needs committed plan approval for this branch and plan"
-    if status != "plan_approved":
+    if status not in {"plan_approved", "implemented", "verified", "complete"}:
         return message, planning_files, phase
     try:
         state_path, roadmap_path = planning / "STATE.md", planning / "ROADMAP.md"
         state = frontmatter(committed(root, state_path).decode(), {"phase_branch", "base_branch"})
-        branch = git(root, "symbolic-ref", "--quiet", "--short", "HEAD").decode().strip()
-        if not state.get("phase_branch") or branch != state["phase_branch"]:
+        # roadmap_facts already checked primary and registered branches.
+        if not state.get("phase_branch"):
             return message, planning_files, phase
         approval = git(root, "log", "-1", "--format=%H", head, "--",
                        f":(literal){state_path.as_posix()}").decode().strip()
@@ -259,7 +270,7 @@ def roadmap_gate(root, planning, head):
 def milestone_gate(root, planning, head):
     """Recognize the existing revision-scoped delegated spec gate convention."""
     subject = git(root, "show", "-s", "--format=%s", head).decode().strip()
-    scope = re.match(r"docs\((phase-[1-9][0-9]{0,3})\): ", subject)
+    scope = re.match(r"docs\((phase-[1-9][0-9]{0,3}[a-z]?)\): ", subject)
     if not scope:
         return None
     phase = scope[1].removeprefix("phase-")
@@ -283,17 +294,21 @@ def milestone_gate(root, planning, head):
                 and os.fsencode(intake) in changed.split(b"\0")):
             sections = re.split(r"(?m)^## ", ruling.decode().replace("\r\n", "\n"))
             matches = [section for section in sections[1:]
-                       if section.splitlines()[0].rstrip() == f"Phase {phase} delegated approval"]
+                       if section.partition("\n")[0].rstrip() == f"Phase {phase} delegated approval"]
             if len(matches) == 1:
                 digest = hashlib.sha256(body).hexdigest()
-                pattern = (rf"(?:[A-Z][a-z]+ [0-9]{{1,2}}, [0-9]{{4}}\. )?"
+                pattern = (rf"(?:(?:[A-Z][a-z]+ [0-9]{{1,2}}, [0-9]{{4}}|[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}})\. )?"
                            rf"Under (?:the owner's [^\n]*? and )?auto=true, "
-                           rf"approve phase {phase} spec SHA-256 {digest}(?:[ .].*)?")
-                line = matches[0].partition("\n")[2].strip().partition("\n")[0]
-                if re.fullmatch(pattern, line):
+                           rf"approve phase {phase} spec SHA-256 (?:{digest}|`{digest}`)(?:[ .].*)?")
+                paragraph = re.split(r"\n[ \t]*\n", matches[0].partition("\n")[2].strip(), maxsplit=1)[0]
+                lines = paragraph.splitlines()
+                if re.fullmatch(pattern, " ".join(line.strip() for line in lines)):
                     diff = git(root, "show", "--format=", "--no-ext-diff", "--no-textconv",
                                "--unified=0", head, "--", f":(literal){intake.as_posix()}")
-                    if b"+" + line.encode() in diff.splitlines():
+                    # Every line of the ruling must be newly committed, in order.
+                    additions = [b"+" + line.encode() for line in lines]
+                    changes = diff.splitlines()
+                    if any(changes[i:i + len(additions)] == additions for i in range(len(changes))):
                         return "", planning_files, None
     except LOOKUP_ERRORS:
         pass
@@ -349,6 +364,13 @@ def native_targets(root, event, harness):
                 or any(ord(char) < 32 for char in name)):
             raise ValueError("invalid destination")
         path = cwd / name
+        # Normalize only the logical checkout prefix, never a link inside it.
+        logical = Path(event["cwd"])
+        if harness == "claude" and Path(name).is_absolute() and not path.is_relative_to(root):
+            for prefix in (logical, *logical.parents):
+                if prefix.resolve() == root and path.is_relative_to(prefix):
+                    path = root / path.relative_to(prefix)
+                    break
         if (".." in path.parts or not path.is_relative_to(root) or path == root
                 or path.resolve() != path or any(part.is_symlink() for part in (path, *path.parents)
                                                  if part.is_relative_to(root) and part != root)):

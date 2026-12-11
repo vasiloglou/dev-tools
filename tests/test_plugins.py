@@ -303,3 +303,9 @@ def test_installed_issue_and_review_skills_support_local_evidence(plugin):
     review = (skills / "review-pr/SKILL.md").read_text()
     assert review.index("## Offline PR review") < review.index("## 1. Write the brief")
     assert "read the supplied PR diff after opening this skill" in review
+
+
+def test_pr135_plugin_skill_token():
+    for suffix in ("", "/commit-checks/scripts/check.py", "/review-panel/SKILL.md"):
+        rendered = build_plugins.rewrite("{{devtools:skill_root}}" + suffix, "dvtm", "test", {})
+        assert rendered == "$" + "{CLAUDE_PLUGIN_ROOT}/skills" + suffix

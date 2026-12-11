@@ -8840,6 +8840,23 @@
         "stdout": ""
       }
     },
+    "600948bfb3f7ff82c4de8e9c4af8296f2406c8d7e5944ded34d9674bb3f65f05": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the builder on main at 365052c6 and the merged 0.1.95 tree. The shipped filter includes invocation metadata for the two routing skills. Both builds must reproduce their tracked plugins, including GND application and plugin-root references.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "605f3787c5ab6b4a897f54b806d269fe97abfdf12276f8f84568ef5d1ed14ecf": {
       "base": {
         "argv": [

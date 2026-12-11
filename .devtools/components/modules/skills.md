@@ -1367,20 +1367,20 @@ Read worktree-bound context and guard supported native write requests.
 | `unique_object(pairs)` | function | 40 | (no docstring) |
 | `git(cwd, *args)` | function | 47 | (no docstring) |
 | `frontmatter(content, fields)` | function | 56 | Extract unambiguous flat fields from an existing workflow artifact. |
-| `phase_number(value)` | function | 69 | (no docstring) |
-| `roadmap_facts(root, planning, read)` | function | 76 | (no docstring) |
-| `milestone_facts(root, planning)` | function | 106 | (no docstring) |
-| `opt_in(root, harness, script, guard)` | function | 144 | (no docstring) |
-| `event_root(event, script, name)` | function | 171 | (no docstring) |
-| `context(event, harness, script)` | function | 183 | (no docstring) |
-| `commit_file(root, revision, path)` | function | 202 | Read bounded regular blob bytes from a Git revision. |
-| `roadmap_gate(root, planning, head)` | function | 215 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 259 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 303 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 335 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 365 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 410 | (no docstring) |
-| `main()` | function | 414 | (no docstring) |
+| `phase_number(value)` | function | 73 | (no docstring) |
+| `roadmap_facts(root, planning, read)` | function | 80 | (no docstring) |
+| `milestone_facts(root, planning)` | function | 115 | (no docstring) |
+| `opt_in(root, harness, script, guard)` | function | 155 | (no docstring) |
+| `event_root(event, script, name)` | function | 182 | (no docstring) |
+| `context(event, harness, script)` | function | 194 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 213 | Read bounded regular blob bytes from a Git revision. |
+| `roadmap_gate(root, planning, head)` | function | 226 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 270 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 318 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 350 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 387 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 432 | (no docstring) |
+| `main()` | function | 436 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup
@@ -1406,9 +1406,9 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 | `instruction_lines(content)` | function | 292 | Yield byte offsets and content for ordinary Markdown lines. |
 | `section_offsets(agents)` | function | 320 | (no docstring) |
 | `claude_imports(content)` | function | 335 | (no docstring) |
-| `render_guidance(root, config, routes, agents, claude)` | function | 341 | (no docstring) |
-| `atomic_write(path, content, mode)` | function | 398 | (no docstring) |
-| `configure(root, args)` | function | 416 | (no docstring) |
-| `inspect_route(root, args)` | function | 477 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 502 | (no docstring) |
-| `main(argv)` | function | 516 | (no docstring) |
+| `render_guidance(root, config, routes, agents, claude)` | function | 355 | (no docstring) |
+| `atomic_write(path, content, mode)` | function | 412 | (no docstring) |
+| `configure(root, args)` | function | 430 | (no docstring) |
+| `inspect_route(root, args)` | function | 491 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 516 | (no docstring) |
+| `main(argv)` | function | 530 | (no docstring) |

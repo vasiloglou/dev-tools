@@ -825,3 +825,20 @@ def test_installed_resume_contract_precedes_planning_writes(project, install, tm
     takeover = (root / "dev-takeover/SKILL.md").read_text()
     assert "takeover --repo PATH" in takeover
     assert "Use this report in its own tool call and wait for the result" in takeover
+
+
+@pytest.mark.parametrize("text", ["Use ``@AGENTS.md `example` `` for syntax.\n", "```code```\n"])
+def test_pr135_code_spans(project, install, text):
+    args, _ = install("phase", "plugin", "sync")
+    write(project, "CLAUDE.md", text)
+    check_exit(setup(project, "apply", *args), 0)
+    assert (project / "CLAUDE.md").read_text().splitlines().count("@AGENTS.md") == 1
+
+
+def test_pr135_standalone_index(tmp_path):
+    import runpy
+    import shutil
+    target = tmp_path / ".agents/skills/components/scripts"
+    shutil.copytree(ROOT / "skills/components/scripts", target)
+    settings = runpy.run_path(str(target / "rules_check.py"))["SETTINGS"]
+    assert Path(settings["index_script"]) == target / "components_index.py"

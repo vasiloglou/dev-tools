@@ -1908,3 +1908,23 @@ def test_receipt_parser_limits_are_controlled(project, raw):
     assert str(receipt) in result.stderr
     assert "invalid" in result.stderr
     assert receipt.read_bytes() == raw
+
+
+@pytest.mark.parametrize("source_path,destination", [
+    ("skills/phase", ".agents/skills"),
+    ("skills/phase/process-phase/scripts", ".agents/skills/process-phase/scripts"),
+    ("skills/phase/process-phase/scripts/gates.json", ".agents/skills/process-phase/scripts/gates.json"),
+    ("skills", ".agents/skills"),
+    ("skills/dev-handoff", ".agents/skills/dev-handoff"),
+])
+def test_pr135_sync_roots(tmp_path, source_path, destination):
+    root = Path(__file__).resolve().parents[1]
+    entry = {"source": source_path, "dest": destination}
+    if source_path == "skills":
+        entry["values"] = {"planning_dir": ".planning"}
+    result = sync.desired_files(root, {"sync": [entry]}, tmp_path)
+    if source_path.endswith("handoff"):
+        assert b".agents/skills/dev-handoff/scripts/handoff.py" in result[destination + "/SKILL.md"]["data"]
+    else:
+        gates = next(v["data"] for k, v in result.items() if k.endswith("/process-phase/scripts/gates.json"))
+        assert b".agents/skills/process-phase/scripts/phase_tool.py" in gates

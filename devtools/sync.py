@@ -170,15 +170,19 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
         exclude = set(entry.get("exclude", []))
         values, used = entry.get("values", {}), set()
         defaults = {}
-        routed = {"phase", "milestone", "route-roadmap-phase", "workflow-routing", "components"}
         source_parts = Path(entry["source"]).parts
-        if source.is_dir() and len(source_parts) >= 2 and source_parts[0] == "skills" and source_parts[1] in routed:
-            parent = Path(dest).parent.as_posix()
+        if source_parts[:1] == ("skills",):
+            # A workflow directory contains skills directly. Strip the skill
+            # and any selected subpath, preserving nested discovery folders.
+            tail = source_parts[1:]
+            if tail[:1] in (("phase",), ("milestone",)):
+                tail = tail[1:]
+            parent = Path(dest)
+            for _ in tail:
+                parent = parent.parent
             discovery = (".agents/skills", ".codex/skills", ".claude/skills")
-            if any(Path(parent).is_relative_to(base) for base in discovery):
-                defaults["skill_root"] = parent
-            else:
-                defaults["skill_root"] = ".claude/skills"
+            defaults["skill_root"] = (parent.as_posix() if any(parent.is_relative_to(base) for base in discovery)
+                                      else ".claude/skills")
         unset = sorted(k for k, v in values.items() if v == TODO)
         unset += sorted(f"{name}: {k}" for name, block in entry.get("settings", {}).items()
                         for k, v in block.items() if v == TODO)
@@ -187,7 +191,7 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
         if source.is_file():
             if exclude:
                 raise SyncError(f"exclude applies to a directory source, not {entry['source']}")
-            add(dest, fill_tokens(source.read_bytes(), values, entry["source"], used),
+            add(dest, fill_tokens(source.read_bytes(), values, entry["source"], used, defaults),
                 stat.S_IMODE(source.stat().st_mode), entry["source"])
             settings_base = Path(dest).parent
         elif source.is_dir():

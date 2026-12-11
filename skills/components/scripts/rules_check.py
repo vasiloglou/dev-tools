@@ -252,9 +252,9 @@ def load_settings(path: Path) -> dict:
     sibling = Path(__file__).resolve().parents[2] / 'process-phase/scripts/phase_tool.py'
     if sibling.is_file():
         settings['phase_script'] = str(sibling)
-        index = Path(__file__).resolve().with_name('components_index.py')
-        if index.is_file():
-            settings['index_script'] = str(index)
+    index = Path(__file__).resolve().with_name('components_index.py')
+    if index.is_file():
+        settings['index_script'] = str(index)
     if path.is_file():
         loaded = read_settings_file(path)
         unknown = sorted(set(loaded) - set(DEFAULT_SETTINGS))

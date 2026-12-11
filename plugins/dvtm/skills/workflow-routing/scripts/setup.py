@@ -305,7 +305,7 @@ def instruction_lines(content):
         if list_indent and line.startswith(b" " * list_indent):
             ordinary = line[list_indent:]
         marker = re.match(rb" {0,3}(`{3,}|~{3,})([^\r\n]*)", ordinary)
-        if fence is None and marker:
+        if fence is None and marker and not (marker[1].startswith(b"`") and b"`" in marker[2]):
             fence = marker[1]
         elif fence is not None:
             if marker and marker[1][:1] == fence[:1] and len(marker[1]) >= len(fence) and not marker[2].strip():
@@ -334,7 +334,21 @@ def section_offsets(agents):
 
 def claude_imports(content):
     for _, line in instruction_lines(content):
-        line = re.sub(rb"(`+)[^`]*\1", b"", line)
+        # Pair maximal runs of equal length. Shorter runs are code content.
+        spans = list(re.finditer(rb"`+", line))
+        following = {}
+        pairs = {}
+        for mark in reversed(spans):
+            length = len(mark[0])
+            if length in following:
+                pairs[mark.start()] = following[length]
+            following[length] = mark.end()
+        visible, start = [], 0
+        for mark in spans:
+            if mark.start() >= start and mark.start() in pairs:
+                visible.append(line[start:mark.start()])
+                start = pairs[mark.start()]
+        line = b" ".join([*visible, line[start:]])
         yield from re.finditer(rb"(?<![\w@/])@(?:\./)?AGENTS\.md(?![\w./-])", line)
 
 

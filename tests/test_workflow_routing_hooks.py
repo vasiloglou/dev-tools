@@ -265,13 +265,15 @@ def test_b5_roadmap_binds_state_to_worktree(project, install, tmp_path, variant)
     assert context["gate"] == ("context_approved" if variant in ("active", "sibling") else "unknown")
 
 
-@pytest.mark.parametrize("variant", ["bound", "missing", "stale", "duplicate", "scope", "edited", "prose"])
+@pytest.mark.parametrize("variant", ["bound", "inline", "missing", "stale", "duplicate", "scope", "edited", "prose"])
 def test_b5_milestone_revision_and_scope(project, install, variant):
     args, _ = install("milestone", "plugin", "disabled")
     check_exit(setup(project, "apply", *args), 0)
     record = ".planning/milestones/example/013-phase-2.md"
     write(project, record, "---\nmilestone: example\nstation: phase-2\nscope: phase-2\n"
           "gate:\n  command: 'fixture'\n  exit: 0\n---\nPRIVATE-PLAN-CANARY\n")
+    if variant == "inline":
+        write(project, record, (project / record).read_text().split("gate:")[0] + "gates: [A]\n---\n")
     if variant == "duplicate":
         write(project, record.replace("013", "014"), (project / record).read_text())
     subject = "feat(phase-1): fixture" if variant == "scope" else "feat(phase-2): fixture"
@@ -282,9 +284,9 @@ def test_b5_milestone_revision_and_scope(project, install, variant):
         (project / record).write_text("Approved in prose\n")
     context = facts(callback(project))
     assert context["workflow"] == "milestone"
-    assert context["phase"] == ("phase-2" if variant == "bound" else "unknown")
-    assert context["gate"] == ("recorded" if variant == "bound" else "unknown")
-    if variant == "bound":
+    assert context["phase"] == ("phase-2" if variant in ("bound", "inline") else "unknown")
+    assert context["gate"] == ("recorded" if variant in ("bound", "inline") else "unknown")
+    if variant in ("bound", "inline"):
         assert context["milestone"] == "example"
         assert context["revision"] == git(project, "rev-parse", "HEAD")
 

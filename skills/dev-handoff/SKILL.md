@@ -17,7 +17,7 @@ skill. Identify the branch, hand-off level and actions still needing
 authorization. Gather read-only evidence and finish with that report. Respect
 any holds on changes, commits and transfers in execution requests as well.
 
-The script is `.claude/skills/dev-handoff/scripts/handoff.py`, run with `python3`
+The script is `{{devtools:skill_root}}/dev-handoff/scripts/handoff.py`, run with `python3`
 from the project root; below, `<tool>` is that script. It needs only Python and
 git, commits and pushes nothing, and copies files only with `--yes`. Levels, the
 kinds of ignored files, a phase or milestone in progress and the project's

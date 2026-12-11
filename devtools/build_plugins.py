@@ -55,7 +55,7 @@ def version() -> str:
     return text
 # The defaults a plugin's skill text is written with.
 VALUES = {
-    "skill_root": ".claude/skills","planning_dir": ".planning"}
+    "skill_root": "${CLAUDE_PLUGIN_ROOT}/skills", "planning_dir": ".planning"}
 # Inside a skill folder: eval sets and Codex's own metadata, which a Claude Code plugin does not read.
 EXCLUDE = {"evals", "agents"}
 SKIP = {"__pycache__", ".DS_Store"}
@@ -138,10 +138,10 @@ REWRITES = [
      f"`{PROJECT_RULES}` exists in the project\\1"),
     (r"`references/project\.md` beside the(\s+)process-phase skill", f"`{PROJECT_RULES}`"),
     (r"`references/project\.md`\s+beside the process-phase skill", f"`{PROJECT_RULES}`"),
-    (r"(?:\.claude/skills/process-phase/|\.\./process-phase/)?references/project\.md", PROJECT_RULES),
+    (r"(?:(?:\.claude|\$\{CLAUDE_PLUGIN_ROOT\})/skills/process-phase/|\.\./process-phase/)?references/project\.md", PROJECT_RULES),
     (r"`project\.md`", f"`{PROJECT_RULES}`"),
     (r"`(\w+)\.settings\.json`(\s+)beside the script", r"`.devtools/\1.settings.json`\2in the project"),
-    (r"(?:\.claude/skills/[\w-]+/)?(?<![\w.}-])scripts/(\w+)\.settings\.json", r".devtools/\1.settings.json"),
+    (r"(?:(?:\.claude|\$\{CLAUDE_PLUGIN_ROOT\})/skills/[\w-]+/)?(?<![\w.}-])scripts/(\w+)\.settings\.json", r".devtools/\1.settings.json"),
     (r"\.devtools/bin/dvt-python", r"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python"),
     (r"skills/phase/pytest/phase_selection\.py", "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/pytest/phase_selection.py"),
     (r"\.claude/skills/(process-phase|phase-tests|components|coders|start-milestone|process-milestone|review-pr|handle-issue|dev-handoff|dev-takeover|disk-cleanup|workflow-routing|route-roadmap-phase)\b",
