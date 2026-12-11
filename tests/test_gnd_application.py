@@ -338,6 +338,22 @@ def test_output_guard(run_app, case, diagnostic):
     assert_error(proc, 2, diagnostic)
 
 
+@pytest.mark.parametrize("band", ["false", "0.0", "true", "1.0"])
+def test_exit_band_requires_integer(run_app, band):
+    proc = run_app(band, code="""
+        import json, sys
+        from unittest.mock import patch
+        import select_number as app
+        band = json.loads(sys.argv[1])
+        number = 15 if band else 17
+        report = app.select_number(number)["report"]
+        report["exit_code"] = band
+        with patch("gnd.api.transition", return_value=report):
+            raise SystemExit(app.main([str(number)]))
+    """)
+    assert_error(proc, 2, "exit code")
+
+
 @pytest.mark.parametrize("url,revision", [
     (GND_REPO, "0" * 40),
     ("https://example.org/other", GND_COMMIT),

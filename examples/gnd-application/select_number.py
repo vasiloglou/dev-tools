@@ -100,6 +100,9 @@ def main(argv, *, providers=None, model_path: Path = MODEL):
     try:
         with cli_diagnostics():
             report = select_number(number, providers=providers, model_path=model_path)["report"]
+        if type(report["exit_code"]) is not int:
+            print("GND error: expected an integer exit code", file=sys.stderr)
+            return 2
         verdict = report["outcome"], report["exit_code"]
         if verdict == ("violated", 1):
             print("GND violated", file=sys.stderr)
