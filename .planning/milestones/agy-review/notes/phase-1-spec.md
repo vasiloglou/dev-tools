@@ -1,6 +1,6 @@
 # Phase 1 · Verify Antigravity review packets
 
-Awaiting plan review, plan gate and phase ruling. No code for this phase yet.
+Approved by delegated ruling (auto=true) on 2026-12-11 after 001-plan. D1, D2 and D3 confirmed.
 
 ## 2. Provenance
 
