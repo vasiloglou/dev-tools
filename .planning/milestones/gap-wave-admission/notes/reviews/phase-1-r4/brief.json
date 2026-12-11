@@ -1,0 +1,91 @@
+{
+  "base": "303aa99",
+  "base_commit": "303aa999eaf7d43984341a7221deb2fad9695b1f",
+  "claims": [],
+  "created": "2026-12-11T20:37:32.581872+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/phase-1-r4/diff.patch",
+      "sha256": "ee5120137e5d0cb1d912e7dcb49d74106c23fb8ec951ee1c5368b46e0d80e2d4"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "76f2b8908a20c4be0610980c72c1c744ceec1b46e0f9b90a5d1d52fe6168c988"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "e88501eb5e0a2e1b12508f2e9f254e47b670faeba91a6d262e3ab0a8a13d50ba"
+    },
+    {
+      "path": ".devtools/components/receipts/2070a74be9b9471bb81804790dfa2495.json",
+      "sha256": "954e7842779394400f71507f97ebe68e5c10df3d31c29e75b667de9576bfaa95"
+    },
+    {
+      "path": ".devtools/components/receipts/42eded473ced4a92a6a00e9daae383ce.json",
+      "sha256": "e79fbefbe2516c41a53f963e8bfc1aab1d4c8c616c0203c2f6b2f0deceaea718"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "cea29b2926e243a30331954623a1887989aabe89e8420c40fa92f47550591b03"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "fa4d41cfe3c4259a2b12c4198a0d6406a70a6d45ff5e76e055968e83a48c8594"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "d9b5403a112bb43de6f8c4c685b06ddd10dc3ada6de1ebe630d42919b4557045"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "840f6072cd928279e9ecb3dca403509c725706d143beb1d381bd58c58e078c1f"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "ffa34be7183aa179ec909086094614c2ec3363898a14921cbce929e8116ace90"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "d9cf75da2a4205e193da4d8290ab1e19eaec4805fb031f9e21a3fc3482143ca9"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "ffa34be7183aa179ec909086094614c2ec3363898a14921cbce929e8116ace90"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/implement.md",
+      "sha256": "4dfad0da3d718f12dba61e3b516b455b3af9bfff564ab6c01ee947a1e115af9c"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "721b8aafcd897d6cf9ed41deaa1de8652665d4b831f4065d502b2127962c2511"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "410cb588f78031691a5b9f57caa7b3f2a19e30620b5f9d4f411df65100041cbf"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "721b8aafcd897d6cf9ed41deaa1de8652665d4b831f4065d502b2127962c2511"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "9b3fec47749540caee73245d98ba1de8c126cbc467108b3d4ca65689eb1a7bd1"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/phase-1-spec.md",
+      "sha256": "f747f4501c56755c8055a2706d75cca4ae74b35393b82157c191433ff15636a6"
+    }
+  ],
+  "head": "684c7277ec171073398aca6395748cabedc3678d",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/gap-wave-admission/notes/phase-1-spec.md (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Review the final issue #129 diff. Prior review F1 showed that a required receipt absent in both Git trees escaped validation. Does the repaired admission check reject that case while accepting unchanged receipts and approved gap waves? Report concrete remaining defects against the spec.",
+  "subject": "phase",
+  "version": 1
+}
