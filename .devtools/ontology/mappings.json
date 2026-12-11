@@ -541,18 +541,18 @@
     ],
     "evidence": [
       {
-        "end": 2505,
+        "end": 2619,
         "path": "skills/milestone/process-phase/scripts/review_tool.py",
-        "sha256": "52efd0aaf4c9ee6f6715c92ce477098918d9f6cb370569377187c27e27f1a69e",
-        "start": 2493
+        "sha256": "8993c70bed7f8d22848d07d28326dde4f3433de801d85b54433905be49580a0a",
+        "start": 2607
       }
     ],
     "id": "review.rounds",
     "relation": "owns",
     "responsibility": "review.independent_rounds",
-    "review_sha256": "7cb1bc0fd37786afec76a4d3398e37b09677735d1cd106ef04362de087ac50cd",
+    "review_sha256": "e6074aadec172b02a95cb57c9efb458b91e5480fed176f27f59f9944a935cb9b",
     "reviewer": "vasiloglou",
-    "ruling": "issue-129-refresh-review.rounds"
+    "ruling": "agy-cli-review.rounds-1"
   },
   {
     "assertion": "Survey and reconcile copies of development tooling delivered to consumer projects.",

@@ -109,19 +109,22 @@ are prose.
   launch. The background watcher checks again before dispatch. Codex requires
   its existing CLI login.
 - **Explicit provider routes.** Use `--reviewer kimi`, `glm`, `qwen`,
-  `gemini`, or `deepseek` to send only the listed, digest-verified text to one reviewer. These routes
-  have no checkout tools. Kimi Code and Gemini CLI run from private temporary
-  profiles. GLM uses the Z.ai Coding Plan API with `ZAI_API_KEY`. Qwen and
+  `agy`, or `deepseek` to send only the listed, digest-verified text to one reviewer.
+  Kimi Code and Antigravity CLI run from private temporary directories.
+  GLM uses the Z.ai Coding Plan API with `ZAI_API_KEY`. Qwen and
   DeepSeek use OpenRouter with `OPENROUTER_API_KEY`. Supply secrets through the invoking
   environment. The helper does not read a repository dotenv file or record keys.
 - **Effort and identity.** Kimi `k3.1-pro`, GLM `glm-5.4`, Qwen
-  `qwen/qwen4-max`, Gemini `gemini-3.1-pro-preview`, and DeepSeek
-  `deepseek/deepseek-v4.1-flash-1017` use the provider's `high` setting. These routes reject missing serving-model evidence, model
-  substitutions and responses without a terminal verdict. `max_review_effort =
+  `qwen/qwen4-max`, Antigravity CLI `gemini-4-neon-high`, and DeepSeek
+  `deepseek/deepseek-v4.1-flash-1017` use the provider's `high` setting. These routes
+  require model evidence and a terminal verdict. Antigravity records the model selected
+  in the CLI's init event and the effort requested in the launch arguments.
+  `max_review_effort =
   "high"` also caps Codex and Claude in the project. An empty setting retains
   legacy defaults for those two routes.
 - **Run evidence.** `--wait` keeps the runner in the foreground. The reviewer
-  response goes to `review.md` and diagnostics go to `review.log`. For packet
+  response goes to `review.md` and failure summaries go to `review.log`.
+  Antigravity's raw stderr stays private. For packet
   reviewers, `run.json` records the route, requested and observed model, and the
   request or session effort control. Failed routes cannot complete a round.
 
@@ -129,10 +132,23 @@ Plugin settings live in `.devtools/review_tool.settings.json`. A synced
 runner reads its adjacent `review_tool.settings.json`. The settings are
 `reviewer` (default `auto`), `codex_model`, `codex_effort` (default `high`),
 `claude_model` (default `opus`), `kimi_model`, `glm_model`, `qwen_model`,
-`gemini_model`, `deepseek_model`, `max_review_effort`, and `timeout_minutes` (default 60).
+`agy_model`, `deepseek_model`, `max_review_effort`, and `timeout_minutes` (default 60).
 Set a model explicitly before selecting a packet reviewer. Use
 `reviewer --reviewer <name>` to check model selection and `run --dry-run` to
 print the launch recipe without contacting a provider.
+
+For Antigravity, use the existing CLI OAuth login with stock settings. The
+helper supplies only `HOME`, `PATH` and a private `TMPDIR`. It refuses ambient
+instructions, hooks, agents, plugins and configured MCP servers before launch.
+The sandboxed packet agent allows `finish` and denies file, command, URL and MCP
+actions. The helper rejects any observed action and accepts one successful review
+from the expected conversation with `dvt-review` identified in the init event.
+These controls operate at the CLI boundary.
+
+Migrate `--reviewer gemini` to `--reviewer agy` and replace
+`gemini_model` with `"agy_model": "gemini-4-neon-high"`. Historical rounds
+remain readable through `status`. In panels, both profiles request high effort
+and the new Antigravity route requires fresh qualification.
 
 ## The findings ledger
 

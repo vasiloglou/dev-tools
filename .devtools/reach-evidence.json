@@ -748,6 +748,23 @@
         "stdout": ""
       }
     },
+    "0772c14616ff151c2cf02be06501ebd0b317d1de726c886ecd851f1980d372e6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "077b7ec880f377fa6f9c919215032d1c9fef4f5fb5c7c43dedc9c97841f90596": {
       "base": {
         "argv": [
@@ -1292,6 +1309,23 @@
         "stdout": ""
       }
     },
+    "0f72b48a8777fd8d82ddb9b4d312be9e5c0729131f79c3ae99b894d13d749491": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Reuse the terminal verdict check. test_agy_stream rejects a missing verdict and test_agy_packet checks digest binding. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0f7a8783dc3f51a3f4d18526584fca96844989b43856abfc135511a819a42c33": {
       "base": {
         "argv": [
@@ -1318,6 +1352,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0f85f471937319abf5210cf451757a14bcd6c2ee03467e37219b9ca6fb8a0ca3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Extract duplicate-field rejection for both JSON readers. The panel wire controls and test_agy_stream exercise ambiguity. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -1760,6 +1811,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_gate:pinned_locations directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "155763db024be006248fbeecb590b7cc1b578fe7710aab16c12e8af3aae3a39b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Remove the retired CLI authentication and profile writer. test_agy_profile checks stock settings and ambient refusals. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -2253,6 +2321,40 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "19f01f1c04beb35a956239b908e7ec0b2a3e1f792a3f453cbb50486db3a59623": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Reuse the terminal verdict check. test_agy_stream rejects a missing verdict and test_agy_packet checks digest binding. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1a2b184a8eb4873e1a06696476b403455ad0745d519a518d43ef5a1961df7bd0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replace the old seat and explicit replacement driver. test_agy_panel rejects retired seats, endpoints and model pins. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -4386,6 +4488,23 @@
         "stdout": ""
       }
     },
+    "31baa9b651677fadb69f88ac9a73ab8845698f9e2da7529ee74b2cace2507935": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "31be27c648fbbcd3c246522756ed9be7d86049a8a289226381ebd923a4b55e35": {
       "base": {
         "argv": [
@@ -4905,6 +5024,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "38a1e15fc78147fcf156fae9911fd586ab5623bace49f95a6e34ddaae2c76e10": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -6044,6 +6180,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "45307f7993227936597e3ed9131193b5d46e14e0dc79dd3ae9584c7dd80f3369": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -7854,6 +8007,23 @@
         "stdout": ""
       }
     },
+    "57105f89b366a0ad643bf77efdaec7f938babcc1bcb3eec24e51e83430729080": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Extract duplicate-field rejection for both JSON readers. The panel wire controls and test_agy_stream exercise ambiguity. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5732353f913c9421b5f3021bd07f64201fbc48d0ee9c09dc185918837be7fab8": {
       "base": {
         "argv": [
@@ -9333,6 +9503,23 @@
         "stdout": ""
       }
     },
+    "64f2308ad59e3ed51f3af55945368df59d87e7793ac0f8b091235c192ce32881": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6513525339d88000ff4b6a49a8715f5661f1159a4f4f27a7d770da64a0ab9427": {
       "base": {
         "argv": [
@@ -10472,6 +10659,23 @@
         "stdout": ""
       }
     },
+    "71366b820819acc359dea5fc7a0e3ce4b345d82cebe2ca73675e43a16c82146f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "719848ddeb1d5cbb745558794431ec491d9fee3260864fee827fb7ae0ce22241": {
       "base": {
         "argv": [
@@ -11577,6 +11781,23 @@
         "stdout": ""
       }
     },
+    "7be2c1baf1d95a421a1ad412b44b51624de289047ea863fdce4a0daff1397612": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replace the old plan flags with the restricted agy agent for both profiles. test_agy_panel checks both recipes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7bf3a05308a4bc886c27c3a76b25e55b49432f76841c52a1be597eee9fd0f0d8": {
       "base": {
         "argv": [
@@ -11756,6 +11977,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.context. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7d4e05a239e02f7b628c2261c3c225dfc1eb431eab955a6c3fe537c8b7babe00": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -14994,6 +15232,23 @@
         "stdout": ""
       }
     },
+    "a3baa26c204cf3956f12b6b435c30696c84e0d19745760abded798f6d0aa1116": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replace the old plan flags with the restricted agy agent for both profiles. test_agy_panel checks both recipes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a3cab116da4320c334b801423bfebb6477b3114a175f971076c1fdeac920f7ba": {
       "base": {
         "argv": [
@@ -16210,6 +16465,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b1f8a5a3d618f5b421aaf53be4e70063675c150b4e4644417c6a5f9032602a09": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -18241,6 +18513,23 @@
         "stdout": ""
       }
     },
+    "c96454708375cfef695cf4511c60c8fc1ec401edec50534ff9b01e9371de95eb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c96adae439dc5cf6c4d2381b074c543c59616e86dcb91039fb3d09c0b86bf7df": {
       "base": {
         "argv": [
@@ -18836,6 +19125,23 @@
         "stdout": ""
       }
     },
+    "d0081df569e608d6249b4fdace2cce7b11e70055c444984bd0706edae94a20e3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d066a32d68dd44c8e6f69528f008b2eaf67d85cd5b468627c8c50681aeab065b": {
       "base": {
         "argv": [
@@ -19329,6 +19635,23 @@
         "stdout": ""
       }
     },
+    "d580a1524f9c41b45312e15de608254ffb207ac1caa54a2f99fd82ca5a042b06": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replace the old seat and explicit replacement driver. test_agy_panel rejects retired seats, endpoints and model pins. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d59c7316c1021b624479d970c28c7590bfc467fc309443db37776332a021fdad": {
       "base": {
         "argv": [
@@ -19567,6 +19890,23 @@
         "stdout": ""
       }
     },
+    "d855c95fba2744f13f1f20fd0907336c2220e33fd00aba965db45c231d8b39a2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Preserve earlier credit while excluding the retired default from new stamps. Checked with test_coders.py. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d85c8451f3846573ef1c0cf8519c7048659ea57e3270250c4a569f14a86584f2": {
       "base": {
         "argv": [
@@ -19771,6 +20111,23 @@
         "stdout": ""
       }
     },
+    "d9b6be5c5474712966e4a968ae18d78c887300c75c6e533cc1138f494dd0125a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "da4d5a504de8c6a23c0ae1e6a7d9df44b83b80e4114e2c7ed238b366e539d610": {
       "base": {
         "argv": [
@@ -19890,6 +20247,23 @@
         "stdout": ""
       }
     },
+    "dc2cc5511f93d19cf783e42e605d0397a99a723bc7d2cb455d71400922c295fc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Reuse the terminal verdict check. test_agy_stream rejects a missing verdict and test_agy_packet checks digest binding. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dc8454f964b07116918966f4bbff21344fc3a70b34083ac1977ac27a0fb457e7": {
       "base": {
         "argv": [
@@ -19916,6 +20290,23 @@
         "stdout": ""
       },
       "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dd5b99caf246f0f1efaf7efdb372fcad99938e2663ee452cea5e3824c1a90f63": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Remove the retired CLI authentication and profile writer. test_agy_profile checks stock settings and ambient refusals. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -20324,6 +20715,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e36b08c183802e705b14e9f3e210af535f5795a21db7445e7b5709a3810672ed": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -21080,6 +21488,23 @@
         "stdout": ""
       }
     },
+    "ec6e9a8bf638a4a52bd397c46dd9c5a0e09ece3585c8c48e5921d32ba1e2f3b5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "eccb0429824eff4f468076abc3065468c5ae78573198090393f367431eacfc53": {
       "base": {
         "argv": [
@@ -21293,6 +21718,23 @@
         "stdout": ""
       },
       "disposition": "Building plugins copies the analyzer without invoking inference. The focused analyzer tests and five published witness rows exercise the changed inference paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ef5071c50cfd14831054fd291e5c3b2626da0c493fc0b03f5172396f3986366a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Reuse the terminal verdict check. test_agy_stream rejects a missing verdict and test_agy_packet checks digest binding. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"
@@ -22194,6 +22636,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f7f553f0ab3976164def653f30bab9ce915ced672e02d9ef4d073b932273b772": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
       "head": {
         "argv": [
           "--check"

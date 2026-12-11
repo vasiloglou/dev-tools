@@ -5,7 +5,11 @@ description: Review one pinned diff or named artifact with a seven-seat read-onl
 
 # Review Panel
 
-Use this skill for a neutral second opinion over one pinned input. Choose Light for a short advisory review or Full for gate-bearing work. The roster is Codex, Claude, Kimi, GLM, Qwen Max, Gemini and DeepSeek. Every seat receives the same frozen authorized packet, cannot edit or run tools, and stays at high effort or lower.
+Use this skill for a neutral second opinion over one pinned input. Choose Light for a short advisory review or Full for gate-bearing work. The roster is Codex, Claude, Kimi, GLM, Qwen Max, Antigravity CLI and DeepSeek. Every seat receives the same frozen authorized packet under the route's read-only controls and stays at high effort or lower.
+
+The Antigravity seat is `agy` with route identity `https://antigravity.google`.
+Both profiles pin `gemini-4-neon-high` and request high effort. Qualify this pin
+before use, including when `agy` is an explicit CLI replacement for another seat.
 
 ## Run
 
