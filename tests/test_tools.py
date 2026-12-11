@@ -4694,22 +4694,119 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
     succeeds(*implement)
 
 
-def test_ordinary_wave_refuses_verification_and_discussion_edits(project):
-    first, _ = admitted_project(project)
+def accept_plain_wave(project, number, plan):
+    """Admit, audit and accept one wave whose candidate is its own base; commit the evidence."""
     base = git_in(project, "rev-parse", "HEAD")
-    assert phase(project, "wave-start", "01", "1")[0] == 0
-    assert phase(project, "dedup-audit", "01-01", "--base", base, "--candidate", base, "--driver", "codex")[0] == 0
-    assert phase(project, "wave-accept", "01", "1", "--candidate", base)[0] == 0
+    code, env = phase(project, "wave-start", "01", number)
+    assert code == 0, env
+    assert phase(project, "dedup-audit", plan, "--base", base, "--candidate", base, "--driver", "codex")[0] == 0
+    code, env = phase(project, "wave-accept", "01", number, "--candidate", base)
+    assert code == 0, env
     commit(project)
+    return base
+
+
+def test_ordinary_wave_refuses_verification_and_discussion_edits(project):
+    """Issue #134 2b: append-only edits to the phase's planning notes are admitted between waves."""
+    first, _ = admitted_project(project)
+    inventory = first.with_name("01-INVENTORY.md")
+    inventory.write_text("# Inventory\n")
+    commit(project)
+    accept_plain_wave(project, "1", "01-01")
     accepted = git_in(project, "rev-parse", "HEAD")
-    for name in ("01-VERIFICATION.md", "01-DISCUSSION-LOG.md"):
-        with first.with_name(name).open("a") as artifact:
-            artifact.write("Ordinary wave supervisor note.\n")
+
+    def start(edit):
         commit(project)
         code, env = phase(project, "wave-start", "01", "2")
-        assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
         git_in(project, "reset", "--hard", accepted)
-    assert phase(project, "wave-start", "01", "2")[0] == 0
+        return code, env
+
+    with first.with_name("01-VERIFICATION.md").open("a") as artifact:
+        artifact.write("Ordinary wave supervisor note.\n")
+    code, env = start("verification")
+    assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
+    notes = [first.with_name(f"01-{suffix}.md") for suffix in ("CONTEXT", "TESTS", "INVENTORY", "DISCUSSION-LOG")]
+    for note in notes:
+        assert note.is_file(), note
+        note.write_bytes(b"Rewritten.\n" + note.read_bytes())
+        code, env = start(f"rewrite {note.name}")
+        assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", (note.name, env)
+    for note in notes:
+        with note.open("a") as artifact:
+            artifact.write("Appended between waves.\n")
+    commit(project)
+    code, env = phase(project, "wave-start", "01", "2")
+    assert code == 0, env
+
+
+def test_owner_override_waives_planning_only_branch_movement(project):
+    """Issue #134 1: --override DEC-NNN waives 'phase branch moved' for planning and test paths only."""
+    first, module = admitted_project(project)
+    accept_plain_wave(project, "1", "01-01")
+    accept_plain_wave(project, "2", "01-02")
+    accepted = git_in(project, "rev-parse", "HEAD")
+    implement = ("advance", "--to", "implemented")
+    moved = "dedup: phase branch moved after reviewed integration"
+    roadmap = project / ".planning/ROADMAP.md"
+    lock = first.with_name("01-TESTLOCK.json")
+    test = project / "tests/acceptance/p01_scan/test_extra.py"
+    register = project / ".planning/DECISIONS.md"
+
+    def planning_edit():
+        roadmap.write_text(roadmap.read_text() + "\n<!-- renamed contract row -->\n")
+        test.parent.mkdir(parents=True, exist_ok=True)
+        test.write_text("def test_extra(): pass\n")
+        assert phase(project, "testlock", "--phase", "01", "--write")[0] == 0
+        register.write_text(register.read_text() + "| DEC-002 | Owner waives the planning-only movement |\n")
+        commit(project)
+
+    planning_edit()
+    code, env = phase(project, *implement, "--override", "DEC-001")
+    assert code == 0, env
+    assert env["data"]["override"] == "DEC-001"
+    assert env["data"]["moved_override"]["paths"] == sorted([
+        ".planning/DECISIONS.md", ".planning/ROADMAP.md", ".planning/phases/01-scan/01-TESTLOCK.json",
+        "tests/acceptance/p01_scan/test_extra.py"]), env
+    assert any(moved in w for w in env["data"]["warnings"]), env
+    text = (project / ".planning/STATE.md").read_text()
+    recorded = json.loads(next(l for l in text.splitlines() if l.startswith("dedup_moved_overrides:"))
+                          .split(":", 1)[1])
+    assert recorded["01"][0]["dec"] == "DEC-001" and recorded["01"][0]["from"] == accepted, recorded
+    git_in(project, "reset", "--hard", accepted)
+
+    planning_edit()
+    code, env = phase(project, *implement)
+    assert code == 1 and moved in env["data"]["hard"], env
+    code, env = phase(project, *implement, "--override", "DEC-999")
+    assert code == 1 and env["error"]["code"] == "UNKNOWN_DEC", env
+
+    module.write_text("def run():\n    return 9\n")
+    commit(project)
+    code, env = phase(project, *implement, "--override", "DEC-001")
+    assert code == 1 and moved in env["data"]["hard"], env
+    assert "dedup_moved_overrides" not in (project / ".planning/STATE.md").read_text()
+
+
+@pytest.mark.parametrize("amended", ["unadmitted", "accepted"])
+def test_unadmitted_plan_can_be_amended_and_reapproved(project, amended):
+    """Issue #134 2a: re-approve an edited plan whose wave is not admitted; accepted waves stay fixed."""
+    first, module = admitted_project(project)
+    base = accept_plain_wave(project, "1", "01-01")
+    plan = first if amended == "accepted" else first.with_name("01-02-PLAN.md")
+    plan.write_text(plan.read_text() + "\nAmended: the track also updates the callers of run().\n")
+    commit(project)
+    code, env = phase(project, "advance", "--to", "gaps_found")
+    assert code == 0, env
+    code, env = phase(project, "dedup-init", "01", "--gap-plan", plan.name.removesuffix("-PLAN.md"), "--base", base)
+    assert code == 0, env
+    code, env = phase(project, "advance", "--to", "plan_approved", "--override", "DEC-001")
+    assert code == 0, env
+    commit(project)
+    code, env = phase(project, "wave-start", "01", "2")
+    if amended == "unadmitted":
+        assert code == 0, env
+    else:
+        assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
 
 
 def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
