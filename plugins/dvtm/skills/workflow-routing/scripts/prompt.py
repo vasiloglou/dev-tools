@@ -86,7 +86,7 @@ def roadmap_facts(root, planning, read=bounded_file):
     status = state.get("phase_status", "")
     if phase in ("", "00") or status not in ROADMAP_STATUS:
         return UNKNOWN
-    roadmap = read(root, planning / "ROADMAP.md").decode()
+    roadmap = read(root, planning / "ROADMAP.md").decode().replace("\r\n", "\n")
     sections = re.split(r"^## ", roadmap, flags=re.M)
     matches = []
     for block in sections[1:]:
@@ -103,12 +103,18 @@ def roadmap_facts(root, planning, read=bounded_file):
             if error.returncode == 1:  # Detached HEAD has no branch-scoped authority.
                 return UNKNOWN
             raise
-        branches = json.loads(state.get("registered_branches", "{}"), object_pairs_hook=unique_object)
-        allowed = branches.get(phase, [])
-        if not isinstance(allowed, list):
-            return UNKNOWN
-        if branch not in [primary, *allowed]:
-            return UNKNOWN
+        if branch != primary:
+            # An empty registration list cannot invalidate the primary branch.
+            raw = state.get("registered_branches", "")
+            try:
+                branches, end = json.JSONDecoder(object_pairs_hook=unique_object).raw_decode(raw)
+            except ValueError:
+                return UNKNOWN
+            if not isinstance(branches, dict) or not re.fullmatch(r"\s*(?:#.*)?", raw[end:]):
+                return UNKNOWN
+            allowed = branches.get(phase, [])
+            if not isinstance(allowed, list) or branch not in allowed:
+                return UNKNOWN
     return phase, status
 
 
@@ -292,24 +298,29 @@ def milestone_gate(root, planning, head):
         ruling = commit_file(root, head, intake)
         if (bounded_file(root, spec) == body and bounded_file(root, intake) == ruling
                 and os.fsencode(intake) in changed.split(b"\0")):
-            sections = re.split(r"(?m)^## ", ruling.decode().replace("\r\n", "\n"))
-            matches = [section for section in sections[1:]
-                       if section.partition("\n")[0].rstrip() == f"Phase {phase} delegated approval"]
+            text = ruling.decode().replace("\r\n", "\n")
+            headings = list(re.finditer(r"(?m)^## (.*)$", text))
+            matches = [match for match in headings
+                       if match[1].rstrip() == f"Phase {phase} delegated approval"]
             if len(matches) == 1:
                 digest = hashlib.sha256(body).hexdigest()
                 pattern = (rf"(?:(?:[A-Z][a-z]+ [0-9]{{1,2}}, [0-9]{{4}}|[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}})\. )?"
                            rf"Under (?:the owner's [^\n]*? and )?auto=true, "
                            rf"approve phase {phase} spec SHA-256 (?:{digest}|`{digest}`)(?:[ .].*)?")
-                paragraph = re.split(r"\n[ \t]*\n", matches[0].partition("\n")[2].strip(), maxsplit=1)[0]
+                start = matches[0].end()
+                body_start = re.match(r"(?:[ \t]*\n)*", text[start:]).end() + start
+                paragraph = re.split(r"\n(?:[ \t]*\n|## )", text[body_start:], maxsplit=1)[0]
                 lines = paragraph.splitlines()
                 if re.fullmatch(pattern, " ".join(line.strip() for line in lines)):
                     diff = git(root, "show", "--format=", "--no-ext-diff", "--no-textconv",
                                "--unified=0", head, "--", f":(literal){intake.as_posix()}")
-                    # Every line of the ruling must be newly committed, in order.
-                    additions = [b"+" + line.encode() for line in lines]
-                    changes = diff.splitlines()
-                    if any(changes[i:i + len(additions)] == additions for i in range(len(changes))):
-                        return "", planning_files, None
+                    # Bind added lines by their position in the new blob. A quotation
+                    # elsewhere cannot renew an unchanged delegated approval.
+                    first = text.count("\n", 0, body_start) + 1
+                    for hunk in re.finditer(rb"(?m)^@@ -[0-9,]+ \+([0-9]+)(?:,([0-9]+))? @@", diff):
+                        offset, size = int(hunk[1]), int(hunk[2] or 1)
+                        if offset <= first and first + len(lines) <= offset + size:
+                            return "", planning_files, None
     except LOOKUP_ERRORS:
         pass
     return message, planning_files, None
@@ -365,10 +376,9 @@ def native_targets(root, event, harness):
             raise ValueError("invalid destination")
         path = cwd / name
         # Normalize only the logical checkout prefix, never a link inside it.
-        logical = Path(event["cwd"])
-        if harness == "claude" and Path(name).is_absolute() and not path.is_relative_to(root):
-            for prefix in (logical, *logical.parents):
-                if prefix.resolve() == root and path.is_relative_to(prefix):
+        if not path.is_relative_to(root) and ".." not in path.parts:
+            for prefix in reversed(path.parents):
+                if prefix.resolve() == root:
                     path = root / path.relative_to(prefix)
                     break
         if (".." in path.parts or not path.is_relative_to(root) or path == root

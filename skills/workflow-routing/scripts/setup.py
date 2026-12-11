@@ -72,12 +72,10 @@ def inside(root, path):
 
 def read_object(path):
     try:
-        value = json.loads(path.read_bytes())
+        hooks = runpy.run_path(str(Path(__file__).with_name("hook_setup.py")))
+        return hooks["document"](path.read_bytes(), str(path))
     except (OSError, UnicodeError, ValueError) as error:
         raise InvalidInput(f"cannot read {path}: {type(error).__name__}") from error
-    if not isinstance(value, dict):
-        raise InvalidInput(f"expected an object in {path}")
-    return value
 
 
 def read_config(root):
@@ -295,15 +293,16 @@ def instruction_lines(content):
     offset = 0
     list_indent = 0
     for line in content.splitlines(keepends=True):
-        ordinary = line
-        if fence is None and line.strip():
-            item = re.match(rb" {0,3}(?:[-+*]|[0-9]{1,9}[.)]) {1,4}(?=\S)", line)
+        ordinary = re.sub(rb"^(?: {0,3}>[ \t]?)+", b"", line)
+        item = None
+        if fence is None and ordinary.strip():
+            item = re.match(rb" {0,3}(?:[-+*]|[0-9]{1,9}[.)]) {1,4}(?=\S)", ordinary)
             if item:
                 list_indent = item.end()
-            elif not line.startswith(b" " * list_indent):
+            elif not ordinary.startswith(b" " * list_indent):
                 list_indent = 0
-        if list_indent and line.startswith(b" " * list_indent):
-            ordinary = line[list_indent:]
+        if list_indent and (item or ordinary.startswith(b" " * list_indent)):
+            ordinary = ordinary[list_indent:]
         marker = re.match(rb" {0,3}(`{3,}|~{3,})([^\r\n]*)", ordinary)
         if fence is None and marker and not (marker[1].startswith(b"`") and b"`" in marker[2]):
             fence = marker[1]
@@ -333,7 +332,15 @@ def section_offsets(agents):
 
 
 def claude_imports(content):
-    for _, line in instruction_lines(content):
+    # A code span may continue on a following line within the same paragraph.
+    visible_lines = bytearray()
+    end = 0
+    for offset, raw in instruction_lines(content):
+        if offset != end:
+            visible_lines.extend(b"\n\n")
+        visible_lines.extend(raw)
+        end = offset + len(raw)
+    for line in re.split(rb"\r?\n[ \t]*\r?\n", bytes(visible_lines)):
         # Pair maximal runs of equal length. Shorter runs are code content.
         spans = list(re.finditer(rb"`+", line))
         following = {}
@@ -345,7 +352,14 @@ def claude_imports(content):
             following[length] = mark.end()
         visible, start = [], 0
         for mark in spans:
-            if mark.start() >= start and mark.start() in pairs:
+            if mark.start() < start:
+                continue
+            before = mark.start()
+            while before and line[before-1] == 92:
+                before -= 1
+            if (mark.start() - before) % 2:
+                continue
+            if mark.start() in pairs:
                 visible.append(line[start:mark.start()])
                 start = pairs[mark.start()]
         line = b" ".join([*visible, line[start:]])

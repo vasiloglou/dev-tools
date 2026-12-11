@@ -232,8 +232,11 @@ def native_events(harness, messages, project, target):
                 retained.append({"position": position, "type": method, "slot": run.get("displayOrder"),
                                  "event": run["eventName"], "status": run.get("status"), "entries": [
                                      item.get("kind") for item in run.get("entries", [])],
-                                 "guard_denial": any("dev-tools:" in item.get("text", "")
-                                                     for item in run.get("entries", []))})
+                                 "guard_denial": (method == "hook/completed" and run["eventName"] == "preToolUse"
+                                                  and run.get("status") == "blocked" and any(
+                                                      item.get("kind") == "feedback"
+                                                      and "dev-tools:" in item.get("text", "")
+                                                      for item in run.get("entries", [])))})
             item = params.get("item", {})
             if method in ("item/started", "item/completed") and item.get("type") == "fileChange":
                 changed = {str(project / change["path"]) for change in item.get("changes", [])}

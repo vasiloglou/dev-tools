@@ -827,7 +827,9 @@ def test_installed_resume_contract_precedes_planning_writes(project, install, tm
     assert "Use this report in its own tool call and wait for the result" in takeover
 
 
-@pytest.mark.parametrize("text", ["Use ``@AGENTS.md `example` `` for syntax.\n", "```code```\n"])
+@pytest.mark.parametrize("text", ["Use ``@AGENTS.md `example` `` for syntax.\n", "```code```\n",
+    "Use \\` and `@AGENTS.md` for syntax.\n", "Use `code\n@AGENTS.md` here.\n",
+    "> ```md\n> @AGENTS.md\n> ```\n", "- ```md\n  @AGENTS.md\n  ```\n"])
 def test_pr135_code_spans(project, install, text):
     args, _ = install("phase", "plugin", "sync")
     write(project, "CLAUDE.md", text)
@@ -842,3 +844,11 @@ def test_pr135_standalone_index(tmp_path):
     shutil.copytree(ROOT / "skills/components/scripts", target)
     settings = runpy.run_path(str(target / "rules_check.py"))["SETTINGS"]
     assert Path(settings["index_script"]) == target / "components_index.py"
+
+
+def test_pr135_duplicate_settings(project, install):
+    args, _ = install("phase", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    path = project / SETTINGS
+    path.write_text('{"workflow": "phase", ' + path.read_text()[1:])
+    assert setup(project, "apply", *args).returncode != 0

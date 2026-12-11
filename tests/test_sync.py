@@ -1927,4 +1927,8 @@ def test_pr135_sync_roots(tmp_path, source_path, destination):
         assert b".agents/skills/dev-handoff/scripts/handoff.py" in result[destination + "/SKILL.md"]["data"]
     else:
         gates = next(v["data"] for k, v in result.items() if k.endswith("/process-phase/scripts/gates.json"))
-        assert b".agents/skills/process-phase/scripts/phase_tool.py" in gates
+        prefix = ".agents/skills/phase" if source_path == "skills" else ".agents/skills"
+        target = f"{prefix}/process-phase/scripts/phase_tool.py"
+        assert target.encode() in gates
+        if source_path == "skills":
+            assert target in result

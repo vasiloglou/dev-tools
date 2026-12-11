@@ -527,7 +527,7 @@ def command_facts(item, row, directory, position, meta=None):
     # supported list when the final search produced no result. Other failed
     # commands supply no read evidence.
     no_matches = (exit_code == 1 and item.get("status") == "failed" and groups
-                  and groups[-1][0][0] in ("rg", "/opt/homebrew/bin/rg"))
+                  and isinstance(groups[-1][0][0], str) and utility(groups[-1][0][0]) == "rg")
     if no_matches:
         # Only preceding reads and a terminal search, optionally piped from
         # another discovery command. The search must leave no output tail.

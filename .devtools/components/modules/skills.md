@@ -1369,18 +1369,18 @@ Read worktree-bound context and guard supported native write requests.
 | `frontmatter(content, fields)` | function | 56 | Extract unambiguous flat fields from an existing workflow artifact. |
 | `phase_number(value)` | function | 73 | (no docstring) |
 | `roadmap_facts(root, planning, read)` | function | 80 | (no docstring) |
-| `milestone_facts(root, planning)` | function | 115 | (no docstring) |
-| `opt_in(root, harness, script, guard)` | function | 155 | (no docstring) |
-| `event_root(event, script, name)` | function | 182 | (no docstring) |
-| `context(event, harness, script)` | function | 194 | (no docstring) |
-| `commit_file(root, revision, path)` | function | 213 | Read bounded regular blob bytes from a Git revision. |
-| `roadmap_gate(root, planning, head)` | function | 226 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 270 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 318 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 350 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 387 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 432 | (no docstring) |
-| `main()` | function | 436 | (no docstring) |
+| `milestone_facts(root, planning)` | function | 121 | (no docstring) |
+| `opt_in(root, harness, script, guard)` | function | 161 | (no docstring) |
+| `event_root(event, script, name)` | function | 188 | (no docstring) |
+| `context(event, harness, script)` | function | 200 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 219 | Read bounded regular blob bytes from a Git revision. |
+| `roadmap_gate(root, planning, head)` | function | 232 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 276 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 329 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 361 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 397 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 442 | (no docstring) |
+| `main()` | function | 446 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup
@@ -1393,22 +1393,22 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 | `repository(path)` | function | 58 | (no docstring) |
 | `inside(root, path)` | function | 65 | (no docstring) |
 | `read_object(path)` | function | 73 | (no docstring) |
-| `read_config(root)` | function | 83 | (no docstring) |
-| `chosen_config(root, args)` | function | 99 | (no docstring) |
-| `plugin_install(root, harness, workflow, requested, *, diagnostics)` | function | 120 | (no docstring) |
-| `sync_install(root, harness, workflow)` | function | 153 | (no docstring) |
-| `route_files(workflow, harness)` | function | 183 | (no docstring) |
-| `route_origin(workflow, path)` | function | 196 | (no docstring) |
-| `read_runtime_settings(root, script)` | function | 201 | (no docstring) |
-| `runtime_settings(root, skill_root, artifact, workflow)` | function | 217 | (no docstring) |
-| `active_routes(root, config, args)` | function | 245 | (no docstring) |
-| `original(path)` | function | 283 | (no docstring) |
-| `instruction_lines(content)` | function | 292 | Yield byte offsets and content for ordinary Markdown lines. |
-| `section_offsets(agents)` | function | 320 | (no docstring) |
-| `claude_imports(content)` | function | 335 | (no docstring) |
-| `render_guidance(root, config, routes, agents, claude)` | function | 355 | (no docstring) |
-| `atomic_write(path, content, mode)` | function | 412 | (no docstring) |
-| `configure(root, args)` | function | 430 | (no docstring) |
-| `inspect_route(root, args)` | function | 491 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 516 | (no docstring) |
-| `main(argv)` | function | 530 | (no docstring) |
+| `read_config(root)` | function | 81 | (no docstring) |
+| `chosen_config(root, args)` | function | 97 | (no docstring) |
+| `plugin_install(root, harness, workflow, requested, *, diagnostics)` | function | 118 | (no docstring) |
+| `sync_install(root, harness, workflow)` | function | 151 | (no docstring) |
+| `route_files(workflow, harness)` | function | 181 | (no docstring) |
+| `route_origin(workflow, path)` | function | 194 | (no docstring) |
+| `read_runtime_settings(root, script)` | function | 199 | (no docstring) |
+| `runtime_settings(root, skill_root, artifact, workflow)` | function | 215 | (no docstring) |
+| `active_routes(root, config, args)` | function | 243 | (no docstring) |
+| `original(path)` | function | 281 | (no docstring) |
+| `instruction_lines(content)` | function | 290 | Yield byte offsets and content for ordinary Markdown lines. |
+| `section_offsets(agents)` | function | 319 | (no docstring) |
+| `claude_imports(content)` | function | 334 | (no docstring) |
+| `render_guidance(root, config, routes, agents, claude)` | function | 369 | (no docstring) |
+| `atomic_write(path, content, mode)` | function | 426 | (no docstring) |
+| `configure(root, args)` | function | 444 | (no docstring) |
+| `inspect_route(root, args)` | function | 505 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 530 | (no docstring) |
+| `main(argv)` | function | 544 | (no docstring) |

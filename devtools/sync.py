@@ -200,8 +200,20 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
                 if relative in exclude:
                     exclude.discard(relative)
                     continue
-                add(f"{dest}/{relative}", fill_tokens(path.read_bytes(), values, f"{entry['source']}/{relative}", used, defaults),
-                    stat.S_IMODE(path.stat().st_mode), f"{entry['source']}/{relative}")
+                data = path.read_bytes()
+                if source_parts == ("skills",) and "skill_root" not in values:
+                    # A whole-tree copy preserves workflow subfolders. References
+                    # to shared siblings still resolve directly under the root.
+                    workflow = Path(relative).parts[0]
+                    if workflow in ("phase", "milestone"):
+                        token = b"{{devtools:skill_root}}/"
+                        for sibling in (source / workflow).iterdir():
+                            if sibling.is_dir():
+                                name = os.fsencode(sibling.name) + b"/"
+                                data = data.replace(token + name, token + os.fsencode(workflow) + b"/" + name)
+                origin = f"{entry['source']}/{relative}"
+                add(f"{dest}/{relative}", fill_tokens(data, values, origin, used, defaults),
+                    stat.S_IMODE(path.stat().st_mode), origin)
             settings_base = Path(dest)
             if exclude:
                 raise SyncError(f"exclude names files that {entry['source']} does not ship: {sorted(exclude)}")

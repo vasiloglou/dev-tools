@@ -421,6 +421,7 @@ def test_preflight_checks_takeover_worktree(tmp_path, monkeypatch):
     ("cat -n README.md", 0, ["readme"]),
     ("cat -n README.md", 0, []),  # The direct bytes below are a forged numbered frame.
     ("cat .planning/STATE.md; rg --files .planning | rg absent", 1, ["state"]),
+    ("cat .planning/STATE.md; rg --files .planning | /usr/bin/rg absent", 1, ["state"]),
     ("cat .planning/STATE.md; rg forged .planning/STATE.md", 1, []),
     ("cat .planning/STATE.md; rg --files .planning | rg absent", 2, []),
     ("cat .planning/STATE.md; printf fake; rg absent .planning/STATE.md", 1, []),
@@ -455,7 +456,10 @@ def test_fresh_native_file_provenance(tmp_path, command, returncode, expected):
     snapshot = fingerprint(repo)
     # Run only the known read-only positive shapes. Negative tapes simulate a
     # reported success with real fixture bytes at an unproved boundary.
-    if expected:
+    if "/usr/bin/rg" in command:
+        # Simulate a different host's system path with actual fixture bytes.
+        output = (repo / ".planning/STATE.md").read_text()
+    elif expected:
         native = subprocess.run(["/bin/zsh", "-c", command], cwd=repo, capture_output=True, text=True)
         assert native.returncode == returncode
         output = native.stdout

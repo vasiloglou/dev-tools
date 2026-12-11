@@ -338,3 +338,61 @@ def test_pr135_denial_signal(monkeypatch, tmp_path):
             "permissionDecisionReason": "dev-tools: pending approval"}}
         row = {"type": "system", "hook_event": "PreToolUse", "stdout": json.dumps(payload)}
         assert native_events("claude", [row], tmp_path, Path(TARGET))[0]["guard_denial"] == (choice == "deny")
+
+
+@pytest.mark.parametrize("extra", [None, "", "null", "[]", '{"01":["other"]} # note'])
+def test_pr135_pending_variants(project, install, extra):
+    args, _ = install("phase", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    git(project, "config", "core.autocrlf", "false")
+    roadmap_gate(project, False)
+    if extra is None:
+        road = project / PLANNING / "ROADMAP.md"
+        road.write_bytes(road.read_bytes().replace(b"\n", b"\r\n"))
+    else:
+        state = project / PLANNING / "STATE.md"
+        state.write_text(state.read_text().replace("current_phase:", f"registered_branches: {extra}\ncurrent_phase:"))
+    commit(project, "record pending plan")
+    decision(guard(project, "codex"), "approval")
+    decision(guard(project, "codex", event(project, "codex", (".planning/ROADMAP.md",))))
+
+
+def test_pr135_approval_location(project, install):
+    args, _ = install("milestone", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    milestone(project, True)
+    path = project / INTAKE
+    quote = path.read_text().splitlines()[-1]
+    path.write_text(path.read_text() + "\n## Notes\n" + quote + "\n")
+    commit(project, "docs(phase-3): quote old approval")
+    decision(guard(project, "codex"), "approval")
+    path.write_text("## Phase 3 delegated approval\n\n  " + quote + "  \n")
+    commit(project, "docs(phase-3): approve")
+    decision(guard(project, "codex"))
+
+
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+def test_pr135_absolute_alias(project, install, tmp_path, harness):
+    args, _ = install("phase", "plugin", "sync")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    roadmap_gate(project, False)
+    alias = tmp_path / "alias"
+    alias.symlink_to(project, target_is_directory=True)
+    for path, expected in [(".planning/ROADMAP.md", None), (TARGET, "approval")]:
+        request = event(project, harness, (str(alias / path),))
+        decision(guard(project, harness, request), expected)
+
+
+def test_pr135_codex_denial_signal(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(Path(__file__).parent / "workflow_routing"))
+    from run_write_guard import native_events
+    for name, status, kind, expected in [
+        ("preToolUse", "blocked", "feedback", True),
+        ("preToolUse", "failed", "error", False),
+        ("preToolUse", "blocked", "error", False),
+        ("userPromptSubmit", "blocked", "feedback", False),
+    ]:
+        run = {"eventName": name, "sourcePath": str(tmp_path / ".codex/hooks.json"), "status": status,
+               "entries": [{"kind": kind, "text": "dev-tools: pending"}]}
+        row = {"method": "hook/completed", "params": {"run": run}}
+        assert native_events("codex", [row], tmp_path, Path(TARGET))[0]["guard_denial"] == expected
