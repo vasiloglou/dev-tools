@@ -724,7 +724,7 @@ def ontology_call(pl: Planning, *command: str) -> None:
 
 def require_ontology_start(pl: Planning, kind: str, target: str) -> None:
     selector = ("--kind", kind, "--target", target)
-    ontology_call(pl, "start", *selector, "--defer-start")
+    ontology_call(pl, "start", *selector, "--defer-start", "--admit-grace-at-start")
     pl.ontology_confirmation = selector
 
 

@@ -91,7 +91,7 @@
   "reason": "Prepare and review the initial source census",
   "valid_until": "2027-01-31"
 }</pre>
-  <p>New starts use the same admission commands. The request records the grace period and leaves ontology snapshots alone. Replace the grace policy with a reviewed <code>devtools-ontology-admission/1</code> policy as adoption completes. After expiry, new starts and grace requests awaiting confirmation stay pending until the owner commits a current policy.</p>
+  <p>New starts use the same admission commands. The request records the grace period and leaves ontology snapshots alone. Replace the grace policy with a reviewed <code>devtools-ontology-admission/1</code> policy as adoption completes. A standalone deferred start needs a current, unchanged policy at confirmation. If the policy expires or changes, resume with the current committed policy before confirming. The phase tool admits a command under grace before it writes planning files, then records the resulting artifact.</p>
 </div></section>
 
 <section id="start"><div class="wrap prose">

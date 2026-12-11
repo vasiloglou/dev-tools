@@ -115,12 +115,19 @@ def test_ontology_grace_confirmation_expires(tmp_path, monkeypatch):
     def admission(action, target, **options):
         return operate(tmp_path, scripts / "components_index.py", action, "phase", target, **options)
 
-    for target in ("01", "02"):
+    for target in ("01", "02", "03"):
         authorized, code = admission("start", target, defer_start=True)
         assert code == 0 and authorized["status"] == "authorized"
     artifact.write_text("# Phase started\n")
     admitted, code = admission("confirm", "01", artifact=artifact.name)
     assert code == 0 and admitted["status"] == "admitted"
+
+    authorized, _ = admission("status", "03")
+    request_path = tmp_path / ".git/dvt-ontology" / f"request-{authorized['id']}.json"
+    del authorized["grace"]["valid_until"]
+    request_path.write_bytes(encoded(authorized))
+    damaged, code = admission("confirm", "03", artifact=artifact.name)
+    assert code == 3 and damaged["reason"] == "cannot verify the authorized grace policy"
 
     Clock.now_at = datetime(2027, 1, 1, tzinfo=timezone.utc)
     pending, code = admission("confirm", "02", artifact=artifact.name)
@@ -129,6 +136,77 @@ def test_ontology_grace_confirmation_expires(tmp_path, monkeypatch):
     assert code == 0 and stored == pending and stored["status"] == "pending"
     reused, code = admission("confirm", "01", artifact=artifact.name)
     assert code == 0 and reused["reuse"]
+
+
+@pytest.mark.parametrize("replacement", [
+    {"format": "devtools-ontology-grace/1", "valid_until": "2001-01-01"},
+    {"format": FORMAT},
+])
+def test_grace_confirmation_requires_the_authorizing_policy(tmp_path, replacement):
+    tool = PHASE_TOOL.parents[2] / "components/scripts/ontology_admission.py"
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=tmp_path, check=True)
+    policy = tmp_path / ".devtools/ontology-policy.json"
+    policy.parent.mkdir()
+    (tmp_path / "AGENTS.md").write_text("# Project\n")
+    grace = {"format": "devtools-ontology-grace/1", "repository": "fixture", "owner": "Maintainer",
+             "reason": "Prepare the census", "valid_until": "2099-12-31"}
+
+    def commit(data):
+        policy.write_bytes(encoded(data))
+        subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+        subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+                        "commit", "-qm", "owner policy"], cwd=tmp_path, check=True)
+
+    def run(*args, expected=0):
+        result = subprocess.run([sys.executable, str(tool), "--root", str(tmp_path),
+                                 *args, "--kind", "phase", "--target", "02"], capture_output=True, text=True)
+        assert result.returncode == expected, result.stdout + result.stderr
+        return json.loads(result.stdout)
+
+    commit(grace)
+    assert run("start", "--defer-start")["status"] == "authorized"
+    commit({**grace, **replacement})
+    assert run("confirm", "--artifact", "AGENTS.md", expected=3)["status"] == "pending"
+    assert run("status")["status"] == "pending"
+
+    commit(dict(grace, reason="Owner renewed the grace"))
+    assert run("resume")["status"] == "authorized"
+    assert run("confirm", "--artifact", "AGENTS.md")["status"] == "admitted"
+
+
+def test_phase_setup_can_finish_after_midnight_if_admitted_before_it(tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
+    policy = root / ".devtools/ontology-policy.json"
+    policy.parent.mkdir()
+    policy.write_bytes(encoded({
+        "format": "devtools-ontology-grace/1", "repository": "fixture", "owner": "Maintainer",
+        "reason": "Prepare the census", "valid_until": "2026-12-31",
+    }))
+    subprocess.run(["git", "add", "."], cwd=root, check=True)
+    subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+                    "commit", "-qm", "owner grace"], cwd=root, check=True)
+
+    (tmp_path / "sitecustomize.py").write_text(
+        "import datetime\n"
+        "import sys\n"
+        "_datetime = datetime.datetime\n"
+        "class Clock(_datetime):\n"
+        "    @classmethod\n"
+        "    def now(cls, tz=None):\n"
+        "        if 'start' in sys.argv:\n"
+        "            return cls(2026, 12, 31, 23, 59, 59, tzinfo=datetime.timezone.utc)\n"
+        "        return cls(2027, 1, 1, tzinfo=datetime.timezone.utc)\n"
+        "if sys.argv[0].endswith('ontology_admission.py'):\n"
+        "    datetime.datetime = Clock\n")
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+    result = subprocess.run([sys.executable, str(PHASE_TOOL), "--root", str(root), "--format", "json", "setup"],
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (root / ".planning/STATE.md").exists()
+    state = root / ".git/dvt-ontology"
+    request = json.loads(next(state.glob("request-*.json")).read_bytes())
+    assert request["status"] == "admitted" and request["artifact"] == ".planning/STATE.md"
 
 
 @pytest.mark.parametrize("delivery", ["dvtm", "synced"])

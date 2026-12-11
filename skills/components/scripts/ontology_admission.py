@@ -221,7 +221,8 @@ def verify(root: Path, state: Path, exporter: Path, identity: str) -> dict:
 
 
 def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
-            defer_start: bool = False, artifact: str | None = None) -> tuple[dict, int]:
+            defer_start: bool = False, artifact: str | None = None,
+            admit_grace_at_start: bool = False) -> tuple[dict, int]:
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,199}", target):
         raise ValueError("target must be a stable workflow ID")
     state = state_dir(root)
@@ -246,16 +247,25 @@ def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
         if action == "status":
             return (previous if previous else dict(request, status="absent")), 0
         if action == "confirm":
-            if previous.get("status") == "admitted":
+            admitted = previous.get("status") == "admitted"
+            attach_artifact = previous.get("workflow") and previous.get("grace") and artifact and "artifact" not in previous
+            if admitted and not attach_artifact:
                 return dict(previous, reuse=True), 0
-            if previous.get("status") != "authorized" or not artifact:
+            if not admitted and (previous.get("status") != "authorized" or not artifact):
                 return dict(request, status="pending", reason="no authorized workflow transition"), 3
             grace = previous.get("grace")
-            if grace and date.fromisoformat(grace["valid_until"]) < datetime.now(timezone.utc).date():
-                pending = dict(request, status="pending", reason="the ontology grace has expired",
-                               next="commit a current owner policy and resume this target")
-                publish(path, encode(pending))
-                return pending, 3
+            if grace is not None and not admitted:
+                try:
+                    if date.fromisoformat(grace["valid_until"]) < datetime.now(timezone.utc).date():
+                        raise Pending("the ontology grace has expired")
+                    if digest(tracked_bytes(root, "HEAD", POLICY)) != previous.get("policy_sha256"):
+                        raise Pending("the committed ontology policy changed after authorization")
+                except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
+                    reason = str(exc) if isinstance(exc, Pending) else "cannot verify the authorized grace policy"
+                    pending = dict(request, status="pending", reason=reason,
+                                   next="resume this target with a current committed owner policy")
+                    publish(path, encode(pending))
+                    return pending, 3
             outcome = root / relative_path(artifact)
             if not outcome.resolve().is_relative_to(root) or not outcome.is_file():
                 return dict(request, status="pending", reason="workflow artifact missing"), 3
@@ -294,10 +304,12 @@ def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
             if grace:
                 result["current_grace"] = grace
             return result, 0
-        status = "authorized" if request.get("workflow") else "admitted"
+        # A phase command is admitted before its first write. Its later confirmation records the artifact.
+        status = "authorized" if request.get("workflow") and not (grace and admit_grace_at_start) else "admitted"
         result = dict(request, status=status, receipt_sha256=receipt_sha)
         if grace:
             result["grace"] = grace
+            result["policy_sha256"] = receipt["inputs"]["policy_sha256"]
         publish(path, encode(result))
         return result, 0
 
@@ -310,11 +322,16 @@ def main() -> None:
     parser.add_argument("--kind", choices=("milestone", "phase"), required=True)
     parser.add_argument("--target", required=True)
     parser.add_argument("--defer-start", action="store_true")
+    parser.add_argument("--admit-grace-at-start", action="store_true",
+                        help="admit grace before a phase command writes; confirm only records its artifact")
     parser.add_argument("--artifact")
     args = parser.parse_args()
+    if args.admit_grace_at_start and (args.action != "start" or not args.defer_start):
+        parser.error("--admit-grace-at-start requires start --defer-start")
     try:
         result, code = operate(args.root.resolve(), args.exporter.resolve(), args.action, args.kind, args.target,
-                               defer_start=args.defer_start, artifact=args.artifact)
+                               defer_start=args.defer_start, artifact=args.artifact,
+                               admit_grace_at_start=args.admit_grace_at_start)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         print(json.dumps({"status": "error", "reason": str(exc)}))
         raise SystemExit(2) from None
