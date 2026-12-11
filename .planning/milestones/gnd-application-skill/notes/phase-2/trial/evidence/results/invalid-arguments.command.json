@@ -1,0 +1,10 @@
+{
+  "cwd": "app",
+  "argv": [
+    "python",
+    "-m",
+    "service.badge"
+  ],
+  "exit": 2,
+  "expected": 2
+}

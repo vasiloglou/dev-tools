@@ -123,13 +123,23 @@ def cli_diagnostics(audit):
             audit["diagnostics"] = data.decode("utf-8", errors="backslashreplace")
 
 
+class BadgeArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise argparse.ArgumentError(None, message)
+
+
 def main(argv=None, provider_factory=fixture_provider):
-    parser = argparse.ArgumentParser()
+    parser = BadgeArgumentParser()
     parser.add_argument("--person")
     parser.add_argument("--native", type=Path, required=True)
     parser.add_argument("--roster", type=Path)
-    opts = parser.parse_args(argv)
     audit = {"lookups": [], "transition_report": None}
+    try:
+        opts = parser.parse_args(argv)
+    except argparse.ArgumentError as exc:
+        audit.update(status="unavailable", diagnostic="invalid_arguments", detail=str(exc))
+        print(json.dumps(audit), file=sys.stderr)
+        return 2
     with cli_diagnostics(audit):
         try:
             providers = {"rostered": provider_factory(opts.roster)} if provider_factory is not None else {}

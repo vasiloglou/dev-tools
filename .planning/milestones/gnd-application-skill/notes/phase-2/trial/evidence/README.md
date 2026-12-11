@@ -15,12 +15,20 @@ To exercise one decision directly, run the following from the trial root. Stdout
 
 ```sh
 (cd app && python -m service.badge --native fixtures/native.json --roster fixtures/on.json --person Ada)
-(cd app && python ../evidence/control/evaluate.py)
 ```
 
-The second command evaluates U1 independently and writes its verdict to stdout. Its exit 0 means the control evaluation ran. See `evidence/requirements.md` for the separate plan outcomes. Each command in `evidence/results/*.command.json` has its own stdout and stderr files. `evidence/replay.py` records the copy operations, roster changes and assertions for those commands.
+To reproduce the independent capability trial, copy just `evidence/control/` outside any repository and run these commands from that copy with Python 3. They use only the standard library.
 
-The initial independent run exercised B1–B5 and the U1 control. The six later
+```sh
+python -IS evaluate.py capabilities.json extension.json
+python -IS evaluate.py capabilities.json membership.json
+```
+
+The first command exits 1 with U1 unresolved. The second exits 0 for a supported bound query. The evaluator compares each request's bindings and output against the same service declaration. The original texts are in `extension.md` and `contract.md`. The full replay runs both controls in a fresh directory before copying the badge application. Each command under `evidence/results/` has its argv, working directory, exit and both streams saved.
+
+A malformed roster produces a bound lookup error. CLI usage errors produce an unavailable audit with the diagnostic `invalid_arguments`. Both exit 2 with empty stdout. Help exits 0 and prints the usage on stdout.
+
+The six later
 CLI controls inject a provider or factory at the same entry point. For completed
 decisions, parse the entire stderr stream as one JSON audit. Its optional
 `diagnostics` string contains incidental writes to either descriptor.

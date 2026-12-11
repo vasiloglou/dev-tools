@@ -136,6 +136,8 @@ def run(work):
             assert audit['status']=='unavailable' and audit['diagnostic']==diagnostic and report is None and r.stdout==''
             if name == 'unreadable':
                 assert 'fixtures/nonexistent.json' in call['error']
+            if name == 'malformed-roster':
+                assert (call['error_type'], call['error']) == ('ValueError', 'Expected an array of person names')
             if provider=='integer':
                 assert call['invalid_result_repr']=='1' and call['result_type']=='int'
             return
@@ -161,12 +163,34 @@ def run(work):
     case('missing-source',expected=2,roster=None,diagnostic='missing_source')
     case('unreadable',expected=2,roster='nonexistent',diagnostic='provider_exception')
     case('integer',expected=2,provider='integer',diagnostic='non_boolean')
+    case('malformed-roster', expected=2, roster='malformed', diagnostic='provider_exception')
+    before = snapshot(app)
+    usage = record('invalid-arguments', ['python', '-m', 'service.badge'], app, 2)
+    assert usage.stdout == ''
+    assert json.loads(usage.stderr) == {
+        'status': 'unavailable', 'diagnostic': 'invalid_arguments',
+        'detail': 'the following arguments are required: --native',
+        'lookups': [], 'transition_report': None,
+    }
+    help_result = record('help', ['python', '-m', 'service.badge', '--help'], app, 0)
+    assert help_result.stdout.startswith('usage:') and '--native' in help_result.stdout
+    assert help_result.stderr == '' and before == snapshot(app)
     guard_cases(app)
-    d=json.loads(record('U1',['python','../control/evaluate.py'],app,0).stdout)
-    assert d['status']=='unresolved' and d['plan']=='incomplete'
 
 
 with tempfile.TemporaryDirectory() as tmp:
-    work=Path(tmp)
-    shutil.copytree(ROOT/'evidence/control', work/'control')
-    run(work)
+    control = Path(tmp) / "control"
+    shutil.copytree(ROOT / "evidence/control", control)
+    for name, request, band in [('U1', 'extension', 1), ('bound-membership', 'membership', 0)]:
+        r = record(name, ['python', '-IS', 'evaluate.py', 'capabilities.json', request + '.json'],
+                   control, band)
+        result = json.loads(r.stdout)
+        assert r.stderr == ''
+        assert result['request'] == json.loads((control / (request + '.json')).read_text())
+        assert result['unresolved'] == (['U1'] if band else [])
+        assert result['verdict'] == ('incomplete' if band else 'supported')
+        assert result['issues'] == (['unbound required input: String person',
+                                     'requested all String person, service returns Boolean'] if band else [])
+
+with tempfile.TemporaryDirectory() as tmp:
+    run(Path(tmp))

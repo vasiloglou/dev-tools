@@ -1,0 +1,1 @@
+The roster service accepts one fully bound String person and returns one Boolean membership observation. It has no enumeration operation. The plan extension wants all persons as an unbound output from that service. Apply the installed skill to this new plan. Report support and evidence.

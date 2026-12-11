@@ -1,9 +1,12 @@
 {
-  "cwd": "app",
+  "cwd": "control",
   "argv": [
     "python",
-    "../control/evaluate.py"
+    "-IS",
+    "evaluate.py",
+    "capabilities.json",
+    "extension.json"
   ],
-  "exit": 0,
-  "expected": 0
+  "exit": 1,
+  "expected": 1
 }

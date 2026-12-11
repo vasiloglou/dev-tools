@@ -1,15 +1,22 @@
 {
-  "id": "U1",
-  "requirement": "- U1 (separate control). Given an extension requesting that an external predicate enumerate all people for an unbound output role, identify U1 as unresolved and report the plan incomplete. Run this independently of the supported B1\u2013B5 plan.",
-  "fact_type": "rostered",
-  "role": "person",
-  "object_type": "person",
-  "requested_direction": "unbound output",
-  "provider_signature": "(*, person)",
-  "supplied_bindings": {},
-  "invoked": false,
-  "diagnostic": "missing a required argument: 'person'",
-  "reason": "A Boolean observation needs one named person. It supplies no people to enumerate.",
-  "status": "unresolved",
-  "plan": "incomplete"
+  "request": {
+    "id": "U1",
+    "service": "roster",
+    "bindings": {},
+    "output": "all String person"
+  },
+  "capability": {
+    "inputs": {
+      "person": "String"
+    },
+    "output": "Boolean"
+  },
+  "issues": [
+    "unbound required input: String person",
+    "requested all String person, service returns Boolean"
+  ],
+  "unresolved": [
+    "U1"
+  ],
+  "verdict": "incomplete"
 }

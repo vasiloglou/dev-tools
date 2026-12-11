@@ -46,6 +46,8 @@ Each case exited 2 and retained its attempted binding. Diagnostics respectively 
 
 Evidence under `evidence/results/` for `missing-person`, `missing-provider`, `missing-source`, `unreadable`, `integer`. Read each command record and its stdout and stderr together.
 
+The `malformed-roster` case supplies a JSON object where the fixture requires an array of names. The audit records the Ada binding, provider_exception and ValueError. The `invalid-arguments` case omits the required native file and records invalid_arguments before any lookup. Both exit 2 with empty stdout and a null transition report. The `help` case exits 0 with usage on stdout and empty stderr.
+
 ## B5 — verified
 
 B5. Check an initially empty entry relation with genuine model and transition verification. Record outcome and requirement evidence. If the supplied constraints make it inadequate, the application must report that verdict honestly.
@@ -60,11 +62,9 @@ Evidence under `evidence/results/` for `population`, `admit`. Read each command 
 
 U1 (separate control). Given an extension requesting that an external predicate enumerate all people for an unbound output role, identify U1 as unresolved and report the plan incomplete. Run this independently of the supported B1–B5 plan.
 
-Implementation and model element: evidence/control/evaluate.py; rostered.person requested as an unbound output.
+The independent trial used the cache-installed skill, the supplied extension and the roster contract from an empty working directory. Under `evidence/control/`, `extension.json` requests all String people with no bindings. The `roster` declaration in `capabilities.json` requires a String input named `person` and returns Boolean. The evaluator reported both mismatches and exited 1 with U1 unresolved and the plan incomplete.
 
-Expected unresolved. The independent evaluator attempted to bind the membership-only signature with zero arguments. It reported the missing person argument, made zero provider calls and returned an incomplete plan verdict.
-
-Evidence under `evidence/results/` for `U1`. Read each command record and its stdout and stderr together.
+With the same capability, `membership.json` supplies Ada and requests Boolean. The evaluator reported zero issues and exited 0. This establishes support for the query shape. The control makes no service call. The two command records and streams are retained under `evidence/results/` as `U1` and `bound-membership`.
 
 ## Generation and conformance
 
