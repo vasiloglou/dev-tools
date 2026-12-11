@@ -25,3 +25,7 @@ The owner asked “can you update the gemini CLI it should support gemini-4-neon
 The previously dispatched GLM 5.4 review exited 0 with CHANGES_REQUESTED. Its two findings were reproduced against the preserved inputs in 58690369. This historical review supplies no opinion on the repairs. A fresh independent review of the repaired plan is pending.
 
 A separate `agy models` lookup timed out, then returned only Gemini 4 Hydrogen variants. The Antigravity CLI version changed from 1.0.16 to 1.5.29 during those lookups. No review packet was sent and no substitute was selected.
+
+### Plan gate · 2026-12-11 · Awaiting a supported reviewer
+
+The repaired plan and spec are in `d17b6522`. The [third brief](reviews/plan-r3/BRIEF.md) binds them and the project rules. All three entries match the committed bytes. The review helper's status exited 1 with the round unrun. GLM 5.4 is available in a local dry run, which sent no packet. Obtain an owner-authorized, available reviewer with verified model identity and a completed verdict before ruling. Phase 1 remains unstarted.
