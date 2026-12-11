@@ -4313,6 +4313,13 @@ def test_audit_requires_rows_and_summary_for_parallel_path(project):
     assert phase(project, "check", "--dedup", "01-01")[0] == 1
     import hashlib
     review = project / data["folder"] / "review"
+    packet_bytes = (review.parent / "packet.json").read_bytes()
+    packet_id = json.loads(packet_bytes)["packet_sha256"]
+    file_hash = hashlib.sha256(packet_bytes).hexdigest()
+    assert file_hash != packet_id
+    assert f"Verify its SHA-256 is `{file_hash}`" in brief
+    assert "Copy the top-level `packet_sha256` value from the verified packet into the response" in brief
+
     def submit(rows, author="claude", packet=None):
         answer = {"packet_sha256": packet or data["packet_sha256"], "rows": rows}
         raw = ("```json\n" + json.dumps(answer) + "\n```\n").encode()
@@ -4337,7 +4344,11 @@ def test_audit_requires_rows_and_summary_for_parallel_path(project):
     summary.write_text(prefix + function["id"] + " Compatibility entry until migration completes\n")
     assert result() == 1
     summary.write_text(summary.read_text() + prefix + file_row["id"] + ".1 Existing TypeScript consumers\n")
+    submit(rows, packet=packet_id)
     assert result() == 0
+    submit(rows, packet=file_hash)
+    code, env = phase(project, "check", "--dedup", "01-01")
+    assert code == 1 and "review is for a different packet" in messages(env)
     submit(rows[:-1])
     assert result() == 1
     submit(rows, author="codex")
@@ -4347,7 +4358,15 @@ def test_audit_requires_rows_and_summary_for_parallel_path(project):
     submit(rows)
     (review/"review.md").write_text((review/"review.md").read_text() + "edited")
     assert result() == 1
-    submit(rows)
+    # A completed round from before the hash clarification still binds its original brief.
+    brief_path = review / "brief.json"
+    metadata = json.loads(brief_path.read_text())
+    question = metadata["question"]
+    metadata["question"] = question.split("\nCopy the top-level", 1)[0]
+    brief_path.write_text(json.dumps(metadata))
+    (review / "BRIEF.md").write_text(brief.replace(question, metadata["question"]))
+    submit(rows, packet=packet_id)
+    assert result() == 0
     (project/"docs/components/COMPONENTS.md").write_text("changed index\n")
     assert result() == 1
 
