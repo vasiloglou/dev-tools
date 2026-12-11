@@ -1,0 +1,155 @@
+{
+  "base": "88f97e9f7585c7c1470ea7254ff2fc61b1f3853c",
+  "base_commit": "88f97e9f7585c7c1470ea7254ff2fc61b1f3853c",
+  "claims": [
+    "Both histories retain mandatory information, only checked redundant progress is omitted, UTF-8 budget and lookup enforce bindings, malformed inputs are refused, ordinary takeover is unchanged."
+  ],
+  "created": "2026-12-11T23:41:37.179678+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "529fa71f1acc20890f1082bdf73f156fe86d3288cacf13a4348e39fa0e68dc77"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "f26a6581df73c27fbd8e3f87ea6a88375ffe06a97f5f0e3b3637b5c1b7b21cf5"
+    },
+    {
+      "path": ".devtools/components/decisions/9d52d692b5ac4887814533e1a1ea49c6.json",
+      "sha256": "ee87de9aa4f8075baaf523030f947e226a630e89f0b91d29cb2e3e8f5d345245"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "e7d83583ee885da0638f335097916c3ee4d534e2e5691d2ed3780a4bc019acea"
+    },
+    {
+      "path": ".devtools/components/receipts/1d750023a2c4494c8432926e00dc0358.json",
+      "sha256": "aea0e6b5b06b6a05bc3a378c24488a552dcd94ce4c00eb0e79ceb1186b8e8b0d"
+    },
+    {
+      "path": ".devtools/components/receipts/5cd2e349060c414986dfab8baee0f7b9.json",
+      "sha256": "a0ab6ecd64a0b57b460340687c920f1f86d06816ac0415e58258ca5e07e32d85"
+    },
+    {
+      "path": ".devtools/components/receipts/9439002806424d29b39d662c457d4635.json",
+      "sha256": "24b2a54c6327a6e442b603ab4869d8f948cc390aae9111f87a1594a3e5658fe5"
+    },
+    {
+      "path": ".devtools/components/receipts/c19dd26953ba489dbb6ad8ad8d364e73.json",
+      "sha256": "16f16cbb0cdc424b19c97b6b8bbaf7927a902ee73d6f28220304424ee1f721c3"
+    },
+    {
+      "path": ".devtools/components/receipts/cb280e68ccde47dc867eb067cfae58b3.json",
+      "sha256": "526a82b83f570d4a172397a34f9f1592e27f4c8c114f08704f57f4b78d22df9b"
+    },
+    {
+      "path": ".devtools/components/receipts/d9c1c83ca19c499d80036c1cff5419a4.json",
+      "sha256": "704712668943e3c7bb32a32ba81608a9b202a3043740e3e1305525ff61db2ce2"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "00a6bc8e8ee5e912f49eb7a219b27f06669cdebcd434a8f337e738abbfa8cc21"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-2-gate.md",
+      "sha256": "d9b85ad16cdea6dcacd25945db62a736bf9e21b24fcfcb8f3b69aaa32a221cbe"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-2-spec.md",
+      "sha256": "14c04bfd8c7af942baacd60fc4f31d4e12bf92caf517429c9f1b7a644b79600c"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-2/admission.json",
+      "sha256": "c9498af13185f960cf4701c1f6d8372b607351f4102b127b34783116d8d5d09b"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-2/reach-start.json",
+      "sha256": "2d9f50bac466a38bb77cd371981bda3d290ecebe44fc86fd07c739d03c7f0d1c"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-2/readiness.json",
+      "sha256": "69b2bbcb1a14c62d629a96fff4120c839d9a434d56f784bedfd47a9f3eecc7e2"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "462383ac1c1174e713ad78130cb5538502299bda38a07f05089a4e3a08b4f0e5"
+    },
+    {
+      "path": "docs/handoff.html",
+      "sha256": "7ae99eb9d71a3ce48746cf4f221b839e3c29a775ca7b144da452ef618f885a82"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "19ad20de1b2b3c3b4c186de25fdfad0bb209a7aacd98ef2bee01c96fb8acc6c4"
+    },
+    {
+      "path": "plugins/dvtm/skills/dev-handoff/SKILL.md",
+      "sha256": "b3049d5a80a8a69cb8ec910e80df43c245da849b03a37d19223411b702742f97"
+    },
+    {
+      "path": "plugins/dvtm/skills/dev-handoff/references/handoff.md",
+      "sha256": "461b207c6123c2303bd04c16cb0f6d9973cd1ee82ec8df18b14993eeca6e4901"
+    },
+    {
+      "path": "plugins/dvtm/skills/dev-handoff/scripts/handoff.py",
+      "sha256": "761ed7ae0be4e9efab72cf62cf7a0a125b2b0ddc04d1c81574c9030eda10b0d1"
+    },
+    {
+      "path": "plugins/dvtm/skills/dev-takeover/SKILL.md",
+      "sha256": "d25c2d2a36a378dcebd019b074cb171934820a728b6c0df378322f922d96f6fd"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "b7b3170d5b15202952fea277252b384640d57bac6219935671d74453ea83c593"
+    },
+    {
+      "path": "plugins/dvtp/skills/dev-handoff/SKILL.md",
+      "sha256": "56a8f1f82dd03feb607b86736f5bff1b7d2fdd5deba85979455f713b64520ee2"
+    },
+    {
+      "path": "plugins/dvtp/skills/dev-handoff/references/handoff.md",
+      "sha256": "461b207c6123c2303bd04c16cb0f6d9973cd1ee82ec8df18b14993eeca6e4901"
+    },
+    {
+      "path": "plugins/dvtp/skills/dev-handoff/scripts/handoff.py",
+      "sha256": "761ed7ae0be4e9efab72cf62cf7a0a125b2b0ddc04d1c81574c9030eda10b0d1"
+    },
+    {
+      "path": "plugins/dvtp/skills/dev-takeover/SKILL.md",
+      "sha256": "4d79dab37506af0b87cdd6299831d0cb3c9ff0f53aa6829e3caa9aa674a5f035"
+    },
+    {
+      "path": "skills/dev-handoff/SKILL.md",
+      "sha256": "5124355c70013612261e5735089c932096e25c9920399174bb1e40f7767d1bd9"
+    },
+    {
+      "path": "skills/dev-handoff/references/handoff.md",
+      "sha256": "186895593ffb838309cd03d19869a5eea7135e130fef253ac653c3cd33e8121b"
+    },
+    {
+      "path": "skills/dev-handoff/scripts/handoff.py",
+      "sha256": "761ed7ae0be4e9efab72cf62cf7a0a125b2b0ddc04d1c81574c9030eda10b0d1"
+    },
+    {
+      "path": "skills/dev-takeover/SKILL.md",
+      "sha256": "ba601b4c9cdbb6e472f8ea45f6c83e1c3dbed8f9c2897215ba0ef0aff59263f6"
+    },
+    {
+      "path": "tests/test_agent_context.py",
+      "sha256": "6545aa8454139ab02ebc37dc5ddf26d3306da0f90d39c7f30d0a532df304d53e"
+    },
+    {
+      "path": "tests/test_handoff.py",
+      "sha256": "d6e11e467188a311899bd6792fcbed3e31a2d1ca437e90b3180c0048a7be9530"
+    }
+  ],
+  "head": "88f97e9f7585c7c1470ea7254ff2fc61b1f3853c",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Try to refute the C2 criteria and identify consequential defects in the new optional takeover. Give concrete counterexamples with lines, distinguish established defects from speculation, include a separate refactoring review and state inspection limits. Keep the response concise.",
+  "subject": "phase",
+  "version": 1
+}

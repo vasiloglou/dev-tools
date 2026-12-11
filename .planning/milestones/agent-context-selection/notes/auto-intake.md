@@ -11,3 +11,7 @@ The release 0.1.91 helper SHA-256 is 52efd0aaf4c9ee6f6715c92ce477098918d9f6cb370
 ## 2026-12-11 · Phase review transport
 
 Gemini CLI refused the phase 1 review with “This client is no longer supported for Gemini Code Assist for individuals.” No alternative model was selected. Keep the owner's Gemini 4 Neon selection at high effort on the existing account via the installed Antigravity CLI (agy 1.5.29, gemini-4-neon-high). Use the 0.1.91 helper's brief, bound_packet, digest and status checks. The CLI transport is a separate adapter. Use an isolated empty directory, no review tools, a private JSON stream, source hashes before and after, an unpredictable end marker echoed by the reviewer, CLI initialization model and terminal result evidence. Do not count missing inputs or failed launches as opinions. The subject budget and authorization boundaries are unchanged.
+
+## 2026-12-11 · Phase 3 remains pending
+
+The C2 freeze lives in notes/trial/trial-inputs.json. The dependency-update-routing milestone has no recorded R3 baseline decision yet. Require that ruling, including the native baseline if routing is declined, and explicit owner authorization with a spend cap for all twelve runs before launch. All twelve slots are unattempted. Bind the actual route and integrated revision to the frozen cases at the phase 3 spec gate. No decision about adoption, close, publication or merge has been made.
