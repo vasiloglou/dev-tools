@@ -1,0 +1,47 @@
+{
+  "base": "cb0fe2b3",
+  "base_commit": "cb0fe2b352e9dde49143c589bd82039773378578",
+  "claims": [
+    "Only a valid accepted GND transition publishes a selected integer."
+  ],
+  "created": "2026-12-11T15:49:54.346329+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/reviews/phase-1-panel/diff.patch",
+      "sha256": "ff8f0e234205a8b12b075f784fc869ea4b057b5e30d077193624d5d97e562511"
+    },
+    {
+      "path": "examples/gnd-application/select_number.py",
+      "sha256": "209c176fcc3fe10a7920d4fdde5ce5623d6262699e240138838948888371dd8a"
+    },
+    {
+      "path": "tests/test_gnd_application.py",
+      "sha256": "f5c663d009fe374579d215414c3ac02244c4e478ef58c3e5a1fd3ddb13b95018"
+    },
+    {
+      "path": "examples/gnd-application/model.orm.yaml",
+      "sha256": "e01df701c35ebe022974389ad1e78ddf75ef5da1c9bf9d1c0a0156bdb03dddb3"
+    },
+    {
+      "path": "examples/gnd-application/README.md",
+      "sha256": "12b322e51337d13bddd3aa9f92e430a6d0a694613818987d3bb1ad80f7fea189"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/phase-1-spec.md",
+      "sha256": "bc53568388a38ec187889542418ff3ae6ab123bd5814cac40381f9cf33b62191"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/phase-1-spec-amendment.md",
+      "sha256": "8b2b52c0d2e4cbf409c691d01e1242a7ce45a422ab637b6616e3196233fb429b"
+    }
+  ],
+  "head": "8f0949798d4881bca43749e79e3de698863835d4",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the phase 1 repair against the approved spec. Try to refute each of the six fixes: SystemExit classification, variable and constant distinction, parameter renaming or unsupported effect diagnostics, provider stdout isolation, rejection of inconsistent checker output, and verification of the pinned GND dependency. Check observable behavior for both true and false predicates and unavailable verification. Give file-anchored findings and a final verdict.",
+  "subject": "phase",
+  "version": 1
+}
