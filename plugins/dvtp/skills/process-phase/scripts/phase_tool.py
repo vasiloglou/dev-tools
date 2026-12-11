@@ -1414,8 +1414,8 @@ def plan_index_settings(root, revision=None):
     return json.loads(raw) if raw is not None else {}
 
 
-def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> list:
-    """Require component search evidence only for an explicitly checked plan."""
+def plan_reuse_fields(text: str) -> dict:
+    """The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section."""
     reuse = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
     body = reuse[1] if reuse else ""
     fields = {}
@@ -1423,6 +1423,12 @@ def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> lis
                                  body, re.M | re.I):
         if value.strip():
             fields.setdefault(key.lower(), []).append(value.strip())
+    return fields
+
+
+def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> list:
+    """Require component search evidence only for an explicitly checked plan."""
+    fields = plan_reuse_fields(text)
     catalog = root / SETTINGS["components_catalog"]
     ids = set(re.findall(r"^### ([a-z][a-z0-9_]*\.[a-z][a-z0-9_]*)[ \t]*$",
                          catalog.read_text(encoding="utf-8") if catalog.is_file() else "", re.M))
@@ -3160,12 +3166,71 @@ def wave_registration_only(before, after, *, extra_fields=()):
         [line for line in b if not line.startswith(fields)])
 
 
+def wave_supervisor_locks(pl, nn, changed):
+    """Map each changed phase test lock, the phase's own or another phase's, to its phase."""
+    locks = {rel(pl.root, pl.phase_dir(nn) / (nn + "-TESTLOCK.json")): nn}
+    for f in changed:
+        match = re.fullmatch(r"(\d{2,}(?:\.\d+)*)-TESTLOCK\.json", Path(f).name)
+        folder = pl.phase_dir(match[1]) if match else None
+        if folder is not None and rel(pl.root, folder / Path(f).name) == f:
+            locks.setdefault(f, match[1])
+    return locks
+
+
+def wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign):
+    """Recognize one committed re-lock of phase mm and the acceptance files it hashes.
+
+    The phase's own lock and another phase's lock (#132) follow the same rules: the relocks
+    history is append-only and every new row names a DEC row present in DECISIONS.md;
+    created and phase are unchanged. Admitted test files belong to that phase's acceptance
+    package or its declared fixtures, and their bytes match the new lock. Another phase's
+    lock must also hash every file it lists to the bytes at the current commit."""
+    def blob(rev, path):
+        source = dedup_source(pl.root,rev,path)
+        return source[1] if source else b""
+    allowed = set()
+    prior = json.loads(blob(old,lock) or b"{}")
+    newer = json.loads(blob(current,lock) or b"{}")
+    history, updated = prior.get("relocks",[]), newer.get("relocks",[])
+    if (prior.get("phase") != mm or newer.get("phase") != mm or newer.get("created") != prior.get("created")
+        or updated[:len(history)] != history or len(updated) <= len(history)
+        or not all(row["dec"] in DEC_ROW.findall(register) for row in updated[len(history):])):
+        return allowed
+    if foreign:
+        for key in ("files","fixtures"):
+            for f, digest in newer.get(key,{}).items():
+                source = dedup_source(pl.root,current,f)
+                if not source or dedup_digest(source[1]) != digest:
+                    return allowed
+    allowed.add(lock)
+    _, roots = audit_source_roots(pl,old)
+    for key in ("files","fixtures"):
+        left, right = prior.get(key,{}), newer.get(key,{})
+        for f in changed.intersection(left.keys() | right.keys()):
+            # A lock cannot turn arbitrary product paths into supervisor-owned files.
+            directory = Path(SETTINGS["acceptance_dir"])
+            parts = Path(f).parts[len(directory.parts):]
+            is_test = (Path(f).is_relative_to(directory) and len(parts) > 1 and
+                       re.match(r"^p"+mm.replace(".","_")+r"_(?![0-9]+_)",parts[0]))
+            declared_fixture = key == "fixtures" and (
+                f in left or Path(f).is_relative_to("tests") or Path(f).is_relative_to(directory)
+                or any(Path(f).is_relative_to(root) for root in prior.get("fixture_sources",[])))
+            if (pl.root/f).is_relative_to(pl.dir) or audit_product(pl,roots,f):
+                continue
+            if not (is_test or declared_fixture):
+                continue
+            source = dedup_source(pl.root,current,f)
+            if (source is None and f not in right or source and dedup_digest(source[1]) == right.get(f)):
+                allowed.add(f)
+    return allowed
+
+
 def wave_supervisor_paths(pl, nn, old, current, changed):
     """Recognize DEC additions and committed acceptance-test corrections on the phase branch."""
     decisions = rel(pl.root,pl.dir/"DECISIONS.md")
-    lock = rel(pl.root,pl.phase_dir(nn)/(nn+"-TESTLOCK.json"))
+    locks = wave_supervisor_locks(pl, nn, changed)
     allowed = set()
-    if not {decisions,lock}.intersection(changed):
+    if not ({decisions} | locks.keys()).intersection(changed):
         return allowed
     def blob(rev, path):
         source = dedup_source(pl.root,rev,path)
@@ -3188,35 +3253,9 @@ def wave_supervisor_paths(pl, nn, old, current, changed):
         if i != len(before):
             return set()
         allowed.add(decisions)
-    if lock not in changed:
-        return allowed
-    prior = json.loads(blob(old,lock) or b"{}")
-    newer = json.loads(blob(current,lock) or b"{}")
-    history, updated = prior.get("relocks",[]), newer.get("relocks",[])
-    if (prior.get("phase") != nn or newer.get("phase") != nn or newer.get("created") != prior.get("created")
-        or updated[:len(history)] != history or len(updated) <= len(history)
-        or not all(row["dec"] in DEC_ROW.findall(register) for row in updated[len(history):])):
-        return allowed
-    allowed.add(lock)
-    _, roots = audit_source_roots(pl,old)
-    for key in ("files","fixtures"):
-        left, right = prior.get(key,{}), newer.get(key,{})
-        for f in changed.intersection(left.keys() | right.keys()):
-            # A lock cannot turn arbitrary product paths into supervisor-owned files.
-            directory = Path(SETTINGS["acceptance_dir"])
-            parts = Path(f).parts[len(directory.parts):]
-            is_test = (Path(f).is_relative_to(directory) and len(parts) > 1 and
-                       re.match(r"^p"+nn.replace(".","_")+r"_(?![0-9]+_)",parts[0]))
-            declared_fixture = key == "fixtures" and (
-                f in left or Path(f).is_relative_to("tests") or Path(f).is_relative_to(directory)
-                or any(Path(f).is_relative_to(root) for root in prior.get("fixture_sources",[])))
-            if (pl.root/f).is_relative_to(pl.dir) or audit_product(pl,roots,f):
-                continue
-            if not (is_test or declared_fixture):
-                continue
-            source = dedup_source(pl.root,current,f)
-            if (source is None and f not in right or source and dedup_digest(source[1]) == right.get(f)):
-                allowed.add(f)
+    for lock, mm in locks.items():
+        if lock in changed:
+            allowed |= wave_supervisor_relock(pl, mm, lock, old, current, changed, register, foreign=mm != nn)
     return allowed
 
 
@@ -3257,6 +3296,43 @@ def wave_gap_receipts(pl, nn, old, current, changed, evidence, additions):
             dedup_require(receipt["id"] == rid and receipt["version"] == 1, f"invalid search receipt: {path}")
             if path in changed:
                 dedup_require(not dedup_entry(pl.root, old, path), f"changed search receipt: {path}")
+                allowed.add(path)
+        approval_path = (evidence / "accepted" / plan / (digest + ".json")).relative_to(pl.root).as_posix()
+        allowed |= wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval_path,
+                                          set(approval["searches"]))
+    return allowed
+
+
+def wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound):
+    """Admit new receipts an approved gap plan names on its searched: line but approval left unbound.
+
+    Without require_search, plan approval binds no receipt bytes (#132). A named receipt is
+    admitted when it is absent before the boundary, is an ordinary file holding its own id and
+    version 1, and has the same bytes as in the commit that added the plan's approval."""
+    marker, _ = dedup_locations(pl, nn)
+    source = dedup_source(pl.root, current, (marker.parent / name).relative_to(pl.root).as_posix())
+    added = (git(pl.root, "log", "--format=%H", "--diff-filter=A", "--no-renames",
+                 f"{old}..{current}", "--", approval) or "").split()
+    if not source or len(added) != 1:
+        return set()
+    allowed = set()
+    for line in plan_reuse_fields(source[1].decode()).get("searched", []):
+        for rid in line.replace(",", " ").split():
+            if rid in bound or not re.fullmatch(r"[A-Za-z0-9_-]+", rid):
+                continue
+            path = (folder / (rid + ".json")).relative_to(pl.root).as_posix()
+            if path not in changed or dedup_entry(pl.root, old, path):
+                continue
+            data = wave_evidence_blob(pl.root, current, path)
+            entry = dedup_entry(pl.root, added[0], path)
+            if data is None or not entry or entry[:2] != ("100644", "blob") or (
+                    dedup_source(pl.root, added[0], path, entry)[1] != data):
+                continue
+            try:
+                receipt = json.loads(data)
+            except ValueError:
+                continue
+            if isinstance(receipt, dict) and receipt.get("id") == rid and receipt.get("version") == 1:
                 allowed.add(path)
     return allowed
 
