@@ -2,6 +2,7 @@ import hashlib
 import json
 import runpy
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 import shutil
 import subprocess
@@ -83,6 +84,51 @@ def test_committed_ontology_grace_allows_workflow_start_until_it_expires(tmp_pat
     commit()
     assert "expected a tracked regular file: .devtools/mappings.json" in (
         run(tool, "resume", *selected, expected=3)["reason"])
+
+
+def test_ontology_grace_confirmation_expires(tmp_path, monkeypatch):
+    scripts = PHASE_TOOL.parents[2] / "components/scripts"
+    monkeypatch.syspath_prepend(str(scripts))
+    operate = runpy.run_path(str(scripts / "ontology_admission.py"))["operate"]
+
+    class Clock(datetime):
+        now_at = datetime(2026, 12, 31, 23, 59, tzinfo=timezone.utc)
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls.now_at.astimezone(tz)
+
+    monkeypatch.setitem(operate.__globals__, "datetime", Clock)
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=tmp_path, check=True)
+    policy = tmp_path / ".devtools/ontology-policy.json"
+    policy.parent.mkdir()
+    policy.write_bytes(encoded({
+        "format": "devtools-ontology-grace/1", "repository": "fixture", "owner": "Maintainer",
+        "reason": "Prepare the initial census", "valid_until": "2026-12-31",
+    }))
+    artifact = tmp_path / "AGENTS.md"
+    artifact.write_text("# Project\n")
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+                    "commit", "-qm", "owner grace"], cwd=tmp_path, check=True)
+
+    def admission(action, target, **options):
+        return operate(tmp_path, scripts / "components_index.py", action, "phase", target, **options)
+
+    for target in ("01", "02"):
+        authorized, code = admission("start", target, defer_start=True)
+        assert code == 0 and authorized["status"] == "authorized"
+    artifact.write_text("# Phase started\n")
+    admitted, code = admission("confirm", "01", artifact=artifact.name)
+    assert code == 0 and admitted["status"] == "admitted"
+
+    Clock.now_at = datetime(2027, 1, 1, tzinfo=timezone.utc)
+    pending, code = admission("confirm", "02", artifact=artifact.name)
+    assert code == 3 and pending["reason"] == "the ontology grace has expired"
+    stored, code = admission("status", "02")
+    assert code == 0 and stored == pending and stored["status"] == "pending"
+    reused, code = admission("confirm", "01", artifact=artifact.name)
+    assert code == 0 and reused["reuse"]
 
 
 @pytest.mark.parametrize("delivery", ["dvtm", "synced"])

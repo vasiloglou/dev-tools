@@ -2788,6 +2788,23 @@
         "stdout": ""
       }
     },
+    "2077e6cae813d5d9b5310ed0d962b39ee1af4cba0cde9a599b40c53d67867ce6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on both revisions. The grace regression separately checks request status and confirmation. The confirmation regression covers the UTC expiry boundary.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "209d4c4101997cd8cdd45c43d4625a78a99d4219a74e8b3e144c8108288b8971": {
       "base": {
         "argv": [
@@ -3817,23 +3834,6 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "2bb3d0274467606e1cc05a037cfd8e9a187de3dde13e9b91e0ddaa2c57251dd9": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Replay the configured builder on both revisions. The grace regression separately checks fresh and repeated admission.",
       "head": {
         "argv": [
           "--check"
@@ -18666,23 +18666,6 @@
         "stdout": ""
       }
     },
-    "cf37d111006718143bee075c6db90034ccd2f2db9572d423dc0803c17d5d749e": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Replay the configured builder on both revisions. The grace regression separately checks request status and confirmation.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "cf8eb2a4c82ddfc36a1e46d81ee3a7ed82603a36dc60f025a44a34fb16258529": {
       "base": {
         "argv": [
@@ -18692,6 +18675,23 @@
         "stdout": ""
       },
       "disposition": "The scheduler retains the reviewer disposition at prior lines [1647, 1654] and stops late results overwriting deadlines. The configured build root packages the helper without dispatch. Focused scheduler and outcome tests exercise the behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d005004df5777e6ab3364656971fcad3b62695a117e8b6fc6462cf102ffe08d0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on both revisions. The grace regression separately checks fresh and repeated admission. The confirmation regression covers the UTC expiry boundary.",
       "head": {
         "argv": [
           "--check"
@@ -19737,23 +19737,6 @@
         "stdout": ""
       }
     },
-    "db969b5bf6788ad108b197e9403784b1136182dd6a4d5d000920853b02ef0a2b": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Replay the configured builder on both revisions. The grace regression separately checks committed policy validation and expiry.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "dba794319d76db3eb899a8739c00a47729cb6308414b963616d05182c542a06d": {
       "base": {
         "argv": [
@@ -20596,6 +20579,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e91d436258381de25ce73620e3a63d3f87c6865bfdd038d292a4b4c18c953a53": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on both revisions. The grace regression separately checks committed policy validation and expiry. The confirmation regression covers the UTC expiry boundary.",
       "head": {
         "argv": [
           "--check"

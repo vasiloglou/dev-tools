@@ -250,6 +250,12 @@ def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
                 return dict(previous, reuse=True), 0
             if previous.get("status") != "authorized" or not artifact:
                 return dict(request, status="pending", reason="no authorized workflow transition"), 3
+            grace = previous.get("grace")
+            if grace and date.fromisoformat(grace["valid_until"]) < datetime.now(timezone.utc).date():
+                pending = dict(request, status="pending", reason="the ontology grace has expired",
+                               next="commit a current owner policy and resume this target")
+                publish(path, encode(pending))
+                return pending, 3
             outcome = root / relative_path(artifact)
             if not outcome.resolve().is_relative_to(root) or not outcome.is_file():
                 return dict(request, status="pending", reason="workflow artifact missing"), 3

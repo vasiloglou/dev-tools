@@ -478,7 +478,7 @@ Build and verify a repository's ontology before a governed start.
 | `verify_review(policy, mapping, reviewed) -> None` | function | 96 | (no docstring) |
 | `verify(root, state, exporter, identity) -> dict` | function | 104 | Verify the committed admission inputs or record a current owner grace period. |
 | `operate(root, exporter, action, kind, target, *, defer_start, artifact) -> tuple[dict, int]` | function | 223 | (no docstring) |
-| `main() -> None` | function | 299 | (no docstring) |
+| `main() -> None` | function | 305 | (no docstring) |
 
 ## skills.components.scripts.ontology_snapshot — `skills/components/scripts/ontology_snapshot.py`
 Components: components.ontology
