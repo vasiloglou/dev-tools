@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "An application can bind a model-named Boolean predicate and preserve the distinction between a false predicate and unavailable verification.",
+    "A different approved plan can be traced through a new runnable application and checked through its public entry point."
+  ],
+  "created": "2026-12-11T08:34:16.031587+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/gnd-application-skill-plan.md",
+      "sha256": "bf3aa97d263c302609d04e53c3e120a6b1dd86475c9df1727fdc982c7f868410"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/phase-1-spec.md",
+      "sha256": "920d3378bec50316d18c34d5e757c5b983731f9938f26e58164490dd8a718bb5"
+    }
+  ],
+  "head": "644af0b156fbd50d44f6f883ad9c96435aca06d2",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the two phases be implemented and verified as written against the pinned GND revision? Does the proposed predicate contract satisfy issue 113 within the agreed scope?",
+  "subject": "plan",
+  "version": 1
+}

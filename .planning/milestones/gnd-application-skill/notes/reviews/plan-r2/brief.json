@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The direct precondition uses fully bound external tuples without a whole-relation coverage claim.",
+    "The external roster trial can distinguish native denial, a false predicate and unavailable verification."
+  ],
+  "created": "2026-12-11T08:45:19.492772+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/gnd-application-skill-plan.md",
+      "sha256": "17f85e31caeeb72de3b019827ca0c013aa88599f75407b2c1da78c845ee6a209"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/phase-1-spec.md",
+      "sha256": "bc53568388a38ec187889542418ff3ae6ab123bd5814cac40381f9cf33b62191"
+    }
+  ],
+  "head": "754f4c71143a374e3e02dd357f0894551fbe572d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Are the revised plan and first phase spec implementable and verifiable on GND 391db8de? Identify any remaining blocking discrepancy with issue 113 and its agreed application-side binding scope.",
+  "subject": "plan",
+  "version": 1
+}
