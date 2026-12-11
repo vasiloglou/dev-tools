@@ -322,7 +322,7 @@ def test_output_guard(run_app, case, diagnostic):
         from unittest.mock import patch
         import select_number as app
         case = sys.argv[1]
-        report = app.select_number(1)["report"]
+        report = app.select_number(1, providers={"is_prime": lambda number: True})["report"]
         report.update(outcome="accepted", exit_code=0, acceptance_ready=True)
         if case == "violated-zero":
             report["outcome"] = "violated"
@@ -336,6 +336,24 @@ def test_output_guard(run_app, case, diagnostic):
             raise SystemExit(app.main(["1"]))
     """)
     assert_error(proc, 2, diagnostic)
+
+
+@pytest.mark.parametrize("number", [15, 17])
+def test_verdict_must_agree_with_failed_checks(run_app, number):
+    proc = run_app(str(number), code="""
+        import sys
+        from unittest.mock import patch
+        import select_number as app
+        number = int(sys.argv[1])
+        report = app.select_number(number)["report"]
+        if number == 15:
+            report.update(outcome="accepted", exit_code=0, acceptance_ready=True)
+        else:
+            report.update(outcome="violated", exit_code=1, acceptance_ready=False)
+        with patch("gnd.api.transition", return_value=report):
+            raise SystemExit(app.main([str(number)]))
+    """)
+    assert_error(proc, 2, "inconsistent transition evidence")
 
 
 @pytest.mark.parametrize("band", ["false", "0.0", "true", "1.0"])

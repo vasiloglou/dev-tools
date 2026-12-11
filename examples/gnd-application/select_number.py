@@ -104,15 +104,18 @@ def main(argv, *, providers=None, model_path: Path = MODEL):
             print("GND error: expected an integer exit code", file=sys.stderr)
             return 2
         verdict = report["outcome"], report["exit_code"]
-        if verdict == ("violated", 1):
-            print("GND violated", file=sys.stderr)
-            for step in report["transition"]["steps"]:
-                for finding in step["verdicts"]:
-                    if finding["verdict"] == "fail":
-                        print(finding["locator"], finding["message"], file=sys.stderr)
-            return 1
-        if verdict != ("accepted", 0) or report["acceptance_ready"] is not True:
+        if verdict not in (("violated", 1), ("accepted", 0)):
             print(f"GND {verdict[0]} (exit {verdict[1]})", file=sys.stderr)
+            return 2
+        step, = report["transition"]["steps"]
+        failures = [finding for finding in step["verdicts"] if finding["verdict"] == "fail"]
+        if verdict == ("violated", 1) and report["acceptance_ready"] is False and failures:
+            print("GND violated", file=sys.stderr)
+            for finding in failures:
+                print(finding["locator"], finding["message"], file=sys.stderr)
+            return 1
+        if verdict != ("accepted", 0) or report["acceptance_ready"] is not True or failures:
+            print(f"GND {verdict[0]} with inconsistent transition evidence", file=sys.stderr)
             return 2
         rows = report["transition"]["computed_post"]["facts"].get("selected")
         if rows != [{"number": number}] or type(rows[0]["number"]) is not int:
