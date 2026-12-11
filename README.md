@@ -265,6 +265,27 @@ command uses. For plugin delivery use `Skill(dvtp:route-roadmap-phase)` and
 the installed plugin's absolute launcher and script paths. These permissions
 allow inspection. Execution still requires the owner's explicit invocation.
 
+For mixed delivery, upgrade the plugin and sync the tracked copies first. Preview
+with both harness selections, reapply from the selected installed launcher,
+and run doctor with the current plugin roots. In a fresh session, ask to
+resume a numbered roadmap phase and check the selected intake skill, phase and
+pending gate. The routing instructions call for opening the installed owning
+skill first and reading each authoritative file in a separate tool call.
+Wait for each result, including when reading recorded facts to answer a direct
+question about current state. For an existing milestone plan or phase spec,
+the owning skill checks the on-disk gate before editing. A request to stop at
+that gate leaves the existing artifact intact.
+If context is missing, confirm the worktree and the active installation with
+doctor, then re-trust changed Codex hooks or restart Claude Code. If context is
+`unknown`, inspect the recorded state and branch before proceeding. The
+manual roadmap execution invocation still applies after successful intake.
+
+The installed-artifact rehearsal verified all 40 Codex cases on plugin
+version 0.1.94, including prompt context and intercepted writes in write-capable
+worktrees. All 40 native Claude Code cases remain pending, including every
+routine-fix and ambiguous-write case. Both callback adapters were tested offline.
+[Rehearsal results and coverage limits](.planning/milestones/automatic-workflow-routing/evidence/phase-4/final-codex/README.md)
+
 [Adoption workflow](https://vasiloglou.github.io/dev-tools/adopt.html#workflow-routing)
 
 Codex installs the same plugins from the same marketplace:

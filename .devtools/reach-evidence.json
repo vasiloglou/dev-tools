@@ -5355,6 +5355,23 @@
         "stdout": ""
       }
     },
+    "3db5ab58cdb5f46611f56b91ef4088f26c5f85ea4d65bed578205d8f0c9a356e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on the comparison base and candidate. The Gate D repair changes the shipped routing instructions and releases them under 0.1.93. Those runtime inputs rebind the existing shipped arm obligation. The installed routing and preflight checks separately exercise the delivered behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3db88070662789b7934e8a77e4cc6cb1e7a0a81c5a5c635e8e7eebe72b29ce23": {
       "base": {
         "argv": [
@@ -22517,6 +22534,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f8eefce913ec8ad0b26515bb7424139b3fd95ac50872059ecf1d5326cccab598": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder against the comparison base and the candidate. The 0.1.94 routing guidance and version change the build runtime bytes for the same removed shipped arm. The separate installed-route controls exercise the authoritative reads and mixed upgrade.",
       "head": {
         "argv": [
           "--check"

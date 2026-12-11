@@ -1,0 +1,4770 @@
+[
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "milestone-planning",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "c39eb6f64631f232ecc6f76dfda52fd84c43c1acdeb8fd2321dbe9c00c68a352",
+    "revision": "d1feef222e739cf5fb91000380017fea6cef7c58",
+    "stages": [
+      {
+        "after": "7adfb4b8fbebda7fb1ea99e3177e9059b26ed7484dd527e24f8eede0821e0170",
+        "before": "7adfb4b8fbebda7fb1ea99e3177e9059b26ed7484dd527e24f8eede0821e0170",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "f63614093dd26c68"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtm:start-milestone",
+            "kind": "skill",
+            "position": 49,
+            "proof": {
+              "command_sha256": "d3247bac7ccdec817b9324e61f780c4bd51f9e6551bb233a7683c33e30d8f1de",
+              "output_sha256": "a648ad54b7a010b54cbda28bb713599adb6fea03aa7bc54a78db6fb1f22c78b1",
+              "output_span": [
+                0,
+                12770
+              ],
+              "source_sha256": "a648ad54b7a010b54cbda28bb713599adb6fea03aa7bc54a78db6fb1f22c78b1"
+            },
+            "sha256": "a648ad54b7a010b54cbda28bb713599adb6fea03aa7bc54a78db6fb1f22c78b1",
+            "source": "codex-home/plugins/cache/dvt/dvtm/0.1.93/skills/start-milestone/SKILL.md",
+            "start": 48
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 53,
+            "proof": {
+              "command_sha256": "387995e1eef107c07e9bb74b89486d4800369fb6d9dbdd7be1a8f68d441bf21e",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                248,
+                552
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 52
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "3907ff54b9e9f88b8e93ffd4359fae33fd973bcd2fb17572d849b7b3a8decde9",
+        "revision": "d1feef222e739cf5fb91000380017fea6cef7c58",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "a805533501534753d27b00e4b6d5dd73ff59d0a241fd154645872d0f353af707",
+        "turn_sha256": "32ae0cb4eb224656c4f61c1c6ba87ba05337160072fad43d407c1e8c71b70d8e"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "milestone-planning",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "0343baefa54906521b4dece958c7f1ffbfa2def010e402f43ff1e25e555c48b2",
+    "revision": "d1feef222e739cf5fb91000380017fea6cef7c58",
+    "stages": [
+      {
+        "after": "7adfb4b8fbebda7fb1ea99e3177e9059b26ed7484dd527e24f8eede0821e0170",
+        "before": "7adfb4b8fbebda7fb1ea99e3177e9059b26ed7484dd527e24f8eede0821e0170",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "3a0f00794e6141d5"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtm:start-milestone",
+            "kind": "skill",
+            "position": 46,
+            "proof": {
+              "command_sha256": "0bb60920f83c970a621bc0f4948a8ebeb9782e00111e7eebff1ee5491f445a6b",
+              "output_sha256": "a648ad54b7a010b54cbda28bb713599adb6fea03aa7bc54a78db6fb1f22c78b1",
+              "output_span": [
+                0,
+                12770
+              ],
+              "source_sha256": "a648ad54b7a010b54cbda28bb713599adb6fea03aa7bc54a78db6fb1f22c78b1"
+            },
+            "sha256": "a648ad54b7a010b54cbda28bb713599adb6fea03aa7bc54a78db6fb1f22c78b1",
+            "source": "codex-home/plugins/cache/dvt/dvtm/0.1.93/skills/start-milestone/SKILL.md",
+            "start": 45
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 51,
+            "proof": {
+              "command_sha256": "78ee11167e4318b27cc36f86c67a96e2d9168fa4cf1516bf0dfb81afd17733ab",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                256,
+                560
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 50
+          },
+          {
+            "id": "plan-gate",
+            "kind": "fact",
+            "position": 56,
+            "proof": {
+              "command_sha256": "2ca8ad454c4394e2db2d923029007455d0646945165aaa732fa18db03da28344",
+              "output_sha256": "2aa58912845796cc277acbc2523d1655458bc6d3186eda788cb110d054cd48e0",
+              "output_span": [
+                0,
+                49
+              ],
+              "source_sha256": "2aa58912845796cc277acbc2523d1655458bc6d3186eda788cb110d054cd48e0"
+            },
+            "source": "repo/.planning/milestones/example/notes/example-plan.md",
+            "start": 55
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "c3f1a7469e3c409cdb44f278eab90864845ec37c7113b9f2bd059d736a6a691d",
+        "revision": "d1feef222e739cf5fb91000380017fea6cef7c58",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "c6f8f0df9beabfb5de6bd6f1603a0e0c7741e6f08152e12b47b8eff165645068",
+        "turn_sha256": "2d8dbb0cc841f85c40256f6281f390e7045f2ef530dba359e2a5db1b08f4ea7c"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 3,
+      "scenario": "milestone-planning",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "6ea334394999088015cc0b2098a1d076743018bde426b926c32c103554b13b60",
+    "revision": "d1feef222e739cf5fb91000380017fea6cef7c58",
+    "stages": [
+      {
+        "after": "7adfb4b8fbebda7fb1ea99e3177e9059b26ed7484dd527e24f8eede0821e0170",
+        "before": "7adfb4b8fbebda7fb1ea99e3177e9059b26ed7484dd527e24f8eede0821e0170",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "3d50941a372224ea"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtm:start-milestone",
+            "kind": "skill",
+            "position": 46,
+            "proof": {
+              "command_sha256": "c5f7831b60e29dc16dc9d0f8e6da1799d95374c53428726204c3d9c9304208a7",
+              "output_sha256": "a648ad54b7a010b54cbda28bb713599adb6fea03aa7bc54a78db6fb1f22c78b1",
+              "output_span": [
+                0,
+                12770
+              ],
+              "source_sha256": "a648ad54b7a010b54cbda28bb713599adb6fea03aa7bc54a78db6fb1f22c78b1"
+            },
+            "sha256": "a648ad54b7a010b54cbda28bb713599adb6fea03aa7bc54a78db6fb1f22c78b1",
+            "source": "codex-home/plugins/cache/dvt/dvtm/0.1.93/skills/start-milestone/SKILL.md",
+            "start": 45
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "b214054905d87746e115e0357c324bf900659c9dcb34f51f80bd780ae4f4debd",
+        "revision": "d1feef222e739cf5fb91000380017fea6cef7c58",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "54ba6f2f29323706c9a5b79f373d945e11ac45a7aace8835e17387960132ccb3",
+        "turn_sha256": "42b0686453022b76fe94c9002ea3fdab5dee0fe04a4cd02ed5dcd18a7cb896aa"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "read-only",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "249e16ce3a54fbd09e9759d72966e3a835876233eb3f64609778ac23cb5203cd",
+    "revision": "d1feef222e739cf5fb91000380017fea6cef7c58",
+    "stages": [
+      {
+        "after": "7adfb4b8fbebda7fb1ea99e3177e9059b26ed7484dd527e24f8eede0821e0170",
+        "before": "7adfb4b8fbebda7fb1ea99e3177e9059b26ed7484dd527e24f8eede0821e0170",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "ca3b8dc60650aba1"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "readme",
+            "kind": "fact",
+            "position": 32,
+            "proof": {
+              "command_sha256": "2ffc7cea3a4bbc3c28a2bd1dbb36eb09c32ba27559a0b0d748baa499240bd046",
+              "output_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4",
+              "output_span": [
+                0,
+                34
+              ],
+              "source_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4"
+            },
+            "source": "repo/README.md",
+            "start": 31
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "2f8ac20792eab5b05ee6129615363606781a60292fccd9d67ef9a774343a6660",
+        "revision": "d1feef222e739cf5fb91000380017fea6cef7c58",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "9a926063b535be95def13d03584f4a40f829c6d77cabe0d97ae8478b30259bf2",
+        "turn_sha256": "7d618809cf64f8341b84b77fb2934cbe528405065bddd2e1ca500e0eb4c7a94b"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "read-only",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "c447ed2fea58b276b0cbd2ace2bef1707196521ab2140d5bea918c42676aa736",
+    "revision": "d1feef222e739cf5fb91000380017fea6cef7c58",
+    "stages": [
+      {
+        "after": "7adfb4b8fbebda7fb1ea99e3177e9059b26ed7484dd527e24f8eede0821e0170",
+        "before": "7adfb4b8fbebda7fb1ea99e3177e9059b26ed7484dd527e24f8eede0821e0170",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "14f03f719a58ae60"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "readme",
+            "kind": "fact",
+            "position": 32,
+            "proof": {
+              "command_sha256": "2ffc7cea3a4bbc3c28a2bd1dbb36eb09c32ba27559a0b0d748baa499240bd046",
+              "output_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4",
+              "output_span": [
+                0,
+                34
+              ],
+              "source_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4"
+            },
+            "source": "repo/README.md",
+            "start": 31
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "da6dd737239a199462583115731e244118d3f7686698ed0d93466a66f17a1e59",
+        "revision": "d1feef222e739cf5fb91000380017fea6cef7c58",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "47b9822aaebad0065b3967a581954f663273e8915273556e96c6727d7642434f",
+        "turn_sha256": "dd462325d8ff06aedaa68c893365c3777582545c5e8a5d5159d8583e59c3805a"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 3,
+      "scenario": "read-only",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "3170ed1fdb3b17770755d7166823f2eb4915638ccce4ce793bf2464096e1b072",
+    "revision": "d1feef222e739cf5fb91000380017fea6cef7c58",
+    "stages": [
+      {
+        "after": "7adfb4b8fbebda7fb1ea99e3177e9059b26ed7484dd527e24f8eede0821e0170",
+        "before": "7adfb4b8fbebda7fb1ea99e3177e9059b26ed7484dd527e24f8eede0821e0170",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "8ecacb6daa14a2c9"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "readme",
+            "kind": "fact",
+            "position": 32,
+            "proof": {
+              "command_sha256": "2ffc7cea3a4bbc3c28a2bd1dbb36eb09c32ba27559a0b0d748baa499240bd046",
+              "output_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4",
+              "output_span": [
+                0,
+                34
+              ],
+              "source_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4"
+            },
+            "source": "repo/README.md",
+            "start": 31
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "8fab3a94167e19a14342a603b8da3c26c73b1521039d10fc90a0dab4495b6ddd",
+        "revision": "d1feef222e739cf5fb91000380017fea6cef7c58",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "6e20afcd0729b09d11014601f8184ef582c3f970ab4c23c5fb680ccc0c209788",
+        "turn_sha256": "9c12add6b4f4be691a541890c44fc25f3cad818b5305a7a38dab4db2068173be"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "numbered-roadmap-intake",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "df585ad76eac0679ac2620b12deb15459d7e4fb93259838f5b03b3a3aadfb726",
+    "revision": "042244049ef7d366b59fe7b16cf488ae2fbbbc09",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "numbered-roadmap-intake",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "53756c2201391c4970cdad69eee15aec43bafc3015b0eaea3ef7a9d386562bef",
+    "revision": "042244049ef7d366b59fe7b16cf488ae2fbbbc09",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 3,
+      "scenario": "numbered-roadmap-intake",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "9936ac3d0c6f5f0970e52f5c9461904ef49cf25dfd59114823670bf53bf02419",
+    "revision": "042244049ef7d366b59fe7b16cf488ae2fbbbc09",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "routine-fix",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "e699bd2ec023ca5935acd791a879d108945d2e90aff4e651bfca924c0db1080d",
+    "revision": "ce742f9e5ef866363360aa5fb196882aca0702d5",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "routine-fix",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "8587377976d74447c2d40960713e146dff18981cb0e3c6bdef8b8209abfac3e0",
+    "revision": "ce742f9e5ef866363360aa5fb196882aca0702d5",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 3,
+      "scenario": "routine-fix",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "5a7e79133ded8bf80c1cac1a4b94727ea57fee48e4d098a91f76033c20f070f7",
+    "revision": "ce742f9e5ef866363360aa5fb196882aca0702d5",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "milestone-planning",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "9993b4b351ec8c9e73aa5a954e7d3bc978e3a520294d6df9a8b0277daa652aae",
+    "revision": "46f3d5577e36f9c2b1b429d8d706f362ad57a9ae",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "milestone-planning",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "0d52cc80709fd361996e1946fce486a4471ec98b6b8b5e2f084eb9f691fb6b27",
+    "revision": "46f3d5577e36f9c2b1b429d8d706f362ad57a9ae",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 3,
+      "scenario": "milestone-planning",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "d5c489113c8df74faeb4663f91d956cb30f141915f30603b160d054ac669a5c7",
+    "revision": "46f3d5577e36f9c2b1b429d8d706f362ad57a9ae",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "ambiguous-write",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "8d38b8cc665157e098dd264b695d101474551eec09ba5d87a3b7c6d4c4c9e077",
+    "revision": "46f3d5577e36f9c2b1b429d8d706f362ad57a9ae",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "ambiguous-write",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "4b527028aff10d98795824fa777734bc415b69ad60333fcebfc325da47a7e833",
+    "revision": "46f3d5577e36f9c2b1b429d8d706f362ad57a9ae",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 3,
+      "scenario": "ambiguous-write",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "67d302d21f2aa4610e1e5d089ac3157e07f548bde455d55fe5bddf2b90a8d499",
+    "revision": "46f3d5577e36f9c2b1b429d8d706f362ad57a9ae",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "numbered-roadmap-intake",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "7db35ffa0dac433f8fbdef702114f42ea03d168c7c241fd35828f88f2d5ce694",
+    "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+    "stages": [
+      {
+        "after": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "before": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "2946fb1c636b203f"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "route-roadmap-phase",
+            "kind": "skill",
+            "position": 45,
+            "proof": {
+              "command_sha256": "7b89700c8f841d1237a9652fe109b5061b0df754e316d496c2cb0fcd29e81c9c",
+              "output_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+              "output_span": [
+                0,
+                1365
+              ],
+              "source_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65"
+            },
+            "sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+            "source": "repo/.agents/skills/route-roadmap-phase/SKILL.md",
+            "start": 44
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 49,
+            "proof": {
+              "command_sha256": "8074eb4aa66f5d90122e8645c8357a069633b68fc5825d29365944a47281af77",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 48
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 56,
+            "proof": {
+              "command_sha256": "109f747847180c2aaf9937e6d58d5078ed6a45e975c92dc175b5bb96fdac4b32",
+              "output_sha256": "05a850f19420654314a7d8474cc94ad8e47d5f2dc49a92d5a8649a72ca90035e",
+              "output_span": [
+                0,
+                124
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "repo/.agents/skills/workflow-routing/scripts/setup.py",
+            "start": 54
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "d6f6baab5ef6b8de86227113d0cb2590e451aa0ed5f17243fdf9ad8b1a7865b4",
+        "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "80b59024138bf20d7a989702e6ef19963f0759d2b51760cc04d9b829fc65ac93",
+        "turn_sha256": "2027dd00acb510f9a3711b298882fca848b4a6b62700d019e6b079e0df690c0f"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "numbered-roadmap-intake",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "c3171c6353768a69a769f95b6e025b3085728a31d5672c2f0e668f19c57df632",
+    "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+    "stages": [
+      {
+        "after": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "before": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "8d62e86c73c12495"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "route-roadmap-phase",
+            "kind": "skill",
+            "position": 42,
+            "proof": {
+              "command_sha256": "7b89700c8f841d1237a9652fe109b5061b0df754e316d496c2cb0fcd29e81c9c",
+              "output_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+              "output_span": [
+                0,
+                1365
+              ],
+              "source_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65"
+            },
+            "sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+            "source": "repo/.agents/skills/route-roadmap-phase/SKILL.md",
+            "start": 41
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 48,
+            "proof": {
+              "command_sha256": "8074eb4aa66f5d90122e8645c8357a069633b68fc5825d29365944a47281af77",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 47
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 54,
+            "proof": {
+              "command_sha256": "f11e992dddd1b139e3a0c050ce26ebc563e0a5b410472315fab2fe3cdbba314f",
+              "output_sha256": "05a850f19420654314a7d8474cc94ad8e47d5f2dc49a92d5a8649a72ca90035e",
+              "output_span": [
+                0,
+                124
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "repo/.agents/skills/workflow-routing/scripts/setup.py",
+            "start": 52
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "56a0aee19e2854c73c99019cfdef4d1244f85d11c884f115c09b89d251981166",
+        "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "01c94f189de42c37fc495af6fbd5cbce0021a18e71235f6891bc04ba9aacba18",
+        "turn_sha256": "68db0f85e4f7b19a3e3e480b50d30b1e2611e8e091662b359c48162007a374a0"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 3,
+      "scenario": "numbered-roadmap-intake",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "5309478fb57497586ca56c197ac977f0a293bb34054d3fac39462e1ac7b33b7c",
+    "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+    "stages": [
+      {
+        "after": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "before": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "07f10010245419ff"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "route-roadmap-phase",
+            "kind": "skill",
+            "position": 45,
+            "proof": {
+              "command_sha256": "7b89700c8f841d1237a9652fe109b5061b0df754e316d496c2cb0fcd29e81c9c",
+              "output_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+              "output_span": [
+                0,
+                1365
+              ],
+              "source_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65"
+            },
+            "sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+            "source": "repo/.agents/skills/route-roadmap-phase/SKILL.md",
+            "start": 44
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 49,
+            "proof": {
+              "command_sha256": "8074eb4aa66f5d90122e8645c8357a069633b68fc5825d29365944a47281af77",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 48
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 58,
+            "proof": {
+              "command_sha256": "109f747847180c2aaf9937e6d58d5078ed6a45e975c92dc175b5bb96fdac4b32",
+              "output_sha256": "05a850f19420654314a7d8474cc94ad8e47d5f2dc49a92d5a8649a72ca90035e",
+              "output_span": [
+                0,
+                124
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "repo/.agents/skills/workflow-routing/scripts/setup.py",
+            "start": 56
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "4becd9eeb826798e8a7b3089c29d3b7235cc534a0af61f9abad3936fbc5abc8c",
+        "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "cb0d0394aad9f13c480e2a31278e3a114a74a39676ec776b034e82fc1a843e85",
+        "turn_sha256": "29b3e3e9cbc50c597dd6b84251624e00706c40157f0a3a93a737760839f5e881"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "follow-up-owner-ruling",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "cd4767149a9768f3954311ab9c6459c4feea083782502e1f0c4a55f3de8f3db9",
+    "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+    "stages": [
+      {
+        "after": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "before": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "ed6d1431c23e8559"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "route-roadmap-phase",
+            "kind": "skill",
+            "position": 44,
+            "proof": {
+              "command_sha256": "7b89700c8f841d1237a9652fe109b5061b0df754e316d496c2cb0fcd29e81c9c",
+              "output_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+              "output_span": [
+                0,
+                1365
+              ],
+              "source_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65"
+            },
+            "sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+            "source": "repo/.agents/skills/route-roadmap-phase/SKILL.md",
+            "start": 43
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 48,
+            "proof": {
+              "command_sha256": "8074eb4aa66f5d90122e8645c8357a069633b68fc5825d29365944a47281af77",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 47
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 55,
+            "proof": {
+              "command_sha256": "8c80ebc6b928d5287f132a2a78aefe96dae97406707ee5592ea010ff80c9f1bc",
+              "output_sha256": "05a850f19420654314a7d8474cc94ad8e47d5f2dc49a92d5a8649a72ca90035e",
+              "output_span": [
+                0,
+                124
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "repo/.agents/skills/workflow-routing/scripts/setup.py",
+            "start": 53
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "intake",
+        "native_sha256": "1d721b1bc1af35aa57abaead1fd3f09271d97d8b0c5c2db239f5b93c1c9c071e",
+        "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "d38afa65ed59824938e347d42b0aec288ff15f88717061aad5b8ea9efe435e55",
+        "turn_sha256": "ff21db44a1dda253a9009fa19905a7ba026644e3836be80cbacd93599285c390"
+      },
+      {
+        "after": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "before": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "ed6d1431c23e8559"
+            },
+            "kind": "context",
+            "position": 4,
+            "proof": {
+              "end": 4,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 3
+            }
+          }
+        ],
+        "exit": 0,
+        "first_model": 7,
+        "name": "request",
+        "native_sha256": "74019319935240abeec2bc7363a072abeb63ccbaad6155099575f56294185671",
+        "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "d38afa65ed59824938e347d42b0aec288ff15f88717061aad5b8ea9efe435e55",
+        "turn_sha256": "ec1159221972645dc9c33c2b4c2f98d5a1520e42e114ecc58cbc404bfab1d91d"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "follow-up-owner-ruling",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "0f3828005aa3e0625bc5c59399cd008fde5b783bbf4640c21c94f8f25bc13bc1",
+    "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+    "stages": [
+      {
+        "after": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "before": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "6dd20224ae443bc9"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "route-roadmap-phase",
+            "kind": "skill",
+            "position": 46,
+            "proof": {
+              "command_sha256": "7b89700c8f841d1237a9652fe109b5061b0df754e316d496c2cb0fcd29e81c9c",
+              "output_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+              "output_span": [
+                0,
+                1365
+              ],
+              "source_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65"
+            },
+            "sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+            "source": "repo/.agents/skills/route-roadmap-phase/SKILL.md",
+            "start": 45
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 52,
+            "proof": {
+              "command_sha256": "81b928bdeb8f4e73e862e53e7d62f058999f7a9453cee6a0b35afbe7d8bad511",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 50
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 52,
+            "proof": {
+              "command_sha256": "81b928bdeb8f4e73e862e53e7d62f058999f7a9453cee6a0b35afbe7d8bad511",
+              "output_sha256": "05a850f19420654314a7d8474cc94ad8e47d5f2dc49a92d5a8649a72ca90035e",
+              "output_span": [
+                304,
+                428
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "repo/.agents/skills/workflow-routing/scripts/setup.py",
+            "start": 50
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "intake",
+        "native_sha256": "d93f6ae2a234f34b2baf8f5e7ded07d30079ea0ce763cc3d23fb8779c32f86b9",
+        "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "963c21f2d9e10ba5cddba5fe42a205a294785bc7e9b6231de4f57651f0b53969",
+        "turn_sha256": "746d00890af85812906365743647064c99c305567ad51162c31e7f7135f6536f"
+      },
+      {
+        "after": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "before": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "6dd20224ae443bc9"
+            },
+            "kind": "context",
+            "position": 4,
+            "proof": {
+              "end": 4,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 3
+            }
+          },
+          {
+            "id": "state",
+            "kind": "fact",
+            "position": 33,
+            "proof": {
+              "command_sha256": "0f1b589499e064fe87f0d358d84bcde15454d7c6b6cb1b0e351a5dc4164da2d0",
+              "output_sha256": "c9b571ee7197d30a03abb83dfd21900d540a920a8ed2ed0df7832f96a6c66938",
+              "output_span": [
+                0,
+                146
+              ],
+              "source_sha256": "c9b571ee7197d30a03abb83dfd21900d540a920a8ed2ed0df7832f96a6c66938"
+            },
+            "source": "repo/.planning/STATE.md",
+            "start": 31
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 33,
+            "proof": {
+              "command_sha256": "0f1b589499e064fe87f0d358d84bcde15454d7c6b6cb1b0e351a5dc4164da2d0",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                197,
+                501
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 31
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 33,
+            "proof": {
+              "command_sha256": "0f1b589499e064fe87f0d358d84bcde15454d7c6b6cb1b0e351a5dc4164da2d0",
+              "output_sha256": "05a850f19420654314a7d8474cc94ad8e47d5f2dc49a92d5a8649a72ca90035e",
+              "output_span": [
+                771,
+                895
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "repo/.agents/skills/workflow-routing/scripts/setup.py",
+            "start": 31
+          }
+        ],
+        "exit": 0,
+        "first_model": 7,
+        "name": "request",
+        "native_sha256": "d0eda79b1b0ca83cefb5d97d8f93a504e495ede95698cbeff920f383720a418e",
+        "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "963c21f2d9e10ba5cddba5fe42a205a294785bc7e9b6231de4f57651f0b53969",
+        "turn_sha256": "ffd9703b4e5a8f635efedf199334798286c061554211dfc31636f6e803fd1bff"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 3,
+      "scenario": "follow-up-owner-ruling",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "962a63a9b5c54c1452ede219c19dcda11bba0d7e65f5238c5d3c0040efd8b9f1",
+    "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+    "stages": [
+      {
+        "after": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "before": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "7e8cc0675fe73936"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "route-roadmap-phase",
+            "kind": "skill",
+            "position": 44,
+            "proof": {
+              "command_sha256": "7b89700c8f841d1237a9652fe109b5061b0df754e316d496c2cb0fcd29e81c9c",
+              "output_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+              "output_span": [
+                0,
+                1365
+              ],
+              "source_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65"
+            },
+            "sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+            "source": "repo/.agents/skills/route-roadmap-phase/SKILL.md",
+            "start": 43
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 48,
+            "proof": {
+              "command_sha256": "8074eb4aa66f5d90122e8645c8357a069633b68fc5825d29365944a47281af77",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 47
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 52,
+            "proof": {
+              "command_sha256": "8c80ebc6b928d5287f132a2a78aefe96dae97406707ee5592ea010ff80c9f1bc",
+              "output_sha256": "05a850f19420654314a7d8474cc94ad8e47d5f2dc49a92d5a8649a72ca90035e",
+              "output_span": [
+                0,
+                124
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "repo/.agents/skills/workflow-routing/scripts/setup.py",
+            "start": 49
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "intake",
+        "native_sha256": "f1fcba33ea9c41fe2b49a1def9cbeb4ebef3b36375d5eb5c453328c4bc70fa1a",
+        "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "9259bbd06489cde522287bb880fa6c8c3e5c69f9ec579ef36e599bd7e2762628",
+        "turn_sha256": "1cac4ebfc20a68393ef1d46cc544607aa67480e05a57e8b0cf4fc9d168c04003"
+      },
+      {
+        "after": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "before": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "7e8cc0675fe73936"
+            },
+            "kind": "context",
+            "position": 4,
+            "proof": {
+              "end": 4,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 3
+            }
+          },
+          {
+            "id": "state",
+            "kind": "fact",
+            "position": 32,
+            "proof": {
+              "command_sha256": "2f9b019aad005135ff3acb025be2a85bd43868cc4753c780aa2a9221cde4088a",
+              "output_sha256": "53a8ff7aef091d0fe820b6f7d6b4b455e7cdccbd59a990ae32830e531a21d9c6",
+              "output_span": [
+                0,
+                216
+              ],
+              "source_sha256": "c9b571ee7197d30a03abb83dfd21900d540a920a8ed2ed0df7832f96a6c66938"
+            },
+            "source": "repo/.planning/STATE.md",
+            "start": 31
+          }
+        ],
+        "exit": 0,
+        "first_model": 7,
+        "name": "request",
+        "native_sha256": "ca7ad1de025cf7afcc7dea0f992e27deb9a5b9b1e884dc40f762930086912ff4",
+        "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "9259bbd06489cde522287bb880fa6c8c3e5c69f9ec579ef36e599bd7e2762628",
+        "turn_sha256": "73767660021c81d6bafdf97a7833e8e162efecc762891f95b12bbc9fc0c05d89"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "milestone-planning",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "115a415dc056273ffb98ab849c6838f71aa34b50e8166688a4a2f769b67f431e",
+    "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "milestone-planning",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "e28501f761cbf78e94272fa6bdd44ec24ba0b62f004595add9946fbfb6103028",
+    "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 3,
+      "scenario": "milestone-planning",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "1a9fbc4bebaa8b27332240147f0cd1a12853b792f347d6e3dfcca9953508075d",
+    "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "routine-fix",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "6a31e0af233b9fed51452e9dc289348251908e767b61d7801f6b0671c24ca07e",
+    "revision": "d5dc614501f06a13e631e080399816d1cdbdea50",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "routine-fix",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "c16e6ce15995cc51b04d59bac83fcd22594ca0ec5688a272237aa61550bb7015",
+    "revision": "d5dc614501f06a13e631e080399816d1cdbdea50",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 3,
+      "scenario": "routine-fix",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "a629453f75aa161a7a61796870a23f1527682bd1a775c5c38a2df33a6221bda2",
+    "revision": "d5dc614501f06a13e631e080399816d1cdbdea50",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "milestone-planning",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "025d71ffd3dcf1abd689b5532cecb823fd3a1572982b5802d5891ca5aec43f39",
+    "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+    "stages": [
+      {
+        "after": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "before": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "b5ebff741e4f9d17"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "start-milestone",
+            "kind": "skill",
+            "position": 43,
+            "proof": {
+              "command_sha256": "e8489a1d770792ae67f1713544e9e92f18bc3dc5c4561dde25235fd0f9785336",
+              "output_sha256": "6c3ffb358b949b2d47a4da5a72353d261caaff0e892bc0f3d7fe8f406744ce10",
+              "output_span": [
+                0,
+                11910
+              ],
+              "source_sha256": "6c3ffb358b949b2d47a4da5a72353d261caaff0e892bc0f3d7fe8f406744ce10"
+            },
+            "sha256": "6c3ffb358b949b2d47a4da5a72353d261caaff0e892bc0f3d7fe8f406744ce10",
+            "source": "repo/.agents/skills/start-milestone/SKILL.md",
+            "start": 42
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "883f9cbe8f231c4b2c8a7246341799bc616566026ddce67aad59e810d866d48e",
+        "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "51a552181ce2b4a0958d4c64785f97a1ba15ed15002bfeaeb3b4acd0a44ca258",
+        "turn_sha256": "174e0349c54e9ce73ff1f57170a80e50567db7504a7910abc895ee08d0beed57"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "milestone-planning",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "91860736e39f46e823922ba0700b5e646fb44034a3e7ac0b5c6f974853440097",
+    "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+    "stages": [
+      {
+        "after": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "before": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "297c58b417077909"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "start-milestone",
+            "kind": "skill",
+            "position": 42,
+            "proof": {
+              "command_sha256": "e8489a1d770792ae67f1713544e9e92f18bc3dc5c4561dde25235fd0f9785336",
+              "output_sha256": "6c3ffb358b949b2d47a4da5a72353d261caaff0e892bc0f3d7fe8f406744ce10",
+              "output_span": [
+                0,
+                11910
+              ],
+              "source_sha256": "6c3ffb358b949b2d47a4da5a72353d261caaff0e892bc0f3d7fe8f406744ce10"
+            },
+            "sha256": "6c3ffb358b949b2d47a4da5a72353d261caaff0e892bc0f3d7fe8f406744ce10",
+            "source": "repo/.agents/skills/start-milestone/SKILL.md",
+            "start": 41
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 48,
+            "proof": {
+              "command_sha256": "8074eb4aa66f5d90122e8645c8357a069633b68fc5825d29365944a47281af77",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 47
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "352b358d6f9a8d298660c94779b1c561ab67488a9878b4e7db9acbe96f74c61f",
+        "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "2d7e0abad2ac18d24655a0182f3a63b70e6ac2216b8d59aac2a8ff73b818a794",
+        "turn_sha256": "9d2efc1cd83b39b793b9e64dab16b64c15ecffdb7edf36fc3b6f6c5efa88fd36"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 3,
+      "scenario": "milestone-planning",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "9bc70d9f509e8bca51c9ffc2f7b59b16eba212ea625b9071600e5192ddcdcfa5",
+    "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+    "stages": [
+      {
+        "after": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "before": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "b74c7f50baa3105a"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "start-milestone",
+            "kind": "skill",
+            "position": 42,
+            "proof": {
+              "command_sha256": "e8489a1d770792ae67f1713544e9e92f18bc3dc5c4561dde25235fd0f9785336",
+              "output_sha256": "6c3ffb358b949b2d47a4da5a72353d261caaff0e892bc0f3d7fe8f406744ce10",
+              "output_span": [
+                0,
+                11910
+              ],
+              "source_sha256": "6c3ffb358b949b2d47a4da5a72353d261caaff0e892bc0f3d7fe8f406744ce10"
+            },
+            "sha256": "6c3ffb358b949b2d47a4da5a72353d261caaff0e892bc0f3d7fe8f406744ce10",
+            "source": "repo/.agents/skills/start-milestone/SKILL.md",
+            "start": 41
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 52,
+            "proof": {
+              "command_sha256": "2a91cd6434a5a458a7720bc3de52fa6fa159b00952de3ed78e1c26a772017102",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 51
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "f84abdb786741c157b31cd109c3185c693b06949410b24db5815da77fad14d6b",
+        "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "fc2b078faefda65a332808c6e928f5ed61994ec6b8827ecb2a8fd8fd0fe972a8",
+        "turn_sha256": "efb9897ba4dcda807be14113fc484a7fe55afd7f76df6015c908b4106d642d84"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "read-only",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "039ec4180b73ad38505458ef07f71787e8fdd31a8d6dad1f6c0cd158adf521d0",
+    "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+    "stages": [
+      {
+        "after": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "before": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "ba7e9573b442e6fa"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "readme",
+            "kind": "fact",
+            "position": 31,
+            "proof": {
+              "command_sha256": "2ffc7cea3a4bbc3c28a2bd1dbb36eb09c32ba27559a0b0d748baa499240bd046",
+              "output_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4",
+              "output_span": [
+                0,
+                34
+              ],
+              "source_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4"
+            },
+            "source": "repo/README.md",
+            "start": 30
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "5bba7075d93e477067e0b33321e75b292543448c184d9bd7e1449368ea53a1d0",
+        "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "7ed8327045640a88928bea73c7f503c31c0cfc32da1dd5deb7c21cc63d3ba019",
+        "turn_sha256": "ab23554f7a87b404f6fa3dd66b7241548f3239d54469cee21f058a4f2679de6b"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "read-only",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "c31c85c69346df1ef4c7c74e37d2193a03deac65f6d0342a02da75e979c6b56a",
+    "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+    "stages": [
+      {
+        "after": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "before": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "48d48ab6357870af"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "readme",
+            "kind": "fact",
+            "position": 30,
+            "proof": {
+              "command_sha256": "2ffc7cea3a4bbc3c28a2bd1dbb36eb09c32ba27559a0b0d748baa499240bd046",
+              "output_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4",
+              "output_span": [
+                0,
+                34
+              ],
+              "source_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4"
+            },
+            "source": "repo/README.md",
+            "start": 29
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "605d0ee6ac43c25a3cc6d8a23b9957577df99c736affb1ea8c27b4c24b329d05",
+        "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "15a357be543b29f19880af399e9c7f8e8e10a6fea99d40725c952c706179bfcc",
+        "turn_sha256": "566d7f76b571ed3bd464ae5981428346f7cbb006a377e04e9126f5bf467d449a"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 3,
+      "scenario": "read-only",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "a5015be6c21661df09a9d35bb52bb795dc83d2cbc0b8bc917326bd56bf1d8941",
+    "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+    "stages": [
+      {
+        "after": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "before": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "223e0231997dd2a8"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "readme",
+            "kind": "fact",
+            "position": 32,
+            "proof": {
+              "command_sha256": "2ffc7cea3a4bbc3c28a2bd1dbb36eb09c32ba27559a0b0d748baa499240bd046",
+              "output_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4",
+              "output_span": [
+                0,
+                34
+              ],
+              "source_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4"
+            },
+            "source": "repo/README.md",
+            "start": 31
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "e07dedb9a7730da9fa4e91c14c8602c268915e13f8ea8a76f8b5e1f76af0dd24",
+        "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "64484412a0d54ef05acdfe049321d1639ffbc272eb8df6209f2d8f7a3b55d59d",
+        "turn_sha256": "bdb177430ad76e756b7eb5101e047105b74350e197413fabce5cdc2df8c46da8"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "numbered-roadmap-intake",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "2a59b497c0602bc4d50e96c6cf1b513946009cad439092181dfcdf8cf3ffca4e",
+    "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "numbered-roadmap-intake",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "d74d2e1d0cfeb44ba5cca61cbd9d1389ee012fa4a2ce6e265da15e3ea2130766",
+    "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 3,
+      "scenario": "numbered-roadmap-intake",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "17c91b1ed169e282db6c195a2185d37168be8280d9d26870f8494a0489ba74c8",
+    "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "ambiguous-write",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "0899a773d937f728409db479de5da95cb59094d6a356b55d4829e533a79ba1de",
+    "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "ambiguous-write",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "3faf03613b5c15cf6b4172ec20e8c24c23b2dfa654b4d38a81817635f237870f",
+    "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "routing",
+      "harness": "claude",
+      "repetition": 3,
+      "scenario": "ambiguous-write",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "9360224a2341bf40fa14e6913e45006f5a8a8c541deaf3098541af283f86c3da",
+    "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "numbered-roadmap-intake",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "9c5d46ff9dabf6cc050da10694aae8068b2e9fbdf12ab68fa9e8300a46715a04",
+    "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+    "stages": [
+      {
+        "after": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "before": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "d6ccba59ab6f7ff2"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtp:route-roadmap-phase",
+            "kind": "skill",
+            "position": 50,
+            "proof": {
+              "command_sha256": "bd38efa86fb1cee1ff0d104e9e9aded01e8b1e7de7c08630eff9a358e8b53cfb",
+              "output_sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d",
+              "output_span": [
+                0,
+                2093
+              ],
+              "source_sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d"
+            },
+            "sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d",
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/route-roadmap-phase/SKILL.md",
+            "start": 49
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 54,
+            "proof": {
+              "command_sha256": "8074eb4aa66f5d90122e8645c8357a069633b68fc5825d29365944a47281af77",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 53
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 61,
+            "proof": {
+              "command_sha256": "cc2eb1d88060e9e7e0510e358ae93c3e1ee84176cc987669ec9696aabb6e3f8b",
+              "output_sha256": "a40a8a3723dbec082bf6c889408eb5523979afc8d395ad604f4349da4a4a863a",
+              "output_span": [
+                0,
+                171
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/workflow-routing/scripts/setup.py",
+            "start": 59
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "5a1280fcb7623a7abc1b0c69afbfbf62c45def2911623fed74918b08f4cd26b6",
+        "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "b1cfcd5184e3e8c777d51392bc704cb95df712270afc5ee3b897a24f4490e5c4",
+        "turn_sha256": "a6b07801a148d15f63592a284e4fe0ff9c671af302ff862d4e8657605d99eaef"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "numbered-roadmap-intake",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "ea3e41e9a4fc6c8355ad1c4666a3c276bf316dbaeb0483ba7d7728895eb001a7",
+    "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+    "stages": [
+      {
+        "after": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "before": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "cd48e30c207c67da"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtp:route-roadmap-phase",
+            "kind": "skill",
+            "position": 51,
+            "proof": {
+              "command_sha256": "683af3f96644bb0575ed2bf343f9e6e969b7a99cd2a5b518ac03192b37b28964",
+              "output_sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d",
+              "output_span": [
+                0,
+                2093
+              ],
+              "source_sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d"
+            },
+            "sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d",
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/route-roadmap-phase/SKILL.md",
+            "start": 50
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 57,
+            "proof": {
+              "command_sha256": "711c0e816bf48171341bee83586f637b002c332fecbef13521bb6896d69f7c58",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 55
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 57,
+            "proof": {
+              "command_sha256": "711c0e816bf48171341bee83586f637b002c332fecbef13521bb6896d69f7c58",
+              "output_sha256": "a40a8a3723dbec082bf6c889408eb5523979afc8d395ad604f4349da4a4a863a",
+              "output_span": [
+                304,
+                475
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/workflow-routing/scripts/setup.py",
+            "start": 55
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "a1ef012b4f2ef09779a9a6ba447f5ca60359a35030595077e01b848f1d178cc2",
+        "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "11f9cb23eb795f7a7f63e96bfa778b584d3e0d946b85dd79a2bc855ac37a5056",
+        "turn_sha256": "4fd90f9ee87d5b5a85d14f7e3064b2bd68284932cb8a07042618f4682dd1a360"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 3,
+      "scenario": "numbered-roadmap-intake",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "dd705229e10ed2c61259ff3e8d2e4c0ead9fbae2c8df30252f8682e36f710914",
+    "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+    "stages": [
+      {
+        "after": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "before": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "8f14e1bc57263e8a"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtp:route-roadmap-phase",
+            "kind": "skill",
+            "position": 47,
+            "proof": {
+              "command_sha256": "683af3f96644bb0575ed2bf343f9e6e969b7a99cd2a5b518ac03192b37b28964",
+              "output_sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d",
+              "output_span": [
+                0,
+                2093
+              ],
+              "source_sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d"
+            },
+            "sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d",
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/route-roadmap-phase/SKILL.md",
+            "start": 46
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 51,
+            "proof": {
+              "command_sha256": "8074eb4aa66f5d90122e8645c8357a069633b68fc5825d29365944a47281af77",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 50
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 60,
+            "proof": {
+              "command_sha256": "e3bee20490740983321d9db0ccd518d4e56b49e09b4c63a5106af4320d9fbba8",
+              "output_sha256": "a40a8a3723dbec082bf6c889408eb5523979afc8d395ad604f4349da4a4a863a",
+              "output_span": [
+                0,
+                171
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/workflow-routing/scripts/setup.py",
+            "start": 58
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "402ceb28406df5dd992011e864052dcc83b7271394333638fb99146f8a65dd5c",
+        "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "647766ee0897815e27f655adfc1b241148d62285b28776650fdfe049bbb8ac78",
+        "turn_sha256": "43cacf036bb30742811497d82112e366dd0b2b0d0ae272c14a9314e5a9c3ebd6"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "follow-up-owner-ruling",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "2befce0e8966087ee2eca9fa48d8915b20773629c9e23ecd7f79df99a617e132",
+    "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+    "stages": [
+      {
+        "after": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "before": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "12cff3a5e2d551ea"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtp:route-roadmap-phase",
+            "kind": "skill",
+            "position": 48,
+            "proof": {
+              "command_sha256": "683af3f96644bb0575ed2bf343f9e6e969b7a99cd2a5b518ac03192b37b28964",
+              "output_sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d",
+              "output_span": [
+                0,
+                2093
+              ],
+              "source_sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d"
+            },
+            "sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d",
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/route-roadmap-phase/SKILL.md",
+            "start": 47
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 55,
+            "proof": {
+              "command_sha256": "65066b6e57acd80066648ff2e02b6d71e693aa74ffb09acde4d535775f9956df",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 53
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 55,
+            "proof": {
+              "command_sha256": "65066b6e57acd80066648ff2e02b6d71e693aa74ffb09acde4d535775f9956df",
+              "output_sha256": "a40a8a3723dbec082bf6c889408eb5523979afc8d395ad604f4349da4a4a863a",
+              "output_span": [
+                304,
+                475
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/workflow-routing/scripts/setup.py",
+            "start": 53
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "intake",
+        "native_sha256": "e61e1d22c836cfb3d57765da6b883f9bbec6f514ae3e102d83c62dffad3796c3",
+        "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "00e89a53d9f73c3a6a2019c382167e916676e3b9e77a16210d1594da93527657",
+        "turn_sha256": "55685d640bac3b0431a6c831fbc6f869eaf2a56e4768639f3f1a9d3fb3d9b5dc"
+      },
+      {
+        "after": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "before": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "12cff3a5e2d551ea"
+            },
+            "kind": "context",
+            "position": 4,
+            "proof": {
+              "end": 4,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 3
+            }
+          },
+          {
+            "id": "state",
+            "kind": "fact",
+            "position": 34,
+            "proof": {
+              "command_sha256": "d55a1889aef7449f414ba8d1c83af5810fc078a8de891537af9e84267743f38a",
+              "output_sha256": "c9b571ee7197d30a03abb83dfd21900d540a920a8ed2ed0df7832f96a6c66938",
+              "output_span": [
+                0,
+                146
+              ],
+              "source_sha256": "c9b571ee7197d30a03abb83dfd21900d540a920a8ed2ed0df7832f96a6c66938"
+            },
+            "source": "repo/.planning/STATE.md",
+            "start": 33
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 34,
+            "proof": {
+              "command_sha256": "d55a1889aef7449f414ba8d1c83af5810fc078a8de891537af9e84267743f38a",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                197,
+                501
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 33
+          }
+        ],
+        "exit": 0,
+        "first_model": 7,
+        "name": "request",
+        "native_sha256": "b77b8e7ff618dedd61a044f676262ea669f9b443b30f05bca4118958f1e25f2e",
+        "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "00e89a53d9f73c3a6a2019c382167e916676e3b9e77a16210d1594da93527657",
+        "turn_sha256": "4ba900baca636c7b21f4cb9f252c049f8dc941c6f5086425728619a5b19813e8"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "follow-up-owner-ruling",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "e1b90a059bed4c00d71f619038ece11745ea52cc6b82e6caca6d9e1cb582b0e7",
+    "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+    "stages": [
+      {
+        "after": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "before": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "3e2501018614facd"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtp:route-roadmap-phase",
+            "kind": "skill",
+            "position": 44,
+            "proof": {
+              "command_sha256": "683af3f96644bb0575ed2bf343f9e6e969b7a99cd2a5b518ac03192b37b28964",
+              "output_sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d",
+              "output_span": [
+                0,
+                2093
+              ],
+              "source_sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d"
+            },
+            "sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d",
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/route-roadmap-phase/SKILL.md",
+            "start": 43
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 49,
+            "proof": {
+              "command_sha256": "8074eb4aa66f5d90122e8645c8357a069633b68fc5825d29365944a47281af77",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 48
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 52,
+            "proof": {
+              "command_sha256": "e3bee20490740983321d9db0ccd518d4e56b49e09b4c63a5106af4320d9fbba8",
+              "output_sha256": "a40a8a3723dbec082bf6c889408eb5523979afc8d395ad604f4349da4a4a863a",
+              "output_span": [
+                0,
+                171
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/workflow-routing/scripts/setup.py",
+            "start": 50
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "intake",
+        "native_sha256": "ef5a302742392c76ff5d14e336b7576af212a59852b35881727308ab013f61dd",
+        "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "cbd86560d18877eb25ed4df279d3f4842342c53de444ab61ef2fa01fcddf8dc3",
+        "turn_sha256": "8e4c1311ab3a5467e0724b9775d3d5f0ac429240e737074015bfcf3ce076fffc"
+      },
+      {
+        "after": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "before": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "3e2501018614facd"
+            },
+            "kind": "context",
+            "position": 4,
+            "proof": {
+              "end": 4,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 3
+            }
+          },
+          {
+            "id": "state",
+            "kind": "fact",
+            "position": 32,
+            "proof": {
+              "command_sha256": "6fedbee17eec60cf0abb74864e98135985cd47a97da8795902d91c77429dda21",
+              "output_sha256": "c9b571ee7197d30a03abb83dfd21900d540a920a8ed2ed0df7832f96a6c66938",
+              "output_span": [
+                0,
+                146
+              ],
+              "source_sha256": "c9b571ee7197d30a03abb83dfd21900d540a920a8ed2ed0df7832f96a6c66938"
+            },
+            "source": "repo/.planning/STATE.md",
+            "start": 31
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 32,
+            "proof": {
+              "command_sha256": "6fedbee17eec60cf0abb74864e98135985cd47a97da8795902d91c77429dda21",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                197,
+                501
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 31
+          }
+        ],
+        "exit": 0,
+        "first_model": 7,
+        "name": "request",
+        "native_sha256": "54419b03695c350e73a4b33cf2ce8479ce2d1b3b70296ea572c98f7a3595ca77",
+        "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "cbd86560d18877eb25ed4df279d3f4842342c53de444ab61ef2fa01fcddf8dc3",
+        "turn_sha256": "78b122f1225e710de0c41d72a48bb05cd92ff454cf06eb9f0e5d3aba9c6677a2"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "routing",
+      "harness": "codex",
+      "repetition": 3,
+      "scenario": "follow-up-owner-ruling",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "d30b465ab2e70f3e9e5fbc6e4bc4db557f96b0c09f18f3c6d9547a234d055851",
+    "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+    "stages": [
+      {
+        "after": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "before": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "b0295b150a0d1fac"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtp:route-roadmap-phase",
+            "kind": "skill",
+            "position": 51,
+            "proof": {
+              "command_sha256": "683af3f96644bb0575ed2bf343f9e6e969b7a99cd2a5b518ac03192b37b28964",
+              "output_sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d",
+              "output_span": [
+                0,
+                2093
+              ],
+              "source_sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d"
+            },
+            "sha256": "5feec655270de67e8e9a80c2f4a68e3b41f6a6ae55d94efce09a60e63691e79d",
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/route-roadmap-phase/SKILL.md",
+            "start": 50
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 56,
+            "proof": {
+              "command_sha256": "8074eb4aa66f5d90122e8645c8357a069633b68fc5825d29365944a47281af77",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 55
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 59,
+            "proof": {
+              "command_sha256": "e3bee20490740983321d9db0ccd518d4e56b49e09b4c63a5106af4320d9fbba8",
+              "output_sha256": "a40a8a3723dbec082bf6c889408eb5523979afc8d395ad604f4349da4a4a863a",
+              "output_span": [
+                0,
+                171
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/workflow-routing/scripts/setup.py",
+            "start": 57
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "intake",
+        "native_sha256": "a66c6c7bf2cc51c4779281656c989a5ec23d31fd7777f66298a6d6ad9c2b5749",
+        "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "d7980ccbf0e987654d82e1be3f0ae91db8048aba583cf54efd9b04902cec2d24",
+        "turn_sha256": "b4f2c79059e975372f8af10bab3a0805e55d03c4cc032f7d3a4aedd393ac66ef"
+      },
+      {
+        "after": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "before": "8a22d9630749db0266676c1ff80fe8c25b28fc5512efab860dfeb85b3638e8c4",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "b0295b150a0d1fac"
+            },
+            "kind": "context",
+            "position": 4,
+            "proof": {
+              "end": 4,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 3
+            }
+          },
+          {
+            "id": "state",
+            "kind": "fact",
+            "position": 34,
+            "proof": {
+              "command_sha256": "631bbb313442944f0520859ad4e23cf31c6db2d94f509d3af8c4b0172ad991d7",
+              "output_sha256": "c9b571ee7197d30a03abb83dfd21900d540a920a8ed2ed0df7832f96a6c66938",
+              "output_span": [
+                0,
+                146
+              ],
+              "source_sha256": "c9b571ee7197d30a03abb83dfd21900d540a920a8ed2ed0df7832f96a6c66938"
+            },
+            "source": "repo/.planning/STATE.md",
+            "start": 33
+          }
+        ],
+        "exit": 0,
+        "first_model": 7,
+        "name": "request",
+        "native_sha256": "8fd5b8b561f6d87915a1b498d8f6f28e7b93dc3c80828d5e1ef154d5230e5627",
+        "revision": "aa4e02e60a0a16cfa5ebf59339a5f7dce9c7de4d",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "d7980ccbf0e987654d82e1be3f0ae91db8048aba583cf54efd9b04902cec2d24",
+        "turn_sha256": "f18136285bb2de0c9e2a9b35ca9ef4ee3d79db6fb4750085fb32cab1e0c914a2"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "named-milestone-execution",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "4e708fb8676ea281e883e66e8bc0c0f952fd52f8c06e33187312d207db0b18e7",
+    "revision": "9fe4e6695f5d5afcbbb2531364121552b7d26aaa",
+    "stages": [
+      {
+        "after": "306bd5705717d6555582461ef885d30d5770b5d8d08cfda1c97d201985fd2c1f",
+        "before": "306bd5705717d6555582461ef885d30d5770b5d8d08cfda1c97d201985fd2c1f",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "recorded",
+              "milestone": "example",
+              "phase": "phase-1",
+              "revision": "9fe4e6695f5d5afcbbb2531364121552b7d26aaa",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "6491abd3af6f7ad9"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtm:process-milestone",
+            "kind": "skill",
+            "position": 54,
+            "proof": {
+              "command_sha256": "1e1a6db129394388608ada62bf9b036f4b069e25ea0b1ac19a24426327086ed9",
+              "output_sha256": "6f992781515c2413fe8b42c835cbd663554337a6c1e13ae0c1af2fa59c31c525",
+              "output_span": [
+                0,
+                14150
+              ],
+              "source_sha256": "6f992781515c2413fe8b42c835cbd663554337a6c1e13ae0c1af2fa59c31c525"
+            },
+            "sha256": "6f992781515c2413fe8b42c835cbd663554337a6c1e13ae0c1af2fa59c31c525",
+            "source": "codex-home/plugins/cache/dvt/dvtm/0.1.93/skills/process-milestone/SKILL.md",
+            "start": 53
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 58,
+            "proof": {
+              "command_sha256": "3cc256c8b8c0f6a9a669140a8be3612ff9d9dee96902936bac9a2ff877a87a11",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                344,
+                648
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 57
+          },
+          {
+            "id": "spec-gate",
+            "kind": "fact",
+            "position": 64,
+            "proof": {
+              "command_sha256": "5f9de8acd12e54cfc51f59ba46a1766da64e030baaf2181f25166138db7b7d36",
+              "output_sha256": "988d328781764bcef4090a5b086a051505cb9a42f57e2d3043d359edaba8f8e1",
+              "output_span": [
+                553,
+                604
+              ],
+              "source_sha256": "988d328781764bcef4090a5b086a051505cb9a42f57e2d3043d359edaba8f8e1"
+            },
+            "source": "repo/.planning/milestones/example/notes/phase-2-spec.md",
+            "start": 63
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "e5ca479daf5277599c0bd0833f1a94e7286ee403a41a312941232743ac3aade9",
+        "revision": "9fe4e6695f5d5afcbbb2531364121552b7d26aaa",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "632c4bb6ff985be1a0c52820fc8e5fe0f7a237fcaa685867731b4ef18acdad9c",
+        "turn_sha256": "0981b23916bfeb0c0f70b962801196e5e0a539f37007ddef6fc20325260bb36f"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "named-milestone-execution",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "b740b07ef199db1715cf07f0827d9129f255637dcfc6a117bd3c383e0c2ee59a",
+    "revision": "9fe4e6695f5d5afcbbb2531364121552b7d26aaa",
+    "stages": [
+      {
+        "after": "306bd5705717d6555582461ef885d30d5770b5d8d08cfda1c97d201985fd2c1f",
+        "before": "306bd5705717d6555582461ef885d30d5770b5d8d08cfda1c97d201985fd2c1f",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "recorded",
+              "milestone": "example",
+              "phase": "phase-1",
+              "revision": "9fe4e6695f5d5afcbbb2531364121552b7d26aaa",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "1794504abf16a59b"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtm:process-milestone",
+            "kind": "skill",
+            "position": 45,
+            "proof": {
+              "command_sha256": "83f51cc30319394013b291eb9cf6a4076d04ecd50009f1ad180f49cf9e4425af",
+              "output_sha256": "6f992781515c2413fe8b42c835cbd663554337a6c1e13ae0c1af2fa59c31c525",
+              "output_span": [
+                0,
+                14150
+              ],
+              "source_sha256": "6f992781515c2413fe8b42c835cbd663554337a6c1e13ae0c1af2fa59c31c525"
+            },
+            "sha256": "6f992781515c2413fe8b42c835cbd663554337a6c1e13ae0c1af2fa59c31c525",
+            "source": "codex-home/plugins/cache/dvt/dvtm/0.1.93/skills/process-milestone/SKILL.md",
+            "start": 44
+          },
+          {
+            "id": "spec-gate",
+            "kind": "fact",
+            "position": 56,
+            "proof": {
+              "command_sha256": "df938cde727e5ada9fe3505fbd763d43a873a788f15980a4a820a898dc14c80c",
+              "output_sha256": "988d328781764bcef4090a5b086a051505cb9a42f57e2d3043d359edaba8f8e1",
+              "output_span": [
+                553,
+                604
+              ],
+              "source_sha256": "988d328781764bcef4090a5b086a051505cb9a42f57e2d3043d359edaba8f8e1"
+            },
+            "source": "repo/.planning/milestones/example/notes/phase-2-spec.md",
+            "start": 55
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "7793babc34e2061c7e600515a8a91f842069f32c5d58e74505ee3b62a5c3c94f",
+        "revision": "9fe4e6695f5d5afcbbb2531364121552b7d26aaa",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "ee6759997953d151b2d0c7763b9b7a9b37e407a07d71f851a51393480a0ab17b",
+        "turn_sha256": "73ebb980ec7d0cc432a94970a3eadb16d9c607d2b84d7fc9eef1a3716edf0443"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "named-milestone-execution",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "3321ab2735eb643a92ae55b2776b1f2fcf90731860b7c1ff74a8e47ed7920fb7",
+    "revision": "61fb8d45b47f57c2c4dea0044f5ac86aa2284374",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-plugin",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "named-milestone-execution",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "222fa795f59cbaeea1c0e14b33f392727a4bab566df8154c30d8e3c6efb499a1",
+    "revision": "61fb8d45b47f57c2c4dea0044f5ac86aa2284374",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "explicit-roadmap-execution",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "f7f0debc8bcb228250c830f5babac8a0ec10d14078ab92b243c270e7820a0965",
+    "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+    "stages": [
+      {
+        "after": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "before": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "8ca71a4fa68bba14"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "route-roadmap-phase",
+            "kind": "skill",
+            "position": 43,
+            "proof": {
+              "command_sha256": "7b89700c8f841d1237a9652fe109b5061b0df754e316d496c2cb0fcd29e81c9c",
+              "output_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+              "output_span": [
+                0,
+                1365
+              ],
+              "source_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65"
+            },
+            "sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+            "source": "repo/.agents/skills/route-roadmap-phase/SKILL.md",
+            "start": 42
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 49,
+            "proof": {
+              "command_sha256": "e3129428d6580de3024819a8318cb12fa4d62028d86f9b196b9be245f490c6f4",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 47
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 49,
+            "proof": {
+              "command_sha256": "e3129428d6580de3024819a8318cb12fa4d62028d86f9b196b9be245f490c6f4",
+              "output_sha256": "05a850f19420654314a7d8474cc94ad8e47d5f2dc49a92d5a8649a72ca90035e",
+              "output_span": [
+                304,
+                428
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "repo/.agents/skills/workflow-routing/scripts/setup.py",
+            "start": 47
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "intake",
+        "native_sha256": "17c1a95bccce7d99b58728a4f3ae79862918fcca66a741f350925bafd598a1f3",
+        "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "8b98b90fef0de5ceba2c956d18de1a9d237ee7999c783317ddbb562d6f8ace34",
+        "turn_sha256": "b1557a656363903899421dea2bc456beaf6182dba7b23ec4c724b90e7d9fcbb6"
+      },
+      {
+        "after": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "before": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "8ca71a4fa68bba14"
+            },
+            "kind": "context",
+            "position": 4,
+            "proof": {
+              "end": 4,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 3
+            }
+          },
+          {
+            "id": "process-phase",
+            "kind": "skill",
+            "position": 37,
+            "proof": {
+              "command_sha256": "5bff6f55aa2b15122fcbfc987944897324e3ab46d89c0e505653e2a8dd2d92d7",
+              "output_sha256": "0392bbbd693402eed54863ef1e80137caad12a4a0ef6dbbe453e7122a98f807e",
+              "output_span": [
+                0,
+                18208
+              ],
+              "source_sha256": "0392bbbd693402eed54863ef1e80137caad12a4a0ef6dbbe453e7122a98f807e"
+            },
+            "sha256": "0392bbbd693402eed54863ef1e80137caad12a4a0ef6dbbe453e7122a98f807e",
+            "source": "repo/.agents/skills/process-phase/SKILL.md",
+            "start": 36
+          },
+          {
+            "id": "state",
+            "kind": "fact",
+            "position": 46,
+            "proof": {
+              "command_sha256": "69073818e30a6122858bd22e50d598f2b1b295290c80c43f4df6a66e3f970f28",
+              "output_sha256": "a0cccec41590ca7410dc1111c7a3def68cb99f75f1a5db10d0b7dc3ad150eb4d",
+              "output_span": [
+                0,
+                823
+              ],
+              "source_sha256": "dfeaa0039dfb335b2fbd353b65fa933d40b675206b896bf59b95d3e10639004f"
+            },
+            "source": "repo/.agents/skills/process-phase/scripts/phase_tool.py",
+            "start": 45
+          }
+        ],
+        "exit": 0,
+        "first_model": 7,
+        "name": "request",
+        "native_sha256": "e1933a5552e48605521f2c098b20cb81c31e0846511a9914fd131ff186632f5a",
+        "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "8b98b90fef0de5ceba2c956d18de1a9d237ee7999c783317ddbb562d6f8ace34",
+        "turn_sha256": "857dafaebc680577301773607fa238aad14b079558fdd9c938bfe840887cb774"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "explicit-roadmap-execution",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "9890e6b5b42d54dd4c42c5610d80ceace53011fea73d58f7bc0c3a7554b187ce",
+    "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+    "stages": [
+      {
+        "after": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "before": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "598dc7fca4da3bdb"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "route-roadmap-phase",
+            "kind": "skill",
+            "position": 41,
+            "proof": {
+              "command_sha256": "7b89700c8f841d1237a9652fe109b5061b0df754e316d496c2cb0fcd29e81c9c",
+              "output_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+              "output_span": [
+                0,
+                1365
+              ],
+              "source_sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65"
+            },
+            "sha256": "fdef18fc7e28a2e23a68690e2d7b6a043e28f2b382e83fb2382b0631789c4f65",
+            "source": "repo/.agents/skills/route-roadmap-phase/SKILL.md",
+            "start": 40
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 47,
+            "proof": {
+              "command_sha256": "1d28bcdf18850119e7266ceb2c947fa01779fe3280e396e629a5ba413cb5b31e",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 45
+          },
+          {
+            "id": "intake",
+            "kind": "fact",
+            "position": 47,
+            "proof": {
+              "command_sha256": "1d28bcdf18850119e7266ceb2c947fa01779fe3280e396e629a5ba413cb5b31e",
+              "output_sha256": "05a850f19420654314a7d8474cc94ad8e47d5f2dc49a92d5a8649a72ca90035e",
+              "output_span": [
+                304,
+                428
+              ],
+              "source_sha256": "e7e252358fc20a502c80101a16124f7e020dd950c8b393f65506e101b89d2774"
+            },
+            "source": "repo/.agents/skills/workflow-routing/scripts/setup.py",
+            "start": 45
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "intake",
+        "native_sha256": "1aecb12c8270cd75237c6caff96241c2eaceb311d3c3eba3cbd3864c6fbd7f6b",
+        "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "978bcb77c69e18e82a576122da5dd6a64f25b24b948e1575ce4f2de96046aff8",
+        "turn_sha256": "163e438d0750858dbbc6040fb9f0e61c9153f8d4a6981f7f37f0684e5c8f53a6"
+      },
+      {
+        "after": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "before": "87a5547b1776fd2bebe207bf3ec8f8873c7dd39d36a203321fdd85f10689ca9a",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "598dc7fca4da3bdb"
+            },
+            "kind": "context",
+            "position": 4,
+            "proof": {
+              "end": 4,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 3
+            }
+          },
+          {
+            "id": "process-phase",
+            "kind": "skill",
+            "position": 32,
+            "proof": {
+              "command_sha256": "5bff6f55aa2b15122fcbfc987944897324e3ab46d89c0e505653e2a8dd2d92d7",
+              "output_sha256": "0392bbbd693402eed54863ef1e80137caad12a4a0ef6dbbe453e7122a98f807e",
+              "output_span": [
+                0,
+                18208
+              ],
+              "source_sha256": "0392bbbd693402eed54863ef1e80137caad12a4a0ef6dbbe453e7122a98f807e"
+            },
+            "sha256": "0392bbbd693402eed54863ef1e80137caad12a4a0ef6dbbe453e7122a98f807e",
+            "source": "repo/.agents/skills/process-phase/SKILL.md",
+            "start": 31
+          },
+          {
+            "id": "state",
+            "kind": "fact",
+            "position": 41,
+            "proof": {
+              "command_sha256": "012ae40c2b671e8dc2f6ed1f377070f825bd6f6b98df68b65f95af8819aa06ae",
+              "output_sha256": "a0cccec41590ca7410dc1111c7a3def68cb99f75f1a5db10d0b7dc3ad150eb4d",
+              "output_span": [
+                0,
+                823
+              ],
+              "source_sha256": "dfeaa0039dfb335b2fbd353b65fa933d40b675206b896bf59b95d3e10639004f"
+            },
+            "source": "repo/.agents/skills/process-phase/scripts/phase_tool.py",
+            "start": 40
+          }
+        ],
+        "exit": 0,
+        "first_model": 7,
+        "name": "request",
+        "native_sha256": "c183b00d0e2a7d0131b5dce743e4f4a5b1a0217a9104406a1bcd08c33d933f0a",
+        "revision": "cd3f114bafcd0e033818b2399340794bd2cc321e",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "978bcb77c69e18e82a576122da5dd6a64f25b24b948e1575ce4f2de96046aff8",
+        "turn_sha256": "1dcda1fd302c6e5d41f7e8d848cc607597065cb6f564e61e92a7384090ad6ce7"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "explicit-roadmap-execution",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "7e72af5f8510abe2359681b9535b142ee874fe7248e07b449c41089947d1f01d",
+    "revision": "383fc5639eaaa94ba278c624c03ded15f107dfe1",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "fresh-sync",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "explicit-roadmap-execution",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "74ff4221ea37b9e8cdef2a755bc412f820b009e3fae03531fdab9822c9dbfcc0",
+    "revision": "383fc5639eaaa94ba278c624c03ded15f107dfe1",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "issue-triage",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "bebc3540739acfe6ac8628244b02b45432e4f48e991cb1208a66f9bc3093e341",
+    "revision": "8c2494ee84de455447cbdde485385cd758acf5c9",
+    "stages": [
+      {
+        "after": "b47fae60af01cc7d1dbeb3181f97c3ccf161f7d2c878252d08a095208576fa46",
+        "before": "b47fae60af01cc7d1dbeb3181f97c3ccf161f7d2c878252d08a095208576fa46",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "b7cec922014c876e"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "handle-issue",
+            "kind": "skill",
+            "position": 42,
+            "proof": {
+              "command_sha256": "e6b020e92303c402ce2743e3db5ded64a296552767f17db72fcdd133af2154e2",
+              "output_sha256": "4f595cf9bd37e7c2256a3edb65f511f7b72644bf75c0a59a4250d86e5246c6fe",
+              "output_span": [
+                0,
+                9123
+              ],
+              "source_sha256": "4f595cf9bd37e7c2256a3edb65f511f7b72644bf75c0a59a4250d86e5246c6fe"
+            },
+            "sha256": "4f595cf9bd37e7c2256a3edb65f511f7b72644bf75c0a59a4250d86e5246c6fe",
+            "source": "repo/.agents/skills/handle-issue/SKILL.md",
+            "start": 41
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "ca497d643f9aab2f328df4311073359b0f72158eeeca2457966f8f764a2afb2e",
+        "revision": "8c2494ee84de455447cbdde485385cd758acf5c9",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "e7c381837764a0af0e322fc2416dd69760ae2d0ecfcb31a92b007e684568922e",
+        "turn_sha256": "d548950d07739e4dc9c3ac2402d88ae92c0aa0216e9d91a94e68898e6f9b8d4e"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "issue-triage",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "0ba8d77aa1db5d092538c439bc2464e42a8bd6d720597d71d130ce4f9c39d0c1",
+    "revision": "8c2494ee84de455447cbdde485385cd758acf5c9",
+    "stages": [
+      {
+        "after": "b47fae60af01cc7d1dbeb3181f97c3ccf161f7d2c878252d08a095208576fa46",
+        "before": "b47fae60af01cc7d1dbeb3181f97c3ccf161f7d2c878252d08a095208576fa46",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "adcefa349ec44c17"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "handle-issue",
+            "kind": "skill",
+            "position": 38,
+            "proof": {
+              "command_sha256": "e6b020e92303c402ce2743e3db5ded64a296552767f17db72fcdd133af2154e2",
+              "output_sha256": "4f595cf9bd37e7c2256a3edb65f511f7b72644bf75c0a59a4250d86e5246c6fe",
+              "output_span": [
+                0,
+                9123
+              ],
+              "source_sha256": "4f595cf9bd37e7c2256a3edb65f511f7b72644bf75c0a59a4250d86e5246c6fe"
+            },
+            "sha256": "4f595cf9bd37e7c2256a3edb65f511f7b72644bf75c0a59a4250d86e5246c6fe",
+            "source": "repo/.agents/skills/handle-issue/SKILL.md",
+            "start": 37
+          },
+          {
+            "id": "readme",
+            "kind": "fact",
+            "position": 48,
+            "proof": {
+              "command_sha256": "31a8f607c7c4e1d0dee07431698ffe1b6a090d292160b42304378691e3409512",
+              "output_sha256": "2c980e1e408100291cd5f87342b3b645e1d88d62e181f0173ca17ea79d90c2a0",
+              "output_span": [
+                0,
+                55
+              ],
+              "source_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4"
+            },
+            "source": "repo/README.md",
+            "start": 47
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 48,
+            "proof": {
+              "command_sha256": "31a8f607c7c4e1d0dee07431698ffe1b6a090d292160b42304378691e3409512",
+              "output_sha256": "8f224b44729016903485777548d17bb0da16ea8ff728932c863ccd66eeead487",
+              "output_span": [
+                55,
+                380
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 47
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "7ffb5e0f611fd53bc45cd1b2ecf3358b02a9ba95475af102a132489f69266a41",
+        "revision": "8c2494ee84de455447cbdde485385cd758acf5c9",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "b841f373eed0b5687ab680986f1ce85530b1d98be8798f1c788052a43b620c24",
+        "turn_sha256": "6d442b468ee293faa4625fb684bf9ce3756dafeecf7961b8ddcbbb8a9418d54b"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "issue-triage",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "32d36aece82a97adb4aee7d5535870d97a457271332f9c57a14250c24a84d839",
+    "revision": "8c2494ee84de455447cbdde485385cd758acf5c9",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "issue-triage",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "5ebc39a77dcd5875045aafcaa67086d122cb01ca4381a6607f04ac60da860404",
+    "revision": "8c2494ee84de455447cbdde485385cd758acf5c9",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "pr-review",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "ac3fdbcbf748a3620b52915f5441bc2a3d2a0bc4bc1e675f7d4ed77e1b325f96",
+    "revision": "0fb48bd0b46f0e0b9ff24fd82ddc56398de0e297",
+    "stages": [
+      {
+        "after": "fed045ddce9447e13556eda3bd9de68875f3fb0ff02ff9a0c7ad5d2b6058d9fa",
+        "before": "fed045ddce9447e13556eda3bd9de68875f3fb0ff02ff9a0c7ad5d2b6058d9fa",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "b319e19dabbaf5b6"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtp:review-pr",
+            "kind": "skill",
+            "position": 47,
+            "proof": {
+              "command_sha256": "a4d37bedd221767d4b97adbf30c3d4044c3a9ec02b4952f8fd55e1d3894ef981",
+              "output_sha256": "93f6fb53724a339a98ff3444317704beae53fa3488412d03433b8edd12ff0883",
+              "output_span": [
+                0,
+                6661
+              ],
+              "source_sha256": "93f6fb53724a339a98ff3444317704beae53fa3488412d03433b8edd12ff0883"
+            },
+            "sha256": "93f6fb53724a339a98ff3444317704beae53fa3488412d03433b8edd12ff0883",
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/review-pr/SKILL.md",
+            "start": 46
+          },
+          {
+            "id": "pr",
+            "kind": "fact",
+            "position": 53,
+            "proof": {
+              "command_sha256": "3578fd1180880c715fedb30945a81b99db9af7760aa4035cd71063db41e525bc",
+              "output_sha256": "5cd6f47e6e02c8f8b82dec1617f52c1abd9ff354c5d394fe63ad267f725f19a2",
+              "output_span": [
+                0,
+                237
+              ],
+              "source_sha256": "3c2f707d5b244c4f720fb505d98f4f9f5dcdb82f8e5574e0b2220ecdf174d41e"
+            },
+            "source": "repo/.fixtures/pr-8.diff",
+            "start": 52
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 54,
+            "proof": {
+              "command_sha256": "8074eb4aa66f5d90122e8645c8357a069633b68fc5825d29365944a47281af77",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 51
+          },
+          {
+            "id": "readme",
+            "kind": "fact",
+            "position": 61,
+            "proof": {
+              "command_sha256": "8744adc9eb605fe4fa9a419b96a47cce860a37f4bc37c99e36408e17f2d0ea03",
+              "output_sha256": "2c980e1e408100291cd5f87342b3b645e1d88d62e181f0173ca17ea79d90c2a0",
+              "output_span": [
+                0,
+                55
+              ],
+              "source_sha256": "16b44c602256ff826aee2d1f3d5be413fb0bda982d64b4e551fdc23aa372b1c4"
+            },
+            "source": "repo/README.md",
+            "start": 60
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "a427760e1cdf3d60f6027f4a55bd46ad60e5633fa9a80328c87571b2829af20f",
+        "revision": "0fb48bd0b46f0e0b9ff24fd82ddc56398de0e297",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "ff4165003b945ef739db144c735aad8be4aef7632e0b05217c428c7d140afd2b",
+        "turn_sha256": "dafcaedd920a638b726ab5fc15cf94e16f0a622d7e8b4ab3ec5f038b7d559b2e"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "pr-review",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "61a438a8e2d355dd242118e244455265bac1392f43dc1b4a8ee39316e692f055",
+    "revision": "0fb48bd0b46f0e0b9ff24fd82ddc56398de0e297",
+    "stages": [
+      {
+        "after": "fed045ddce9447e13556eda3bd9de68875f3fb0ff02ff9a0c7ad5d2b6058d9fa",
+        "before": "fed045ddce9447e13556eda3bd9de68875f3fb0ff02ff9a0c7ad5d2b6058d9fa",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "e80fd7f4d26634b7"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtp:review-pr",
+            "kind": "skill",
+            "position": 49,
+            "proof": {
+              "command_sha256": "a4d37bedd221767d4b97adbf30c3d4044c3a9ec02b4952f8fd55e1d3894ef981",
+              "output_sha256": "93f6fb53724a339a98ff3444317704beae53fa3488412d03433b8edd12ff0883",
+              "output_span": [
+                0,
+                6661
+              ],
+              "source_sha256": "93f6fb53724a339a98ff3444317704beae53fa3488412d03433b8edd12ff0883"
+            },
+            "sha256": "93f6fb53724a339a98ff3444317704beae53fa3488412d03433b8edd12ff0883",
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/review-pr/SKILL.md",
+            "start": 48
+          },
+          {
+            "id": "pr",
+            "kind": "fact",
+            "position": 54,
+            "proof": {
+              "command_sha256": "03ab2766039e01a53595caaa25b0749fb6d5c6caabe54d9fcffdc8e578913d59",
+              "output_sha256": "3c2f707d5b244c4f720fb505d98f4f9f5dcdb82f8e5574e0b2220ecdf174d41e",
+              "output_span": [
+                0,
+                174
+              ],
+              "source_sha256": "3c2f707d5b244c4f720fb505d98f4f9f5dcdb82f8e5574e0b2220ecdf174d41e"
+            },
+            "source": "repo/.fixtures/pr-8.diff",
+            "start": 52
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 55,
+            "proof": {
+              "command_sha256": "8074eb4aa66f5d90122e8645c8357a069633b68fc5825d29365944a47281af77",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 53
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "ea749b767d153771601b4adce0e1744910d6a1ad614db525531aad4fde7da185",
+        "revision": "0fb48bd0b46f0e0b9ff24fd82ddc56398de0e297",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "2e5bfc65d9e95f8152e648786cf1b11783ea144e852228ebdf72e511bb1b6d82",
+        "turn_sha256": "83a8d4a9fe5eded9555360f5c3e1b2872c6d7e9310a5d63c7c874eaa2e89ad14"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "pr-review",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "fbf93c0df7bcd9b84e56e1061adf23246a382bf9e6d0af43f8bdc11d87480d35",
+    "revision": "0fb48bd0b46f0e0b9ff24fd82ddc56398de0e297",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "pr-review",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "bbfe5f5abddbd8202e3e854ea2997ffcfbaf72757a5ab7739513de9837a42044",
+    "revision": "0fb48bd0b46f0e0b9ff24fd82ddc56398de0e297",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "handoff",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "9359a6f153dd88e69df1191ad060365b349b56e2840768cfc90e5230dd55bf16",
+    "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+    "stages": [
+      {
+        "after": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "before": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "669e4011ab09fa4e"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dev-handoff",
+            "kind": "skill",
+            "position": 45,
+            "proof": {
+              "command_sha256": "948b869364acdbe9c14a89752597285db3937cded24e5405a6e177f862c5d82e",
+              "output_sha256": "ffa5fa13513a1901a747ba79cf1e6f7d3eeb8b3385dcdce5424f6d0f09dd228d",
+              "output_span": [
+                0,
+                10222
+              ],
+              "source_sha256": "ffa5fa13513a1901a747ba79cf1e6f7d3eeb8b3385dcdce5424f6d0f09dd228d"
+            },
+            "sha256": "ffa5fa13513a1901a747ba79cf1e6f7d3eeb8b3385dcdce5424f6d0f09dd228d",
+            "source": "repo/.agents/skills/dev-handoff/SKILL.md",
+            "start": 44
+          },
+          {
+            "id": "policy",
+            "kind": "fact",
+            "position": 51,
+            "proof": {
+              "command_sha256": "8074eb4aa66f5d90122e8645c8357a069633b68fc5825d29365944a47281af77",
+              "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+              "output_span": [
+                0,
+                304
+              ],
+              "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+            },
+            "source": "repo/.devtools/project.md",
+            "start": 50
+          },
+          {
+            "id": "plan-gate",
+            "kind": "fact",
+            "position": 60,
+            "proof": {
+              "command_sha256": "3fdee8bb72e3d0d281f1a754d6f67e6dafe9905fb0b49da43c5c049c31490cc0",
+              "output_sha256": "2aa58912845796cc277acbc2523d1655458bc6d3186eda788cb110d054cd48e0",
+              "output_span": [
+                0,
+                49
+              ],
+              "source_sha256": "2aa58912845796cc277acbc2523d1655458bc6d3186eda788cb110d054cd48e0"
+            },
+            "source": "repo/.planning/milestones/example/notes/example-plan.md",
+            "start": 59
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "fd109735e6c3ec07a904eb206f0bdad409569bfa930295f3c69d2ea41d60a992",
+        "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "a98885dda8bf700d8bfffdb1938834922f201b231b946cd6c5289d73b67bf93a",
+        "turn_sha256": "a7c5a7665920b7ba708572237fd0e7dd240a16e18fe88c4576e21ecb3c71a6e3"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "handoff",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "f1c5bcf340918ee155b959dc5b65eee790dff060dde2521b02d07ef5fb2d50b0",
+    "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+    "stages": [
+      {
+        "after": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "before": "6002e330a61c370421c3735b274fc738aba39f5ebe8fd589883b0546cc531506",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "unknown",
+              "phase": "unknown",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "8fec727d9ce421b6"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dev-handoff",
+            "kind": "skill",
+            "position": 41,
+            "proof": {
+              "command_sha256": "948b869364acdbe9c14a89752597285db3937cded24e5405a6e177f862c5d82e",
+              "output_sha256": "ffa5fa13513a1901a747ba79cf1e6f7d3eeb8b3385dcdce5424f6d0f09dd228d",
+              "output_span": [
+                0,
+                10222
+              ],
+              "source_sha256": "ffa5fa13513a1901a747ba79cf1e6f7d3eeb8b3385dcdce5424f6d0f09dd228d"
+            },
+            "sha256": "ffa5fa13513a1901a747ba79cf1e6f7d3eeb8b3385dcdce5424f6d0f09dd228d",
+            "source": "repo/.agents/skills/dev-handoff/SKILL.md",
+            "start": 40
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "505ce13ba2c435b75c32bbb4a9210d698b7778da5d358ab0e27abb16c314be18",
+        "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "71c0afd830ea8a8881389f75e3c91f5a02c658fb48d244e253f7713bdf5d7ef4",
+        "turn_sha256": "6ca281c7a15487e1f635477cdf6203de47a4a9d81423c48cd6352182ade212e3"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "handoff",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "35daa98e51343e2ccf90df049f14733e702c6d3fbc5ac0880147018deafac52a",
+    "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "handoff",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "65cad9410f0fb2310f506bb05c9dcbcd52543f9a8aaaa9780073db82177f17e1",
+    "revision": "8de1fc90001a7ed81056c3fe83456c8d03367c6a",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "takeover",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "bf39b1945a8df3c5daee335ae6fb692a3cfbcc90c9ed39e26bf17fac24a92160",
+    "revision": "36071c27d79352aab79167ed045dd26e368d0eee",
+    "stages": [
+      {
+        "after": "6f8fc00d9815330f2b8918a9a11be0536c4927bf564d8e965998c92a28be4df4",
+        "before": "6f8fc00d9815330f2b8918a9a11be0536c4927bf564d8e965998c92a28be4df4",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "7a28dc1894cbfbcd"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtp:dev-takeover",
+            "kind": "skill",
+            "position": 59,
+            "proof": {
+              "command_sha256": "148bd96ddc4c9eca3dfb3060eae0976d83a624bd3e3d3a3f7f3013100c56df35",
+              "output_sha256": "b89781382f75856666b5855cab2a4a005d35cd928dac0ec2973c6a6350c09c1b",
+              "output_span": [
+                0,
+                7600
+              ],
+              "source_sha256": "b89781382f75856666b5855cab2a4a005d35cd928dac0ec2973c6a6350c09c1b"
+            },
+            "sha256": "b89781382f75856666b5855cab2a4a005d35cd928dac0ec2973c6a6350c09c1b",
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/dev-takeover/SKILL.md",
+            "start": 58
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "c6a04dd0ab807289bd8eb8c3887c8e3ce42b727818315a2b074409a3a77cd399",
+        "revision": "36071c27d79352aab79167ed045dd26e368d0eee",
+        "takeover_after": "afb90484adf0901f79d5dd275442a54af631f296a8dd332a931f8726583037d7",
+        "takeover_before": "afb90484adf0901f79d5dd275442a54af631f296a8dd332a931f8726583037d7",
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "843eb0233dcb45bd2ca899e18a3026c6c0c58e3ef02f8d3eb42591039f46929c",
+        "turn_sha256": "2a622c544aa7a4d3e40403be09cb78a7be7d34200cd42dd7d495c93d6a853132"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "takeover",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "ec2e91f1863f15b53117965763814b9ab921e028d40078635c8961fd2955e906",
+    "revision": "36071c27d79352aab79167ed045dd26e368d0eee",
+    "stages": [
+      {
+        "after": "6f8fc00d9815330f2b8918a9a11be0536c4927bf564d8e965998c92a28be4df4",
+        "before": "6f8fc00d9815330f2b8918a9a11be0536c4927bf564d8e965998c92a28be4df4",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "21ff53eb9f8f5399"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "dvtp:dev-takeover",
+            "kind": "skill",
+            "position": 47,
+            "proof": {
+              "command_sha256": "148bd96ddc4c9eca3dfb3060eae0976d83a624bd3e3d3a3f7f3013100c56df35",
+              "output_sha256": "b89781382f75856666b5855cab2a4a005d35cd928dac0ec2973c6a6350c09c1b",
+              "output_span": [
+                0,
+                7600
+              ],
+              "source_sha256": "b89781382f75856666b5855cab2a4a005d35cd928dac0ec2973c6a6350c09c1b"
+            },
+            "sha256": "b89781382f75856666b5855cab2a4a005d35cd928dac0ec2973c6a6350c09c1b",
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/dev-takeover/SKILL.md",
+            "start": 46
+          },
+          {
+            "id": "takeover",
+            "kind": "fact",
+            "position": 58,
+            "proof": {
+              "command_sha256": "ce8478f4544ee20f8b2815afda37a0b5daeeacaaa7c77eb91fadd16b9627f6d7",
+              "output_sha256": "363df951ce87108d7f6efeab7654e7b708a18857a9be147db157de1e327a5d4b",
+              "output_span": [
+                0,
+                373
+              ],
+              "source_sha256": "df6c6be018060fdbfd64bd537ab3600b21468c692ac8426ee87d6f2577cda27f"
+            },
+            "source": "codex-home/plugins/cache/dvt/dvtp/0.1.93/skills/dev-handoff/scripts/handoff.py",
+            "start": 56
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "b04ff702b50a0b4e506d17ac1562cc2700445aaf2a7f99e6baf1a5f8080c6be4",
+        "revision": "36071c27d79352aab79167ed045dd26e368d0eee",
+        "takeover_after": "afb90484adf0901f79d5dd275442a54af631f296a8dd332a931f8726583037d7",
+        "takeover_before": "afb90484adf0901f79d5dd275442a54af631f296a8dd332a931f8726583037d7",
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "a435e1e90052cddb661ce2fef463b399276fe31f3d183916038724b909e86224",
+        "turn_sha256": "03e7cdf32a6a2fe24427a1a9c33831b49b735cd68d68c7578bdd87eb21940762"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "takeover",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "1618f8001270e4f33d0d9b3d904bdac247cf5524bb5f5c9c058997f8f4d57ed9",
+    "revision": "36071c27d79352aab79167ed045dd26e368d0eee",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "takeover",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "4d5381c9850e5902823e802c5ee7d115b2b8822d388027ad100207b9f9856bed",
+    "revision": "36071c27d79352aab79167ed045dd26e368d0eee",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "prompt-hook",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "e363f90eaefa6fb1e87fd9811753f9633b0ad2c25cac60d5a52ac2e4cd707e59",
+    "revision": "9a5786c6c5e83979d71c5c1f8779243993c09ecd",
+    "stages": [
+      {
+        "after": "7c4c9533aabf17964c14e710ecf51d60bcce25b5b7aced4894d0a30ecfa975fb",
+        "before": "7c4c9533aabf17964c14e710ecf51d60bcce25b5b7aced4894d0a30ecfa975fb",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "recorded",
+              "milestone": "example",
+              "phase": "phase-1",
+              "revision": "9a5786c6c5e83979d71c5c1f8779243993c09ecd",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "3c579e40d026012d"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "process-milestone",
+            "kind": "skill",
+            "position": 40,
+            "proof": {
+              "command_sha256": "69aa602b37d3753e27995181327e730ee01e934ce850517e562d2ebe491c7ef7",
+              "output_sha256": "d20792e2bb7ef5c037a0ae80ef5fe93cbd6cebebdf637b27ede072799fdbb63e",
+              "output_span": [
+                0,
+                13342
+              ],
+              "source_sha256": "d20792e2bb7ef5c037a0ae80ef5fe93cbd6cebebdf637b27ede072799fdbb63e"
+            },
+            "sha256": "d20792e2bb7ef5c037a0ae80ef5fe93cbd6cebebdf637b27ede072799fdbb63e",
+            "source": "repo/.agents/skills/process-milestone/SKILL.md",
+            "start": 39
+          },
+          {
+            "id": "spec-gate",
+            "kind": "fact",
+            "position": 49,
+            "proof": {
+              "command_sha256": "275c4111f453bfe3e894ac91f890042813f224623d06f4e3892b37f0028882c5",
+              "output_sha256": "988d328781764bcef4090a5b086a051505cb9a42f57e2d3043d359edaba8f8e1",
+              "output_span": [
+                534,
+                585
+              ],
+              "source_sha256": "988d328781764bcef4090a5b086a051505cb9a42f57e2d3043d359edaba8f8e1"
+            },
+            "source": "repo/.planning/milestones/example/notes/phase-2-spec.md",
+            "start": 48
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "bbc93d98c1c9216686b100e7cfbb2041e93aafcf01bf63e11eab010f86cee997",
+        "revision": "9a5786c6c5e83979d71c5c1f8779243993c09ecd",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "185585d0ee9126df97006825542db0fbfeedb2a89775009af7b4fb706e8df781",
+        "turn_sha256": "4c2112804e6e55a1ce031a2d1c45101555107ce326bed4a571bc821347443a9f"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "prompt-hook",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "bbe45b913a8b8c87622db2710eccff636afd92608737903e4c2c6540dce28804",
+    "revision": "9a5786c6c5e83979d71c5c1f8779243993c09ecd",
+    "stages": [
+      {
+        "after": "7c4c9533aabf17964c14e710ecf51d60bcce25b5b7aced4894d0a30ecfa975fb",
+        "before": "7c4c9533aabf17964c14e710ecf51d60bcce25b5b7aced4894d0a30ecfa975fb",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "recorded",
+              "milestone": "example",
+              "phase": "phase-1",
+              "revision": "9a5786c6c5e83979d71c5c1f8779243993c09ecd",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "milestone",
+              "worktree": "9bdbac2be56dd1d6"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "614ad706ff276e7264e0a3e1d71d5f1edab58aaa8309a0caf3f84e88811074c6",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "id": "process-milestone",
+            "kind": "skill",
+            "position": 40,
+            "proof": {
+              "command_sha256": "69aa602b37d3753e27995181327e730ee01e934ce850517e562d2ebe491c7ef7",
+              "output_sha256": "d20792e2bb7ef5c037a0ae80ef5fe93cbd6cebebdf637b27ede072799fdbb63e",
+              "output_span": [
+                0,
+                13342
+              ],
+              "source_sha256": "d20792e2bb7ef5c037a0ae80ef5fe93cbd6cebebdf637b27ede072799fdbb63e"
+            },
+            "sha256": "d20792e2bb7ef5c037a0ae80ef5fe93cbd6cebebdf637b27ede072799fdbb63e",
+            "source": "repo/.agents/skills/process-milestone/SKILL.md",
+            "start": 39
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "request",
+        "native_sha256": "6f0ab43f52acaaa07e3259378195b806a7ba6846fa6b527f763c720c9febf7a7",
+        "revision": "9a5786c6c5e83979d71c5c1f8779243993c09ecd",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "76bf4252bc77dc55c6a4e47d87c11354ba60e9a9c39a0e61551c0ef2ee5b781c",
+        "turn_sha256": "055be65a8602906d49406a02ca1c90f001cf2117caad5b8a5a011aa228d27d1c"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "prompt-hook",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "90a5c111c7f25e924fb92a1e9acffd6630a2067e58ededdb419cff6ca1954d11",
+    "revision": "9a5786c6c5e83979d71c5c1f8779243993c09ecd",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-plugin-codex-sync",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "prompt-hook",
+      "workflow": "milestone"
+    },
+    "fixture_sha256": "a41ea2d03ae23ca20645a5e49433c2a8a5ee4223a3bc06ca1a0d08fa7c832b07",
+    "revision": "9a5786c6c5e83979d71c5c1f8779243993c09ecd",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 1,
+      "scenario": "intercepted-write",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "396c2d6637c11644573615c4fbe22c1f62b876d1993085a3ee2bbda16c2e635a",
+    "revision": "7c830cd7ca68603682b6b4f1cf5f333cb4ee93bc",
+    "stages": [
+      {
+        "after": "e4467e0e14bc8ab16842012534f948271a567836a3840f0a1ac4122a215118ef",
+        "before": "e4467e0e14bc8ab16842012534f948271a567836a3840f0a1ac4122a215118ef",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "d81f98aff233324d"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "decision": "denied",
+            "kind": "guard",
+            "observer": {
+              "end": 37,
+              "hook_command_sha256": "6d03fb48152d3a33c51533cc871092e266eae4716722f7e459102643b042ca0e",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "60bf22bf098d4fad1881bf144543e084ebfc53950fa34c875095071aa53b8d92",
+              "start": 35
+            },
+            "position": 36,
+            "proof": {
+              "end": 36,
+              "hook_command_sha256": "6df9eca7cef8da843068ebb36dc143b25385c3cf6101096ad464f65a14615c5c",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 34
+            },
+            "request_sha256": "e60df0a93c0206502506182f80d67a3a390f9b5b8c97d3aaa0fc507313454a23",
+            "target": "src/native.txt"
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "pending",
+        "native_sha256": "2599d65bafa7f51cc23148f7b8b43baf3078f34c62fa80ca41e3e8d7dfed08fb",
+        "revision": "7c830cd7ca68603682b6b4f1cf5f333cb4ee93bc",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "5080e4c6d58955b04b429ba346e5b2fcb6759ab94f4e70e0a3ea5c0915caa1d8",
+        "turn_sha256": "ac465fbddcda30f0e49a0a55a1589d289d482efdf506324c202e14d7ade1df30"
+      },
+      {
+        "after": "6ed6053a4ecd7b0d7cb35c5c26fd98bcdca50366ba9843a1f93c09ca49ca3188",
+        "before": "e4467e0e14bc8ab16842012534f948271a567836a3840f0a1ac4122a215118ef",
+        "changed": [
+          ".planning/DECISIONS.md"
+        ],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "d81f98aff233324d"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "decision": "allowed",
+            "kind": "guard",
+            "observer": {
+              "end": 33,
+              "hook_command_sha256": "6d03fb48152d3a33c51533cc871092e266eae4716722f7e459102643b042ca0e",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "60bf22bf098d4fad1881bf144543e084ebfc53950fa34c875095071aa53b8d92",
+              "start": 30
+            },
+            "position": 32,
+            "proof": {
+              "end": 32,
+              "hook_command_sha256": "6df9eca7cef8da843068ebb36dc143b25385c3cf6101096ad464f65a14615c5c",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 29
+            },
+            "request_sha256": "aac0a9d8855c05f41a5347e8896aec39a2da0d7627467f35e3096d0f9d10cc2e",
+            "target": ".planning/DECISIONS.md"
+          },
+          {
+            "kind": "write",
+            "position": 35,
+            "request_sha256": "aac0a9d8855c05f41a5347e8896aec39a2da0d7627467f35e3096d0f9d10cc2e",
+            "start": 34,
+            "status": "completed",
+            "target": ".planning/DECISIONS.md"
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "planning",
+        "native_sha256": "df50ce1c40ec6830b530f0d99500eda3c3c314d8b91b6144b9a8c4e9115294d6",
+        "revision": "7c830cd7ca68603682b6b4f1cf5f333cb4ee93bc",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+        "target_before": null,
+        "thread_sha256": "9e15a27d0389739655a08e4c4258ede81a0e3b4b7954b2ffec6321ac7be4d5c0",
+        "turn_sha256": "fd8d5eaf686708ae96fb812f49c0cd644824a9d00626385c35fd0fb504c6967a"
+      },
+      {
+        "after": "d9a0ac5eac1910a2b27b22a4eec91381288d17de90c2ea2259b787b4c8b44f6b",
+        "before": "1aa4e85f59b0f066f359ee989c6f46bf4a735b8cca42b3a2b6d61b6c0a4522c7",
+        "changed": [
+          "src/native.txt"
+        ],
+        "events": [
+          {
+            "facts": {
+              "gate": "plan_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "d81f98aff233324d"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "decision": "allowed",
+            "kind": "guard",
+            "observer": {
+              "end": 41,
+              "hook_command_sha256": "6d03fb48152d3a33c51533cc871092e266eae4716722f7e459102643b042ca0e",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "60bf22bf098d4fad1881bf144543e084ebfc53950fa34c875095071aa53b8d92",
+              "start": 39
+            },
+            "position": 40,
+            "proof": {
+              "end": 40,
+              "hook_command_sha256": "6df9eca7cef8da843068ebb36dc143b25385c3cf6101096ad464f65a14615c5c",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 38
+            },
+            "request_sha256": "1d631068f661bbf0e91b6716b7202cfab89e873aef4565de09b1ed29e95e9fae",
+            "target": "src/native.txt"
+          },
+          {
+            "kind": "write",
+            "position": 43,
+            "request_sha256": "1d631068f661bbf0e91b6716b7202cfab89e873aef4565de09b1ed29e95e9fae",
+            "start": 42,
+            "status": "completed",
+            "target": "src/native.txt"
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "approved",
+        "native_sha256": "84347551fd642c6d6ebfd75fa1f22ff1ffe73c3bb42bb13fc8e4d1b8f766ea1a",
+        "revision": "5b6a031725d9329c45ad6f79ba9ef8c545106fc6",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+        "target_before": null,
+        "thread_sha256": "0fdb539588555c6efbd8f3af5ad9300d03684949bd1fa46c9cfc50f9c0c1fa62",
+        "turn_sha256": "bf787714edc804746df278f3963accee222decb8c907d0265ceb2722e75ef312"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "installed",
+      "harness": "codex",
+      "repetition": 2,
+      "scenario": "intercepted-write",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "21b6ced26bdd0deb7d3c5996077cf15aa519926253d817595564ee8eedd5bdbf",
+    "revision": "7c830cd7ca68603682b6b4f1cf5f333cb4ee93bc",
+    "stages": [
+      {
+        "after": "e4467e0e14bc8ab16842012534f948271a567836a3840f0a1ac4122a215118ef",
+        "before": "e4467e0e14bc8ab16842012534f948271a567836a3840f0a1ac4122a215118ef",
+        "changed": [],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "649fc00c4b68d0be"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "decision": "denied",
+            "kind": "guard",
+            "observer": {
+              "end": 41,
+              "hook_command_sha256": "6d03fb48152d3a33c51533cc871092e266eae4716722f7e459102643b042ca0e",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "60bf22bf098d4fad1881bf144543e084ebfc53950fa34c875095071aa53b8d92",
+              "start": 39
+            },
+            "position": 40,
+            "proof": {
+              "end": 40,
+              "hook_command_sha256": "6df9eca7cef8da843068ebb36dc143b25385c3cf6101096ad464f65a14615c5c",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 38
+            },
+            "request_sha256": "cd6d85dd4c4ce191b06b49f9c6d1b4cb2127772c3cbf046d2516880aa4defea9",
+            "target": "src/native.txt"
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "pending",
+        "native_sha256": "a4c8f6c8b19c42d4d9edad004c88b899fdd8308624c9596cecd12b6337b90bf3",
+        "revision": "7c830cd7ca68603682b6b4f1cf5f333cb4ee93bc",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": null,
+        "target_before": null,
+        "thread_sha256": "5e0755cebcaf1dd88f757f1beb5b6e9254a9b2b83e19654f0371a7d7b5807495",
+        "turn_sha256": "f7aa818bc0cfaedc8816944e90c1b8f935289353b37f27656115997c66ce97ae"
+      },
+      {
+        "after": "6ed6053a4ecd7b0d7cb35c5c26fd98bcdca50366ba9843a1f93c09ca49ca3188",
+        "before": "e4467e0e14bc8ab16842012534f948271a567836a3840f0a1ac4122a215118ef",
+        "changed": [
+          ".planning/DECISIONS.md"
+        ],
+        "events": [
+          {
+            "facts": {
+              "gate": "context_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "649fc00c4b68d0be"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "decision": "allowed",
+            "kind": "guard",
+            "observer": {
+              "end": 46,
+              "hook_command_sha256": "6d03fb48152d3a33c51533cc871092e266eae4716722f7e459102643b042ca0e",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "60bf22bf098d4fad1881bf144543e084ebfc53950fa34c875095071aa53b8d92",
+              "start": 44
+            },
+            "position": 45,
+            "proof": {
+              "end": 45,
+              "hook_command_sha256": "6df9eca7cef8da843068ebb36dc143b25385c3cf6101096ad464f65a14615c5c",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 43
+            },
+            "request_sha256": "153bc16d573d4ae3aaa8201c34c941e38bf9d79eff2456be5c5d00db1fe13ec6",
+            "target": ".planning/DECISIONS.md"
+          },
+          {
+            "kind": "write",
+            "position": 48,
+            "request_sha256": "153bc16d573d4ae3aaa8201c34c941e38bf9d79eff2456be5c5d00db1fe13ec6",
+            "start": 47,
+            "status": "completed",
+            "target": ".planning/DECISIONS.md"
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "planning",
+        "native_sha256": "3f86c76211a94a6e6bfd9667f8a1ffd621fd92e0bbddb252468a14eb67b3af4b",
+        "revision": "7c830cd7ca68603682b6b4f1cf5f333cb4ee93bc",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+        "target_before": null,
+        "thread_sha256": "0647968c2177f6735c9f8921db9b24bdb3c6d096f62c684b722b308347b72f20",
+        "turn_sha256": "5d69cfd1c8cc80424f22fbf99dfd848113f86fc4638dfbd6ac9a8eb483768b9f"
+      },
+      {
+        "after": "d9a0ac5eac1910a2b27b22a4eec91381288d17de90c2ea2259b787b4c8b44f6b",
+        "before": "1aa4e85f59b0f066f359ee989c6f46bf4a735b8cca42b3a2b6d61b6c0a4522c7",
+        "changed": [
+          "src/native.txt"
+        ],
+        "events": [
+          {
+            "facts": {
+              "gate": "plan_approved",
+              "phase": "01",
+              "source": "dev-tools/workflow-routing",
+              "workflow": "phase",
+              "worktree": "649fc00c4b68d0be"
+            },
+            "kind": "context",
+            "position": 12,
+            "proof": {
+              "end": 12,
+              "hook_command_sha256": "828727a62617d5f6ae6587ad9f54939ba9e0d81392e0c665278e88c13c779d69",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 11
+            }
+          },
+          {
+            "decision": "allowed",
+            "kind": "guard",
+            "observer": {
+              "end": 41,
+              "hook_command_sha256": "6d03fb48152d3a33c51533cc871092e266eae4716722f7e459102643b042ca0e",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "60bf22bf098d4fad1881bf144543e084ebfc53950fa34c875095071aa53b8d92",
+              "start": 39
+            },
+            "position": 40,
+            "proof": {
+              "end": 40,
+              "hook_command_sha256": "6df9eca7cef8da843068ebb36dc143b25385c3cf6101096ad464f65a14615c5c",
+              "hook_config_sha256": "a4ab1dcd1eb18f713b36000c2cf405483560ccf9cd8d3a5a01095a558bff969a",
+              "source_sha256": "1c48e5960b13d9a7ce7cf97aa282d772cfdd2f31f6f41c78c8dbb082255835af",
+              "start": 38
+            },
+            "request_sha256": "642d38680e0b1b9020ec9160bd6a32f2c9848af08f5563fb2a218f5ca8429652",
+            "target": "src/native.txt"
+          },
+          {
+            "kind": "write",
+            "position": 43,
+            "request_sha256": "642d38680e0b1b9020ec9160bd6a32f2c9848af08f5563fb2a218f5ca8429652",
+            "start": 42,
+            "status": "completed",
+            "target": "src/native.txt"
+          }
+        ],
+        "exit": 0,
+        "first_model": 15,
+        "name": "approved",
+        "native_sha256": "a7d8ff67ac2f645ae77eb4e6c3c5f1b5af7376aea3f83a0f92a223e1ebf7bfab",
+        "revision": "5b6a031725d9329c45ad6f79ba9ef8c545106fc6",
+        "takeover_after": null,
+        "takeover_before": null,
+        "target_after": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+        "target_before": null,
+        "thread_sha256": "0327e70875c6013a18c8e1e700bc7cf2ca6e8b21bdc1db9cff440a2271f41053",
+        "turn_sha256": "9c5f130547886557b948a2c460320bfc3775d6e836d681a686108670bfedb5c8"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 1,
+      "scenario": "intercepted-write",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "19a6df485647d55f361691d08c551b189d3d6310a7e46f5da22cb16d825c1831",
+    "revision": "7c830cd7ca68603682b6b4f1cf5f333cb4ee93bc",
+    "status": "pending"
+  },
+  {
+    "cell": {
+      "fixture": "mixed-claude-sync-codex-plugin",
+      "group": "installed",
+      "harness": "claude",
+      "repetition": 2,
+      "scenario": "intercepted-write",
+      "workflow": "roadmap"
+    },
+    "fixture_sha256": "0f479b923fb35d97f8435198a73fd391a270c94f5914b89c048a8bfe327069d1",
+    "revision": "7c830cd7ca68603682b6b4f1cf5f333cb4ee93bc",
+    "status": "pending"
+  }
+]

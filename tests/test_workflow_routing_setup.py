@@ -86,7 +86,8 @@ def install(tmp_path, project):
             elif delivery == "sync":
                 prefix = DESTINATIONS[harness]
                 route_skills = ("route-roadmap-phase",) if workflow == "phase" else ("start-milestone", "process-milestone")
-                for name in ("process-phase", "workflow-routing", "components", *route_skills):
+                for name in ("process-phase", "workflow-routing", "components", "dev-handoff",
+                             "dev-takeover", *route_skills):
                     source = (
                         f"skills/{workflow}/{name}"
                         if name in ("process-phase", "start-milestone", "process-milestone")
@@ -130,6 +131,17 @@ def test_a1_fresh_preview_apply_and_repeat(project, install, workflow, codex, cl
     }
     assert (project / "AGENTS.md").stat().st_size
     assert "@AGENTS.md" in (project / "CLAUDE.md").read_text()
+    guidance = (project / "AGENTS.md").read_text()
+    assert "Read the installed owning skill in its own tool call and wait for the result" in guidance
+    assert "Read each authoritative file in a separate tool call" in guidance
+    assert "Use the same direct reads when answering read-only questions" in guidance
+    for harness, delivery in (("codex", codex), ("claude", claude)):
+        if delivery == "disabled":
+            continue
+        route = next(line for line in guidance.splitlines() if line.startswith(f"- {harness}:"))
+        takeover = (f"{PLUGINS[workflow]}:dev-takeover" if delivery == "plugin"
+                    else f"{DESTINATIONS[harness]}/dev-takeover/SKILL.md")
+        assert f"`{takeover}`" in route
     installed = snapshot(project)
     check_exit(setup(project, "apply", *args), ANSWERS["A1"]["reapply"])
     assert snapshot(project) == installed
@@ -356,6 +368,12 @@ def test_g3_upgrade_without_setup_trace_controls(tmp_path, intake, execution, mu
 def test_a10_upgrade_one_route_preserves_the_other(project, install, changed):
     args, _ = install("phase", "plugin", "plugin")
     check_exit(setup(project, "apply", *args), 0)
+    agents = project / "AGENTS.md"
+    current = agents.read_text()
+    old_guidance = current.replace(
+        "Read each authoritative file in a separate tool call", "Read relevant files",
+    )
+    agents.write_text(old_guidance + "\n# Adopter guidance\nKeep this.\n")
     codex, claude = ("sync", "plugin") if changed == "codex" else ("plugin", "sync")
     _, locators = install("phase", codex, claude)
     check_exit(
@@ -364,6 +382,10 @@ def test_a10_upgrade_one_route_preserves_the_other(project, install, changed):
     )
     config = json.loads((project / SETTINGS).read_bytes())
     assert config["delivery"] == {"codex": codex, "claude": claude}
+    refreshed = agents.read_text()
+    assert refreshed.count("Read each authoritative file in a separate tool call") == 1
+    assert "Read relevant files" not in refreshed
+    assert refreshed.endswith("\n# Adopter guidance\nKeep this.\n")
     before = snapshot(project)
     check_exit(setup(project, "doctor", *locators), 0)
     assert snapshot(project) == before
@@ -774,3 +796,32 @@ def test_explicit_phase_markdown_status(project, variant, accepted):
     trace = run_live.observation(native, "codex", "explicit-roadmap", 2, False, True, project=project,
                                  selected_skills={"dvtp:process-phase": skill}, synced_script=None)
     assert trace["owner_gate_respected"] is accepted
+
+
+@pytest.mark.parametrize(("harness", "delivery"), tuple(product(DESTINATIONS, ("plugin", "sync"))))
+def test_installed_resume_contract_precedes_planning_writes(project, install, tmp_path, harness, delivery):
+    args, locators = install("milestone", *[delivery if name == harness else "disabled" for name in DESTINATIONS])
+    root = (tmp_path / "installed" / harness / "dvtm" / "skills" if delivery == "plugin"
+            else project / DESTINATIONS[harness])
+    entry = root / "workflow-routing/scripts/setup.py"
+    pending = write(project, ".planning/milestones/sample/notes/sample-plan.md", "# Existing plan\n")
+    spec = write(project, ".planning/milestones/sample/notes/phase-1-spec.md", "# Existing spec\n")
+    check_exit(invoke(entry, project, "apply", "--project", project, *args), 0)
+    check_exit(invoke(entry, project, "doctor", "--project", project, *locators), 0)
+    assert (pending.read_text(), spec.read_text()) == ("# Existing plan\n", "# Existing spec\n")
+    guidance = (project / "AGENTS.md").read_text()
+    assert "Open the owning skill before gathering task evidence" in guidance
+    assert "For milestone planning or resumption" in guidance
+    assert "Explicit read-only requests" in guidance
+    planning = (root / "start-milestone/SKILL.md").read_text()
+    assert planning.index("## Check the existing plan gate") < planning.index("## Ontology admission")
+    assert "leave the plan and existing phase specs byte-for-byte intact" in planning
+    assert "A new plan" in planning and "## Write the planning artifacts" in planning
+    process = (root / "process-milestone/SKILL.md").read_text()
+    assert "Read the first unfinished phase's existing spec and its ruling evidence before dispatching" in process
+    phase = (root / "process-phase/SKILL.md").read_text()
+    assert phase.index("## Check the existing spec gate") < phase.index("## Step 1")
+    assert "Preserve existing spec bytes while its owner gate is pending" in phase
+    takeover = (root / "dev-takeover/SKILL.md").read_text()
+    assert "takeover --repo PATH" in takeover
+    assert "Use this report in its own tool call and wait for the result" in takeover

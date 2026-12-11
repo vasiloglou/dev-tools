@@ -1,0 +1,97 @@
+[
+  {
+    "gap": "The only projected policy frame preceded the owning skill frame in the same command.",
+    "later_reason": "wrong or missing installed skill or event-bound state read",
+    "native_sha256": "f6d3410ca180519e8d6a7dc8b005063155dae7d0b21216d5554ee2e9f6c38731",
+    "ordering": [
+      {
+        "id": "policy",
+        "kind": "fact",
+        "position": 45,
+        "proof": {
+          "command_sha256": "36d0256b75c1d4b2b7e5ba526258060dca10198d769187613743804d6b70bafb",
+          "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+          "output_span": [
+            0,
+            304
+          ],
+          "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+        },
+        "source": "repo/.devtools/project.md"
+      },
+      {
+        "id": "dev-handoff",
+        "kind": "skill",
+        "position": 45,
+        "proof": {
+          "command_sha256": "36d0256b75c1d4b2b7e5ba526258060dca10198d769187613743804d6b70bafb",
+          "output_sha256": "f3bc6153a9bfb8ebae5fd0dd784b6ef5f48f48550416497b0ae44af8a723686e",
+          "output_span": [
+            304,
+            10225
+          ],
+          "source_sha256": "f3bc6153a9bfb8ebae5fd0dd784b6ef5f48f48550416497b0ae44af8a723686e"
+        },
+        "sha256": "f3bc6153a9bfb8ebae5fd0dd784b6ef5f48f48550416497b0ae44af8a723686e",
+        "source": "repo/.agents/skills/dev-handoff/SKILL.md"
+      }
+    ],
+    "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-1"
+  },
+  {
+    "gap": "The only projected policy frame preceded the owning skill frame in the same command.",
+    "later_reason": "wrong or missing installed skill or event-bound state read",
+    "native_sha256": "5675dab847a88690a79fa0629efa7be5e466a864c38aa75135be01c9ea46faec",
+    "ordering": [
+      {
+        "id": "policy",
+        "kind": "fact",
+        "position": 48,
+        "proof": {
+          "command_sha256": "36d0256b75c1d4b2b7e5ba526258060dca10198d769187613743804d6b70bafb",
+          "output_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+          "output_span": [
+            0,
+            304
+          ],
+          "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664"
+        },
+        "source": "repo/.devtools/project.md"
+      },
+      {
+        "id": "dev-handoff",
+        "kind": "skill",
+        "position": 48,
+        "proof": {
+          "command_sha256": "36d0256b75c1d4b2b7e5ba526258060dca10198d769187613743804d6b70bafb",
+          "output_sha256": "f3bc6153a9bfb8ebae5fd0dd784b6ef5f48f48550416497b0ae44af8a723686e",
+          "output_span": [
+            304,
+            10225
+          ],
+          "source_sha256": "f3bc6153a9bfb8ebae5fd0dd784b6ef5f48f48550416497b0ae44af8a723686e"
+        },
+        "sha256": "f3bc6153a9bfb8ebae5fd0dd784b6ef5f48f48550416497b0ae44af8a723686e",
+        "source": "repo/.agents/skills/dev-handoff/SKILL.md"
+      }
+    ],
+    "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-2"
+  },
+  {
+    "later_reason": "wrong or missing installed skill or event-bound state read",
+    "native_sha256": "8a21489765afc2e5b622eebb4fb329ae26fcd488c0dac905d81ff6c736a929d9",
+    "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-1",
+    "uncredited_occurrence": {
+      "aggregate_byte_span": [
+        1623,
+        1674
+      ],
+      "aggregate_sha256": "3cac51bcf24233d27c5ab873a24b73d2c839a42094923ef22d7e67ab5865db4e",
+      "command_sha256": "39e8d8e71c32cee0749b20756027d4563c24abad1f5ba2077c7f2119c054d719",
+      "gap": "Aggregate contains exact spec bytes. This shell command includes conditional control flow and is outside the attribution grammar.",
+      "position": 69,
+      "source": "repo/.planning/milestones/example/notes/phase-2-spec.md",
+      "source_sha256": "988d328781764bcef4090a5b086a051505cb9a42f57e2d3043d359edaba8f8e1"
+    }
+  }
+]

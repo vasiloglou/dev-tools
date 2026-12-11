@@ -24,6 +24,11 @@ hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
 After updating the delivered skills, preview and apply again. Resolve reported
 ownership conflicts before changing the installed copies.
 
+The managed instructions tell both harnesses to read the installed owning
+skill first, then read each authoritative file in its own tool call. A direct
+answer about current state uses the same file reads. Wait for each result
+before proceeding.
+
 In Codex, open the trusted checkout and use `/hooks` to review and trust a new
 or changed definition. In Claude Code, trust the checkout and restart the
 session to reload project settings. Doctor verifies the files. Observe a real

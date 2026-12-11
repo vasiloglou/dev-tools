@@ -284,3 +284,14 @@ def test_roadmap_auto_delegation_reaches_installed_specify_gate(installed):
         contract = (skills / path).read_text()
         assert "auto=true" in contract and "delegated" in contract, path
     assert "the user approves it at a human gate" in (skills / "phase-tests/SKILL.md").read_text()
+
+
+@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+def test_installed_issue_and_review_skills_support_local_evidence(plugin):
+    skills = ROOT / "plugins" / plugin / "skills"
+    issue = (skills / "handle-issue/SKILL.md").read_text()
+    assert issue.index("## Local issue export") < issue.index("## 1. Reproduce")
+    assert "read the export after opening this skill" in issue
+    review = (skills / "review-pr/SKILL.md").read_text()
+    assert review.index("## Offline PR review") < review.index("## 1. Write the brief")
+    assert "read the supplied PR diff after opening this skill" in review

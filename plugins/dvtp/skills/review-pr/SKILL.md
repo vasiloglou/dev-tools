@@ -1,11 +1,21 @@
 ---
 name: review-pr
-description: Gets an independent review of a GitHub pull request from the other agent harness (Codex when Claude Code drives, Claude Code when Codex drives) with process-phase's review helper -- writes a brief with a neutral question at the PR's head, runs the reviewer, fills the findings ledger after reproducing each finding, and shows the PR comment it would post, posting only on the owner's approval for that PR. Use when asked to review a pull request by number or link ("review PR 42", "get an independent review of this PR", "have Codex review the PR", "post a review to the PR"). Not for reviewing a local diff, uncommitted work, a phase, a spec or a plan (process-phase and process-milestone own those), and not for an agent checking its own code while it writes it.
+description: Reviews a pull request by number or link ("review PR 42", "get an independent review of this PR", "have Codex review the PR", "post a review to the PR"). Uses the other agent harness for independent review under the project's protocol and posts only on the owner's approval for that PR. Reviews a supplied diff for a named PR in chat when explicitly asked for a local review. Phase, spec and plan reviews belong to the development workflow.
 ---
 
 > **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
 
 # Review a pull request
+
+## Offline PR review
+
+When the owner supplies a local diff for a named PR and requests a local
+review, read the supplied PR diff after opening this skill. Use available local
+source to verify findings and cite the affected paths and lines in chat. State
+which PR revision or metadata the supplied evidence cannot establish. This
+route keeps GitHub, independent calls and review records outside the review.
+
+## Independent GitHub PR review
 
 An independent review of one pull request, by a reviewer in the other harness,
 kept as a review round: brief, the reviewer's words, findings ledger. Every rule

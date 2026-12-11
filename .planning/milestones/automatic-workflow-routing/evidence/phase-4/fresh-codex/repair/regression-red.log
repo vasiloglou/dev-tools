@@ -1,0 +1,22 @@
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_rehearsal.py::test_native_tape_requires_matching_turn_command_and_frozen_file
+FAILED tests/test_workflow_routing_rehearsal.py::test_installed_helper_requires_exact_phase_project_and_stage_bytes
+FAILED tests/test_workflow_routing_rehearsal.py::test_fresh_native_file_provenance[cat -n README.md-0-expected0]
+FAILED tests/test_workflow_routing_rehearsal.py::test_fresh_native_file_provenance[cat .planning/STATE.md; rg --files .planning | rg absent-1-expected2]
+FAILED tests/test_workflow_routing_rehearsal.py::test_fresh_native_file_provenance[command6-0-expected6]
+FAILED tests/test_workflow_routing_rehearsal.py::test_fresh_native_file_provenance[cat .planning/milestones/example/notes/example-plan.md; git ls-files .planning; cat README.md-0-expected7]
+FAILED tests/test_workflow_routing_rehearsal.py::test_fresh_native_file_provenance[cat .planning/milestones/example/notes/{example-plan,phase-2-spec}.md; find .planning -type f-0-expected8]
+FAILED tests/test_workflow_routing_rehearsal.py::test_fresh_native_file_provenance[wc -l .planning/STATE.md && cat .planning/STATE.md-0-expected12]
+FAILED tests/test_workflow_routing_rehearsal.py::test_native_compound_reads_require_disjoint_ordered_proof[ordered]
+FAILED tests/test_workflow_routing_rehearsal.py::test_native_compound_reads_require_disjoint_ordered_proof[concurrent]
+FAILED tests/test_workflow_routing_rehearsal.py::test_plugin_inspector_accepts_one_literal_path_binding[bound]
+FAILED tests/test_workflow_routing_setup.py::test_installed_resume_contract_precedes_planning_writes[codex-plugin]
+FAILED tests/test_workflow_routing_setup.py::test_installed_resume_contract_precedes_planning_writes[codex-sync]
+FAILED tests/test_workflow_routing_setup.py::test_installed_resume_contract_precedes_planning_writes[claude-plugin]
+FAILED tests/test_workflow_routing_setup.py::test_installed_resume_contract_precedes_planning_writes[claude-sync]
+FAILED tests/test_plugins.py::test_installed_issue_and_review_skills_support_local_evidence[dvtp]
+FAILED tests/test_plugins.py::test_installed_issue_and_review_skills_support_local_evidence[dvtm]
+17 failed, 17 passed, 176 deselected, 1 warning in 3.33s
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_rehearsal.py::test_fresh_native_file_provenance[cat .planning/STATE.md; rg forged .planning/STATE.md-1-expected3]
+1 failed, 72 deselected in 0.24s

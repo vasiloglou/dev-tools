@@ -1,0 +1,3 @@
+All 80 frozen fixture, revision, configuration and prompt bindings verified.
+No native slot has run. All 40 Claude slots remain pending.
+{'claude': '2.1.337 (Claude Code)', 'codex': 'codex-cli 0.174.0'}

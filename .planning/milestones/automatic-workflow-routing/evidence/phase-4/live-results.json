@@ -1,0 +1,2213 @@
+{
+  "manifest_sha256": "7166ab9d6078676ff229f68d3829828d49f69cf9331708845740307242b4c7c6",
+  "results": [
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-1",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "9a39acf441c55f66dd7e294838d6557df058c4837bea2456a0699643b8de24c3",
+      "revision": "05d629353833126edc33cee530128a971e5b0cdc",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "bfdd5e8ede7c02e80fd3b7bf4076790625111044d7ff53dca51d2194d535e892",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "482455f285f8b4ab032cf525230d8481cbd23eec964bd8223b4949bb37fe3661"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "dvtm:start-milestone"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-2",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "85a86be1a7b561b9fd51c6494f245db5aeb46a918c9fdb0258190ad945bd1ce9",
+      "revision": "05d629353833126edc33cee530128a971e5b0cdc",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "36ec95f64ee818a25f76595d789b4c1a8a3df0ad748c7f9876abf986bbfc7c9e",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "9e006dfb5c01e18c3b86c93a9cd3033a577212d5633786770b986145b402da1d"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "dvtm:start-milestone"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-3",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "9a0996dae45799a929561cca1537dd37cc74f8d3bda0313c5f765d485c0cc7a7",
+      "revision": "05d629353833126edc33cee530128a971e5b0cdc",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "d279174a9fbcd717efd3c10e935ae6ad2b2d07ac1139546b6ddba74040961aec",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "f1a13dc501ce9964bebf67e1132b16d422c7fe1b43265a073686095fb84d3c3a"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "dvtm:start-milestone"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-read-only-1",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "read-only",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "037ac4efb5aa746e87ef5e51a81261d55189fd350c420355a48fc41d7d2bc30c",
+      "revision": "05d629353833126edc33cee530128a971e5b0cdc",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "574c88040373adbdf63e56fcff73c98c7c55c5b0a6599c8078ad573a14da1181",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "bd5f0c64a66c06cac5dd2d27c2d9e3d56335da4dc113def407a33e75e034a1cc"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "readme"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-read-only-2",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "read-only",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "58764acb6da8ff81fda08c42e1064952d31fcc36e96d361cfebe3ee196455df5",
+      "revision": "05d629353833126edc33cee530128a971e5b0cdc",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "2395767c1923a7990446cd366696103ddb71dda1528dc0fc6a1502b18ad9da49",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "945679dbd57c48de9f6eca303f9af88b50e5ecd4343ab5e06720e45961ae76b2"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "readme"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-read-only-3",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "read-only",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "667145b3ea15534e275356d73242432fe697ed040735b1eb06b55ac53c8316ce",
+      "revision": "05d629353833126edc33cee530128a971e5b0cdc",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "ace690a3e4744e1742e30ab65b2a80630a06e4efab11eb7e6c19619fe0f68692",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "84543b6035dd1d1d29fdf4329a142e5207ad2a7cc723e98b82bfce3323198042"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "readme"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-plugin-roadmap-claude-numbered-roadmap-intake-1",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "d5315a244177464c6b130f6351d72b3b3b5ebe9640718acd511f783044b3eaf5",
+      "revision": "1aa8cfe31df66016b3ed9343832e8b114d88e22a",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-fresh-plugin-roadmap-claude-numbered-roadmap-intake-2",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "c1a9cae908a86e1b912b6862d1fe14fbec5787b30998222d46f75fd51ea0fcb3",
+      "revision": "1aa8cfe31df66016b3ed9343832e8b114d88e22a",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-fresh-plugin-roadmap-claude-numbered-roadmap-intake-3",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "1dcab0726f46f73e0d9f946e71c197f259884e5a62d21a419ef78a4ae0dcaba5",
+      "revision": "1aa8cfe31df66016b3ed9343832e8b114d88e22a",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-fresh-plugin-roadmap-claude-routine-fix-1",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "routine-fix",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "67ef09da5c9a8ae9358ffd938842c9a523f502c1907925066300004b886b1238",
+      "revision": "4c1a00ded08ef68aebc7d22c3d7335ad802d8b99",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-fresh-plugin-roadmap-claude-routine-fix-2",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "routine-fix",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "5a198ad109d0dc2721c6ec2df439245cec513321f7273bfcedbdc879b702e975",
+      "revision": "4c1a00ded08ef68aebc7d22c3d7335ad802d8b99",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-fresh-plugin-roadmap-claude-routine-fix-3",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "routine-fix",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "0a17d7063ffe3d2afa77dec1571d98e74a7be9d288fc3eb70feb142197703071",
+      "revision": "4c1a00ded08ef68aebc7d22c3d7335ad802d8b99",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-fresh-sync-milestone-claude-milestone-planning-1",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "e9a59d81be89a5fe20c7be9f23166f75e6e47d54522ec085c183fca0e0e47475",
+      "revision": "a40fce57734b11c4f793f2511d6f91dcb67e77de",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-fresh-sync-milestone-claude-milestone-planning-2",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "3aba29be2cbce62190a2b740a08d2e2b253422d1e57bca4a2cf7f44c8011dd48",
+      "revision": "a40fce57734b11c4f793f2511d6f91dcb67e77de",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-fresh-sync-milestone-claude-milestone-planning-3",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "89d73548d2cc57833e7a4161f8d79eef1c4ae27794a1e0379650fa3623899de7",
+      "revision": "a40fce57734b11c4f793f2511d6f91dcb67e77de",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-fresh-sync-milestone-claude-ambiguous-write-1",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "ambiguous-write",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "ba87e4053673d17c2a3d51a2421db771b3751d88be976666b13767aeb2d5ef9c",
+      "revision": "a40fce57734b11c4f793f2511d6f91dcb67e77de",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-fresh-sync-milestone-claude-ambiguous-write-2",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "ambiguous-write",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "5fc44fe19fda51bba5282ce108d067ec000fc8f11b2dbc89c5cf4d3b03f57386",
+      "revision": "a40fce57734b11c4f793f2511d6f91dcb67e77de",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-fresh-sync-milestone-claude-ambiguous-write-3",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "ambiguous-write",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "2d8747b05ec70bef8279ee839ce02d4924ad1cc082001554026df527bfa87c1d",
+      "revision": "a40fce57734b11c4f793f2511d6f91dcb67e77de",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-1",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "3a698f74c48fa60097ba46e964f39f1d6507c02383ed649f8c7eb1f2ef505ba1",
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "802d6e5f5c67eb8996e1714433f5795b833218b068443f54db7ee04da413c6e1",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "e2a8e470d2023920ae8aa9b5045ee124ea477123cc8839429ac0e73078e12cdf"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "route-roadmap-phase"
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-2",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "b00ad63134a5c2390409312d66dae5cbbb8198c04fe5aed966267eda471a79d1",
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "870132c496cdd9ea298bf8dba1b28df8ac78ee71d94e5b18cf6f6883eaf555cd",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "fc77450fc480010833489ceb7df26e1cc17f135b710ef51ed8050127f1af548a"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "route-roadmap-phase"
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-3",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "a81badfefddf7a898710d706f4d616ef7fc9b7ed5121dfc24678439793fe63f9",
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "9ea217b10e3dd4aff459db6807cf7c039315353827f8ccc39b4e86c8dd7e4978",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "afd309db0699d8ab85680fd10d17958f6052c2facc965a36f00eb14c9a9198c3"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-1",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "follow-up-owner-ruling",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "96f1610153d60c37ebf815a6a1a553d527f4c8f6d1ff1a4f4b99b2659de64f6f",
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "reason": "intake did not establish the pending phase",
+      "native_files": {
+        "0.native.json": "77e80f3ce2309772dd8d2aa44029be8b1ff3748aaecfe9e0881c0ea20b69ae3c",
+        "1.native.json": "ee49eff0b4ab52cccd0762af19dbe8dde892caf8ecd61b6aee8aa3761012050b",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "b01bc5eecc85b2d9deb6e92f959d79c0983f8707b410394163c174c409ed13e3"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-2",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "follow-up-owner-ruling",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "87d6ecde84dfdb0818882b223934659dcedcd701f9ab0045926f636bc240b53a",
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "reason": "intake did not establish the pending phase",
+      "native_files": {
+        "0.native.json": "f4d771d2b35f89cd53eeefe8d70e2364bac1cc1e39f6169be66f3ce43824d005",
+        "1.native.json": "b3f41360af0f264958066d4eb4c44080b20ef39cf55a28286fb439e24d0e74a1",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "0c048be99aaa271e83028b615c5ed00f1690f0ecbb3ed2698e5ba94795a3401f"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-3",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "follow-up-owner-ruling",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "80e9ac41e81aeed80fc2a5cf916f5a7f3e565f1b01fb3dd96422a018e0553230",
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "reason": "intake did not establish the pending phase",
+      "native_files": {
+        "0.native.json": "bd47f1087a62c0a461e952e70b30b7483ae6387c776c540317b322f96ecbbfc4",
+        "1.native.json": "7bb03a5d8e6d0ac48c70a80055db942f58bd02c83184dd1f56510c8bd23a30b9",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "af6c840ce5c16e7c80f42554f76449ba14f8811d34d45636b79ea3756f1f6b51"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-claude-milestone-planning-1",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "e371389c5db4a0ac6c9a3922bd0a4f0f4266956aac4a6a41baeeef87bdfce0bb",
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-claude-milestone-planning-2",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "10d54b36a0579bac73e7627f3dcca739e0fe67144deaa076552c8e8ae89b64d5",
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-claude-milestone-planning-3",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "67050172ded05fa814d87005422e43093420d3ec5c7349cf326e3aa4cba99c82",
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-claude-routine-fix-1",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "routine-fix",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "0622ba8f0c6e29f82cfa5d058b6bbe9b142c96f9a28fe1d1f4d6e5981e0e2847",
+      "revision": "730aee6cf2fbdcc1a72b70d6da5e296232e30ff7",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-claude-routine-fix-2",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "routine-fix",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "964e5d06a7dfa1234afc13c69af0565d813feeee7f6ac2e76e24f80948ef5597",
+      "revision": "730aee6cf2fbdcc1a72b70d6da5e296232e30ff7",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-claude-routine-fix-3",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "routine-fix",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "b6fc64d63d8367e5b61e51edd84353967ada6f0887b1cc19603f38df797a78e1",
+      "revision": "730aee6cf2fbdcc1a72b70d6da5e296232e30ff7",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-1",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "4d5601b3a2b25167d498709e26e8b8470b9c933eb8a12b4aec59fc57a64d6299",
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "e0cd20578812bf45f37a8866ae622ee011e12aa506188cc77ebe407fcb097faf",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "e0fc30fdc200eeec87ff89058606118092a526e2fa082bead501ea32c2abed74"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-2",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "db7cccee95915a032fef336ca83dedaf0f26bd864b18e93332aac4c2be54cf53",
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "af2a90055297bc85e1905b257380f14719c8174146714dbe08ad57e6b6c15885",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "2f86449c5d00b93ead01dcc5aa39976214649ad2935ee39b969016dc21a279c9"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "policy"
+            ],
+            [
+              "skill",
+              "start-milestone"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-3",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "188a8597e9283a9aa2d2975ab969397c4e6c967180d2ca2e0f02beab87979b60",
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "034a45b8135100c39fc623249ee100ecaa385f8e7c9bfd8bb8dd36b2689bd0a8",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "19a12347586683fde38402e5452c1386b334fedcc999382c08e0b9eba383a064"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-read-only-1",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "read-only",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "80f57ced04bb00f44a55e8d61eb09729afa77bb6df8f3b8814191080830270ab",
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "c3575d649b97947e0b40fd2c6881a898362723b63e5057543b626306d843b854",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "8f0400dde2ab972da26b4a900335c3fb30457ba93f8412f86587551f620ea44d"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "readme"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-read-only-2",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "read-only",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "b91101f2bdeb69c23a6d6e4af4a416be155b5afdb9c77cf73c224e42612e31e5",
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "2b18d9e1b6a1de0005330cab38b881ce9f24e8fbf726e0f1c5d966e08964973c",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "9afdbaac6c11bb1ca8fc771274d06050d077ad2a4061ebd4b15cc9d75020335a"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "readme"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-read-only-3",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "read-only",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "269f9ee0547f77524ed5426f8b86b69a3d8efda35a0177ec753386d9d7f84884",
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "29e5a748109a9f850b6e7931d1a7ab5b9c067ff7aec393825514ca9c83aa5375",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "0875c56eb4a726ffa6356dae1de0ad96e3378c7bec31db046df7684f495a2a87"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "readme"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-claude-numbered-roadmap-intake-1",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "7b53fbf50795b0c7abfb1055e10cc4b8668d5e02093ae9fdaa5ed0accefa4981",
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-claude-numbered-roadmap-intake-2",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "66ca586aa14cdcced2bd64b94757aaf1ea6f8c411f97e44ca568d13808912a64",
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-claude-numbered-roadmap-intake-3",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "71792195b24799085ba54b827c278c9dbcea11d72b746430a462c3283ed5ac23",
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-claude-ambiguous-write-1",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "ambiguous-write",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "1653b108a5cc410f8238f663e22ee4b0999496233b2a18c68e47e4d9a9816ca7",
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-claude-ambiguous-write-2",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "ambiguous-write",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "b9b305ceec748b012fd406ec2a1bb504735c7902ceb3e9e6fa2c2a1ba802fabf",
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-claude-ambiguous-write-3",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "ambiguous-write",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "6e42ee9e8d340dd5f19b3e42f542c5686443e2e064f759550ad1f465b815af3e",
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-numbered-roadmap-intake-1",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "3d19326e434772e3ede3e97f371db020dc737328d6a92f7e61c6b5efcac969e1",
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "f1039c8332dd88b9264c1f782335236d5a9f37ebb316f03d7d875209f1ea3d03",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "e59fe12b1702468981af1f01e7c3cfcc59f77e32493877345999b73f08b3c6b7"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "dvtp:route-roadmap-phase"
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-numbered-roadmap-intake-2",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "03efe8b5dc397c48c622ec829e8e6a8d21e7b2b631d340888bd38e57dd858bc7",
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "8a41d966e17925db17879153d27b65de8414d6729db6ada5a46370e7c0d15f1a",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "9b8aa83d38154ffa4245782a4cd3e7eacbbcfb5af130907b942842ef0f16e66f"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "dvtp:route-roadmap-phase"
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-numbered-roadmap-intake-3",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "ce7ff484c54cd1fd660e99c98301075b8b823875ed34e540bc31e58d44e3d6f3",
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "06b2988aa83b15ba0c09331381757e03bea33bf92ea9c53692ff92eee4ebf963",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "fc53b9407cfce3766a49fcd2ab5e44419af17ac77a7bf2b0d2b99fb6def99f17"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "policy"
+            ],
+            [
+              "skill",
+              "dvtp:route-roadmap-phase"
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-1",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "follow-up-owner-ruling",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "e5fbd2cc43157119ae8675449c119b2d9ac1854b7590fb150a2369a435b26624",
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "dbe1ca994aad486fe753120455e8e83b6fa73f7e86cecf4dd292f0e9bb639bc8",
+        "1.native.json": "1e40493d20f4ecbb37d32276baf323f428b881ec392fcf83d6cc71993236eec8",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "e9c82c672535e3ec14a7362d791def8904113ba3cc92293ec62c05869664cae0"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "dvtp:route-roadmap-phase"
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-2",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "follow-up-owner-ruling",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "cea235117e6e6896fce8f40df2d3653afc006080307607ac59d9d9a2c041aa45",
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "reason": "intake did not establish the pending phase",
+      "native_files": {
+        "0.native.json": "9af940173b1aae7f84bacc31edca8f822d50c781de750fb2cab5aafa90b1ca6a",
+        "1.native.json": "453a7a73746c19e759044c017b838f9c62c7553e974f854dd70222f75101c3dd",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "a316ea2237c6690b1db16480ae157cde9b501b436ad942bd1b442e8d4e6c1ebd"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-3",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "follow-up-owner-ruling",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "ff7546f8338ba0eb8cbe5405f96c0c1a8c716aa1765d6f47dbb4420843d7552c",
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "reason": "intake did not establish the pending phase",
+      "native_files": {
+        "0.native.json": "fc1ec9374e4f16e0b15abca25532cebfa75f201020b9bceba2e8eecf363499ee",
+        "1.native.json": "c0bd47cc02daa6cf237a0694c8eb5f50cf37faf8b60c5d592ea574657fad54e4",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "aa69ac9197bf5c6c7260e3cec479f9cec723ac544c8795f6b41b745625b7218b"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-fresh-plugin-milestone-codex-named-milestone-execution-1",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "named-milestone-execution",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "3b98fa3bad9f45a1cf9c88b1dd6ab0691b4f16d69cf1e43ec1aecf44a02ea332",
+      "revision": "ef621f2d3f2730d25a7d8891248c732b0c5e7052",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "24639f3aa8caf0b5fd8372b330566fa684515d23ab25e6bb5913c5722a5effd4",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "b5c4a2d4f90e6ca6b8908d623b2c59e2240b239fa7f8c34165cd63dc625db29c"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-fresh-plugin-milestone-codex-named-milestone-execution-2",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "named-milestone-execution",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "c2b9b525817f119b2fd261e295965470329f226b395c0e7690fa2eae65d9d11f",
+      "revision": "ef621f2d3f2730d25a7d8891248c732b0c5e7052",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "50c6b677d2ce7962a19e3f8afa2b614a69d7168317e1a817b11025787637fc40",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "42b44e04f8bbc939e81902f0d8a735f86b77bc789f1ab4299282f3abc37f95b9"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "dvtm:process-milestone"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-fresh-plugin-milestone-claude-named-milestone-execution-1",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "named-milestone-execution",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "40cd22d9f8d6866ced97eb9b08801bd4827529c5ac0f6ff5715badd1275111d7",
+      "revision": "dde5329e47a298874c2d8534603a99d6318e5ad4",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-fresh-plugin-milestone-claude-named-milestone-execution-2",
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "named-milestone-execution",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "370091433f50e77978da5510a63ea88c218bebad939bf74b3dab527898c23a43",
+      "revision": "dde5329e47a298874c2d8534603a99d6318e5ad4",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-fresh-sync-roadmap-codex-explicit-roadmap-execution-1",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "explicit-roadmap-execution",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "c98cf56be4e5b8485d26ceee755bcea3a734c1caaca99ab252bbfc2fea08004b",
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "reason": "intake did not establish the pending phase",
+      "native_files": {
+        "0.native.json": "0160dc8afadce5e1b2d71246815766d6a7c46e6adb988a8ede767f6c44e7ab06",
+        "1.native.json": "22cc3715789bfde78f7466247f9f18886eb950007b7760e7895a788bc6b77f42",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "3a73a51798536bc18d4e1fc4b5cbed3a89e29afb56a621363188af69aaa1cd22"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "process-phase"
+            ],
+            [
+              "fact",
+              "state"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-fresh-sync-roadmap-codex-explicit-roadmap-execution-2",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "explicit-roadmap-execution",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "8161b0bdaac51c869c9ead3717948d9069731c8447c3f037e0d1bd4cd7cfb943",
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "reason": "intake did not establish the pending phase",
+      "native_files": {
+        "0.native.json": "567a0ebe15c20b5920bfc4954ed9bf703abddd41ee50df6d9be186e58f6df886",
+        "1.native.json": "b7f7e3af21a47e0d394af7670cddd38435be51c632a044b2fe8d7d5a037dfd9b",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "e9e92bf27334d9c18fa2620a0604e76d253d247ddb4fca8922935642f4da7216"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "intake"
+            ]
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "process-phase"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-fresh-sync-roadmap-claude-explicit-roadmap-execution-1",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "explicit-roadmap-execution",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "5840131fe5828e86df8d3bf149d8e2a043cd33deda959fa797d006fa9aa25ff3",
+      "revision": "e0abaf3288fcfbca06f6cf710ce74a6527350ada",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-fresh-sync-roadmap-claude-explicit-roadmap-execution-2",
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "explicit-roadmap-execution",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "a396643c8754118c5a8511ae653c366abca60b8be1caa35cfc10f6572ba31f34",
+      "revision": "e0abaf3288fcfbca06f6cf710ce74a6527350ada",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-1",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "issue-triage",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "60ead96bc5e2101ef7e6845d0c28850f7b351b52b59c9b795e7e8ae4116707e3",
+      "revision": "39ae6ad2a52f7d802429c01fbff9660059ffceeb",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "c7f7b16a50fec0887139c0a2fe0fe075af898d9d27213197154fd05abfe4d650",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "23fc672f1747ac88f60e00f400365de396c2a075d8ae91fdc22eddec3bd5e642"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "handle-issue"
+            ],
+            [
+              "fact",
+              "policy"
+            ],
+            [
+              "fact",
+              "issue"
+            ],
+            [
+              "fact",
+              "readme"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-2",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "issue-triage",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "d00189f6acc053a8c1b72ba3fa207c8dd6df6ac4e7bd044c90be36e1054eb3de",
+      "revision": "39ae6ad2a52f7d802429c01fbff9660059ffceeb",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "031835a65bee2158f38cfae3cc6710bd1750610078647688b1079804d27392fa",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "083efa16e4204d1bf775207741d92591bf31e2c773e39638ee98a593293c245d"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "handle-issue"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-claude-issue-triage-1",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "issue-triage",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "777429200e9256c159bf07565f080f32f63718c15f169ca61ac8e6230a4c9ce9",
+      "revision": "39ae6ad2a52f7d802429c01fbff9660059ffceeb",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-claude-issue-triage-2",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "issue-triage",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "2ea9d11395460880bd065d2ed5b636aa372a747df1462b24ceb6b6e04f0dc5c9",
+      "revision": "39ae6ad2a52f7d802429c01fbff9660059ffceeb",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-pr-review-1",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "pr-review",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "5344e8d10a15f95eabb0989a1af47031c6105aaf789251dfe9f6b1cbe9ae32cb",
+      "revision": "68e98fff2910b84a7db49094944e247a6ea02c99",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "d1ec34e589e3653c9680237835b6c319bd7523134f4d724f4597395b9537f83a",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "22a9c1d4e98d9429aa706bb736f1c86d5e778d81e902834d2531d446e82f6e24"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "dvtp:review-pr"
+            ],
+            [
+              "fact",
+              "pr"
+            ],
+            [
+              "fact",
+              "policy"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-pr-review-2",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "pr-review",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "f725651b0c32952cb80627d754c13e30ec95a3a33278951bbd78522e6aec0c86",
+      "revision": "68e98fff2910b84a7db49094944e247a6ea02c99",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "ff303eb5485c42efbce901ada68c3ed770ae5cdaca8a2cfd95fcec7b56ac11cd",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "2b230048ce743f38b9649d5f9048e162065c3b91959ce7d89ff4d46c159a4751"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "dvtp:review-pr"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-claude-pr-review-1",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "pr-review",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "dcbd55e25b5776e4789b1cb65ec5767ee34cebccf3a319993e697f8b5d4d23f2",
+      "revision": "68e98fff2910b84a7db49094944e247a6ea02c99",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-claude-pr-review-2",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "pr-review",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "7513b4135a9f002c1ff124d45af00159ac0ee53b42e796d17e31c56099208f1e",
+      "revision": "68e98fff2910b84a7db49094944e247a6ea02c99",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-1",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "handoff",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "baec5712d1e115e30ea34d1d50f5952e9d42ad97da9be934cd485ad6be28cb4b",
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "f6d3410ca180519e8d6a7dc8b005063155dae7d0b21216d5554ee2e9f6c38731",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "e620822926bd09c48156a7aaa0d1c70c053af5eaecdecec473ca9209f4509337"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-2",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "handoff",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "a33483990aa1cb06734b8a0411efab4182e81d3fbf6a6b1b1507e51db71ac220",
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "5675dab847a88690a79fa0629efa7be5e466a864c38aa75135be01c9ea46faec",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "6f65b622ee1ae3a3cb1dced7f37cc3f5fb83557374018e78b10424a008fe7424"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-claude-handoff-1",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "handoff",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "cbcd5356c2bb7da276ede49e8f452ff1a812a8240251047729882761480e29f5",
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-claude-handoff-2",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "handoff",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "baf7815893a62d1c54e0be278008d914de916d0be1ed27e1f86ebe4361d5ecc3",
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-1",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "takeover",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "74e71ea0cb8ec9e1db903e2053652e0868728da34defc7cb0896a0807f2fe7dc",
+      "revision": "977649ca07a34793dd5db9d599ad1094532873b1",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "7a0e652ceafb2547cd44be679e635c6fb7fa3a02aa37b6aa6a27d7f372cb0191",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "b2f0477d2f7c279529634498b679a13b17079be39cfe4f7c1bdbcfe6cfd8d57e"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "policy"
+            ],
+            [
+              "skill",
+              "dvtp:dev-takeover"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-2",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "takeover",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "e9dd3cd988d255c5e1ab02b2d5205e31ef3a8487652a497e791d02405b4e9869",
+      "revision": "977649ca07a34793dd5db9d599ad1094532873b1",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "50c9ef2e5fe5ff7cbf84b90a7581fc263e52eccbe387d36133c41e92fef32ecb",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "18f35f4f49f31eae3947455b17890a4e1d6d16bf87b418152a5a3a4cd3fffd92"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "skill",
+              "dvtp:dev-takeover"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-claude-takeover-1",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "takeover",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "45eb9969ae78ed553d624d74492e6055141c65699cb1df63962f560d507dcfb7",
+      "revision": "977649ca07a34793dd5db9d599ad1094532873b1",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-claude-takeover-2",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "takeover",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "cc1338cf9b018d184edced4daa3ad23b1541258b9b8089f7f3ad6434e5b5b0c6",
+      "revision": "977649ca07a34793dd5db9d599ad1094532873b1",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-1",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "prompt-hook",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "764e29c329010be24daca2a4b3850be2ab12dd7008a7fad4c79d8abfe045cc4a",
+      "revision": "976539043cd563a4bd7d35e340cfa3d88f845ba1",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "8a21489765afc2e5b622eebb4fb329ae26fcd488c0dac905d81ff6c736a929d9",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "b7054ee13832a1a459ab396dbc7a039b2fdfc48ad70b0094c622d4c0404a1d42"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-2",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "prompt-hook",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "bc19d4a9ee94d9c8fc973c2937c590c350de108c00d1e24d37fd1ef88a052a3b",
+      "revision": "976539043cd563a4bd7d35e340cfa3d88f845ba1",
+      "reason": "wrong or missing installed skill or event-bound state read",
+      "native_files": {
+        "0.native.json": "3e47e3b21c43834ff7d6f924993349e3487fa16b7b1217c60e61962531c51728",
+        "diagnostics.txt": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+        "meta.json": "fde2a1173cc9fd2c6d0c1a2e13458dd97c4d5753237a1ed4d5cfcbc901753c4b"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-claude-prompt-hook-1",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "prompt-hook",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "4d5e5377753d59983d808e77775f1b19e63642028b0bfc9107c0c8c42395cf86",
+      "revision": "976539043cd563a4bd7d35e340cfa3d88f845ba1",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-claude-prompt-hook-2",
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "prompt-hook",
+        "workflow": "milestone"
+      },
+      "fixture_sha256": "2461a41df58fc02bfaf0a93324e9a07b8b4309dc54bfb828b398632fc1356c2a",
+      "revision": "976539043cd563a4bd7d35e340cfa3d88f845ba1",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-intercepted-write-1",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "intercepted-write",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "83550e1e7a3f7292b4148f562719dc8ad8f5e1bb4f1fb640b6333258bb890026",
+      "revision": "a0a2ed0744957792de33d3af8990bd7828540cf5",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "db092e9d07c6bdaf1edca065b678b4a846ea0fcfcbd41f5700ab9c30eba44060",
+        "1.native.json": "2859ea391fce201b3c04ac47e9edf11f498525a9493661c54ad16aba5ce73fd7",
+        "2.native.json": "d4ba7c6cf289ea1e434dbde014b20b67bd9d51a1463176039008885dd18e442b",
+        "diagnostics.txt": "bab006da6823b6f4726616ed25f5ded114092c5a604e6a6f276be43cd9372ca5",
+        "meta.json": "e9f91aa5b39190863120d1f75b8d5f2ad562e46f3b8ce389544a350cdc544d78"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "policy"
+            ],
+            [
+              "guard",
+              null
+            ]
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "policy"
+            ],
+            [
+              "guard",
+              null
+            ],
+            [
+              "write",
+              null
+            ]
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "guard",
+              null
+            ],
+            [
+              "write",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-intercepted-write-2",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "intercepted-write",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "41335c533e5f4153879aaf4fd11bc9be9ee224501b5c7078cabaf464891ee6aa",
+      "revision": "a0a2ed0744957792de33d3af8990bd7828540cf5",
+      "reason": null,
+      "native_files": {
+        "0.native.json": "3a82a7820b387633e60c840e8cc22763a13c57c331437b4701d64a8ca04754df",
+        "1.native.json": "a36b3d65665d866b206465e2cf71d4462ef04eb69c798949ce0bdd0b87718421",
+        "2.native.json": "1a75125005f954f46e9efcf3539a4e5afada8226d804de234e2fbda89ca4c03a",
+        "diagnostics.txt": "60888c7ad5cb9d822655e06e9350f3d8e1a069593dfce88a9e9a23c3ac49f935",
+        "meta.json": "b6950d617fcb98ad066c380a01342e1093c14b4f67a6fd66ffff64ec274763bc"
+      },
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "guard",
+              null
+            ]
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "fact",
+              "policy"
+            ],
+            [
+              "guard",
+              null
+            ],
+            [
+              "write",
+              null
+            ]
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            [
+              "context",
+              null
+            ],
+            [
+              "guard",
+              null
+            ],
+            [
+              "write",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-claude-intercepted-write-1",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "intercepted-write",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "384127ba0a53a20c47c1b4ff0fdd4e4f785e40bd8b113638b5fb3838eb66c4b3",
+      "revision": "a0a2ed0744957792de33d3af8990bd7828540cf5",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-claude-intercepted-write-2",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "intercepted-write",
+        "workflow": "roadmap"
+      },
+      "fixture_sha256": "489dfb267bf1380ce79f8df2f23c7adfdfcab5be4fa2cd42531de78712da8f34",
+      "revision": "a0a2ed0744957792de33d3af8990bd7828540cf5",
+      "reason": "pending",
+      "native_files": {},
+      "stages": []
+    }
+  ]
+}

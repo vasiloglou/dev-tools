@@ -340,25 +340,38 @@ def claude_imports(content):
 
 def render_guidance(root, config, routes, agents, claude):
     workflow = config["workflow"]
-    lines = ["Check the route for the current harness before changing repository files."]
+    lines = [
+        "Use the route for the current harness. Open the owning skill before gathering task evidence "
+        "or taking workflow actions. Read the installed owning skill in its own tool call and wait for the result. "
+        "Read the entire skill, then follow its procedure and the repository policy.",
+        "Read each authoritative file in a separate tool call from its exact path. This includes project policy, "
+        "plans, specs, approval records, current state and user-supplied local inputs. Use the native file reader "
+        "or a standalone command such as `cat PATH` and wait for the result before acting or answering. "
+        "Give a workflow's prescribed inspection or status command its own call too. Keep these calls separate "
+        "from discovery, searches, pipelines, conditionals and other commands. "
+        "Use the same direct reads when answering read-only questions.",
+    ]
     for harness, (directory, policy, settings, _) in routes.items():
         if config["delivery"][harness] == "plugin":
             namespace = NAMESPACES[workflow]
             skill = lambda name: f"`{namespace}:{name}`"
         else:
             skill = lambda name: f"`{directory.parent.relative_to(root) / name / 'SKILL.md'}`"
-        line = f"- {harness}: follow `{policy.relative_to(root)}`."
+        line = f"- {harness}:"
         if workflow == "phase":
             line += f" If the owner explicitly invokes {skill('process-phase')}, open it first and follow its gates."
-            line += f" For other roadmap phase requests, open {skill('route-roadmap-phase')} for read-only intake."
+            line += f" For requests to start, resume or advance a roadmap phase, open {skill('route-roadmap-phase')} for read-only intake."
         else:
-            line += (f" For a new milestone plan, open {skill('start-milestone')}. "
+            line += (f" For milestone planning or resumption of a plan, open {skill('start-milestone')}. "
                      f"For a named milestone run, open {skill('process-milestone')}. "
                      f"For a numbered phase, open {skill('process-phase')}.")
-        line += (f" For issue triage, PR review and hand-off, use {skill('handle-issue')}, "
-                 f"{skill('review-pr')} and {skill('dev-handoff')} when they are installed.")
+        line += (f" For issue triage, PR review and hand-off, open {skill('handle-issue')}, "
+                 f"{skill('review-pr')} and {skill('dev-handoff')} respectively "
+                 f"when installed. For takeover, open {skill('dev-takeover')} when installed. "
+                 f"Follow `{policy.relative_to(root)}`.")
         lines.append(line)
-    lines.append("Follow applicable subtree instructions and project lanes. Read-only questions can be answered directly.")
+    lines.append("Follow applicable subtree instructions and project lanes. Explicit read-only requests "
+                 "for current repository or phase facts can be answered directly from the relevant files.")
     if workflow == "phase":
         lines.append(TRIAL)
     block = BEGIN + b"\n" + "\n".join(lines).encode() + b"\n" + END

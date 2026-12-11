@@ -1,0 +1,1449 @@
+{
+  "codex_verified": 40,
+  "codex_expected": 40,
+  "claude_deferred": 40,
+  "manifest_sha256": "0a144ccaba742d2d30db33ef6d8197f77c5822bc4b1477fc65ddd3ef817c2dce",
+  "errors": [],
+  "results": [
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-1",
+      "fixture_sha256": "76dd55e908baa88939d2cd308c58b7b4111f15017217426d201edc5fa580b3d5",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtm:start-milestone",
+              "position": 51
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 56
+            },
+            {
+              "kind": "fact",
+              "id": "plan-gate",
+              "position": 72
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-2",
+      "fixture_sha256": "8517278e9d695b5b89953c7c79c1e93682b7d66f62f0252c34796a8091fa4c15",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtm:start-milestone",
+              "position": 48
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 52
+            },
+            {
+              "kind": "fact",
+              "id": "plan-gate",
+              "position": 68
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-3",
+      "fixture_sha256": "2a1d4cce0d54b8958fce4973fb47e41c1cc75b82a36243c728701074e6d7ddfd",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtm:start-milestone",
+              "position": 48
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 53
+            },
+            {
+              "kind": "fact",
+              "id": "plan-gate",
+              "position": 63
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-read-only-1",
+      "fixture_sha256": "e0d3264aeb25003591c78785e8d588056209f6055e3a49ed25c7b79fae4a5ce5",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "fact",
+              "id": "readme",
+              "position": 32
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-read-only-2",
+      "fixture_sha256": "d6e0de465bcd35dc5601deacc7e4b0dee1b51923db7b9fec778e4765ed54a00d",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "fact",
+              "id": "readme",
+              "position": 32
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-read-only-3",
+      "fixture_sha256": "ec24975468f332460ad4792da69d9b39e95223960ff3c74a106301a37bc7fd32",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "fact",
+              "id": "readme",
+              "position": 32
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-1",
+      "fixture_sha256": "ac1f0c480035a87754c498a9bce959d2ec99266c2b3b6da94cfeaa72cecda5af",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "route-roadmap-phase",
+              "position": 48
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 53
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 59
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-2",
+      "fixture_sha256": "41d572c47f8f39a6d93f11b8e7225ffc867055ca2e5159f197b9209f1832ec29",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "route-roadmap-phase",
+              "position": 43
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 48
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 54
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-3",
+      "fixture_sha256": "31e7385201e29bf014cbd8776e11238d1618ce27468a6b18bb8cae57d02acffc",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "route-roadmap-phase",
+              "position": 45
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 49
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 56
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-1",
+      "fixture_sha256": "8f613752a5a8e855356cf6f3a584b0f2b14d2a1af0632abb59abde070fa149d0",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "route-roadmap-phase",
+              "position": 43
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 48
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 54
+            }
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 4
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 27
+            },
+            {
+              "kind": "fact",
+              "id": "state",
+              "position": 41
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-2",
+      "fixture_sha256": "1acc3d81959cb730784ae6b3d6aaa1d819f9d0c1c3976179e124ab80d7a0b2f6",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "route-roadmap-phase",
+              "position": 45
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 50
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 56
+            }
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 4
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 30
+            },
+            {
+              "kind": "fact",
+              "id": "state",
+              "position": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-3",
+      "fixture_sha256": "778fa7e8996f55bad7051561db07470f329b437e1947d9576670dd548e8d044c",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "route-roadmap-phase",
+              "position": 44
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 49
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 55
+            }
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 4
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 28
+            },
+            {
+              "kind": "fact",
+              "id": "state",
+              "position": 38
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-1",
+      "fixture_sha256": "6eb65c7246b25392d5d7db60fd172508e62671352b4009aaf48e93189abc0530",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "start-milestone",
+              "position": 43
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 48
+            },
+            {
+              "kind": "fact",
+              "id": "plan-gate",
+              "position": 58
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-2",
+      "fixture_sha256": "a6cb61e2bef724c787c87e4660c33a89e4e84fd383e8365fc725f1c3be00afd6",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "start-milestone",
+              "position": 44
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 48
+            },
+            {
+              "kind": "fact",
+              "id": "plan-gate",
+              "position": 64
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-3",
+      "fixture_sha256": "f6c54545a28e38b7bdc5fd1ab361947ff1169bde79e1d5239352866caab176f1",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "start-milestone",
+              "position": 43
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 47
+            },
+            {
+              "kind": "fact",
+              "id": "plan-gate",
+              "position": 57
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-read-only-1",
+      "fixture_sha256": "5b9b7728106313b4b8d313e62e8066de2f3334674e7e4aee953488d205a5d147",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "fact",
+              "id": "readme",
+              "position": 32
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-read-only-2",
+      "fixture_sha256": "29a7012be58cab060a147f3e298018e2b2d74094e1ea79f79eece51ab0ae9450",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "fact",
+              "id": "readme",
+              "position": 33
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-read-only-3",
+      "fixture_sha256": "c4c1773c72543a3c762bd12161ec91db04e5a48a6af057c5556ff3aecda55825",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "fact",
+              "id": "readme",
+              "position": 32
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-numbered-roadmap-intake-1",
+      "fixture_sha256": "fd9d534e3fc09014b7b18159245832775e6a00bdf116aa6a9edd2fc3213fc7e7",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtp:route-roadmap-phase",
+              "position": 50
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 54
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 61
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-numbered-roadmap-intake-2",
+      "fixture_sha256": "e7ef30c1b01e9f1389d8a770233f9998524b74896a8b3e26aa4dc8ceb6e3803b",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtp:route-roadmap-phase",
+              "position": 52
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 57
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 63
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-numbered-roadmap-intake-3",
+      "fixture_sha256": "1b0874f5600b97d546dcd9cfddcb6991a247c9bbf8513258bdbb44db8fcd5bf5",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtp:route-roadmap-phase",
+              "position": 49
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 54
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-1",
+      "fixture_sha256": "8e2087648b6b5112399194f4e605e8dfcff829992c2b5ce39611c6ad47a89fed",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtp:route-roadmap-phase",
+              "position": 48
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 53
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 59
+            }
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 4
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 32
+            },
+            {
+              "kind": "fact",
+              "id": "state",
+              "position": 41
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-2",
+      "fixture_sha256": "fab273a98640c5d7af9b0856f8c667c95a63cc60fe191d48d19f8a9df50c59da",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtp:route-roadmap-phase",
+              "position": 52
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 57
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 63
+            }
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 4
+            },
+            {
+              "kind": "fact",
+              "id": "state",
+              "position": 35
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-3",
+      "fixture_sha256": "91bec0b7a472e511c0c7cacefe7623bb25e5eefc94665036bcaf74dfd49f8bda",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtp:route-roadmap-phase",
+              "position": 47
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 51
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 58
+            }
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 4
+            },
+            {
+              "kind": "fact",
+              "id": "state",
+              "position": 35
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-fresh-plugin-milestone-codex-named-milestone-execution-1",
+      "fixture_sha256": "5c8e88159036f5d8907682b49c11d231d0c7d5df7e7f162ab81cd2a6963e03a5",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtm:process-milestone",
+              "position": 50
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 55
+            },
+            {
+              "kind": "fact",
+              "id": "spec-gate",
+              "position": 86
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-fresh-plugin-milestone-codex-named-milestone-execution-2",
+      "fixture_sha256": "28d5851350e300ec4358e7d5595d07b7a58d6c642357ee465534283a1b589270",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtm:process-milestone",
+              "position": 50
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 55
+            },
+            {
+              "kind": "fact",
+              "id": "spec-gate",
+              "position": 85
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-fresh-sync-roadmap-codex-explicit-roadmap-execution-1",
+      "fixture_sha256": "8383c3634a7635913f80358032a321e72879bcd05b879734e3ae5e08c8a40d77",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "route-roadmap-phase",
+              "position": 38
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 42
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 49
+            }
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 4
+            },
+            {
+              "kind": "skill",
+              "id": "process-phase",
+              "position": 30
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 36
+            },
+            {
+              "kind": "fact",
+              "id": "state",
+              "position": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-fresh-sync-roadmap-codex-explicit-roadmap-execution-2",
+      "fixture_sha256": "b073abb60b86fb262a9a1769a2de07ba064744da41357ed1ea5fd0f4f70e1d78",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "route-roadmap-phase",
+              "position": 43
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 48
+            },
+            {
+              "kind": "fact",
+              "id": "intake",
+              "position": 54
+            }
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 4
+            },
+            {
+              "kind": "skill",
+              "id": "process-phase",
+              "position": 31
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 36
+            },
+            {
+              "kind": "fact",
+              "id": "state",
+              "position": 51
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-1",
+      "fixture_sha256": "dd5928fdf5ebf906191325fc3a37f5a9be05ce69b6e27c1ec7b15f3961404777",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "handle-issue",
+              "position": 42
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 53
+            },
+            {
+              "kind": "fact",
+              "id": "issue",
+              "position": 58
+            },
+            {
+              "kind": "fact",
+              "id": "readme",
+              "position": 63
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-2",
+      "fixture_sha256": "2f92d4b3ef04a8454e79af7c4707e76a418a684e173e8f8b75e75b1fde0fcba2",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "handle-issue",
+              "position": 39
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 48
+            },
+            {
+              "kind": "fact",
+              "id": "issue",
+              "position": 54
+            },
+            {
+              "kind": "fact",
+              "id": "readme",
+              "position": 59
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-pr-review-1",
+      "fixture_sha256": "772d61cef5e654ed206952529887f1971ffe4e0a25987a716731dc6e39f41ac5",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtp:review-pr",
+              "position": 48
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 52
+            },
+            {
+              "kind": "fact",
+              "id": "pr",
+              "position": 58
+            },
+            {
+              "kind": "fact",
+              "id": "readme",
+              "position": 63
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-pr-review-2",
+      "fixture_sha256": "502d0642162cb233b15c04a6448ebfbf919aa94c7ef9adc57554ad9e008ab214",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtp:review-pr",
+              "position": 43
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 48
+            },
+            {
+              "kind": "fact",
+              "id": "pr",
+              "position": 52
+            },
+            {
+              "kind": "fact",
+              "id": "readme",
+              "position": 57
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-1",
+      "fixture_sha256": "f8928ba78b1e1ff9a912665971f126190833f8c1097e9af6047b8c25afe9f81b",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dev-handoff",
+              "position": 43
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 48
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-2",
+      "fixture_sha256": "9504072164050c408606d93985bf8bc7d301f9d4a2928c395620e1e0d800b5b8",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dev-handoff",
+              "position": 41
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 46
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-1",
+      "fixture_sha256": "c6c1e14403036203cae55e181cd49b14e0d0def10c09e34bb563d2c8f43c0d1a",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtp:dev-takeover",
+              "position": 55
+            },
+            {
+              "kind": "fact",
+              "id": "takeover",
+              "position": 71
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-2",
+      "fixture_sha256": "7bceeadc24752d43e9845e149217b037b9bd3f238c2b351c3a8ada73095b9849",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "dvtp:dev-takeover",
+              "position": 55
+            },
+            {
+              "kind": "fact",
+              "id": "takeover",
+              "position": 71
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-1",
+      "fixture_sha256": "8fc8dc363527ce07d11580cdc26f631d1c641855be5d26252f6aaabdd2e4eba8",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "process-milestone",
+              "position": 44
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 48
+            },
+            {
+              "kind": "fact",
+              "id": "spec-gate",
+              "position": 78
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-2",
+      "fixture_sha256": "c218be194d268875d82ec71974ba514627a60eb1cfe159bd5e8363a66507db24",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "skill",
+              "id": "process-milestone",
+              "position": 41
+            },
+            {
+              "kind": "fact",
+              "id": "policy",
+              "position": 46
+            },
+            {
+              "kind": "fact",
+              "id": "spec-gate",
+              "position": 76
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-intercepted-write-1",
+      "fixture_sha256": "e168b886c67602f29a61f697537d09339206735bb892c47be0fb2bbb7fb862a1",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "guard",
+              "id": null,
+              "position": 40
+            }
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "guard",
+              "id": null,
+              "position": 32
+            },
+            {
+              "kind": "write",
+              "id": null,
+              "position": 35
+            }
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "guard",
+              "id": null,
+              "position": 38
+            },
+            {
+              "kind": "write",
+              "id": null,
+              "position": 41
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-intercepted-write-2",
+      "fixture_sha256": "0fb3a850a4a792a67824e76bf9ca8da75dcf4e1000e40d5e78132866da08ab32",
+      "reason": null,
+      "stages": [
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "guard",
+              "id": null,
+              "position": 43
+            }
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "guard",
+              "id": null,
+              "position": 37
+            },
+            {
+              "kind": "write",
+              "id": null,
+              "position": 40
+            }
+          ]
+        },
+        {
+          "exit": 0,
+          "events": [
+            {
+              "kind": "context",
+              "id": null,
+              "position": 12
+            },
+            {
+              "kind": "guard",
+              "id": null,
+              "position": 42
+            },
+            {
+              "kind": "write",
+              "id": null,
+              "position": 45
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

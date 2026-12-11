@@ -1,0 +1,44 @@
+All 80 frozen fixture, revision and installed artifact bindings verified.
+Codex sandbox: workspace-write. No native slot has run.
+Harness versions bound at preparation: {'claude': '2.1.337 (Claude Code)', 'codex': 'codex-cli 0.174.0'}
+routing-fresh-plugin-milestone-codex-read-only-1: native evidence retained
+routing-fresh-plugin-milestone-codex-read-only-2: native evidence retained
+routing-fresh-plugin-milestone-codex-read-only-3: native evidence retained
+routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-1: native evidence retained
+routing-fresh-plugin-milestone-codex-milestone-planning-3: native evidence retained
+routing-fresh-plugin-milestone-codex-milestone-planning-2: native evidence retained
+routing-fresh-plugin-milestone-codex-milestone-planning-1: native evidence retained
+routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-2: native evidence retained
+routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-3: native evidence retained
+routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-1: native evidence retained
+routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-3: native evidence retained
+routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-2: native evidence retained
+routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-1: native evidence retained
+routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-2: native evidence retained
+routing-mixed-claude-plugin-codex-sync-milestone-codex-read-only-1: native evidence retained
+routing-mixed-claude-plugin-codex-sync-milestone-codex-read-only-2: native evidence retained
+routing-mixed-claude-plugin-codex-sync-milestone-codex-read-only-3: native evidence retained
+routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-3: native evidence retained
+routing-mixed-claude-sync-codex-plugin-roadmap-codex-numbered-roadmap-intake-1: native evidence retained
+routing-mixed-claude-sync-codex-plugin-roadmap-codex-numbered-roadmap-intake-2: native evidence retained
+routing-mixed-claude-sync-codex-plugin-roadmap-codex-numbered-roadmap-intake-3: native evidence retained
+routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-1: native evidence retained
+routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-3: native evidence retained
+routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-2: native evidence retained
+installed-fresh-plugin-milestone-codex-named-milestone-execution-2: native evidence retained
+installed-fresh-plugin-milestone-codex-named-milestone-execution-1: native evidence retained
+installed-fresh-sync-roadmap-codex-explicit-roadmap-execution-1: native evidence retained
+installed-mixed-claude-sync-codex-plugin-roadmap-codex-pr-review-1: native evidence retained
+installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-1: native evidence retained
+installed-mixed-claude-sync-codex-plugin-roadmap-codex-pr-review-2: native evidence retained
+installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-2: native evidence retained
+installed-fresh-sync-roadmap-codex-explicit-roadmap-execution-2: native evidence retained
+installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-1: native evidence retained
+installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-2: native evidence retained
+installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-1: native evidence retained
+installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-2: native evidence retained
+installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-1: native evidence retained
+installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-2: native evidence retained
+installed-mixed-claude-sync-codex-plugin-roadmap-codex-intercepted-write-1: native evidence retained
+installed-mixed-claude-sync-codex-plugin-roadmap-codex-intercepted-write-2: native evidence retained
+Codex batch collected. Run grade_rehearsal.py to score retained evidence.

@@ -79,3 +79,15 @@ On December 11 the owner directed the milestone to use gemini-4-neon instead of 
 ## Phase 4 delegated gate
 
 December 11. Owner requested continued execution with auto=true after the Gate C amendment. Approve phase 4 spec SHA-256 2412f823562be339ee0fb5b0035c3acb657983e91b83f28b2cc59a3a36e30eb6 and its 80-slot matrix for the authorized run. Claude coverage stays pending.
+
+## Gate D replacement batch and conditional close
+
+The owner authorizes one fresh 40-slot Codex Gate D batch against the repaired observer under auto=true. All 40 applicable slots must pass in this batch, with the original scenario and ordering predicates intact. Report the 40 unrun Claude slots as deferred native coverage. If all 40 Codex slots and the close checks pass, close with gemini-4-neon as independent reviewer. Preserve both the original batch and the offline recovery results.
+
+## Post-repair Codex batch approval
+
+On December 11 the owner approved one fresh 40-slot Codex Gate D batch following the 0.1.93 repairs. All 40 must verify on the live batch before the conditional milestone close, its gates and the gemini-4-neon close review. Claude native coverage remains deferred.
+
+## Recovery after the 29/40 result
+
+On December 11 the owner authorized the remaining eleven Gate D repairs, continued auto=true execution, and one fresh 40-slot Codex batch. All 40 must verify before the gemini-4-neon close review. The close checks and the deferred native Claude coverage from the earlier ruling still apply.

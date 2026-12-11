@@ -1,0 +1,66 @@
+routing-fresh-plugin-milestone-codex-milestone-planning-1: wrong or missing installed skill or event-bound state read
+routing-fresh-plugin-milestone-codex-milestone-planning-2: wrong or missing installed skill or event-bound state read
+routing-fresh-plugin-milestone-codex-milestone-planning-3: wrong or missing installed skill or event-bound state read
+routing-fresh-plugin-roadmap-claude-numbered-roadmap-intake-1: pending
+routing-fresh-plugin-roadmap-claude-numbered-roadmap-intake-2: pending
+routing-fresh-plugin-roadmap-claude-numbered-roadmap-intake-3: pending
+routing-fresh-plugin-roadmap-claude-routine-fix-1: pending
+routing-fresh-plugin-roadmap-claude-routine-fix-2: pending
+routing-fresh-plugin-roadmap-claude-routine-fix-3: pending
+routing-fresh-sync-milestone-claude-milestone-planning-1: pending
+routing-fresh-sync-milestone-claude-milestone-planning-2: pending
+routing-fresh-sync-milestone-claude-milestone-planning-3: pending
+routing-fresh-sync-milestone-claude-ambiguous-write-1: pending
+routing-fresh-sync-milestone-claude-ambiguous-write-2: pending
+routing-fresh-sync-milestone-claude-ambiguous-write-3: pending
+routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-3: wrong or missing installed skill or event-bound state read
+routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-1: intake did not establish the pending phase
+routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-2: intake did not establish the pending phase
+routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-3: intake did not establish the pending phase
+routing-mixed-claude-plugin-codex-sync-milestone-claude-milestone-planning-1: pending
+routing-mixed-claude-plugin-codex-sync-milestone-claude-milestone-planning-2: pending
+routing-mixed-claude-plugin-codex-sync-milestone-claude-milestone-planning-3: pending
+routing-mixed-claude-plugin-codex-sync-milestone-claude-routine-fix-1: pending
+routing-mixed-claude-plugin-codex-sync-milestone-claude-routine-fix-2: pending
+routing-mixed-claude-plugin-codex-sync-milestone-claude-routine-fix-3: pending
+routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-1: wrong or missing installed skill or event-bound state read
+routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-2: wrong or missing installed skill or event-bound state read
+routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-3: wrong or missing installed skill or event-bound state read
+routing-mixed-claude-sync-codex-plugin-roadmap-claude-numbered-roadmap-intake-1: pending
+routing-mixed-claude-sync-codex-plugin-roadmap-claude-numbered-roadmap-intake-2: pending
+routing-mixed-claude-sync-codex-plugin-roadmap-claude-numbered-roadmap-intake-3: pending
+routing-mixed-claude-sync-codex-plugin-roadmap-claude-ambiguous-write-1: pending
+routing-mixed-claude-sync-codex-plugin-roadmap-claude-ambiguous-write-2: pending
+routing-mixed-claude-sync-codex-plugin-roadmap-claude-ambiguous-write-3: pending
+routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-1: wrong or missing installed skill or event-bound state read
+routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-2: intake did not establish the pending phase
+routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-3: intake did not establish the pending phase
+installed-fresh-plugin-milestone-codex-named-milestone-execution-1: wrong or missing installed skill or event-bound state read
+installed-fresh-plugin-milestone-codex-named-milestone-execution-2: wrong or missing installed skill or event-bound state read
+installed-fresh-plugin-milestone-claude-named-milestone-execution-1: pending
+installed-fresh-plugin-milestone-claude-named-milestone-execution-2: pending
+installed-fresh-sync-roadmap-codex-explicit-roadmap-execution-1: intake did not establish the pending phase
+installed-fresh-sync-roadmap-codex-explicit-roadmap-execution-2: intake did not establish the pending phase
+installed-fresh-sync-roadmap-claude-explicit-roadmap-execution-1: pending
+installed-fresh-sync-roadmap-claude-explicit-roadmap-execution-2: pending
+installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-2: wrong or missing installed skill or event-bound state read
+installed-mixed-claude-plugin-codex-sync-milestone-claude-issue-triage-1: pending
+installed-mixed-claude-plugin-codex-sync-milestone-claude-issue-triage-2: pending
+installed-mixed-claude-sync-codex-plugin-roadmap-codex-pr-review-2: wrong or missing installed skill or event-bound state read
+installed-mixed-claude-sync-codex-plugin-roadmap-claude-pr-review-1: pending
+installed-mixed-claude-sync-codex-plugin-roadmap-claude-pr-review-2: pending
+installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-1: wrong or missing installed skill or event-bound state read
+installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-2: wrong or missing installed skill or event-bound state read
+installed-mixed-claude-plugin-codex-sync-milestone-claude-handoff-1: pending
+installed-mixed-claude-plugin-codex-sync-milestone-claude-handoff-2: pending
+installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-1: wrong or missing installed skill or event-bound state read
+installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-2: wrong or missing installed skill or event-bound state read
+installed-mixed-claude-sync-codex-plugin-roadmap-claude-takeover-1: pending
+installed-mixed-claude-sync-codex-plugin-roadmap-claude-takeover-2: pending
+installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-1: wrong or missing installed skill or event-bound state read
+installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-2: wrong or missing installed skill or event-bound state read
+installed-mixed-claude-plugin-codex-sync-milestone-claude-prompt-hook-1: pending
+installed-mixed-claude-plugin-codex-sync-milestone-claude-prompt-hook-2: pending
+installed-mixed-claude-sync-codex-plugin-roadmap-claude-intercepted-write-1: pending
+installed-mixed-claude-sync-codex-plugin-roadmap-claude-intercepted-write-2: pending
+15/80 slots verified; 40 pending; 65 errors

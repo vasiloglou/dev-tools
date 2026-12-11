@@ -36,11 +36,11 @@
   <div class="grid">
     <div class="card">
       <h3><code>start-milestone</code></h3>
-      <p>Turns requirements and leftovers from earlier work into a plan: phases with stable ids, what each must deliver, and how each will be proven. Drafts the spec for the first phase. Writes no code.</p>
+      <p>Turns requirements and carryovers into a plan with stable phase IDs and drafts the first phase spec. On resumption, checks the recorded plan gate first. A request to stop there leaves the existing plan and specs intact.</p>
     </div>
     <div class="card">
       <h3><code>process-phase</code></h3>
-      <p>Runs one phase of the plan: collects everything that binds it, writes the spec, stops for your decision, implements, has the result reviewed, and records it.</p>
+      <p>Runs one phase of the plan. Checks the existing spec and its ruling first, then drafts or amends within the authorized scope. Implementation, review and the phase record follow the owner gate.</p>
     </div>
     <div class="card">
       <h3><code>process-milestone</code></h3>
@@ -48,7 +48,7 @@
     </div>
     <div class="card">
       <h3><code>review-pr</code></h3>
-      <p>Has a pull request reviewed by the other tool: a neutral question at the PR's head, the reviewer's answer kept word for word, each finding reproduced and classed. It shows you the comment it would post and posts it only when you say so.</p>
+      <p>Gets an independent review at the PR's head and retains the review with its findings. Posting requires your approval. You can also supply a named PR's diff for an offline review in chat.</p>
     </div>
   </div>
 </div></section>

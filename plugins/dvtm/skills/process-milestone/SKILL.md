@@ -7,6 +7,12 @@ description: Execute or resume a named development milestone through its phases,
 
 # Process Milestone
 
+For a named run, start with [readiness](#resolve-readiness-before-execution).
+When asked to stop at the next pending owner gate, inspect the existing plan,
+spec and ruling evidence in read-only mode. Report the first outstanding
+gate. Leave existing planning files intact and defer workflow actions,
+including intake writes, until the request permits them.
+
 Resolve auto intake before optional coder maintenance. In auto mode, skip the version
 probe unless maintenance was selected. Nested phases reuse the milestone's choice
 and probe result. In manual mode, or for selected maintenance when due, run
@@ -92,6 +98,11 @@ spec/gate, completed criteria, review/record evidence and next action. Completio
 labels alone do not establish readiness. Verify cited artifacts/digests; changed
 bytes invalidate only affected claims and controls. Preserve historical records
 and make missing/stale evidence explicit instead of silently replacing it.
+Read the first unfinished phase's existing spec and its ruling evidence before dispatching
+`process-phase`. If the plan gate is outstanding, surface it first. If the ready
+phase's existing spec awaits approval, keep its bytes and follow the spec gate
+in the phase protocol. A phase with no spec can still prepare one when the
+request authorizes drafting.
 
 If the branch has a hand-off note (a file named after the branch, with each `/`
 written `-`, in the `handoffs` folder of the planning folder the hand-off

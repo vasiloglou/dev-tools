@@ -1405,8 +1405,8 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 | `section_offsets(agents)` | function | 320 | (no docstring) |
 | `claude_imports(content)` | function | 335 | (no docstring) |
 | `render_guidance(root, config, routes, agents, claude)` | function | 341 | (no docstring) |
-| `atomic_write(path, content, mode)` | function | 385 | (no docstring) |
-| `configure(root, args)` | function | 403 | (no docstring) |
-| `inspect_route(root, args)` | function | 464 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 489 | (no docstring) |
-| `main(argv)` | function | 503 | (no docstring) |
+| `atomic_write(path, content, mode)` | function | 398 | (no docstring) |
+| `configure(root, args)` | function | 416 | (no docstring) |
+| `inspect_route(root, args)` | function | 477 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 502 | (no docstring) |
+| `main(argv)` | function | 516 | (no docstring) |

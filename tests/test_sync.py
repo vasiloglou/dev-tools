@@ -696,11 +696,12 @@ def test_both_examples_deliver_the_handoff_skills_with_the_script_they_share(tmp
     spec.loader.exec_module(phase_tool)
     for name in ("dev-handoff", "dev-takeover"):
         assert phase_tool.check_skill(project, skills / name) == []
-        text = (skills / name / "SKILL.md").read_text()
-        assert ".claude/skills/dev-handoff/scripts/handoff.py" in text
-    cited = set(re.findall(r"\.\./dev-handoff/[\w./-]+[\w]", (skills / "dev-takeover/SKILL.md").read_text()))
-    assert cited == {"../dev-handoff/references/handoff.md"}
-    assert (skills / "dev-takeover" / "../dev-handoff/references/handoff.md").is_file()
+    handoff = (skills / "dev-handoff/SKILL.md").read_text()
+    takeover = (skills / "dev-takeover/SKILL.md").read_text()
+    assert ".claude/skills/dev-handoff/scripts/handoff.py" in handoff
+    cited = set(re.findall(r"\.\./dev-handoff/[\w./-]+[\w]", takeover))
+    assert cited == {"../dev-handoff/references/handoff.md", "../dev-handoff/scripts/handoff.py"}
+    assert all((skills / "dev-takeover" / path).is_file() for path in cited)
     script = skills / "dev-handoff/scripts/handoff.py"
     assert json.loads(script.with_suffix(".settings.json").read_text())["planning_dir"] == ".planning"
     import subprocess

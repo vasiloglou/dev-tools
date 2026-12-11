@@ -120,3 +120,11 @@ Phase 1's offline gate, A0 and separate A-live grader are proposed in its draft 
 - Round 2 amendments: N1 maps to §2 and Gate A, N2 to §2 and A0/A-live, N3 to §2 and A/A-live, N4 to A-live, N5 to §2 and A-live, N6 to Gate D, and N7 to §3. The [round 2 plan snapshot](reviews/plan-r2/reviewed-plan.md) retains the reviewed bytes.
 - Round 3 amendments: F1 maps to §2 and Gate A; F2 to the common A-live and D failure rule; F3 to the phase 1 grader command; F4 to §§2, 4 and phase 1 path inventory; F5 to the intake boundary in §2; F6 to A-live; F7 to the Gate D installed-artifact group. The [round 3 plan snapshot](reviews/plan-r3/reviewed-plan.md) retains the reviewed bytes.
 - Seek examples of actual missed routing from the owner if available. The existing issue gives a scenario, and the plan permits clearly labeled representative cases when historical traces are unavailable.
+
+### December 11, 2026 owner amendment to Gate D and close
+
+Following phase 4 review round 1 and its offline recovery, the owner authorized one fresh 40-slot Codex Gate D batch under auto=true. Apply the repaired observer and the frozen per-slot predicates. The applicable denominator for this replacement gate is all 40 Codex slots. All must pass. The 40 Claude slots may be carried as pending native coverage at close if the Codex gate and the milestone close checks pass. Use gemini-4-neon for the independent close review. The original 80-slot plan, prior results, and later diagnostic projection above are retained for comparison. The authorization covers one replacement batch.
+
+### December 11 follow-up to the replacement gate
+
+After the 26/40 and 29/40 batches, the owner explicitly authorized the next repairs and one fresh 40-slot Codex run on the repaired implementation. Keep the all-40 criterion, deferred Claude coverage and gemini-4-neon close review. See the dated rulings in auto-intake.md and the full sequence of results in ../evidence/phase-4/verification.md.
