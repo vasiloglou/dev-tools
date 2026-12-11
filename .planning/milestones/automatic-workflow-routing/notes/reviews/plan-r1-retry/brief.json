@@ -1,0 +1,25 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Each mandatory requirement has an identified phase, feasible dependencies and a falsifiable gate.",
+    "The install and upgrade paths can preserve adopter-owned files and select the correct workflow in Codex and Claude Code.",
+    "The verification plan can observe skill loading and first-write ordering, and the enforcement claims match what the harnesses and Git can verify."
+  ],
+  "created": "2026-12-10T22:53:54.729099+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/automatic-workflow-routing-plan.md",
+      "sha256": "dbc66427bb54695394540253c89de5698e357ef827d5a8a4397a2c9f0e640597"
+    }
+  ],
+  "head": "314499028d906e3ef41633959ef3b7af95fc7f5d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Which parts of the automatic workflow routing milestone are implementable and verifiable as written, and what changes, if any, should the owner require before approving this plan?",
+  "subject": "plan",
+  "version": 1
+}

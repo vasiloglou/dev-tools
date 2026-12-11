@@ -21,6 +21,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - activate phase: phase.state
 - added lines: phase.codex_gate
 - adopt existing copies: sync.copies
+- adopt plugin or sync delivery: routing.setup
 - advance phase: phase.state
 - after_apply: sync.copies
 - agent versions: coders.attribution
@@ -78,6 +79,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - coding round gate: phase.codex_gate
 - command override: commits.check
 - compare before replacing: sync.copies
+- compare planning roots: routing.setup
 - compare trials: coders.attribution
 - complete phase: phase.state
 - completed phases: phase.test_selection
@@ -85,6 +87,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - component index: components.index
 - component rules: components.rules
 - component_runs fact: components.index
+- configure workflow routing: routing.setup
 - conftest: phase.test_selection
 - continue on another machine: handoff.notes
 - conversion record: migrate.from_gsd
@@ -183,6 +186,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - inferred co-author: coders.attribution
 - init phase folder: phase.state
 - inserted phase: phase.test_selection
+- inspect roadmap phase: routing.setup
 - install commit hook: commits.install
 - install skills: sync.copies
 - installed from plugin note: plugins.build
@@ -266,6 +270,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - plugins-v tag: plugins.release
 - post review to pull request: review.rounds
 - pr review: review.rounds
+- preserve agent instructions: routing.setup
 - private module rule: components.rules
 - process working directory: cleanup.scan
 - project behind dev-tools: sync.copies
@@ -436,7 +441,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_usage_capture.py
 
 ### plugins.build
-- does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py) Both plugin builds take review-panel from the shared skill directory.
+- does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py) Both plugin builds take review-panel from the shared skill directory. Builds workflow-routing in both plugins and preserves selected Codex invocation metadata for roadmap execution and intake.
 - verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files
 - status: canonical
 - modules: devtools/build_plugins.py
@@ -463,7 +468,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## Taking the skills into a project
 
 ### sync.copies
-- does: Copy dev-tools skills, agents and scripts into a project from its .devtools.toml and keep the copies honest with a receipt: apply writes, updates and deletes them, check finds drift and, against a dev-tools source, says whether the project is current; it fetches the dev-tools checkout's upstream and reads the upstream's files when the checkout is only behind (resolve_source; --as-is reads it as it is); both name the shipped units the config does not take that a delivered file names or that are new since the last sync, unless declined; survey finds a project's own copies and prints a starter config, compare shows what an apply would replace. Successful sync checks Python projects for missing reachability against the release it delivered (sync.py). Report malformed JSON, invalid UTF-8, invalid receipt shapes, parser depth or integer limits, and receipt paths that cannot encode as UTF-8 as input errors while preserving receipt bytes. Reject unencodable strings in receipt metadata as well as paths. Reject explicit null source metadata before drift checks.
+- does: Copy dev-tools skills, agents and scripts into a project from its .devtools.toml and keep the copies honest with a receipt: apply writes, updates and deletes them, check finds drift and, against a dev-tools source, says whether the project is current; it fetches the dev-tools checkout's upstream and reads the upstream's files when the checkout is only behind (resolve_source; --as-is reads it as it is); both name the shipped units the config does not take that a delivered file names or that are new since the last sync, unless declined; survey finds a project's own copies and prints a starter config, compare shows what an apply would replace. Successful sync checks Python projects for missing reachability against the release it delivered (sync.py). Report malformed JSON, invalid UTF-8, invalid receipt shapes, parser depth or integer limits, and receipt paths that cannot encode as UTF-8 as input errors while preserving receipt bytes. Reject unencodable strings in receipt metadata as well as paths. Reject explicit null source metadata before drift checks. Render workflow skill tokens using the selected harness discovery destination, with the legacy Claude path for conventional existing configurations.
 - verbs: sync skills, copy skills into project, install skills, apply sync, devtools.toml, receipt, devtools-receipt, check copies, hand edit, adopt existing copies, survey project, starter config, compare before replacing, settings files, after_apply, fill tokens, delete files no longer shipped, interrupted apply, dry run sync, force overwrite, file mode drift, exclude files, git ignores delivered files, lines only the project has, units not taken, declined units, named by a delivered file, new units since last sync, project behind dev-tools, not current, check strict, receipt only, fetch latest dev-tools, upstream commit, as-is, git archive
 - status: canonical
 - modules: devtools/sync.py
@@ -487,6 +492,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - distinct_from: plugins.release, plugins.build
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Its git calls only read, as its docstring says (since issue-sweep phase 3; it said "never calls git"). It refuses a folder that is not GSD's or is moved or half moved, workstreams not chosen, a git-ignored plan and an unknown base branch; --dry-run runs the same refusals. It reads the planning templates and sync.py's .devtools-receipt.json. move-from-gsd is the skill that drives it. Its Stop and git are its own, as each script's are; its build makes the conversion plan, not plugins. Loads sync.py by path for its list of other planning tools (OTHER_PLANS, other_plans); the index cannot see that load.
 - reread: 2026-12-07. Every decoded receipt string must encode as UTF-8. Prior review: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's sentence about git only); does and verbs still true
+
+### routing.setup
+- does: Preview, apply and diagnose repository workflow routing across the installed Codex and Claude Code delivery routes. Compare effective project settings and planning roots before writing adopter guidance and resolve read-only roadmap intake.
+- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions
+- status: canonical
+- modules: skills/workflow-routing/scripts/setup.py
+- uses: (none)
+- used_by: (none)
+- tests: tests/test_workflow_routing_setup.py
 
 ## The component index
 
@@ -551,7 +565,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_reachability.py
 
 ### components.rules
-- does: Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py) It also judges an observed hand-off population and verifies the three required rules against their examples. Judges search receipts, scoped overrides and briefs against a baseline with GND. Also judges the prove and rehearsal populations supplied by phase.state and exercises the rule examples. Judges phase work against explicit and trial branch registrations.
+- does: Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py) It also judges an observed hand-off population and verifies the three required rules against their examples. Judges search receipts, scoped overrides and briefs against a baseline with GND. Also judges the prove and rehearsal populations supplied by phase.state and exercises the rule examples. Judges phase work against explicit and trial branch registrations. In synced installations, plan checks resolve the phase reader and component index beside the delivered skills unless explicitly configured.
 - verbs: rule check, component rules, layers, forbidden imports, which areas may import which, gnd check, guarded rules, rules json, layers toml, starter rules, test rules on examples, suggest rules, near misses, check plans of a phase, new violation since base, remedy, import loop rule, canonical component has a test, private module rule
 - status: canonical
 - modules: skills/components/scripts/rules_check.py
@@ -611,7 +625,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The phase workflow
 
 ### phase.state
-- does: Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward.
+- does: Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Resolves the ontology companion beside the delivered workflow in plugin and relocated sync layouts.
 - verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
 - status: canonical
 - modules: skills/phase/process-phase/scripts/phase_tool.py
@@ -639,7 +653,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's fallback sentence only); does and verbs still true
 
 ### phase.codex_gate
-- does: Check a coding round's changed paths and added-line budget, report counts and violations as JSON, run applicable project checks on the working tree and log their exits in phase evidence (codex_gate.py)
+- does: Check a coding round's changed paths and added-line budget, report counts and violations as JSON, run applicable project checks on the working tree and log their exits in phase evidence (codex_gate.py) Resolves the component companion beside the delivered phase skill, including Codex-only sync layouts.
 - verbs: coding round gate, changed paths, allowlist, added lines, line budget, max added, outside allowlist, untracked files, ignore supervisor files, git numstat, check round diff, round evidence, measure scope refusals
 - status: canonical
 - modules: skills/phase/process-phase/scripts/codex_gate.py

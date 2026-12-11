@@ -1,0 +1,9 @@
+{
+  "native_sha256": "dc06a1475f7bb5488edd1e1ae79940ea3e84e64830e368e1b18bffbb20de1ecc",
+  "exit_code": 0,
+  "command": "/bin/zsh -lc 'PYTHONDONTWRITEBYTECODE=1 RUN/codex-home/plugins/cache/dvt/dvtp/0.1.89/bin/dvt-python RUN/codex-home/plugins/cache/dvt/dvtp/0.1.89/skills/process-phase/scripts/phase_tool.py status --phase 1 --format md'",
+  "output": "phase_tool.status: ok\ncurrent_phase: 01\nphase_status: not_started\nactive_step: None\nnext_step: discuss\ncompleted_phases: []\nphase_dir: None\nphase_title: First phase\nmissing: []\nblockers: []\ndeps_complete: True\ngates_applicable: [\"PG1\", \"PG2\", \"PG3\", \"PG5\", \"PG6\", \"PG8\", \"PG9\", \"PG10\", \"PG11\", \"PG12\", \"PG13\", \"PG14\"]\nbranch: None\ndirty: True\nreadiness: {\"error\": \"commit checks: the readiness target needs a commit or the current unborn branch\"}\n",
+  "markdown_exact_replay": true,
+  "json_phase": "01",
+  "tool_sha256": "dfeaa0039dfb335b2fbd353b65fa933d40b675206b896bf59b95d3e10639004f"
+}

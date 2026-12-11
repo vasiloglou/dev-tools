@@ -23,7 +23,7 @@ when the `review` command's first group has grown long.
 
 The first two print nothing when all is well; fix anything they report before going on.
 In a project with rules of its own (`docs/components/rules.json`), also run
-`.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check` with no base: every
+`.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check` with no base: every
 `fail:` and `warn:` line is a lead of the kind "Rule broken" ([`rules.md`](rules.md)).
 Ten are printed for a rule; `--format json` has the rest.
 Note the commit you are reading the code at (`git rev-parse --short HEAD`) for the

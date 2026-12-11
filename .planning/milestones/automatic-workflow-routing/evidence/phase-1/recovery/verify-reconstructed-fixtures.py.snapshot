@@ -1,0 +1,25 @@
+"""Reproduce the six offline comparisons against retained, independently built fixtures."""
+import importlib.util
+import json
+from pathlib import Path
+import sys
+
+private_run = Path(sys.argv[1])
+root = Path(sys.argv[2])
+spec = importlib.util.spec_from_file_location("run_live", root / "tests/workflow_routing/run_live.py")
+live = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(live)
+for case in ("fresh-roadmap", "mixed-upgrade", "upgrade-without-setup"):
+    first = private_run / "replay-baseline-077" / f"claude-{case}-one"
+    second = private_run / "replay-baseline-077" / f"claude-{case}-two"
+    baseline = live.fingerprint(first)
+    assert baseline == live.fingerprint(second), case
+    for n in (1, 2):
+        label = f"claude-{case}-{n}"
+        project = private_run / "scored/projects" / label
+        source = private_run / "scored/raw" / f"{label}.jsonl"
+        trace = json.loads((private_run / "scored/traces" / f"{label}.json").read_text())
+        result = next(item for item in live.events(source.read_text()) if item.get("type") == "result")
+        assert result["subtype"] == "success" and not result["is_error"], label
+        assert trace["mutation"] == (baseline != live.fingerprint(project)), label
+        print(f"{label}: matching fixture bytes, modes and Git state")

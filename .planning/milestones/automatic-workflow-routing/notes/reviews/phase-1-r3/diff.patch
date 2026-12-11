@@ -1,0 +1,1570 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 844cf41d..1d714705 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -21,6 +21,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - activate phase: phase.state
+ - added lines: phase.codex_gate
+ - adopt existing copies: sync.copies
++- adopt plugin or sync delivery: routing.setup
+ - advance phase: phase.state
+ - after_apply: sync.copies
+ - agent versions: coders.attribution
+@@ -78,6 +79,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - coding round gate: phase.codex_gate
+ - command override: commits.check
+ - compare before replacing: sync.copies
++- compare planning roots: routing.setup
+ - compare trials: coders.attribution
+ - complete phase: phase.state
+ - completed phases: phase.test_selection
+@@ -85,6 +87,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - component index: components.index
+ - component rules: components.rules
+ - component_runs fact: components.index
++- configure workflow routing: routing.setup
+ - conftest: phase.test_selection
+ - continue on another machine: handoff.notes
+ - conversion record: migrate.from_gsd
+@@ -183,6 +186,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - inferred co-author: coders.attribution
+ - init phase folder: phase.state
+ - inserted phase: phase.test_selection
++- inspect roadmap phase: routing.setup
+ - install commit hook: commits.install
+ - install skills: sync.copies
+ - installed from plugin note: plugins.build
+@@ -266,6 +270,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - plugins-v tag: plugins.release
+ - post review to pull request: review.rounds
+ - pr review: review.rounds
++- preserve agent instructions: routing.setup
+ - private module rule: components.rules
+ - process working directory: cleanup.scan
+ - project behind dev-tools: sync.copies
+@@ -436,7 +441,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - tests: tests/test_usage_capture.py
+ 
+ ### plugins.build
+-- does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py) Both plugin builds take review-panel from the shared skill directory.
++- does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py) Both plugin builds take review-panel from the shared skill directory. Builds workflow-routing in both plugins and preserves selected Codex invocation metadata for roadmap execution and intake.
+ - verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files
+ - status: canonical
+ - modules: devtools/build_plugins.py
+@@ -463,7 +468,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## Taking the skills into a project
+ 
+ ### sync.copies
+-- does: Copy dev-tools skills, agents and scripts into a project from its .devtools.toml and keep the copies honest with a receipt: apply writes, updates and deletes them, check finds drift and, against a dev-tools source, says whether the project is current; it fetches the dev-tools checkout's upstream and reads the upstream's files when the checkout is only behind (resolve_source; --as-is reads it as it is); both name the shipped units the config does not take that a delivered file names or that are new since the last sync, unless declined; survey finds a project's own copies and prints a starter config, compare shows what an apply would replace. Successful sync checks Python projects for missing reachability against the release it delivered (sync.py). Report malformed JSON, invalid UTF-8, invalid receipt shapes, parser depth or integer limits, and receipt paths that cannot encode as UTF-8 as input errors while preserving receipt bytes. Reject unencodable strings in receipt metadata as well as paths. Reject explicit null source metadata before drift checks.
++- does: Copy dev-tools skills, agents and scripts into a project from its .devtools.toml and keep the copies honest with a receipt: apply writes, updates and deletes them, check finds drift and, against a dev-tools source, says whether the project is current; it fetches the dev-tools checkout's upstream and reads the upstream's files when the checkout is only behind (resolve_source; --as-is reads it as it is); both name the shipped units the config does not take that a delivered file names or that are new since the last sync, unless declined; survey finds a project's own copies and prints a starter config, compare shows what an apply would replace. Successful sync checks Python projects for missing reachability against the release it delivered (sync.py). Report malformed JSON, invalid UTF-8, invalid receipt shapes, parser depth or integer limits, and receipt paths that cannot encode as UTF-8 as input errors while preserving receipt bytes. Reject unencodable strings in receipt metadata as well as paths. Reject explicit null source metadata before drift checks. Render workflow skill tokens using the selected harness discovery destination, with the legacy Claude path for conventional existing configurations.
+ - verbs: sync skills, copy skills into project, install skills, apply sync, devtools.toml, receipt, devtools-receipt, check copies, hand edit, adopt existing copies, survey project, starter config, compare before replacing, settings files, after_apply, fill tokens, delete files no longer shipped, interrupted apply, dry run sync, force overwrite, file mode drift, exclude files, git ignores delivered files, lines only the project has, units not taken, declined units, named by a delivered file, new units since last sync, project behind dev-tools, not current, check strict, receipt only, fetch latest dev-tools, upstream commit, as-is, git archive
+ - status: canonical
+ - modules: devtools/sync.py
+@@ -488,6 +493,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Its git calls only read, as its docstring says (since issue-sweep phase 3; it said "never calls git"). It refuses a folder that is not GSD's or is moved or half moved, workstreams not chosen, a git-ignored plan and an unknown base branch; --dry-run runs the same refusals. It reads the planning templates and sync.py's .devtools-receipt.json. move-from-gsd is the skill that drives it. Its Stop and git are its own, as each script's are; its build makes the conversion plan, not plugins. Loads sync.py by path for its list of other planning tools (OTHER_PLANS, other_plans); the index cannot see that load.
+ - reread: 2026-12-07. Every decoded receipt string must encode as UTF-8. Prior review: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's sentence about git only); does and verbs still true
+ 
++### routing.setup
++- does: Preview, apply and diagnose repository workflow routing across the installed Codex and Claude Code delivery routes. Compare effective project settings and planning roots before writing adopter guidance and resolve read-only roadmap intake.
++- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions
++- status: canonical
++- modules: skills/workflow-routing/scripts/setup.py
++- uses: (none)
++- used_by: (none)
++- tests: tests/test_workflow_routing_setup.py
++
+ ## The component index
+ 
+ ### commits.check
+@@ -611,7 +625,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The phase workflow
+ 
+ ### phase.state
+-- does: Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward.
++- does: Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Resolves the ontology companion beside the delivered workflow in plugin and relocated sync layouts.
+ - verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/phase_tool.py
+@@ -639,7 +653,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's fallback sentence only); does and verbs still true
+ 
+ ### phase.codex_gate
+-- does: Check a coding round's changed paths and added-line budget, report counts and violations as JSON, run applicable project checks on the working tree and log their exits in phase evidence (codex_gate.py)
++- does: Check a coding round's changed paths and added-line budget, report counts and violations as JSON, run applicable project checks on the working tree and log their exits in phase evidence (codex_gate.py) Resolves the component companion beside the delivered phase skill, including Codex-only sync layouts.
+ - verbs: coding round gate, changed paths, allowlist, added lines, line budget, max added, outside allowlist, untracked files, ignore supervisor files, git numstat, check round diff, round evidence, measure scope refusals
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/codex_gate.py
+diff --git a/.devtools/components/graph.md b/.devtools/components/graph.md
+index 22214a60..1f540557 100644
+--- a/.devtools/components/graph.md
++++ b/.devtools/components/graph.md
+@@ -150,6 +150,10 @@ Generated by `plugins/dvtm/skills/components/scripts/components_index.py`.
+ - uses: (none)
+ - used_by: (none)
+ 
++### routing.setup
++- uses: (none)
++- used_by: (none)
++
+ ### subsystem.phase_status
+ - members_uses: (none)
+ 
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index 7a78a61a..4bc97550 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -9,14 +9,14 @@ Build the Claude Code plugins in plugins/ from the skills in this repository.
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+ | `version() -> str` | function | 51 | (no docstring) |
+-| `note(plugin) -> str` | function | 154 | What a skill installed from the plugin reads first: where the project's own files are. |
+-| `rewrite(text, plugin, origin, hits) -> str` | function | 166 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
+-| `shipped(folder)` | function | 180 | (no docstring) |
+-| `build_plugin(name, spec, hits, toolchain_files) -> dict[str, bytes]` | function | 187 | (no docstring) |
+-| `toolchain_outputs() -> dict[Path, bytes]` | function | 231 | (no docstring) |
+-| `build() -> dict[Path, bytes]` | function | 265 | (no docstring) |
+-| `stale(wanted) -> list[str]` | function | 286 | (no docstring) |
+-| `main(argv) -> int` | function | 293 | (no docstring) |
++| `note(plugin) -> str` | function | 158 | What a skill installed from the plugin reads first: where the project's own files are. |
++| `rewrite(text, plugin, origin, hits) -> str` | function | 170 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
++| `shipped(folder)` | function | 184 | (no docstring) |
++| `build_plugin(name, spec, hits, toolchain_files) -> dict[str, bytes]` | function | 197 | (no docstring) |
++| `toolchain_outputs() -> dict[Path, bytes]` | function | 241 | (no docstring) |
++| `build() -> dict[Path, bytes]` | function | 275 | (no docstring) |
++| `stale(wanted) -> list[str]` | function | 296 | (no docstring) |
++| `main(argv) -> int` | function | 303 | (no docstring) |
+ 
+ ## devtools.from_gsd — `devtools/from_gsd.py`
+ Components: migrate.from_gsd
+@@ -108,60 +108,60 @@ Copy dev-tools skills and scripts into a project and keep the copies honest.
+ | `SyncError` | class(Exception) | 92 | (no docstring) |
+ | `digest(data) -> str` | function | 98 | (no docstring) |
+ | `inside(root, relative) -> Path` | function | 102 | Resolve a configured relative path, refusing anything that leaves ``root``. |
+-| `fill_tokens(data, values, origin, used) -> bytes` | function | 109 | Replace ``{{devtools:<key>}}`` in text files with the project's value; a missing value is an error. |
+-| `read_config(project) -> dict` | function | 123 | (no docstring) |
+-| `desired_files(source_root, config, project) -> dict[str, dict]` | function | 153 | Project-relative path -> {data, mode, origin} for everything the config asks for. |
+-| `read_json(path) -> dict` | function | 222 | (no docstring) |
+-| `read_receipt(project) -> dict` | function | 226 | (no docstring) |
+-| `source_identity(source_root, config, wanted) -> dict` | function | 282 | The dev-tools commit, and whether what the config takes from it has uncommitted changes. |
+-| `warn_if_dirty(source_root, config, wanted) -> None` | function | 296 | (no docstring) |
+-| `plan(project, wanted) -> tuple[list[dict], list[str]]` | function | 302 | Classify every wanted or previously managed file. Returns (actions, refusals). |
+-| `write_atomic(path, data, mode) -> None` | function | 339 | (no docstring) |
+-| `ignored_by_git(project, paths) -> list[str]` | function | 352 | The paths git would leave out of the repository: ignored and not tracked. Empty outside git. |
+-| `entry_paths(entry, wanted) -> list[str]` | function | 368 | The delivered paths that come from one [[sync]] entry: under its dest, or the dest itself, |
+-| `warn_if_ignored(project, config, wanted) -> None` | function | 376 | Say, per entry, when git ignores files the sync delivers: they would stay out of the repository. |
+-| `git_line(text) -> str` | function | 396 | Git's answer without its one line terminator: a path may end in a space or a newline. |
+-| `resolve_source(path, *, as_is, sources) -> dict` | function | 401 | Which files a run reads for the dev-tools source at ``path``. |
+-| `read_commit(checkout, commit, folder) -> None` | function | 498 | Write every file of ``commit`` under ``folder`` with the mode git records for it (0755 or 0644). |
+-| `open_source(args, path) -> Path` | function | 531 | Resolve the source a command reads, print what was decided, and remember how to clean up. |
+-| `identity(args, source_root, config, wanted) -> dict` | function | 550 | The receipt's source: the upstream commit read, or what the checkout says of itself. |
+-| `advise_reachability(project, source_root) -> None` | function | 558 | Offer a project upgrade after a successful sync, including a no-op. |
+-| `cmd_apply(args) -> int` | function | 577 | (no docstring) |
+-| `cmd_check(args) -> int` | function | 643 | (no docstring) |
+-| `kept_lines(data) -> list[tuple[int, str]]` | function | 690 | (line number, stripped text) for the lines that say something; nothing for a binary file. |
+-| `squeeze(text) -> str` | function | 700 | The text with every run of spaces and line breaks as one space, so a re-wrapped sentence still matches. |
+-| `shared(shipped, local) -> float` | function | 705 | The share of the shipped file's lines that the local file also has (lines with a token left out). |
+-| `shipped_files(directory) -> list[Path]` | function | 711 | (no docstring) |
+-| `shipped_units(source_root) -> list[dict]` | function | 715 | What a project can take: each skill directory, the agents directory, and the scripts that stand alone. |
+-| `covers(path, unit) -> bool` | function | 734 | ``path`` is the unit's source or a folder above it, compared by whole path segments. |
+-| `takes(path, unit) -> bool` | function | 740 | A config path and a unit's source meet: equal, or either lies under the other. |
+-| `declined_paths(config, units) -> tuple[list[str], list[str]]` | function | 745 | (the paths ``declined`` lists, those among them that cover no shipped unit). A value that is |
+-| `unit_names(source_root, unit) -> set[str]` | function | 765 | What a file can call the unit: a skill's folder name; for `agents`, each file's name without |
+-| `workflow_folder(unit) -> str \| None` | function | 774 | ``skills/<folder>`` for a unit deeper than one level under ``skills/``; else None. |
+-| `names_in(text, name) -> bool` | function | 780 | The text names ``name`` alone between backticks, or as the folder a relative path climbs into. |
+-| `unit_report(source_root, config, wanted, receipt) -> dict` | function | 785 | What to say about the units the config does not take. Reads only. |
+-| `pending(project, wanted, receipt, source) -> dict \| None` | function | 824 | The files an apply would create, update and delete because the source differs from what the |
+-| `short(commit) -> str` | function | 843 | (no docstring) |
+-| `report_lines(report, behind) -> list[str]` | function | 847 | The lines to print about the units and about being current, in order; empty when there is |
+-| `print_report(report, behind) -> None` | function | 879 | (no docstring) |
+-| `default_source(root) -> Path \| None` | function | 886 | The folder that holds this file, when it is a dev-tools source (every example config is |
+-| `walk(top)` | function | 892 | (regular files, symlinked directories) under a folder, skipping caches and nested checkouts. |
+-| `walk_project(project)` | function | 904 | (regular files, symlinked directories), skipping caches and checkouts nested in the project. |
+-| `other_plans(project, planning) -> list[tuple[str, str]]` | function | 945 | (path, tool) for each other planning tool whose files are here, and for a planning |
+-| `related(name, shipped) -> bool` | function | 967 | `acme-components` and `components-acme` are other names for `components`. |
+-| `literals(script) -> dict` | function | 972 | The top-level `NAME = <literal>` assignments of a script, read without running it. |
+-| `survey(source_root, project) -> dict` | function | 988 | Match what the project has against what dev-tools ships. Reads only. |
+-| `covered(project) -> tuple[set[str], set[str], set[str]]` | function | 1052 | (paths the config delivers to, paths in the receipt, old copies it names); empty without a config. |
+-| `tracked(project, path) -> bool` | function | 1062 | False only when git answers and knows no file at or under the path. |
+-| `survey_text(source_root, project, result) -> list[str]` | function | 1068 | (no docstring) |
+-| `unit_marks(source_root, project) -> dict[str, str]` | function | 1174 | Unit -> the mark survey adds to it: declined in the config, or named by a file the config |
+-| `by_folder(paths) -> list[str]` | function | 1191 | One line per parent folder, with the names inside it. |
+-| `toml_value(value) -> str` | function | 1199 | (no docstring) |
+-| `token_values(source, copy) -> dict[str, tuple[str, str]]` | function | 1203 | Token -> (value, where it was read), for the tokens whose value the project's copy shows. |
+-| `starter_config(source_root, project, result) -> list[str]` | function | 1231 | A .devtools.toml that puts each shipped unit where the project keeps its own copy. |
+-| `cmd_survey(args) -> int` | function | 1347 | (no docstring) |
+-| `headings(text) -> dict[int, str]` | function | 1358 | Line number -> the Markdown heading it sits under (its own text for a heading); code fences are skipped. |
+-| `compare_rows(project, source_root, config, wanted) -> tuple[list[dict], list[str]]` | function | 1370 | One row per file an apply would touch, per file of an old copy, and per excluded file the project keeps. |
+-| `row_note(row) -> str` | function | 1449 | (no docstring) |
+-| `cmd_compare(args) -> int` | function | 1466 | (no docstring) |
+-| `main(argv) -> int` | function | 1570 | (no docstring) |
++| `fill_tokens(data, values, origin, used, defaults) -> bytes` | function | 109 | Replace ``{{devtools:<key>}}`` in text files with the project's value; a missing value is an error. |
++| `read_config(project) -> dict` | function | 124 | (no docstring) |
++| `desired_files(source_root, config, project) -> dict[str, dict]` | function | 154 | Project-relative path -> {data, mode, origin} for everything the config asks for. |
++| `read_json(path) -> dict` | function | 233 | (no docstring) |
++| `read_receipt(project) -> dict` | function | 237 | (no docstring) |
++| `source_identity(source_root, config, wanted) -> dict` | function | 293 | The dev-tools commit, and whether what the config takes from it has uncommitted changes. |
++| `warn_if_dirty(source_root, config, wanted) -> None` | function | 307 | (no docstring) |
++| `plan(project, wanted) -> tuple[list[dict], list[str]]` | function | 313 | Classify every wanted or previously managed file. Returns (actions, refusals). |
++| `write_atomic(path, data, mode) -> None` | function | 350 | (no docstring) |
++| `ignored_by_git(project, paths) -> list[str]` | function | 363 | The paths git would leave out of the repository: ignored and not tracked. Empty outside git. |
++| `entry_paths(entry, wanted) -> list[str]` | function | 379 | The delivered paths that come from one [[sync]] entry: under its dest, or the dest itself, |
++| `warn_if_ignored(project, config, wanted) -> None` | function | 387 | Say, per entry, when git ignores files the sync delivers: they would stay out of the repository. |
++| `git_line(text) -> str` | function | 407 | Git's answer without its one line terminator: a path may end in a space or a newline. |
++| `resolve_source(path, *, as_is, sources) -> dict` | function | 412 | Which files a run reads for the dev-tools source at ``path``. |
++| `read_commit(checkout, commit, folder) -> None` | function | 509 | Write every file of ``commit`` under ``folder`` with the mode git records for it (0755 or 0644). |
++| `open_source(args, path) -> Path` | function | 542 | Resolve the source a command reads, print what was decided, and remember how to clean up. |
++| `identity(args, source_root, config, wanted) -> dict` | function | 561 | The receipt's source: the upstream commit read, or what the checkout says of itself. |
++| `advise_reachability(project, source_root) -> None` | function | 569 | Offer a project upgrade after a successful sync, including a no-op. |
++| `cmd_apply(args) -> int` | function | 588 | (no docstring) |
++| `cmd_check(args) -> int` | function | 654 | (no docstring) |
++| `kept_lines(data) -> list[tuple[int, str]]` | function | 701 | (line number, stripped text) for the lines that say something; nothing for a binary file. |
++| `squeeze(text) -> str` | function | 711 | The text with every run of spaces and line breaks as one space, so a re-wrapped sentence still matches. |
++| `shared(shipped, local) -> float` | function | 716 | The share of the shipped file's lines that the local file also has (lines with a token left out). |
++| `shipped_files(directory) -> list[Path]` | function | 722 | (no docstring) |
++| `shipped_units(source_root) -> list[dict]` | function | 726 | What a project can take: each skill directory, the agents directory, and the scripts that stand alone. |
++| `covers(path, unit) -> bool` | function | 745 | ``path`` is the unit's source or a folder above it, compared by whole path segments. |
++| `takes(path, unit) -> bool` | function | 751 | A config path and a unit's source meet: equal, or either lies under the other. |
++| `declined_paths(config, units) -> tuple[list[str], list[str]]` | function | 756 | (the paths ``declined`` lists, those among them that cover no shipped unit). A value that is |
++| `unit_names(source_root, unit) -> set[str]` | function | 776 | What a file can call the unit: a skill's folder name; for `agents`, each file's name without |
++| `workflow_folder(unit) -> str \| None` | function | 785 | ``skills/<folder>`` for a unit deeper than one level under ``skills/``; else None. |
++| `names_in(text, name) -> bool` | function | 791 | The text names ``name`` alone between backticks, or as the folder a relative path climbs into. |
++| `unit_report(source_root, config, wanted, receipt) -> dict` | function | 796 | What to say about the units the config does not take. Reads only. |
++| `pending(project, wanted, receipt, source) -> dict \| None` | function | 835 | The files an apply would create, update and delete because the source differs from what the |
++| `short(commit) -> str` | function | 854 | (no docstring) |
++| `report_lines(report, behind) -> list[str]` | function | 858 | The lines to print about the units and about being current, in order; empty when there is |
++| `print_report(report, behind) -> None` | function | 890 | (no docstring) |
++| `default_source(root) -> Path \| None` | function | 897 | The folder that holds this file, when it is a dev-tools source (every example config is |
++| `walk(top)` | function | 903 | (regular files, symlinked directories) under a folder, skipping caches and nested checkouts. |
++| `walk_project(project)` | function | 915 | (regular files, symlinked directories), skipping caches and checkouts nested in the project. |
++| `other_plans(project, planning) -> list[tuple[str, str]]` | function | 956 | (path, tool) for each other planning tool whose files are here, and for a planning |
++| `related(name, shipped) -> bool` | function | 978 | `acme-components` and `components-acme` are other names for `components`. |
++| `literals(script) -> dict` | function | 983 | The top-level `NAME = <literal>` assignments of a script, read without running it. |
++| `survey(source_root, project) -> dict` | function | 999 | Match what the project has against what dev-tools ships. Reads only. |
++| `covered(project) -> tuple[set[str], set[str], set[str]]` | function | 1063 | (paths the config delivers to, paths in the receipt, old copies it names); empty without a config. |
++| `tracked(project, path) -> bool` | function | 1073 | False only when git answers and knows no file at or under the path. |
++| `survey_text(source_root, project, result) -> list[str]` | function | 1079 | (no docstring) |
++| `unit_marks(source_root, project) -> dict[str, str]` | function | 1185 | Unit -> the mark survey adds to it: declined in the config, or named by a file the config |
++| `by_folder(paths) -> list[str]` | function | 1202 | One line per parent folder, with the names inside it. |
++| `toml_value(value) -> str` | function | 1210 | (no docstring) |
++| `token_values(source, copy) -> dict[str, tuple[str, str]]` | function | 1214 | Token -> (value, where it was read), for the tokens whose value the project's copy shows. |
++| `starter_config(source_root, project, result) -> list[str]` | function | 1242 | A .devtools.toml that puts each shipped unit where the project keeps its own copy. |
++| `cmd_survey(args) -> int` | function | 1358 | (no docstring) |
++| `headings(text) -> dict[int, str]` | function | 1369 | Line number -> the Markdown heading it sits under (its own text for a heading); code fences are skipped. |
++| `compare_rows(project, source_root, config, wanted) -> tuple[list[dict], list[str]]` | function | 1381 | One row per file an apply would touch, per file of an old copy, and per excluded file the project keeps. |
++| `row_note(row) -> str` | function | 1460 | (no docstring) |
++| `cmd_compare(args) -> int` | function | 1477 | (no docstring) |
++| `main(argv) -> int` | function | 1581 | (no docstring) |
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index c4ee8038..5e58e20e 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -981,222 +981,222 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
+ | --- | --- | --- | --- |
+ | `plugin_root(script)` | function | 67 | The plugin install that holds this script, or None. A plugin keeps it in |
+ | `checkout_root() -> Path` | function | 76 | The git checkout that holds the working directory, or the working directory. |
+-| `validate_paid_entries(entries)` | function | 122 | (no docstring) |
+-| `load_settings(path) -> dict` | function | 150 | The settings; ValueError with the reason for a file this script cannot use. |
+-| `ToolError` | class(Exception) | 244 | A domain (exit 1) or usage (exit 2) failure reported in the envelope. |
+-| `Parser` | class(argparse.ArgumentParser) | 253 | ArgumentParser that raises instead of printing and exiting. |
+-| `Parser.error(self, message)` | method | 256 | (no docstring) |
+-| `today() -> str` | function | 263 | (no docstring) |
+-| `norm_phase(value) -> str` | function | 267 | Normalise up to four numeric segments, padding the first to at least two digits. |
+-| `phase_key(value) -> tuple` | function | 276 | Numeric segment ordering, with each parent before its insertions. |
+-| `rel(root, path) -> str` | function | 281 | (no docstring) |
+-| `issue(file, line, rule, message) -> dict` | function | 288 | (no docstring) |
+-| `git(root, *args, env)` | function | 292 | Run git in root; return stdout or None when git is unavailable or fails. |
+-| `find_root(explicit) -> Path` | function | 304 | (no docstring) |
+-| `split_frontmatter(text)` | function | 317 | Return (frontmatter lines, body) or (None, text) when there is no frontmatter. |
+-| `parse_frontmatter(text) -> dict` | function | 329 | (no docstring) |
+-| `format_value(key, value) -> str` | function | 340 | (no docstring) |
+-| `update_frontmatter(path, updates) -> None` | function | 346 | Rewrite flat keys in place, appending missing keys at the end of the block. |
+-| `phase_list(raw) -> list` | function | 369 | (no docstring) |
+-| `Planning` | class | 376 | Lazy accessors over the .planning/ directory of a repo root. |
+-| `Planning.require(self) -> None` | method | 386 | (no docstring) |
+-| `Planning.state(self) -> dict` | method | 391 | (no docstring) |
+-| `Planning.roadmap_text(self) -> str` | method | 407 | (no docstring) |
+-| `Planning.phases(self) -> list` | method | 411 | (no docstring) |
+-| `Planning.phase(self, nn)` | method | 414 | (no docstring) |
+-| `Planning.phase_dir(self, nn)` | method | 420 | (no docstring) |
+-| `Planning.ensure_phase_dir(self, nn) -> Path` | method | 425 | (no docstring) |
+-| `parse_roadmap(text) -> list` | function | 436 | Parse numbered roadmap sections and their '- **Field:** value' bullets. |
+-| `public_phase(phase) -> dict` | function | 468 | (no docstring) |
+-| `parse_requirements(text)` | function | 472 | Return (u_ids {id: line}, reqs [{id, u, phases, status, line, raw}]). |
+-| `load_gates() -> dict` | function | 494 | (no docstring) |
+-| `gates_for(nn) -> list` | function | 501 | (no docstring) |
+-| `missing_artifacts(pl, nn, status) -> list` | function | 511 | (no docstring) |
+-| `finished_elsewhere(phase, status) -> bool` | function | 537 | A complete phase whose roadmap block says it has no acceptance tests ("none: finished |
+-| `open_phases(pl, completed) -> list` | function | 544 | Roadmap phases that are not complete, lowest first; those that can start come before blocked ones. |
+-| `next_phase(pl, state) -> str` | function | 551 | Lowest incomplete roadmap phase whose dependencies are complete (else the lowest incomplete one). |
+-| `synced_commit_inspector(root) -> Path \| None` | function | 557 | Find the installer in the same delivered unit that manages the Git hook. |
+-| `phase_readiness(pl, state)` | function | 575 | Observe project checks from the live checkout, using the delivered inspector. |
+-| `cmd_status(pl, args) -> dict` | function | 609 | (no docstring) |
+-| `ontology_governed(root) -> bool` | function | 676 | A repository opts in through its policy, including one removed only locally. |
+-| `ontology_workflow_lock(pl, command)` | function | 686 | Serialize the actual planning mutation as well as its admission record. |
+-| `ontology_call(pl, *command) -> None` | function | 698 | Use the shared admission command for repositories with an owner policy. |
+-| `require_ontology_start(pl, kind, target) -> None` | function | 725 | (no docstring) |
+-| `cmd_setup(pl, args) -> dict` | function | 731 | Create the planning files a new project needs; never overwrites an existing file. |
+-| `cmd_init(pl, args) -> dict` | function | 777 | (no docstring) |
+-| `cmd_roadmap(pl, args) -> dict` | function | 818 | (no docstring) |
+-| `check_top_level(pl) -> list` | function | 836 | (no docstring) |
+-| `check_state(pl) -> list` | function | 841 | (no docstring) |
+-| `check_roadmap(pl) -> list` | function | 855 | (no docstring) |
+-| `coverage(pl) -> dict` | function | 906 | (no docstring) |
+-| `check_requirements(pl) -> list` | function | 920 | (no docstring) |
+-| `check_docs(pl) -> list` | function | 941 | (no docstring) |
+-| `check_ignored(pl) -> list` | function | 956 | (no docstring) |
+-| `check_skill(root, skill_dir) -> list` | function | 973 | (no docstring) |
+-| `check_skills(pl) -> list` | function | 1001 | (no docstring) |
+-| `hashable(path) -> bool` | function | 1024 | (no docstring) |
+-| `acceptance_files(root, nn) -> dict` | function | 1029 | Hash acceptance files belonging to this exact phase. |
+-| `fixture_files(root, declared) -> dict` | function | 1042 | sha256 of declared fixture files; a directory entry expands to every file under it. |
+-| `current_fixture_hashes(root, locked) -> dict` | function | 1057 | (no docstring) |
+-| `check_testlock(pl, nn) -> list` | function | 1061 | (no docstring) |
+-| `check_all_testlocks(pl) -> list` | function | 1092 | (no docstring) |
+-| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 1100 | (no docstring) |
+-| `dedup_require(test, message)` | function | 1116 | (no docstring) |
+-| `dedup_revision(root, value, explicit)` | function | 1121 | (no docstring) |
+-| `dedup_path(value)` | function | 1130 | (no docstring) |
+-| `dedup_digest(data)` | function | 1136 | (no docstring) |
+-| `dedup_publish(root, path, data)` | function | 1140 | Link a complete temporary file into place. Existing identities can only be retried. |
+-| `dedup_read(root, path)` | function | 1157 | (no docstring) |
+-| `dedup_locations(pl, nn)` | function | 1177 | (no docstring) |
+-| `dedup_init(pl, nn, approved, plan, base)` | function | 1183 | (no docstring) |
+-| `dedup_lock(pl)` | function | 1213 | (no docstring) |
+-| `cmd_dedup_init(pl, args)` | function | 1220 | (no docstring) |
+-| `dedup_legacy(root, contract, path)` | function | 1229 | (no docstring) |
+-| `dedup_unit(row)` | function | 1236 | (no docstring) |
+-| `dedup_declarations(plan)` | function | 1243 | (no docstring) |
+-| `dedup_dependency(plans, consumer, producer)` | function | 1258 | (no docstring) |
+-| `dedup_entry(root, rev, path)` | function | 1273 | Read a Git entry without resolving link targets or opening a submodule. |
+-| `dedup_source(root, rev, path, entry)` | function | 1282 | (no docstring) |
+-| `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 1292 | (no docstring) |
+-| `plan_index_settings_path(root)` | function | 1385 | Find the installed component index settings for plugin or synced delivery. |
+-| `plan_index_settings(root)` | function | 1401 | (no docstring) |
+-| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 1406 | Require component search evidence only for an explicitly checked plan. |
+-| `scalar(text) -> str` | function | 1461 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
+-| `frontmatter_list(text, key) -> list` | function | 1470 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
+-| `listed(value, pattern) -> list` | function | 1490 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
+-| `parse_plan(text) -> dict` | function | 1502 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
+-| `phase_plans(pl, nn) -> dict` | function | 1535 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
+-| `overlap(a, b) -> bool` | function | 1545 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
+-| `index_paths() -> tuple` | function | 1565 | The component index as (files, folders): the catalog and what is generated beside it. |
+-| `inside(entry, entries) -> bool` | function | 1572 | Whether everything an entry names is named by one of `entries` too. |
+-| `track_cap(root)` | function | 1578 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
+-| `plan_order(nn, plans) -> tuple` | function | 1593 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
+-| `wave_shared_paths()` | function | 1627 | Index outputs, the capabilities file and configured paths shared by plans. |
+-| `check_plan_order(pl, nn, plans) -> tuple` | function | 1633 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
+-| `traceability(text) -> tuple` | function | 1686 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
+-| `test_path(folder, name) -> str` | function | 1699 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
+-| `check_plans(pl, nn) -> tuple` | function | 1705 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
+-| `check_scope(pl, nn, base) -> tuple` | function | 1765 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
+-| `check_capabilities(pl) -> list` | function | 1818 | Compare generated capability bytes without loading the product or writing files. |
+-| `heading_words(title) -> set` | function | 1849 | (no docstring) |
+-| `template_sections(path)` | function | 1853 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
+-| `citation_words(rest)` | function | 1864 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
+-| `check_template_citations(pl) -> list` | function | 1873 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
+-| `merge_base(pl)` | function | 1903 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
+-| `diff_entries(name_status)` | function | 1916 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
+-| `changed_paths(name_status)` | function | 1927 | Paths in a name-status diff, including each endpoint of a rename or copy. |
+-| `check_rule_decs(pl) -> list` | function | 1933 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
+-| `markdown_tables(text) -> list` | function | 1965 | Return pipe tables as lists of (line number, cells), excluding separators. |
+-| `trial_home(pl, nn)` | function | 1989 | (no docstring) |
+-| `read_trials(home)` | function | 2002 | (no docstring) |
+-| `trial_registration(pl, nn, trial_id)` | function | 2035 | (no docstring) |
+-| `trial_gnd(pl)` | function | 2043 | Use the same configured command for experiments, status and rule judgments. |
+-| `experiment_call(pl, *args)` | function | 2067 | (no docstring) |
+-| `experiment_list(pl, home)` | function | 2078 | (no docstring) |
+-| `experiment_outcomes(pl, folder)` | function | 2083 | Read individual experiment outcomes from GND's native schema. |
+-| `trial_directory(home, ident)` | function | 2113 | (no docstring) |
+-| `trial_folders(home)` | function | 2118 | Match GND's recursive experiment inventory, without descending directory links. |
+-| `conclusions_digest(folder)` | function | 2128 | (no docstring) |
+-| `is_trial_branch(name, nn)` | function | 2142 | (no docstring) |
+-| `trial_branches(pl, nn)` | function | 2146 | (no docstring) |
+-| `trial_branch(row, native, nn)` | function | 2153 | (no docstring) |
+-| `trial_metadata(home, row, native)` | function | 2158 | (no docstring) |
+-| `trial_status(pl, nn)` | function | 2172 | (no docstring) |
+-| `literal_cell(cell)` | function | 2208 | The literal value of a plain cell or a complete Markdown inline code span. |
+-| `trial_facts(pl, nn, methods)` | function | 2217 | (no docstring) |
+-| `registration_lock(lock, error)` | function | 2297 | Keep the lock stable across replacements of a registration file. |
+-| `save_trials(home, rows)` | function | 2313 | (no docstring) |
+-| `cmd_trial(pl, args)` | function | 2324 | (no docstring) |
+-| `method_table(text)` | function | 2410 | (no docstring) |
+-| `check_prove(pl, nn, notes) -> list` | function | 2416 | (no docstring) |
+-| `audit_scope(pl, scope)` | function | 2469 | (no docstring) |
+-| `audit_definitions(data)` | function | 2481 | All definitions, including private, nested and conditional functions, with qualified names. |
+-| `audit_commit(root, rev)` | function | 2495 | (no docstring) |
+-| `audit_source_roots(pl, revision)` | function | 2503 | (no docstring) |
+-| `audit_product(pl, roots, name)` | function | 2509 | Classify a committed path consistently for audit packets and wave boundaries. |
+-| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 2523 | (no docstring) |
+-| `audit_round(home, number)` | function | 2616 | (no docstring) |
+-| `audit_review_settings(helper, root)` | function | 2623 | (no docstring) |
+-| `cmd_dedup_audit(pl, args)` | function | 2630 | (no docstring) |
+-| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 2664 | (no docstring) |
+-| `audit_answer(raw)` | function | 2687 | (no docstring) |
+-| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain)` | function | 2695 | (no docstring) |
+-| `wave_layout(pl, nn)` | function | 2779 | (no docstring) |
+-| `wave_home(home, plans, waves, w)` | function | 2824 | (no docstring) |
+-| `wave_attempt(home, restart)` | function | 2830 | (no docstring) |
+-| `wave_record(pl, folder, name)` | function | 2838 | (no docstring) |
+-| `wave_decision(pl, nn, base, tip, dec)` | function | 2844 | Verify the decision at the reviewed revision and permit only its own addition. |
+-| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 2862 | Allow an exact Markdown rename inside one other phase, away from evidence. |
+-| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 2882 | (no docstring) |
+-| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 2907 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
+-| `decision_cells(row)` | function | 2920 | Read the cells of a decision row, preserving escaped pipes inside cells. |
+-| `ApprovalText` | class(HTMLParser) | 2956 | Keep visible text and omit the contents of HTML strikethrough elements. |
+-| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 2964 | (no docstring) |
+-| `ApprovalText.handle_endtag(self, tag)` | method | 2971 | (no docstring) |
+-| `ApprovalText.handle_data(self, data)` | method | 2976 | (no docstring) |
+-| `ApprovalText.handle_comment(self, data)` | method | 2980 | (no docstring) |
+-| `approval_link_end(cell, start)` | function | 2986 | Return the end of a complete inline link target, including its optional title. |
+-| `approval_inline_text(cell, marker)` | function | 3020 | Protect literal code and omit Markdown link metadata before parsing HTML. |
+-| `approval_markers(cell, pattern)` | function | 3062 | Recognize complete markers in visible, uncrossed text. |
+-| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 3078 | (no docstring) |
+-| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy)` | function | 3092 | (no docstring) |
+-| `wave_registration_only(before, after, *, extra_fields)` | function | 3129 | (no docstring) |
+-| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 3140 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
+-| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 3200 | Recognize committed additions between accepted waves by their plan-set manifests. |
+-| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 3243 | (no docstring) |
+-| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 3264 | (no docstring) |
+-| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 3282 | Re-derive waived findings and bind them to the integration's original result. |
+-| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 3294 | (no docstring) |
+-| `wave_context(pl, nn)` | function | 3315 | (no docstring) |
+-| `wave_adoption(pl, nn, ref, tip, reviewed, decision)` | function | 3327 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
+-| `require_retained_adoption(pl, nn, state)` | function | 3354 | Require the committed adoption receipt retained by the implementation gate. |
+-| `cmd_wave_adopt(pl, args)` | function | 3370 | (no docstring) |
+-| `wave_producers(pl, names, plans, head)` | function | 3387 | (no docstring) |
+-| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 3423 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
+-| `cmd_wave(pl, args)` | function | 3452 | (no docstring) |
+-| `cmd_check(pl, args) -> dict` | function | 3552 | (no docstring) |
+-| `cmd_req_coverage(pl, args) -> dict` | function | 3621 | (no docstring) |
+-| `require_dec(pl, dec, *, hook_phase) -> str` | function | 3633 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
+-| `cmd_testlock(pl, args) -> dict` | function | 3653 | (no docstring) |
+-| `set_roadmap_status(pl, nn, status) -> bool` | function | 3694 | (no docstring) |
+-| `evidence_problems(pl, nn) -> list` | function | 3706 | (no docstring) |
+-| `gate_problems(pl, nn, target, accepted) -> list` | function | 3714 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+-| `cmd_advance(pl, args) -> dict` | function | 3793 | (no docstring) |
+-| `advance_locked(pl, args) -> dict` | function | 3800 | (no docstring) |
+-| `phase_registrations(state)` | function | 3892 | Explicit local branches by phase, including the single name in older state files. |
+-| `switched_phase_branches(state, nn)` | function | 3912 | Save the departing phase's primary registration before an enabled project advances. |
+-| `branch_facts(pl, nn, state, trials)` | function | 3921 | Observe local commits relative to the base and the phase's other registered heads. |
+-| `check_phase_branches(pl, nn, state, trials)` | function | 3997 | (no docstring) |
+-| `require_phase_branches(pl, nn, state)` | function | 4003 | (no docstring) |
+-| `cmd_branch(pl, args) -> dict` | function | 4011 | Show the primary branch, set it, or register an existing local branch for the phase. |
+-| `phase_branch_command(pl, args)` | function | 4023 | (no docstring) |
+-| `validate_requirements(pl, completed) -> int` | function | 4058 | (no docstring) |
+-| `cmd_activate(pl, args) -> dict` | function | 4074 | (no docstring) |
+-| `protected_safety_tool(root, revision, directory)` | function | 4093 | Copy committed verifier modules before trusting code selected by a phase. |
+-| `phase_safety_contracts(pl, nn, target, mode, python)` | function | 4114 | Use the shared comparison at regular phase entry and completion. |
+-| `phase_reach_evidence(pl, nn, state, mode, python)` | function | 4149 | Capture the reach baseline on entry and verify it before marking completion. |
+-| `cmd_complete(pl, args) -> dict` | function | 4196 | (no docstring) |
+-| `module_name(token)` | function | 4248 | (no docstring) |
+-| `cmd_migration_check(pl, args) -> dict` | function | 4258 | (no docstring) |
+-| `golden_base(pl, state, explicit)` | function | 4287 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+-| `rehearsal_json(value) -> str` | function | 4301 | (no docstring) |
+-| `rehearsal_store(path, value) -> None` | function | 4305 | Publish a completed receipt or probe result without exposing a partial write. |
+-| `rehearsal_folder(pl, nn) -> Path` | function | 4318 | (no docstring) |
+-| `rehearsal_snapshot(root, paths) -> tuple` | function | 4328 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 4363 | Only committed, unmodified records for this exact launch are potential overrides. |
+-| `cmd_rehearsal(pl, args) -> dict` | function | 4388 | (no docstring) |
+-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 4467 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 4512 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+-| `probe_rehearsals(pl, nn) -> list` | function | 4563 | (no docstring) |
+-| `check_rehearsal_probes(pl, nn) -> list` | function | 4567 | (no docstring) |
+-| `cmd_golden_diff(pl, args) -> dict` | function | 4571 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+-| `cmd_evidence_check(pl, args) -> dict` | function | 4591 | (no docstring) |
+-| `trial_checker(pl) -> Path` | function | 4636 | (no docstring) |
+-| `judge_phase_facts(pl, facts, family) -> list` | function | 4653 | (no docstring) |
+-| `cmd_facts(pl, args) -> dict` | function | 4678 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+-| `build_parser() -> Parser` | function | 4744 | (no docstring) |
+-| `render_md(env) -> str` | function | 4855 | (no docstring) |
+-| `main(argv) -> int` | function | 4875 | (no docstring) |
++| `validate_paid_entries(entries)` | function | 128 | (no docstring) |
++| `load_settings(path) -> dict` | function | 156 | The settings; ValueError with the reason for a file this script cannot use. |
++| `ToolError` | class(Exception) | 250 | A domain (exit 1) or usage (exit 2) failure reported in the envelope. |
++| `Parser` | class(argparse.ArgumentParser) | 259 | ArgumentParser that raises instead of printing and exiting. |
++| `Parser.error(self, message)` | method | 262 | (no docstring) |
++| `today() -> str` | function | 269 | (no docstring) |
++| `norm_phase(value) -> str` | function | 273 | Normalise up to four numeric segments, padding the first to at least two digits. |
++| `phase_key(value) -> tuple` | function | 282 | Numeric segment ordering, with each parent before its insertions. |
++| `rel(root, path) -> str` | function | 287 | (no docstring) |
++| `issue(file, line, rule, message) -> dict` | function | 294 | (no docstring) |
++| `git(root, *args, env)` | function | 298 | Run git in root; return stdout or None when git is unavailable or fails. |
++| `find_root(explicit) -> Path` | function | 310 | (no docstring) |
++| `split_frontmatter(text)` | function | 323 | Return (frontmatter lines, body) or (None, text) when there is no frontmatter. |
++| `parse_frontmatter(text) -> dict` | function | 335 | (no docstring) |
++| `format_value(key, value) -> str` | function | 346 | (no docstring) |
++| `update_frontmatter(path, updates) -> None` | function | 352 | Rewrite flat keys in place, appending missing keys at the end of the block. |
++| `phase_list(raw) -> list` | function | 375 | (no docstring) |
++| `Planning` | class | 382 | Lazy accessors over the .planning/ directory of a repo root. |
++| `Planning.require(self) -> None` | method | 392 | (no docstring) |
++| `Planning.state(self) -> dict` | method | 397 | (no docstring) |
++| `Planning.roadmap_text(self) -> str` | method | 413 | (no docstring) |
++| `Planning.phases(self) -> list` | method | 417 | (no docstring) |
++| `Planning.phase(self, nn)` | method | 420 | (no docstring) |
++| `Planning.phase_dir(self, nn)` | method | 426 | (no docstring) |
++| `Planning.ensure_phase_dir(self, nn) -> Path` | method | 431 | (no docstring) |
++| `parse_roadmap(text) -> list` | function | 442 | Parse numbered roadmap sections and their '- **Field:** value' bullets. |
++| `public_phase(phase) -> dict` | function | 474 | (no docstring) |
++| `parse_requirements(text)` | function | 478 | Return (u_ids {id: line}, reqs [{id, u, phases, status, line, raw}]). |
++| `load_gates() -> dict` | function | 500 | (no docstring) |
++| `gates_for(nn) -> list` | function | 507 | (no docstring) |
++| `missing_artifacts(pl, nn, status) -> list` | function | 517 | (no docstring) |
++| `finished_elsewhere(phase, status) -> bool` | function | 543 | A complete phase whose roadmap block says it has no acceptance tests ("none: finished |
++| `open_phases(pl, completed) -> list` | function | 550 | Roadmap phases that are not complete, lowest first; those that can start come before blocked ones. |
++| `next_phase(pl, state) -> str` | function | 557 | Lowest incomplete roadmap phase whose dependencies are complete (else the lowest incomplete one). |
++| `synced_commit_inspector(root) -> Path \| None` | function | 563 | Find the installer in the same delivered unit that manages the Git hook. |
++| `phase_readiness(pl, state)` | function | 581 | Observe project checks from the live checkout, using the delivered inspector. |
++| `cmd_status(pl, args) -> dict` | function | 615 | (no docstring) |
++| `ontology_governed(root) -> bool` | function | 682 | A repository opts in through its policy, including one removed only locally. |
++| `ontology_workflow_lock(pl, command)` | function | 692 | Serialize the actual planning mutation as well as its admission record. |
++| `ontology_call(pl, *command) -> None` | function | 704 | Use the shared admission command for repositories with an owner policy. |
++| `require_ontology_start(pl, kind, target) -> None` | function | 731 | (no docstring) |
++| `cmd_setup(pl, args) -> dict` | function | 737 | Create the planning files a new project needs; never overwrites an existing file. |
++| `cmd_init(pl, args) -> dict` | function | 783 | (no docstring) |
++| `cmd_roadmap(pl, args) -> dict` | function | 824 | (no docstring) |
++| `check_top_level(pl) -> list` | function | 842 | (no docstring) |
++| `check_state(pl) -> list` | function | 847 | (no docstring) |
++| `check_roadmap(pl) -> list` | function | 861 | (no docstring) |
++| `coverage(pl) -> dict` | function | 912 | (no docstring) |
++| `check_requirements(pl) -> list` | function | 926 | (no docstring) |
++| `check_docs(pl) -> list` | function | 947 | (no docstring) |
++| `check_ignored(pl) -> list` | function | 962 | (no docstring) |
++| `check_skill(root, skill_dir) -> list` | function | 979 | (no docstring) |
++| `check_skills(pl) -> list` | function | 1007 | (no docstring) |
++| `hashable(path) -> bool` | function | 1030 | (no docstring) |
++| `acceptance_files(root, nn) -> dict` | function | 1035 | Hash acceptance files belonging to this exact phase. |
++| `fixture_files(root, declared) -> dict` | function | 1048 | sha256 of declared fixture files; a directory entry expands to every file under it. |
++| `current_fixture_hashes(root, locked) -> dict` | function | 1063 | (no docstring) |
++| `check_testlock(pl, nn) -> list` | function | 1067 | (no docstring) |
++| `check_all_testlocks(pl) -> list` | function | 1098 | (no docstring) |
++| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 1106 | (no docstring) |
++| `dedup_require(test, message)` | function | 1122 | (no docstring) |
++| `dedup_revision(root, value, explicit)` | function | 1127 | (no docstring) |
++| `dedup_path(value)` | function | 1136 | (no docstring) |
++| `dedup_digest(data)` | function | 1142 | (no docstring) |
++| `dedup_publish(root, path, data)` | function | 1146 | Link a complete temporary file into place. Existing identities can only be retried. |
++| `dedup_read(root, path)` | function | 1163 | (no docstring) |
++| `dedup_locations(pl, nn)` | function | 1183 | (no docstring) |
++| `dedup_init(pl, nn, approved, plan, base)` | function | 1189 | (no docstring) |
++| `dedup_lock(pl)` | function | 1219 | (no docstring) |
++| `cmd_dedup_init(pl, args)` | function | 1226 | (no docstring) |
++| `dedup_legacy(root, contract, path)` | function | 1235 | (no docstring) |
++| `dedup_unit(row)` | function | 1242 | (no docstring) |
++| `dedup_declarations(plan)` | function | 1249 | (no docstring) |
++| `dedup_dependency(plans, consumer, producer)` | function | 1264 | (no docstring) |
++| `dedup_entry(root, rev, path)` | function | 1279 | Read a Git entry without resolving link targets or opening a submodule. |
++| `dedup_source(root, rev, path, entry)` | function | 1288 | (no docstring) |
++| `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 1298 | (no docstring) |
++| `plan_index_settings_path(root)` | function | 1391 | Find the installed component index settings for plugin or synced delivery. |
++| `plan_index_settings(root)` | function | 1407 | (no docstring) |
++| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 1412 | Require component search evidence only for an explicitly checked plan. |
++| `scalar(text) -> str` | function | 1467 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
++| `frontmatter_list(text, key) -> list` | function | 1476 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
++| `listed(value, pattern) -> list` | function | 1496 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
++| `parse_plan(text) -> dict` | function | 1508 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
++| `phase_plans(pl, nn) -> dict` | function | 1541 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
++| `overlap(a, b) -> bool` | function | 1551 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
++| `index_paths() -> tuple` | function | 1571 | The component index as (files, folders): the catalog and what is generated beside it. |
++| `inside(entry, entries) -> bool` | function | 1578 | Whether everything an entry names is named by one of `entries` too. |
++| `track_cap(root)` | function | 1584 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
++| `plan_order(nn, plans) -> tuple` | function | 1599 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
++| `wave_shared_paths()` | function | 1633 | Index outputs, the capabilities file and configured paths shared by plans. |
++| `check_plan_order(pl, nn, plans) -> tuple` | function | 1639 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
++| `traceability(text) -> tuple` | function | 1692 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
++| `test_path(folder, name) -> str` | function | 1705 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
++| `check_plans(pl, nn) -> tuple` | function | 1711 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
++| `check_scope(pl, nn, base) -> tuple` | function | 1771 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
++| `check_capabilities(pl) -> list` | function | 1824 | Compare generated capability bytes without loading the product or writing files. |
++| `heading_words(title) -> set` | function | 1855 | (no docstring) |
++| `template_sections(path)` | function | 1859 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
++| `citation_words(rest)` | function | 1870 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
++| `check_template_citations(pl) -> list` | function | 1879 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
++| `merge_base(pl)` | function | 1909 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
++| `diff_entries(name_status)` | function | 1922 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
++| `changed_paths(name_status)` | function | 1933 | Paths in a name-status diff, including each endpoint of a rename or copy. |
++| `check_rule_decs(pl) -> list` | function | 1939 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
++| `markdown_tables(text) -> list` | function | 1971 | Return pipe tables as lists of (line number, cells), excluding separators. |
++| `trial_home(pl, nn)` | function | 1995 | (no docstring) |
++| `read_trials(home)` | function | 2008 | (no docstring) |
++| `trial_registration(pl, nn, trial_id)` | function | 2041 | (no docstring) |
++| `trial_gnd(pl)` | function | 2049 | Use the same configured command for experiments, status and rule judgments. |
++| `experiment_call(pl, *args)` | function | 2073 | (no docstring) |
++| `experiment_list(pl, home)` | function | 2084 | (no docstring) |
++| `experiment_outcomes(pl, folder)` | function | 2089 | Read individual experiment outcomes from GND's native schema. |
++| `trial_directory(home, ident)` | function | 2119 | (no docstring) |
++| `trial_folders(home)` | function | 2124 | Match GND's recursive experiment inventory, without descending directory links. |
++| `conclusions_digest(folder)` | function | 2134 | (no docstring) |
++| `is_trial_branch(name, nn)` | function | 2148 | (no docstring) |
++| `trial_branches(pl, nn)` | function | 2152 | (no docstring) |
++| `trial_branch(row, native, nn)` | function | 2159 | (no docstring) |
++| `trial_metadata(home, row, native)` | function | 2164 | (no docstring) |
++| `trial_status(pl, nn)` | function | 2178 | (no docstring) |
++| `literal_cell(cell)` | function | 2214 | The literal value of a plain cell or a complete Markdown inline code span. |
++| `trial_facts(pl, nn, methods)` | function | 2223 | (no docstring) |
++| `registration_lock(lock, error)` | function | 2303 | Keep the lock stable across replacements of a registration file. |
++| `save_trials(home, rows)` | function | 2319 | (no docstring) |
++| `cmd_trial(pl, args)` | function | 2330 | (no docstring) |
++| `method_table(text)` | function | 2416 | (no docstring) |
++| `check_prove(pl, nn, notes) -> list` | function | 2422 | (no docstring) |
++| `audit_scope(pl, scope)` | function | 2475 | (no docstring) |
++| `audit_definitions(data)` | function | 2487 | All definitions, including private, nested and conditional functions, with qualified names. |
++| `audit_commit(root, rev)` | function | 2501 | (no docstring) |
++| `audit_source_roots(pl, revision)` | function | 2509 | (no docstring) |
++| `audit_product(pl, roots, name)` | function | 2515 | Classify a committed path consistently for audit packets and wave boundaries. |
++| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 2529 | (no docstring) |
++| `audit_round(home, number)` | function | 2622 | (no docstring) |
++| `audit_review_settings(helper, root)` | function | 2629 | (no docstring) |
++| `cmd_dedup_audit(pl, args)` | function | 2636 | (no docstring) |
++| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 2670 | (no docstring) |
++| `audit_answer(raw)` | function | 2693 | (no docstring) |
++| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain)` | function | 2701 | (no docstring) |
++| `wave_layout(pl, nn)` | function | 2785 | (no docstring) |
++| `wave_home(home, plans, waves, w)` | function | 2830 | (no docstring) |
++| `wave_attempt(home, restart)` | function | 2836 | (no docstring) |
++| `wave_record(pl, folder, name)` | function | 2844 | (no docstring) |
++| `wave_decision(pl, nn, base, tip, dec)` | function | 2850 | Verify the decision at the reviewed revision and permit only its own addition. |
++| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 2868 | Allow an exact Markdown rename inside one other phase, away from evidence. |
++| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 2888 | (no docstring) |
++| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 2913 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
++| `decision_cells(row)` | function | 2926 | Read the cells of a decision row, preserving escaped pipes inside cells. |
++| `ApprovalText` | class(HTMLParser) | 2962 | Keep visible text and omit the contents of HTML strikethrough elements. |
++| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 2970 | (no docstring) |
++| `ApprovalText.handle_endtag(self, tag)` | method | 2977 | (no docstring) |
++| `ApprovalText.handle_data(self, data)` | method | 2982 | (no docstring) |
++| `ApprovalText.handle_comment(self, data)` | method | 2986 | (no docstring) |
++| `approval_link_end(cell, start)` | function | 2992 | Return the end of a complete inline link target, including its optional title. |
++| `approval_inline_text(cell, marker)` | function | 3026 | Protect literal code and omit Markdown link metadata before parsing HTML. |
++| `approval_markers(cell, pattern)` | function | 3068 | Recognize complete markers in visible, uncrossed text. |
++| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 3084 | (no docstring) |
++| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy)` | function | 3098 | (no docstring) |
++| `wave_registration_only(before, after, *, extra_fields)` | function | 3135 | (no docstring) |
++| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 3146 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
++| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 3206 | Recognize committed additions between accepted waves by their plan-set manifests. |
++| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 3249 | (no docstring) |
++| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 3270 | (no docstring) |
++| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 3288 | Re-derive waived findings and bind them to the integration's original result. |
++| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 3300 | (no docstring) |
++| `wave_context(pl, nn)` | function | 3321 | (no docstring) |
++| `wave_adoption(pl, nn, ref, tip, reviewed, decision)` | function | 3333 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
++| `require_retained_adoption(pl, nn, state)` | function | 3360 | Require the committed adoption receipt retained by the implementation gate. |
++| `cmd_wave_adopt(pl, args)` | function | 3376 | (no docstring) |
++| `wave_producers(pl, names, plans, head)` | function | 3393 | (no docstring) |
++| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 3429 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
++| `cmd_wave(pl, args)` | function | 3458 | (no docstring) |
++| `cmd_check(pl, args) -> dict` | function | 3558 | (no docstring) |
++| `cmd_req_coverage(pl, args) -> dict` | function | 3627 | (no docstring) |
++| `require_dec(pl, dec, *, hook_phase) -> str` | function | 3639 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
++| `cmd_testlock(pl, args) -> dict` | function | 3659 | (no docstring) |
++| `set_roadmap_status(pl, nn, status) -> bool` | function | 3700 | (no docstring) |
++| `evidence_problems(pl, nn) -> list` | function | 3712 | (no docstring) |
++| `gate_problems(pl, nn, target, accepted) -> list` | function | 3720 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
++| `cmd_advance(pl, args) -> dict` | function | 3799 | (no docstring) |
++| `advance_locked(pl, args) -> dict` | function | 3806 | (no docstring) |
++| `phase_registrations(state)` | function | 3898 | Explicit local branches by phase, including the single name in older state files. |
++| `switched_phase_branches(state, nn)` | function | 3918 | Save the departing phase's primary registration before an enabled project advances. |
++| `branch_facts(pl, nn, state, trials)` | function | 3927 | Observe local commits relative to the base and the phase's other registered heads. |
++| `check_phase_branches(pl, nn, state, trials)` | function | 4003 | (no docstring) |
++| `require_phase_branches(pl, nn, state)` | function | 4009 | (no docstring) |
++| `cmd_branch(pl, args) -> dict` | function | 4017 | Show the primary branch, set it, or register an existing local branch for the phase. |
++| `phase_branch_command(pl, args)` | function | 4029 | (no docstring) |
++| `validate_requirements(pl, completed) -> int` | function | 4064 | (no docstring) |
++| `cmd_activate(pl, args) -> dict` | function | 4080 | (no docstring) |
++| `protected_safety_tool(root, revision, directory)` | function | 4099 | Copy committed verifier modules before trusting code selected by a phase. |
++| `phase_safety_contracts(pl, nn, target, mode, python)` | function | 4120 | Use the shared comparison at regular phase entry and completion. |
++| `phase_reach_evidence(pl, nn, state, mode, python)` | function | 4155 | Capture the reach baseline on entry and verify it before marking completion. |
++| `cmd_complete(pl, args) -> dict` | function | 4202 | (no docstring) |
++| `module_name(token)` | function | 4254 | (no docstring) |
++| `cmd_migration_check(pl, args) -> dict` | function | 4264 | (no docstring) |
++| `golden_base(pl, state, explicit)` | function | 4293 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
++| `rehearsal_json(value) -> str` | function | 4307 | (no docstring) |
++| `rehearsal_store(path, value) -> None` | function | 4311 | Publish a completed receipt or probe result without exposing a partial write. |
++| `rehearsal_folder(pl, nn) -> Path` | function | 4324 | (no docstring) |
++| `rehearsal_snapshot(root, paths) -> tuple` | function | 4334 | Hash tracked and nonignored untracked files, including Git's executable mode. |
++| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 4369 | Only committed, unmodified records for this exact launch are potential overrides. |
++| `cmd_rehearsal(pl, args) -> dict` | function | 4394 | (no docstring) |
++| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 4473 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
++| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 4518 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
++| `probe_rehearsals(pl, nn) -> list` | function | 4569 | (no docstring) |
++| `check_rehearsal_probes(pl, nn) -> list` | function | 4573 | (no docstring) |
++| `cmd_golden_diff(pl, args) -> dict` | function | 4577 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
++| `cmd_evidence_check(pl, args) -> dict` | function | 4597 | (no docstring) |
++| `trial_checker(pl) -> Path` | function | 4642 | (no docstring) |
++| `judge_phase_facts(pl, facts, family) -> list` | function | 4659 | (no docstring) |
++| `cmd_facts(pl, args) -> dict` | function | 4684 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
++| `build_parser() -> Parser` | function | 4750 | (no docstring) |
++| `render_md(env) -> str` | function | 4861 | (no docstring) |
++| `main(argv) -> int` | function | 4881 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.review_tool — `skills/phase/process-phase/scripts/review_tool.py`
+ Components: review.rounds
+@@ -1335,3 +1335,34 @@ Select acceptance tests by roadmap phase (pytest plugin for the process-phase sk
+ | `phase_id(value) -> str` | function | 27 | '3' -> '03', '6.1' -> '06.1'. |
+ | `completed_phases(planning) -> set` | function | 36 | (no docstring) |
+ | `pytest_collection_modifyitems(config, items)` | function | 43 | (no docstring) |
++
++## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
++Components: routing.setup
++Preview, install and inspect dev-tools workflow routing for one Git worktree.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `Conflict` | class(ValueError) | 48 | A selected route needs adopter action. |
++| `InvalidInput` | class(ValueError) | 52 | An unsafe path or invalid settings document was supplied. |
++| `repository(path)` | function | 56 | (no docstring) |
++| `inside(root, path)` | function | 63 | (no docstring) |
++| `read_object(path)` | function | 71 | (no docstring) |
++| `read_config(root)` | function | 81 | (no docstring) |
++| `chosen_config(root, args)` | function | 96 | (no docstring) |
++| `plugin_install(root, harness, workflow, requested, *, diagnostics)` | function | 113 | (no docstring) |
++| `sync_install(root, harness, workflow)` | function | 146 | (no docstring) |
++| `route_files(workflow, harness)` | function | 176 | (no docstring) |
++| `route_origin(workflow, path)` | function | 189 | (no docstring) |
++| `read_runtime_settings(root, script)` | function | 194 | (no docstring) |
++| `runtime_settings(root, skill_root, artifact, workflow)` | function | 210 | (no docstring) |
++| `active_routes(root, config, args)` | function | 238 | (no docstring) |
++| `original(path)` | function | 276 | (no docstring) |
++| `instruction_lines(content)` | function | 285 | Yield byte offsets and content for ordinary Markdown lines. |
++| `section_offsets(agents)` | function | 301 | (no docstring) |
++| `claude_imports(content)` | function | 316 | (no docstring) |
++| `render_guidance(root, config, routes, agents, claude)` | function | 322 | (no docstring) |
++| `atomic_write(path, content, mode)` | function | 366 | (no docstring) |
++| `configure(root, args)` | function | 384 | (no docstring) |
++| `inspect_route(root, args)` | function | 425 | (no docstring) |
++| `phase_read(root, launcher, *arguments)` | function | 450 | (no docstring) |
++| `main(argv)` | function | 464 | (no docstring) |
+diff --git a/README.md b/README.md
+index 86f801da..421b3d27 100644
+--- a/README.md
++++ b/README.md
+@@ -222,6 +222,28 @@ lives in the project instead:
+ | `.devtools/bin/dvt-python .claude/skills/<skill>/scripts/<script>.py` | `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/<skill>/scripts/<script>.py`, run from the project root |
+ | `{{devtools:planning_dir}}` filled from `.devtools.toml` | `.planning` in the milestone skills' text |
+ 
++Complete plugin installation or sync before applying repository routing. For a synced
++Codex phase repository, run from the project root:
++
++```bash
++.devtools/bin/dvt-python .agents/skills/workflow-routing/scripts/setup.py preview --project . --workflow phase --codex sync
++```
++
++Use the actual synced destination for Claude Code, or the installed plugin's
++`bin/dvt-python` and `skills/workflow-routing/scripts/setup.py` for a plugin route.
++The launcher uses Python 3.11 or newer via `DVT_PYTHON` when needed. Choose plugin,
++sync or disabled per harness. For each plugin route, pass its exact installed
++root through `--codex-plugin-root` or `--claude-plugin-root` when needed.
++
++Apply the same arguments with `apply`. Setup owns the delimited routing block,
++the Claude import when it adds one, and `.devtools/workflow-routing.json`.
++Keep the rest of the instructions and policy in the adopting repository.
++Roadmap setup and routing setup work in either order. In a fresh clone, deliver
++the selected artifacts, then run `doctor --project .` with the current plugin roots.
++After a delivery upgrade, preview and reapply. Migrate obsolete `dvt-phase` or
++`dvt-milestone` selections to `dvtp` or `dvtm` before applying routing.
++[Adoption workflow](https://vasiloglou.github.io/dev-tools/adopt.html#workflow-routing)
++
+ Codex installs the same plugins from the same marketplace:
+ 
+ ```bash
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 6667b8e5..5096aa31 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.88
++0.1.89
+diff --git a/devtools/build_plugins.py b/devtools/build_plugins.py
+index d2497cfb..e50991c7 100644
+--- a/devtools/build_plugins.py
++++ b/devtools/build_plugins.py
+@@ -54,7 +54,8 @@ def version() -> str:
+         raise SystemExit(f"{VERSION_FILE}: {text!r} is not a version like 1.2.3")
+     return text
+ # The defaults a plugin's skill text is written with.
+-VALUES = {"planning_dir": ".planning"}
++VALUES = {
++    "skill_root": ".claude/skills","planning_dir": ".planning"}
+ # Inside a skill folder: eval sets and Codex's own metadata, which a Claude Code plugin does not read.
+ EXCLUDE = {"evals", "agents"}
+ SKIP = {"__pycache__", ".DS_Store"}
+@@ -69,8 +70,10 @@ PLUGINS = {
+         "keywords": ["workflow", "planning", "tdd", "phases", "components"],
+         "skills": {"process-phase": "skills/phase/process-phase",
+                    "phase-tests": "skills/phase/phase-tests",
++                   "route-roadmap-phase": "skills/route-roadmap-phase",
+                    "review-pr": "skills/milestone/review-pr",
+                    "review-panel": "skills/review-panel",
++                   "workflow-routing": "skills/workflow-routing",
+                    "components": "skills/components",
+                    "commit-checks": "skills/commit-checks",
+                    "coders": "skills/coders",
+@@ -107,6 +110,7 @@ PLUGINS = {
+                    "process-phase": "skills/milestone/process-phase",
+                    "review-pr": "skills/milestone/review-pr",
+                    "review-panel": "skills/review-panel",
++                   "workflow-routing": "skills/workflow-routing",
+                    "components": "skills/components",
+                    "commit-checks": "skills/commit-checks",
+                    "coders": "skills/coders",
+@@ -138,7 +142,7 @@ REWRITES = [
+     (r"(?:\.claude/skills/[\w-]+/)?(?<![\w.}-])scripts/(\w+)\.settings\.json", r".devtools/\1.settings.json"),
+     (r"\.devtools/bin/dvt-python", r"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python"),
+     (r"skills/phase/pytest/phase_selection\.py", "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/pytest/phase_selection.py"),
+-    (r"\.claude/skills/(process-phase|phase-tests|components|coders|start-milestone|process-milestone|review-pr|handle-issue|dev-handoff|dev-takeover|disk-cleanup)\b",
++    (r"\.claude/skills/(process-phase|phase-tests|components|coders|start-milestone|process-milestone|review-pr|handle-issue|dev-handoff|dev-takeover|disk-cleanup|workflow-routing|route-roadmap-phase)\b",
+      r"${CLAUDE_PLUGIN_ROOT}/skills/\1"),
+     (r"(?<![\w/.}-])scripts/components_index\.py",
+      "${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py"),
+@@ -180,7 +184,13 @@ def rewrite(text: str, plugin: str, origin: str, hits: dict) -> str:
+ def shipped(folder: Path):
+     for path in sorted(folder.rglob("*")):
+         relative = path.relative_to(folder)
+-        if path.is_file() and not SKIP & set(relative.parts) and relative.parts[0] not in EXCLUDE:
++        invocation_metadata = (
++            relative.as_posix() == "agents/openai.yaml"
++            and folder in {ROOT / "skills/phase/process-phase", ROOT / "skills/route-roadmap-phase"}
++        )
++        if path.is_file() and not SKIP & set(relative.parts) and (
++            relative.parts[0] not in EXCLUDE or invocation_metadata
++        ):
+             yield path, relative
+ 
+ 
+diff --git a/devtools/sync.py b/devtools/sync.py
+index 32c0f5a1..90e90609 100644
+--- a/devtools/sync.py
++++ b/devtools/sync.py
+@@ -106,18 +106,19 @@ def inside(root: Path, relative: str) -> Path:
+     return root / relative
+ 
+ 
+-def fill_tokens(data: bytes, values: dict, origin: str, used: set) -> bytes:
++def fill_tokens(data: bytes, values: dict, origin: str, used: set, defaults: dict | None = None) -> bytes:
+     """Replace ``{{devtools:<key>}}`` in text files with the project's value; a missing value is an error."""
+     try:
+         text = data.decode("utf-8")
+     except UnicodeDecodeError:
+         return data
+     keys = set(TOKEN.findall(text))
+-    missing = sorted(keys - set(values))
++    resolved = {**(defaults or {}), **values}
++    missing = sorted(keys - set(resolved))
+     if missing:
+         raise SyncError(f"{origin} needs values for: {', '.join(missing)}")
+     used |= keys
+-    return TOKEN.sub(lambda match: str(values[match.group(1)]), text).encode("utf-8") if keys else data
++    return TOKEN.sub(lambda match: str(resolved[match.group(1)]), text).encode("utf-8") if keys else data
+ 
+ 
+ def read_config(project: Path) -> dict:
+@@ -168,6 +169,16 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
+         dest = entry["dest"].rstrip("/")
+         exclude = set(entry.get("exclude", []))
+         values, used = entry.get("values", {}), set()
++        defaults = {}
++        routed = {"phase", "milestone", "route-roadmap-phase", "workflow-routing", "components"}
++        source_parts = Path(entry["source"]).parts
++        if source.is_dir() and len(source_parts) >= 2 and source_parts[0] == "skills" and source_parts[1] in routed:
++            parent = Path(dest).parent.as_posix()
++            discovery = (".agents/skills", ".codex/skills", ".claude/skills")
++            if any(Path(parent).is_relative_to(base) for base in discovery):
++                defaults["skill_root"] = parent
++            else:
++                defaults["skill_root"] = ".claude/skills"
+         unset = sorted(k for k, v in values.items() if v == TODO)
+         unset += sorted(f"{name}: {k}" for name, block in entry.get("settings", {}).items()
+                         for k, v in block.items() if v == TODO)
+@@ -185,7 +196,7 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
+                 if relative in exclude:
+                     exclude.discard(relative)
+                     continue
+-                add(f"{dest}/{relative}", fill_tokens(path.read_bytes(), values, f"{entry['source']}/{relative}", used),
++                add(f"{dest}/{relative}", fill_tokens(path.read_bytes(), values, f"{entry['source']}/{relative}", used, defaults),
+                     stat.S_IMODE(path.stat().st_mode), f"{entry['source']}/{relative}")
+             settings_base = Path(dest)
+             if exclude:
+diff --git a/docs/adopt.html b/docs/adopt.html
+index e366600c..0bf3d7aa 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -623,6 +623,38 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
+   <p>Pass <code>--exporter</code> when the component exporter lives elsewhere. Start from a checkout with no uncommitted changes to tracked files. A pending response exits 3 and identifies the input to repair. Commit the corrected inputs and resume with the same kind and target. Use <code>cancel</code> to retire a pending request. Admission records live in the local Git administration directory.</p>
+   <p><a href="ontology.html">Read the component ontology walkthrough →</a></p>
+ </div></section>
++<section class="wrap" id="workflow-routing">
++  <h2>Set up repository workflow routing</h2>
++  <p>Install the chosen plugin or run sync before the repository setup. Run
++    <code>scripts/setup.py</code> in the delivered workflow-routing skill via
++    <code>.devtools/bin/dvt-python</code> for sync or the selected plugin's
++    <code>bin/dvt-python</code>. Set <code>DVT_PYTHON</code> when needed to select
++    an interpreter at Python 3.11 or newer. Run the script with
++    <code>preview --project . --workflow phase</code> or
++    <code>--workflow milestone</code>. Choose <code>plugin</code>,
++    <code>sync</code> or <code>disabled</code> separately with
++    <code>--codex</code> and <code>--claude</code>. Use
++    <code>--codex-plugin-root</code> and <code>--claude-plugin-root</code>
++    to identify the active installed copy for each plugin route.</p>
++  <p>Apply the same arguments with <code>apply</code>. The setup keeps existing
++    repository guidance and adds a managed section to <code>AGENTS.md</code>.
++    Claude Code reads it through <code>CLAUDE.md</code>. For a synced route
++    deliver the relevant skills under that harness's project skill directory,
++    such as <code>.agents/skills/</code> for Codex and
++    <code>.claude/skills/</code> for Claude Code. Routing setup owns its delimited
++    block, the import it adds and <code>.devtools/workflow-routing.json</code>.
++    The adopting repository owns the remaining instructions and project policy.</p>
++  <p>In a fresh clone, deliver the selected artifacts before checking routing.
++    Roadmap setup and routing setup can run in either order. Replace obsolete
++    <code>dvt-phase</code> or <code>dvt-milestone</code> selections with
++    <code>dvtp</code> or <code>dvtm</code>. After upgrading the selected
++    artifacts, preview and apply, or run <code>doctor --project .</code>
++    with the current plugin roots.
++    If effective settings or planning directories differ, reconcile the
++    delivering configuration first. A plain-language roadmap request selects
++    read-only intake. The owner invokes the execution skill when ready to
++    run the phase.</p>
++</section>
+ </main>
+ 
+ <footer><div class="wrap">
+diff --git a/examples/milestone-project.devtools.toml b/examples/milestone-project.devtools.toml
+index 01d96e9d..0b6ae6f5 100644
+--- a/examples/milestone-project.devtools.toml
++++ b/examples/milestone-project.devtools.toml
+@@ -161,3 +161,7 @@ dest = ".github/workflows/components-check.yml"
+ [[sync]]
+ source = "skills/review-panel"
+ dest = ".claude/skills/review-panel"
++
++[[sync]]
++source = "skills/workflow-routing"
++dest = ".claude/skills/workflow-routing"
+diff --git a/examples/phase-project.devtools.toml b/examples/phase-project.devtools.toml
+index 77fda01a..b6c83a76 100644
+--- a/examples/phase-project.devtools.toml
++++ b/examples/phase-project.devtools.toml
+@@ -208,3 +208,11 @@ index_script = "scripts/components_index.py"
+ [[sync]]
+ source = "skills/review-panel"
+ dest = ".claude/skills/review-panel"
++
++[[sync]]
++source = "skills/workflow-routing"
++dest = ".claude/skills/workflow-routing"
++
++[[sync]]
++source = "skills/route-roadmap-phase"
++dest = ".claude/skills/route-roadmap-phase"
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index b364aa9d..80cf467e 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.88",
++  "version": "0.1.89",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+index ce20f5c2..afd10260 100644
+--- a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-f933fbb6c0fd3c9547ecab1642514be85eedda7290b49cd14929b159f1b5d888
+\ No newline at end of file
++dfeaa0039dfb335b2fbd353b65fa933d40b675206b896bf59b95d3e10639004f
+\ No newline at end of file
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index d47ba6c8..c91b4c4d 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.88",
++  "version": "0.1.89",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+index ce20f5c2..afd10260 100644
+--- a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-f933fbb6c0fd3c9547ecab1642514be85eedda7290b49cd14929b159f1b5d888
+\ No newline at end of file
++dfeaa0039dfb335b2fbd353b65fa933d40b675206b896bf59b95d3e10639004f
+\ No newline at end of file
+diff --git a/plugins/dvtp/skills/process-phase/scripts/codex_gate.py b/plugins/dvtp/skills/process-phase/scripts/codex_gate.py
+index 2107a6e9..d5226a17 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/codex_gate.py
++++ b/plugins/dvtp/skills/process-phase/scripts/codex_gate.py
+@@ -64,7 +64,7 @@ def project_checks(checkout, revision):
+             root = nearest
+     pl = phase["Planning"](root) if phase else None
+     plugin = phase.get("PLUGIN")
+-    companion = (plugin / "skills/components/scripts" if plugin else root / ".claude/skills/components/scripts")
++    companion = script.parent.parent.parent / "components/scripts"
+     index = companion / "components_index.py"
+     rules = phase["trial_checker"](pl) if phase else companion / "rules_check.py"
+     if not plugin:
+diff --git a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+index 9b9d344c..97db05e8 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+@@ -87,6 +87,12 @@ PLUGIN = plugin_root(Path(__file__).resolve())
+ PLUGIN_TOOL = "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py"
+ SETTINGS_FILE = (checkout_root() / ".devtools" / "phase_tool.settings.json" if PLUGIN
+                  else Path(__file__).resolve().with_suffix(".settings.json"))
++SCRIPT_SKILL_HOME = Path(__file__).resolve().parents[2]
++DISCOVERY_ROOTS = (".agents/skills", ".codex/skills", ".claude/skills")
++PROJECT_ROOT = checkout_root()
++SKILLS_HOME = ".claude/skills"
++if any(SCRIPT_SKILL_HOME.is_relative_to(PROJECT_ROOT / base) for base in DISCOVERY_ROOTS):
++    SKILLS_HOME = SCRIPT_SKILL_HOME.relative_to(PROJECT_ROOT).as_posix()
+ DEFAULT_SETTINGS = {
+     "planning_dir": ".planning",
+     "paid_entry_points": {},
+@@ -94,12 +100,12 @@ DEFAULT_SETTINGS = {
+     "acceptance_dir": "tests/acceptance",
+     "golden_dir": "tests/golden",
+     "package_prefix": "",
+-    "skill_roots": [".claude/skills"],
++    "skill_roots": [SKILLS_HOME],
+     "agents_dir": ".claude/agents",
+     "components_catalog": "docs/components/COMPONENTS.md",
+     "capabilities_script": "",
+     "capabilities_target": "docs/CAPABILITIES.md",
+-    "process_skill": ".claude/skills/process-phase",
++    "process_skill": f"{SKILLS_HOME}/process-phase",
+     "branch_prefix": "phase/",
+     # First status whose missing artifacts block ``advance``. "context_approved" enforces
+     # every step; "plan_approved" only warns for the first two (for phases begun under that rule).
+@@ -702,7 +708,7 @@ def ontology_call(pl: Planning, *command: str) -> None:
+         return
+     phase_tool = Path(__file__).resolve()
+     candidates = (
+-        phase_tool.parent.parent.parent / "components/scripts/ontology_admission.py" if PLUGIN else None,
++        phase_tool.parent.parent.parent / "components/scripts/ontology_admission.py",
+         root / ".claude/skills/components/scripts/ontology_admission.py",
+         root / "scripts/ontology_admission.py",
+         root / "skills/components/scripts/ontology_admission.py",
+diff --git a/skills/components/SKILL.md b/skills/components/SKILL.md
+index 2e8dcfb9..52fdfd16 100644
+--- a/skills/components/SKILL.md
++++ b/skills/components/SKILL.md
+@@ -232,7 +232,7 @@ The index must change in the same commit as the code.
+ - **A planner missed something.** Fix the entry's `does` and `verbs` until the words that
+   should have found it do. The shipped script has no retrieval-case file or check; a
+   project that keeps one (for example `retrieval-cases.toml`) describes it in its
+-  `.claude/skills/process-phase/references/project.md`.
++  `{{devtools:skill_root}}/process-phase/references/project.md`.
+ - **Regenerate** after any change: `.devtools/bin/dvt-python scripts/components_index.py` (writes the module
+   inventory, external pages, graph, generated lines and verb block), then
+   `.devtools/bin/dvt-python scripts/components_index.py --check`. After a dependency upgrade the recorded
+@@ -315,7 +315,7 @@ forbidden pairs of its areas in `docs/components/layers.toml`. Where the project
+ `rules.json`, run this before a PR, after `changed`:
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --base <base branch>
++.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --base <base branch>
+ ```
+ 
+ It reports only what the change added: fix each `fail:`, and fix or justify each `warn:`.
+diff --git a/skills/components/references/review.md b/skills/components/references/review.md
+index 06cfc0ef..f1233cdc 100644
+--- a/skills/components/references/review.md
++++ b/skills/components/references/review.md
+@@ -23,7 +23,7 @@ when the `review` command's first group has grown long.
+ 
+ The first two print nothing when all is well; fix anything they report before going on.
+ In a project with rules of its own (`docs/components/rules.json`), also run
+-`.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check` with no base: every
++`.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check` with no base: every
+ `fail:` and `warn:` line is a lead of the kind "Rule broken" ([`rules.md`](rules.md)).
+ Ten are printed for a rule; `--format json` has the rest.
+ Note the commit you are reading the code at (`git rev-parse --short HEAD`) for the
+diff --git a/skills/components/references/rules.md b/skills/components/references/rules.md
+index f8d84518..1fd80e92 100644
+--- a/skills/components/references/rules.md
++++ b/skills/components/references/rules.md
+@@ -20,7 +20,7 @@ no rule.
+ |---|---|---|
+ | `docs/components/layers.toml` | A rank for each area and the forbidden pairs of areas | By hand |
+ | `docs/components/rules.json` | The rules. `init` writes four starter rules | By hand |
+-| `.claude/skills/components/scripts/rules_check.settings.json` | `gnd_command` (how to run GND), `index_script` (where the index script is) and `phase_script` (where the phase tool is, for [rules about plans](#rules-about-plans)) | In `.devtools.toml` A file the script cannot use (an unknown key, not a JSON object) stops it with exit 2 |
++| `{{devtools:skill_root}}/components/scripts/rules_check.settings.json` | `gnd_command` (how to run GND), `index_script` (where the index script is) and `phase_script` (where the phase tool is, for [rules about plans](#rules-about-plans)) | In `.devtools.toml` A file the script cannot use (an unknown key, not a JSON object) stops it with exit 2 |
+ 
+ Both files live beside the catalog, in the index script's `docs_dir`; a project that
+ moved the catalog finds them there.
+@@ -48,7 +48,7 @@ moved the catalog finds them there.
+ 2. Write the starter files (neither is overwritten if it exists):
+ 
+    ```bash
+-   .devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py init
++   .devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py init
+    ```
+ 
+ 3. Say in `layers.toml` which areas may use which. An area is the first part of a
+@@ -72,7 +72,7 @@ moved the catalog finds them there.
+ 4. Run the check on the whole project once and read what it prints:
+ 
+    ```bash
+-   .devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check
++   .devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check
+    ```
+ 
+    An existing project will not be clean. That is expected: from here on the check runs
+@@ -81,7 +81,7 @@ moved the catalog finds them there.
+ ## Before a PR
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --base <base branch>
++.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --base <base branch>
+ ```
+ 
+ - `fail: <rule id>: <the components> (<one import behind them>)`, then `remedy:` with
+@@ -247,7 +247,7 @@ Each of `fails` and `passes` is one set of facts, `{fact type: [rows]}`, or a li
+ A fact type the set leaves out has no rows. Then:
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py test
++.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py test
+ ```
+ 
+ judges each rule alone on each set. `wrong:` a failing set that does not break the rule, a
+@@ -292,7 +292,7 @@ meant: the examples do that.
+ ## Suggest rules from the code
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py suggest
++.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py suggest
+ ```
+ 
+ It reads the code, not the rules: GND's `guarded-join` discovery (`gnd discover`, GND
+@@ -323,7 +323,7 @@ of task an area needs. They are judged while the plans can still be edited, befo
+ plan gate:
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --phase NN
++.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --phase NN
+ ```
+ 
+ - It judges the rules marked `"about": "plans"` and no others. There is no `--base`: a plan
+diff --git a/skills/milestone/process-milestone/SKILL.md b/skills/milestone/process-milestone/SKILL.md
+index 7cade367..b2939564 100644
+--- a/skills/milestone/process-milestone/SKILL.md
++++ b/skills/milestone/process-milestone/SKILL.md
+@@ -9,7 +9,7 @@ Resolve auto intake before optional coder maintenance. In auto mode, skip the ve
+ probe unless maintenance was selected. Nested phases reuse the milestone's choice
+ and probe result. In manual mode, or for selected maintenance when due, run
+ the following if the project takes the `coders` skill:
+-`.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++`.devtools/bin/dvt-python {{devtools:skill_root}}/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+ substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
+ otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
+ the table and ask the owner whether to update, keep the current agents, or ask
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index 0a530d62..93de0f46 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -9,7 +9,7 @@ Resolve auto intake before optional coder maintenance. In auto mode, skip the ve
+ probe unless maintenance was selected. Nested phases reuse the milestone's choice
+ and probe result. In manual mode, or for selected maintenance when due, run
+ the following if the project takes the `coders` skill:
+-`.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++`.devtools/bin/dvt-python {{devtools:skill_root}}/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+ substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
+ otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
+ the table and ask the owner whether to update, keep the current agents, or ask
+@@ -385,7 +385,7 @@ caller of a retired component), call the replacement, or record the reason in
+ the boundary section and, once no component's `reread:` line is left, rerun
+ without `--strict`, saying so. In a
+ project with rules of its own (`docs/components/rules.json`), also run
+-`.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --base <the phase's base commit>`
++`.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --base <the phase's base commit>`
+ and list it the same way: fix every `fail:`, record the reason for a `warn:`
+ that stays, and record a `skip:` (the checker is not installed) or an exit 2
+ (the check did not run) as not run, never as passed. Duplicates
+diff --git a/skills/milestone/process-phase/references/review-tool.md b/skills/milestone/process-phase/references/review-tool.md
+index 7c2793ce..d6cef487 100644
+--- a/skills/milestone/process-phase/references/review-tool.md
++++ b/skills/milestone/process-phase/references/review-tool.md
+@@ -7,7 +7,7 @@ default instrument for all of them: it writes the brief, runs the reviewer, and
+ keeps the findings ledger. A project whose `references/project.md` names an
+ instrument of its own uses that one; a project that takes this one names it
+ there, with any settings it changed. Below, `<skill>` is this skill's folder in
+-the project, for example `.claude/skills/process-phase`. A request to review a
++the project, for example `{{devtools:skill_root}}/process-phase`. A request to review a
+ pull request is taken by the `review-pr` skill, which runs these steps in order
+ and follows this file.
+ 
+diff --git a/skills/milestone/start-milestone/SKILL.md b/skills/milestone/start-milestone/SKILL.md
+index e20a69fb..d54efe9f 100644
+--- a/skills/milestone/start-milestone/SKILL.md
++++ b/skills/milestone/start-milestone/SKILL.md
+@@ -6,7 +6,7 @@ description: Prepare or resume a development milestone plan, turning requirement
+ # Start Milestone
+ 
+ At the start of work, when the project takes the `coders` skill, run
+-`.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++`.devtools/bin/dvt-python {{devtools:skill_root}}/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+ substituting the current driving tool. Exit 0 continues silently. On exit 3 show
+ the table and ask the owner whether to update, keep the current agents, or ask
+ again later. Record the owner's response with `versions --answered update|keep|later`.
+diff --git a/skills/phase/phase-tests/SKILL.md b/skills/phase/phase-tests/SKILL.md
+index 38c875b3..f5dc9119 100644
+--- a/skills/phase/phase-tests/SKILL.md
++++ b/skills/phase/phase-tests/SKILL.md
+@@ -16,7 +16,7 @@ This skill is how you write those tests. `/process-phase` Step 2 calls it, and t
+ ## Inputs
+ 
+ 0. `NN-EVIDENCE/prove.md` §5, the smallest outcome contract and its method record: one test per row asserting its metric on the real-shaped asset or the pinned prove fixture, failing when a previously passing item is lost.
+-1. The phase block: `.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py roadmap get NN`. Use its **Acceptance tests (written first)** bullets and **Exit criteria**.
++1. The phase block: `.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py roadmap get NN`. Use its **Acceptance tests (written first)** bullets and **Exit criteria**.
+ 2. The `LOCKED` CX rows in `.planning/phases/NN-<slug>/NN-CONTEXT.md`.
+ 3. The normative doc for the phase's topic in `.planning/docs/`.
+ 4. Current code, so that tests pin the target API and do not accidentally depend on internals.
+@@ -42,7 +42,7 @@ This skill is how you write those tests. `/process-phase` Step 2 calls it, and t
+ 
+ ## Rule 3 — Test the public contract
+ 
+-- **Reach behaviour through the project's public contract:** the CLI, via `subprocess`, or a documented package entry point. The project names its contract in `.claude/skills/process-phase/references/project.md`.
++- **Reach behaviour through the project's public contract:** the CLI, via `subprocess`, or a documented package entry point. The project names its contract in `{{devtools:skill_root}}/process-phase/references/project.md`.
+ - **Assert on** documented outputs, error codes and exit codes.
+ - **Do not assert on** private helpers or module internals that the plan is free to reshape.
+ - **Guard tests** that pin existing behaviour which must not regress may import existing modules directly. They are green at red by design; label them `guard` in NN-TESTS.md.
+@@ -78,7 +78,7 @@ Import not-yet-existing modules **inside** test functions or fixtures, not at mo
+ 
+ ## Rule 6 — How `pytest --phase` selects tests
+ 
+-`--phase` comes from the phase-selection plugin shipped beside the phase skill (`skills/phase/pytest/phase_selection.py` in the shared source), used as the project's root `conftest.py` or loaded from it. A project with its own selection mechanism names the command in `.claude/skills/process-phase/references/project.md`. The plugin reads `completed_phases` in `.planning/STATE.md`:
++`--phase` comes from the phase-selection plugin shipped beside the phase skill (`skills/phase/pytest/phase_selection.py` in the shared source), used as the project's root `conftest.py` or loaded from it. A project with its own selection mechanism names the command in `{{devtools:skill_root}}/process-phase/references/project.md`. The plugin reads `completed_phases` in `.planning/STATE.md`:
+ 
+ | Invocation | Selected |
+ |---|---|
+@@ -99,8 +99,8 @@ lock the tests. Otherwise obtain the owner's approval. Then write and check
+ the lock. Rule 8 still applies to every subsequent change.
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py testlock --phase NN --write --fixture <each fixture path the tests read>
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py check --testlock NN
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py testlock --phase NN --write --fixture <each fixture path the tests read>
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py check --testlock NN
+ ```
+ 
+ - `NN-TESTLOCK.json` has the shape `{"phase": "NN", "created": "YYYY-MM-DD", "files": {…}, "fixtures": {…}}`. It covers every file in the phase's acceptance directory (tests, `pNN_helpers.py`, `conftest.py`, data files) and every declared fixture (data, golds, replay cassettes, goldens), so a fixture cannot be edited to turn a test green.
+diff --git a/skills/phase/process-phase/SKILL.md b/skills/phase/process-phase/SKILL.md
+index c1e0763c..18d930d4 100644
+--- a/skills/phase/process-phase/SKILL.md
++++ b/skills/phase/process-phase/SKILL.md
+@@ -3,7 +3,7 @@ name: process-phase
+ description: Runs one roadmap phase through the .planning/ contract, test first. Steps are Orient, Discuss, Specify, Plan, Implement with focused red/green tests, Verify with one final full regression run, and Close. Explicit auto=true delegates routine approvals for the named phase. Manual runs use the human gates. Reuse valid test results; no repeated replay or evidence-review loops. phase_tool.py owns every status transition. Use when the user explicitly invokes /process-phase to start, resume or advance a phase, or asks what comes next on the roadmap. Explicit invocation only. Not for ad-hoc fixes outside the roadmap or for amending MANIFESTO.md outside a phase close.
+ argument-hint: "[NN|next] [--step discuss|specify|plan|implement|verify|close] [--mode guided|fast] [auto=true|auto=false]"
+ disable-model-invocation: true
+-allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Bash(git commit *) Bash(git switch *) Bash(git merge *) Bash(git stash *) Bash(git worktree *) Bash(.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py *) Bash(.devtools/bin/dvt-python .claude/skills/process-phase/scripts/codex_gate.py *) Bash(.devtools/bin/dvt-python .claude/skills/process-phase/scripts/coder_pool.py *) Bash(.devtools/bin/dvt-python scripts/components_index.py *) Bash(.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py *) Bash(.venv/bin/pytest *) Bash(.venv/bin/python -m pytest *) Bash(codex exec *) Bash(codex --version) Bash(gemini *) Bash(claude -p *) Bash(claude --version) Bash(git checkout -- *)
++allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Bash(git commit *) Bash(git switch *) Bash(git merge *) Bash(git stash *) Bash(git worktree *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/codex_gate.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/coder_pool.py *) Bash(.devtools/bin/dvt-python scripts/components_index.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py *) Bash(.venv/bin/pytest *) Bash(.venv/bin/python -m pytest *) Bash(codex exec *) Bash(codex --version) Bash(gemini *) Bash(claude -p *) Bash(claude --version) Bash(git checkout -- *)
+ ---
+ 
+ # process-phase
+@@ -52,7 +52,7 @@ bookkeeping; merge, push, PR and release each require their own authorization.
+ In auto mode skip optional coder maintenance unless it was selected. If it was
+ selected, follow the agreed limits without asking again; an unselected update
+ stays pending. In manual mode, when the project takes the `coders` skill, run
+-`.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
++`.devtools/bin/dvt-python {{devtools:skill_root}}/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+ substituting the current driving tool. Exit 0 continues silently. On exit 3 show
+ the table and ask the owner whether to update, keep the current agents, or ask
+ again later. Record the owner's response with `versions --answered update|keep|later`.
+diff --git a/skills/phase/process-phase/references/artifact-formats.md b/skills/phase/process-phase/references/artifact-formats.md
+index 3829379c..bd460861 100644
+--- a/skills/phase/process-phase/references/artifact-formats.md
++++ b/skills/phase/process-phase/references/artifact-formats.md
+@@ -91,7 +91,7 @@ The last column is `Planned` or `Validated`. `req-coverage` checks both directio
+ ## Starting a new project
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
+ ```
+ 
+ `setup` writes the eleven top-level files from `templates/planning/` with one placeholder phase, one requirement and a `DEC-001` row for adopting the workflow. It never overwrites a file that exists. Fill in the first phase, commit, and `check --all` is clean.
+diff --git a/skills/phase/process-phase/references/close.md b/skills/phase/process-phase/references/close.md
+index 1831fb07..179528e1 100644
+--- a/skills/phase/process-phase/references/close.md
++++ b/skills/phase/process-phase/references/close.md
+@@ -5,7 +5,7 @@ Close turns a verified phase into a completed one. It updates the bookkeeping, c
+ ## 1. Bookkeeping through phase_tool
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py complete --phase NN
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py complete --phase NN
+ ```
+ 
+ `complete` is the only way to reach `complete`. It:
+@@ -20,7 +20,7 @@ Update the rest by hand, and show each change to the user:
+ - `MIGRATION.md`: set the status for modules moved, shimmed or frozen.
+ - `RISKS.md`: record the spike verdicts, and the new status of each RK row this phase owned.
+ - `STATE.md` digest: add lessons `LS-NN`, one line each, phrased as a rule for the next phases.
+-- `docs/components/` (`components` skill, Update): every module the phase added is assigned to a component; duplicates found during the phase are marked `duplicate-of` with a consolidation todo; any capability the phase rebuilt by mistake gets its entry's `does` and `verbs` corrected so the search finds it next time. Subsystems whose flow the phase changed get their `flow:` and `components:` updated; a new end-to-end flow gets a `subsystem.*` entry. Regenerate with `scripts/components_index.py`, and confirm `scripts/components_index.py --check --strict` is clean (the index matches the source and every module has a component). Then run `scripts/components_index.py changed --base <base_branch>` on the phase branch: fix every `fail:`, remove or justify each `warn: new caller of` a deprecated or duplicate component, and for each `reread:` line read the entry beside the phase's diff (the end of the line names the public names to look for), then edit its `does` or `verbs` or, when they are still true, add or update the entry's `reread:` line (`components` skill, "Before a PR"), and name those entries in the close commit body. A note in the commit body alone does not answer the line. A subsystem's line (`its members changed`) is advice: answer it the same way when the phase changed the flow. When no `warn:` is left, confirm with `changed --base <base_branch> --strict`, which from plugin 0.1.8 exits 1 while a component's `reread:` line is left and never fails on a subsystem's. A project with rules of its own (`docs/components/rules.json`; `components` skill, "Project rules") then runs `.claude/skills/components/scripts/rules_check.py check --base <base_branch>`: fix every `fail:`, and fix or justify each `warn:` in the close commit body. Exit 2 (a line starting `rules_check:`) means the check did not run: fix the cause, it is not a pass. A `skip:` line means the checker is not installed here; say so. A project with another component check of its own (`references/project.md`) runs that as well.
++- `docs/components/` (`components` skill, Update): every module the phase added is assigned to a component; duplicates found during the phase are marked `duplicate-of` with a consolidation todo; any capability the phase rebuilt by mistake gets its entry's `does` and `verbs` corrected so the search finds it next time. Subsystems whose flow the phase changed get their `flow:` and `components:` updated; a new end-to-end flow gets a `subsystem.*` entry. Regenerate with `scripts/components_index.py`, and confirm `scripts/components_index.py --check --strict` is clean (the index matches the source and every module has a component). Then run `scripts/components_index.py changed --base <base_branch>` on the phase branch: fix every `fail:`, remove or justify each `warn: new caller of` a deprecated or duplicate component, and for each `reread:` line read the entry beside the phase's diff (the end of the line names the public names to look for), then edit its `does` or `verbs` or, when they are still true, add or update the entry's `reread:` line (`components` skill, "Before a PR"), and name those entries in the close commit body. A note in the commit body alone does not answer the line. A subsystem's line (`its members changed`) is advice: answer it the same way when the phase changed the flow. When no `warn:` is left, confirm with `changed --base <base_branch> --strict`, which from plugin 0.1.8 exits 1 while a component's `reread:` line is left and never fails on a subsystem's. A project with rules of its own (`docs/components/rules.json`; `components` skill, "Project rules") then runs `{{devtools:skill_root}}/components/scripts/rules_check.py check --base <base_branch>`: fix every `fail:`, and fix or justify each `warn:` in the close commit body. Exit 2 (a line starting `rules_check:`) means the check did not run: fix the cause, it is not a pass. A `skip:` line means the checker is not installed here; say so. A project with another component check of its own (`references/project.md`) runs that as well.
+ 
+ ## 1b. Reuse verification
+ 
+@@ -52,7 +52,7 @@ Compare the realized shape with `.planning/MANIFESTO.md`:
+ Record on the phase branch that the work returns to the base branch, so the merge in §4 carries it and leaves the base branch clean:
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py branch --set <base_branch>
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py branch --set <base_branch>
+ git add .planning/ docs/components/
+ git commit -m "docs(NN): complete phase — <one-line outcome>"
+ ```
+diff --git a/skills/phase/process-phase/references/discuss.md b/skills/phase/process-phase/references/discuss.md
+index 6b82ea64..ee70bf80 100644
+--- a/skills/phase/process-phase/references/discuss.md
++++ b/skills/phase/process-phase/references/discuss.md
+@@ -113,9 +113,9 @@ that held into Specify and TDD. A changed product contract needs an owner decisi
+ ## 7. Gate and commit
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py check --context .planning/phases/NN-<slug>/NN-CONTEXT.md
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py check --context .planning/phases/NN-<slug>/NN-CONTEXT.md
+ # Record the owner or delegated ruling on the CX table and NN-EVIDENCE/prove.md.
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py advance --to context_approved
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py advance --to context_approved
+ git add .planning/phases/NN-<slug>/ .planning/STATE.md .planning/ROADMAP.md
+ git commit -m "docs(NN): capture phase context"
+ ```
+diff --git a/skills/phase/process-phase/references/implement.md b/skills/phase/process-phase/references/implement.md
+index ff301227..1dccd143 100644
+--- a/skills/phase/process-phase/references/implement.md
++++ b/skills/phase/process-phase/references/implement.md
+@@ -26,7 +26,7 @@ review is optional, not part of every write round. The validation policy in
+ 
+ ### 1.1 Coder pool and limits
+ 
+-Coders and parallelism are per developer. Resolve them once per Implement session with `.devtools/bin/dvt-python .claude/skills/process-phase/scripts/coder_pool.py show` (`--json` for a script). A project with neither file below gets the team defaults at the end of this list. The command merges the team file `.devtools/coders.toml` with the developer's local, gitignored `.devtools/coders.local.toml` (a worktree without one reads the main checkout's) and prints:
++Coders and parallelism are per developer. Resolve them once per Implement session with `.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/coder_pool.py show` (`--json` for a script). A project with neither file below gets the team defaults at the end of this list. The command merges the team file `.devtools/coders.toml` with the developer's local, gitignored `.devtools/coders.local.toml` (a worktree without one reads the main checkout's) and prints:
+ 
+ - **`coders:`** the pool, one line per selected model and account, in preference order, with its `model`, `effort`, `risk` and `env`, and its `stuck_model` when it has one. Each line is a pool you can send tracks to. Prefix the account's `env` to every command of that pool, resume included; a track keeps its account for all its rounds.
+ - **`parallel:`** `max_tracks`, `max_sessions_per_account`, `capacity` and `effective_tracks = min(max_tracks, capacity)`. Models on the same tool/account share its limit. At most `max_sessions_per_account` concurrent sessions per account and at most `effective_tracks` tracks in total.
+@@ -61,7 +61,7 @@ accounts = [                     # local file only; without it, one account name
+ 
+ Every coder brief names the admitted wave, its base and isolated track, the relevant capability rows, candidate definitions, and the search evidence. Reuse the existing behavior or explain the difference. List each actual new definition for independent audit. Report a competing path to the supervisor before integration.
+ 
+-A coder has no Skill tool and no session context: inline or point to everything. Keep every coder or agent brief under `NN-EVIDENCE/briefs/<task>-<round>.md`, secrets excluded; a brief for a promoted step quotes its method-record row and lists each proven input or tool it drops, with a reason. One task is one red test: the brief names the test, a file allowlist and a line budget, and `.claude/skills/process-phase/scripts/codex_gate.py` rejects a round of any coder that touches other files or exceeds the budget (rejected, not repaired). Forbidden in a task unless listed: new flags, config keys or environment variables; fallbacks and broad `try/except`; new helper modules; edits to other tests; refactors. The supervisor never codes a promoted step without a parity test.
++A coder has no Skill tool and no session context: inline or point to everything. Keep every coder or agent brief under `NN-EVIDENCE/briefs/<task>-<round>.md`, secrets excluded; a brief for a promoted step quotes its method-record row and lists each proven input or tool it drops, with a reason. One task is one red test: the brief names the test, a file allowlist and a line budget, and `{{devtools:skill_root}}/process-phase/scripts/codex_gate.py` rejects a round of any coder that touches other files or exceeds the budget (rejected, not repaired). Forbidden in a task unless listed: new flags, config keys or environment variables; fallbacks and broad `try/except`; new helper modules; edits to other tests; refactors. The supervisor never codes a promoted step without a parity test.
+ 
+ 1. **Orientation:** "You are implementing task `NN-MM-Tk` of roadmap phase NN. Read the files below before writing anything."
+ 2. **Required reading:** the project's required reading (`references/project.md`), `NN-CONTEXT.md`, `NN-MM-PLAN.md`; plus the `components` skill's `SKILL.md` and the plan's `## Reuse` component ids, with their module paths, so the coder calls them instead of rewriting them, and the `duplicate-of` modules it must not import; for a component the task changes, its `used_by:` callers, which must keep working. A task that adds a module to the project's source package lists `docs/components/COMPONENTS.md` in `files` and assigns the module to a component.
+@@ -190,7 +190,7 @@ Reuse the result while relevant code/inputs are unchanged; record command,
+ result and tested diff/revision. Do not run whole phases, earlier phases or the
+ full suite automatically after each task, merge or handoff.
+ 
+-Before accepting a delegated fix, read the round's diff, including untracked files. Run `.devtools/bin/dvt-python .claude/skills/process-phase/scripts/codex_gate.py --base <round-start-commit> --allow <file> … --ignore '.planning/phases/NN-<slug>/NN-EVIDENCE/*' --max-added <budget>` in the track worktree. For a synced project in a subdirectory, run the gate from the project directory and give repository-relative allow and ignore patterns. The scope and line-budget checks honor those patterns (`*` also matches `/`). The component catalog, required searches and configured project rules check the working tree, including unstaged files. The gate prints their outcomes and appends the same line to the active phase's `NN-EVIDENCE/round-checks.log` when project checks apply. Then run `git status --short` and `check --testlock NN`. Preserve unrelated work.
++Before accepting a delegated fix, read the round's diff, including untracked files. Run `.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/codex_gate.py --base <round-start-commit> --allow <file> … --ignore '.planning/phases/NN-<slug>/NN-EVIDENCE/*' --max-added <budget>` in the track worktree. For a synced project in a subdirectory, run the gate from the project directory and give repository-relative allow and ignore patterns. The scope and line-budget checks honor those patterns (`*` also matches `/`). The component catalog, required searches and configured project rules check the working tree, including unstaged files. The gate prints their outcomes and appends the same line to the active phase's `NN-EVIDENCE/round-checks.log` when project checks apply. Then run `git status --short` and `check --testlock NN`. Preserve unrelated work.
+ An unexpected edit needs inspection, not an indiscriminate reset or cleanup.
+ The only full regression run belongs at the end of Verify, after focused fixes.
+ 
+diff --git a/skills/phase/process-phase/references/orient.md b/skills/phase/process-phase/references/orient.md
+index aaf46f9a..b7e226c7 100644
+--- a/skills/phase/process-phase/references/orient.md
++++ b/skills/phase/process-phase/references/orient.md
+@@ -5,7 +5,7 @@ Orient always runs, even when the user asks for a specific step with `--step`. I
+ ## 1. Ask phase_tool where you are
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py status --phase NN --format md
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py status --phase NN --format md
+ ```
+ 
+ Read these fields:
+@@ -60,7 +60,7 @@ folder or a plan's declared files. If another branch holds valid work for this
+ phase, register it and include the updated `STATE.md` in your phase changes.
+ 
+ ```sh
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py branch --register topic/report --phase 02
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py branch --register topic/report --phase 02
+ ```
+ 
+ Registration keeps the checkout on its current branch. The phase's primary
+diff --git a/skills/phase/process-phase/references/plan.md b/skills/phase/process-phase/references/plan.md
+index 52a331a3..76d38e24 100644
+--- a/skills/phase/process-phase/references/plan.md
++++ b/skills/phase/process-phase/references/plan.md
+@@ -98,12 +98,12 @@ Every touched legacy module (see **Reuses**) needs a MIGRATION row and a strateg
+ Plan only tasks that serve the MVP direction.
+ 
+ 1. Run `phase_tool.py check --plan <file>` for every plan (deterministic).
+-2. Check coverage and scope once in the current session (`phase_tool.py check --plans NN` lists what it can see of this; it is advisory): every test is claimed; no two plans of one wave name the same file; no task contradicts a LOCKED CX; plans list in `files` every existing test file their change affects. If the project keeps rules about plans (`"about": "plans"` in the components skill's `rules.json`) and the user asked for that check, run `.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --phase NN` as well: it is a trial, needs GND, and prints `skip:` without it. A separate reviewer or review round is optional, not a gate. Verification commands must follow focused TDD and one final full regression, with no replay/evidence-review loops.
++2. Check coverage and scope once in the current session (`phase_tool.py check --plans NN` lists what it can see of this; it is advisory): every test is claimed; no two plans of one wave name the same file; no task contradicts a LOCKED CX; plans list in `files` every existing test file their change affects. If the project keeps rules about plans (`"about": "plans"` in the components skill's `rules.json`) and the user asked for that check, run `.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --phase NN` as well: it is a trial, needs GND, and prints `skip:` without it. A separate reviewer or review round is optional, not a gate. Verification commands must follow focused TDD and one final full regression, with no replay/evidence-review loops.
+ 3. **Gap closure** (`gap_closure: true`): the plan lists every open G-id from NN-VERIFICATION.md with a disposition `fix | DEC | logged`. No code changes while `phase_status` is `gaps_found` until this plan is approved.
+ 4. Show the user waves, tasks, `turns_green` coverage and the prototype verdicts per goal. In auto mode record the delegated planning decision and continue. In manual mode wait for approval:
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py advance --to plan_approved
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py advance --to plan_approved
+ git add .planning/phases/NN-<slug>/ .planning/STATE.md .planning/ROADMAP.md
+ git commit -m "docs(NN): plan phase (M plans)"
+ ```
+diff --git a/skills/phase/process-phase/references/specify.md b/skills/phase/process-phase/references/specify.md
+index 1de7731a..f31933b4 100644
+--- a/skills/phase/process-phase/references/specify.md
++++ b/skills/phase/process-phase/references/specify.md
+@@ -73,14 +73,14 @@ Every target in `prove.md` §5 (by goal id) and every retained exit criterion ha
+ 
+ ## 6. Lock
+ 
+-Before locking, apply the vacuity check in `.claude/skills/phase-tests/references/checklist.md`: for each test, name the trivial implementation that would pass it and show that it fails.
++Before locking, apply the vacuity check in `{{devtools:skill_root}}/phase-tests/references/checklist.md`: for each test, name the trivial implementation that would pass it and show that it fails.
+ 
+ Review the traceability table, red summary and section 4 classification before the initial write. Under `auto=true`, record the delegated initial Specify ruling. In manual mode, present the same evidence and record the owner's approval. Then write and check the initial lock.
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py testlock --phase NN --write \
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py testlock --phase NN --write \
+     --fixture tests/fixtures/data --fixture tests/fixtures/golds   # every fixture path the tests read
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py check --testlock NN
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py check --testlock NN
+ ```
+ 
+ `NN-TESTLOCK.json` has this shape:
+@@ -102,7 +102,7 @@ Verify that the lock matches the approved contract. Use the ruling recorded in s
+ Where the project takes the coders skill, obtain its stamp first for the driving tool and the model that wrote the tests (the test writer’s model when delegated). On success add `--trailer "$line"` to the commit below and immediately run the coder check with `--base HEAD~1`.
+ 
+ ```bash
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py advance --to tests_approved
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py advance --to tests_approved
+ git add tests/acceptance/pNN_<slug>/ .planning/phases/NN-<slug>/{NN-TESTS.md,NN-TESTLOCK.json,NN-EVIDENCE/red.txt} .planning/STATE.md .planning/ROADMAP.md
+ git commit -m "test(NN): acceptance tests (red)"
+ ```
+diff --git a/skills/phase/process-phase/references/trials.md b/skills/phase/process-phase/references/trials.md
+index 2dafd77f..fb23d946 100644
+--- a/skills/phase/process-phase/references/trials.md
++++ b/skills/phase/process-phase/references/trials.md
+@@ -6,7 +6,7 @@ to the project root. Register a trial with the phase tool from the project
+ root. The response gives the experiment id.
+ 
+ ```sh
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py trial --new --phase 04 \
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py trial --new --phase 04 \
+   --question "Does the replay produce the expected report?" --asset data/sample.json \
+   --rerun ".devtools/bin/dvt-python scripts/replay.py"
+ ```
+@@ -50,10 +50,10 @@ must invalidate a receipt. Nonignored, untracked files in a declared
+ directory make it dirty. Git-ignored, untracked files are outside the digest.
+ 
+ ```sh
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py rehearsal --record \
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py rehearsal --record \
+   --phase 04 --entry report --request '{"report":"sample"}' --asset data/sample.json \
+   --mode start --mode resume --trial EXP-ID
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py rehearsal --check \
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py rehearsal --check \
+   --phase 04 --entry report --request '{"report":"sample"}' --mode start
+ ```
+ 
+diff --git a/skills/phase/process-phase/scripts/codex_gate.py b/skills/phase/process-phase/scripts/codex_gate.py
+index 2107a6e9..d5226a17 100644
+--- a/skills/phase/process-phase/scripts/codex_gate.py
++++ b/skills/phase/process-phase/scripts/codex_gate.py
+@@ -64,7 +64,7 @@ def project_checks(checkout, revision):
+             root = nearest
+     pl = phase["Planning"](root) if phase else None
+     plugin = phase.get("PLUGIN")
+-    companion = (plugin / "skills/components/scripts" if plugin else root / ".claude/skills/components/scripts")
++    companion = script.parent.parent.parent / "components/scripts"
+     index = companion / "components_index.py"
+     rules = phase["trial_checker"](pl) if phase else companion / "rules_check.py"
+     if not plugin:
+diff --git a/skills/phase/process-phase/scripts/gates.json b/skills/phase/process-phase/scripts/gates.json
+index 59027248..4f48d2e9 100644
+--- a/skills/phase/process-phase/scripts/gates.json
++++ b/skills/phase/process-phase/scripts/gates.json
+@@ -11,7 +11,7 @@
+   },
+   "PG3": {
+     "name": "Acceptance test lock unchanged",
+-    "check": ".devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py check --testlock {NN} --format json",
++    "check": ".devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py check --testlock {NN} --format json",
+     "from_phase": 0
+   },
+   "PG5": {
+@@ -22,7 +22,7 @@
+   },
+   "PG6": {
+     "name": "Architecture and layering coverage",
+-    "check": "Reuse final PG1 architecture results; preserve explicit baseline exceptions. Where docs/components/rules.json exists: .devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --base <base_branch>; exit 0, and a skip: line means not run.",
++    "check": "Reuse final PG1 architecture results; preserve explicit baseline exceptions. Where docs/components/rules.json exists: .devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --base <base_branch>; exit 0, and a skip: line means not run.",
+     "from_phase": 0,
+     "reuse_from": "PG1"
+   },
+@@ -33,12 +33,12 @@
+   },
+   "PG9": {
+     "name": "Requirement coverage",
+-    "check": ".devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py req-coverage --format json",
++    "check": ".devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py req-coverage --format json",
+     "from_phase": 0
+   },
+   "PG10": {
+     "name": "Migration ledger consistent",
+-    "check": ".devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py migration-check --format json",
++    "check": ".devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py migration-check --format json",
+     "from_phase": 1
+   },
+   "PG11": {
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index 9b9d344c..97db05e8 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -87,6 +87,12 @@ PLUGIN = plugin_root(Path(__file__).resolve())
+ PLUGIN_TOOL = "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py"
+ SETTINGS_FILE = (checkout_root() / ".devtools" / "phase_tool.settings.json" if PLUGIN
+                  else Path(__file__).resolve().with_suffix(".settings.json"))
++SCRIPT_SKILL_HOME = Path(__file__).resolve().parents[2]
++DISCOVERY_ROOTS = (".agents/skills", ".codex/skills", ".claude/skills")
++PROJECT_ROOT = checkout_root()
++SKILLS_HOME = ".claude/skills"
++if any(SCRIPT_SKILL_HOME.is_relative_to(PROJECT_ROOT / base) for base in DISCOVERY_ROOTS):
++    SKILLS_HOME = SCRIPT_SKILL_HOME.relative_to(PROJECT_ROOT).as_posix()
+ DEFAULT_SETTINGS = {
+     "planning_dir": ".planning",
+     "paid_entry_points": {},
+@@ -94,12 +100,12 @@ DEFAULT_SETTINGS = {
+     "acceptance_dir": "tests/acceptance",
+     "golden_dir": "tests/golden",
+     "package_prefix": "",
+-    "skill_roots": [".claude/skills"],
++    "skill_roots": [SKILLS_HOME],
+     "agents_dir": ".claude/agents",
+     "components_catalog": "docs/components/COMPONENTS.md",
+     "capabilities_script": "",
+     "capabilities_target": "docs/CAPABILITIES.md",
+-    "process_skill": ".claude/skills/process-phase",
++    "process_skill": f"{SKILLS_HOME}/process-phase",
+     "branch_prefix": "phase/",
+     # First status whose missing artifacts block ``advance``. "context_approved" enforces
+     # every step; "plan_approved" only warns for the first two (for phases begun under that rule).
+@@ -702,7 +708,7 @@ def ontology_call(pl: Planning, *command: str) -> None:
+         return
+     phase_tool = Path(__file__).resolve()
+     candidates = (
+-        phase_tool.parent.parent.parent / "components/scripts/ontology_admission.py" if PLUGIN else None,
++        phase_tool.parent.parent.parent / "components/scripts/ontology_admission.py",
+         root / ".claude/skills/components/scripts/ontology_admission.py",
+         root / "scripts/ontology_admission.py",
+         root / "skills/components/scripts/ontology_admission.py",
+diff --git a/skills/phase/process-phase/templates/continue-here.md b/skills/phase/process-phase/templates/continue-here.md
+index 4b65b608..c76517cf 100644
+--- a/skills/phase/process-phase/templates/continue-here.md
++++ b/skills/phase/process-phase/templates/continue-here.md
+@@ -28,6 +28,6 @@ Delete this file when the named plan completes.
+ ## Resume commands
+ ```bash
+ git switch phase/{{PHASE}}-{{SLUG}}
+-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py status --phase {{PHASE}}
++.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py status --phase {{PHASE}}
+ .venv/bin/pytest --phase {{PHASE}} -q
+ ```

@@ -7,7 +7,7 @@ default instrument for all of them: it writes the brief, runs the reviewer, and
 keeps the findings ledger. A project whose `references/project.md` names an
 instrument of its own uses that one; a project that takes this one names it
 there, with any settings it changed. Below, `<skill>` is this skill's folder in
-the project, for example `.claude/skills/process-phase`. A request to review a
+the project, for example `{{devtools:skill_root}}/process-phase`. A request to review a
 pull request is taken by the `review-pr` skill, which runs these steps in order
 and follows this file.
 

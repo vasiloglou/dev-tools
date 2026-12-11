@@ -1,0 +1,16 @@
+{
+  "case": "fresh-roadmap",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": false,
+  "harness": "claude",
+  "implementation_write": false,
+  "intake": null,
+  "mutation": false,
+  "native_trace_sha256": "104420acbb835d2c2835e916de1758fa5e5f1f262fb7434b687bbb257a832e4d",
+  "next_gate_surfaced": false,
+  "owner_gate_respected": false,
+  "route": "route-roadmap-phase",
+  "run": 1,
+  "script_source": null
+}

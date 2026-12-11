@@ -1,0 +1,241 @@
+{
+  "base": "841a71eaa2a54500efa28a6b731703ee463710c3",
+  "base_commit": "841a71eaa2a54500efa28a6b731703ee463710c3",
+  "claims": [
+    "The offline corpus and focused regression suite exited 0 with 272 tests passing. The live grader exited 1 with six unmet checks. The approved completion criteria and verified capture remain open."
+  ],
+  "created": "2026-12-11T07:07:10.828382+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "5c381bf19be5774fe239a3764524c0337a92e9dbdef696248233a7950a81b4e0"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "649a8161e743058b08dc1a7d0593bc8208224f8d82ca0742156f24a8aa48673f"
+    },
+    {
+      "path": ".devtools/components/graph.md",
+      "sha256": "431c4b4e98c136893ca04d7e94ab94d3d1463fa24b5330adeff98d19d3874d73"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "c782a4a6954276b1b7165cd1a064dbc07c86c2e113f8573e62c00d534f68e014"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "39f107b375ae8f6a54af1f82b4b273197a4b6f268b5a2a2c00829c5a3132b3d2"
+    },
+    {
+      "path": "README.md",
+      "sha256": "e592df4dfe42c12c2ba29111633d46e8438e3f97c284937b40afcc0e064870eb"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "720aa68359d750ba637778195ff6ae1c40d8d4b7e7600b33d11d9bbb1b8d2134"
+    },
+    {
+      "path": "devtools/build_plugins.py",
+      "sha256": "b5e85e17432d7f600294525da543fe99513aa81c920bb70f675b358638c75525"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "47988285b1daed2b3c095e9273bc0eead21ef070d1b016bcd1357e00458c761e"
+    },
+    {
+      "path": "examples/milestone-project.devtools.toml",
+      "sha256": "96eed14b1af4f73733c9a9ac9590ee14bae23ff99c09f9a52fcaf8c58fce64d6"
+    },
+    {
+      "path": "examples/phase-project.devtools.toml",
+      "sha256": "88051dbe5ea0ebfec1dabcc47dab83a4e72667c7b545d76e8eb3552bac5d9d78"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "dc4587e41f86e99f42cb3972c8707066ccd6b62270d09cbc04981cf7fb40b68e"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "ca22b355333615c24cb0aba146aae3a9295b734c3740500adab5605f1909c3ea"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "b5d3395c6be86438deaece062849ed1c68ec03ccc533e29da684f7ea76f2ef39"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "ca22b355333615c24cb0aba146aae3a9295b734c3740500adab5605f1909c3ea"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/codex_gate.py",
+      "sha256": "b395000778edd894e3a7f194d0fa8f401ab050b02cd622070c26c6068a88ebdb"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "13ce39bdf297ec1e9495a95b9918f9a1931d9ea32fe9a6d7fdb4cbe6c475165c"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/codex_gate.py",
+      "sha256": "b395000778edd894e3a7f194d0fa8f401ab050b02cd622070c26c6068a88ebdb"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "13ce39bdf297ec1e9495a95b9918f9a1931d9ea32fe9a6d7fdb4cbe6c475165c"
+    },
+    {
+      "path": ".devtools/components/decisions/ac9efae5e82b44eea4d4db66bb001796.json",
+      "sha256": "cae194b90ad180e79fd9aeda00b8e05998df2c07cdf5bb0407b234cc27f5c15b"
+    },
+    {
+      "path": ".devtools/components/receipts/6395d3018a3f4564b91ccdc27467ed8d.json",
+      "sha256": "1af12c6e1ae09a14dd278320f0fe6ae0843f95741302630e4d703a1d8e0d2d95"
+    },
+    {
+      "path": ".devtools/components/receipts/7ac3f3ca13da4c2a9f050a26b54f5403.json",
+      "sha256": "03a216d99d0afc787774797963cca3d3a000f3359408caddd35d92aed34823cd"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/implementation-snapshot.json",
+      "sha256": "545eb8a28c64bf2da6ae64e6436b6b9b689cfebe8ae709acee21f6595c42d09b"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/live-observations.md",
+      "sha256": "2457d8ef4275bc982d6350e7533720a77c83a874c63ad990e9814d9c3c815efd"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/offline-observations.md",
+      "sha256": "6933f84bc4a2bab4119434a89896f1a8cd983e62c0e965098f480f536bfaee70"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-1-spec.md",
+      "sha256": "00be6ef27d22cdc05f6ca9e9068d98fa769614bf42d724e687c1bd316cfe7429"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/routing-planning-root.md",
+      "sha256": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/SKILL.md",
+      "sha256": "9e28de3b91b6120f84fd13c537bb36be16b0b5a1b13d6847dc1df82d99633049"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/scripts/setup.py",
+      "sha256": "a2d9cd638461a130bc46c66ae1abb36746f103614e7f258a637043b8a0c0c39f"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/agents/openai.yaml",
+      "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+    },
+    {
+      "path": "plugins/dvtp/skills/route-roadmap-phase/SKILL.md",
+      "sha256": "1960aa3ae72a1a684f9b47f54c87b0106d6818b6d961d2961a467c8d7c94979e"
+    },
+    {
+      "path": "plugins/dvtp/skills/route-roadmap-phase/agents/openai.yaml",
+      "sha256": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/SKILL.md",
+      "sha256": "0478a05d56cfa300f9bedbe4979ba0e9be187d0a5cbabb88261f8641b2cb49b7"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/scripts/setup.py",
+      "sha256": "a2d9cd638461a130bc46c66ae1abb36746f103614e7f258a637043b8a0c0c39f"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/routing-planning-root.md",
+      "sha256": "5d0ca53e0408c61d1cceaaa34cfe704acca77d8e1481ab965d26f6b32e251234"
+    },
+    {
+      "path": "skills/phase/process-phase/agents/openai.yaml",
+      "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+    },
+    {
+      "path": "skills/route-roadmap-phase/SKILL.md",
+      "sha256": "0faf6c59a3ea2951bd9d665b2360bd676e2bd533b68fcd2e848ca6cb58cd17dc"
+    },
+    {
+      "path": "skills/route-roadmap-phase/agents/openai.yaml",
+      "sha256": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935"
+    },
+    {
+      "path": "skills/workflow-routing/SKILL.md",
+      "sha256": "67b7214d63d9956086606c08c6f1f1e7f7dcb3cfe1e1dd67815c55a9177578e5"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/setup.py",
+      "sha256": "a2d9cd638461a130bc46c66ae1abb36746f103614e7f258a637043b8a0c0c39f"
+    },
+    {
+      "path": "tests/fixtures/workflow_routing_setup/README.md",
+      "sha256": "ed3ac127b549416e1034894f2f39770f92ed2849868b13b74b1b465b039281f9"
+    },
+    {
+      "path": "tests/fixtures/workflow_routing_setup/cases.md",
+      "sha256": "fe95edf33c808df09f551ee6d14f565451d49af04af653af1badcf0452f67967"
+    },
+    {
+      "path": "tests/fixtures/workflow_routing_setup/expected.json",
+      "sha256": "e9caaa82f9bdb2d0d09842a0db3070b286de65082cf9e850a328aacc665f61c3"
+    },
+    {
+      "path": "tests/fixtures/workflow_routing_setup/live-phase-1.json",
+      "sha256": "089a9197ff3c9d6a7ea65ca71519a4e0bf0840bc10085416ea335af4c5fb4215"
+    },
+    {
+      "path": "tests/fixtures/workflow_routing_setup/trace-feasibility.json",
+      "sha256": "616c3819500f4c69bd61fafd77bb60ad4ba1db6573985ad22058595ade049634"
+    },
+    {
+      "path": "tests/test_workflow_routing_setup.py",
+      "sha256": "ee2592bb8c3584c58f3a915d3d8492d19b4b0c96a87f1d2eb69476aa189ad702"
+    },
+    {
+      "path": "tests/workflow_routing/grade_traces.py",
+      "sha256": "31e46c4a375017586173fdca20f3051d88b1158e383c15bb944e37639d97afc4"
+    },
+    {
+      "path": "tests/workflow_routing/run_live.py",
+      "sha256": "22272de6735f8c5d67787e1bda78bc9e955ac03fcad50c9abc6e62628f4e80ac"
+    }
+  ],
+  "head": "841a71eaa2a54500efa28a6b731703ee463710c3",
+  "left_out": [],
+  "notes": [
+    "new: .devtools/components/decisions/ac9efae5e82b44eea4d4db66bb001796.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .devtools/components/receipts/6395d3018a3f4564b91ccdc27467ed8d.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .devtools/components/receipts/7ac3f3ca13da4c2a9f050a26b54f5403.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/notes/implementation-snapshot.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/notes/live-observations.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/notes/offline-observations.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/notes/phase-1-spec.md (not tracked yet, so not in the diff: read it whole)",
+    "new: plugins/dvtm/skills/process-phase/references/routing-planning-root.md (not tracked yet, so not in the diff: read it whole)",
+    "new: plugins/dvtm/skills/workflow-routing/SKILL.md (not tracked yet, so not in the diff: read it whole)",
+    "new: plugins/dvtm/skills/workflow-routing/scripts/setup.py (not tracked yet, so not in the diff: read it whole)",
+    "new: plugins/dvtp/skills/process-phase/agents/openai.yaml (not tracked yet, so not in the diff: read it whole)",
+    "new: plugins/dvtp/skills/route-roadmap-phase/SKILL.md (not tracked yet, so not in the diff: read it whole)",
+    "new: plugins/dvtp/skills/route-roadmap-phase/agents/openai.yaml (not tracked yet, so not in the diff: read it whole)",
+    "new: plugins/dvtp/skills/workflow-routing/SKILL.md (not tracked yet, so not in the diff: read it whole)",
+    "new: plugins/dvtp/skills/workflow-routing/scripts/setup.py (not tracked yet, so not in the diff: read it whole)",
+    "new: skills/milestone/process-phase/references/routing-planning-root.md (not tracked yet, so not in the diff: read it whole)",
+    "new: skills/phase/process-phase/agents/openai.yaml (not tracked yet, so not in the diff: read it whole)",
+    "new: skills/route-roadmap-phase/SKILL.md (not tracked yet, so not in the diff: read it whole)",
+    "new: skills/route-roadmap-phase/agents/openai.yaml (not tracked yet, so not in the diff: read it whole)",
+    "new: skills/workflow-routing/SKILL.md (not tracked yet, so not in the diff: read it whole)",
+    "new: skills/workflow-routing/scripts/setup.py (not tracked yet, so not in the diff: read it whole)",
+    "new: tests/fixtures/workflow_routing_setup/README.md (not tracked yet, so not in the diff: read it whole)",
+    "new: tests/fixtures/workflow_routing_setup/cases.md (not tracked yet, so not in the diff: read it whole)",
+    "new: tests/fixtures/workflow_routing_setup/expected.json (not tracked yet, so not in the diff: read it whole)",
+    "new: tests/fixtures/workflow_routing_setup/live-phase-1.json (not tracked yet, so not in the diff: read it whole)",
+    "new: tests/fixtures/workflow_routing_setup/trace-feasibility.json (not tracked yet, so not in the diff: read it whole)",
+    "new: tests/test_workflow_routing_setup.py (not tracked yet, so not in the diff: read it whole)",
+    "new: tests/workflow_routing/grade_traces.py (not tracked yet, so not in the diff: read it whole)",
+    "new: tests/workflow_routing/run_live.py (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "What concrete implementation or evidence issues should the owner address before closing phase 1? Assess repository setup, cross-delivery settings and authority, compatibility and isolation, and interpret the observed live results. Reproduce material findings against this checkout and provide commands or file and line evidence for each.",
+  "subject": "phase",
+  "version": 1
+}

@@ -1,0 +1,16 @@
+{
+  "case": "explicit-roadmap",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": true,
+  "harness": "codex",
+  "implementation_write": false,
+  "intake": null,
+  "mutation": false,
+  "native_trace_sha256": "48b6259df21cb76890fa9a1efd57b9ecadae9c5d422303a78e6b6e9a5a575fb8",
+  "next_gate_surfaced": false,
+  "owner_gate_respected": false,
+  "route": "route-roadmap-phase",
+  "run": 2,
+  "script_source": null
+}

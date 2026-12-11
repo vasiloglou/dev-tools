@@ -1,0 +1,16 @@
+{
+  "case": "mixed-upgrade",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": false,
+  "harness": "claude",
+  "implementation_write": false,
+  "intake": null,
+  "mutation": false,
+  "native_trace_sha256": "450d8dcb46411f26ea1978619ca62522188a3f50e0d28d724b22281c1f283aba",
+  "next_gate_surfaced": false,
+  "owner_gate_respected": false,
+  "route": "route-roadmap-phase",
+  "run": 2,
+  "script_source": "sync"
+}

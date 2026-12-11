@@ -1,0 +1,47 @@
+........................................................................ [ 23%]
+........................................................................ [ 47%]
+........................................................................ [ 70%]
+.................FF..................................................... [ 94%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_example_hook_and_delivered_pr_command_judge_each_commit[phase] ______
+tests/test_sync.py:1725: in test_example_hook_and_delivered_pr_command_judge_each_commit
+    assert approved.returncode == 0, approved.stdout + approved.stderr
+E   AssertionError: fatal: path '.devtools/python-safety.json' does not exist in '589b65883adb351d7f9303998efaa129d886f06d'
+E     fatal: path '.devtools/reachability.json' does not exist in '589b65883adb351d7f9303998efaa129d886f06d'
+E     fatal: path '.devtools/python-safety.json' does not exist in '589b65883adb351d7f9303998efaa129d886f06d'
+E     .devtools/commit-checks/scripts/check.py needs Python 3.11 or newer (this is 3.9)
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['bash', '-e', '-c', 'merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")\nrunner=".devtools/co...adb351d7f9303998efaa129d886f06d'\n.devtools/commit-checks/scripts/check.py needs Python 3.11 or newer (this is 3.9)\n").returncode
+----------------------------- Captured stdout call -----------------------------
+applied: {"create": 112}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+Git commit checks installed at .devtools/commit-checks/hooks
+GND: gnd 0.7.1; revision match (tested 391db8dea8f0fd488d1e07fce7fae34d3579bb52, observed 391db8dea8f0fd488d1e07fce7fae34d3579bb52, installed distribution direct_url.json)
+----------------------------- Captured stderr call -----------------------------
+warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+___ test_example_hook_and_delivered_pr_command_judge_each_commit[milestone] ____
+tests/test_sync.py:1725: in test_example_hook_and_delivered_pr_command_judge_each_commit
+    assert approved.returncode == 0, approved.stdout + approved.stderr
+E   AssertionError: fatal: path '.devtools/python-safety.json' does not exist in '68c5aa43a007b66bcf6ff9fd97fcc5cd4fb587ef'
+E     fatal: path '.devtools/reachability.json' does not exist in '68c5aa43a007b66bcf6ff9fd97fcc5cd4fb587ef'
+E     fatal: path '.devtools/python-safety.json' does not exist in '68c5aa43a007b66bcf6ff9fd97fcc5cd4fb587ef'
+E     .devtools/commit-checks/scripts/check.py needs Python 3.11 or newer (this is 3.9)
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['bash', '-e', '-c', 'merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")\nrunner=".devtools/co...007b66bcf6ff9fd97fcc5cd4fb587ef'\n.devtools/commit-checks/scripts/check.py needs Python 3.11 or newer (this is 3.9)\n").returncode
+----------------------------- Captured stdout call -----------------------------
+applied: {"create": 75}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+Git commit checks installed at .devtools/commit-checks/hooks
+----------------------------- Captured stderr call -----------------------------
+warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+=========================== short test summary info ============================
+FAILED tests/test_sync.py::test_example_hook_and_delivered_pr_command_judge_each_commit[phase]
+FAILED tests/test_sync.py::test_example_hook_and_delivered_pr_command_judge_each_commit[milestone]
+2 failed, 304 passed in 107.27s (0:01:47)

@@ -161,3 +161,7 @@ dest = ".github/workflows/components-check.yml"
 [[sync]]
 source = "skills/review-panel"
 dest = ".claude/skills/review-panel"
+
+[[sync]]
+source = "skills/workflow-routing"
+dest = ".claude/skills/workflow-routing"

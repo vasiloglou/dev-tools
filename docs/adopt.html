@@ -623,6 +623,46 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
   <p>Pass <code>--exporter</code> when the component exporter lives elsewhere. Start from a checkout with no uncommitted changes to tracked files. A pending response exits 3 and identifies the input to repair. Commit the corrected inputs and resume with the same kind and target. Use <code>cancel</code> to retire a pending request. Admission records live in the local Git administration directory.</p>
   <p><a href="ontology.html">Read the component ontology walkthrough →</a></p>
 </div></section>
+<section class="wrap" id="workflow-routing">
+  <h2>Set up repository workflow routing</h2>
+  <p>Install the chosen plugin or run sync before the repository setup. Run
+    <code>scripts/setup.py</code> in the delivered workflow-routing skill via
+    <code>.devtools/bin/dvt-python</code> for sync or the selected plugin's
+    <code>bin/dvt-python</code>. Set <code>DVT_PYTHON</code> when needed to select
+    an interpreter at Python 3.11 or newer. Run the script with
+    <code>preview --project . --workflow phase</code> or
+    <code>--workflow milestone</code>. Choose <code>plugin</code>,
+    <code>sync</code> or <code>disabled</code> separately with
+    <code>--codex</code> and <code>--claude</code>. Use
+    <code>--codex-plugin-root</code> and <code>--claude-plugin-root</code>
+    to identify the active installed copy for each plugin route.</p>
+  <p>Apply the same arguments with <code>apply</code>. The setup keeps existing
+    repository guidance and adds a managed section to <code>AGENTS.md</code>.
+    Claude Code reads it through <code>CLAUDE.md</code>. For a synced route
+    deliver the relevant skills under that harness's project skill directory,
+    such as <code>.agents/skills/</code> for Codex and
+    <code>.claude/skills/</code> for Claude Code. Routing setup owns its delimited
+    block, the import it adds and <code>.devtools/workflow-routing.json</code>.
+    The adopting repository owns the remaining instructions and project policy.</p>
+  <p>For noninteractive Claude Code (<code>claude -p</code>), use
+    <code>--allowedTools</code> before <code>--</code> and the prompt. For a synced
+    phase 1 inspection, grant <code>Skill(route-roadmap-phase)</code> and
+    <code>Bash(.devtools/bin/dvt-python .claude/skills/workflow-routing/scripts/setup.py inspect --project . --harness claude --phase 1)</code>
+    as individually quoted arguments. Match the actual project and phase.
+    For plugin delivery use <code>Skill(dvtp:route-roadmap-phase)</code> and the
+    installed plugin's absolute launcher and script paths. The owner still
+    invokes the execution skill explicitly.</p>
+  <p>In a fresh clone, deliver the selected artifacts before checking routing.
+    Roadmap setup and routing setup can run in either order. Replace obsolete
+    <code>dvt-phase</code> or <code>dvt-milestone</code> selections with
+    <code>dvtp</code> or <code>dvtm</code>. After upgrading the selected
+    artifacts, preview and apply, or run <code>doctor --project .</code>
+    with the current plugin roots.
+    If effective settings or planning directories differ, reconcile the
+    delivering configuration first. A plain-language roadmap request selects
+    read-only intake. The owner invokes the execution skill when ready to
+    run the phase.</p>
+</section>
 </main>
 
 <footer><div class="wrap">

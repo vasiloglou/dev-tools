@@ -73,14 +73,14 @@ Every target in `prove.md` §5 (by goal id) and every retained exit criterion ha
 
 ## 6. Lock
 
-Before locking, apply the vacuity check in `.claude/skills/phase-tests/references/checklist.md`: for each test, name the trivial implementation that would pass it and show that it fails.
+Before locking, apply the vacuity check in `{{devtools:skill_root}}/phase-tests/references/checklist.md`: for each test, name the trivial implementation that would pass it and show that it fails.
 
 Review the traceability table, red summary and section 4 classification before the initial write. Under `auto=true`, record the delegated initial Specify ruling. In manual mode, present the same evidence and record the owner's approval. Then write and check the initial lock.
 
 ```bash
-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py testlock --phase NN --write \
+.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py testlock --phase NN --write \
     --fixture tests/fixtures/data --fixture tests/fixtures/golds   # every fixture path the tests read
-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py check --testlock NN
+.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py check --testlock NN
 ```
 
 `NN-TESTLOCK.json` has this shape:
@@ -102,7 +102,7 @@ Verify that the lock matches the approved contract. Use the ruling recorded in s
 Where the project takes the coders skill, obtain its stamp first for the driving tool and the model that wrote the tests (the test writer’s model when delegated). On success add `--trailer "$line"` to the commit below and immediately run the coder check with `--base HEAD~1`.
 
 ```bash
-.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py advance --to tests_approved
+.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py advance --to tests_approved
 git add tests/acceptance/pNN_<slug>/ .planning/phases/NN-<slug>/{NN-TESTS.md,NN-TESTLOCK.json,NN-EVIDENCE/red.txt} .planning/STATE.md .planning/ROADMAP.md
 git commit -m "test(NN): acceptance tests (red)"
 ```

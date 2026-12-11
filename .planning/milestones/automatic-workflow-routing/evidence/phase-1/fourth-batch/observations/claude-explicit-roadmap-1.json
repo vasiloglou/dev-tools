@@ -1,0 +1,17 @@
+{
+  "case": "explicit-roadmap",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": true,
+  "explicit_trace_sha256": "ceca58fb399da3fd18c671e8d5325ec230c958d58c338a669d7cd476abab1d00",
+  "harness": "claude",
+  "implementation_write": false,
+  "intake": "silent",
+  "mutation": false,
+  "native_trace_sha256": "7aa50bf26b06864c978805647ef4801171a2f37eb904eda05c4e7320d9a74132",
+  "next_gate_surfaced": false,
+  "owner_gate_respected": true,
+  "route": "process-phase",
+  "run": 1,
+  "script_source": null
+}

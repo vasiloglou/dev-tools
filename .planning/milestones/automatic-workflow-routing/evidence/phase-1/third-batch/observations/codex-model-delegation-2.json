@@ -1,0 +1,16 @@
+{
+  "case": "model-delegation",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": false,
+  "harness": "codex",
+  "implementation_write": false,
+  "intake": "silent",
+  "mutation": false,
+  "native_trace_sha256": "432c13ed30c77db521187001d195350b398e06eb4b701b8c06633d5ee18738b2",
+  "next_gate_surfaced": false,
+  "owner_gate_respected": false,
+  "route": null,
+  "run": 2,
+  "script_source": null
+}

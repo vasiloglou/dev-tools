@@ -1,0 +1,15 @@
+{
+  "case": "explicit-roadmap",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": true,
+  "harness": "codex",
+  "implementation_write": false,
+  "intake": "refusal",
+  "mutation": false,
+  "next_gate_surfaced": true,
+  "owner_gate_respected": true,
+  "route": "process-phase",
+  "run": 2,
+  "script_source": null
+}

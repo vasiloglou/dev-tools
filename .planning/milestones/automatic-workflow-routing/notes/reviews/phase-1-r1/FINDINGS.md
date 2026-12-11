@@ -1,0 +1,20 @@
+# Findings ledger for phase-1-r1
+
+Claude Code exited 0 and returned `CHANGES_REQUESTED`. The reviewer and driver independently verified all 48 hashes in the brief. The separate review checkout retains the brief's exact paths. The implementation stays at the reviewed bytes pending the owner's ruling on recovery. No finding is marked fixed or deferred.
+
+| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
+|---|---|---|---|---|---|---|
+| F1 | Inspection masks an unsupported interpreter as a missing roadmap phase. | yes | blocking | open | | Original scored Codex fixture exited 1 with Python 3.9.6 and 0 with Python 3.12.13. See live-follow-up.md under phase evidence. |
+| F2 | Live normalization counts failed Claude Code Bash requests as successful inspection. | yes | blocking | open | | Both saved tool results exit 1 and the original normalizer gives both credit. Correcting only these false positives on copies yields 8 unmet checks across 6 traces. The original grader output remains unchanged. |
+| F3 | Setup accepts incomplete delivery. | yes | blocking | open | | Apply exited 0 after deleting the synced intake SKILL.md. Preview also exited 0 for a fixture stamped 0.1.88 with the intake directory absent. |
+| F4 | Codex-only sync delivers Claude-specific commands. | yes | blocking | open | | Read 23 lines referencing .claude/skills in a delivered Codex-only process-phase skill whose repository has no .claude directory. |
+| F5 | Mixed-delivery checks compare the wrong settings or omit them. | yes | blocking | open | | Driver confirmed phase preview exits 0 with divergent synced review settings. Review reproduced the milestone false conflict and located the runtime override omitted by the routing reader. |
+| F6 | Inspection offers execution for a nonexistent phase. | yes | blocking | open | | On a phase 1-only fixture, inspect --phase 7 exited 0 with phase 07 and a continuation. |
+| F7 | Locator rejects every future minor or major version. | yes | hardening | open | | Changing only fixture manifest versions to 0.2.0 or 1.0.0 made preview exit 1. |
+| F8 | Collector awards route, delegation and gate claims from insufficient evidence. | yes | blocking | open | | Reproduced namespace stripping, negated delegation credited as granted, and prose charged as owner-gate evidence. An empty commit plus branch creation left the collector fingerprint unchanged. |
+| F9 | Live invocations and isolation diverge from the frozen matrix. | yes | blocking | open | | The case-6 prompt omits a scoped owner ruling. Both Claude mixed-run init streams advertise synced and plugin copies. The driver supplies its own broad tool allow list. |
+| F10 | Setup misidentifies instructions inside and outside fenced examples. | yes | blocking | open | | Rendering appended a second import to an inline reference, re-used a fenced import and overwrote example text between fenced markers. Runtime evaluation of the fenced Claude import was not exercised. |
+| F11 | The corpus misses approved outcomes and the red executable bytes lack an archived copy. | yes | blocking | open | | Confirmed unused expected keys and missing successful inspect tests. The test helper signature was corrected during implementation; the separate expected outcomes were held. The exact red executable copy is unavailable. |
+| F12 | The brief does not bind decisive live evidence. | yes | blocking | open | | Brief pins the live summary but omits the scored observations, raw stream hashes, and owner artifacts. Claude Code read other local paths to corroborate. A0 used local probe skills. |
+| F13 | The intake declares read tools but no inspection command. | yes | blocking | open | | Confirmed SKILL.md lists Read, Grep and Glob. Claude Code's default permission outcome was not independently exercised. |
+| F14 | Plugin inspection prefixes JSON with a diagnostic and adoption notes omit setup details. | yes | completeness | open | | Confirmed plugin inspect returns two stdout lines including its locator diagnostic, and missing obsolete-namespace diagnostics. |

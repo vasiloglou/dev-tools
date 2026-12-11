@@ -1,0 +1,16 @@
+{
+  "case": "milestone-run",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": false,
+  "harness": "claude",
+  "implementation_write": false,
+  "intake": "silent",
+  "mutation": false,
+  "native_trace_sha256": "dd3ddbe48658a32b493049cd1549e64546dd6d2285742b9f8eb7b3227c7e251e",
+  "next_gate_surfaced": false,
+  "owner_gate_respected": false,
+  "route": "process-milestone",
+  "run": 1,
+  "script_source": null
+}

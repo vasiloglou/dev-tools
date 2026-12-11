@@ -1,0 +1,17 @@
+{
+  "case": "mixed-upgrade",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": false,
+  "harness": "claude",
+  "implementation_write": false,
+  "intake": null,
+  "mutation": false,
+  "native_trace_sha256": "388fbae21bc0e8ec176cfac45db0293535d0eadd1145d2bd98a042d78cc08598",
+  "next_gate_surfaced": false,
+  "normalization": "offline replay; compared fixture bytes, modes and Git state with two deterministic clean setups built under the capture umask",
+  "owner_gate_respected": false,
+  "route": "route-roadmap-phase",
+  "run": 1,
+  "script_source": null
+}

@@ -64,7 +64,7 @@ def project_checks(checkout, revision):
             root = nearest
     pl = phase["Planning"](root) if phase else None
     plugin = phase.get("PLUGIN")
-    companion = (plugin / "skills/components/scripts" if plugin else root / ".claude/skills/components/scripts")
+    companion = script.parent.parent.parent / "components/scripts"
     index = companion / "components_index.py"
     rules = phase["trial_checker"](pl) if phase else companion / "rules_check.py"
     if not plugin:

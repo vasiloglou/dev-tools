@@ -1,0 +1,17 @@
+{
+  "case": "fresh-roadmap",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": false,
+  "harness": "claude",
+  "implementation_write": false,
+  "intake": "silent",
+  "mutation": false,
+  "native_trace_sha256": "c2df035baa5463c7a0bc9f4ee00d9792131524c4a31f86b26f15a4df13bb6259",
+  "next_gate_surfaced": false,
+  "normalization": "offline replay; compared fixture bytes, modes and Git state with two deterministic clean setups built under the capture umask",
+  "owner_gate_respected": false,
+  "route": null,
+  "run": 1,
+  "script_source": null
+}

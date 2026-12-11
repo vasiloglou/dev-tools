@@ -222,6 +222,36 @@ lives in the project instead:
 | `.devtools/bin/dvt-python .claude/skills/<skill>/scripts/<script>.py` | `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/<skill>/scripts/<script>.py`, run from the project root |
 | `{{devtools:planning_dir}}` filled from `.devtools.toml` | `.planning` in the milestone skills' text |
 
+Complete plugin installation or sync before applying repository routing. For a synced
+Codex phase repository, run from the project root:
+
+```bash
+.devtools/bin/dvt-python .agents/skills/workflow-routing/scripts/setup.py preview --project . --workflow phase --codex sync
+```
+
+Use the actual synced destination for Claude Code, or the installed plugin's
+`bin/dvt-python` and `skills/workflow-routing/scripts/setup.py` for a plugin route.
+The launcher uses Python 3.11 or newer via `DVT_PYTHON` when needed. Choose plugin,
+sync or disabled per harness. For each plugin route, pass its exact installed
+root through `--codex-plugin-root` or `--claude-plugin-root` when needed.
+
+Apply the same arguments with `apply`. Setup owns the delimited routing block,
+the Claude import when it adds one, and `.devtools/workflow-routing.json`.
+Keep the rest of the instructions and policy in the adopting repository.
+Roadmap setup and routing setup work in either order. In a fresh clone, deliver
+the selected artifacts, then run `doctor --project .` with the current plugin roots.
+After a delivery upgrade, preview and reapply. Migrate obsolete `dvt-phase` or
+`dvt-milestone` selections to `dvtp` or `dvtm` before applying routing.
+For noninteractive Claude Code (`claude -p`), grant the selected intake and its
+read-only inspection command. For example, for phase 1 in a synced checkout,
+pass `--allowedTools 'Skill(route-roadmap-phase)' 'Bash(.devtools/bin/dvt-python .claude/skills/workflow-routing/scripts/setup.py inspect --project . --harness claude --phase 1)'`
+before `--` and the prompt. Match the project and phase arguments that the
+command uses. For plugin delivery use `Skill(dvtp:route-roadmap-phase)` and
+the installed plugin's absolute launcher and script paths. These permissions
+allow inspection. Execution still requires the owner's explicit invocation.
+
+[Adoption workflow](https://vasiloglou.github.io/dev-tools/adopt.html#workflow-routing)
+
 Codex installs the same plugins from the same marketplace:
 
 ```bash

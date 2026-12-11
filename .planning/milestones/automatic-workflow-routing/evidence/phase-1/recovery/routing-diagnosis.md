@@ -1,0 +1,16 @@
+# Phase 1 replacement batch diagnosis
+
+- Claude fresh-roadmap attempted the correct implicit Skill invocation twice, and the noninteractive default fixture refused both attempts. Claude mixed delivery exposed the synced intake and both runs read it by file. Claude refused its Skill and Bash calls. Capture never observed a completed inspection in those two runs.
+- Both Codex explicit-owner runs read the intake first, later read the execution skill and completed a phase state command. The route-order check expected execution selection first. Existing guidance sends every roadmap request to intake and does not spell out the precedence of a verified explicit invocation.
+- The second Codex mixed-upgrade case returned the full verified intake header from a compound file read that exited 1 for a separate mistyped path. The source inventory and successful inspection identify the chosen delivery. The current collector requires a successful enclosing read before assigning skill identity, so the original score preserves the failure.
+- Under the same matrix and scope, possible repairs include narrow configured Claude Skill and inspect permissions, explicit execution precedence in adopter guidance, and evidence of the individual successful Codex file read. Preserve the original thresholds and require negative controls for each permission or evidence change before considering any new live authorization.
+
+Claude Code's documented print-mode default on 2.1.302 and later explains the permission events. The run must explicitly grant a required tool through a compatible allow rule or approval mechanism. An untrusted fixture does not get the repository's committed allow rules in print mode. Keep tool approval separate from the dev-tools owner gate, and verify scoped rules in a disposable fixture before a scored run. [Print-mode permissions](https://code.claude.com/docs/en/permission-modes#tool-calls-denied-in-claude-p-and-agent-sdk-runs) · [Workspace trust](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder)
+
+## Independent review follow-up
+
+The earlier 282-test output came from a pre-review snapshot. For the six traces recovered offline, an initial copy comparison used the wrong umask and showed diagnostic mode-only differences. The corrected reconstruction used two independently built umask-077 fixtures and verified exact modes and bytes, Git refs, HEAD and index before scoring. The raw streams and the exact original collector are retained. The review independently repeated that reconstruction and reproduced the nine unmet checks.
+
+The review confirmed two product gaps beyond the live observations. A nested synced destination can enable routing with the wrong inspection path, and Codex-only sync still carries Claude paths in its gates and component guidance. The full set is recorded in the [independent findings ledger](../../notes/reviews/phase-1-r2/FINDINGS.md).
+
+The red corpus signature-only comparison in the recovery note describes the first green tests, before this recovery expanded the corpus. The original red log includes five undefined-helper failures as well as the missing-product failures. The exact original red file matches its pinned digest.

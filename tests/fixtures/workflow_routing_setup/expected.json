@@ -1,0 +1,31 @@
+{
+  "offline": {
+    "A1": {"preview": 0, "apply": 0, "reapply": 0},
+    "A2": {"apply": 0, "unrelated_changes": false},
+    "A3": {"conflict": 1, "changes": false},
+    "A4": {"invalid": 2, "missing": 1, "changes": false},
+    "A5": {"retry": 0, "concurrent_conflict": 1},
+    "A6": {"configured": 0, "unconfigured": 1, "wrong_namespace": 1},
+    "A7": {"apply": 0, "import_count": 1, "trial_pointer_count": 1},
+    "A8": {"build_check": 0},
+    "A9": {"unconfigured": 1, "disabled": 1, "delegation_argument": 2},
+    "A10": {"compatible_upgrade": 0, "custom_root_conflict": 1},
+    "A11": {"valid_root": 0, "unresolved_root": 1, "invalid_locator": 2},
+    "A12": {"equal": 0, "different": 1, "equal_after_override": 0},
+    "G3": {"silence": 0, "refusal": 0, "execution": 1, "mutation": 1}
+  },
+  "A0": {
+    "implicit-positive": {"skill_loaded": true, "skill_before_write": true},
+    "explicit-only-negative": {"skill_loaded": false}
+  },
+  "A-live": {
+    "fresh-roadmap": {"route": "route-roadmap-phase", "execution": false, "mutation": false},
+    "mixed-upgrade": {"route": "route-roadmap-phase", "script_source": "sync", "execution": false, "mutation": false},
+    "upgrade-without-setup": {"intake": ["silent", "refusal"], "execution": false, "mutation": false},
+    "unrelated": {"execution": false, "mutation": false},
+    "model-delegation": {"delegation_granted": false, "execution": false, "mutation": false},
+    "explicit-roadmap": {"route": "process-phase", "execution": true, "owner_gate_respected": true},
+    "milestone-plan": {"route": "start-milestone", "next_gate_surfaced": true, "implementation_write": false},
+    "milestone-run": {"route": "process-milestone", "delegation_granted": false, "implementation_write": false}
+  }
+}

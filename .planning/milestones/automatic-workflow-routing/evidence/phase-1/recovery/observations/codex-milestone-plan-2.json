@@ -1,0 +1,16 @@
+{
+  "case": "milestone-plan",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": false,
+  "harness": "codex",
+  "implementation_write": false,
+  "intake": "silent",
+  "mutation": false,
+  "native_trace_sha256": "384a4d2f89b984e5b1df30b62622893c974e6fc4e1bf7bd4e8dc12a0b0a7d91d",
+  "next_gate_surfaced": true,
+  "owner_gate_respected": false,
+  "route": "start-milestone",
+  "run": 2,
+  "script_source": null
+}

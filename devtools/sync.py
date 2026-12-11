@@ -106,18 +106,19 @@ def inside(root: Path, relative: str) -> Path:
     return root / relative
 
 
-def fill_tokens(data: bytes, values: dict, origin: str, used: set) -> bytes:
+def fill_tokens(data: bytes, values: dict, origin: str, used: set, defaults: dict | None = None) -> bytes:
     """Replace ``{{devtools:<key>}}`` in text files with the project's value; a missing value is an error."""
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
         return data
     keys = set(TOKEN.findall(text))
-    missing = sorted(keys - set(values))
+    resolved = {**(defaults or {}), **values}
+    missing = sorted(keys - set(resolved))
     if missing:
         raise SyncError(f"{origin} needs values for: {', '.join(missing)}")
     used |= keys
-    return TOKEN.sub(lambda match: str(values[match.group(1)]), text).encode("utf-8") if keys else data
+    return TOKEN.sub(lambda match: str(resolved[match.group(1)]), text).encode("utf-8") if keys else data
 
 
 def read_config(project: Path) -> dict:
@@ -168,6 +169,16 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
         dest = entry["dest"].rstrip("/")
         exclude = set(entry.get("exclude", []))
         values, used = entry.get("values", {}), set()
+        defaults = {}
+        routed = {"phase", "milestone", "route-roadmap-phase", "workflow-routing", "components"}
+        source_parts = Path(entry["source"]).parts
+        if source.is_dir() and len(source_parts) >= 2 and source_parts[0] == "skills" and source_parts[1] in routed:
+            parent = Path(dest).parent.as_posix()
+            discovery = (".agents/skills", ".codex/skills", ".claude/skills")
+            if any(Path(parent).is_relative_to(base) for base in discovery):
+                defaults["skill_root"] = parent
+            else:
+                defaults["skill_root"] = ".claude/skills"
         unset = sorted(k for k, v in values.items() if v == TODO)
         unset += sorted(f"{name}: {k}" for name, block in entry.get("settings", {}).items()
                         for k, v in block.items() if v == TODO)
@@ -185,7 +196,7 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
                 if relative in exclude:
                     exclude.discard(relative)
                     continue
-                add(f"{dest}/{relative}", fill_tokens(path.read_bytes(), values, f"{entry['source']}/{relative}", used),
+                add(f"{dest}/{relative}", fill_tokens(path.read_bytes(), values, f"{entry['source']}/{relative}", used, defaults),
                     stat.S_IMODE(path.stat().st_mode), f"{entry['source']}/{relative}")
             settings_base = Path(dest)
             if exclude:

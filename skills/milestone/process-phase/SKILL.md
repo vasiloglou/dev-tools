@@ -9,7 +9,7 @@ Resolve auto intake before optional coder maintenance. In auto mode, skip the ve
 probe unless maintenance was selected. Nested phases reuse the milestone's choice
 and probe result. In manual mode, or for selected maintenance when due, run
 the following if the project takes the `coders` skill:
-`.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+`.devtools/bin/dvt-python {{devtools:skill_root}}/coders/scripts/coders_tool.py versions --due --driver TOOL`,
 substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
 otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask
@@ -385,7 +385,7 @@ caller of a retired component), call the replacement, or record the reason in
 the boundary section and, once no component's `reread:` line is left, rerun
 without `--strict`, saying so. In a
 project with rules of its own (`docs/components/rules.json`), also run
-`.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --base <the phase's base commit>`
+`.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --base <the phase's base commit>`
 and list it the same way: fix every `fail:`, record the reason for a `warn:`
 that stays, and record a `skip:` (the checker is not installed) or an exit 2
 (the check did not run) as not run, never as passed. Duplicates

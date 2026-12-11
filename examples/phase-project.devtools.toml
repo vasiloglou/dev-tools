@@ -208,3 +208,11 @@ index_script = "scripts/components_index.py"
 [[sync]]
 source = "skills/review-panel"
 dest = ".claude/skills/review-panel"
+
+[[sync]]
+source = "skills/workflow-routing"
+dest = ".claude/skills/workflow-routing"
+
+[[sync]]
+source = "skills/route-roadmap-phase"
+dest = ".claude/skills/route-roadmap-phase"

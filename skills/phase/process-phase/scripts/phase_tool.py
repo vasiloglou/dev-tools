@@ -87,6 +87,12 @@ PLUGIN = plugin_root(Path(__file__).resolve())
 PLUGIN_TOOL = "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py"
 SETTINGS_FILE = (checkout_root() / ".devtools" / "phase_tool.settings.json" if PLUGIN
                  else Path(__file__).resolve().with_suffix(".settings.json"))
+SCRIPT_SKILL_HOME = Path(__file__).resolve().parents[2]
+DISCOVERY_ROOTS = (".agents/skills", ".codex/skills", ".claude/skills")
+PROJECT_ROOT = checkout_root()
+SKILLS_HOME = ".claude/skills"
+if any(SCRIPT_SKILL_HOME.is_relative_to(PROJECT_ROOT / base) for base in DISCOVERY_ROOTS):
+    SKILLS_HOME = SCRIPT_SKILL_HOME.relative_to(PROJECT_ROOT).as_posix()
 DEFAULT_SETTINGS = {
     "planning_dir": ".planning",
     "paid_entry_points": {},
@@ -94,12 +100,12 @@ DEFAULT_SETTINGS = {
     "acceptance_dir": "tests/acceptance",
     "golden_dir": "tests/golden",
     "package_prefix": "",
-    "skill_roots": [".claude/skills"],
+    "skill_roots": [SKILLS_HOME],
     "agents_dir": ".claude/agents",
     "components_catalog": "docs/components/COMPONENTS.md",
     "capabilities_script": "",
     "capabilities_target": "docs/CAPABILITIES.md",
-    "process_skill": ".claude/skills/process-phase",
+    "process_skill": f"{SKILLS_HOME}/process-phase",
     "branch_prefix": "phase/",
     # First status whose missing artifacts block ``advance``. "context_approved" enforces
     # every step; "plan_approved" only warns for the first two (for phases begun under that rule).
@@ -702,7 +708,7 @@ def ontology_call(pl: Planning, *command: str) -> None:
         return
     phase_tool = Path(__file__).resolve()
     candidates = (
-        phase_tool.parent.parent.parent / "components/scripts/ontology_admission.py" if PLUGIN else None,
+        phase_tool.parent.parent.parent / "components/scripts/ontology_admission.py",
         root / ".claude/skills/components/scripts/ontology_admission.py",
         root / "scripts/ontology_admission.py",
         root / "skills/components/scripts/ontology_admission.py",

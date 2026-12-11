@@ -1,0 +1,114 @@
+WARN `--no-project` was provided, but no project was found
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+__________________ test_routing_refuses_absent_intake[plugin] __________________
+tests/test_workflow_routing_setup.py:419: in test_routing_refuses_absent_intake
+    check_exit(result, 1)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: codex: plugin dvtp 0.1.89 (explicit)
+E     update AGENTS.md
+E     update CLAUDE.md
+E     update .devtools/workflow-routing.json
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['/Users/nikolaosvasiloglou/.cache/uv/builds-v0/.tmpvSBGTl/bin/python', '/Users/nikolaosvasilogl...lugin dvtp 0.1.89 (explicit)\nupdate AGENTS.md\nupdate CLAUDE.md\nupdate .devtools/workflow-routing.json\n', stderr='').returncode
+___________________ test_routing_refuses_absent_intake[sync] ___________________
+tests/test_workflow_routing_setup.py:419: in test_routing_refuses_absent_intake
+    check_exit(result, 1)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: update AGENTS.md
+E     update CLAUDE.md
+E     update .devtools/workflow-routing.json
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['/Users/nikolaosvasiloglou/.cache/uv/builds-v0/.tmpvSBGTl/bin/python', '/Users/nikolaosvasilogl...bled'], returncode=0, stdout='update AGENTS.md\nupdate CLAUDE.md\nupdate .devtools/workflow-routing.json\n', stderr='').returncode
+___________ test_inspect_reports_only_resolved_phase_as_json[plugin] ___________
+tests/test_workflow_routing_setup.py:437: in test_inspect_reports_only_resolved_phase_as_json
+    assert json.loads(result.stdout)["phase"] == "01"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/json/decoder.py:356: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+____________ test_inspect_reports_only_resolved_phase_as_json[sync] ____________
+tests/test_workflow_routing_setup.py:439: in test_inspect_reports_only_resolved_phase_as_json
+    check_exit(result, 1)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: {"skill": "process-phase", "phase": "07", "next_step": "orient", "continuation": "Owner invokes process-phase explicitly"}
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['/Users/nikolaosvasiloglou/.cache/uv/builds-v0/.tmpvSBGTl/bin/python', '/private/var/folders/x5...-phase", "phase": "07", "next_step": "orient", "continuation": "Owner invokes process-phase explicitly"}\n', stderr='').returncode
+___________ test_milestone_mixed_uses_the_effective_review_override ____________
+tests/test_workflow_routing_setup.py:448: in test_milestone_mixed_uses_the_effective_review_override
+    check_exit(setup(project, "preview", *args), 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: codex: plugin dvtm 0.1.89 (explicit)
+E     claude: expected one synced milestone workflow; reconcile the sync receipt
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/Users/nikolaosvasiloglou/.cache/uv/builds-v0/.tmpvSBGTl/bin/python', '/Users/nikolaosvasilogl...lugin dvtm 0.1.89 (explicit)\n', stderr='claude: expected one synced milestone workflow; reconcile the sync receipt\n').returncode
+______________ test_roadmap_mixed_refuses_divergent_review_policy ______________
+tests/test_workflow_routing_setup.py:455: in test_roadmap_mixed_refuses_divergent_review_policy
+    check_exit(result, 1)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: codex: plugin dvtp 0.1.89 (explicit)
+E     --- a/AGENTS.md
+E     +++ b/AGENTS.md
+E     @@ -0,0 +1,7 @@
+E     +<!-- dev-tools workflow routing -->
+E     +Check the route for the current harness before changing repository files.
+E     +- codex: follow `.devtools/project.md`. For a roadmap phase request, open `dvtp:route-roadmap-phase` for read-only intake. Phase execution requires the owner's explicit invocation of `dvtp:process-phase`. For issue triage, PR review and hand-off, use `dvtp:handle-issue`, `dvtp:review-pr` and `dvtp:dev-handoff` when they are installed.
+E     +- claude: follow `.devtools/project.md`. For a roadmap phase request, open `.claude/skills/route-roadmap-phase/SKILL.md` for read-only intake. Phase execution requires the owner's explicit invocation of `.claude/skills/process-phase/SKILL.md`. For issue triage, PR review and hand-off, use `.claude/skills/handle-issue/SKILL.md`, `.claude/skills/review-pr/SKILL.md` and `.claude/skills/dev-handoff/SKILL.md` when they are installed.
+E     +Follow applicable subtree instructions and project lanes. Read-only questions can be answered directly.
+E     +Register every proposed trial with `trial --new` as described in the process-phase trials reference.
+E     +<!-- /dev-tools workflow routing -->
+E     --- a/CLAUDE.md
+E     +++ b/CLAUDE.md
+E     @@ -0,0 +1 @@
+E     +@AGENTS.md
+E     --- a/.devtools/workflow-routing.json
+E     +++ b/.devtools/workflow-routing.json
+E     @@ -0,0 +1,8 @@
+E     +{
+E     +  "delivery": {
+E     +    "claude": "sync",
+E     +    "codex": "plugin"
+E     +  },
+E     +  "version": 1,
+E     +  "workflow": "phase"
+E     +}
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['/Users/nikolaosvasiloglou/.cache/uv/builds-v0/.tmpvSBGTl/bin/python', '/Users/nikolaosvasilogl...: {\n+    "claude": "sync",\n+    "codex": "plugin"\n+  },\n+  "version": 1,\n+  "workflow": "phase"\n+}\n', stderr='').returncode
+________ test_codex_only_workflow_commands_resolve_from_synced_artifact ________
+tests/test_workflow_routing_setup.py:464: in test_codex_only_workflow_commands_resolve_from_synced_artifact
+    assert ".agents/skills/process-phase/scripts/phase_tool.py status" in guide
+E   AssertionError: assert '.agents/skills/process-phase/scripts/phase_tool.py status' in '# Step 0 — Orient (reference)\n\nOrient always runs, even when the user asks for a specific step with `--step`. It is...unclear.\n- Continue with the step. Orient itself commits nothing, apart from an optional WIP commit the user chose.\n'
+_______ test_instruction_examples_are_preserved_and_do_not_supply_import _______
+tests/test_workflow_routing_setup.py:479: in test_instruction_examples_are_preserved_and_do_not_supply_import
+    assert agen.read_bytes().startswith(example)
+E   assert False
+E    +  where False = <built-in method startswith of bytes object at 0xb6c702400>(b'```md\n<!-- dev-tools workflow routing -->\nExample only\n<!-- /dev-tools workflow routing -->\n```\n')
+E    +    where <built-in method startswith of bytes object at 0xb6c702400> = b"```md\n<!-- dev-tools workflow routing -->\nCheck the route for the current harness before changing repository files...al with `trial --new` as described in the process-phase trials reference.\n<!-- /dev-tools workflow routing -->\n```\n".startswith
+E    +      where b"```md\n<!-- dev-tools workflow routing -->\nCheck the route for the current harness before changing repository files...al with `trial --new` as described in the process-phase trials reference.\n<!-- /dev-tools workflow routing -->\n```\n" = read_bytes()
+E    +        where read_bytes = PosixPath('/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12768/test_instruction_examples_are_0/adopter/AGENTS.md').read_bytes
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_setup.py::test_routing_refuses_absent_intake[plugin]
+FAILED tests/test_workflow_routing_setup.py::test_routing_refuses_absent_intake[sync]
+FAILED tests/test_workflow_routing_setup.py::test_inspect_reports_only_resolved_phase_as_json[plugin]
+FAILED tests/test_workflow_routing_setup.py::test_inspect_reports_only_resolved_phase_as_json[sync]
+FAILED tests/test_workflow_routing_setup.py::test_milestone_mixed_uses_the_effective_review_override
+FAILED tests/test_workflow_routing_setup.py::test_roadmap_mixed_refuses_divergent_review_policy
+FAILED tests/test_workflow_routing_setup.py::test_codex_only_workflow_commands_resolve_from_synced_artifact
+FAILED tests/test_workflow_routing_setup.py::test_instruction_examples_are_preserved_and_do_not_supply_import
+8 failed, 65 deselected in 6.54s
