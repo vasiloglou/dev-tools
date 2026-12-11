@@ -1,5 +1,6 @@
 """Tests for the scripts a project runs after a sync: the phase state tool, the coder
 pool, the component index and the phase-selection plugin. Each test works in a new project made by the sync."""
+import hashlib
 import importlib.util
 import json
 import os
@@ -4545,6 +4546,8 @@ def test_approved_phase_can_register_added_plan_and_finish(project):
     pytest.param("docs/components", "existing", id="identical-bound-receipt"),
     pytest.param("docs/components", "omitted", id="omitted-bound-receipt"),
     pytest.param("docs/components", "unbound", id="unbound-searched-receipt"),
+    pytest.param("docs/components", "unbound-crlf", id="unbound-crlf-plan"),
+    pytest.param("docs/components", "unbound-fenced", id="unbound-fenced-example"),
 ])
 def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_case):
     first = planned(project)
@@ -4552,7 +4555,7 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
     if docs_dir != "docs/components":
         shutil.copytree(project / "docs/components", catalog)
     # Issue #132: without require_search, approval binds no receipt; the searched: line names it.
-    index_settings(project, docs_dir=docs_dir, require_search=receipt_case != "unbound")
+    index_settings(project, docs_dir=docs_dir, require_search=not receipt_case.startswith("unbound"))
 
     plugin_settings = project / ".devtools/components_index.settings.json"
     plugin = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
@@ -4618,6 +4621,13 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
     second = first.with_name("01-02-PLAN.md")
     second.write_text(first.read_text().replace("01-01", "01-02").replace("wave: 1", "wave: 2")
                       .replace(initial.stem, receipt.stem))
+    if receipt_case == "unbound-crlf":
+        # PR #133 review: a CRLF plan keeps its searched: receipt.
+        second.write_bytes(second.read_bytes().replace(b"\n", b"\r\n"))
+    if receipt_case == "unbound-fenced":
+        # PR #133 review: a searched: example inside a fenced block names no receipt.
+        second.write_text(second.read_text().replace(f"searched: {receipt.stem}\n",
+                                                     f"searched: {initial.stem}\n```\nsearched: {receipt.stem}\n```\n"))
     with log.open("ab") as discussion:
         discussion.write(b"Owner approved the additional jobs plan.\n")
     with decisions.open("a") as register:
@@ -4628,6 +4638,13 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
     commit(project)
     gap_base = git_in(project, "rev-parse", "HEAD")
     start = ("wave-start", "01", "2")
+    if receipt_case == "unbound-fenced":
+        code, env = phase(project, *start)
+        assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
+        return
+    if receipt_case == "unbound-crlf":
+        succeeds(*start)
+        return
     if receipt_case in {"overwrite", "omitted"}:
         code, env = phase(project, *start)
         assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
@@ -5266,7 +5283,8 @@ def test_supervisor_relock_allows_wave_restart_and_next_wave(project):
 
 
 @pytest.mark.parametrize("case", ["candidate", "supervisor", "unknown-dec", "created", "history",
-                                  "phase-field", "stale-hash", "other-phase-test", "product"])
+                                  "phase-field", "stale-hash", "other-phase-test", "product",
+                                  "fixture-covers-test", "dropped-file", "not-object"])
 def test_supervisor_relock_of_another_phase_after_accepted_waves(project, case):
     """Issue #132: a gap wave raises phase 02's locked test; the 02 re-lock lands after acceptance."""
     first, module = admitted_project(project)
@@ -5339,6 +5357,16 @@ def test_supervisor_relock_of_another_phase_after_accepted_waves(project, case):
         own.write_text("def test_limit(): assert 1\n")
     elif case == "product":
         module.write_text("def run():\n    return 3\n")
+    elif case == "fixture-covers-test":
+        # PR #133 review: a foreign lock's fixtures map must not cover another phase's acceptance test.
+        own.write_text("def test_limit(): assert 2\n")
+        data["fixtures"][own.relative_to(project).as_posix()] = hashlib.sha256(own.read_bytes()).hexdigest()
+    elif case == "dropped-file":
+        # PR #133 review: a re-lock must keep every listed file that still exists.
+        data["files"].pop(foreign.relative_to(project).as_posix())
+    elif case == "not-object":
+        # PR #133 review: a lock that is not a JSON object is refused, not an internal error.
+        data = []
     lock.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
     commit(project)
     code, env = phase(project, *implement)
