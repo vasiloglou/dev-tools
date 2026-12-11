@@ -1,0 +1,392 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                           [100%]
+=================================== FAILURES ===================================
+___________ test_b1_install_preview_and_byte_stable_reapply[routes0] ___________
+tests/test_workflow_routing_hooks.py:96: in test_b1_install_preview_and_byte_stable_reapply
+    assert len(groups(project, harness)) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:27: in groups
+    return json.loads((repo / FILES[harness]).read_bytes())["hooks"][EVENT]
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b1_install_preview_and_by0/adopter/.codex/hooks.json'
+___________ test_b1_install_preview_and_byte_stable_reapply[routes1] ___________
+tests/test_workflow_routing_hooks.py:96: in test_b1_install_preview_and_byte_stable_reapply
+    assert len(groups(project, harness)) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:27: in groups
+    return json.loads((repo / FILES[harness]).read_bytes())["hooks"][EVENT]
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b1_install_preview_and_by1/adopter/.codex/hooks.json'
+___________ test_b1_install_preview_and_byte_stable_reapply[routes2] ___________
+tests/test_workflow_routing_hooks.py:96: in test_b1_install_preview_and_byte_stable_reapply
+    assert len(groups(project, harness)) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:27: in groups
+    return json.loads((repo / FILES[harness]).read_bytes())["hooks"][EVENT]
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b1_install_preview_and_by2/adopter/.codex/hooks.json'
+___________ test_b1_install_preview_and_byte_stable_reapply[routes3] ___________
+tests/test_workflow_routing_hooks.py:96: in test_b1_install_preview_and_byte_stable_reapply
+    assert len(groups(project, harness)) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:27: in groups
+    return json.loads((repo / FILES[harness]).read_bytes())["hooks"][EVENT]
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b1_install_preview_and_by3/adopter/.codex/hooks.json'
+___________ test_b1_install_preview_and_byte_stable_reapply[routes4] ___________
+tests/test_workflow_routing_hooks.py:96: in test_b1_install_preview_and_byte_stable_reapply
+    assert len(groups(project, harness)) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:27: in groups
+    return json.loads((repo / FILES[harness]).read_bytes())["hooks"][EVENT]
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b1_install_preview_and_by4/adopter/.codex/hooks.json'
+___________ test_b1_install_preview_and_byte_stable_reapply[routes5] ___________
+tests/test_workflow_routing_hooks.py:96: in test_b1_install_preview_and_byte_stable_reapply
+    assert len(groups(project, harness)) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:27: in groups
+    return json.loads((repo / FILES[harness]).read_bytes())["hooks"][EVENT]
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b1_install_preview_and_by5/adopter/.claude/settings.json'
+___________________ test_b2_conflicts_are_read_only[edited] ____________________
+tests/test_workflow_routing_hooks.py:121: in test_b2_conflicts_are_read_only
+    data = json.loads(path.read_text())
+                      ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b2_conflicts_are_read_onl0/adopter/.claude/settings.json'
+__________________ test_b2_conflicts_are_read_only[duplicate] __________________
+tests/test_workflow_routing_hooks.py:121: in test_b2_conflicts_are_read_only
+    data = json.loads(path.read_text())
+                      ^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b2_conflicts_are_read_onl1/adopter/.claude/settings.json'
+___________________ test_b2_conflicts_are_read_only[invalid] ___________________
+tests/test_workflow_routing_hooks.py:119: in test_b2_conflicts_are_read_only
+    path.write_text('{"hooks":{"Stop":false}}')
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1047: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b2_conflicts_are_read_onl2/adopter/.claude/settings.json'
+_________________ test_b2_conflicts_are_read_only[redirected] __________________
+tests/test_workflow_routing_hooks.py:116: in test_b2_conflicts_are_read_only
+    path.rename(tmp_path / "outside.json")
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1363: in rename
+    os.rename(self, target)
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b2_conflicts_are_read_onl3/adopter/.claude/settings.json' -> '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b2_conflicts_are_read_onl3/outside.json'
+____________________ test_b2_conflicts_are_read_only[drift] ____________________
+tests/test_workflow_routing_hooks.py:114: in test_b2_conflicts_are_read_only
+    (project / HOOK).write_text("# adopter change\n")
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1047: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b2_conflicts_are_read_onl4/adopter/.devtools/workflow-routing/prompt.py'
+_______________ test_b2_preserves_existing_and_disabled_handlers _______________
+tests/test_workflow_routing_hooks.py:146: in test_b2_preserves_existing_and_disabled_handlers
+    command(project, harness)
+tests/test_workflow_routing_hooks.py:35: in command
+    assert len(matches) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+______________ test_b3_receipt_bound_upgrade_preserves_lookalike _______________
+tests/test_workflow_routing_hooks.py:158: in test_b3_receipt_bound_upgrade_preserves_lookalike
+    state, settings = (json.loads(path.read_bytes()) for path in (receipt, managed))
+    ^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:158: in <genexpr>
+    state, settings = (json.loads(path.read_bytes()) for path in (receipt, managed))
+                                  ^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b3_receipt_bound_upgrade_0/adopter/.devtools/workflow-routing/hooks.json'
+________________ test_b3_interrupted_handler_write_reconverges _________________
+tests/test_workflow_routing_hooks.py:191: in test_b3_interrupted_handler_write_reconverges
+    assert attempt.returncode == 2 and "fixture interruption" in attempt.stderr
+E   AssertionError: assert (0 == 2)
+E    +  where 0 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-c', '\nimport os, runpy, sys\nfrom p...lugin dvtp 0.1.89 (explicit)\nupdate AGENTS.md\nupdate CLAUDE.md\nupdate .devtools/workflow-routing.json\n', stderr='').returncode
+______________ test_b4_relocatable_command_and_actionable_doctor _______________
+tests/test_workflow_routing_hooks.py:209: in test_b4_relocatable_command_and_actionable_doctor
+    assert facts(callback(checkout, harness, cwd=folder, shell=True))["phase"] == "01"
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:56: in callback
+    argv = command(repo, harness) if shell else [sys.executable, "-I", "-B", str(repo / HOOK), harness]
+           ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:32: in command
+    handler["command"] for group in groups(repo, harness) for handler in group["hooks"]
+                                    ^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:27: in groups
+    return json.loads((repo / FILES[harness]).read_bytes())["hooks"][EVENT]
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b4_relocatable_command_an0/fresh clone/.codex/hooks.json'
+_______________ test_b5_roadmap_binds_state_to_worktree[active] ________________
+tests/test_workflow_routing_hooks.py:243: in test_b5_roadmap_binds_state_to_worktree
+    context = facts(callback(project))
+                    ^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:60: in callback
+    check_exit(result, 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b5_roadmap_binds_state_to0/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-I', '-B', '/private/var/folders/x5/8.../test_b5_roadmap_binds_state_to0/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory\n").returncode
+_______________ test_b5_roadmap_binds_state_to_worktree[missing] _______________
+tests/test_workflow_routing_hooks.py:243: in test_b5_roadmap_binds_state_to_worktree
+    context = facts(callback(project))
+                    ^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:60: in callback
+    check_exit(result, 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b5_roadmap_binds_state_to1/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-I', '-B', '/private/var/folders/x5/8.../test_b5_roadmap_binds_state_to1/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory\n").returncode
+_____________ test_b5_roadmap_binds_state_to_worktree[conflicting] _____________
+tests/test_workflow_routing_hooks.py:243: in test_b5_roadmap_binds_state_to_worktree
+    context = facts(callback(project))
+                    ^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:60: in callback
+    check_exit(result, 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b5_roadmap_binds_state_to2/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-I', '-B', '/private/var/folders/x5/8.../test_b5_roadmap_binds_state_to2/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory\n").returncode
+______________ test_b5_roadmap_binds_state_to_worktree[ambiguous] ______________
+tests/test_workflow_routing_hooks.py:243: in test_b5_roadmap_binds_state_to_worktree
+    context = facts(callback(project))
+                    ^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:60: in callback
+    check_exit(result, 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b5_roadmap_binds_state_to3/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-I', '-B', '/private/var/folders/x5/8.../test_b5_roadmap_binds_state_to3/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory\n").returncode
+_______________ test_b5_roadmap_binds_state_to_worktree[sibling] _______________
+tests/test_workflow_routing_hooks.py:241: in test_b5_roadmap_binds_state_to_worktree
+    assert facts(callback(sibling))["phase"] == "02"
+                 ^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:60: in callback
+    check_exit(result, 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b5_roadmap_binds_state_to4/sibling/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-I', '-B', '/private/var/folders/x5/8.../test_b5_roadmap_binds_state_to4/sibling/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory\n").returncode
+_________________ test_b5_milestone_revision_and_scope[bound] __________________
+tests/test_workflow_routing_hooks.py:264: in test_b5_milestone_revision_and_scope
+    context = facts(callback(project))
+                    ^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:60: in callback
+    check_exit(result, 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b5_milestone_revision_and0/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-I', '-B', '/private/var/folders/x5/8.../test_b5_milestone_revision_and0/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory\n").returncode
+________________ test_b5_milestone_revision_and_scope[missing] _________________
+tests/test_workflow_routing_hooks.py:264: in test_b5_milestone_revision_and_scope
+    context = facts(callback(project))
+                    ^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:60: in callback
+    check_exit(result, 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b5_milestone_revision_and1/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-I', '-B', '/private/var/folders/x5/8.../test_b5_milestone_revision_and1/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory\n").returncode
+_________________ test_b5_milestone_revision_and_scope[stale] __________________
+tests/test_workflow_routing_hooks.py:264: in test_b5_milestone_revision_and_scope
+    context = facts(callback(project))
+                    ^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:60: in callback
+    check_exit(result, 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b5_milestone_revision_and2/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-I', '-B', '/private/var/folders/x5/8.../test_b5_milestone_revision_and2/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory\n").returncode
+_______________ test_b5_milestone_revision_and_scope[duplicate] ________________
+tests/test_workflow_routing_hooks.py:264: in test_b5_milestone_revision_and_scope
+    context = facts(callback(project))
+                    ^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:60: in callback
+    check_exit(result, 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b5_milestone_revision_and3/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-I', '-B', '/private/var/folders/x5/8.../test_b5_milestone_revision_and3/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory\n").returncode
+_________________ test_b5_milestone_revision_and_scope[scope] __________________
+tests/test_workflow_routing_hooks.py:264: in test_b5_milestone_revision_and_scope
+    context = facts(callback(project))
+                    ^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:60: in callback
+    check_exit(result, 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b5_milestone_revision_and4/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-I', '-B', '/private/var/folders/x5/8.../test_b5_milestone_revision_and4/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory\n").returncode
+_________________ test_b5_milestone_revision_and_scope[edited] _________________
+tests/test_workflow_routing_hooks.py:264: in test_b5_milestone_revision_and_scope
+    context = facts(callback(project))
+                    ^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:60: in callback
+    check_exit(result, 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b5_milestone_revision_and5/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-I', '-B', '/private/var/folders/x5/8.../test_b5_milestone_revision_and5/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory\n").returncode
+_________________ test_b5_milestone_revision_and_scope[prose] __________________
+tests/test_workflow_routing_hooks.py:264: in test_b5_milestone_revision_and_scope
+    context = facts(callback(project))
+                    ^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:60: in callback
+    check_exit(result, 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b5_milestone_revision_and6/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-I', '-B', '/private/var/folders/x5/8.../test_b5_milestone_revision_and6/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory\n").returncode
+_____________________ test_b6_event_and_opt_out_isolation ______________________
+tests/test_workflow_routing_hooks.py:278: in test_b6_event_and_opt_out_isolation
+    assert callback(project, event=event) == ""
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:60: in callback
+    check_exit(result, 0)
+tests/test_workflow_routing_setup.py:61: in check_exit
+    assert result.returncode == expected, result.stdout + result.stderr
+E   AssertionError: /opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b6_event_and_opt_out_isol0/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory
+E     
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['/private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python', '-I', '-B', '/private/var/folders/x5/8.../test_b6_event_and_opt_out_isol0/adopter/.devtools/workflow-routing/prompt.py': [Errno 2] No such file or directory\n").returncode
+______________________ test_b7_bounded_output_and_latency ______________________
+tests/test_workflow_routing_hooks.py:301: in test_b7_bounded_output_and_latency
+    output = callback(project, shell=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:56: in callback
+    argv = command(repo, harness) if shell else [sys.executable, "-I", "-B", str(repo / HOOK), harness]
+           ^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:32: in command
+    handler["command"] for group in groups(repo, harness) for handler in group["hooks"]
+                                    ^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_hooks.py:27: in groups
+    return json.loads((repo / FILES[harness]).read_bytes())["hooks"][EVENT]
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12936/test_b7_bounded_output_and_lat0/adopter/.codex/hooks.json'
+____________ test_b8_smoke_grader_rejects_fabricated_or_misbinding _____________
+tests/test_workflow_routing_hooks.py:313: in test_b8_smoke_grader_rejects_fabricated_or_misbinding
+    from workflow_routing.run_hook_smoke import grade
+E   ModuleNotFoundError: No module named 'workflow_routing.run_hook_smoke'
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_hooks.py::test_b1_install_preview_and_byte_stable_reapply[routes0]
+FAILED tests/test_workflow_routing_hooks.py::test_b1_install_preview_and_byte_stable_reapply[routes1]
+FAILED tests/test_workflow_routing_hooks.py::test_b1_install_preview_and_byte_stable_reapply[routes2]
+FAILED tests/test_workflow_routing_hooks.py::test_b1_install_preview_and_byte_stable_reapply[routes3]
+FAILED tests/test_workflow_routing_hooks.py::test_b1_install_preview_and_byte_stable_reapply[routes4]
+FAILED tests/test_workflow_routing_hooks.py::test_b1_install_preview_and_byte_stable_reapply[routes5]
+FAILED tests/test_workflow_routing_hooks.py::test_b2_conflicts_are_read_only[edited]
+FAILED tests/test_workflow_routing_hooks.py::test_b2_conflicts_are_read_only[duplicate]
+FAILED tests/test_workflow_routing_hooks.py::test_b2_conflicts_are_read_only[invalid]
+FAILED tests/test_workflow_routing_hooks.py::test_b2_conflicts_are_read_only[redirected]
+FAILED tests/test_workflow_routing_hooks.py::test_b2_conflicts_are_read_only[drift]
+FAILED tests/test_workflow_routing_hooks.py::test_b2_preserves_existing_and_disabled_handlers
+FAILED tests/test_workflow_routing_hooks.py::test_b3_receipt_bound_upgrade_preserves_lookalike
+FAILED tests/test_workflow_routing_hooks.py::test_b3_interrupted_handler_write_reconverges
+FAILED tests/test_workflow_routing_hooks.py::test_b4_relocatable_command_and_actionable_doctor
+FAILED tests/test_workflow_routing_hooks.py::test_b5_roadmap_binds_state_to_worktree[active]
+FAILED tests/test_workflow_routing_hooks.py::test_b5_roadmap_binds_state_to_worktree[missing]
+FAILED tests/test_workflow_routing_hooks.py::test_b5_roadmap_binds_state_to_worktree[conflicting]
+FAILED tests/test_workflow_routing_hooks.py::test_b5_roadmap_binds_state_to_worktree[ambiguous]
+FAILED tests/test_workflow_routing_hooks.py::test_b5_roadmap_binds_state_to_worktree[sibling]
+FAILED tests/test_workflow_routing_hooks.py::test_b5_milestone_revision_and_scope[bound]
+FAILED tests/test_workflow_routing_hooks.py::test_b5_milestone_revision_and_scope[missing]
+FAILED tests/test_workflow_routing_hooks.py::test_b5_milestone_revision_and_scope[stale]
+FAILED tests/test_workflow_routing_hooks.py::test_b5_milestone_revision_and_scope[duplicate]
+FAILED tests/test_workflow_routing_hooks.py::test_b5_milestone_revision_and_scope[scope]
+FAILED tests/test_workflow_routing_hooks.py::test_b5_milestone_revision_and_scope[edited]
+FAILED tests/test_workflow_routing_hooks.py::test_b5_milestone_revision_and_scope[prose]
+FAILED tests/test_workflow_routing_hooks.py::test_b6_event_and_opt_out_isolation
+FAILED tests/test_workflow_routing_hooks.py::test_b7_bounded_output_and_latency
+FAILED tests/test_workflow_routing_hooks.py::test_b8_smoke_grader_rejects_fabricated_or_misbinding
+30 failed in 11.30s

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend routing setup and its atomic replacement checks with ownership-checked reconciliation of native JSON hook handlers.",
+  "files": [
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "receipts": [
+    "6b394cf45d714a0783e30f6b6629ccfb",
+    "54077ef947d548d38332bdf89b8dacc6"
+  ],
+  "version": 1,
+  "id": "d643ecd0c5394854b5c34c78578110ee"
+}

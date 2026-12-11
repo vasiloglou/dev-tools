@@ -237,6 +237,15 @@ root through `--codex-plugin-root` or `--claude-plugin-root` when needed.
 
 Apply the same arguments with `apply`. Setup owns the delimited routing block,
 the Claude import when it adds one, and `.devtools/workflow-routing.json`.
+It registers one managed `UserPromptSubmit` handler in each enabled harness's
+project hook settings. Keep the companion and receipt under
+`.devtools/workflow-routing/` with those settings. The callback uses
+`DVT_PYTHON` or `python3` (3.11 or newer) and reads workflow state from the
+current worktree. It supplies `unknown` when it cannot establish the state.
+The existing workflow still owns the approval gates.
+In Codex, open the trusted checkout and review new or changed definitions in
+`/hooks`. In Claude Code, trust the checkout and restart the session to reload
+project settings. Doctor verifies configuration. A real prompt verifies execution.
 Keep the rest of the instructions and policy in the adopting repository.
 Roadmap setup and routing setup work in either order. In a fresh clone, deliver
 the selected artifacts, then run `doctor --project .` with the current plugin roots.

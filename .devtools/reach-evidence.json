@@ -3128,6 +3128,23 @@
         "stdout": ""
       }
     },
+    "253e1f5ab8d5235625c1a06f91a023b15760e42fd82f8c70130577b5dd3be5a5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "25623b1203193e077ad3d6f7bcf27eb0a61e9efaa7137fc17e142f0e746287d0": {
       "base": {
         "argv": [
@@ -5678,6 +5695,23 @@
         "stdout": ""
       }
     },
+    "40381c6f0c88cb47b66acac0d15bfff04f756b5470ff15c874399a64b3ed9389": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "418456c50626ede371538e3bb85754a18a0f429d3948cc39cc2969c6a217860e": {
       "base": {
         "argv": [
@@ -6265,6 +6299,23 @@
         "stdout": ""
       },
       "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "476a163d0913471924810cb2ce0c722041d3a7b44ca2bb3ce73cfa16f61d9fad": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder at phase base and head. B2 exercises disabling the last configured harness, removing its owned handler, and reading the disabled configuration in doctor. Fresh setup still requires an active route.",
       "head": {
         "argv": [
           "--check"
@@ -7582,6 +7633,23 @@
         "stdout": ""
       }
     },
+    "5569c112bb45be1a3abb37c4bb8df44ad46092b4f49617fce2ed96e0b52458dd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder at the cumulative base and phase head. The plugin suite verifies shipped artifact selection and phase 2 packages the new hook companions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "559d036dea339f7025f943ed69e23a6d20b48feedcc5c29106077dcb39ceca45": {
       "base": {
         "argv": [
@@ -8101,6 +8169,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5a3c2cff1909853b55d816b5b9a93f1f436847f3ff0e6dcd1d8705028a578e63": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
       "head": {
         "argv": [
           "--check"
@@ -12266,6 +12351,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "84ed419db7a24203aee6c6d6dd0fc7f4742a1988bf1055ff59ea8561c80674b1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
       "head": {
         "argv": [
           "--check"
@@ -16660,6 +16762,23 @@
         "stdout": ""
       }
     },
+    "b758a30571ad8d009ec29d56e43417d52e0a26b280f9add81944c3b4a4b357c9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b78453a5a651cdbdcc00292a1992075ae804f2eed572359468197c0f5a49a0cf": {
       "base": {
         "argv": [
@@ -16822,6 +16941,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.visit. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bafe5c12d3df25d37023c5f1c685e3561e8d8c953383df0ce919f6432085d39f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
       "head": {
         "argv": [
           "--check"
@@ -20145,6 +20281,23 @@
         "stdout": ""
       }
     },
+    "e1e55ca86c361fa6bc69e983f0afcc23a59d381d7ab4d90ffb006783f7b91d08": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder at phase base and head. B2 exercises disabling the last configured harness, removing its owned handler, and reading the disabled configuration in doctor. Fresh setup still requires an active route.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e208e1c3a5cc93f1a6f4671d70ef33f73e845298511d78ec359c6eb09a6e7c0f": {
       "base": {
         "argv": [
@@ -20188,6 +20341,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e283c826f1878136d9d410754406f83ec0887bbae20d7755c3a91b35cea0c3e2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
       "head": {
         "argv": [
           "--check"

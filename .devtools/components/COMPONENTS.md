@@ -37,6 +37,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - bare repository shape: cleanup.scan
 - base behind its upstream: components.index
 - bind worktree phase: coders.capture
+- bind worktree state: routing.prompt
 - branch registration: phase.state
 - build output: cleanup.scan
 - build plugins: plugins.build
@@ -239,6 +240,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - normative document ownership: phase.state
 - normative_for frontmatter: phase.state
 - not current: sync.copies
+- observe milestone record: routing.prompt
 - one script runs another: components.index
 - one-line git answer (one_line): cleanup.scan
 - ontology snapshot: components.ontology
@@ -287,10 +289,12 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - python safety contracts: commits.check
 - qwen coder: phase.coder_pool
 - raise version: plugins.release
+- read prompt hook context: routing.prompt
 - rebuild plugins: plugins.build
 - receipt: sync.copies
 - receipt only: sync.copies
 - reconcile evidence: components.ontology
+- reconcile prompt hook settings: routing.setup
 - record interrupted turn: coders.capture
 - record rounds: coders.attribution
 - recover development tokens: coders.usage
@@ -494,13 +498,22 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-07. Every decoded receipt string must encode as UTF-8. Prior review: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's sentence about git only); does and verbs still true
 
 ### routing.setup
-- does: Preview, apply and diagnose repository workflow routing across the installed Codex and Claude Code delivery routes. Compare effective project settings and planning roots before writing adopter guidance and resolve read-only roadmap intake.
-- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions
+- does: Preview, apply and diagnose repository workflow routing across installed Codex and Claude Code routes. Compare effective settings and planning roots, preserve adopter guidance, resolve roadmap intake and reconcile native prompt hooks using a recoverable ownership receipt.
+- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions, reconcile prompt hook settings
 - status: canonical
-- modules: skills/workflow-routing/scripts/setup.py
+- modules: skills/workflow-routing/scripts/setup.py, skills/workflow-routing/scripts/hook_setup.py
 - uses: (none)
 - used_by: (none)
-- tests: tests/test_workflow_routing_setup.py
+- tests: tests/test_workflow_routing_setup.py, tests/test_workflow_routing_hooks.py
+
+### routing.prompt
+- does: Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Keep prompt text out of the result and return silence outside the configured route.
+- verbs: read prompt hook context, bind worktree state, observe milestone record
+- status: canonical
+- modules: skills/workflow-routing/scripts/prompt.py
+- uses: (none)
+- used_by: (none)
+- tests: tests/test_workflow_routing_hooks.py
 
 ## The component index
 

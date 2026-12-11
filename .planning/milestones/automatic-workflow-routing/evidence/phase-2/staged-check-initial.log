@@ -1,0 +1,2 @@
+checking staged tree
+commit checks could not run: git update-ref: fatal: update_ref failed for ref 'HEAD': cannot update ref 'HEAD': trying to write ref 'HEAD' with nonexistent object 7ba6026f5e2ba1bb62cb5554223c387569109d0a

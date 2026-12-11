@@ -1,0 +1,200 @@
+...............................{"fixture_sha256": "38655c15b038da6c5710d8de85c2796f4428bb01633ad83a667cd23e3c1288a0", "python": "3.12.13", "platform": "darwin", "command": "root=$(git rev-parse --show-toplevel) || exit 0; exec \"${DVT_PYTHON:-python3}\" -I -B \"$root/.devtools/workflow-routing/prompt.py\" codex", "seconds": [0.03773716604337096, 0.03658016584813595, 0.03556012501940131, 0.034455417189747095, 0.03437470877543092, 0.036578459199517965, 0.03579983301460743, 0.03489945828914642, 0.034595082979649305, 0.03637604182586074, 0.038043499924242496, 0.03796183271333575, 0.03710662480443716, 0.037663083989173174, 0.03693187469616532, 0.03674949984997511, 0.0368322916328907, 0.03667891584336758, 0.03754537459462881, 0.03712858306244016], "p95": 0.03796183271333575}
+............................................................................[master (root-commit) d011dc6] fixture
+..................file changed during apply: CLAUDE.md; rerun preview
+codex: plugin dvtp 0.1.90 (explicit)
+update AGENTS.md
+.............applied: {"create": 4}
+4 managed file(s), 0 problem(s)
+..applied: {"create": 1, "keep": 4, "update": 1}
+6 managed file(s), 0 problem(s)
+.devtools/bin/dvt-python: missing
+6 managed file(s), 1 problem(s)
+applied: {"create": 1, "keep": 5}
+refused: .devtools/bin/dvt-python (needs --adopt)
+nothing written; 1 file(s) refused
+.applied: {"create": 4}
+applied: {"keep": 3, "update": 1}
+.refused: tools/one.py (needs --force)
+nothing written; 1 file(s) refused
+applied: {"create": 4}
+tools/one.py: differs from the receipt
+4 managed file(s), 1 problem(s)
+applied: {"keep": 2, "update": 2}
+.refused: tools/one.py (needs --adopt)
+nothing written; 1 file(s) refused
+applied: {"create": 3, "update": 1}
+.applied: {"create": 3, "keep": 1}
+.refused: .claude/skills/demo/SKILL.md (needs --force)
+nothing written; 1 file(s) refused
+applied: {"create": 4}
+applied: {"delete": 1, "keep": 3}
+.applied: {"create": 4}
+applied: {"keep": 4}
+4 managed file(s), 0 problem(s)
+.error: path must be relative and stay inside /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12944/test_destination_outside_the_p0/project: '../outside.py'
+.error: path must be relative and stay inside /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12944/test_destination_outside_the_p1/project: '/tmp/outside.py'
+.applied: {"keep": 4}
+4 managed file(s), 0 problem(s)
+.applied: {"create": 1}
+1 managed file(s), 0 problem(s)
+.error: exclude names files that skills/demo does not ship: ['nope.md']
+.applied: {"create": 4}
+after_apply: touch ran.txt
+applied: {"keep": 4}
+.applied: {"create": 4}
+after_apply: false
+after_apply failed: false
+If the entry that delivered what it runs is no longer in the config, take the line out too.
+the files and the receipt are written; run the command by hand once it works
+4 managed file(s), 0 problem(s)
+..error: /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12944/test_unknown_top_level_key_is_0/project/.devtools.toml: unknown top-level keys: ['surprise']
+.applied: {"create": 4}
+4 managed file(s), 0 problem(s)
+applied: {"keep": 4}
+.error: skills/demo/SKILL.md needs values for: planning_dir
+.error: skills/demo has no token for values: ['planning_dir']
+..applied: {"create": 4}
+4 managed file(s), 0 problem(s)
+....error: skills/flow/process/scripts/tool.py: still TODO in .devtools.toml: tool.settings.json: limit
+...........wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+Git commit checks installed at .devtools/commit-checks/hooks
+....warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+applied: {"create": 77}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+Git commit checks installed at .devtools/commit-checks/hooks
+77 managed file(s), 0 problem(s)
+.warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+applied: {"create": 77}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+Git commit checks installed at .devtools/commit-checks/hooks
+.warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+applied: {"create": 114}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+Git commit checks installed at .devtools/commit-checks/hooks
+GND: gnd 0.7.1; revision match (tested 391db8dea8f0fd488d1e07fce7fae34d3579bb52, observed 391db8dea8f0fd488d1e07fce7fae34d3579bb52, installed distribution direct_url.json)
+.warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+applied: {"create": 77}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+Git commit checks installed at .devtools/commit-checks/hooks
+.warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+applied: {"create": 114}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+Git commit checks installed at .devtools/commit-checks/hooks
+GND: gnd 0.7.1; revision match (tested 391db8dea8f0fd488d1e07fce7fae34d3579bb52, observed 391db8dea8f0fd488d1e07fce7fae34d3579bb52, installed distribution direct_url.json)
+.warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+applied: {"create": 77}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+Git commit checks installed at .devtools/commit-checks/hooks
+.warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+applied: {"create": 114}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+Git commit checks installed at .devtools/commit-checks/hooks
+GND: gnd 0.7.1; revision match (tested 391db8dea8f0fd488d1e07fce7fae34d3579bb52, observed 391db8dea8f0fd488d1e07fce7fae34d3579bb52, installed distribution direct_url.json)
+.warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+applied: {"create": 77}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+Git commit checks installed at .devtools/commit-checks/hooks
+..applied: {"create": 12}
+not taken, and named by a file this project has:
+  skills/milestone/review-pr
+      named by .claude/skills/handle-issue/SKILL.md and 3 more file(s)
+to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, add its path to `declined` there
+..applied: {"create": 2}
+.warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+applied: {"create": 3}
+not taken, and named by a file this project has:
+  skills/milestone/review-pr
+      named by .claude/skills/handle-issue/SKILL.md
+to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, add its path to `declined` there
+...........applied: {"create": 2}
+.warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+applied: {"create": 2}
+not taken, and named by a file this project has:
+  agents
+      named by .claude/skills/process-phase/references/notes.md
+  skills/phase/pytest/phase_selection.py
+      named by .claude/skills/process-phase/references/notes.md
+to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, add its path to `declined` there
+.warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+applied: {"create": 3}
+..........wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+Git commit checks installed at .devtools/commit-checks/hooks
+GND: gnd 0.7.1; revision match (tested 391db8dea8f0fd488d1e07fce7fae34d3579bb52, observed 391db8dea8f0fd488d1e07fce7fae34d3579bb52, installed distribution direct_url.json)
+.wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+Git commit checks installed at .devtools/commit-checks/hooks
+....applied: {"create": 1}
+not taken, and named by a file this project has:
+  skills/milestone/process-phase
+      named by .claude/skills/review-pr/SKILL.md
+to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one, add its path to `declined` there
+..applied: {"create": 12}
+.......................applied: {"create": 1}
+..wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+Git commit checks installed at .devtools/commit-checks/hooks
+applied: {"create": 77}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+......applied: {"create": 2}
+note: dev-tools here is 2 commit(s) behind origin/main: delivering origin/main at c47c016; the checkout is not changed (git pull in /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12944/test_an_export_ignore_attribut0/clone updates it)
+..applied: {"create": 1}
+note: dev-tools here is 1 commit(s) behind origin/main: delivering origin/main at 810ff84; the checkout is not changed (git pull in /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12944/test_tar_umask_does_not_change0/clone updates it)
+.........applied: {"create": 1}
+1 managed file(s), 0 problem(s)
+note: dev-tools here is 1 commit(s) behind origin/main: delivering origin/main at 784d21e; the checkout is not changed (git pull in /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12944/test_a_run_that_reads_the_upst0/clone updates it)
+note: dev-tools here is 1 commit(s) behind origin/main: delivering origin/main at 784d21e; the checkout is not changed (git pull in /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12944/test_a_run_that_reads_the_upst0/clone updates it)
+.........warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+applied: {"create": 114}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+Git commit checks installed at .devtools/commit-checks/hooks
+GND: gnd 0.7.1; revision match (tested 391db8dea8f0fd488d1e07fce7fae34d3579bb52, observed 391db8dea8f0fd488d1e07fce7fae34d3579bb52, installed distribution direct_url.json)
+.warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+applied: {"create": 77}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+wrote docs/components/COMPONENTS.md: add one entry per component, then run `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/components_index.py write`
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+Git commit checks installed at .devtools/commit-checks/hooks
+.applied: {"create": 1, "keep": 114}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+The manual invocation is present in /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12944/test_example_sync_preserves_ex0/adopter/.git/hooks/pre-commit
+GND: gnd 0.7.1; revision match (tested 391db8dea8f0fd488d1e07fce7fae34d3579bb52, observed 391db8dea8f0fd488d1e07fce7fae34d3579bb52, installed distribution direct_url.json)
+warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+.applied: {"create": 1, "keep": 77}
+after_apply: .devtools/bin/dvt-python scripts/components_index.py write
+after_apply: .devtools/bin/dvt-python .devtools/commit-checks/scripts/install.py --after-sync
+The manual invocation is present in /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12944/test_example_sync_preserves_ex1/adopter/.git/hooks/pre-commit
+warning: the dev-tools files this project takes have uncommitted changes; the dev-tools commit does not identify what is delivered
+.applied: {"create": 1}
+applied: {"update": 1}
+.refused: .github/workflows/components-check.yml (needs --force)
+nothing written; 1 file(s) refused
+applied: {"create": 1}
+...............................................checking staged tree
+skip: component index not installed
+skip: project rule checker not installed
+skip: phase branch checker not installed
+.checking staged tree
+skip: component index not installed
+skip: project rule checker not installed
+skip: phase branch checker not installed
+..
+327 passed in 105.81s (0:01:45)

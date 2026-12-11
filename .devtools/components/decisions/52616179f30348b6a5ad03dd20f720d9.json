@@ -1,0 +1,13 @@
+{
+  "action": "new",
+  "reason": "Use the phase.state formats and milestone record contract in a bounded portable callback. The existing phase CLI and usage capture have distinct responsibilities and are not portable prompt adapters.",
+  "files": [
+    "skills/workflow-routing/scripts/prompt.py"
+  ],
+  "receipts": [
+    "d28546970d814e4d8051d25d89a9d5f4",
+    "54077ef947d548d38332bdf89b8dacc6"
+  ],
+  "version": 1,
+  "id": "52616179f30348b6a5ad03dd20f720d9"
+}

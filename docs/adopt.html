@@ -644,6 +644,17 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>.claude/skills/</code> for Claude Code. Routing setup owns its delimited
     block, the import it adds and <code>.devtools/workflow-routing.json</code>.
     The adopting repository owns the remaining instructions and project policy.</p>
+  <p>Setup registers one <code>UserPromptSubmit</code> handler per enabled
+    harness in <code>.codex/hooks.json</code> or <code>.claude/settings.json</code>.
+    Keep the hook settings with the companion and ownership receipt under
+    <code>.devtools/workflow-routing/</code>. The callback runs with
+    <code>DVT_PYTHON</code> or <code>python3</code> (3.11 or newer) and reads
+    the current worktree. Ambiguous state appears as <code>unknown</code>.
+    The owning workflow still controls the approval gates.</p>
+  <p>Open the trusted checkout in Codex and review new or changed definitions
+    in <code>/hooks</code>. In Claude Code, trust the checkout and restart the
+    session to reload project settings. Doctor verifies the files. Observe a
+    real prompt to verify execution.</p>
   <p>For noninteractive Claude Code (<code>claude -p</code>), use
     <code>--allowedTools</code> before <code>--</code> and the prompt. For a synced
     phase 1 inspection, grant <code>Skill(route-roadmap-phase)</code> and

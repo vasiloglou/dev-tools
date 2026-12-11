@@ -144,7 +144,8 @@ def test_a2_preserves_existing_instructions_hooks_and_planning(
     original = "# House rules\n\nPreserve this paragraph and its whitespace.  \n"
     write(project, "AGENTS.md", original)
     write(project, "CLAUDE.md", "# Claude guidance\n\n@AGENTS.md\n")
-    for path in (".codex/hooks.json", ".claude/settings.json", ".github/workflows/check.yml"):
+    hook_files = {Path(".codex/hooks.json"), Path(".claude/settings.json")}
+    for path in (*hook_files, ".github/workflows/check.yml"):
         write(project, path, "{}\n")
     write(project, ".planning/decisions.md", "# Already approved\n")
     write(project, ".git/hooks/pre-commit", "#!/bin/sh\nexit 0\n")
@@ -152,7 +153,9 @@ def test_a2_preserves_existing_instructions_hooks_and_planning(
     check_exit(setup(project, "apply", *args), ANSWERS["A2"]["apply"])
     after = snapshot(project)
     for name, value in before.items():
-        if name != Path("AGENTS.md"):
+        if name in hook_files and after[name] != value:
+            assert set(json.loads(after[name][1])["hooks"]) == {"UserPromptSubmit"}
+        elif name != Path("AGENTS.md"):
             assert after[name] == value, name
     assert original.encode() in after[Path("AGENTS.md")][1]
     assert (project / ".git/hooks/pre-commit").read_text() == "#!/bin/sh\nexit 0\n"

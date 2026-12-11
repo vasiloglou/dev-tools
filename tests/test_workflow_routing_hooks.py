@@ -1,0 +1,348 @@
+"""Approved Gate B corpus. Native model turns are collected separately."""
+import hashlib
+import json
+import math
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from test_workflow_routing_setup import (
+    ENTRY, check_exit, install, project, setup, snapshot, write,
+)
+
+HOOK = ".devtools/workflow-routing/prompt.py"
+RECEIPT = ".devtools/workflow-routing/hooks.json"
+FILES = {"codex": ".codex/hooks.json", "claude": ".claude/settings.json"}
+EVENT = "UserPromptSubmit"
+OTHER = {"type": "command", "command": "printf 'unrelated hook'"}
+
+
+def groups(repo, harness):
+    return json.loads((repo / FILES[harness]).read_bytes())["hooks"][EVENT]
+
+
+def command(repo, harness):
+    matches = [
+        handler["command"] for group in groups(repo, harness) for handler in group["hooks"]
+        if HOOK in handler.get("command", "")
+    ]
+    assert len(matches) == 1
+    return matches[0]
+
+
+def git(repo, *args):
+    return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
+
+
+def commit(repo, subject, record=None):
+    git(repo, "add", "--all")
+    message = ["-m", subject]
+    if record:
+        message.extend(["-m", "Record: " + record])
+    git(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+        "commit", "-q", "--allow-empty", *message)
+
+
+def callback(repo, harness="codex", *, cwd=None, event=None, shell=False):
+    cwd = cwd or repo
+    if event is None:
+        event = {"cwd": str(cwd), "hook_event_name": EVENT, "prompt": "PRIVATE-PROMPT-CANARY"}
+    argv = command(repo, harness) if shell else [sys.executable, "-I", "-B", str(repo / HOOK), harness]
+    message = event if isinstance(event, str) else json.dumps(event)
+    result = subprocess.run(argv, shell=shell, cwd=cwd, input=message, text=True,
+                            capture_output=True, timeout=2.5)
+    check_exit(result, 0)
+    assert result.stderr == ""
+    return result.stdout
+
+
+def facts(output):
+    assert len(output.encode()) <= 2048
+    envelope = json.loads(output)
+    assert set(envelope) == {"hookSpecificOutput"}
+    payload = envelope["hookSpecificOutput"]
+    assert set(payload) == {"hookEventName", "additionalContext"}
+    assert payload["hookEventName"] == EVENT
+    context = json.loads(payload["additionalContext"])
+    assert context["source"] == "dev-tools/workflow-routing"
+    return context
+
+
+def roadmap(repo):
+    write(repo, ".planning/STATE.md", '---\ncurrent_phase: "01"\nphase_status: context_approved\n---\nPRIVATE-PLAN-CANARY\n')
+    write(repo, ".planning/ROADMAP.md", "## Phase 1: PRIVATE-PLAN-CANARY\n- **Status:** context_approved\n")
+
+
+@pytest.mark.parametrize("routes", [
+    ("plugin", "plugin"), ("sync", "sync"), ("plugin", "sync"),
+    ("sync", "plugin"), ("plugin", "disabled"), ("disabled", "sync"),
+])
+def test_b1_install_preview_and_byte_stable_reapply(project, install, routes):
+    args, _ = install("phase", *routes)
+    before = snapshot(project)
+    check_exit(setup(project, "preview", *args), 0)
+    assert snapshot(project) == before
+    check_exit(setup(project, "apply", *args), 0)
+    for harness, delivery in zip(FILES, routes, strict=True):
+        if delivery == "disabled":
+            assert not (project / FILES[harness]).exists()
+        else:
+            assert len(groups(project, harness)) == 1
+            installed = command(project, harness)
+            assert str(project) not in installed
+            assert "plugins/cache" not in installed
+    assert (project / HOOK).is_file()
+    before = snapshot(project)
+    output = setup(project, "apply", *args)
+    check_exit(output, 0)
+    assert "update " not in output.stdout
+    assert snapshot(project) == before
+
+
+@pytest.mark.parametrize("variant", ["edited", "duplicate", "invalid", "invalid_json", "redirected", "drift"])
+def test_b2_conflicts_are_read_only(project, install, tmp_path, variant):
+    args, _ = install("phase", "plugin", "plugin")
+    check_exit(setup(project, "apply", *args), 0)
+    path = project / FILES["claude"]
+    if variant == "drift":
+        (project / HOOK).write_text("# adopter change\n")
+    elif variant == "redirected":
+        path.rename(tmp_path / "outside.json")
+        path.symlink_to(tmp_path / "outside.json")
+    elif variant == "invalid":
+        path.write_text('{"hooks":{"Stop":false}}')
+    elif variant == "invalid_json":
+        path.write_text('{"hooks":{},"settings":NaN}')
+    else:
+        data = json.loads(path.read_text())
+        rules = data["hooks"][EVENT]
+        if variant == "edited":
+            rules[0]["hooks"][0]["timeout"] = 10
+        else:
+            rules.append(rules[0])
+        path.write_text(json.dumps(data))
+    before = snapshot(project)
+    result = setup(project, "apply", *args)
+    assert result.returncode in (1, 2), result.stdout
+    assert FILES["claude"] in result.stderr or HOOK in result.stderr
+    assert snapshot(project) == before
+
+
+def test_b2_preserves_existing_and_disabled_handlers(project, install):
+    args, _ = install("phase", "plugin", "sync")
+    initial = {"hooks": {EVENT: [{"hooks": [OTHER]}], "Stop": [{"hooks": [OTHER]}]}, "extra": ["keep"]}
+    for path in FILES.values():
+        write(project, path, json.dumps(initial))
+    check_exit(setup(project, "apply", *args), 0)
+    for harness, path in FILES.items():
+        current = json.loads((project / path).read_bytes())
+        assert current["hooks"][EVENT][0] == initial["hooks"][EVENT][0]
+        assert current["hooks"]["Stop"] == initial["hooks"]["Stop"]
+        assert current["extra"] == initial["extra"]
+        command(project, harness)
+    codex = (project / FILES["codex"]).read_bytes()
+    check_exit(setup(project, "apply", *args, "--claude", "disabled"), 0)
+    assert json.loads((project / FILES["claude"]).read_bytes()) == initial
+    assert (project / FILES["codex"]).read_bytes() == codex
+
+
+def test_b2_disabling_last_harness_removes_its_owned_entry(project, install):
+    args, _ = install("phase", "plugin", "disabled")
+    initial = {"hooks": {"Stop": [{"hooks": [OTHER]}]}}
+    path = write(project, FILES["codex"], json.dumps(initial))
+    check_exit(setup(project, "apply", *args), 0)
+    disable = ("--workflow", "phase", "--codex", "disabled")
+    check_exit(setup(project, "apply", *disable), 0)
+    assert json.loads(path.read_bytes()) == initial
+    assert callback(project) == ""
+    before = snapshot(project)
+    check_exit(setup(project, "apply", *disable), 0)
+    check_exit(setup(project, "doctor"), 0)
+    assert snapshot(project) == before
+
+
+@pytest.mark.parametrize("legacy_delivery", ["project", "versioned"])
+def test_b3_receipt_bound_upgrade_preserves_lookalike(project, install, tmp_path, legacy_delivery):
+    args, _ = install("phase", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    receipt = project / RECEIPT
+    managed = project / FILES["codex"]
+    state, settings = (json.loads(path.read_bytes()) for path in (receipt, managed))
+    group, = settings["hooks"][EVENT]
+    prior = tmp_path / "cache/dvt/dvtp/0.1.89/skills/workflow-routing/scripts/prompt.py"
+    path = HOOK if legacy_delivery == "project" else shlex.quote(str(prior))
+    stale = f"python3 -I -B {path} codex"
+    group["hooks"][0]["command"] = stale
+    state["current"]["handlers"]["codex"] = group
+    lookalike = {"hooks": [{"type": "command", "command": stale + " --adopter-option"}]}
+    settings["hooks"][EVENT].insert(0, lookalike)
+    receipt.write_text(json.dumps(state))
+    managed.write_text(json.dumps(settings))
+    check_exit(setup(project, "apply", *args), 0)
+    assert groups(project, "codex")[0] == lookalike
+    assert groups(project, "codex")[1]["hooks"][0]["command"] != stale
+    before = snapshot(project)
+    check_exit(setup(project, "apply", *args), 0)
+    assert snapshot(project) == before
+
+
+def test_b3_interrupted_handler_write_reconverges(project, install):
+    args, _ = install("phase", "plugin", "plugin")
+    interrupt = """
+import os, runpy, sys
+from pathlib import Path
+replace = os.replace
+def fail(source, target):
+    if Path(target).parts[-2:] == (".claude", "settings.json"):
+        raise OSError("fixture interruption before Claude handler write")
+    return replace(source, target)
+os.replace = fail
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+    attempt = subprocess.run([sys.executable, "-c", interrupt, str(ENTRY), "apply", "--project",
+                              str(project), *args], cwd=project, text=True, capture_output=True)
+    assert attempt.returncode == 2 and "fixture interruption" in attempt.stderr
+    check_exit(setup(project, "apply", *args), 0)
+    for harness in FILES:
+        command(project, harness)
+
+
+def test_b4_relocatable_command_and_actionable_doctor(project, install, tmp_path):
+    args, roots = install("phase", "plugin", "plugin")
+    check_exit(setup(project, "apply", *args), 0)
+    roadmap(project)
+    commit(project, "Fixture setup")
+    clone = tmp_path / "fresh clone"
+    git(tmp_path, "clone", "-q", str(project), str(clone))
+    moved = project.rename(tmp_path / "moved checkout")
+    for checkout in (clone, moved):
+        folder = checkout / "nested"
+        folder.mkdir()
+        for harness in FILES:
+            assert facts(callback(checkout, harness, cwd=folder, shell=True))["phase"] == "01"
+        report = setup(checkout, "doctor", *roots)
+        check_exit(report, 0)
+        for token in ("/hooks", "restart", "execution"):
+            assert token in report.stdout
+    (clone / HOOK).unlink()
+    result = setup(clone, "doctor", *roots)
+    check_exit(result, 1)
+    assert HOOK in result.stderr and "apply" in result.stderr
+    shutil.rmtree(roots[1])
+    result = setup(moved, "doctor", *roots)
+    assert result.returncode != 0 and "plugin" in result.stderr
+
+
+@pytest.mark.parametrize("variant", ["active", "missing", "conflicting", "ambiguous", "sibling"])
+def test_b5_roadmap_binds_state_to_worktree(project, install, tmp_path, variant):
+    args, _ = install("phase", "sync", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    roadmap(project)
+    if variant == "missing":
+        (project / ".planning/STATE.md").unlink()
+    elif variant == "conflicting":
+        write(project, ".planning/ROADMAP.md", "## Phase 2: Other\n- **Status:** not_started\n")
+    elif variant == "ambiguous":
+        path = project / ".planning/STATE.md"
+        path.write_text(path.read_text().replace("---\nPRIVATE", 'current_phase: "02"\n---\nPRIVATE'))
+    elif variant == "sibling":
+        commit(project, "Fixture setup")
+        sibling = tmp_path / "sibling"
+        git(project, "worktree", "add", "-q", "-b", "sibling", str(sibling))
+        write(sibling, ".planning/STATE.md", "---\ncurrent_phase: 02\nphase_status: not_started\n---\n")
+        write(sibling, ".planning/ROADMAP.md", "## Phase 2: Other\n- **Status:** not_started\n")
+        assert facts(callback(sibling))["phase"] == "02"
+        assert callback(project, event={"cwd": str(sibling), "hook_event_name": EVENT, "prompt": ""}) == ""
+    context = facts(callback(project))
+    assert context["workflow"] == "phase"
+    assert context["phase"] == ("01" if variant in ("active", "sibling") else "unknown")
+    assert context["gate"] == ("context_approved" if variant in ("active", "sibling") else "unknown")
+
+
+@pytest.mark.parametrize("variant", ["bound", "missing", "stale", "duplicate", "scope", "edited", "prose"])
+def test_b5_milestone_revision_and_scope(project, install, variant):
+    args, _ = install("milestone", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    record = ".planning/milestones/example/013-phase-2.md"
+    write(project, record, "---\nmilestone: example\nstation: phase-2\nscope: phase-2\n"
+          "gate:\n  command: 'fixture'\n  exit: 0\n---\nPRIVATE-PLAN-CANARY\n")
+    if variant == "duplicate":
+        write(project, record.replace("013", "014"), (project / record).read_text())
+    subject = "feat(phase-1): fixture" if variant == "scope" else "feat(phase-2): fixture"
+    commit(project, subject, record if variant not in ("missing", "prose") else None)
+    if variant == "stale":
+        commit(project, "chore: advance")
+    elif variant == "edited":
+        (project / record).write_text("Approved in prose\n")
+    context = facts(callback(project))
+    assert context["workflow"] == "milestone"
+    assert context["phase"] == ("phase-2" if variant == "bound" else "unknown")
+    assert context["gate"] == ("recorded" if variant == "bound" else "unknown")
+    if variant == "bound":
+        assert context["milestone"] == "example"
+        assert context["revision"] == git(project, "rev-parse", "HEAD")
+
+
+def test_b6_event_and_opt_out_isolation(project, install, tmp_path):
+    args, _ = install("phase", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    roadmap(project)
+    before = snapshot(project)
+    malformed = ["{}", "{", "[]", {"cwd": str(project), "hook_event_name": "Stop", "prompt": ""},
+                 {"cwd": str(project), "hook_event_name": EVENT, "prompt": []}]
+    for event in malformed:
+        assert callback(project, event=event) == ""
+    assert callback(project, "claude") == ""
+    assert "CANARY" not in callback(project)
+    assert snapshot(project) == before
+    unrelated = tmp_path / "unrelated"
+    unrelated.mkdir()
+    git(unrelated, "init", "-q")
+    shutil.copytree(project / Path(HOOK).parent, unrelated / Path(HOOK).parent)
+    assert callback(unrelated) == ""
+    # An in-flight command or copied companion cannot lend its configuration to another root.
+    assert callback(project, cwd=unrelated) == ""
+
+
+def test_b7_bounded_output_and_latency(project, install):
+    args, _ = install("phase", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    roadmap(project)
+    fixture_digest = hashlib.sha256(
+        (project / ".planning/STATE.md").read_bytes() + (project / ".planning/ROADMAP.md").read_bytes()
+    ).hexdigest()
+    readings = []
+    for _ in range(20):
+        started = time.monotonic()
+        output = callback(project, shell=True)
+        readings.append(time.monotonic() - started)
+        assert facts(output)["phase"] == "01"
+    p95 = sorted(readings)[math.ceil(0.95 * len(readings)) - 1]
+    print(json.dumps({"fixture_sha256": fixture_digest, "python": sys.version.split()[0],
+                      "platform": sys.platform, "command": command(project, "codex"),
+                      "seconds": readings, "p95": p95}))
+    assert p95 <= 1.0
+    assert max(readings) <= 2.0
+
+
+def test_b8_smoke_grader_rejects_fabricated_or_misbinding():
+    from workflow_routing.run_hook_smoke import grade
+
+    valid = {"case": "opted-in", "native_hook_starts": 1, "routing_results": 1,
+             "coexisting_results": 1, "submit_hook_starts": 2, "before_model": True, "exit": 0,
+             "worktree_matches": True, "context_matches": True}
+    assert grade(valid)
+    for name, wrong in [("native_hook_starts", 0), ("routing_results", 0), ("routing_results", 2),
+                        ("coexisting_results", 0), ("before_model", False),
+                        ("worktree_matches", False), ("context_matches", False), ("exit", 1)]:
+        assert not grade({**valid, name: wrong})
+    assert not grade({"model_response": "All hooks ran successfully"})
+    unrelated = {**valid, "case": "unrelated", "routing_results": 0, "native_hook_starts": 0, "submit_hook_starts": 1}
+    assert grade(unrelated)
+    assert not grade({**unrelated, "routing_results": 1})

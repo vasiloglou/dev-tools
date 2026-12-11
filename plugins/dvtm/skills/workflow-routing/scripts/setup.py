@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import runpy
 import stat
 import subprocess
 import sys
@@ -26,7 +27,7 @@ ROUTE_SKILLS = {
     "phase": ("process-phase", "workflow-routing", "route-roadmap-phase"),
     "milestone": ("process-phase", "workflow-routing", "start-milestone", "process-milestone"),
 }
-MIN_ROUTING_VERSION = (0, 1, 89)
+MIN_ROUTING_VERSION = (0, 1, 90)
 PHASE_DELIVERY_PATHS = {"skill_roots", "agents_dir", "process_skill", "capabilities_script"}
 PHASE_SHARED_PATHS = {"planning_dir", "acceptance_dir", "golden_dir", "components_catalog", "capabilities_target"}
 
@@ -87,8 +88,7 @@ def read_config(root):
     if (set(value) != {"version", "workflow", "delivery"} or type(value["version"]) is not int
             or value["version"] != 1 or value["workflow"] not in tuple(NAMESPACES)
             or not isinstance(routes, dict) or set(routes) != set(DISCOVERY)
-            or any(item not in DELIVERY for item in routes.values())
-            or all(item == "disabled" for item in routes.values())):
+            or any(item not in DELIVERY for item in routes.values())):
         raise InvalidInput(f"invalid workflow routing schema: {SETTINGS}")
     return value
 
@@ -105,7 +105,7 @@ def chosen_config(root, args):
         name: getattr(args, name) or (previous["delivery"][name] if previous else "disabled")
         for name in DISCOVERY
     }
-    if all(value == "disabled" for value in routes.values()):
+    if not previous and all(value == "disabled" for value in routes.values()):
         raise Conflict("select at least one active harness")
     return {"version": 1, "workflow": args.workflow, "delivery": routes}
 
@@ -175,7 +175,7 @@ def sync_install(root, harness, workflow):
 
 def route_files(workflow, harness):
     yield from (f"{name}/SKILL.md" for name in ROUTE_SKILLS[workflow])
-    yield "workflow-routing/scripts/setup.py"
+    yield from (f"workflow-routing/scripts/{name}.py" for name in ("setup", "hook_setup", "prompt"))
     yield "process-phase/scripts/review_tool.py"
     if workflow == "milestone":
         yield "process-phase/references/routing-planning-root.md"
@@ -402,36 +402,55 @@ def configure(root, args):
     config = chosen_config(root, args)
     routes = active_routes(root, config, args)
     agents, claude = render_guidance(root, config, routes, before["AGENTS.md"][0], before["CLAUDE.md"][0])
-    after = {
-        "AGENTS.md": agents,
-        "CLAUDE.md": claude,
-        SETTINGS: (json.dumps(config, indent=2, sort_keys=True) + "\n").encode(),
-    }
+    hooks = runpy.run_path(str(Path(__file__).with_name("hook_setup.py")))
+    try:
+        locations, observed, changes, transition, final = hooks["plan"](
+            root, config, routes, original, doctor=args.action == "doctor",
+        )
+    except ValueError as error:
+        raise Conflict(str(error)) from error
+    receipt = hooks["RECEIPT"]
+    paths.update(locations)
+    before.update(observed)
+    after = {"AGENTS.md": agents, "CLAUDE.md": claude, **changes,
+             SETTINGS: (json.dumps(config, indent=2, sort_keys=True) + "\n").encode(),
+             receipt: final}
+    changed = [(name, content) for name, content in after.items() if content != before[name][0]]
     if args.action == "doctor":
-        for name in ("AGENTS.md", "CLAUDE.md"):
-            if before[name][0] != after[name]:
-                raise Conflict(f"routing instructions need reconciliation in {name}")
+        if changed:
+            name, _ = changed[0]
+            raise Conflict(f"routing setup needs reconciliation in {name}; rerun preview and apply")
         for harness, (_, policy, _, _) in routes.items():
-            print(f"{harness}: policy {policy.relative_to(root)}")
-        print(f"{config['workflow']} routing is configured; prompt hooks are a later phase")
+            print(f"{harness}: policy {policy.relative_to(root)}; UserPromptSubmit configured, "
+                  f"execution and trust unverified. To activate, {hooks['ACTIVATION'][harness]}.")
+        state = "configured" if routes else "disabled for both harnesses"
+        print(f"{config['workflow']} routing is {state}")
         return
     if args.action == "apply":
         for name, path in paths.items():
             if original(path) != before[name]:
                 raise Conflict(f"file changed during apply: {name}; rerun preview")
-    for name, content in after.items():
-        if content == before[name][0]:
-            continue
+        if final != before[receipt][0] and transition != before[receipt][0]:
+            changed.insert(sum(name in ("AGENTS.md", "CLAUDE.md") for name, _ in changed),
+                           (receipt, transition))
+    for name, content in changed:
         if args.action == "preview":
             previous = before[name][0].decode("utf-8", errors="backslashreplace").splitlines()
             proposed = content.decode("utf-8", errors="backslashreplace").splitlines()
             for line in difflib.unified_diff(previous, proposed, f"a/{name}", f"b/{name}", n=0):
                 print(line, end="" if line.endswith("\n") else "\n")
             continue
+        if name in locations:
+            try:
+                hooks["checked_path"](root, name)
+            except ValueError as error:
+                raise Conflict(str(error)) from error
         if original(paths[name]) != before[name]:
             raise Conflict(f"file changed during apply: {name}; rerun preview")
         print(f"update {name}")
         atomic_write(paths[name], content, before[name][1])
+        if name == receipt and content == transition:
+            before[name] = original(paths[name])
 
 
 def inspect_route(root, args):

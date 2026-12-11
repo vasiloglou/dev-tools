@@ -1,0 +1,42 @@
+{
+  "before_model": false,
+  "case": "opted-in",
+  "coexisting_results": 1,
+  "complete": false,
+  "context_matches": true,
+  "exit": 1,
+  "first_model_event": null,
+  "fixture_sha256": "f217df0970697fbcabfd36b4b7d3bcfec85061248ea69f058f6ebedf65d91da8",
+  "fixture_unchanged": true,
+  "harness": "codex",
+  "native_evidence": [
+    {
+      "completed": 14,
+      "kind": "coexisting",
+      "started": 12
+    },
+    {
+      "completed": 15,
+      "context_matches": true,
+      "expected_facts": {
+        "gate": "not_started",
+        "phase": "01",
+        "source": "dev-tools/workflow-routing",
+        "workflow": "phase",
+        "worktree": "eef8d23ce794b00c"
+      },
+      "kind": "routing",
+      "started": 13,
+      "worktree_matches": true
+    }
+  ],
+  "native_hook_starts": 1,
+  "native_stream_sha256": "90ca05746ac68fd1c5e2c71de16aca6bc697031e7c2656003be2deddf0bb4fac",
+  "routing_results": 1,
+  "status": "environment-blocked",
+  "submit_hook_starts": 2,
+  "transport_observed": true,
+  "trusted_fixture_handlers": 2,
+  "version": "codex-cli 0.174.0",
+  "worktree_matches": true
+}

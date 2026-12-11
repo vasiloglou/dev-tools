@@ -1,0 +1,3 @@
+# Claude Code submit-event transport preflight
+
+On December 11, Claude Code 2.1.337 returned its weekly account limit for an unrelated prompt. A separate controlled submit callback in a disposable repository nevertheless produced a native hook_started and hook_response pair before the limit. The native debug log reported that UserPromptSubmit provided additionalContext. The command loaded the disposable project settings explicitly with --settings, --setting-sources project and --include-hook-events. This establishes that local callbacks can be observed despite the account limit. It is not the product smoke test and makes no claim about automatic project trust or a model answer.
