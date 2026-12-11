@@ -1,6 +1,6 @@
 # Phase 1 · Build a replay oracle for revision delivery
 
-Awaiting the plan gate and delegated spec ruling. No implementation is authorized yet.
+Approved by delegated ruling (auto=true) on 2026-12-11 after 001-plan. D1 and D2 confirmed. Scope limited to the R1 test assets.
 
 ## 2. Provenance
 
