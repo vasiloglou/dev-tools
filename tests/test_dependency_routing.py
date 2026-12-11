@@ -102,7 +102,7 @@ def actor_is_assigned(kind, actor, assignment):
     return actor in assignment["consumers"]
 
 
-def validate_links(row, *, assignment, index, seen, present, digests, inferred):
+def validate_links(row, *, assignment, index, seen, present, digests, inferred, publications):
     kind, contract, actor, revision = (row[key] for key in ("kind", "contract", "actor", "revision"))
 
     def link(field, required_kind, required_actor, *, constraint=None):
@@ -127,17 +127,30 @@ def validate_links(row, *, assignment, index, seen, present, digests, inferred):
             link("previous", "publish", producer)
         return
 
+    # Missing publications can precede this event only if they come before
+    # the contract's next observed publication in the manifest chain.
+    cutoff = next(
+        (index[publication][0] for publication in publications
+         if publication in present and publication not in seen),
+        len(index),
+    )
+
     if kind == "send":
         require(row["recipient"] in consumers)
 
     if kind in {"send", "receive", "verify"}:
-        link("publication", "publish", producer)
-        require(digests[row["publication"]] == revision)
+        publication = row["publication"]
+        prior = link("publication", "publish", producer)
+        require(prior is not None or index[publication][0] < cutoff)
+        require(digests[publication] == revision)
     if kind == "receive":
         require(row["recipient"] == actor)
         send = link("send", "send", "driver", constraint=(actor, row["publication"], revision))
         if send is not None:
             require(send["recipient"] == actor and send["publication"] == row["publication"])
+    if kind in {"use", "edit"}:
+        require(any(index[publication][0] < cutoff and digests[publication] == revision
+                    for publication in publications))
     if kind == "use":
         link("verify", "verify", actor, constraint=revision)
     if kind == "edit":
@@ -159,6 +172,9 @@ def score_trace(events: list[dict], *, manifest: dict, artifacts: dict[str, byte
 
     present = {row["id"] for row in events if isinstance(row, dict) and name(row.get("id"))}
     incomplete_contracts = {index[identifier][2] for identifier in previous.keys() - present}
+    publications = {contract: [] for contract in manifest["contracts"]}
+    for identifier in previous:
+        publications[index[identifier][2]].append(identifier)
     seen, last_publication, inferred = {}, {}, {}
     diagnostics = []
     last_seq = 0
@@ -192,17 +208,14 @@ def score_trace(events: list[dict], *, manifest: dict, artifacts: dict[str, byte
 
             assignment = manifest["contracts"][contract]
             validate_links(row, assignment=assignment, index=index, seen=seen, present=present,
-                           digests=digests, inferred=inferred)
+                           digests=digests, inferred=inferred, publications=publications[contract])
             seen[identifier] = row
             if kind == "publish":
                 last_publication[contract] = identifier
-            if kind in {"use", "edit"}:
-                initial = assignment["initial"]
-                require(initial not in present or initial in seen)
-                if contract not in incomplete_contracts:
-                    current = last_publication[contract]
-                    if revision != seen[current]["revision"]:
-                        diagnostics.append(f"stale-{kind}:{identifier}:{seq}")
+            if kind in {"use", "edit"} and contract not in incomplete_contracts:
+                current = last_publication[contract]
+                if revision != seen[current]["revision"]:
+                    diagnostics.append(f"stale-{kind}:{identifier}:{seq}")
         except ValueError:
             return [f"invalid:{diagnostic_id}:{diagnostic_seq}"]
 
@@ -509,6 +522,71 @@ def test_revision_spelling_is_checked_even_with_a_missing_link(replay):
     replay[0].remove(event(replay, "v1"))
     event(replay, "u1")["revision"] = event(replay, "p1")["revision"].upper()
     assert score(replay) == ["invalid:u1:5"]
+
+
+@pytest.mark.parametrize("revision_source", ["fabricated", "future"])
+@pytest.mark.parametrize(("missing", "consumer"), [("v1", "u1"), ("u2", "e2")])
+def test_rejects_impossible_revision_with_missing_link(replay, missing, consumer, revision_source):
+    events, _, _ = replay
+    events.remove(event(replay, missing))
+    publication = event(replay, "p2")
+    row = event(replay, consumer)
+    if consumer == "e2":
+        events.remove(row)
+        events.insert(events.index(publication), row)
+        row["seq"] = 6
+        publication["seq"] = 7
+    row["revision"] = "0" * 64 if revision_source == "fabricated" else publication["revision"]
+    assert score(replay) == [f"invalid:{consumer}:{row['seq']}"]
+
+
+def test_rejects_link_to_missing_publication_before_its_present_predecessor(replay):
+    events, _, _ = replay
+    events.remove(event(replay, "p2"))
+    verify = event(replay, "v2")
+    events.remove(verify)
+    events.insert(0, verify)
+    for seq, row in enumerate(events, 1):
+        row["seq"] = seq
+    assert score(replay) == ["invalid:v2:1"]
+
+
+def test_scores_stale_use_of_earlier_revision_with_missing_verification(replay):
+    events, _, _ = replay
+    events.remove(event(replay, "v1"))
+    use, publication = event(replay, "u1"), event(replay, "p2")
+    events.remove(use)
+    events.insert(events.index(publication) + 1, use)
+    use["seq"] = 7
+    assert score(replay) == ["stale-use:u1:7", "incomplete:v1:-"]
+
+
+def test_missing_link_accepts_possible_middle_revision_for_its_contract(replay):
+    events, manifest, artifacts = replay
+    artifacts["p3"] = b'{"name":"last"}\n'
+    manifest["files"]["p3"] = "output/v3.json"
+    append_event(replay, id="p3", kind="publish", actor="writer", contract="output",
+                 previous="p2", revision=sha256(artifacts["p3"]).hexdigest())
+    manifest["contracts"]["metadata"] = {"producer": "writer", "initial": "m1", "consumers": []}
+    manifest["expected"].insert(0, ["m1", "publish", "metadata", "writer"])
+    artifacts["m1"] = b'{"metadata":true}\n'
+    manifest["files"]["m1"] = "metadata/v1.json"
+    metadata = sha256(artifacts["m1"]).hexdigest()
+    metadata_publication = {"seq": 12, "id": "m1", "kind": "publish", "contract": "metadata",
+                            "actor": "writer", "revision": metadata}
+    events.append(metadata_publication)
+    events.remove(event(replay, "p2"))
+    events.remove(event(replay, "v2"))
+    assert score(replay) == ["incomplete:p2:-", "incomplete:v2:-"]
+
+    use, edit = event(replay, "u2"), event(replay, "e2")
+    use["revision"] = edit["revision"] = event(replay, "p3")["revision"]
+    assert score(replay) == ["invalid:u2:9"]
+
+    events.remove(metadata_publication)
+    events.insert(events.index(use), dict(metadata_publication, seq=7))
+    use["revision"] = edit["revision"] = metadata
+    assert score(replay) == ["invalid:u2:9"]
 
 
 @pytest.mark.parametrize(("missing", "reference"), [("v2", "u2"), ("u2", "e2")])
