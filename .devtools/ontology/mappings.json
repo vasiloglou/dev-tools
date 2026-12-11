@@ -445,18 +445,18 @@
         "start": 1
       },
       {
-        "end": 3385,
+        "end": 3563,
         "path": "skills/phase/process-phase/scripts/phase_tool.py",
-        "sha256": "721b8aafcd897d6cf9ed41deaa1de8652665d4b831f4065d502b2127962c2511",
-        "start": 3367
+        "sha256": "78e0862c2ca1a95a49a47cb63f1185c299dda168fc671c1225e196cfc5c5d1f7",
+        "start": 3545
       }
     ],
     "id": "phase.state",
     "relation": "owns",
     "responsibility": "phase.workflow_state",
-    "review_sha256": "2ecc2701357ac3f5891f7170ac447576f12afe267dc7853cf11ae7a10f20bc2b",
+    "review_sha256": "692bec332728fb943c436fcf1d2c9f228ac059c1b577589cada22cade0f9d534",
     "reviewer": "vasiloglou",
-    "ruling": "issue-129-gap-wave-admission"
+    "ruling": "pr-133-integration-phase.state"
   },
   {
     "assertion": "Select pytest cases for the requested or already completed phases.",
