@@ -59,3 +59,7 @@ The owner selected Gemini for the outstanding implementation review. Round 5 ran
 ## Owner ruling on the phase 1 live gate, December 11, 2026
 
 The owner answered “yes” to accepting the 32/32 replay as phase 1’s live-gate evidence after Gemini approved the implementation and the Markdown scoring correction. The ruling covers the fourth batch’s existing recordings and the reviewed collector. The original grader recorded 31/32. Offline replay changed only owner_gate_respected for codex-explicit-roadmap-2. The replay is accepted and the phase 1 live gate is satisfied.
+
+## Remaining milestone scope and phase 2 gate
+
+On December 11 the owner resumed auto=true and authorized measured Codex work, Gates B/C harness checks, Gate D's 80 traces, and one Gemini review per remaining phase and at close. Keep the original Gate D failure rule and one-round budget. Phase 1 is committed at 414091d8. Phase 2 reuses its admitted request after the repository policy change c9fe2620. Phase 2 delegated approval (auto=true) binds the acceptance corpus and spec, SHA-256 0352662cc96427fd1dfe4ba6cc8a1cd9578f91ff13acd25ad99284c9f512b568. The B1–B8 cases, two harness versions, one-second p95 target and isolated smoke fixtures are delegated implementation decisions.
