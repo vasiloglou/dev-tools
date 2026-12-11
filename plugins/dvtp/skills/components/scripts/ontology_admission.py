@@ -102,15 +102,32 @@ def verify_review(policy: dict, mapping: dict, reviewed: dict[str, bytes]) -> No
 
 
 def verify(root: Path, state: Path, exporter: Path, identity: str) -> dict:
+    """Verify the committed admission inputs or record a current owner grace period."""
     revision = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
     if git(root, "status", "--porcelain", "--untracked-files=no"):
         raise Pending("the selected Git checkout has tracked changes")
     policy_raw = tracked_bytes(root, revision, POLICY)
     policy = object_json(policy_raw)
     policy_sha = digest(policy_raw)
-    if policy.get("format") != FORMAT or not isinstance(policy.get("repository"), str) or not policy["repository"]:
+    if not isinstance(policy.get("repository"), str) or not policy["repository"]:
         raise Pending("missing or incompatible owner policy")
     today = datetime.now(timezone.utc).date()
+    grace_format = "devtools-ontology-grace/1"
+    if policy.get("format") == grace_format:
+        if any(not isinstance(policy.get(key), str) or not policy[key].strip() for key in ("owner", "reason")):
+            raise Pending("the ontology grace policy requires an owner and reason")
+        valid_until = policy.get("valid_until")
+        if not isinstance(valid_until, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", valid_until):
+            raise Pending("the ontology grace policy requires a valid_until date (YYYY-MM-DD)")
+        if date.fromisoformat(valid_until) < today:
+            raise Pending("the ontology grace has expired")
+        return {
+            "inputs": {"format": grace_format, "repository": identity, "revision": revision,
+                       "policy_sha256": policy_sha},
+            "grace": {key: policy[key] for key in ("owner", "reason", "valid_until")},
+        }
+    if policy.get("format") != FORMAT:
+        raise Pending("missing or incompatible owner policy")
     if policy.get("valid_until") and date.fromisoformat(policy["valid_until"]) < today:
         raise Pending("the owner policy has expired")
     prefixes, included, tracked = selected_scope(root, policy)
@@ -264,10 +281,17 @@ def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
             if previous.get("status") != "admitted":
                 publish(path, encode(pending))
             return pending, 3
+        receipt_sha = digest(encode(receipt))
+        grace = receipt.get("grace")
         if previous.get("status") == "admitted":
-            return dict(previous, reuse=True, current_receipt_sha256=digest(encode(receipt))), 0
+            result = dict(previous, reuse=True, current_receipt_sha256=receipt_sha)
+            if grace:
+                result["current_grace"] = grace
+            return result, 0
         status = "authorized" if request.get("workflow") else "admitted"
-        result = dict(request, status=status, receipt_sha256=digest(encode(receipt)))
+        result = dict(request, status=status, receipt_sha256=receipt_sha)
+        if grace:
+            result["grace"] = grace
         publish(path, encode(result))
         return result, 0
 

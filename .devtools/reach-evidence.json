@@ -3825,6 +3825,23 @@
         "stdout": ""
       }
     },
+    "2bb3d0274467606e1cc05a037cfd8e9a187de3dde13e9b91e0ddaa2c57251dd9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on both revisions. The grace regression separately checks fresh and repeated admission.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2c322b00ef6d039eecc8580d86725181f2ab38e3b2e36beac5c0cc7c9de90fb1": {
       "base": {
         "argv": [
@@ -18649,6 +18666,23 @@
         "stdout": ""
       }
     },
+    "cf37d111006718143bee075c6db90034ccd2f2db9572d423dc0803c17d5d749e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on both revisions. The grace regression separately checks request status and confirmation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cf8eb2a4c82ddfc36a1e46d81ee3a7ed82603a36dc60f025a44a34fb16258529": {
       "base": {
         "argv": [
@@ -19695,6 +19729,23 @@
         "stdout": ""
       },
       "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "db969b5bf6788ad108b197e9403784b1136182dd6a4d5d000920853b02ef0a2b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on both revisions. The grace regression separately checks committed policy validation and expiry.",
       "head": {
         "argv": [
           "--check"

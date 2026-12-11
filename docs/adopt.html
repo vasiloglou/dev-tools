@@ -613,7 +613,8 @@ paper.scan:run  unseen / possible</pre>
 <section id="ontology-admission"><div class="wrap">
   <h2>Verify the ontology before a new start</h2>
   <p>The phase tool uses ontology admission for repositories that opt in by committing a policy. The milestone workflow uses the admission command delivered by the components skill. Commit <code>.devtools/ontology-policy.json</code>, covering every tracked path with either a source scope or a justified exclusion. Define the reviewer identities the project owner authorizes. Source ownership records need independent committed rulings. A populated project with missing or stale evidence stays pending.</p>
-  <p>Release 0.1.84 includes the admission and snapshot scripts in the components skill of both plugins. Refresh the <code>dvt</code> marketplace and update dvtp or dvtm. For a synced project, update the components skill and use the script paths recorded in <code>.devtools-receipt.json</code>. The owner still supplies the policy, mappings and independent committed rulings.</p>
+  <p>Release 0.1.84 includes the admission and snapshot scripts in the components skill of both plugins. Refresh the <code>dvt</code> marketplace and update dvtp or dvtm. For a synced project, update the components skill and use the script paths recorded in <code>.devtools-receipt.json</code>.</p>
+  <p>Projects preparing their ontology can commit an <a href="ontology.html#grace">owner grace policy</a> with an expiry date.</p>
   <p>Use Python 3.11 or newer and Git. These examples use the phase sync layout under <code>scripts/</code>. The milestone sample keeps the scripts under <code>.claude/skills/components/scripts/</code>. With a plugin, use its <code>skills/components/scripts/</code> path and run from the project root.</p>
   <pre>python3 scripts/ontology_admission.py --root . start --kind milestone --target release
 python3 scripts/ontology_admission.py --root . start --kind phase --target 01

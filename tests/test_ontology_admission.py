@@ -12,6 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMAT = "devtools-ontology-admission/1"
+PHASE_TOOL = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
 
 
 def encoded(data):
@@ -20,6 +21,68 @@ def encoded(data):
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def test_committed_ontology_grace_allows_workflow_start_until_it_expires(tmp_path):
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True)
+
+    def commit():
+        git("add", ".")
+        git("-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-qm", "owner policy")
+
+    def run(*args, expected=0):
+        result = subprocess.run([sys.executable, str(args[0]), "--root", str(tmp_path), *args[1:]],
+                                capture_output=True, text=True)
+        assert result.returncode == expected, result.stdout + result.stderr
+        return json.loads(result.stdout)
+
+    git("init", "-q", "-b", "main")
+    (tmp_path / "core.py").write_text("def core():\n    pass\n")
+    commit()
+    policy = tmp_path / ".devtools/ontology-policy.json"
+    policy.parent.mkdir()
+    grace = {"owner": "Maintainer", "reason": "Prepare the initial source census", "valid_until": "2099-12-31"}
+    policy_data = {"format": "devtools-ontology-grace/1", "repository": "fixture", **grace}
+    policy.write_bytes(encoded(policy_data))
+    setup = (PHASE_TOOL, "--format", "json", "setup")
+    assert run(*setup, expected=3)["error"]["code"] == "ONTOLOGY_PENDING"
+    assert not (tmp_path / ".planning").exists()
+
+    commit()
+    assert run(*setup)["ok"]
+    tool = PHASE_TOOL.parents[2] / "components/scripts/ontology_admission.py"
+    milestone = ("--kind", "milestone", "--target", "phase-roadmap")
+    admitted = run(tool, "status", *milestone)
+    assert admitted["status"] == "admitted"
+    assert admitted["artifact"] == ".planning/STATE.md"
+    assert admitted["grace"] == grace
+    assert run(tool, "start", *milestone)["current_grace"] == grace
+    assert not (tmp_path / ".git/dvt-ontology/verified.json").exists()
+    assert not list((tmp_path / ".git/dvt-ontology").glob("snapshot-*.json"))
+
+    selected = ("--kind", "phase", "--target", "02")
+    policy.write_bytes(encoded(dict(policy_data, valid_until="2001-01-01")))
+    commit()
+    assert "grace has expired" in run(tool, "start", *selected, expected=3)["reason"]
+    assert "grace has expired" in run(tool, "start", *milestone, expected=3)["reason"]
+
+    policy.write_bytes(encoded(dict(policy_data, reason=" ")))
+    commit()
+    assert "owner and reason" in run(tool, "resume", *selected, expected=3)["reason"]
+
+    policy.write_bytes(encoded(dict(policy_data, valid_until=None)))
+    commit()
+    assert "requires a valid_until date" in run(tool, "resume", *selected, expected=3)["reason"]
+
+    policy.write_bytes(encoded({
+        "format": FORMAT, "repository": "fixture", "sources": ["core.py"],
+        "exclusions": {".devtools": "policy", ".planning": "planning", "AGENTS.md": "workflow pointer"},
+        "mappings": ".devtools/mappings.json",
+    }))
+    commit()
+    assert "expected a tracked regular file: .devtools/mappings.json" in (
+        run(tool, "resume", *selected, expected=3)["reason"])
 
 
 @pytest.mark.parametrize("delivery", ["dvtm", "synced"])
