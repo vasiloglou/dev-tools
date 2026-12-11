@@ -1,0 +1,1 @@
+{"lookups": [{"fact_type": "rostered", "bindings": {"person": "Ada"}, "role_types": {"person": "person"}, "error": "[Errno 2] No such file or directory: 'fixtures/nonexistent.json'"}], "transition_report": null, "status": "unavailable", "diagnostic": "provider_exception", "detail": "provider_exception"}

@@ -1,0 +1,9 @@
+{
+  "cwd": "app",
+  "argv": [
+    "python",
+    "../control/evaluate.py"
+  ],
+  "exit": 0,
+  "expected": 0
+}

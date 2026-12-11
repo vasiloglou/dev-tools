@@ -487,10 +487,10 @@
     ],
     "evidence": [
       {
-        "end": 272,
+        "end": 274,
         "path": "devtools/build_plugins.py",
-        "sha256": "ed896a1c27985fb06db97c0e707799d04b32961ef2ab47c3f34f5937b77fdf23",
-        "start": 265
+        "sha256": "38f5073e05b84af010f3c9997b2e706de41d962cf84d143ad9cfdee7994e9155",
+        "start": 267
       },
       {
         "end": 7,
@@ -508,9 +508,9 @@
     "id": "plugins.build",
     "relation": "owns",
     "responsibility": "plugins.artifact_generation",
-    "review_sha256": "5d72e18618181776298d84cfab9288bb4f2882159d520d8a00aff3f534d8b43f",
+    "review_sha256": "0c9265d64e6afb2b00900e585586577cdae7aa065a5e9df0efc081a3de417fd7",
     "reviewer": "vasiloglou",
-    "ruling": "bootstrap-plugins.build-1"
+    "ruling": "gnd-application-skill-plugins.build"
   },
   {
     "assertion": "Bump the shipped plugin version and tag and publish a verified release.",

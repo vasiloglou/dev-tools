@@ -1,0 +1,125 @@
+{
+  "$defs": {
+    "scalar": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "additionalProperties": false,
+      "properties": {
+        "enrolled": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "person": {
+                "$ref": "#/$defs/scalar"
+              }
+            },
+            "required": [
+              "person"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "entry": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "person": {
+                "$ref": "#/$defs/scalar"
+              }
+            },
+            "required": [
+              "person"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "rostered": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "person": {
+                "$ref": "#/$defs/scalar"
+              }
+            },
+            "required": [
+              "person"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "instances": {
+      "additionalProperties": false,
+      "properties": {
+        "person": {
+          "items": {
+            "$ref": "#/$defs/scalar"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "population": {
+      "additionalProperties": false,
+      "properties": {
+        "covers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "label": {
+          "enum": [
+            "conforming",
+            "boundary",
+            "violating"
+          ]
+        },
+        "model": {
+          "type": "string"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "agent-output",
+            "synthetic",
+            "fixture"
+          ]
+        }
+      },
+      "required": [
+        "model",
+        "source"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "population",
+    "facts"
+  ],
+  "type": "object"
+}

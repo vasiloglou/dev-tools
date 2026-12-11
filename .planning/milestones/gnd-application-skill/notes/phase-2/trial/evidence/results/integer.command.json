@@ -1,0 +1,16 @@
+{
+  "cwd": "app",
+  "argv": [
+    "python",
+    "-c",
+    "from service.badge import main; raise SystemExit(main(provider_factory=lambda path: lambda *, person: 1))",
+    "--native",
+    "fixtures/native.json",
+    "--person",
+    "Ada",
+    "--roster",
+    "fixtures/active.json"
+  ],
+  "exit": 2,
+  "expected": 2
+}

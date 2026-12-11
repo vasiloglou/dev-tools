@@ -1,0 +1,12 @@
+generated project for model.orm.yaml -> service
+  model/__init__.py [derived] created
+  model/tools.py [derived] created
+  artifacts/model.projection.schema.json [derived] created
+  artifacts/model.verbalization.txt [derived] created
+  artifacts/model.applicable.json [derived] created
+  artifacts/model.artifacts.json [derived] created
+  SKILL.md [derived] created
+  architecture.contract.yaml [extension] created
+  test_architecture_smoke_entry.py [extension] created
+  references/gnd-model-notes.md [extension] created
+  pyproject.toml [extension] created

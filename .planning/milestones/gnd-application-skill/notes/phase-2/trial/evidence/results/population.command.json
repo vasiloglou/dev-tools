@@ -1,0 +1,14 @@
+{
+  "cwd": "app",
+  "argv": [
+    "gnd",
+    "verify",
+    "model.orm.yaml",
+    "fixtures/native.json",
+    "--no-extraction",
+    "--format",
+    "json"
+  ],
+  "exit": 0,
+  "expected": 0
+}
