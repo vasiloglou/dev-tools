@@ -1,0 +1,1 @@
+{"lookups": [{"fact_type": "rostered", "bindings": {"person": "Ada"}, "role_types": {"person": "person"}, "error_type": "SystemExit", "error": "0"}], "transition_report": null, "status": "unavailable", "diagnostic": "provider_exception", "detail": "provider_exception", "diagnostics": "opening roster\n{\"entry\":{\"person\":\"Ada\"}}\n17\n"}

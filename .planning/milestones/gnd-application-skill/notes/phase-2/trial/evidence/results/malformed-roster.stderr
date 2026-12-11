@@ -1,0 +1,1 @@
+{"lookups": [{"fact_type": "rostered", "bindings": {"person": "Ada"}, "role_types": {"person": "person"}, "error_type": "ValueError", "error": "Expected an array of person names"}], "transition_report": null, "status": "unavailable", "diagnostic": "provider_exception", "detail": "provider_exception"}

@@ -42,7 +42,7 @@ later fix leaves an earlier failing commit visible in that range.
    run `claude --plugin-dir plugins/dvtm` after `uv run --no-project --python 3.11 python devtools/build_plugins.py`.
 
 4. **Open a pull request against `main`.** Say what changed and why, and link the issue
-   if there is one. One purpose per pull request. The phase PR runs one Linux job that checks the generated plugins, component index and commit range. Run the tests for your changes locally. GitHub runs the full suite on Linux 3.11, Linux 3.14 and macOS 3.14 when a numbered milestone close record or a change to `.github/workflows/gates.yml` reaches `main`. Use `devtools/ci_local.sh` to reproduce a milestone-close failure locally.
+   if there is one. One purpose per pull request. The phase PR runs one Linux job that checks the generated plugins, component index, milestone admission and commit range. Changes to governed files must include current ownership evidence and reviewed rulings. Run the tests for your changes locally. GitHub runs the full suite on Linux 3.11, Linux 3.14 and macOS 3.14 when a numbered milestone close record or a change to `.github/workflows/gates.yml` reaches `main`. Use `devtools/ci_local.sh` to reproduce a milestone-close failure locally.
 5. **Review.** You may be asked for changes before it is merged.
 
 ## dev-tools is developed with dev-tools

@@ -168,3 +168,7 @@ dest = ".claude/skills/review-panel"
 [[sync]]
 source = "skills/workflow-routing"
 dest = ".claude/skills/workflow-routing"
+
+[[sync]]
+source = "skills/gnd-application"
+dest = ".claude/skills/gnd-application"

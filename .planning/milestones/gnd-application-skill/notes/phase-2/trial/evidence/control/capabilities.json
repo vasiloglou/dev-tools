@@ -1,0 +1,6 @@
+{
+  "roster": {
+    "inputs": {"person": "String"},
+    "output": "Boolean"
+  }
+}

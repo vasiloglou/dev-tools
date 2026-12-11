@@ -37,6 +37,7 @@
     "skills/dev-takeover/agents/openai.yaml": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
     "skills/disk-cleanup/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
     "skills/disk-cleanup/agents/openai.yaml": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
+    "skills/gnd-application/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
     "skills/handle-issue/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
     "skills/handle-issue/agents/openai.yaml": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
     "skills/milestone/process-milestone/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",

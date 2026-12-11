@@ -1,0 +1,65 @@
+{
+  "files": [
+    {
+      "ownership": "derived",
+      "relpath": "SKILL.md",
+      "sha256": "893928151ba3b7894212c5d86f49c98c1bc0a549184bbedf1a5658705a4e7c10"
+    },
+    {
+      "ownership": "extension",
+      "relpath": "architecture.contract.yaml",
+      "sha256": "f66ec0855d3f924daab52dbe7b0e602cfae8ab6932c95527eacd10eb87754d7f"
+    },
+    {
+      "ownership": "derived",
+      "relpath": "artifacts/model.applicable.json",
+      "sha256": "ef57af2fb0e9d5819b2fd4d55cbed0a70b84b572fbfb6b4e6bd9414ce9708ed7"
+    },
+    {
+      "ownership": "derived",
+      "relpath": "artifacts/model.artifacts.json",
+      "sha256": "a4ce3bf9905ae282cb317be63dda9645b02127b3b600362bd989a78b976248f0"
+    },
+    {
+      "ownership": "derived",
+      "relpath": "artifacts/model.projection.schema.json",
+      "sha256": "a6094b5b924d7ded6568c094a8ffe9a7fc66e3bdb6cde426c5246e970b3523eb"
+    },
+    {
+      "ownership": "derived",
+      "relpath": "artifacts/model.verbalization.txt",
+      "sha256": "ee3898a8b7b066a09a1a71fefcdb905bfdcd0fccf1433999078190827ad0105d"
+    },
+    {
+      "ownership": "derived",
+      "relpath": "model/__init__.py",
+      "sha256": "5682562a866104dbd78aae391b11aab2324795cd9dd359daa0f211667d9945be"
+    },
+    {
+      "ownership": "derived",
+      "relpath": "model/tools.py",
+      "sha256": "36dfb8a7eae923dc0996e0f26846e832b09ddbcc8a81ddec9a9406f4f321e522"
+    },
+    {
+      "ownership": "extension",
+      "relpath": "pyproject.toml",
+      "sha256": "817d7f0ecd1d799028b9f818b20fb463ab69040a98081f04326afab890ab0f9f"
+    },
+    {
+      "ownership": "extension",
+      "relpath": "references/gnd-model-notes.md",
+      "sha256": "03dd905ce20f8b5113c60a7668dd811ed714b23d1de8a25883c5109a0c57f625"
+    },
+    {
+      "ownership": "extension",
+      "relpath": "test_architecture_smoke_entry.py",
+      "sha256": "b7497b3b7de0a04c781be88610305b34ae40a81202ce897a5c2b5b630537f6ed"
+    }
+  ],
+  "gnd_version": "0.7.1",
+  "manifest_version": 1,
+  "model": {
+    "path": "model.orm.yaml",
+    "sha256": "1ff3649bc46306b3d8f44f46c361561c5b59afa338c01c61b5ba358070ca8eeb"
+  }
+}
