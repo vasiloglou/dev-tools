@@ -186,11 +186,12 @@ def test_empty_admission_and_forged_marker(tmp_path, monkeypatch):
     root = tmp_path / "repo"
     root.mkdir()
     subprocess.run(["git", "init", "-q", str(root)], check=True)
-    tool = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
-    missing = subprocess.run([sys.executable, str(tool), "--root", str(root), "--format", "json", "setup"],
+    tool = ROOT / "plugins/dvtp/skills/components/scripts/ontology_admission.py"
+    missing = subprocess.run([sys.executable, str(tool), "--root", str(root), "start",
+                              "--kind", "phase", "--target", "1"],
                              capture_output=True, text=True)
     assert missing.returncode == 3
-    assert json.loads(missing.stdout)["error"]["code"] == "ONTOLOGY_PENDING"
+    assert json.loads(missing.stdout)["status"] == "pending"
     assert not (root / ".planning").exists()
     install_empty_policy(root)
     state = root / ".git/dvt-ontology"
@@ -232,3 +233,72 @@ def test_empty_admission_and_forged_marker(tmp_path, monkeypatch):
                     "commit", "-qm", "change the reviewed empty census"], check=True)
     refused, exit_code = operate(root, scripts / "components_index.py", "start", "phase", "different-census")
     assert exit_code == 3 and "ruling must list every tracked path" in refused["reason"]
+
+
+@pytest.mark.parametrize("with_policy", [False, True])
+def test_complete_does_not_admit_the_next_phase(tmp_path, with_policy):
+    root = tmp_path / "repo"
+    root.mkdir()
+    subprocess.run(["git", "init", "-qb", "main", str(root)], check=True)
+    tool = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
+    admission = ROOT / "plugins/dvtp/skills/components/scripts/ontology_admission.py"
+
+    def phase(*args):
+        result = subprocess.run([sys.executable, str(tool), "--root", str(root), "--format", "json", *args],
+                                capture_output=True, text=True)
+        return result.returncode, json.loads(result.stdout)
+
+    def admission_state(target):
+        out = subprocess.check_output([sys.executable, str(admission), "--root", str(root), "status",
+                                       "--kind", "phase", "--target", target], text=True)
+        return json.loads(out)["status"]
+
+    # A failed pre-upgrade start can leave an ontology ID and a pending request.
+    pending = subprocess.run([sys.executable, str(admission), "--root", str(root), "start",
+                              "--kind", "phase", "--target", "13.7"], capture_output=True)
+    assert pending.returncode == 3
+    assert admission_state("13.7") == "pending"
+    code, env = phase("setup")
+    assert code == 0, env
+    planning = root / ".planning"
+    (planning / "ROADMAP.md").write_text("""# Roadmap
+
+## Phase 06.16: Earlier optional work
+- **Slug:** earlier
+- **Status:** not_started
+- **Depends on:** none
+
+## Phase 13.5: Current work
+- **Slug:** current
+- **Status:** verified
+- **Depends on:** none
+
+## Phase 13.7: Owner-selected next phase
+- **Slug:** selected
+- **Status:** not_started
+- **Depends on:** 13.5
+""")
+    state = planning / "STATE.md"
+    lines = state.read_text().splitlines()
+    state.write_text("\n".join('current_phase: "13.5"' if line.startswith("current_phase:") else
+                                "phase_status: verified" if line.startswith("phase_status:") else line
+                                for line in lines) + "\n")
+    (planning / "DECISIONS.md").write_text("| DEC-001 | Activate phase 13.7 |\n")
+    if with_policy:
+        (root / ".devtools").mkdir()
+        (root / ".devtools/ontology-policy.json").write_text("{}\n")
+    subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+                    "commit", "-qm", "verified phase with a selectable successor"], check=True)
+
+    code, env = phase("complete", "--phase", "13.5")
+    assert code == 0 and "13.5" in env["data"]["completed_phases"], env
+    assert admission_state("06.16") == "absent"
+    code, env = phase("activate", "--phase", "13.7", "--dec", "DEC-001")
+    if with_policy:
+        assert code == 3 and env["error"]["code"] == "ONTOLOGY_PENDING", env
+        assert 'current_phase: "06.16"' in state.read_text()
+    else:
+        assert code == 0 and env["data"]["phase_status"] == "not_started", env
+        assert 'current_phase: "13.7"' in state.read_text()
+    assert admission_state("13.7") == "pending"
