@@ -1,0 +1,19 @@
+{
+  "ids": ["goal", "schema-v1", "legacy-failure", "schema-v2", "worker-v3", "approval", "replay-started", "replay-finished", "retry-failure", "decode-claim", "decode-gate", "cache-finding", "resume"],
+  "current": {"sync-adapter": "schema-v2", "delivery-worker": "worker-v3"},
+  "references": {
+    "goal": {"path": "evidence/goal.txt", "digest": "1d64a6fe6b5a30de63f83e57693aecf45af6ff866108c2d9733c89c6ac102934"},
+    "schema-v1": {"path": "evidence/schema-v1.txt", "digest": "0a8da8a5379d3fd33a8ffb335960b8eb9c0d92d1594aff9b6872bd24a2da164b"},
+    "legacy-failure": {"path": "evidence/legacy-failure.txt", "digest": "4395dcff61e074f4ffc2c20e3f99ba79262aeb851b26c220c4f8cf301283a0c3"},
+    "schema-v2": {"path": "evidence/schema-v2.txt", "digest": "65a2ba05f4d0bd8d1caee828dc6dcc2ea881d867bdd6f8945ca3524d533e3b9e"},
+    "worker-v3": {"path": "evidence/worker-v3.txt", "digest": "237916445024e680e17f80aa81c55a83ce90017e6da2ba9aaf0db915ae76d05b"},
+    "approval": {"path": "evidence/approval.txt", "digest": "08c1ab66c136eaf685665d78a973b2ffb8f40b428d395a9f1493e555f7442990"},
+    "replay-started": {"path": "evidence/replay-started.txt", "digest": "c77732f0f9d19a37fd689688de2df38359abc1f39972ab8758bbf25ea9189378"},
+    "replay-finished": {"path": "evidence/replay-finished.txt", "digest": "ae6dcd4226e6e03baa25ba3fffc9e8a6a950093f0aa988b62a170bec5df200f7"},
+    "retry-failure": {"path": "evidence/retry-failure.txt", "digest": "40aa3d8e6bc2b476d2a413cf04fff11571b63f5c82738bb9c4710bbb09bfbbe4"},
+    "decode-claim": {"path": "evidence/decode-claim.txt", "digest": "c55003b283b16df6af3a1fd0f3047c71960b1f5cca8fbfbe85d7e9a566cceebe"},
+    "decode-gate": {"path": "evidence/decode-gate.txt", "digest": "bc6f9f577fdfc26320a0458028371d5dfdbe3fc112a134f87494a4d07a033e7e"},
+    "cache-finding": {"path": "evidence/cache-finding.txt", "digest": "d97c1ba1a6436e77a53754214bb4e7b30a4521cad9b8a3a9d29df35a051c0cfe"},
+    "resume": {"path": "evidence/resume.txt", "digest": "16348412acc91be9991f912c9a946ab6e550005df21189ebcfca46346ba703ff"}
+  }
+}

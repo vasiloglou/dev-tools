@@ -1,0 +1,1 @@
+The import owner approved a dry run against the QA ledger only. Keep writeback disabled. A separate owner ruling is required to upload the reconciliation or run against production.

@@ -1,0 +1,1 @@
+09:04 UTC. INV-204 accepted the January snapshot and is queued behind the tenant index rebuild. The ledger and currency lookup are loaded, but the worker has read zero invoice rows.
