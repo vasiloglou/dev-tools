@@ -15912,6 +15912,23 @@
         "stdout": ""
       }
     },
+    "af224a5c987fa367d1cb1bcbc1c9932457a53ca242455e30fe6e692a9f0fd34c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The coauthor mapping check now accepts historical tool names for read-only attribution. Replay plugin consistency on both revisions. The coder tests exercise the executable settings path, including explicit tool restrictions and the retired name.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "af3b746923d715a1322775cdf20e9a32c3bc77de87454b6bbfc3f8e216f38606": {
       "base": {
         "argv": [
