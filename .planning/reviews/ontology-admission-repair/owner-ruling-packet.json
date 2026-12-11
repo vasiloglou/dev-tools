@@ -1,0 +1,69 @@
+{
+  "base": "11efc328170f0e27810aa8da9ad9e56aa326ef58",
+  "proposals": [
+    {
+      "mapping": {
+        "assertion": "Reconcile component snapshots and verify independently reviewed ownership before starting governed work.",
+        "author": "codex",
+        "components": [
+          "components.ontology"
+        ],
+        "evidence": [
+          {
+            "end": 7,
+            "path": "devtools/ontology_snapshot.py",
+            "sha256": "9a5cf7ce6b946629e6f289b5e214756fbc6bbc9715d191448448e8b08bed2cdb",
+            "start": 1
+          },
+          {
+            "end": 102,
+            "path": "skills/components/scripts/ontology_admission.py",
+            "sha256": "752af301bc57de8b44b561b2182466772a0573fbb939aba798fd3ae99787073c",
+            "start": 96
+          },
+          {
+            "end": 137,
+            "path": "skills/components/scripts/ontology_snapshot.py",
+            "sha256": "52319ff1370dfeb48fc61ed3f3619aa91aefc564b1710e550d130dee99fad176",
+            "start": 130
+          }
+        ],
+        "id": "components.ontology",
+        "relation": "owns",
+        "responsibility": "components.ontology_admission",
+        "reviewer": "vasiloglou",
+        "ruling": "repair-components.ontology-11efc328"
+      },
+      "mapping_sha256": "9eca87447e4388f38f32f05d98d3bda2b5fdba669e5ff142c4b0a4e703d4c73d"
+    },
+    {
+      "mapping": {
+        "assertion": "Maintain phase state, approval gates, approved plan sets, and wave admission and acceptance evidence.",
+        "author": "codex",
+        "components": [
+          "phase.state"
+        ],
+        "evidence": [
+          {
+            "end": 6,
+            "path": "skills/phase/process-phase/scripts/gates.json",
+            "sha256": "7c5977ae516642b14caa3fa1f50660511bd6c1eff7297eba8804577e505837a7",
+            "start": 1
+          },
+          {
+            "end": 682,
+            "path": "skills/phase/process-phase/scripts/phase_tool.py",
+            "sha256": "f933fbb6c0fd3c9547ecab1642514be85eedda7290b49cd14929b159f1b5d888",
+            "start": 676
+          }
+        ],
+        "id": "phase.state",
+        "relation": "owns",
+        "responsibility": "phase.workflow_state",
+        "reviewer": "vasiloglou",
+        "ruling": "repair-phase.state-11efc328"
+      },
+      "mapping_sha256": "3f04ba02434a979d62c409357fb5278b243ba120c5cfc065cce76f4f76b95878"
+    }
+  ]
+}
