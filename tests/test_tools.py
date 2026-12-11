@@ -4544,13 +4544,15 @@ def test_approved_phase_can_register_added_plan_and_finish(project):
     pytest.param("docs/components", "overwrite", id="overwrite-bound-receipt"),
     pytest.param("docs/components", "existing", id="identical-bound-receipt"),
     pytest.param("docs/components", "omitted", id="omitted-bound-receipt"),
+    pytest.param("docs/components", "unbound", id="unbound-searched-receipt"),
 ])
 def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_case):
     first = planned(project)
     catalog = project / docs_dir
     if docs_dir != "docs/components":
         shutil.copytree(project / "docs/components", catalog)
-    index_settings(project, docs_dir=docs_dir, require_search=True)
+    # Issue #132: without require_search, approval binds no receipt; the searched: line names it.
+    index_settings(project, docs_dir=docs_dir, require_search=receipt_case != "unbound")
 
     plugin_settings = project / ".devtools/components_index.settings.json"
     plugin = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
@@ -5163,6 +5165,90 @@ def test_supervisor_relock_allows_wave_restart_and_next_wave(project):
     test.write_text("# missing re-lock\n")
     commit(project)
     assert phase(project,"wave-start","01","2","--restart")[0] == 1
+
+
+@pytest.mark.parametrize("case", ["candidate", "supervisor", "unknown-dec", "created", "history",
+                                  "phase-field", "stale-hash", "other-phase-test", "product"])
+def test_supervisor_relock_of_another_phase_after_accepted_waves(project, case):
+    """Issue #132: a gap wave raises phase 02's locked test; the 02 re-lock lands after acceptance."""
+    first, module = admitted_project(project)
+    foreign = project / "tests/acceptance/p02_dupes/test_dupes.py"
+    own = project / "tests/acceptance/p01_scan/test_scan.py"
+    for test in (foreign, own):
+        test.parent.mkdir(parents=True, exist_ok=True)
+        test.write_text("def test_limit(): assert 10 <= 10\n")
+    oracle = project / "tests/fixtures/dupes.json"
+    oracle.parent.mkdir(parents=True, exist_ok=True)
+    oracle.write_text("[]")
+    assert phase(project, "testlock", "--phase", "02", "--write", "--fixture", "tests/fixtures")[0] == 0
+    commit(project)
+    lock = project / ".planning/phases/02-dupes/02-TESTLOCK.json"
+    assert json.loads(lock.read_text())["phase"] == "02"
+
+    def head():
+        return git_in(project, "rev-parse", "HEAD")
+
+    def accept_wave(number, plan, edit=None):
+        base = head()
+        code, env = phase(project, "wave-start", "01", number)
+        assert code == 0, env
+        tip = base
+        if edit:
+            git_in(project, "switch", "-q", env["data"]["integration_branch"])
+            git_in(project, "add", *map(str, edit()))
+            git_in(project, "commit", "-qm", "track")
+            tip = head()
+            git_in(project, "switch", "-q", "main")
+        assert phase(project, "dedup-audit", plan, "--base", base, "--candidate", tip, "--driver", "codex")[0] == 0
+        code, env = phase(project, "wave-accept", "01", number, "--candidate", tip)
+        assert code == 0, env
+
+    def track_edit():
+        if case != "supervisor":
+            foreign.write_text("def test_limit(): assert 20 <= 20\n")
+        module.write_text("def run():\n    return 2\n")
+        return (module, foreign) if case != "supervisor" else (module,)
+
+    accept_wave("1", "01-01", track_edit)
+    commit(project)
+    accept_wave("2", "01-02")
+    commit(project)
+    implement = ("advance", "--to", "implemented", "--override", "DEC-001")
+    accepted = head()
+    code, env = phase(project, *implement)
+    assert code == 0, env
+    git_in(project, "reset", "--hard", accepted)
+
+    # The supervisor commit: an owner DEC row and the 02 re-lock that names it.
+    register = project / ".planning/DECISIONS.md"
+    register.write_text(register.read_text() + "| DEC-002 | Owner raises the 02 limit |\n")
+    if case == "supervisor":
+        foreign.write_text("def test_limit(): assert 20 <= 20\n")
+    assert phase(project, "testlock", "--phase", "02", "--write", "--relock", "--dec", "DEC-002")[0] == 0
+    data = json.loads(lock.read_text())
+    assert [row["dec"] for row in data["relocks"]] == ["DEC-002"]
+    if case == "unknown-dec":
+        data["relocks"][0]["dec"] = "DEC-777"
+    elif case == "created":
+        data["created"] = "1999-01-01"
+    elif case == "history":
+        data["relocks"] = []
+    elif case == "phase-field":
+        data["phase"] = "01"
+    elif case == "stale-hash":
+        foreign.write_text("def test_limit(): assert 30 <= 30\n")
+    elif case == "other-phase-test":
+        own.write_text("def test_limit(): assert 1\n")
+    elif case == "product":
+        module.write_text("def run():\n    return 3\n")
+    lock.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+    commit(project)
+    code, env = phase(project, *implement)
+    if case in ("candidate", "supervisor"):
+        assert code == 0, env
+    else:
+        assert code == 1 and any("phase branch moved after reviewed integration" in p
+                                 for p in env["data"]["hard"]), (case, env)
 
 
 @pytest.mark.parametrize("direct", [True,False])
