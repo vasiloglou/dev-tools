@@ -2,7 +2,7 @@
   "author": "codex",
   "disposition": "accepted",
   "format": "devtools-ontology-review/1",
-  "mapping_sha256": "371f9ad50534377ed0eb70aae81f613f6cd6efe810a9d25d256a926e6b002976",
+  "mapping_sha256": "0262a7a7e53640ca40a8f6f839c2c0e6851726d3a8c67dba862ebb8e9d812c7f",
   "reviewer": "vasiloglou",
-  "ruling": "bootstrap-review.rounds-1"
+  "ruling": "issue-129-refresh-review.rounds"
 }
