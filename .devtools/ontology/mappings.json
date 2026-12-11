@@ -252,7 +252,7 @@
       {
         "end": 102,
         "path": "skills/components/scripts/ontology_admission.py",
-        "sha256": "50896035a5f70d8fde525818a6853599ba9ff995259f9e918088a65196dc54bc",
+        "sha256": "752af301bc57de8b44b561b2182466772a0573fbb939aba798fd3ae99787073c",
         "start": 96
       },
       {
@@ -265,9 +265,9 @@
     "id": "components.ontology",
     "relation": "owns",
     "responsibility": "components.ontology_admission",
-    "review_sha256": "602c424fd7cba622e8bdc42f3a1cdafd44e4375be85cf7f47c90d0085c62cc25",
+    "review_sha256": "595fa4ee6d99295b9f2e2d615f7468bad6d04587ede98c3a42a20c444e38e6a1",
     "reviewer": "vasiloglou",
-    "ruling": "bootstrap-components.ontology-3"
+    "ruling": "issue-129-refresh-components.ontology"
   },
   {
     "assertion": "Extract Python reachability facts and explain possible paths and analysis limits.",
@@ -445,18 +445,18 @@
         "start": 1
       },
       {
-        "end": 682,
+        "end": 3385,
         "path": "skills/phase/process-phase/scripts/phase_tool.py",
-        "sha256": "0d6cc2a833972d85f7459b9d9eec160bee867e08aad2330bb5b5d03f719dce9e",
-        "start": 676
+        "sha256": "721b8aafcd897d6cf9ed41deaa1de8652665d4b831f4065d502b2127962c2511",
+        "start": 3367
       }
     ],
     "id": "phase.state",
     "relation": "owns",
     "responsibility": "phase.workflow_state",
-    "review_sha256": "f06428bd8dfa453ff7ef508b69ab292a4671502e4287c2eda2d70322253980b5",
+    "review_sha256": "2ecc2701357ac3f5891f7170ac447576f12afe267dc7853cf11ae7a10f20bc2b",
     "reviewer": "vasiloglou",
-    "ruling": "phase-state-122-activation"
+    "ruling": "issue-129-gap-wave-admission"
   },
   {
     "assertion": "Select pytest cases for the requested or already completed phases.",
@@ -541,18 +541,18 @@
     ],
     "evidence": [
       {
-        "end": 2476,
+        "end": 2505,
         "path": "skills/milestone/process-phase/scripts/review_tool.py",
-        "sha256": "709b21ca62125d9b5a334e8f25491e898ba1da15035b1847719dab52105ac8f5",
-        "start": 2469
+        "sha256": "52efd0aaf4c9ee6f6715c92ce477098918d9f6cb370569377187c27e27f1a69e",
+        "start": 2493
       }
     ],
     "id": "review.rounds",
     "relation": "owns",
     "responsibility": "review.independent_rounds",
-    "review_sha256": "0df2deb3f407027ace3c5a6ee87dd74031485c05881272523ae1c2af0a125584",
+    "review_sha256": "7cb1bc0fd37786afec76a4d3398e37b09677735d1cd106ef04362de087ac50cd",
     "reviewer": "vasiloglou",
-    "ruling": "bootstrap-review.rounds-1"
+    "ruling": "issue-129-refresh-review.rounds"
   },
   {
     "assertion": "Survey and reconcile copies of development tooling delivered to consumer projects.",

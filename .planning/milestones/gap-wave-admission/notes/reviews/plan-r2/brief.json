@@ -1,0 +1,25 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-11T20:11:18.007364+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/gap-wave-admission-plan.md",
+      "sha256": "9a65b5e416c72e486ab5fb9b01bdf231d928a4ebf72c959d1690d35ee1353b42"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/phase-1-spec.md",
+      "sha256": "f747f4501c56755c8055a2706d75cca4ae74b35393b82157c191433ff15636a6"
+    }
+  ],
+  "head": "303aa999eaf7d43984341a7221deb2fad9695b1f",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the proposed change admit the reported gap wave, preserve replay and reject unrelated changes with the specified evidence? Identify concrete blocking findings.",
+  "subject": "plan",
+  "version": 1
+}
