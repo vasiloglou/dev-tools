@@ -674,10 +674,12 @@ CONTEXT_SKELETON = """# Phase {{PHASE}}: {{TITLE}} - Context
 
 
 def ontology_governed(root: Path) -> bool:
-    if PLUGIN or (root / ".devtools/ontology-policy.json").exists():
-        return True
-    git_dir = (git(root, "rev-parse", "--absolute-git-dir") or "").strip()
-    return bool(git_dir and (Path(git_dir) / "dvt-ontology/id").is_file())
+    """A repository opts in through its policy, including one removed only locally."""
+    name = ".devtools/ontology-policy.json"
+    policy = root / name
+    return bool(policy.exists() or policy.is_symlink()
+                or git(root, "ls-files", "--", name)
+                or git(root, "rev-parse", "--verify", "HEAD:" + name))
 
 
 @contextmanager
@@ -4219,8 +4221,6 @@ def cmd_complete(pl: Planning, args) -> dict:
         completed.append(nn)
     completed = sorted(completed, key=phase_key)
     later = open_phases(pl, completed)
-    if later:
-        require_ontology_start(pl, "phase", later[0])
     updated = []
     if set_roadmap_status(pl, nn, "complete"):
         updated.append(PLANNING + "/ROADMAP.md")

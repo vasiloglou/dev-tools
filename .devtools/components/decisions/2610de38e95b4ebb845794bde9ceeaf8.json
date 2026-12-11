@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse phase.state transitions and the owner policy lookup. A completed phase does not admit a successor, and a configured policy governs explicit starts.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "370275b353f74dd9af407e2b18d91990"
+  ],
+  "version": 1,
+  "id": "2610de38e95b4ebb845794bde9ceeaf8"
+}
