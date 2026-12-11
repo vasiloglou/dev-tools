@@ -4,7 +4,7 @@ Awaiting plan review, plan gate and phase ruling. No code for this phase yet.
 
 ## 2. Provenance
 
-2026-12-11, [agy-review plan](agy-review-plan.md) §§0–10. Baseline fa7dc530. The released helper refused Neon. The installed agy 1.5.29 lists gemini-4-neon-high and warns that disabling slash commands disables the plan flag. Treat file, command and URL restrictions separately from mode selection.
+2026-12-11, [agy-review plan](agy-review-plan.md) §§0–10. Draft baseline fa7dc530. Execute on 80038b8b after the local fast lane on 365052c6. The released helper refused Neon. The installed agy 1.5.29 lists gemini-4-neon-high and warns that disabling slash commands disables the plan flag. Treat file, command and URL restrictions separately from mode selection.
 
 ## 3. Obligations
 
@@ -19,10 +19,10 @@ Awaiting plan review, plan gate and phase ruling. No code for this phase yet.
 ## 4. Standing rules
 
 - **A script change comes with a test** — exercise settings, command, packet handling and panel recipes in tests/test_review_tool.py.
-- **The plugins are rebuilt, and released under a new version** — bump with release_plugins.py after the fast lane, verify the generated copies.
+- **The plugins are rebuilt, and released under a new version** — process-phase and review-panel change, no agents change. Bump from 0.1.93 with release_plugins.py, verify the generated copies.
 - **A wording change says what prompted it** — the old route rejected the requested model and agy uses different arguments and events.
-- **Shared skills stay general** — expose an explicit tool, keep repository defaults in .devtools.
-- **Both agents read the same file** — retain the shared runner and both generated variants. Verify launcher paths from the project root.
+- **Shared skills stay general** — explicit selection, isolation and fresh qualification protect any repository. Keep this project’s choice in .devtools.
+- **Both agents read the same file** — retain the shared runner and both generated variants. Check process-phase and review-panel in dvtm and dvtp from both harnesses by inspecting shared references, invocation names and ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python resolution in the generated trees.
 - **Captures on the site are real output** — no new simulated output. Keep the real pool capture.
 - **The page that describes it is updated too** — docs/phase.html, review-tool.md and review-panel/SKILL.md ship together.
 
@@ -39,16 +39,37 @@ The selected tests exit 0 only if a single valid, bound Neon review is usable an
 
 The index covers 30 of 30 modules, with no external catalog. Six descriptions predate changes. The review runner is current. The fast lane rereads the touched pool and attribution entries.
 
-Use `{"agy_model":"gemini-4-neon-high","max_review_effort":"high"}` and `--reviewer agy`. Reject stale `gemini_model` with a migration hint. Never auto-select agy or inherit an old model. Preserve other providers. Keep earlier round metadata readable. Adapt `command(name: str, settings: dict) -> tuple[list[str], str]` and `packet_cli_review(run: dict, packet: str) -> str`. Replace the old CLI profile with isolated working directory, minimal environment, CLI authentication and invocation-local deny rules for read_file, write_file, command, read_url, execute_url, download_url and mcp. Disable ambient hooks and tool providers. Do not forward provider secrets, use shell interpolation or include packet contents in argv.
+### Compatibility and tests
 
-Submit exactly one stream-json user message on stdin. Require one init with a nonempty conversation ID and exact model, one user input, only response updates and one terminal successful result for that conversation and turn. Reject unknown actions, malformed output, second sessions, mismatched IDs, missing verdict, substitutions, nonzero exit and timeout. Extract `result.response` without rewriting. Declare init as the source of model evidence. Example shapes (IDs redacted) follow.
+In skills/milestone/process-phase/scripts/review_tool.py change MODELS, REVIEWERS, load_settings, main and command. Test with tests/test_review_tool.py::test_agy_selection. Replace only gemini_model in .devtools/review_tool.settings.json with agy_model set to gemini-4-neon-high. Keep the other providers and auto unchanged. An empty model stays unconfigured. Only the exact slug enables dispatch. max_review_effort accepts empty or high, both request high. Reject any other ceiling. Refuse the old selector or old setting on active commands with exit 2 and a migration hint. Read-only status must read old records even with legacy settings. Exercise that separately in test_agy_history.
+
+Replace gemini_profile with agy_profile, add agy_result and adapt packet_cli_review. Test with test_agy_profile and test_agy_stream. Preserve packet_review digest checks and verdict checks. Exercise full watch with a fake in test_agy_packet.
+
+### Launch boundary
+
+Use command to construct argv without credentials or packet. Both panel_cli_recipe profiles light and full use the same suffix and effort. Use this argv, replacing DENY with compact JSON containing permissions.deny equal to read_file(*), write_file(*), command(*), read_url(*), execute_url(*), download_url(*) and mcp(*) as seven strings.
+
+    agy --agent dvt-review --model gemini-4-neon-high --effort high --sandbox --disable-slash-commands --settings DENY --input-format stream-json --output-format stream-json --print-timeout 8m
+
+No plan flag. Retain the existing subprocess timeout. Use a private scratch cwd and TMPDIR. Allow only PATH, HOME and TMPDIR. Use the existing CLI OAuth login. Empty HOME lost the login in a local status probe. Before launching, reject ambient hooks, nonempty MCP configuration, custom agents, plugins and injected instructions under the active agy config roots. Test refusal before invocation with marker files. Permit stock built-ins. Write .agents/agents/dvt-review.md under scratch, with mainAgent true, subagent false, commandExecutionPolicy off, no plugins, skills or MCP servers and only finish in tools. Supply the same policy for panel launchers. Never grant unattended approvals. The CLI reports its full tool catalog even for a restricted agent in a no-input probe. Treat the documented allowlist and explicit denials as controls, not proof of OS containment. Reject any observed action. See [agent configuration](https://antigravity.google/docs/custom-subagents/) and [permissions](https://antigravity.google/docs/cli-permissions/).
+
+### Stream contract from plan-r1
+
+Send one UTF-8 JSON line with event user and message.content containing PACKET_RULES and the frozen packet. Only stdout is protocol. Keep stderr private. Require exit 0, exact order and one conversation ID X. Redacted shapes below omit metadata.
 
 ```json
-{"event":"init","conversation_id":"X","init":{"model":"gemini-4-neon-high"}}
+{"event":"init","conversation_id":"X","init":{"model":"gemini-4-neon-high","permission_mode":"request-review"}}
+{"event":"step_update","step_update":{"conversation_id":"X","step_index":0,"state":"DONE","step_type":"user_input"}}
+{"event":"step_update","step_update":{"conversation_id":"X","step_index":1,"state":"ACTIVE","step_type":"agent_response","text_delta":"..."}}
+{"event":"step_update","step_update":{"conversation_id":"X","step_index":1,"state":"DONE","step_type":"agent_response"}}
 {"event":"result","result":{"conversation_id":"X","status":"SUCCESS","num_turns":1,"response":"VERDICT: APPROVE"}}
 ```
 
-Adapt `panel_cli_recipe(pin: RoutePin, profile: str, scratch: Path) -> tuple[list[str], dict]` to use agy with pinned effort and deny settings. Update the explicit driver and seat registry, preserving unrelated seat identities. Reject old CLI pins. Do not claim a live panel run.
+Allow zero or more ACTIVE rows. Permit cwd and tools in init, text_delta in responses and duration_seconds and usage on responses and result. Reject extra actions, duplicate fields, malformed output, blank IDs, mismatched model, non-integer indices or turn count, missing verdict, timeout or extra events. Keep result.response verbatim. Credit identity to init and effort to argv only.
+
+### Panels
+
+Change PANEL_SEATS, PANEL_CLI_DRIVERS, PANEL_ENDPOINTS, RoutePin.validate and panel_cli_recipe. Cover with test_agy_panel. Replace the old seat and driver with agy, use https://antigravity.google as route identity and require the pinned Neon High model. Enforce existing transport, backend and digest constraints, also for explicit replacement drivers. Reject old seats, drivers and endpoints. Other seats retain identity. No qualification transfers.
 
 ## 7. Decisions
 
@@ -60,7 +81,7 @@ Adapt `panel_cli_recipe(pin: RoutePin, profile: str, scratch: Path) -> tuple[lis
 
 ## 8. Verification selection
 
-Run from the root with Python 3.11 and pinned GND. Each command below expects exit 0. Repeat each on any change to its inputs. Use the released launcher P and skills folder S for reachability.
+Run from the root with Python 3.11 and pinned GND. Each command below expects exit 0. Repeat each on any change to its inputs. Set S=$HOME/.codex/plugins/cache/dvt/dvtm/0.1.91/skills and P=$S/../bin/dvt-python with DVT_PYTHON from uv python find 3.11. Before implementation run `$P $S/commit-checks/scripts/reach_gate.py begin --target origin/main --state .planning/milestones/agy-review/notes/phase-1/reach-start.json`.
 
 | Obligation | Selection | Inputs and reason |
 |---|---|---|
@@ -68,7 +89,9 @@ Run from the root with Python 3.11 and pinned GND. Each command below expects ex
 | Distribution | run `uv run --no-project --python 3.11 python devtools/build_plugins.py --check` | Rebuild with `uv run --no-project --python 3.11 python devtools/release_plugins.py bump` after changing shared files. Both generated copies and version must agree. |
 | Catalog and search | run `uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict` and `uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged` | Refresh the catalog and generated index. Recheck each staged candidate and parent. |
 | Reachability | run `$P $S/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/agy-review/notes/phase-1/reach-start.json` | Retain begin state, ref, comparison and required evidence on any changed function or removal. No Python safety settings on baseline. |
-| Full suite | cadence, close CI on main | No broad or live qualification run in this phase. |
+| Stream | run `python -c 'import runpy,sys,pathlib,hashlib; f=runpy.run_path("skills/milestone/process-phase/scripts/review_tool.py"); r=dict(model="gemini-4-neon-high"); assert hashlib.sha256(f["agy_result"](r,pathlib.Path(sys.argv[1]).read_text()).encode()).hexdigest()==sys.argv[2] and r["observed_model"]==r["model"]' "$STREAM" "$REVIEW_SHA"` | Use the private plan-r1 CLI stream and review_sha256 from its run.json. No new live call. |
+| Branch | run `python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main`, `python skills/commit-checks/scripts/check.py --range origin/main..HEAD` and inspect `python devtools/release_plugins.py status` | Include fast lane, generated copies and local version. Distinguish a pending release from publication. |
+| Full suite | cadence, `uv run --no-project --python 3.11 --with pytest python -m pytest tests -q` in close CI on main | No broad or live qualification run in this phase. |
 
 ## 9. Out of scope
 

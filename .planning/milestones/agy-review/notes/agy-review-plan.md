@@ -24,7 +24,7 @@ Select agy explicitly. Keep automatic selection of the other harness unchanged. 
 
 ## 3. Dependencies and artifacts
 
-One independent phase. Both plugin variants share review.rounds. Coordinate the release number with the fast lane. Keep the plan, spec, reviews and redacted evidence here. Keep raw private streams outside Git. A new admission and the plan and spec rulings precede implementation.
+One phase follows local fast-lane commits ca3833c4 and 80038b8b on 365052c6. The earlier baseline above identifies the draft. Both plugin variants share review.rounds. Bump from the local 0.1.93. Keep the plan, spec, reviews and redacted evidence here. Keep raw private streams outside Git. A new admission and the plan and spec rulings precede implementation.
 
 ## 4. Phase 1 · Replace the review transport
 
@@ -44,11 +44,11 @@ No live panel qualification, production activation, historical rewrite, new prov
 
 ## 8. Execution and review
 
-Use released dvtm, measured implementation with a private controller, phase readiness, reachability, approved spec, focused tests, independent diff review, refactoring review and numbered record. Review the plan and close independently. The owner selected agy. Use released brief generation and packet verification with the selected CLI. Stop at three completed rounds per artifact or earlier under the released convergence rules. No paid fallback. Close includes residuals and a question sweep.
+Use released dvtm, measured implementation with a private controller, phase readiness, reachability, approved spec, focused tests, independent diff review, refactoring review and numbered record. Review the plan and close independently. The owner selected agy. Bootstrap every plan, diff and close round with the released 0.1.91 brief and bound_packet. Use a separate agy process from scratch for transport, never the branch implementation or released --reviewer agy (unsupported). Send only PACKET_RULES, the frozen packet and review instructions. Bind the original result to both brief digests, prompt and stream hashes in run.json. Reject drift and record the word-for-word verdict. Use the released status and findings ledger. No branch code judges itself. Stop if more than half the findings attack the previous repair or if same-seat counts are flat or rising for two consecutive rounds while severity falls. Stop at three completed rounds per artifact or earlier under the released convergence rules. No paid fallback. Close includes residuals and a question sweep.
 
 ## 9. Verification
 
-Phase 1 requires exit 0 for the direct review tests, settings and attribution consumers, generated plugins, strict index, staged checks and reachability in the [spec](phase-1-spec.md). No previous campaign counts as qualification. Recheck affected commands after repairs. Full CI runs on merge of the numbered close record per project policy.
+Phase 1 requires exit 0 for the direct review tests, settings and attribution consumers, generated plugins, strict and changed index, staged and range checks, release status inspection, recorded live stream replay and reachability in the [spec](phase-1-spec.md). No previous campaign counts as qualification. Recheck affected commands after repairs. Full CI runs on merge of the numbered close record per project policy.
 
 ## 10. Decisions
 
