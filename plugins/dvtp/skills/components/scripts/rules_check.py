@@ -252,9 +252,9 @@ def load_settings(path: Path) -> dict:
     sibling = Path(__file__).resolve().parents[2] / 'process-phase/scripts/phase_tool.py'
     if sibling.is_file():
         settings['phase_script'] = str(sibling)
-    index = Path(__file__).resolve().with_name('components_index.py')
-    if index.is_file():
-        settings['index_script'] = str(index)
+        index = Path(__file__).resolve().with_name('components_index.py')
+        if index.is_file():
+            settings['index_script'] = str(index)
     if path.is_file():
         loaded = read_settings_file(path)
         unknown = sorted(set(loaded) - set(DEFAULT_SETTINGS))
@@ -299,9 +299,21 @@ if PLUGIN:
         if key not in _named})
 
 
+def index_script(root: Path) -> Path:
+    """Use the project's index before inferring a standalone synced companion."""
+    configured = root / SETTINGS['index_script']
+    if configured.is_file() or SETTINGS['index_script'] != DEFAULT_SETTINGS['index_script']:
+        return configured
+    adjacent = Path(__file__).resolve().with_name('components_index.py')
+    if (adjacent.is_relative_to(root.resolve()) and adjacent.is_file()
+            and not (SETTINGS_FILE.is_file() and 'index_script' in read_settings_file(SETTINGS_FILE))):
+        return adjacent
+    return configured
+
+
 def places(root: Path) -> tuple[str, str]:
     """The rules file and the layers file: beside the catalog, where the index script reads the layers."""
-    settings = (root / SETTINGS['index_script']).with_suffix('.settings.json')
+    settings = index_script(root).with_suffix('.settings.json')
     if PLUGIN and Path(SETTINGS['index_script']).is_relative_to(PLUGIN):
         settings = root / '.devtools' / 'components_index.settings.json'
     try:
@@ -429,7 +441,7 @@ def run(command: list, what: str, **options) -> subprocess.CompletedProcess:
 
 
 def read_facts(root: Path, base: str = '', modules: bool = False, view: tuple = ()) -> dict:
-    script = root / SETTINGS['index_script']
+    script = index_script(root)
     if not script.is_file():
         raise Problem(f'{SETTINGS["index_script"]} is missing (index_script in rules_check.settings.json)')
     done = run([sys.executable, str(script), '--root', str(root), 'facts', *(['--base', base] if base else []),

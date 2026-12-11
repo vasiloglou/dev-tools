@@ -842,8 +842,12 @@ def test_pr135_standalone_index(tmp_path):
     import shutil
     target = tmp_path / ".agents/skills/components/scripts"
     shutil.copytree(ROOT / "skills/components/scripts", target)
-    settings = runpy.run_path(str(target / "rules_check.py"))["SETTINGS"]
-    assert Path(settings["index_script"]) == target / "components_index.py"
+    resolve = runpy.run_path(str(target / "rules_check.py"))["index_script"]
+    assert resolve(tmp_path) == target / "components_index.py"
+    local = tmp_path / "scripts/components_index.py"
+    local.parent.mkdir()
+    local.touch()
+    assert resolve(tmp_path) == local
 
 
 def test_pr135_duplicate_settings(project, install):

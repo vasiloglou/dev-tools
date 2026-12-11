@@ -18462,6 +18462,23 @@
         "stdout": ""
       }
     },
+    "c8bddf651929c74844aaa95f43465f236bfefb716874ec3bc4a261e29129ba92": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay plugin generation on 365052c6 and 0.1.97 with project index precedence restored. The shipped filter continues to include the two selected invocation metadata files. Both outputs must match the committed plugin files.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c8f1f7012b54b3afc045b1370330c85137af52f971e9e8646bba757f9687d940": {
       "base": {
         "argv": [
