@@ -1,8 +1,9 @@
 """Evaluate one bound predicate and let GND check the select operation."""
 
-from contextlib import redirect_stdout
+from contextlib import contextmanager, redirect_stdout
 import json
 from math import isqrt
+import os
 from pathlib import Path
 import sys
 
@@ -71,6 +72,22 @@ def select_number(number: int, *, providers=None, model_path: Path = MODEL):
     return {"report": report, "evaluations": [{"fact_type": name, "bindings": row, "result": observed}]}
 
 
+@contextmanager
+def cli_diagnostics():
+    """Route checker and provider output, including inherited fd 1, to stderr."""
+    sys.stdout.flush()
+    inheritable = os.get_inheritable(1)
+    with os.fdopen(os.dup(1), "wb") as saved:
+        os.dup2(2, 1)
+        try:
+            yield
+        finally:
+            try:
+                sys.stdout.flush()
+            finally:
+                os.dup2(saved.fileno(), 1, inheritable=inheritable)
+
+
 def main(argv, *, providers=None, model_path: Path = MODEL):
     try:
         if len(argv) != 1:
@@ -81,7 +98,8 @@ def main(argv, *, providers=None, model_path: Path = MODEL):
         return 2
 
     try:
-        report = select_number(number, providers=providers, model_path=model_path)["report"]
+        with cli_diagnostics():
+            report = select_number(number, providers=providers, model_path=model_path)["report"]
         verdict = report["outcome"], report["exit_code"]
         if verdict == ("violated", 1):
             print("GND violated", file=sys.stderr)
@@ -101,7 +119,7 @@ def main(argv, *, providers=None, model_path: Path = MODEL):
         return 0
     except BindingError as exc:
         print(f"binding error: {exc}", file=sys.stderr)
-    except Exception as exc:
+    except (Exception, SystemExit) as exc:
         print(f"GND error: {type(exc).__name__}: {exc}", file=sys.stderr)
     return 2
 

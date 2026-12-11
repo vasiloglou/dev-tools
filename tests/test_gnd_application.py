@@ -143,8 +143,10 @@ def test_unavailable_dependency(run_app):
     assert_error(proc, 2, "gnd")
 
 
-def test_invalid_input(run_app):
-    assert_error(run_app("1.5"), 2, "integer")
+@pytest.mark.parametrize("args", [("1.5",), (), ("17", "15")],
+                         ids=["non-integer", "no-args", "two-args"])
+def test_invalid_input(run_app, args):
+    assert_error(run_app(*args), 2, "integer")
 
 
 def test_vacuous_native_uniqueness(run_app):
@@ -212,12 +214,14 @@ def test_provider_exit(run_app, code):
 
 def test_provider_interrupt(run_app):
     proc = run_app(code="""
+        import os
         from unittest.mock import Mock
         import select_number as app
+        before = os.fstat(1)
         try:
             app.main(["17"], providers={"is_prime": Mock(side_effect=KeyboardInterrupt)})
         except KeyboardInterrupt:
-            pass
+            assert os.path.samestat(before, os.fstat(1))
         else:
             raise AssertionError("interrupt swallowed")
     """)
@@ -262,17 +266,50 @@ def test_unsupported_effect(run_app, tmp_path):
 
 @pytest.mark.parametrize("answer", [True, False])
 def test_provider_diagnostic(run_app, answer):
-    proc = run_app(str(answer), code="""
-        import sys
+    proc = run_app(str(answer), code=r"""
+        import logging, os, subprocess, sys
         import select_number as app
+        stdout = sys.stdout
+        logging.basicConfig(stream=stdout, format="%(message)s")
         def provider(number):
-            print("99")
+            os.write(1, b"99\n")
+            subprocess.run([sys.executable, "-c", "print('child')"], check=True)
+            print("printed")
+            logging.warning("logged")
+            stdout.write("buffered\n")
             return sys.argv[1] == "True"
         raise SystemExit(app.main(["17"], providers={"is_prime": provider}))
     """)
     assert proc.returncode == (0 if answer else 1), proc.stderr
     assert proc.stdout == ("17\n" if answer else "")
-    assert "99" in proc.stderr.splitlines()
+    assert {"99", "child", "printed", "logged", "buffered"} <= set(proc.stderr.splitlines())
+
+
+@pytest.mark.parametrize("action", ["return", "exit"])
+def test_checker_diagnostic(run_app, action):
+    proc = run_app(action, code="""
+        from gnd import api
+        import sys
+        from unittest.mock import patch
+        import select_number as app
+        transition = api.transition
+        def checker(*args):
+            print("checker diagnostic")
+            if sys.argv[1] == "exit":
+                raise SystemExit(0)
+            return transition(*args)
+        print("before")
+        with patch.object(api, "transition", checker):
+            status = app.main(["17"])
+        print("restored")
+        sys.exit(status)
+    """)
+    assert proc.returncode == (2 if action == "exit" else 0), proc.stderr
+    expected = ["before", "restored"] if action == "exit" else ["before", "17", "restored"]
+    assert proc.stdout.splitlines() == expected
+    assert "checker diagnostic" in proc.stderr
+    if action == "exit":
+        assert "GND error: SystemExit" in proc.stderr
 
 
 @pytest.mark.parametrize("case,diagnostic", [
