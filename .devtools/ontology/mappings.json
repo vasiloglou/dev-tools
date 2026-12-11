@@ -91,10 +91,10 @@
     ],
     "evidence": [
       {
-        "end": 77,
+        "end": 82,
         "path": ".github/workflows/gates.yml",
-        "sha256": "6115c471fabf15d08f72e722ed8ed5c2549ff473f86f89c625b1b98a1f852aa2",
-        "start": 72
+        "sha256": "e75fb0902ccb5f97ca503c5868b9febf397b16f35dec737817b0a62ba8a82661",
+        "start": 69
       },
       {
         "end": 24,
@@ -160,9 +160,9 @@
     "id": "commits.check",
     "relation": "owns",
     "responsibility": "commits.gate_verification",
-    "review_sha256": "10a83893d7a57b3a1b4773c0c6aff6e78666b4f632b19cd60779a8c8adfa1883",
+    "review_sha256": "802b323617e51d2cbc55b7a30b9293aa22e272da53b19a4455b7e683371a0ee9",
     "reviewer": "vasiloglou",
-    "ruling": "bootstrap-commits.check-1"
+    "ruling": "pr-admission-refresh-commits.check"
   },
   {
     "assertion": "Install and inspect the commit gate, including reachability adoption and the local launchers.",
@@ -252,7 +252,7 @@
       {
         "end": 102,
         "path": "skills/components/scripts/ontology_admission.py",
-        "sha256": "50896035a5f70d8fde525818a6853599ba9ff995259f9e918088a65196dc54bc",
+        "sha256": "752af301bc57de8b44b561b2182466772a0573fbb939aba798fd3ae99787073c",
         "start": 96
       },
       {
@@ -265,9 +265,9 @@
     "id": "components.ontology",
     "relation": "owns",
     "responsibility": "components.ontology_admission",
-    "review_sha256": "602c424fd7cba622e8bdc42f3a1cdafd44e4375be85cf7f47c90d0085c62cc25",
+    "review_sha256": "b831e47b71e6a95e9a9c09a7b2cd037055d09cc9bd30d4400d181829e4127ebb",
     "reviewer": "vasiloglou",
-    "ruling": "bootstrap-components.ontology-3"
+    "ruling": "pr-admission-refresh-components.ontology"
   },
   {
     "assertion": "Extract Python reachability facts and explain possible paths and analysis limits.",
@@ -447,16 +447,16 @@
       {
         "end": 682,
         "path": "skills/phase/process-phase/scripts/phase_tool.py",
-        "sha256": "0d6cc2a833972d85f7459b9d9eec160bee867e08aad2330bb5b5d03f719dce9e",
+        "sha256": "f933fbb6c0fd3c9547ecab1642514be85eedda7290b49cd14929b159f1b5d888",
         "start": 676
       }
     ],
     "id": "phase.state",
     "relation": "owns",
     "responsibility": "phase.workflow_state",
-    "review_sha256": "f06428bd8dfa453ff7ef508b69ab292a4671502e4287c2eda2d70322253980b5",
+    "review_sha256": "dfec01960b8c93ab82ccf214c600e74fda65db80654dcd6abb50d93c37017d59",
     "reviewer": "vasiloglou",
-    "ruling": "phase-state-122-activation"
+    "ruling": "pr-admission-refresh-phase.state"
   },
   {
     "assertion": "Select pytest cases for the requested or already completed phases.",

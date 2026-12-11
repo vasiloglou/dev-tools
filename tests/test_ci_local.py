@@ -49,6 +49,10 @@ def test_full_matrix_runs_on_main_for_a_milestone_close_or_workflow_change():
     assert 'runner="skills/commit-checks/scripts/check.py"' in phase
     assert 'runner="$RUNNER_TEMP/reach-base/$runner"' in phase
     assert 'python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"' in phase
+    assert (
+        "run: python3 plugins/dvtm/skills/components/scripts/ontology_admission.py "
+        "start --kind milestone --target ci-ownership-check"
+    ) in phase
     assert "matrix:" in close and "pytest tests" in close
     assert "    timeout-minutes: 60\n" in close
 
