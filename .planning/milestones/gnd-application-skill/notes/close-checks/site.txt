@@ -1,0 +1,1 @@
+docs/index.html -> docs/adopt.html#gnd-application: invocation, three inputs and incomplete outcome verified.
