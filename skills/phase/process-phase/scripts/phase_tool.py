@@ -1415,9 +1415,13 @@ def plan_index_settings(root, revision=None):
 
 
 def plan_reuse_fields(text: str) -> dict:
-    """The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section."""
+    """The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section.
+
+    Line endings are normalised and fenced code blocks are skipped, so an example inside a
+    fence never counts as a declaration."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     reuse = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
-    body = reuse[1] if reuse else ""
+    body = re.sub(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1[^\n]*$|\Z)", "", reuse[1] if reuse else "", flags=re.M | re.S)
     fields = {}
     for key, value in re.findall(r"^[ \t]*(?:- )?(searched|external|reuse|new_component):[ \t]*([^\n]+)$",
                                  body, re.M | re.I):
@@ -3191,10 +3195,19 @@ def wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, for
     allowed = set()
     prior = json.loads(blob(old,lock) or b"{}")
     newer = json.loads(blob(current,lock) or b"{}")
+    # A lock that is not a JSON object, or has malformed maps or rows, is refused, not an internal error.
+    if not (isinstance(prior, dict) and isinstance(newer, dict) and all(
+            isinstance(lock_.get(key, {}), dict) for lock_ in (prior, newer) for key in ("files", "fixtures"))
+            and all(isinstance(lock_.get("relocks", []), list) for lock_ in (prior, newer))):
+        return allowed
     history, updated = prior.get("relocks",[]), newer.get("relocks",[])
     if (prior.get("phase") != mm or newer.get("phase") != mm or newer.get("created") != prior.get("created")
         or updated[:len(history)] != history or len(updated) <= len(history)
-        or not all(row["dec"] in DEC_ROW.findall(register) for row in updated[len(history):])):
+        or not all(isinstance(row, dict) and isinstance(row.get("dec"), str) and row["dec"] in DEC_ROW.findall(register)
+                   for row in updated[len(history):])):
+        return allowed
+    # A re-lock keeps every file the prior lock listed that still exists.
+    if any(f not in newer.get("files", {}) and dedup_source(pl.root, current, f) for f in prior.get("files", {})):
         return allowed
     if foreign:
         for key in ("files","fixtures"):
@@ -3212,9 +3225,11 @@ def wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, for
             parts = Path(f).parts[len(directory.parts):]
             is_test = (Path(f).is_relative_to(directory) and len(parts) > 1 and
                        re.match(r"^p"+mm.replace(".","_")+r"_(?![0-9]+_)",parts[0]))
+            sources = any(Path(f).is_relative_to(root) for root in prior.get("fixture_sources",[]))
+            # An acceptance-test file is a fixture only when an earlier lock declared it so; a
+            # lock cannot list another phase's acceptance test as a fixture to admit its edit.
             declared_fixture = key == "fixtures" and (
-                f in left or Path(f).is_relative_to("tests") or Path(f).is_relative_to(directory)
-                or any(Path(f).is_relative_to(root) for root in prior.get("fixture_sources",[])))
+                f in left or sources or Path(f).is_relative_to("tests") and not Path(f).is_relative_to(directory))
             if (pl.root/f).is_relative_to(pl.dir) or audit_product(pl,roots,f):
                 continue
             if not (is_test or declared_fixture):
