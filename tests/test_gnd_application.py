@@ -356,6 +356,41 @@ def test_verdict_must_agree_with_failed_checks(run_app, number):
     assert_error(proc, 2, "inconsistent transition evidence")
 
 
+@pytest.mark.parametrize("case", [
+    "binding", "operation", "model", "operations", "unevaluated", "error", "post", "extra",
+])
+def test_accepted_report_must_match_request(run_app, case):
+    proc = run_app(case, code="""
+        import sys
+        from unittest.mock import patch
+        import select_number as app
+        report = app.select_number(17)["report"]
+        walk = report["transition"]
+        step, = walk["steps"]
+        facts = walk["computed_post"]["facts"]
+        case = sys.argv[1]
+        if case == "binding":
+            step["bindings"]["number"] = 15
+        elif case == "operation":
+            step["operation"] = "other"
+        elif case == "model":
+            walk["model_digest"] = "stale"
+        elif case == "operations":
+            walk["operations_digest"] = "stale"
+        elif case == "unevaluated":
+            walk["evaluated"] = False
+        elif case == "error":
+            report["error"] = "failed"
+        elif case == "post":
+            facts["is_prime"] = []
+        elif case == "extra":
+            facts["unrelated"] = [{"number": 17}]
+        with patch("gnd.api.transition", return_value=report):
+            raise SystemExit(app.main(["17"]))
+    """)
+    assert_error(proc, 2, "inconsistent transition evidence")
+
+
 @pytest.mark.parametrize("band", ["false", "0.0", "true", "1.0"])
 def test_exit_band_requires_integer(run_app, band):
     proc = run_app(band, code="""

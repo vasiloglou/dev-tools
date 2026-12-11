@@ -69,6 +69,20 @@ def select_number(number: int, *, providers=None, model_path: Path = MODEL):
         "steps": [{"op": operation["id"], "bindings": arguments}],
     }
     report = api.transition(model, pre, steps)
+    if report["outcome"] == "accepted":
+        walk = report["transition"]
+        step, = walk["steps"]
+        expected_facts = {name: [row], "selected": [{"number": number}]}
+        # Compare JSON types as well as values. Python equates True, 1 and 1.0.
+        actual = [step["bindings"], walk["computed_post"]["facts"]]
+        expected = [arguments, expected_facts]
+        if (not observed or walk["evaluated"] is not True or report["error"] is not None
+                or report["model_digest"] != steps["model_digest"]
+                or walk["model_digest"] != steps["model_digest"]
+                or walk["operations_digest"] != steps["operations_digest"]
+                or step["operation"] != operation["id"]
+                or json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True)):
+            raise ValueError("accepted selection has inconsistent transition evidence for selected")
     return {"report": report, "evaluations": [{"fact_type": name, "bindings": row, "result": observed}]}
 
 
@@ -117,11 +131,8 @@ def main(argv, *, providers=None, model_path: Path = MODEL):
         if verdict != ("accepted", 0) or report["acceptance_ready"] is not True or failures:
             print(f"GND {verdict[0]} with inconsistent transition evidence", file=sys.stderr)
             return 2
-        rows = report["transition"]["computed_post"]["facts"].get("selected")
-        if rows != [{"number": number}] or type(rows[0]["number"]) is not int:
-            print("output error: expected selected row for the requested integer", file=sys.stderr)
-            return 2
-        print(rows[0]["number"])
+        selected, = report["transition"]["computed_post"]["facts"]["selected"]
+        print(selected["number"])
         return 0
     except BindingError as exc:
         print(f"binding error: {exc}", file=sys.stderr)
