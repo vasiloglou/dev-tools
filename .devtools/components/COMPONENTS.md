@@ -205,6 +205,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - list handoffs: handoff.notes
 - liveness: cleanup.scan
 - loads the script cannot read: components.index
+- look up context event: handoff.notes
 - major version: plugins.release
 - map requirement ids: migrate.from_gsd
 - mark an entry reread: components.index
@@ -334,6 +335,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - search components: components.index
 - secret in note: handoff.notes
 - select acceptance tests: phase.test_selection
+- select hand-off history: handoff.notes
 - select pool model: coders.attribution
 - session history: cleanup.scan
 - sessions per account: phase.coder_pool
@@ -391,6 +393,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - upstream commit: sync.copies
 - uv cache clean: cleanup.scan
 - validate catalog: components.index
+- verify hand-off context: handoff.notes
 - verify phase capture: coders.capture
 - version cadence: coders.attribution
 - watched module origin: commits.check
@@ -568,8 +571,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## Moving work between assistants and machines
 
 ### handoff.notes
-- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py) The writer binds a byte-preserving inventory to the note. The receiver checks it and reports optional verified prose and GND findings.. Doctor reports installation of the commit checks in projects that take them, including an observed hook at a custom sync destination Inspect a Python safety checkpoint and report a replay command without running product tests. Normalize relative receipt keys and origins before verifying delivered checker digests, and reject ambiguous keys.
-- verbs: hand off, handoff note, take over, takeover ready, continue on another machine, switch assistant, carry ignored files, pull ignored files, what would be lost, list handoffs, doctor, snapshot of the checkout, key files, ignored inventory, hand-off level, show note, secret in note, slash commands in note, paused phase, rsync over ssh, tracked files never replaced
+- does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py) The writer binds a byte-preserving inventory to the note. The receiver checks it and reports optional verified prose and GND findings.. Doctor reports installation of the commit checks in projects that take them, including an observed hook at a custom sync destination Inspect a Python safety checkpoint and report a replay command without running product tests. Normalize relative receipt keys and origins before verifying delivered checker digests, and reject ambiguous keys. With a trusted companion digest, takeover verifies the context source and provides full history, byte-bounded status selection with full fallback, or event lookup.
+- verbs: hand off, handoff note, take over, takeover ready, continue on another machine, switch assistant, carry ignored files, pull ignored files, what would be lost, list handoffs, doctor, snapshot of the checkout, key files, ignored inventory, hand-off level, show note, secret in note, slash commands in note, paused phase, rsync over ssh, tracked files never replaced, verify hand-off context, select hand-off history, look up context event
 - status: canonical
 - modules: skills/dev-handoff/scripts/handoff.py
 - uses: (none)
@@ -577,7 +580,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: commits.install, components.rules
 - run_by: cleanup.scan
 - also_runs: commits.install
-- tests: tests/test_handoff.py
+- tests: tests/test_handoff.py, tests/test_agent_context.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index), and its phase-1-r3 and r4 repairs (e2b2762, 22d6258). takeover checks and reports the branch already checked out; it does not switch or fetch. It is not ready while an ignored path the note was written with, other than a key file, does not exist here, or while the new inventory cannot be verified. It uses path existence for readiness and can report folder counts through GND, redacting one that looks like a key only in the report. A missing key file is reported in missing_keys and does not block. write keeps every line it generates to one line: a value that holds a line break (the remote's path, the base, --from, the project's setup command) is JSON-escaped, so it cannot print a snapshot marker or the ignored-files heading on a line of its own (the review of vasiloglou/dev-tools#37, F1). carry and pull are dry runs until --yes and never replace a file the receiving checkout tracks; a pull from another host sends this script over ssh on stdin.
 - reread: 2026-12-02. The receiver names the minimum version when GND rejects the integer v2 schema version.
 

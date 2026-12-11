@@ -1,0 +1,5 @@
+# Phase 2 owner gate · 2026-12-11
+
+Delegated approval (auto=true) under the owner's agent-context-selection invocation and recorded intake. Approve notes/phase-2-spec.md SHA-256 14c04bfd8c7af942baacd60fc4f31d4e12bf92caf517429c9f1b7a644b79600c including D1–D3. Prose with C1 corpus and test-first successor cases. Keep default takeover compatible. Use measured Codex, Gemini 4 Neon high via the packet adapter for the diff within three completed rounds and local commits. No live trial, extra spend, merge or publication.
+
+The sweep matched both C1 sources to the event shape. Pin the companion externally after the checkout commit, avoiding a circular HEAD dependency. The companion can be transient. Inline evidence permits deterministic checked lookup without following event paths. Budget the emitted context value, including references, with executable exact-boundary and one-byte-under controls. Reject invalid sources before returning a view. Admission, readiness and reach begin exited 0. See notes/phase-2/ for their outputs.

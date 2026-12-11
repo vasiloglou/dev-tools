@@ -205,6 +205,82 @@ What does not come with the clone:
 | Data, models and run directories outside the checkout | other paths and hosts | the note's "Outside git" section says where; copy only what the next step needs |
 | Git worktrees and stashes | the old machine | commit and push before leaving |
 
+## Optional verified context
+
+The operator can opt in to a read-only pilot on an otherwise ready takeover.
+Ordinary takeover ignores the optional context companion.
+
+```text
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> takeover --context-sha256 HEX
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> takeover --context-sha256 HEX --context-bytes N
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <tool> takeover --context-sha256 HEX --context-id ID
+```
+
+### Prepare and pin the companion
+
+Finish the ordinary hand-off and commit the checkout first. Place
+`<note-stem>.context.json` beside the branch's Markdown note. It can be a
+transient file. Both files must be regular files inside the checkout with no
+symlinks in their paths. The note and its bound inventory still go through the
+ordinary readiness checks.
+
+Write a UTF-8 JSON object with these exact keys. Use lowercase hexadecimal for
+all SHA-256 digests.
+
+| Key | Value |
+|---|---|
+| `version` | Integer `1` |
+| `branch` | Branch from `git rev-parse --abbrev-ref HEAD` |
+| `head` | Full checkout commit from `git rev-parse HEAD` |
+| `note_sha256` | SHA-256 of the exact Markdown note bytes |
+| `entries` | Event objects in original order, with the fields below |
+| `current` | Map each scope that has revisions to its one latest revision ID |
+
+Each entry has a unique nonempty `id`, a nonempty `scope`, a `kind`, a unique
+`path`, a `digest` and `text`, all strings. Use one of `goal`, `ruling`,
+`obligation`, `job`, `failure`, `finding`, `revision`, `gate`, `action` or
+`status` for `kind`. Use a relative, slash-separated logical label for
+`path`. Empty parts, `.`, `..` and backslashes are invalid.
+Colons are invalid anywhere in `path`.
+Takeover reads the inline `text` and never opens the logical path. Hash the
+UTF-8 bytes of that text, including any final newline, for `digest`.
+
+A status also requires a nonempty `stream` and a Boolean `informational`.
+An optional `supersedes` gives the ID of an earlier entry of the same kind and
+scope, and of the same stream for status. Revisions for a scope must form one
+chain. Old revisions remain visible and `current` marks which one applies.
+Keep authoritative rulings, unresolved failures and unclassified note prose
+in the hand-off.
+
+Compute the pin over the exact completed companion file bytes, for example
+with `shasum -a 256 path/to/branch.context.json`. Give the receiver that digest
+independently through a trusted channel. The receiver uses the supplied pin
+for every view and lookup. If the note, branch, HEAD or companion changes,
+prepare and authorize a matching pin again. Keep credentials out of the
+companion. Displayed note and event text use the hand-off tool's key redaction.
+If a percent-encoded key would survive that redaction in the note or an event,
+takeover refuses the pilot before printing a view.
+
+### Read the result
+
+The full view and bounded view contain the complete note and inventory, an
+ordered `ids` array, an `events` map from visible IDs to text, the `current`
+map, and `references` for every ID with its path and digest. The bounded view
+can omit an earlier status only along an explicit link between two
+informational statuses in the same scope and stream. Ambiguous chains,
+unlinked observations and other kinds stay visible.
+
+The limit counts UTF-8 bytes of the compact, sorted-key JSON context value
+with literal Unicode. It includes the mode and all references. The ordinary
+readiness report and terminal newline are outside the count. Text prints the
+value on a separate `Context:` line and `--json` includes it as `context`.
+If the selected value exceeds the budget, the command emits the full verified
+context with an `overflow` reason, even if it exceeds the budget too.
+
+An ID lookup returns the event and its reference after checking the same
+source again. A missing or invalid companion, an unknown ID, a stale binding
+or a failed readiness check exits nonzero without a context value.
+
 ## Settings
 
 Every key is optional; these are the defaults. A project that takes the skills
