@@ -1,6 +1,6 @@
 # Route dependency updates to active workers
 
-Draft amended 2026-12-11 after [plan-r2](reviews/plan-r2/review.md). Four phases. [Execution authority](auto-intake.md) now includes auto=true. The plan gate and [phase 1 spec](phase-1-spec.md) ruling are pending.
+Amended 2026-12-11 after [plan-r3](reviews/plan-r3/review.md). Four phases. See [execution authority](auto-intake.md), the numbered plan ruling and the [phase 1 spec](phase-1-spec.md). The reviewer read d17b6522. Amendments below carry no new review opinion.
 
 Find whether timely notice of a contract change prevents a dependent worker from redoing work. Completion requires every criterion in §4, the measured adoption decision in §9, compatibility evidence and a reviewed close record. A negative result can close the experiment.
 
@@ -65,7 +65,7 @@ Learned topology search, model training, hidden-state transfer, changes to owner
 
 ## 8. Execution, approval and review
 
-Use released dvtm. Use review_tool.py with --subject plan and an independent reviewer in a different tool, with a high effort ceiling. Allow three completed rounds. Stop earlier if over half the findings arise from the preceding repair or counts stay flat or rise twice as severity falls. Record the reviewed digest, findings and owner plan ruling. Each phase needs admission, harvest, spec, owner gate, private usage_capture.py arm before the driver prompt, live check before edits, focused verification, independent diff and refactoring reviews, completed-run checks for every turn and a numbered record. Missing observations block advancement. Apply project search receipts, reachability, safety and reviewed ontology updates when applicable. Close with question sweep, residuals, independent close review, owner ruling and numbered close record. Full CI runs once at close per project policy.
+Use released dvtm. Use review_tool.py with --subject plan and an independent reviewer in a different tool, with a high effort ceiling. Allow three completed rounds. Stop earlier if over half the findings arise from the preceding repair or counts stay flat or rise twice as severity falls. Record the reviewed digest, findings and owner plan ruling. Each phase needs admission, harvest, spec, owner gate, private usage_capture.py arm before the driver prompt, live check before edits, focused verification, independent diff and refactoring reviews, completed-run checks for every turn and a numbered record. Missing phase driver observations block advancement. Trial slots use §9 (plan-r3 F1). Apply project search receipts, reachability, safety and reviewed ontology updates when applicable. Close with question sweep, residuals, independent close review, owner ruling and numbered close record. Full CI runs once at close per project policy.
 
 ## 9. Verification and decision
 
@@ -78,7 +78,9 @@ Use released dvtm. Use review_tool.py with --subject plan and an independent rev
 
 Use one dependent fixture (a shared JSON field changes) and one independent fixture (the producer changes a contract outside the reader's assignment). Each has three repeats of three arms, for 18 assigned runs. The single implementer is descriptive. Each pair compares ordinary native Codex delegation, with steering allowed, against identical delegation with coordinator notices on the same fixture and repeat. Deliver the same producer event at the same checkpoint in both parallel arms. Alternate native-first and routed-first across repeats, starting in opposite orders across fixtures.
 
-Record stale edits at edit time, retries, duplicated changes, missed dependencies, messages, first verified use, first cause of each redo, focused and integration exits, independent verdict, total tokens across participants and wall time per run. Use one monotonic driver clock for publication, relay dispatch and verified use. Count all participants once, including coordination. Measure the same interval from assignment to final result in both arms. Include failed slots, never substitute repeats.
+For all 18 slots record assignment, attempt, status, stale edits at edit time, retries, duplicated changes, missed dependencies, message count, focused and integration exits, independent verdict, total tokens and wall time. Measure from assignment to final implementation result or termination on one monotonic driver clock. Count driver and implementation workers once, including any in-turn checks. Record subsequent evaluation and independent review separately. Exclude them from both overhead ratios. Each slot includes a frozen post-run review within the subscription cap (plan-r3 F3).
+
+Record publication, relay dispatch and first verified use on that clock when applicable. A complete trace with no consumer is inapplicable. A complete trace showing no use records none and a missed dependency if assigned. Record a cause for each redo, with an empty list for zero redos. Distinguish these from lost telemetry (plan-r3 F2).
 
 Adopt only if all three conditions hold.
 
@@ -88,7 +90,7 @@ Adopt only if all three conditions hold.
 
 For each of the three routed dependent runs, divide publication-to-relay-dispatch time by publication-to-first-verified-use time for that same update. If at least two ratios exceed 0.25, propose a separate paired direct-delivery trial under a new budget. This comparison does not change the adoption rule.
 
-Missing runs, usage or required observations, or a nonpositive required denominator, make the comparison inconclusive. Preserve native steering on an inconclusive or negative result. A missing mandatory run still blocks the R3 completion claim. A fully observed failure counts in its assigned slot.
+All 18 slots must be attempted. Never substitute or repeat a slot. An attempted failure with observed status, elapsed time, tokens and trace counts in its original slot. Mark unreachable checks as blocked by failure, which cannot count as success. Lost required observations in any slot, including descriptive runs, or a nonpositive native denominator for condition 3 make adoption inconclusive. A missing or nonpositive relay denominator affects only the follow-up proposal. Record each unmeasurable relay share separately. With all attempts accounted for and phase gates complete, proceed to R4 on a negative or inconclusive result and retain native steering. Unattempted slots block completion (plan-r3 F1–F2).
 
 Pin clients, model settings, workload, isolation, tools, prompts except treatment, and test inputs. Require exit 0 for focused tests, generated plugin and strict index checks when applicable. Re-run affected checks after any relevant input changes. Live run authorization and cost cap must precede launch.
 

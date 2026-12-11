@@ -29,3 +29,11 @@ A separate `agy models` lookup timed out, then returned only Gemini 4 Hydrogen v
 ### Plan gate · 2026-12-11 · Awaiting a supported reviewer
 
 The repaired plan and spec are in `d17b6522`. The [third brief](reviews/plan-r3/BRIEF.md) binds them and the project rules. All three entries match the committed bytes. The review helper's status exited 1 with the round unrun. GLM 5.4 is available in a local dry run, which sent no packet. Obtain an owner-authorized, available reviewer with verified model identity and a completed verdict before ruling. Phase 1 remains unstarted.
+
+### 2026-12-11 · Reviewer change
+
+Owner in this chat — “agy has neon now, use agy cli instead of gemini”. Antigravity CLI 1.5.29 lists gemini-4-neon-high. Use that model at high effort on the existing account. Use the released helper for the brief, digest-checked packet and status. The owner-selected agy CLI transports the packet directly in plan mode from a separate empty folder. The released helper has no agy launch route. Keep the original review budget, no model substitutions and no additional spend.
+
+### 2026-12-11 · Observed plan-r3 transport
+
+The CLI warned that disabling slash command expansion disabled plan mode. The session reported request-review permissions. The sandboxed CLI ran in an empty temporary directory. Its stream contained one user input, only agent response updates and one terminal result. No tool use occurred. The CLI init reported gemini-4-neon-high. This is client-level identity evidence. The raw stream stays private and its digest is recorded in run.json. Subsequent dispatches should use explicit deny rules and structured stdin.
