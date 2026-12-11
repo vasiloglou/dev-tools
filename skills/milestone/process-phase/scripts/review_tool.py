@@ -1650,7 +1650,8 @@ def panel_answer(packet: FrozenPacket, raw: str) -> bool:
         files = json.loads(packet.payload)["review"]["files"]
         audit = json.loads(files[0]["text"])
         rows = answer["rows"]
-        return (answer["packet_sha256"] == audit["packet_sha256"]
+        # The brief names the packet file's SHA-256; the packet's own id is accepted too (#125).
+        return (answer["packet_sha256"] in (audit["packet_sha256"], files[0]["sha256"])
                 and isinstance(rows, list) and all(isinstance(row, dict) for row in rows))
     except (KeyError, ValueError, TypeError, IndexError):
         return False

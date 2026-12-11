@@ -1137,9 +1137,14 @@ def dedup_digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def dedup_bytes(data):
+    """The exact bytes dedup_publish writes for a record."""
+    return (json.dumps(data, sort_keys=True, indent=2) + "\n").encode()
+
+
 def dedup_publish(root, path, data):
     """Link a complete temporary file into place. Existing identities can only be retried."""
-    content = (json.dumps(data, sort_keys=True, indent=2) + "\n").encode()
+    content = dedup_bytes(data)
     dedup_require(path.resolve() == path and path.is_relative_to(root), f"unsafe receipt location {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
@@ -2716,6 +2721,10 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=
                       "stale audit; product inputs changed on the candidate branch")
     dedup_require(packet == saved, "stale audit; regenerate the packet and review the changed inputs")
     ident = packet["packet_sha256"]
+    # Bind the packet file's exact bytes: they must be the published form of the validated record.
+    packet_bytes = path.read_bytes()
+    dedup_require(packet_bytes == dedup_bytes(packet), "packet file differs from its published form")
+    packet_file_sha256 = dedup_digest(packet_bytes)
     if not packet["inventory"]:
         return dict(scope=scope, base=packet["base"], candidate=packet["candidate"], audit=ident, rows=0)
     review = folder / "review"
@@ -2723,7 +2732,7 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=
     dedup_require(isinstance(brief, dict), "invalid reviewer metadata")
     dedup_require(brief["subject"] == "dedup"
                   and brief["question"] in (AUDIT_INSTRUCTIONS, LEGACY_AUDIT_INSTRUCTIONS)
-                  and brief["files"] == [dict(path=rel(pl.root,path), sha256=dedup_digest(path.read_bytes()))],
+                  and brief["files"] == [dict(path=rel(pl.root,path), sha256=packet_file_sha256)],
                   "wrong reviewer inputs")
     helper = runpy.run_path(str(SCRIPT_DIR / "review_tool.py"))
     rendered = helper["brief_text"](pl.root, review, brief)
@@ -2754,7 +2763,10 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=
                       run.get("review_sha256") == dedup_digest(raw), "missing or changed independent review")
         evidence_sha256 = run["review_sha256"]
     answer = audit_answer(raw.decode())
-    dedup_require(answer.get("packet_sha256") == ident, "review is for a different packet")
+    # The brief names the packet file's SHA-256 for the reviewer to verify; either that or the
+    # packet's own id identifies the validated packet (#125).
+    dedup_require(answer.get("packet_sha256") in (ident, packet_file_sha256),
+                  "review is for a different packet")
     rows = answer.get("rows")
     dedup_require(isinstance(rows,list) and len(rows) == len(packet["inventory"]) and {r["id"] for r in rows} ==
                   {r["id"] for r in packet["inventory"]}, "missing or repeated review coverage")
