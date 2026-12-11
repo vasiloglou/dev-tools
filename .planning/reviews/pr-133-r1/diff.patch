@@ -1,0 +1,1294 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index f7addba..5f584c9 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -611,7 +611,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The phase workflow
+ 
+ ### phase.state
+-- does: Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward.
++- does: Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward.
+ - verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/phase_tool.py
+@@ -680,7 +680,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: components.rules -> phase.state -> components.index
+ - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
+-- reread: 2026-12-11. The dedup checker verifies canonical packet bytes before accepting a file digest. This check is local to phase.state.
++- reread: 2026-12-11. A supervisor re-lock of another phase's test lock and unbound searched: receipts are admitted inside phase.state; the rule-check surface is unchanged. Prior review: 2026-12-11. The dedup checker verifies canonical packet bytes before accepting a file digest. This check is local to phase.state.
+ 
+ ### subsystem.phase_status
+ - does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer.
+@@ -690,4 +690,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: phase.state -> phase.coder_pool
+ - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
+-- reread: 2026-12-11. Wave reviews can use either identifier for the exact published packet.
++- reread: 2026-12-11. Wave admission recognizes another phase's re-lock and unbound searched: receipts; phase status reporting is unchanged. Prior review: 2026-12-11. Wave reviews can use either identifier for the exact published packet.
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 63534ee..e9a5abc 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -1060,145 +1060,149 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
+ | `dedup_source(root, rev, path, entry)` | function | 1287 | (no docstring) |
+ | `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 1297 | (no docstring) |
+ | `plan_index_settings(root, revision)` | function | 1390 | Read plugin or synced settings, including the delivery location at a historical revision. |
+-| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 1417 | Require component search evidence only for an explicitly checked plan. |
+-| `scalar(text) -> str` | function | 1472 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
+-| `frontmatter_list(text, key) -> list` | function | 1481 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
+-| `listed(value, pattern) -> list` | function | 1501 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
+-| `parse_plan(text) -> dict` | function | 1513 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
+-| `phase_plans(pl, nn) -> dict` | function | 1546 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
+-| `overlap(a, b) -> bool` | function | 1556 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
+-| `index_paths() -> tuple` | function | 1576 | The component index as (files, folders): the catalog and what is generated beside it. |
+-| `inside(entry, entries) -> bool` | function | 1583 | Whether everything an entry names is named by one of `entries` too. |
+-| `track_cap(root)` | function | 1589 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
+-| `plan_order(nn, plans) -> tuple` | function | 1604 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
+-| `wave_shared_paths()` | function | 1638 | Index outputs, the capabilities file and configured paths shared by plans. |
+-| `check_plan_order(pl, nn, plans) -> tuple` | function | 1644 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
+-| `traceability(text) -> tuple` | function | 1697 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
+-| `test_path(folder, name) -> str` | function | 1710 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
+-| `check_plans(pl, nn) -> tuple` | function | 1716 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
+-| `check_scope(pl, nn, base) -> tuple` | function | 1776 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
+-| `check_capabilities(pl) -> list` | function | 1829 | Compare generated capability bytes without loading the product or writing files. |
+-| `heading_words(title) -> set` | function | 1860 | (no docstring) |
+-| `template_sections(path)` | function | 1864 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
+-| `citation_words(rest)` | function | 1875 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
+-| `check_template_citations(pl) -> list` | function | 1884 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
+-| `merge_base(pl)` | function | 1914 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
+-| `diff_entries(name_status)` | function | 1927 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
+-| `changed_paths(name_status)` | function | 1938 | Paths in a name-status diff, including each endpoint of a rename or copy. |
+-| `check_rule_decs(pl) -> list` | function | 1944 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
+-| `markdown_tables(text) -> list` | function | 1976 | Return pipe tables as lists of (line number, cells), excluding separators. |
+-| `trial_home(pl, nn)` | function | 2000 | (no docstring) |
+-| `read_trials(home)` | function | 2013 | (no docstring) |
+-| `trial_registration(pl, nn, trial_id)` | function | 2046 | (no docstring) |
+-| `trial_gnd(pl)` | function | 2054 | Use the same configured command for experiments, status and rule judgments. |
+-| `experiment_call(pl, *args)` | function | 2078 | (no docstring) |
+-| `experiment_list(pl, home)` | function | 2089 | (no docstring) |
+-| `experiment_outcomes(pl, folder)` | function | 2094 | Read individual experiment outcomes from GND's native schema. |
+-| `trial_directory(home, ident)` | function | 2124 | (no docstring) |
+-| `trial_folders(home)` | function | 2129 | Match GND's recursive experiment inventory, without descending directory links. |
+-| `conclusions_digest(folder)` | function | 2139 | (no docstring) |
+-| `is_trial_branch(name, nn)` | function | 2153 | (no docstring) |
+-| `trial_branches(pl, nn)` | function | 2157 | (no docstring) |
+-| `trial_branch(row, native, nn)` | function | 2164 | (no docstring) |
+-| `trial_metadata(home, row, native)` | function | 2169 | (no docstring) |
+-| `trial_status(pl, nn)` | function | 2183 | (no docstring) |
+-| `literal_cell(cell)` | function | 2219 | The literal value of a plain cell or a complete Markdown inline code span. |
+-| `trial_facts(pl, nn, methods)` | function | 2228 | (no docstring) |
+-| `registration_lock(lock, error)` | function | 2308 | Keep the lock stable across replacements of a registration file. |
+-| `save_trials(home, rows)` | function | 2324 | (no docstring) |
+-| `cmd_trial(pl, args)` | function | 2335 | (no docstring) |
+-| `method_table(text)` | function | 2421 | (no docstring) |
+-| `check_prove(pl, nn, notes) -> list` | function | 2427 | (no docstring) |
+-| `audit_scope(pl, scope)` | function | 2484 | (no docstring) |
+-| `audit_definitions(data)` | function | 2496 | All definitions, including private, nested and conditional functions, with qualified names. |
+-| `audit_commit(root, rev)` | function | 2510 | (no docstring) |
+-| `audit_source_roots(pl, revision)` | function | 2518 | (no docstring) |
+-| `audit_product(pl, roots, name)` | function | 2523 | Classify a committed path consistently for audit packets and wave boundaries. |
+-| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 2537 | (no docstring) |
+-| `audit_round(home, number)` | function | 2630 | (no docstring) |
+-| `audit_review_settings(helper, root)` | function | 2637 | (no docstring) |
+-| `cmd_dedup_audit(pl, args)` | function | 2644 | (no docstring) |
+-| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 2678 | (no docstring) |
+-| `audit_answer(raw)` | function | 2701 | (no docstring) |
+-| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain)` | function | 2709 | (no docstring) |
+-| `wave_layout(pl, nn)` | function | 2802 | (no docstring) |
+-| `wave_home(home, plans, waves, w)` | function | 2847 | (no docstring) |
+-| `wave_attempt(home, restart)` | function | 2853 | (no docstring) |
+-| `wave_record(pl, folder, name)` | function | 2861 | (no docstring) |
+-| `wave_decision(pl, nn, base, tip, dec)` | function | 2867 | Verify the decision at the reviewed revision and permit only its own addition. |
+-| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 2885 | Allow an exact Markdown rename inside one other phase, away from evidence. |
+-| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 2905 | (no docstring) |
+-| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 2930 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
+-| `decision_cells(row)` | function | 2943 | Read the cells of a decision row, preserving escaped pipes inside cells. |
+-| `ApprovalText` | class(HTMLParser) | 2979 | Keep visible text and omit the contents of HTML strikethrough elements. |
+-| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 2987 | (no docstring) |
+-| `ApprovalText.handle_endtag(self, tag)` | method | 2994 | (no docstring) |
+-| `ApprovalText.handle_data(self, data)` | method | 2999 | (no docstring) |
+-| `ApprovalText.handle_comment(self, data)` | method | 3003 | (no docstring) |
+-| `approval_link_end(cell, start)` | function | 3009 | Return the end of a complete inline link target, including its optional title. |
+-| `approval_inline_text(cell, marker)` | function | 3043 | Protect literal code and omit Markdown link metadata before parsing HTML. |
+-| `approval_markers(cell, pattern)` | function | 3085 | Recognize complete markers in visible, uncrossed text. |
+-| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 3101 | (no docstring) |
+-| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy)` | function | 3115 | (no docstring) |
+-| `wave_registration_only(before, after, *, extra_fields)` | function | 3152 | (no docstring) |
+-| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 3163 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
+-| `wave_evidence_blob(root, revision, path)` | function | 3223 | (no docstring) |
+-| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 3231 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
+-| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 3264 | Recognize committed additions between accepted waves by their plan-set manifests. |
+-| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 3316 | (no docstring) |
+-| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 3337 | (no docstring) |
+-| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 3355 | Re-derive waived findings and bind them to the integration's original result. |
+-| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 3367 | (no docstring) |
+-| `wave_context(pl, nn)` | function | 3388 | (no docstring) |
+-| `wave_adoption(pl, nn, ref, tip, reviewed, decision)` | function | 3400 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
+-| `require_retained_adoption(pl, nn, state)` | function | 3427 | Require the committed adoption receipt retained by the implementation gate. |
+-| `cmd_wave_adopt(pl, args)` | function | 3443 | (no docstring) |
+-| `wave_producers(pl, names, plans, head)` | function | 3460 | (no docstring) |
+-| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 3496 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
+-| `cmd_wave(pl, args)` | function | 3525 | (no docstring) |
+-| `cmd_check(pl, args) -> dict` | function | 3625 | (no docstring) |
+-| `cmd_req_coverage(pl, args) -> dict` | function | 3694 | (no docstring) |
+-| `require_dec(pl, dec, *, hook_phase) -> str` | function | 3706 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
+-| `cmd_testlock(pl, args) -> dict` | function | 3726 | (no docstring) |
+-| `set_roadmap_status(pl, nn, status) -> bool` | function | 3767 | (no docstring) |
+-| `evidence_problems(pl, nn) -> list` | function | 3779 | (no docstring) |
+-| `gate_problems(pl, nn, target, accepted) -> list` | function | 3787 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+-| `cmd_advance(pl, args) -> dict` | function | 3866 | (no docstring) |
+-| `advance_locked(pl, args) -> dict` | function | 3873 | (no docstring) |
+-| `phase_registrations(state)` | function | 3965 | Explicit local branches by phase, including the single name in older state files. |
+-| `switched_phase_branches(state, nn)` | function | 3985 | Save the departing phase's primary registration before an enabled project advances. |
+-| `branch_facts(pl, nn, state, trials)` | function | 3994 | Observe local commits relative to the base and the phase's other registered heads. |
+-| `check_phase_branches(pl, nn, state, trials)` | function | 4070 | (no docstring) |
+-| `require_phase_branches(pl, nn, state)` | function | 4076 | (no docstring) |
+-| `cmd_branch(pl, args) -> dict` | function | 4084 | Show the primary branch, set it, or register an existing local branch for the phase. |
+-| `phase_branch_command(pl, args)` | function | 4096 | (no docstring) |
+-| `validate_requirements(pl, completed) -> int` | function | 4131 | (no docstring) |
+-| `cmd_activate(pl, args) -> dict` | function | 4147 | (no docstring) |
+-| `protected_safety_tool(root, revision, directory)` | function | 4166 | Copy committed verifier modules before trusting code selected by a phase. |
+-| `phase_safety_contracts(pl, nn, target, mode, python)` | function | 4187 | Use the shared comparison at regular phase entry and completion. |
+-| `phase_reach_evidence(pl, nn, state, mode, python)` | function | 4222 | Capture the reach baseline on entry and verify it before marking completion. |
+-| `cmd_complete(pl, args) -> dict` | function | 4269 | (no docstring) |
+-| `module_name(token)` | function | 4321 | (no docstring) |
+-| `cmd_migration_check(pl, args) -> dict` | function | 4331 | (no docstring) |
+-| `golden_base(pl, state, explicit)` | function | 4360 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+-| `rehearsal_json(value) -> str` | function | 4374 | (no docstring) |
+-| `rehearsal_store(path, value) -> None` | function | 4378 | Publish a completed receipt or probe result without exposing a partial write. |
+-| `rehearsal_folder(pl, nn) -> Path` | function | 4391 | (no docstring) |
+-| `rehearsal_snapshot(root, paths) -> tuple` | function | 4401 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 4436 | Only committed, unmodified records for this exact launch are potential overrides. |
+-| `cmd_rehearsal(pl, args) -> dict` | function | 4461 | (no docstring) |
+-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 4540 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 4585 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+-| `probe_rehearsals(pl, nn) -> list` | function | 4636 | (no docstring) |
+-| `check_rehearsal_probes(pl, nn) -> list` | function | 4640 | (no docstring) |
+-| `cmd_golden_diff(pl, args) -> dict` | function | 4644 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+-| `cmd_evidence_check(pl, args) -> dict` | function | 4664 | (no docstring) |
+-| `trial_checker(pl) -> Path` | function | 4709 | (no docstring) |
+-| `judge_phase_facts(pl, facts, family) -> list` | function | 4726 | (no docstring) |
+-| `cmd_facts(pl, args) -> dict` | function | 4751 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+-| `build_parser() -> Parser` | function | 4817 | (no docstring) |
+-| `render_md(env) -> str` | function | 4928 | (no docstring) |
+-| `main(argv) -> int` | function | 4948 | (no docstring) |
++| `plan_reuse_fields(text) -> dict` | function | 1417 | The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section. |
++| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 1429 | Require component search evidence only for an explicitly checked plan. |
++| `scalar(text) -> str` | function | 1478 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
++| `frontmatter_list(text, key) -> list` | function | 1487 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
++| `listed(value, pattern) -> list` | function | 1507 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
++| `parse_plan(text) -> dict` | function | 1519 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
++| `phase_plans(pl, nn) -> dict` | function | 1552 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
++| `overlap(a, b) -> bool` | function | 1562 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
++| `index_paths() -> tuple` | function | 1582 | The component index as (files, folders): the catalog and what is generated beside it. |
++| `inside(entry, entries) -> bool` | function | 1589 | Whether everything an entry names is named by one of `entries` too. |
++| `track_cap(root)` | function | 1595 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
++| `plan_order(nn, plans) -> tuple` | function | 1610 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
++| `wave_shared_paths()` | function | 1644 | Index outputs, the capabilities file and configured paths shared by plans. |
++| `check_plan_order(pl, nn, plans) -> tuple` | function | 1650 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
++| `traceability(text) -> tuple` | function | 1703 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
++| `test_path(folder, name) -> str` | function | 1716 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
++| `check_plans(pl, nn) -> tuple` | function | 1722 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
++| `check_scope(pl, nn, base) -> tuple` | function | 1782 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
++| `check_capabilities(pl) -> list` | function | 1835 | Compare generated capability bytes without loading the product or writing files. |
++| `heading_words(title) -> set` | function | 1866 | (no docstring) |
++| `template_sections(path)` | function | 1870 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
++| `citation_words(rest)` | function | 1881 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
++| `check_template_citations(pl) -> list` | function | 1890 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
++| `merge_base(pl)` | function | 1920 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
++| `diff_entries(name_status)` | function | 1933 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
++| `changed_paths(name_status)` | function | 1944 | Paths in a name-status diff, including each endpoint of a rename or copy. |
++| `check_rule_decs(pl) -> list` | function | 1950 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
++| `markdown_tables(text) -> list` | function | 1982 | Return pipe tables as lists of (line number, cells), excluding separators. |
++| `trial_home(pl, nn)` | function | 2006 | (no docstring) |
++| `read_trials(home)` | function | 2019 | (no docstring) |
++| `trial_registration(pl, nn, trial_id)` | function | 2052 | (no docstring) |
++| `trial_gnd(pl)` | function | 2060 | Use the same configured command for experiments, status and rule judgments. |
++| `experiment_call(pl, *args)` | function | 2084 | (no docstring) |
++| `experiment_list(pl, home)` | function | 2095 | (no docstring) |
++| `experiment_outcomes(pl, folder)` | function | 2100 | Read individual experiment outcomes from GND's native schema. |
++| `trial_directory(home, ident)` | function | 2130 | (no docstring) |
++| `trial_folders(home)` | function | 2135 | Match GND's recursive experiment inventory, without descending directory links. |
++| `conclusions_digest(folder)` | function | 2145 | (no docstring) |
++| `is_trial_branch(name, nn)` | function | 2159 | (no docstring) |
++| `trial_branches(pl, nn)` | function | 2163 | (no docstring) |
++| `trial_branch(row, native, nn)` | function | 2170 | (no docstring) |
++| `trial_metadata(home, row, native)` | function | 2175 | (no docstring) |
++| `trial_status(pl, nn)` | function | 2189 | (no docstring) |
++| `literal_cell(cell)` | function | 2225 | The literal value of a plain cell or a complete Markdown inline code span. |
++| `trial_facts(pl, nn, methods)` | function | 2234 | (no docstring) |
++| `registration_lock(lock, error)` | function | 2314 | Keep the lock stable across replacements of a registration file. |
++| `save_trials(home, rows)` | function | 2330 | (no docstring) |
++| `cmd_trial(pl, args)` | function | 2341 | (no docstring) |
++| `method_table(text)` | function | 2427 | (no docstring) |
++| `check_prove(pl, nn, notes) -> list` | function | 2433 | (no docstring) |
++| `audit_scope(pl, scope)` | function | 2490 | (no docstring) |
++| `audit_definitions(data)` | function | 2502 | All definitions, including private, nested and conditional functions, with qualified names. |
++| `audit_commit(root, rev)` | function | 2516 | (no docstring) |
++| `audit_source_roots(pl, revision)` | function | 2524 | (no docstring) |
++| `audit_product(pl, roots, name)` | function | 2529 | Classify a committed path consistently for audit packets and wave boundaries. |
++| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 2543 | (no docstring) |
++| `audit_round(home, number)` | function | 2636 | (no docstring) |
++| `audit_review_settings(helper, root)` | function | 2643 | (no docstring) |
++| `cmd_dedup_audit(pl, args)` | function | 2650 | (no docstring) |
++| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 2684 | (no docstring) |
++| `audit_answer(raw)` | function | 2707 | (no docstring) |
++| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain)` | function | 2715 | (no docstring) |
++| `wave_layout(pl, nn)` | function | 2808 | (no docstring) |
++| `wave_home(home, plans, waves, w)` | function | 2853 | (no docstring) |
++| `wave_attempt(home, restart)` | function | 2859 | (no docstring) |
++| `wave_record(pl, folder, name)` | function | 2867 | (no docstring) |
++| `wave_decision(pl, nn, base, tip, dec)` | function | 2873 | Verify the decision at the reviewed revision and permit only its own addition. |
++| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 2891 | Allow an exact Markdown rename inside one other phase, away from evidence. |
++| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 2911 | (no docstring) |
++| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 2936 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
++| `decision_cells(row)` | function | 2949 | Read the cells of a decision row, preserving escaped pipes inside cells. |
++| `ApprovalText` | class(HTMLParser) | 2985 | Keep visible text and omit the contents of HTML strikethrough elements. |
++| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 2993 | (no docstring) |
++| `ApprovalText.handle_endtag(self, tag)` | method | 3000 | (no docstring) |
++| `ApprovalText.handle_data(self, data)` | method | 3005 | (no docstring) |
++| `ApprovalText.handle_comment(self, data)` | method | 3009 | (no docstring) |
++| `approval_link_end(cell, start)` | function | 3015 | Return the end of a complete inline link target, including its optional title. |
++| `approval_inline_text(cell, marker)` | function | 3049 | Protect literal code and omit Markdown link metadata before parsing HTML. |
++| `approval_markers(cell, pattern)` | function | 3091 | Recognize complete markers in visible, uncrossed text. |
++| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 3107 | (no docstring) |
++| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy)` | function | 3121 | (no docstring) |
++| `wave_registration_only(before, after, *, extra_fields)` | function | 3158 | (no docstring) |
++| `wave_supervisor_locks(pl, nn, changed)` | function | 3169 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
++| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 3180 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
++| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 3228 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
++| `wave_evidence_blob(root, revision, path)` | function | 3262 | (no docstring) |
++| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 3270 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
++| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 3306 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
++| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 3340 | Recognize committed additions between accepted waves by their plan-set manifests. |
++| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 3392 | (no docstring) |
++| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 3413 | (no docstring) |
++| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 3431 | Re-derive waived findings and bind them to the integration's original result. |
++| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 3443 | (no docstring) |
++| `wave_context(pl, nn)` | function | 3464 | (no docstring) |
++| `wave_adoption(pl, nn, ref, tip, reviewed, decision)` | function | 3476 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
++| `require_retained_adoption(pl, nn, state)` | function | 3503 | Require the committed adoption receipt retained by the implementation gate. |
++| `cmd_wave_adopt(pl, args)` | function | 3519 | (no docstring) |
++| `wave_producers(pl, names, plans, head)` | function | 3536 | (no docstring) |
++| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 3572 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
++| `cmd_wave(pl, args)` | function | 3601 | (no docstring) |
++| `cmd_check(pl, args) -> dict` | function | 3701 | (no docstring) |
++| `cmd_req_coverage(pl, args) -> dict` | function | 3770 | (no docstring) |
++| `require_dec(pl, dec, *, hook_phase) -> str` | function | 3782 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
++| `cmd_testlock(pl, args) -> dict` | function | 3802 | (no docstring) |
++| `set_roadmap_status(pl, nn, status) -> bool` | function | 3843 | (no docstring) |
++| `evidence_problems(pl, nn) -> list` | function | 3855 | (no docstring) |
++| `gate_problems(pl, nn, target, accepted) -> list` | function | 3863 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
++| `cmd_advance(pl, args) -> dict` | function | 3942 | (no docstring) |
++| `advance_locked(pl, args) -> dict` | function | 3949 | (no docstring) |
++| `phase_registrations(state)` | function | 4041 | Explicit local branches by phase, including the single name in older state files. |
++| `switched_phase_branches(state, nn)` | function | 4061 | Save the departing phase's primary registration before an enabled project advances. |
++| `branch_facts(pl, nn, state, trials)` | function | 4070 | Observe local commits relative to the base and the phase's other registered heads. |
++| `check_phase_branches(pl, nn, state, trials)` | function | 4146 | (no docstring) |
++| `require_phase_branches(pl, nn, state)` | function | 4152 | (no docstring) |
++| `cmd_branch(pl, args) -> dict` | function | 4160 | Show the primary branch, set it, or register an existing local branch for the phase. |
++| `phase_branch_command(pl, args)` | function | 4172 | (no docstring) |
++| `validate_requirements(pl, completed) -> int` | function | 4207 | (no docstring) |
++| `cmd_activate(pl, args) -> dict` | function | 4223 | (no docstring) |
++| `protected_safety_tool(root, revision, directory)` | function | 4242 | Copy committed verifier modules before trusting code selected by a phase. |
++| `phase_safety_contracts(pl, nn, target, mode, python)` | function | 4263 | Use the shared comparison at regular phase entry and completion. |
++| `phase_reach_evidence(pl, nn, state, mode, python)` | function | 4298 | Capture the reach baseline on entry and verify it before marking completion. |
++| `cmd_complete(pl, args) -> dict` | function | 4345 | (no docstring) |
++| `module_name(token)` | function | 4397 | (no docstring) |
++| `cmd_migration_check(pl, args) -> dict` | function | 4407 | (no docstring) |
++| `golden_base(pl, state, explicit)` | function | 4436 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
++| `rehearsal_json(value) -> str` | function | 4450 | (no docstring) |
++| `rehearsal_store(path, value) -> None` | function | 4454 | Publish a completed receipt or probe result without exposing a partial write. |
++| `rehearsal_folder(pl, nn) -> Path` | function | 4467 | (no docstring) |
++| `rehearsal_snapshot(root, paths) -> tuple` | function | 4477 | Hash tracked and nonignored untracked files, including Git's executable mode. |
++| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 4512 | Only committed, unmodified records for this exact launch are potential overrides. |
++| `cmd_rehearsal(pl, args) -> dict` | function | 4537 | (no docstring) |
++| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 4616 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
++| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 4661 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
++| `probe_rehearsals(pl, nn) -> list` | function | 4712 | (no docstring) |
++| `check_rehearsal_probes(pl, nn) -> list` | function | 4716 | (no docstring) |
++| `cmd_golden_diff(pl, args) -> dict` | function | 4720 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
++| `cmd_evidence_check(pl, args) -> dict` | function | 4740 | (no docstring) |
++| `trial_checker(pl) -> Path` | function | 4785 | (no docstring) |
++| `judge_phase_facts(pl, facts, family) -> list` | function | 4802 | (no docstring) |
++| `cmd_facts(pl, args) -> dict` | function | 4827 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
++| `build_parser() -> Parser` | function | 4893 | (no docstring) |
++| `render_md(env) -> str` | function | 5004 | (no docstring) |
++| `main(argv) -> int` | function | 5024 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.review_tool — `skills/phase/process-phase/scripts/review_tool.py`
+ Components: review.rounds
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 2722b6b..d507773 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -3417,6 +3417,23 @@
+         "stdout": ""
+       }
+     },
++    "28494293a7fab0d3a3f89bc8da0e796ea5d7f9c344e1a285dedf39eaa9738c14": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Wave admission now checks each changed phase test lock, including another phase's, through wave_supervisor_locks and wave_supervisor_relock (#132). Replay both versions of the configured builder root; test_supervisor_relock_of_another_phase_after_accepted_waves and the own-lock re-lock tests exercise the changed lines.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "284ff5b1c2a1baf1551b56585310b79b51f7999a4ebabd706f1603a31c78cd27": {
+       "base": {
+         "argv": [
+@@ -3553,6 +3570,23 @@
+         "stdout": ""
+       }
+     },
++    "29623b3258c466147283573e6cd0f6441157538497ec7cb769f6fd113a853555": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Wave admission now checks each changed phase test lock, including another phase's, through wave_supervisor_locks and wave_supervisor_relock (#132). Replay both versions of the configured builder root; test_supervisor_relock_of_another_phase_after_accepted_waves and the own-lock re-lock tests exercise the changed lines.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "299a6c1a5cda0f0290a64bbff1f22ec86aeefc71f37e929d8592a30022239b42": {
+       "base": {
+         "argv": [
+@@ -4811,6 +4845,23 @@
+         "stdout": ""
+       }
+     },
++    "37189ac32c5d0eb7dc6b74bea15d031bd47b025d80f03517fd5b9871784d9bc8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Wave admission now checks each changed phase test lock, including another phase's, through wave_supervisor_locks and wave_supervisor_relock (#132). Replay both versions of the configured builder root; test_supervisor_relock_of_another_phase_after_accepted_waves and the own-lock re-lock tests exercise the changed lines.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "377760e8aa0abb67a9c89994ab374127ac3603e8493c8cacc8986aaaf198c7f7": {
+       "base": {
+         "argv": [
+@@ -12750,6 +12801,23 @@
+         "stdout": ""
+       }
+     },
++    "8983dda9077f52fde0349358e6fa9de5287387f3fe13ad4aa020e0730c81fec1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "The ## Reuse parser moved unchanged from check_plan_reuse into plan_reuse_fields, which the wave boundary also reads for searched: receipts (#132). Replay both versions of the configured builder root; the gap-wave regressions in tests/test_tools.py exercise the parser through plan approval and wave-start.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "899b7dc1fda0c84ed05d779c63c3ae3a50de2f90dceb144d5d8079c6d4177f78": {
+       "base": {
+         "argv": [
+@@ -13090,6 +13158,23 @@
+         "stdout": ""
+       }
+     },
++    "8d9987958d4d28c5523c4fc9e20a2b8960038e9362c11ce89581e52957dbd6fb": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "The ## Reuse parser moved unchanged from check_plan_reuse into plan_reuse_fields, which the wave boundary also reads for searched: receipts (#132). Replay both versions of the configured builder root; the gap-wave regressions in tests/test_tools.py exercise the parser through plan approval and wave-start.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "8d9d26b70610077cc355919bc8a920ffd1b6a1b90f32a1d5f5eb90b6e69a1905": {
+       "base": {
+         "argv": [
+@@ -16881,6 +16966,23 @@
+         "stdout": ""
+       }
+     },
++    "babc932d61907aa21bc18f785f110e544ef5d2d5c780901fd33fd5e6c16b9168": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Wave admission now checks each changed phase test lock, including another phase's, through wave_supervisor_locks and wave_supervisor_relock (#132). Replay both versions of the configured builder root; test_supervisor_relock_of_another_phase_after_accepted_waves and the own-lock re-lock tests exercise the changed lines.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "bb19dce15ef5cba532c9f6daef7c7b7b8354517ef28a4e075d3bcef5c598702f": {
+       "base": {
+         "argv": [
+@@ -17391,6 +17493,23 @@
+         "stdout": ""
+       }
+     },
++    "c0ea90859a97cd5be14f0737b497972d2d25851cbf468ecd67c8a9aeac584e5f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Wave admission now checks each changed phase test lock, including another phase's, through wave_supervisor_locks and wave_supervisor_relock (#132). Replay both versions of the configured builder root; test_supervisor_relock_of_another_phase_after_accepted_waves and the own-lock re-lock tests exercise the changed lines.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "c0f84e6a4703c2b5ba97ab760652b03fbe5e2769507a807c512bf85e5f9660b6": {
+       "base": {
+         "argv": [
+@@ -18819,6 +18938,23 @@
+         "stdout": ""
+       }
+     },
++    "d06657fc32a28caf243481660a1e663d091783bca69c699954395eaac6d7baab": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Wave admission now checks each changed phase test lock, including another phase's, through wave_supervisor_locks and wave_supervisor_relock (#132). Replay both versions of the configured builder root; test_supervisor_relock_of_another_phase_after_accepted_waves and the own-lock re-lock tests exercise the changed lines.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "d066a32d68dd44c8e6f69528f008b2eaf67d85cd5b468627c8c50681aeab065b": {
+       "base": {
+         "argv": [
+@@ -20417,6 +20553,23 @@
+         "stdout": ""
+       }
+     },
++    "e4f083839be9ac898cf4f9210b32c3dffcd145b0c91ad64ac6b5ef820def2612": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Wave admission now checks each changed phase test lock, including another phase's, through wave_supervisor_locks and wave_supervisor_relock (#132). Replay both versions of the configured builder root; test_supervisor_relock_of_another_phase_after_accepted_waves and the own-lock re-lock tests exercise the changed lines.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e51810149ed695818b278dab836d095635948c5bf86004fc9b42a8b72b0e908a": {
+       "base": {
+         "argv": [
+@@ -22457,6 +22610,23 @@
+         "stdout": ""
+       }
+     },
++    "fa9effd287fb22a3f7fc433a78a9bfa4558305fdf5158e3aef4edf0b990e7c1a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Wave admission now checks each changed phase test lock, including another phase's, through wave_supervisor_locks and wave_supervisor_relock (#132). Replay both versions of the configured builder root; test_supervisor_relock_of_another_phase_after_accepted_waves and the own-lock re-lock tests exercise the changed lines.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "fa9f12fce017d7c92e041ebd01b8b2babc1b1f6c3ebcbf3b94349f9bf83003b1": {
+       "base": {
+         "argv": [
+diff --git a/.planning/milestones/gap-wave-admission/003-issue-132.md b/.planning/milestones/gap-wave-admission/003-issue-132.md
+new file mode 100644
+index 0000000..1912a79
+--- /dev/null
++++ b/.planning/milestones/gap-wave-admission/003-issue-132.md
+@@ -0,0 +1,75 @@
++---
++milestone: gap-wave-admission
++station: issue-132
++skill: fast fix (pull request)
++scope: issue #132
++date: 2026-12-11
++gates:
++  - command: "pytest -k 'relock_of_another_phase or unbound-searched-receipt', before repair"
++    exit: 1
++  - command: "pytest -k 'relock_of_another_phase or unbound-searched-receipt', after repair"
++    exit: 0
++  - command: "pytest tests/test_tools.py -k \"wave or approved_phase or gap_plan or empty_gap_inventory or pinned_excerpt_and_required_search_receipt or plugin_audit_and_synced_audit or normal_adoption or function_rows_and_generated_plugin or relock or testlock\" -q"
++    exit: 0
++  - command: "pytest tests/test_plugins.py -k \"scripts_are_copied_byte_for_byte_with_their_mode or phase_tool_in_a_plugin_reads_the_projects_settings\" -q"
++    exit: 0
++  - command: "python devtools/release_plugins.py bump"
++    exit: 0
++  - command: "python devtools/build_plugins.py --check"
++    exit: 0
++  - command: "python plugins/dvtm/skills/components/scripts/components_index.py --check --strict"
++    exit: 0
++  - command: "python skills/commit-checks/scripts/check.py --staged"
++    exit: 0
++  - command: "pytest tests -q -n 16 -x"
++    exit: 0
++  - command: "python skills/commit-checks/scripts/check.py --range origin/main..HEAD"
++    exit: 0
++evidence:
++  - path: .planning/milestones/gap-wave-admission/notes/issue-132-verification.md
++    sha256: 2c148ff5801a59e5826193a0a1bcc94b54ffedb5af39353c833b9c78b2e305f4
++  - path: skills/phase/process-phase/scripts/phase_tool.py
++    sha256: bfbbf5c10d4b5a6a30509a9d813379c98064a75464d305ffb0d2bf17baa7f3bf
++  - path: tests/test_tools.py
++    sha256: 8e29147af74f897722a8f3a28e2b05961a0223b19357cc5031b59db1f645c9c7
++---
++
++# Claim
++
++A gap wave that changes another phase's locked test can finish: after the wave is accepted, a
++supervisor commit re-locking that phase's `MM-TESTLOCK.json` under an owner DEC no longer blocks
++`wave-start` or `advance --to implemented`. Without `require_search`, new search receipts that an
++approved gap plan names on its `searched:` line no longer block `wave-start`. The two regressions
++were red before the edit and green after it; the full local suite exited 0 (1820 passed, 4 skipped).
++
++## Change
++
++- `wave_supervisor_paths` now checks every changed phase test lock. The own-lock rules moved into
++  `wave_supervisor_relock` and apply to phase MM's lock with `prior.phase == newer.phase == MM`:
++  append-only relocks naming DEC rows in DECISIONS.md, `created` unchanged, admitted files limited to
++  `p<MM>_` acceptance files and declared fixtures whose bytes match the lock. Another phase's lock
++  must also hash every listed file and fixture to the bytes at the current commit.
++- `wave_gap_receipts` calls `wave_searched_receipts` for each approved addition: a receipt named on
++  the plan's `searched:` line and not bound by the approval is admitted when it is absent before
++  the boundary, is an ordinary file with its own id and version 1, and has the same bytes as in the
++  commit that added the plan's approval. Approval evidence is unchanged, so plans approved before
++  this release replay identically.
++- `plan_reuse_fields` is the `## Reuse` parser extracted from `check_plan_reuse` (reuse, not new
++  behaviour). The two scripts stay byte-identical through `build_plugins.py`.
++
++## Boundary
++
++Fixture projects and focused gates. No independent review round was run and no plan or spec gate
++was opened for this fix; the owner rules on the pull request. Release tagging and the milestone
++close CI matrix remain owner-controlled. A re-lock inside the track is still refused as a
++supervisor-owned planning input; the admitted route is the supervisor commit after `wave-accept`.
++
++## Refuted premises
++
++None.
++
++## Open questions
++
++Whether approval should bind `searched:` receipts whenever they exist. Binding would change the
++accepted plan evidence of projects already approved without `require_search` and break their
++replay ("conflicting accepted plan evidence"), so this fix admits them at the boundary instead.
+diff --git a/.planning/milestones/gap-wave-admission/notes/issue-132-verification.md b/.planning/milestones/gap-wave-admission/notes/issue-132-verification.md
+new file mode 100644
+index 0000000..b9f01d5
+--- /dev/null
++++ b/.planning/milestones/gap-wave-admission/notes/issue-132-verification.md
+@@ -0,0 +1,37 @@
++# Issue #132 verification
++
++Commands below use the pinned environment. `gate` is:
++
++```sh
++uv run --no-project --python 3.11 --with pytest --with pytest-xdist \
++    --with 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' "$@"
++```
++
++## Regressions
++
++- `test_supervisor_relock_of_another_phase_after_accepted_waves`: phase 01 accepts two waves; the
++  track of wave 1 (case `candidate`) or the supervisor commit (case `supervisor`) raises a limit in
++  phase 02's locked test. The supervisor commit adds `DEC-002` and runs
++  `testlock --phase 02 --write --relock --dec DEC-002`. `advance --to implemented` must exit 0.
++  Seven refusal cases keep it at exit 1 with `phase branch moved after reviewed integration`:
++  a relock row naming an unknown DEC, a changed `created`, a dropped history, a changed `phase`,
++  a lock hash that differs from the committed test bytes, an edit to phase 01's acceptance test,
++  and a product edit.
++- `test_approved_phase_gap_wave_after_verification[unbound-searched-receipt]`: the existing #129
++  route with `require_search` off. The gap plan's `searched:` line names a new receipt that approval
++  does not bind. `wave-start 01 2` must exit 0; the existing refusals (receipt edited after
++  approval, made executable or a symlink, an unreferenced receipt, product edits) still exit 1.
++
++| Command | Observed result |
++|---|---|
++| `gate python -m pytest tests/test_tools.py -k "relock_of_another_phase or unbound-searched-receipt" -q --tb=no -n 10` before the product edit | Exited 1: 3 failed (`candidate`, `supervisor`, `unbound-searched-receipt`), 7 passed (the refusal cases). |
++| same command after the product edit | Exited 0. |
++| `gate python -m pytest tests/test_tools.py -k "relock or gap_wave_after_verification" -q -n 10` | Exited 0, 18 tests. |
++| `gate python devtools/release_plugins.py bump` | Exited 0, 0.1.91 → 0.1.92. |
++| `gate python devtools/build_plugins.py --check` | Exited 0. |
++| `gate python plugins/dvtm/skills/components/scripts/components_index.py --check --strict` | Exited 0. |
++| `gate python -m pytest tests/test_tools.py -k "wave or approved_phase or gap_plan or empty_gap_inventory or pinned_excerpt_and_required_search_receipt or plugin_audit_and_synced_audit or normal_adoption or function_rows_and_generated_plugin or relock or testlock" -q -n 12` | Exited 0, 71 tests. |
++| `gate python -m pytest tests/test_plugins.py -k "scripts_are_copied_byte_for_byte_with_their_mode or phase_tool_in_a_plugin_reads_the_projects_settings" -q` | Exited 0, 2 tests. |
++| `gate python skills/commit-checks/scripts/check.py --staged` | Exited 0 (component index 0 to reread). |
++| `gate python -m pytest tests -q -n 16 -x` | Exited 0: 1820 passed, 4 skipped. |
++| `gate python skills/commit-checks/scripts/check.py --range origin/main..HEAD` after adding the ten reachability dispositions to `.devtools/reach-evidence.json` | Exited 0: 10 obligations, 0 missing. |
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 496a825..8c2abf1 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.91
++0.1.92
+diff --git a/docs/phase.html b/docs/phase.html
+index ecfb713..884f841 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -85,7 +85,8 @@ <h3>Specify <span class="gate">you approve</span></h3>
+       <h3>Plan <span class="gate">you approve</span></h3>
+       <p>Before planning new code, the agent searches the <a href="components.html">component index</a> for every capability the phase needs and writes down what it found. Each task in the plan names the tests it turns green and the files it may touch. An advisory check reads the plans of the phase together and lists any agreed test that no task turns green and any requirement the plans and the roadmap disagree on.</p>
+       <p>If a plan is added after approval, run <code>phase_tool.py advance --to gaps_found</code>, register the plan with <code>dedup-init NN --gap-plan NN-MM --base COMMIT</code>, and get the updated plan set approved. Put added plans in waves after any accepted waves.</p>
+-      <p>When Verify finds the gap, commit the active phase’s verification report before entering <code>gaps_found</code>. The newly approved plan allows its wave to start with a new or updated report, a new discussion log or an append to the existing log, and new component search receipts whose IDs and contents match the plan approval. Keep the receipts in the configured index’s <code>receipts/</code> directory. An unrelated product edit blocks admission.</p>
++      <p>When Verify finds the gap, commit the active phase’s verification report before entering <code>gaps_found</code>. The newly approved plan allows its wave to start with a new or updated report, a new discussion log or an append to the existing log, and new component search receipts whose IDs and contents match the plan approval. Keep the receipts in the configured index’s <code>receipts/</code> directory. Without <code>require_search</code>, a new receipt that the plan names on its <code>searched:</code> line is admitted when it is unchanged since the plan’s approval. An unrelated product edit blocks admission.</p>
++      <p>If the gap plan changes another phase’s locked test, accept the wave with the test change, then commit that phase’s re-lock (<code>testlock --phase MM --write --relock --dec DEC-NNN</code>) on the phase branch. The next wave and <code>advance --to implemented</code> admit a re-lock that only appends rows naming recorded decisions and whose fingerprints match the committed files.</p>
+       <p class="leaves"><strong>Leaves behind:</strong> one or more plans, each with a Reuse section.</p>
+     </li>
+     <li>
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index ffeeb3e..a6a9503 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.91",
++  "version": "0.1.92",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+index e1a5f41..95b5dab 100644
+--- a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-721b8aafcd897d6cf9ed41deaa1de8652665d4b831f4065d502b2127962c2511
+\ No newline at end of file
++bfbbf5c10d4b5a6a30509a9d813379c98064a75464d305ffb0d2bf17baa7f3bf
+\ No newline at end of file
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index bb02dfa..2ca6829 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.91",
++  "version": "0.1.92",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+index e1a5f41..95b5dab 100644
+--- a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-721b8aafcd897d6cf9ed41deaa1de8652665d4b831f4065d502b2127962c2511
+\ No newline at end of file
++bfbbf5c10d4b5a6a30509a9d813379c98064a75464d305ffb0d2bf17baa7f3bf
+\ No newline at end of file
+diff --git a/plugins/dvtp/skills/process-phase/references/implement.md b/plugins/dvtp/skills/process-phase/references/implement.md
+index af5332b..7ea9ca7 100644
+--- a/plugins/dvtp/skills/process-phase/references/implement.md
++++ b/plugins/dvtp/skills/process-phase/references/implement.md
+@@ -19,7 +19,7 @@ review is optional, not part of every write round. The validation policy in
+ 
+ - Plans run in `wave` order; tasks within a plan run strictly in sequence.
+ - **Admit work before dispatch.** Run `phase_tool.py wave-start NN W` from the registered phase checkout before any adopted plan, direct supervisor task or coder starts. Commit approved plans, their contract and acceptance receipts first. The command creates and names the integration branch. Check out that branch for a solo plan. For parallel plans start tracks from the admitted base, then cherry-pick their commits onto the integration branch. Where branch registration is enabled, register each local integration and track branch with `branch --register NAME --phase NN` before dispatch. Registration-only edits to STATE can remain pending during acceptance. Keep concurrent work within the admitted wave and its track limit. A later-wave task waits even if its inputs appear ready. Never commit provisional work to the phase branch.
+-- When Verify finds a gap, commit the active phase’s `NN-VERIFICATION.md`, enter `gaps_found`, register the added plan and approve the expanded plan set. For that boundary, `wave-start` accepts a new or updated report and a new or appended `NN-DISCUSSION-LOG.md`. Preserve the log’s existing bytes. Commit new search receipts directly under the configured component index’s `receipts/` directory with the exact IDs and contents recorded in the added plan’s approval. Use ordinary, non-executable files for these artifacts. Unrelated product edits block the wave.
++- When Verify finds a gap, commit the active phase’s `NN-VERIFICATION.md`, enter `gaps_found`, register the added plan and approve the expanded plan set. For that boundary, `wave-start` accepts a new or updated report and a new or appended `NN-DISCUSSION-LOG.md`. Preserve the log’s existing bytes. Commit new search receipts directly under the configured component index’s `receipts/` directory with the exact IDs and contents recorded in the added plan’s approval. Where the index does not set `require_search`, approval binds no receipt. A new receipt named on the added plan’s `searched:` line is then admitted when it was committed with or before the plan’s approval and is unchanged since. Use ordinary, non-executable files for these artifacts. Unrelated product edits block the wave.
+ - From the phase checkout, prepare and check each plan audit against the admitted base and its candidate. For parallel plans also audit `NN-wave-W` at the integrated candidate. Run `phase_tool.py wave-accept NN W --candidate FULL_SHA`; for a parallel wave pass a separate `--track NN-MM=FULL_SHA` for each plan. The phase ref moves only after the checks succeed, to that exact commit. Commit the evidence and SUMMARY. Retry interrupted acceptance with the same inputs. If the candidate is already installed, finish acceptance with the original candidate. A subsequent supervisor-only commit is preserved during recovery. To rebuild an unaccepted wave after an empty commit, evidence, branch registration, or a supervisor decision and test re-lock, run once `wave-start NN W --restart` and audit the new candidate against its recorded base. A direct product change must be reconciled before restarting. Each explicit restart retains the previous admission. Keep the candidate branch and reviewed commits available through Verify.
+ - For an exact rename of another phase’s ordinary Markdown or a duplicate finding from a verified audit, run `wave-accept` with `--propose-override` and the candidate and tracks. It returns the refusal and a `wave-override` marker without moving the branch. Put the exact marker once in the DEC row along with the owner’s reasoning. Use an uncrossed marker in visible prose, inline code, or emphasis. With an existing decision, use the reviewed candidate. To add a decision after admission, append only that row to the integration candidate and audit the resulting commit. Then supply its SHA and `--override --dec DEC-NNN` to accept. The scope covers the phase, wave, admitted base, exact changes apart from the ruling, and the findings. Keep both the integration and acceptance receipts with the audit evidence. Each later wave supplies its own audits. The project’s recovery process handles older hand-advanced branches.
+ - **Parallel plans.** Two or more remaining plans may run concurrently when they are independent: no shared files, and no task in one names a file, module or tool another produces. Each has its own coder session and scope/testlock check restricted to its own files; commits stay one per task.
+@@ -246,6 +246,8 @@ When the project takes the coders skill, the supervisor obtains `line` first wit
+ 
+ In an adopted phase, commit the approved decision and re-lock on the registered phase branch. Restart an outstanding admission at that commit and audit the candidate against the new base. After acceptance, the next wave may start directly. Keep fixture directories declared with --fixture when authoring the lock. Re-locks recognize their new members. If a fixture also counts as product (for example a file under an external oracles directory), record the approved DEC first, put the fixture change on the integration branch, audit and accept it, then write and commit the updated lock on the phase branch before the next wave. A fixture declaration alone cannot authorize product movement.
+ 
++When a gap plan changes another phase's locked test (phase MM), put the test change on the integration branch and accept the wave. Then, on the phase branch, record the owner-approved DEC row and commit `phase_tool.py testlock --phase MM --write --relock --dec DEC-NNN`. The next `wave-start` and `advance --to implemented` admit that commit when it only appends relock rows naming DEC rows in DECISIONS.md, keeps `created` and `phase`, hashes every listed file and fixture to its committed bytes, and changes no file outside phase MM's acceptance package and declared fixtures. A re-lock inside the track is still refused as a supervisor-owned planning input.
++
+ For a project using coders, the supervisor stamps the re-lock commit with its own tool and model, adds the resulting trailer, then checks `--base HEAD~1`.
+ 
+ **Oracle correction.** When an independent check shows that a locked test's helper or expected value is wrong while the product is right (a counterexample run on real data, attached), the supervisor writes the DEC with the counterexample. Such DECs are batched: the user approves them together at the next status line, then there is one re-lock and one commit. A change to what the product must do (a contract change) is never an oracle correction. It keeps the per-DEC gate.
+diff --git a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+index ee8f479..55de9f8 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+@@ -1414,8 +1414,8 @@ def read(path):
+     return json.loads(raw) if raw is not None else {}
+ 
+ 
+-def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> list:
+-    """Require component search evidence only for an explicitly checked plan."""
++def plan_reuse_fields(text: str) -> dict:
++    """The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section."""
+     reuse = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
+     body = reuse[1] if reuse else ""
+     fields = {}
+@@ -1423,6 +1423,12 @@ def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> lis
+                                  body, re.M | re.I):
+         if value.strip():
+             fields.setdefault(key.lower(), []).append(value.strip())
++    return fields
++
++
++def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> list:
++    """Require component search evidence only for an explicitly checked plan."""
++    fields = plan_reuse_fields(text)
+     catalog = root / SETTINGS["components_catalog"]
+     ids = set(re.findall(r"^### ([a-z][a-z0-9_]*\.[a-z][a-z0-9_]*)[ \t]*$",
+                          catalog.read_text(encoding="utf-8") if catalog.is_file() else "", re.M))
+@@ -3160,43 +3166,42 @@ def wave_registration_only(before, after, *, extra_fields=()):
+         [line for line in b if not line.startswith(fields)])
+ 
+ 
+-def wave_supervisor_paths(pl, nn, old, current, changed):
+-    """Recognize DEC additions and committed acceptance-test corrections on the phase branch."""
+-    decisions = rel(pl.root,pl.dir/"DECISIONS.md")
+-    lock = rel(pl.root,pl.phase_dir(nn)/(nn+"-TESTLOCK.json"))
+-    allowed = set()
+-    if not {decisions,lock}.intersection(changed):
+-        return allowed
++def wave_supervisor_locks(pl, nn, changed):
++    """Map each changed phase test lock, the phase's own or another phase's, to its phase."""
++    locks = {rel(pl.root, pl.phase_dir(nn) / (nn + "-TESTLOCK.json")): nn}
++    for f in changed:
++        match = re.fullmatch(r"(\d{2,}(?:\.\d+)*)-TESTLOCK\.json", Path(f).name)
++        folder = pl.phase_dir(match[1]) if match else None
++        if folder is not None and rel(pl.root, folder / Path(f).name) == f:
++            locks.setdefault(f, match[1])
++    return locks
++
++
++def wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign):
++    """Recognize one committed re-lock of phase mm and the acceptance files it hashes.
++
++    The phase's own lock and another phase's lock (#132) follow the same rules: the relocks
++    history is append-only and every new row names a DEC row present in DECISIONS.md;
++    created and phase are unchanged. Admitted test files belong to that phase's acceptance
++    package or its declared fixtures, and their bytes match the new lock. Another phase's
++    lock must also hash every file it lists to the bytes at the current commit."""
+     def blob(rev, path):
+         source = dedup_source(pl.root,rev,path)
+         return source[1] if source else b""
+-    register = blob(current,decisions).decode()
+-    if decisions in changed:
+-        before = blob(old,decisions).decode().splitlines()
+-        after = register.splitlines()
+-        # Keep every existing line in order. Only insert new, uniquely identified DEC rows.
+-        known = set(DEC_ROW.findall("\n".join(before)))
+-        i = 0
+-        for line in after:
+-            if i < len(before) and line == before[i]:
+-                i += 1
+-                continue
+-            row = DEC_ROW.match(line)
+-            if not row or row[1] in known:
+-                return set()
+-            known.add(row[1])
+-        if i != len(before):
+-            return set()
+-        allowed.add(decisions)
+-    if lock not in changed:
+-        return allowed
++    allowed = set()
+     prior = json.loads(blob(old,lock) or b"{}")
+     newer = json.loads(blob(current,lock) or b"{}")
+     history, updated = prior.get("relocks",[]), newer.get("relocks",[])
+-    if (prior.get("phase") != nn or newer.get("phase") != nn or newer.get("created") != prior.get("created")
++    if (prior.get("phase") != mm or newer.get("phase") != mm or newer.get("created") != prior.get("created")
+         or updated[:len(history)] != history or len(updated) <= len(history)
+         or not all(row["dec"] in DEC_ROW.findall(register) for row in updated[len(history):])):
+         return allowed
++    if foreign:
++        for key in ("files","fixtures"):
++            for f, digest in newer.get(key,{}).items():
++                source = dedup_source(pl.root,current,f)
++                if not source or dedup_digest(source[1]) != digest:
++                    return allowed
+     allowed.add(lock)
+     _, roots = audit_source_roots(pl,old)
+     for key in ("files","fixtures"):
+@@ -3206,7 +3211,7 @@ def blob(rev, path):
+             directory = Path(SETTINGS["acceptance_dir"])
+             parts = Path(f).parts[len(directory.parts):]
+             is_test = (Path(f).is_relative_to(directory) and len(parts) > 1 and
+-                       re.match(r"^p"+nn.replace(".","_")+r"_(?![0-9]+_)",parts[0]))
++                       re.match(r"^p"+mm.replace(".","_")+r"_(?![0-9]+_)",parts[0]))
+             declared_fixture = key == "fixtures" and (
+                 f in left or Path(f).is_relative_to("tests") or Path(f).is_relative_to(directory)
+                 or any(Path(f).is_relative_to(root) for root in prior.get("fixture_sources",[])))
+@@ -3220,6 +3225,40 @@ def blob(rev, path):
+     return allowed
+ 
+ 
++def wave_supervisor_paths(pl, nn, old, current, changed):
++    """Recognize DEC additions and committed acceptance-test corrections on the phase branch."""
++    decisions = rel(pl.root,pl.dir/"DECISIONS.md")
++    locks = wave_supervisor_locks(pl, nn, changed)
++    allowed = set()
++    if not ({decisions} | locks.keys()).intersection(changed):
++        return allowed
++    def blob(rev, path):
++        source = dedup_source(pl.root,rev,path)
++        return source[1] if source else b""
++    register = blob(current,decisions).decode()
++    if decisions in changed:
++        before = blob(old,decisions).decode().splitlines()
++        after = register.splitlines()
++        # Keep every existing line in order. Only insert new, uniquely identified DEC rows.
++        known = set(DEC_ROW.findall("\n".join(before)))
++        i = 0
++        for line in after:
++            if i < len(before) and line == before[i]:
++                i += 1
++                continue
++            row = DEC_ROW.match(line)
++            if not row or row[1] in known:
++                return set()
++            known.add(row[1])
++        if i != len(before):
++            return set()
++        allowed.add(decisions)
++    for lock, mm in locks.items():
++        if lock in changed:
++            allowed |= wave_supervisor_relock(pl, mm, lock, old, current, changed, register, foreign=mm != nn)
++    return allowed
++
++
+ def wave_evidence_blob(root, revision, path):
+     entry = dedup_entry(root, revision, path)
+     if not entry:
+@@ -3258,6 +3297,43 @@ def wave_gap_receipts(pl, nn, old, current, changed, evidence, additions):
+             if path in changed:
+                 dedup_require(not dedup_entry(pl.root, old, path), f"changed search receipt: {path}")
+                 allowed.add(path)
++        approval_path = (evidence / "accepted" / plan / (digest + ".json")).relative_to(pl.root).as_posix()
++        allowed |= wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval_path,
++                                          set(approval["searches"]))
++    return allowed
++
++
++def wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound):
++    """Admit new receipts an approved gap plan names on its searched: line but approval left unbound.
++
++    Without require_search, plan approval binds no receipt bytes (#132). A named receipt is
++    admitted when it is absent before the boundary, is an ordinary file holding its own id and
++    version 1, and has the same bytes as in the commit that added the plan's approval."""
++    marker, _ = dedup_locations(pl, nn)
++    source = dedup_source(pl.root, current, (marker.parent / name).relative_to(pl.root).as_posix())
++    added = (git(pl.root, "log", "--format=%H", "--diff-filter=A", "--no-renames",
++                 f"{old}..{current}", "--", approval) or "").split()
++    if not source or len(added) != 1:
++        return set()
++    allowed = set()
++    for line in plan_reuse_fields(source[1].decode()).get("searched", []):
++        for rid in line.replace(",", " ").split():
++            if rid in bound or not re.fullmatch(r"[A-Za-z0-9_-]+", rid):
++                continue
++            path = (folder / (rid + ".json")).relative_to(pl.root).as_posix()
++            if path not in changed or dedup_entry(pl.root, old, path):
++                continue
++            data = wave_evidence_blob(pl.root, current, path)
++            entry = dedup_entry(pl.root, added[0], path)
++            if data is None or not entry or entry[:2] != ("100644", "blob") or (
++                    dedup_source(pl.root, added[0], path, entry)[1] != data):
++                continue
++            try:
++                receipt = json.loads(data)
++            except ValueError:
++                continue
++            if isinstance(receipt, dict) and receipt.get("id") == rid and receipt.get("version") == 1:
++                allowed.add(path)
+     return allowed
+ 
+ 
+diff --git a/skills/phase/process-phase/references/implement.md b/skills/phase/process-phase/references/implement.md
+index 8a01224..ff18485 100644
+--- a/skills/phase/process-phase/references/implement.md
++++ b/skills/phase/process-phase/references/implement.md
+@@ -19,7 +19,7 @@ review is optional, not part of every write round. The validation policy in
+ 
+ - Plans run in `wave` order; tasks within a plan run strictly in sequence.
+ - **Admit work before dispatch.** Run `phase_tool.py wave-start NN W` from the registered phase checkout before any adopted plan, direct supervisor task or coder starts. Commit approved plans, their contract and acceptance receipts first. The command creates and names the integration branch. Check out that branch for a solo plan. For parallel plans start tracks from the admitted base, then cherry-pick their commits onto the integration branch. Where branch registration is enabled, register each local integration and track branch with `branch --register NAME --phase NN` before dispatch. Registration-only edits to STATE can remain pending during acceptance. Keep concurrent work within the admitted wave and its track limit. A later-wave task waits even if its inputs appear ready. Never commit provisional work to the phase branch.
+-- When Verify finds a gap, commit the active phase’s `NN-VERIFICATION.md`, enter `gaps_found`, register the added plan and approve the expanded plan set. For that boundary, `wave-start` accepts a new or updated report and a new or appended `NN-DISCUSSION-LOG.md`. Preserve the log’s existing bytes. Commit new search receipts directly under the configured component index’s `receipts/` directory with the exact IDs and contents recorded in the added plan’s approval. Use ordinary, non-executable files for these artifacts. Unrelated product edits block the wave.
++- When Verify finds a gap, commit the active phase’s `NN-VERIFICATION.md`, enter `gaps_found`, register the added plan and approve the expanded plan set. For that boundary, `wave-start` accepts a new or updated report and a new or appended `NN-DISCUSSION-LOG.md`. Preserve the log’s existing bytes. Commit new search receipts directly under the configured component index’s `receipts/` directory with the exact IDs and contents recorded in the added plan’s approval. Where the index does not set `require_search`, approval binds no receipt. A new receipt named on the added plan’s `searched:` line is then admitted when it was committed with or before the plan’s approval and is unchanged since. Use ordinary, non-executable files for these artifacts. Unrelated product edits block the wave.
+ - From the phase checkout, prepare and check each plan audit against the admitted base and its candidate. For parallel plans also audit `NN-wave-W` at the integrated candidate. Run `phase_tool.py wave-accept NN W --candidate FULL_SHA`; for a parallel wave pass a separate `--track NN-MM=FULL_SHA` for each plan. The phase ref moves only after the checks succeed, to that exact commit. Commit the evidence and SUMMARY. Retry interrupted acceptance with the same inputs. If the candidate is already installed, finish acceptance with the original candidate. A subsequent supervisor-only commit is preserved during recovery. To rebuild an unaccepted wave after an empty commit, evidence, branch registration, or a supervisor decision and test re-lock, run once `wave-start NN W --restart` and audit the new candidate against its recorded base. A direct product change must be reconciled before restarting. Each explicit restart retains the previous admission. Keep the candidate branch and reviewed commits available through Verify.
+ - For an exact rename of another phase’s ordinary Markdown or a duplicate finding from a verified audit, run `wave-accept` with `--propose-override` and the candidate and tracks. It returns the refusal and a `wave-override` marker without moving the branch. Put the exact marker once in the DEC row along with the owner’s reasoning. Use an uncrossed marker in visible prose, inline code, or emphasis. With an existing decision, use the reviewed candidate. To add a decision after admission, append only that row to the integration candidate and audit the resulting commit. Then supply its SHA and `--override --dec DEC-NNN` to accept. The scope covers the phase, wave, admitted base, exact changes apart from the ruling, and the findings. Keep both the integration and acceptance receipts with the audit evidence. Each later wave supplies its own audits. The project’s recovery process handles older hand-advanced branches.
+ - **Parallel plans.** Two or more remaining plans may run concurrently when they are independent: no shared files, and no task in one names a file, module or tool another produces. Each has its own coder session and scope/testlock check restricted to its own files; commits stay one per task.
+@@ -246,6 +246,8 @@ When the project takes the coders skill, the supervisor obtains `line` first wit
+ 
+ In an adopted phase, commit the approved decision and re-lock on the registered phase branch. Restart an outstanding admission at that commit and audit the candidate against the new base. After acceptance, the next wave may start directly. Keep fixture directories declared with --fixture when authoring the lock. Re-locks recognize their new members. If a fixture also counts as product (for example a file under an external oracles directory), record the approved DEC first, put the fixture change on the integration branch, audit and accept it, then write and commit the updated lock on the phase branch before the next wave. A fixture declaration alone cannot authorize product movement.
+ 
++When a gap plan changes another phase's locked test (phase MM), put the test change on the integration branch and accept the wave. Then, on the phase branch, record the owner-approved DEC row and commit `phase_tool.py testlock --phase MM --write --relock --dec DEC-NNN`. The next `wave-start` and `advance --to implemented` admit that commit when it only appends relock rows naming DEC rows in DECISIONS.md, keeps `created` and `phase`, hashes every listed file and fixture to its committed bytes, and changes no file outside phase MM's acceptance package and declared fixtures. A re-lock inside the track is still refused as a supervisor-owned planning input.
++
+ For a project using coders, the supervisor stamps the re-lock commit with its own tool and model, adds the resulting trailer, then checks `--base HEAD~1`.
+ 
+ **Oracle correction.** When an independent check shows that a locked test's helper or expected value is wrong while the product is right (a counterexample run on real data, attached), the supervisor writes the DEC with the counterexample. Such DECs are batched: the user approves them together at the next status line, then there is one re-lock and one commit. A change to what the product must do (a contract change) is never an oracle correction. It keeps the per-DEC gate.
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index ee8f479..55de9f8 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -1414,8 +1414,8 @@ def read(path):
+     return json.loads(raw) if raw is not None else {}
+ 
+ 
+-def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> list:
+-    """Require component search evidence only for an explicitly checked plan."""
++def plan_reuse_fields(text: str) -> dict:
++    """The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section."""
+     reuse = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
+     body = reuse[1] if reuse else ""
+     fields = {}
+@@ -1423,6 +1423,12 @@ def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> lis
+                                  body, re.M | re.I):
+         if value.strip():
+             fields.setdefault(key.lower(), []).append(value.strip())
++    return fields
++
++
++def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> list:
++    """Require component search evidence only for an explicitly checked plan."""
++    fields = plan_reuse_fields(text)
+     catalog = root / SETTINGS["components_catalog"]
+     ids = set(re.findall(r"^### ([a-z][a-z0-9_]*\.[a-z][a-z0-9_]*)[ \t]*$",
+                          catalog.read_text(encoding="utf-8") if catalog.is_file() else "", re.M))
+@@ -3160,43 +3166,42 @@ def wave_registration_only(before, after, *, extra_fields=()):
+         [line for line in b if not line.startswith(fields)])
+ 
+ 
+-def wave_supervisor_paths(pl, nn, old, current, changed):
+-    """Recognize DEC additions and committed acceptance-test corrections on the phase branch."""
+-    decisions = rel(pl.root,pl.dir/"DECISIONS.md")
+-    lock = rel(pl.root,pl.phase_dir(nn)/(nn+"-TESTLOCK.json"))
+-    allowed = set()
+-    if not {decisions,lock}.intersection(changed):
+-        return allowed
++def wave_supervisor_locks(pl, nn, changed):
++    """Map each changed phase test lock, the phase's own or another phase's, to its phase."""
++    locks = {rel(pl.root, pl.phase_dir(nn) / (nn + "-TESTLOCK.json")): nn}
++    for f in changed:
++        match = re.fullmatch(r"(\d{2,}(?:\.\d+)*)-TESTLOCK\.json", Path(f).name)
++        folder = pl.phase_dir(match[1]) if match else None
++        if folder is not None and rel(pl.root, folder / Path(f).name) == f:
++            locks.setdefault(f, match[1])
++    return locks
++
++
++def wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign):
++    """Recognize one committed re-lock of phase mm and the acceptance files it hashes.
++
++    The phase's own lock and another phase's lock (#132) follow the same rules: the relocks
++    history is append-only and every new row names a DEC row present in DECISIONS.md;
++    created and phase are unchanged. Admitted test files belong to that phase's acceptance
++    package or its declared fixtures, and their bytes match the new lock. Another phase's
++    lock must also hash every file it lists to the bytes at the current commit."""
+     def blob(rev, path):
+         source = dedup_source(pl.root,rev,path)
+         return source[1] if source else b""
+-    register = blob(current,decisions).decode()
+-    if decisions in changed:
+-        before = blob(old,decisions).decode().splitlines()
+-        after = register.splitlines()
+-        # Keep every existing line in order. Only insert new, uniquely identified DEC rows.
+-        known = set(DEC_ROW.findall("\n".join(before)))
+-        i = 0
+-        for line in after:
+-            if i < len(before) and line == before[i]:
+-                i += 1
+-                continue
+-            row = DEC_ROW.match(line)
+-            if not row or row[1] in known:
+-                return set()
+-            known.add(row[1])
+-        if i != len(before):
+-            return set()
+-        allowed.add(decisions)
+-    if lock not in changed:
+-        return allowed
++    allowed = set()
+     prior = json.loads(blob(old,lock) or b"{}")
+     newer = json.loads(blob(current,lock) or b"{}")
+     history, updated = prior.get("relocks",[]), newer.get("relocks",[])
+-    if (prior.get("phase") != nn or newer.get("phase") != nn or newer.get("created") != prior.get("created")
++    if (prior.get("phase") != mm or newer.get("phase") != mm or newer.get("created") != prior.get("created")
+         or updated[:len(history)] != history or len(updated) <= len(history)
+         or not all(row["dec"] in DEC_ROW.findall(register) for row in updated[len(history):])):
+         return allowed
++    if foreign:
++        for key in ("files","fixtures"):
++            for f, digest in newer.get(key,{}).items():
++                source = dedup_source(pl.root,current,f)
++                if not source or dedup_digest(source[1]) != digest:
++                    return allowed
+     allowed.add(lock)
+     _, roots = audit_source_roots(pl,old)
+     for key in ("files","fixtures"):
+@@ -3206,7 +3211,7 @@ def blob(rev, path):
+             directory = Path(SETTINGS["acceptance_dir"])
+             parts = Path(f).parts[len(directory.parts):]
+             is_test = (Path(f).is_relative_to(directory) and len(parts) > 1 and
+-                       re.match(r"^p"+nn.replace(".","_")+r"_(?![0-9]+_)",parts[0]))
++                       re.match(r"^p"+mm.replace(".","_")+r"_(?![0-9]+_)",parts[0]))
+             declared_fixture = key == "fixtures" and (
+                 f in left or Path(f).is_relative_to("tests") or Path(f).is_relative_to(directory)
+                 or any(Path(f).is_relative_to(root) for root in prior.get("fixture_sources",[])))
+@@ -3220,6 +3225,40 @@ def blob(rev, path):
+     return allowed
+ 
+ 
++def wave_supervisor_paths(pl, nn, old, current, changed):
++    """Recognize DEC additions and committed acceptance-test corrections on the phase branch."""
++    decisions = rel(pl.root,pl.dir/"DECISIONS.md")
++    locks = wave_supervisor_locks(pl, nn, changed)
++    allowed = set()
++    if not ({decisions} | locks.keys()).intersection(changed):
++        return allowed
++    def blob(rev, path):
++        source = dedup_source(pl.root,rev,path)
++        return source[1] if source else b""
++    register = blob(current,decisions).decode()
++    if decisions in changed:
++        before = blob(old,decisions).decode().splitlines()
++        after = register.splitlines()
++        # Keep every existing line in order. Only insert new, uniquely identified DEC rows.
++        known = set(DEC_ROW.findall("\n".join(before)))
++        i = 0
++        for line in after:
++            if i < len(before) and line == before[i]:
++                i += 1
++                continue
++            row = DEC_ROW.match(line)
++            if not row or row[1] in known:
++                return set()
++            known.add(row[1])
++        if i != len(before):
++            return set()
++        allowed.add(decisions)
++    for lock, mm in locks.items():
++        if lock in changed:
++            allowed |= wave_supervisor_relock(pl, mm, lock, old, current, changed, register, foreign=mm != nn)
++    return allowed
++
++
+ def wave_evidence_blob(root, revision, path):
+     entry = dedup_entry(root, revision, path)
+     if not entry:
+@@ -3258,6 +3297,43 @@ def wave_gap_receipts(pl, nn, old, current, changed, evidence, additions):
+             if path in changed:
+                 dedup_require(not dedup_entry(pl.root, old, path), f"changed search receipt: {path}")
+                 allowed.add(path)
++        approval_path = (evidence / "accepted" / plan / (digest + ".json")).relative_to(pl.root).as_posix()
++        allowed |= wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval_path,
++                                          set(approval["searches"]))
++    return allowed
++
++
++def wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound):
++    """Admit new receipts an approved gap plan names on its searched: line but approval left unbound.
++
++    Without require_search, plan approval binds no receipt bytes (#132). A named receipt is
++    admitted when it is absent before the boundary, is an ordinary file holding its own id and
++    version 1, and has the same bytes as in the commit that added the plan's approval."""
++    marker, _ = dedup_locations(pl, nn)
++    source = dedup_source(pl.root, current, (marker.parent / name).relative_to(pl.root).as_posix())
++    added = (git(pl.root, "log", "--format=%H", "--diff-filter=A", "--no-renames",
++                 f"{old}..{current}", "--", approval) or "").split()
++    if not source or len(added) != 1:
++        return set()
++    allowed = set()
++    for line in plan_reuse_fields(source[1].decode()).get("searched", []):
++        for rid in line.replace(",", " ").split():
++            if rid in bound or not re.fullmatch(r"[A-Za-z0-9_-]+", rid):
++                continue
++            path = (folder / (rid + ".json")).relative_to(pl.root).as_posix()
++            if path not in changed or dedup_entry(pl.root, old, path):
++                continue
++            data = wave_evidence_blob(pl.root, current, path)
++            entry = dedup_entry(pl.root, added[0], path)
++            if data is None or not entry or entry[:2] != ("100644", "blob") or (
++                    dedup_source(pl.root, added[0], path, entry)[1] != data):
++                continue
++            try:
++                receipt = json.loads(data)
++            except ValueError:
++                continue
++            if isinstance(receipt, dict) and receipt.get("id") == rid and receipt.get("version") == 1:
++                allowed.add(path)
+     return allowed
+ 
+ 
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index ea282ad..7c3f985 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -4544,13 +4544,15 @@ def accept_wave(number, plan):
+     pytest.param("docs/components", "overwrite", id="overwrite-bound-receipt"),
+     pytest.param("docs/components", "existing", id="identical-bound-receipt"),
+     pytest.param("docs/components", "omitted", id="omitted-bound-receipt"),
++    pytest.param("docs/components", "unbound", id="unbound-searched-receipt"),
+ ])
+ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_case):
+     first = planned(project)
+     catalog = project / docs_dir
+     if docs_dir != "docs/components":
+         shutil.copytree(project / "docs/components", catalog)
+-    index_settings(project, docs_dir=docs_dir, require_search=True)
++    # Issue #132: without require_search, approval binds no receipt; the searched: line names it.
++    index_settings(project, docs_dir=docs_dir, require_search=receipt_case != "unbound")
+ 
+     plugin_settings = project / ".devtools/components_index.settings.json"
+     plugin = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
+@@ -5165,6 +5167,90 @@ def g(*args):
+     assert phase(project,"wave-start","01","2","--restart")[0] == 1
+ 
+ 
++@pytest.mark.parametrize("case", ["candidate", "supervisor", "unknown-dec", "created", "history",
++                                  "phase-field", "stale-hash", "other-phase-test", "product"])
++def test_supervisor_relock_of_another_phase_after_accepted_waves(project, case):
++    """Issue #132: a gap wave raises phase 02's locked test; the 02 re-lock lands after acceptance."""
++    first, module = admitted_project(project)
++    foreign = project / "tests/acceptance/p02_dupes/test_dupes.py"
++    own = project / "tests/acceptance/p01_scan/test_scan.py"
++    for test in (foreign, own):
++        test.parent.mkdir(parents=True, exist_ok=True)
++        test.write_text("def test_limit(): assert 10 <= 10\n")
++    oracle = project / "tests/fixtures/dupes.json"
++    oracle.parent.mkdir(parents=True, exist_ok=True)
++    oracle.write_text("[]")
++    assert phase(project, "testlock", "--phase", "02", "--write", "--fixture", "tests/fixtures")[0] == 0
++    commit(project)
++    lock = project / ".planning/phases/02-dupes/02-TESTLOCK.json"
++    assert json.loads(lock.read_text())["phase"] == "02"
++
++    def head():
++        return git_in(project, "rev-parse", "HEAD")
++
++    def accept_wave(number, plan, edit=None):
++        base = head()
++        code, env = phase(project, "wave-start", "01", number)
++        assert code == 0, env
++        tip = base
++        if edit:
++            git_in(project, "switch", "-q", env["data"]["integration_branch"])
++            git_in(project, "add", *map(str, edit()))
++            git_in(project, "commit", "-qm", "track")
++            tip = head()
++            git_in(project, "switch", "-q", "main")
++        assert phase(project, "dedup-audit", plan, "--base", base, "--candidate", tip, "--driver", "codex")[0] == 0
++        code, env = phase(project, "wave-accept", "01", number, "--candidate", tip)
++        assert code == 0, env
++
++    def track_edit():
++        if case != "supervisor":
++            foreign.write_text("def test_limit(): assert 20 <= 20\n")
++        module.write_text("def run():\n    return 2\n")
++        return (module, foreign) if case != "supervisor" else (module,)
++
++    accept_wave("1", "01-01", track_edit)
++    commit(project)
++    accept_wave("2", "01-02")
++    commit(project)
++    implement = ("advance", "--to", "implemented", "--override", "DEC-001")
++    accepted = head()
++    code, env = phase(project, *implement)
++    assert code == 0, env
++    git_in(project, "reset", "--hard", accepted)
++
++    # The supervisor commit: an owner DEC row and the 02 re-lock that names it.
++    register = project / ".planning/DECISIONS.md"
++    register.write_text(register.read_text() + "| DEC-002 | Owner raises the 02 limit |\n")
++    if case == "supervisor":
++        foreign.write_text("def test_limit(): assert 20 <= 20\n")
++    assert phase(project, "testlock", "--phase", "02", "--write", "--relock", "--dec", "DEC-002")[0] == 0
++    data = json.loads(lock.read_text())
++    assert [row["dec"] for row in data["relocks"]] == ["DEC-002"]
++    if case == "unknown-dec":
++        data["relocks"][0]["dec"] = "DEC-777"
++    elif case == "created":
++        data["created"] = "1999-01-01"
++    elif case == "history":
++        data["relocks"] = []
++    elif case == "phase-field":
++        data["phase"] = "01"
++    elif case == "stale-hash":
++        foreign.write_text("def test_limit(): assert 30 <= 30\n")
++    elif case == "other-phase-test":
++        own.write_text("def test_limit(): assert 1\n")
++    elif case == "product":
++        module.write_text("def run():\n    return 3\n")
++    lock.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
++    commit(project)
++    code, env = phase(project, *implement)
++    if case in ("candidate", "supervisor"):
++        assert code == 0, env
++    else:
++        assert code == 1 and any("phase branch moved after reviewed integration" in p
++                                 for p in env["data"]["hard"]), (case, env)
++
++
+ @pytest.mark.parametrize("direct", [True,False])
+ def test_product_fixture_requires_review_before_supervisor_relock(project,direct):
+     first, module = admitted_project(project)

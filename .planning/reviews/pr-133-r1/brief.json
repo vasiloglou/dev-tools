@@ -1,0 +1,40 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "wave_supervisor_paths checks every changed phase test lock, not only the phase's own; a cross-phase re-lock is admitted in the track or the supervisor commit after accepted waves.",
+    "The own-lock rules still hold: relocks history append-only, every new row names a DEC row present in DECISIONS.md, created unchanged, only phase MM's acceptance package and declared fixtures admitted with bytes matching the lock.",
+    "Another phase's lock must hash every file and fixture it lists to the bytes at the current commit.",
+    "A re-lock inside the track is still refused as a supervisor-owned planning input.",
+    "wave_gap_receipts admits an unbound searched receipt only when it is absent before the boundary, an ordinary non-executable file holding its own id and version 1, and has the same bytes as in the commit that added the plan's approval.",
+    "Approval evidence is unchanged; plans approved without require_search still replay.",
+    "plan_reuse_fields is extracted unchanged from check_plan_reuse.",
+    "Both copies of phase_tool.py stay byte-identical."
+  ],
+  "created": "2026-12-11T22:42:02.598313+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-133-r1/diff.patch",
+      "sha256": "38b1bba8419f062c1bb4f333ef66c94bae15e73708a4088e729303028f5f4861"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/003-issue-132.md",
+      "sha256": "48b7cffc94f95a1433bf660f4684ce8989b16a2273b623e9e4ce6a20f2498fb9"
+    }
+  ],
+  "head": "1566dc1e73a00dbdbc5a1f58ef7e8579df724467",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7",
+    "head": "1566dc1e73a00dbdbc5a1f58ef7e8579df724467",
+    "number": 133,
+    "title": "Admit cross-phase re-locks and unbound searched receipts in gap waves",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/133"
+  },
+  "question": "Does this change do what it sets out to do, and what does it break or newly admit that the supervisor should still refuse?",
+  "subject": "pr",
+  "version": 1
+}
