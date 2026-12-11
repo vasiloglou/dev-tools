@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a new GND application · dev-tools</title>
+<meta name="description" content="Give the gnd-application skill a plan, an empty directory and a GND revision. Follow a Python predicate from its name in the model to a checked result.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html">dev<span>-</span>tools</a>
+  <nav>
+    <a href="why.html">Why</a>
+    <a href="phase.html">Phase workflow</a>
+    <a href="milestone.html">Milestone workflow</a>
+    <a href="components.html">Component index</a>
+    <a href="handoff.html">Hand-offs</a>
+    <a href="cleanup.html">Disk cleanup</a>
+    <a href="adopt.html">Add it to your project</a>
+    <a href="contribute.html">Contribute</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="page-head"><div class="wrap">
+  <p class="eyebrow">The gnd-application skill</p>
+  <h1>Build a new GND application</h1>
+  <p class="lede">Start with a rule you can test. For example, a command may print the number you give it only if the number is prime. The skill turns your plan into a model, builds the application and checks what the command actually does.</p>
+</div></div>
+
+<section><div class="wrap two">
+  <div class="prose">
+    <h2>What to bring</h2>
+    <p><a href="adopt.html#gnd-application">Install either dev-tools plugin</a> and select <code>gnd-application</code> explicitly in Codex or Claude Code. Use it when starting a new project.</p>
+    <ol>
+      <li><strong>An approved plan.</strong> Give each requirement an ID and describe what a user should see.</li>
+      <li><strong>An empty directory.</strong> Keep the plan outside it. Even a hidden file will stop generation.</li>
+      <li><strong>A GND revision.</strong> Use the full commit ID so someone else can repeat the checks with the same checker.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Try this request</h2>
+    <pre class="code">Use gnd-application to build a Python command in the empty directory ./prime-demo.
+
+Here is my approved plan.
+P1. For a prime integer, print that integer and exit 0.
+P2. For any other integer, explain the denial on stderr, leave stdout empty and exit 1.
+P3. If the check cannot run, explain why on stderr, leave stdout empty and exit 2.
+
+Use my Python predicate is_prime(number) to supply the observation. Implement it in the project. Use GND from https://github.com/vasiloglou/gnd-public at commit 391db8dea8f0fd488d1e07fce7fae34d3579bb52.
+
+Show me how to replay each case.</pre>
+    <p class="caption">In Claude Code, start with <code>/dvtm:gnd-application</code> or <code>/dvtp:gnd-application</code>, depending on the plugin you installed.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="section-head">
+    <h2>Who calls the Python function?</h2>
+    <p>The application does. In the <a href="https://github.com/vasiloglou/dev-tools/tree/main/examples/gnd-application">runnable example</a>, the model requires a fact named <code>is_prime</code>. The Python application looks up that name in its registry and calls the function with the requested number. GND checks the resulting facts against the rule and computes the selection.</p>
+  </div>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Try it</th><th scope="col">What Python supplies</th><th scope="col">What the command does</th></tr></thead>
+    <tbody>
+      <tr><td>Enter <code>17</code></td><td>The predicate returns true. The application supplies the fact that 17 is prime.</td><td>GND accepts the selection. The command prints <code>17</code> and exits 0.</td></tr>
+      <tr><td>Enter <code>15</code></td><td>The predicate returns false. The application supplies no prime fact for 15.</td><td>GND reports the failed precondition. The command explains the denial on stderr and exits 1.</td></tr>
+      <tr><td>Remove the registered function</td><td>The application cannot check the number.</td><td>The command names the missing provider on stderr and exits 2.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Only the accepted case writes to stdout. A checker report may show what a denied operation would have produced. The application must withhold that result.</p>
+</div></section>
+
+<section><div class="wrap narrow">
+  <h2>What to review before you accept the application</h2>
+  <p>Read the model alongside your plan. Check that each requirement has a case you can run from a clean copy. For the prime example, rerun a prime, a composite and a missing provider. Compare the recorded function call, the GND decision, the exit code and the output.</p>
+  <p>GND checks the rule using the facts the application supplies. Test the Python function itself as well. If a lookup needs an argument the application cannot supply, the skill should identify the unresolved requirement and report the plan as incomplete.</p>
+  <h2>Go deeper with GND</h2>
+  <p>The <a href="https://vasiloglou.github.io/gnd-public/">GND documentation</a> explains the checker. Follow its guides to <a href="https://vasiloglou.github.io/gnd-public/agents/model-from-text/">turn a conversation into a model</a> and <a href="https://vasiloglou.github.io/gnd-public/agents/codegen-conformance/">check generated code against that model</a>. The <a href="https://vasiloglou.github.io/gnd-public/applications/">application gallery</a> shows how larger projects use these ideas.</p>
+  <div class="next">
+    <a class="btn primary" href="https://github.com/vasiloglou/dev-tools/blob/main/examples/gnd-application/README.md">Run the prime example</a>
+    <a class="btn" href="https://github.com/vasiloglou/dev-tools/blob/main/skills/gnd-application/SKILL.md">Read the skill</a>
+    <a class="btn" href="https://github.com/vasiloglou/gnd-public">GND on GitHub</a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>dev-tools · development-process skills for Claude Code and Codex</span>
+  <span><a href="why.html">Why it exists</a> · <a href="contribute.html">Contribute</a> · <a href="https://github.com/vasiloglou/dev-tools">Source on GitHub</a></span>
+</div></footer>
+
+
+</body>
+</html>
