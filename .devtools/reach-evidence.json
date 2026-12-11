@@ -816,6 +816,23 @@
         "stdout": ""
       }
     },
+    "0860172096f83f78c793b8b2332bbb6003dab70239759a2fc3fd878e995847c5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on both revisions. The ontology admission regressions separately cover policy replacement and expiry at standalone confirmation and phase entry across the UTC deadline.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "086df8d973de3e676d7da80ae0b81359581ef7978301dca87a0babd259733a29": {
       "base": {
         "argv": [
@@ -9962,6 +9979,23 @@
         "stdout": ""
       }
     },
+    "6b35a61754e890a8b6e871e5737916f9b520ec47e5c146f5d8409c4584b33505": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on both revisions. The ontology admission regressions separately cover policy replacement and expiry at standalone confirmation and phase entry across the UTC deadline.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6b61a481fc0ee8edfeef265f1a4a694f1ab26f3d6357772f81bf2dfd6be562f1": {
       "base": {
         "argv": [
@@ -13158,6 +13192,23 @@
         "stdout": ""
       }
     },
+    "8ed8f005a123518ec41554c16144e86816d33afd2fb7df7b1e09f8f96a59cc70": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on both revisions. The ontology admission regressions separately cover policy replacement and expiry at standalone confirmation and phase entry across the UTC deadline.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8ef0700617b48f75ade3da03bbc947d34a96854012a9542e201a90d92a8ef04f": {
       "base": {
         "argv": [
@@ -15309,6 +15360,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a815ddada0e72614ce8e36d73fb39901d7c1209bd5b2b54717477d2cff524e55": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on both revisions. The ontology admission regressions separately cover policy replacement and expiry at standalone confirmation and phase entry across the UTC deadline.",
       "head": {
         "argv": [
           "--check"
@@ -20052,6 +20120,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e1db3b177672d3c82d3cbccd7af7d8ac2f43ec753a59153fd7cecdf2292ec517": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured builder on both revisions. The ontology admission regressions separately cover policy replacement and expiry at standalone confirmation and phase entry across the UTC deadline.",
       "head": {
         "argv": [
           "--check"

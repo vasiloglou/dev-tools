@@ -81,6 +81,19 @@
   <p>For a zero-source project, list each tracked path in <code>zero_source_review.paths</code> in sorted order, alongside its <code>author</code> and <code>reviewer</code>. Include the committed policy itself. If you have an old zero-source policy, migrate its scope ruling by adding that exact path list. Remove the old signature from the repository or include its path in the list.</p>
 </div></section>
 
+<section id="grace"><div class="wrap prose">
+  <h2>Record an adoption grace period</h2>
+  <p>The repository owner can commit a temporary <code>.devtools/ontology-policy.json</code> while preparing the census and rulings. Set the repository name, owner, reason, and the last day new starts are allowed under the grace period (UTC).</p>
+  <pre>{
+  "format": "devtools-ontology-grace/1",
+  "repository": "sample",
+  "owner": "Repository maintainer",
+  "reason": "Prepare and review the initial source census",
+  "valid_until": "2027-01-31"
+}</pre>
+  <p>New starts use the same admission commands. The request records the grace period and leaves ontology snapshots alone. Replace the grace policy with a reviewed <code>devtools-ontology-admission/1</code> policy as adoption completes. A standalone deferred start needs a current, unchanged policy at confirmation. If the policy expires or changes, resume with the current committed policy before confirming. The phase tool admits a command under grace before it writes planning files, then records the resulting artifact.</p>
+</div></section>
+
 <section id="start"><div class="wrap prose">
   <h2>Start, repair or resume</h2>
   <p>Use the same kind and target for the whole operation. This example uses a standalone phase ID. Direct and coordinated milestone phases use <code>MILESTONE/phase-NN</code>.</p>
@@ -90,12 +103,12 @@ python3 scripts/ontology_admission.py --root . status --kind phase --target 01</
   <pre>python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</pre>
   <p>To retire a pending request, use the separate cancellation command. A cancelled request retains its ID and cannot be resumed.</p>
   <pre>python3 scripts/ontology_admission.py --root . cancel --kind phase --target 01</pre>
-  <p>The successful response is <code>admitted</code> with exit 0. Use <code>--exporter</code> if the component exporter lives outside the admission script&rsquo;s directory.</p>
+  <p>The successful response is <code>admitted</code> with exit 0. Admission under a grace policy includes <code>grace</code> in the original request and <code>current_grace</code> when a repeat succeeds under a current grace period. Use <code>--exporter</code> if the component exporter lives outside the admission script&rsquo;s directory.</p>
 </div></section>
 
 <section id="maintenance"><div class="wrap prose">
   <h2>Consult, record and maintain</h2>
-  <p>A successful start or resume writes <code>verified.json</code> and its <code>snapshot-SHA256.json</code> to the local Git administration directory. Copy the snapshot data for lookup and retain the original as the maintenance baseline. Supply an exact responsibility, assertion or component ID as the query. <code>--record</code> is a flag and prints the filename ID of the receipt written under the component catalogue&rsquo;s <code>receipts/</code> directory.</p>
+  <p>Ontology verification writes <code>verified.json</code> and its <code>snapshot-SHA256.json</code> to the local Git administration directory. Copy the snapshot data for lookup and retain the original as the maintenance baseline. Supply an exact responsibility, assertion or component ID as the query. <code>--record</code> is a flag and prints the filename ID of the receipt written under the component catalogue&rsquo;s <code>receipts/</code> directory.</p>
   <pre>state=&quot;$(git rev-parse --absolute-git-dir)/dvt-ontology&quot;
 PREVIOUS=&quot;$(python3 -c &#x27;import json,sys; from pathlib import Path; p=Path(sys.argv[1]); r=json.loads((p/&quot;verified.json&quot;).read_text()); print(p/(&quot;snapshot-&quot;+r[&quot;snapshot_sha256&quot;]+&quot;.json&quot;))&#x27; &quot;$state&quot;)&quot;
 cp &quot;$PREVIOUS&quot; snapshot.json
