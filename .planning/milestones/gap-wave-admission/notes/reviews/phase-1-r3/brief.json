@@ -1,0 +1,221 @@
+{
+  "base": "303aa99",
+  "base_commit": "303aa999eaf7d43984341a7221deb2fad9695b1f",
+  "claims": [],
+  "created": "2026-12-11T20:30:32.267218+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/phase-1-r3/diff.patch",
+      "sha256": "2ec3b15795a59301ee629390f8e1d5f5d378c542d0f5e1786949dd98aa7dceb6"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "76f2b8908a20c4be0610980c72c1c744ceec1b46e0f9b90a5d1d52fe6168c988"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "4a2a2ad166f5017b633f4f60acb45efb5a9e31fee0a825bd8629c753bb881915"
+    },
+    {
+      "path": ".devtools/components/receipts/2070a74be9b9471bb81804790dfa2495.json",
+      "sha256": "954e7842779394400f71507f97ebe68e5c10df3d31c29e75b667de9576bfaa95"
+    },
+    {
+      "path": ".devtools/components/receipts/42eded473ced4a92a6a00e9daae383ce.json",
+      "sha256": "e79fbefbe2516c41a53f963e8bfc1aab1d4c8c616c0203c2f6b2f0deceaea718"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "d6ad1f8e55b74b5f9a23bb7bd619c35e1afbf7bccc4d1ee8d6018e4acf20262c"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "fa4d41cfe3c4259a2b12c4198a0d6406a70a6d45ff5e76e055968e83a48c8594"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "d9b5403a112bb43de6f8c4c685b06ddd10dc3ada6de1ebe630d42919b4557045"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "840f6072cd928279e9ecb3dca403509c725706d143beb1d381bd58c58e078c1f"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "2baaf183787c13b926cf180f8a3c209268e554dcae9f1b087519480dd2341eb5"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "d9cf75da2a4205e193da4d8290ab1e19eaec4805fb031f9e21a3fc3482143ca9"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "2baaf183787c13b926cf180f8a3c209268e554dcae9f1b087519480dd2341eb5"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/implement.md",
+      "sha256": "4dfad0da3d718f12dba61e3b516b455b3af9bfff564ab6c01ee947a1e115af9c"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "f6d6f7c8152dc8cee1e8fd901499e7197b955acb922da743874256375550814b"
+    },
+    {
+      "path": "skills/phase/process-phase/references/implement.md",
+      "sha256": "410cb588f78031691a5b9f57caa7b3f2a19e30620b5f9d4f411df65100041cbf"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "f6d6f7c8152dc8cee1e8fd901499e7197b955acb922da743874256375550814b"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "087428a10de5be27b33c3cb83fe801e160881614af6ff8d2517ac0d7f0f252ac"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/001-plan.md",
+      "sha256": "410668669caf2370e46affd3f10dda24028bf704bb4e65ab7a617643219fa4e1"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/gap-wave-admission-plan.md",
+      "sha256": "9a65b5e416c72e486ab5fb9b01bdf231d928a4ebf72c959d1690d35ee1353b42"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/phase-1-spec.md",
+      "sha256": "f747f4501c56755c8055a2706d75cca4ae74b35393b82157c191433ff15636a6"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/phase-1-verification.md",
+      "sha256": "4ac590093eb0c6ca3c65aee7687ebff497067ff949d0ce3128ab9a658a30c90c"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reach-report.json",
+      "sha256": "2392ee7a26a97e6386ef64c17eb3ded5ee35a7750073f3e0a6c32b4ce684e340"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reach-start.json",
+      "sha256": "59c8ea3783c8eda45dc6777ba0f94be41d34d7a7f465422fdd47a4efe25ae9fc"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "d8a2d7baeb2b0319ddd87456f35ee1cba4661765b4628ce388c86d2baf947dca"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "437956488775f121871775a24faec11853c18ed44b418c1a36fc4b1e465ebd29"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "708d5f4ce77da055cd65ac71c39fde894f99093845015b0debdae5baea0b70c2"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "04397afa24224a2787a4984a84c6e7f83dcc16e2bf0ad0e56bc037b64007db99"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/phase-1-r1/review.md",
+      "sha256": "a546682551fcac0fdb27d0325b8824ddf2e581c1ed1c758c54d807b9cc326ad0"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/phase-1-r1/run.json",
+      "sha256": "c04ae2bbfdcbe3b2845fd9947f3fa6069117f4ee1cf38c4af30b3f291ae9734d"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/phase-1-r2/BRIEF.md",
+      "sha256": "ad32b4f9a278d25751592f6df082fbf3757d1b5c145ae3b02a4e97f33422c816"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/phase-1-r2/FINDINGS.md",
+      "sha256": "0565a960b56334fa9299f5970b5472ebfeea7005779d23b8e9a3e1cdf097180f"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/phase-1-r2/brief.json",
+      "sha256": "ed29584b63ef8efd77aa473a4f14c30e0b1e4e202eefc45a32a15c233b36f203"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "2ec3b15795a59301ee629390f8e1d5f5d378c542d0f5e1786949dd98aa7dceb6"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/phase-1-r2/run.json",
+      "sha256": "72abd852107bffc17aa200f14c6597a3f8766180afb952c9e0a773049ecd6595"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/plan-r1/BRIEF.md",
+      "sha256": "974ef17d4baa1d7713826057585366a5e2005439f70b77a9f5bf910e906f527d"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/plan-r1/FINDINGS.md",
+      "sha256": "5187984719e48cbeb71268fe6ffb5bfba85d6beef9865ef069a1473505c22991"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/plan-r1/brief.json",
+      "sha256": "2c3c202c0ab9424c643386d794fa6ef27d22634708f9b915c575863116e99022"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/plan-r1/review.md",
+      "sha256": "a546682551fcac0fdb27d0325b8824ddf2e581c1ed1c758c54d807b9cc326ad0"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/plan-r1/run.json",
+      "sha256": "082ecb93bdd626bae433ed64a2a71d6ac8c40575ec2f3942bc6ef0abf44d99fb"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/plan-r2/BRIEF.md",
+      "sha256": "803d3d40589eb75d6c835b043196bf01f0c36c3b83b5d3e93d338449183421f6"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/plan-r2/FINDINGS.md",
+      "sha256": "f1080a233cc461ed6d7d14c555a38172abb42c764a9f8606c52dab1284620968"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/plan-r2/brief.json",
+      "sha256": "0ab560a8b4c8f6091b9b0cb7fc9aeae1fee88809b0bc5393f0e9762b596f6f34"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/plan-r2/review.md",
+      "sha256": "288a323f4937df5cf442ce84ef3d0961fe6a1f2530d4a2cccdd0602ddf668a4e"
+    },
+    {
+      "path": ".planning/milestones/gap-wave-admission/notes/reviews/plan-r2/run.json",
+      "sha256": "b2d3e8a3274ad4bb2ef8e15dc72e501cb30a2ff4663f924cdbdd4f97eccd2a71"
+    }
+  ],
+  "head": "303aa999eaf7d43984341a7221deb2fad9695b1f",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/gap-wave-admission/001-plan.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/gap-wave-admission-plan.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/phase-1-spec.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/phase-1-verification.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reach-report.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reach-start.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/phase-1-r1/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/phase-1-r1/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/phase-1-r1/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/phase-1-r1/diff.patch (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/phase-1-r1/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/phase-1-r1/run.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/phase-1-r2/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/phase-1-r2/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/phase-1-r2/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/phase-1-r2/diff.patch (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/phase-1-r2/run.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/plan-r1/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/plan-r1/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/plan-r1/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/plan-r1/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/plan-r1/run.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/plan-r2/BRIEF.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/plan-r2/FINDINGS.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/plan-r2/brief.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/plan-r2/review.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/gap-wave-admission/notes/reviews/plan-r2/run.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Review the issue #129 implementation diff against the approved D1 spec. Identify reproducible correctness regressions with inputs and affected lines, focusing on approved gap-wave admission and historical replay.",
+  "subject": "phase",
+  "version": 1
+}

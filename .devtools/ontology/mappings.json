@@ -265,9 +265,9 @@
     "id": "components.ontology",
     "relation": "owns",
     "responsibility": "components.ontology_admission",
-    "review_sha256": "b831e47b71e6a95e9a9c09a7b2cd037055d09cc9bd30d4400d181829e4127ebb",
+    "review_sha256": "595fa4ee6d99295b9f2e2d615f7468bad6d04587ede98c3a42a20c444e38e6a1",
     "reviewer": "vasiloglou",
-    "ruling": "pr-admission-refresh-components.ontology"
+    "ruling": "issue-129-refresh-components.ontology"
   },
   {
     "assertion": "Extract Python reachability facts and explain possible paths and analysis limits.",
@@ -445,18 +445,18 @@
         "start": 1
       },
       {
-        "end": 682,
+        "end": 3385,
         "path": "skills/phase/process-phase/scripts/phase_tool.py",
-        "sha256": "1d2803816170e9e8c0037257e21906ad81ab5978767cdba9635a6bebc824f25d",
-        "start": 676
+        "sha256": "721b8aafcd897d6cf9ed41deaa1de8652665d4b831f4065d502b2127962c2511",
+        "start": 3367
       }
     ],
     "id": "phase.state",
     "relation": "owns",
     "responsibility": "phase.workflow_state",
-    "review_sha256": "b2f4be7d128266ac9ffb5dc1d3e94231557c39f6dfd3e2c9c683e6a47217c88c",
+    "review_sha256": "2ecc2701357ac3f5891f7170ac447576f12afe267dc7853cf11ae7a10f20bc2b",
     "reviewer": "vasiloglou",
-    "ruling": "pr-130-integration-phase.state"
+    "ruling": "issue-129-gap-wave-admission"
   },
   {
     "assertion": "Select pytest cases for the requested or already completed phases.",
@@ -541,18 +541,18 @@
     ],
     "evidence": [
       {
-        "end": 2477,
+        "end": 2505,
         "path": "skills/milestone/process-phase/scripts/review_tool.py",
         "sha256": "52efd0aaf4c9ee6f6715c92ce477098918d9f6cb370569377187c27e27f1a69e",
-        "start": 2470
+        "start": 2493
       }
     ],
     "id": "review.rounds",
     "relation": "owns",
     "responsibility": "review.independent_rounds",
-    "review_sha256": "74650725c77b1ecb7fc4d3be1fd2bf6ace36fe24fdd7c6161e3c523d9c347f42",
+    "review_sha256": "7cb1bc0fd37786afec76a4d3398e37b09677735d1cd106ef04362de087ac50cd",
     "reviewer": "vasiloglou",
-    "ruling": "pr-130-integration-review.rounds"
+    "ruling": "issue-129-refresh-review.rounds"
   },
   {
     "assertion": "Survey and reconcile copies of development tooling delivered to consumer projects.",

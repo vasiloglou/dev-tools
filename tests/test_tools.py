@@ -4538,6 +4538,178 @@ def test_approved_phase_can_register_added_plan_and_finish(project):
     assert code == 1 and "missing artifact: 01-VERIFICATION.md" in env["data"]["problems"], env
 
 
+@pytest.mark.parametrize(("docs_dir", "receipt_case"), [
+    pytest.param("docs/components", "new", id="docs/components"),
+    pytest.param("custom/catalog", "new", id="custom-catalog"),
+    pytest.param("docs/components", "overwrite", id="overwrite-bound-receipt"),
+    pytest.param("docs/components", "existing", id="identical-bound-receipt"),
+    pytest.param("docs/components", "omitted", id="omitted-bound-receipt"),
+])
+def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_case):
+    first = planned(project)
+    catalog = project / docs_dir
+    if docs_dir != "docs/components":
+        shutil.copytree(project / "docs/components", catalog)
+    index_settings(project, docs_dir=docs_dir, require_search=True)
+
+    plugin_settings = project / ".devtools/components_index.settings.json"
+    plugin = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
+    if docs_dir == "custom/catalog":
+        shutil.copy(project / INDEX_SETTINGS, plugin_settings)
+        shutil.copy(project / ".claude/skills/process-phase/scripts/phase_tool.settings.json",
+                    project / ".devtools/phase_tool.settings.json")
+
+    def search(query):
+        result = run_index(project, "search", "--record", query)
+        assert result.returncode == 0, result.stderr
+        return catalog / "receipts" / (result.stdout.split("receipt: ")[-1].strip() + ".json")
+
+    def succeeds(*args):
+        code, env = phase(project, *args)
+        assert code == 0, env.get("error")
+        return env["data"]
+
+    def accept(wave, base, candidate):
+        succeeds("dedup-audit", f"01-0{wave}", "--base", base, "--candidate", candidate, "--driver", "codex")
+        succeeds("wave-accept", "01", wave, "--candidate", candidate)
+
+    decisions = project / ".planning/DECISIONS.md"
+    decisions.write_text("| DEC-001 | Fixture waiver |\n")
+    module = project / "src/widget/jobs.py"
+    module.write_text("def run(): return 1\n")
+    log = first.with_name("01-DISCUSSION-LOG.md")
+    report = first.with_name("01-VERIFICATION.md")
+    if docs_dir == "docs/components":
+        log.write_bytes(b"Original approval\r\n")
+    else:
+        log.unlink()
+        report.write_text("Initial verification\n")
+    commit(project)
+    initial = search("jobs")
+    if receipt_case in {"existing", "overwrite"}:
+        receipt = search("missing case")
+    first.write_text(PLAN.replace("src/widget/scan.py", "src/widget/jobs.py")
+                     .replace('"scan walk list files" (scripts/components_index.py search)', initial.stem))
+    commit(project)
+    state(project, phase_status="tests_approved")
+    succeeds("dedup-init", "01")
+    approve = ("advance", "--to", "plan_approved", "--override", "DEC-001")
+    implement = ("advance", "--to", "implemented", "--override", "DEC-001")
+    succeeds(*approve)
+    commit(project)
+    base = git_in(project, "rev-parse", "HEAD")
+    succeeds("wave-start", "01", "1")
+    accept("1", base, base)
+    succeeds(*implement)
+    report.write_text("Verification found a missing case in jobs.\n")
+    commit(project)
+    succeeds("advance", "--to", "gaps_found")
+    if receipt_case == "overwrite":
+        # The new approval binds these exact bytes, but the receipt already existed at wave 1.
+        receipt.write_bytes(receipt.read_bytes() + b"\n")
+    elif receipt_case != "existing":
+        receipt = search("missing case")
+        if receipt_case == "omitted":
+            # Approval can read the working copy, but neither boundary commit has the receipt.
+            with (project / ".git/info/exclude").open("a") as exclude:
+                exclude.write(f"\n/{receipt.relative_to(project).as_posix()}\n")
+    second = first.with_name("01-02-PLAN.md")
+    second.write_text(first.read_text().replace("01-01", "01-02").replace("wave: 1", "wave: 2")
+                      .replace(initial.stem, receipt.stem))
+    with log.open("ab") as discussion:
+        discussion.write(b"Owner approved the additional jobs plan.\n")
+    with decisions.open("a") as register:
+        register.write("| DEC-002 | Approve the gap plan |\n")
+    commit(project)
+    succeeds("dedup-init", "01", "--gap-plan", "01-02", "--base", base)
+    succeeds(*approve)
+    commit(project)
+    gap_base = git_in(project, "rev-parse", "HEAD")
+    start = ("wave-start", "01", "2")
+    if receipt_case in {"overwrite", "omitted"}:
+        code, env = phase(project, *start)
+        assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
+        reason = "changed search receipt" if receipt_case == "overwrite" else "missing committed search receipt"
+        assert f"{reason}: {receipt.relative_to(project).as_posix()}" in env["error"]["message"], env
+        return
+    if receipt_case == "existing":
+        succeeds(*start)
+        return
+
+    def check_refusal(edit):
+        commit(project)
+        code, env = phase(project, *start)
+        assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", (edit, env)
+        git_in(project, "reset", "--hard", gap_base)
+
+    if docs_dir == "docs/components":
+        foreign = project / ".planning/phases/02-parse/02-VERIFICATION.md"
+        foreign.parent.mkdir(exist_ok=True)
+        for path, content in [
+            (module, b"def run(): return 2\n"),
+            (foreign, report.read_bytes()),
+            (log, log.read_bytes().replace(b"\r\n", b"\n")),
+            (receipt, receipt.read_bytes() + b"\n"),
+        ]:
+            path.write_bytes(content)
+            check_refusal(path)
+        unreferenced = search("unrelated receipt")
+        check_refusal(unreferenced)
+        module.replace(report)
+        check_refusal("product deletion appearing as a verification report rename")
+        log.unlink()
+        check_refusal("deleted discussion")
+        for path in (log, receipt, report):
+            path.chmod(0o755)
+            check_refusal(f"executable {path.name}")
+            path.unlink()
+            path.symlink_to(initial)
+            check_refusal(f"symlink {path.name}")
+    else:
+        report.unlink()
+        check_refusal("deleted verification")
+        code, output = tool(project, *start, script=str(plugin))
+        assert code == 0, output
+    admission = succeeds(*start)
+    candidate = gap_base
+    if docs_dir == "custom/catalog":
+        # The successor changes where future searches are recorded.
+        git_in(project, "switch", admission["integration_branch"])
+        plugin_settings.write_text(json.dumps(dict(json.loads(plugin_settings.read_bytes()), docs_dir="later/catalog")))
+        git_in(project, "add", str(plugin_settings))
+        git_in(project, "commit", "-qm", "Move the plugin receipt directory")
+        candidate = git_in(project, "rev-parse", "HEAD")
+        git_in(project, "switch", "main")
+    accept("2", gap_base, candidate)
+    commit(project)
+    if docs_dir == "custom/catalog":
+        code, output = tool(project, *implement, script=str(plugin))
+        assert code == 0, output
+        return
+    # Replay must resolve both the settings location and its contents from the wave base.
+    (project / INDEX_SETTINGS).unlink()
+    (project / ".devtools-receipt.json").write_text('{"files": {}}')
+    succeeds(*implement)
+
+
+def test_ordinary_wave_refuses_verification_and_discussion_edits(project):
+    first, _ = admitted_project(project)
+    base = git_in(project, "rev-parse", "HEAD")
+    assert phase(project, "wave-start", "01", "1")[0] == 0
+    assert phase(project, "dedup-audit", "01-01", "--base", base, "--candidate", base, "--driver", "codex")[0] == 0
+    assert phase(project, "wave-accept", "01", "1", "--candidate", base)[0] == 0
+    commit(project)
+    accepted = git_in(project, "rev-parse", "HEAD")
+    for name in ("01-VERIFICATION.md", "01-DISCUSSION-LOG.md"):
+        with first.with_name(name).open("a") as artifact:
+            artifact.write("Ordinary wave supervisor note.\n")
+        commit(project)
+        code, env = phase(project, "wave-start", "01", "2")
+        assert code == 1 and env["error"]["code"] == "WAVE_BLOCKED", env
+        git_in(project, "reset", "--hard", accepted)
+    assert phase(project, "wave-start", "01", "2")[0] == 0
+
+
 def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
     nn = "13.5"
     assert phase(project, "setup")[0] == 0
