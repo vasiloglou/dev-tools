@@ -1,0 +1,17 @@
+{
+  "action": "new",
+  "reason": "Reverse index edges give static hints only. Review digests verify bytes only. The pilot needs per-assignment verification and notice ordering separate from the R1 oracle, with no repository-wide activation.",
+  "files": [
+    "tests/dependency_routing_pilot.py"
+  ],
+  "receipts": [
+    "26bb284f5f5a439c9702207b83768007",
+    "130c0074d83d4b688322f53c9a765500",
+    "308e9d936c3546ad9f1763925209e36f",
+    "f9d192a46af740c5bc8e5477f005dfec",
+    "e24c1f5bbf1242dd9c88ed5936ca4a38",
+    "0153984f2bad455f985d1f54610f8a67"
+  ],
+  "version": 1,
+  "id": "b074bb4684d34ed8a4ca412f3b7e1120"
+}
