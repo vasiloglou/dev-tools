@@ -1,0 +1,25 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-11T23:06:55.809227+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".devtools/project.md",
+      "sha256": "da2d83f4d862035c3bd69f6a40b85c7e6731b17c00fb0818d542ffc9bc0312f9"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/agent-context-selection-plan.md",
+      "sha256": "a46a4a14e79bb0f8d80ba141d8ab037b3b2b19e157022b61a114ffafcfbae306"
+    }
+  ],
+  "head": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can each phase be implemented and its claims falsified under these constraints? Give consequential findings with reproductions or state what you verified. Judge the plan alone, leaving phase-specific details to the gated specs.",
+  "subject": "plan",
+  "version": 1
+}
