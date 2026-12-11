@@ -1,0 +1,25 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-11T23:01:21.930232+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/dependency-update-routing-plan.md",
+      "sha256": "767b4cccab4e74a028a81d7bca274018b6982b80c5f35ab41e0ae7aff804a979"
+    },
+    {
+      "path": ".planning/milestones/dependency-update-routing/notes/phase-1-spec.md",
+      "sha256": "3652da6da5593277febf37ddf676bbf9bd508a233c67ac8be999df4baa54b762"
+    }
+  ],
+  "head": "fa7dc5308443bc88264c4c340465f0d3b8dc01c7",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the milestone and first phase be implemented and evaluated as written under the project rules? Report concrete consequential findings with locations and reproductions, or READY when none remain.",
+  "subject": "plan",
+  "version": 1
+}
