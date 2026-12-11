@@ -4743,7 +4743,7 @@ def test_owner_override_waives_planning_only_branch_movement(project):
     """Issue #134 1: --override DEC-NNN waives 'phase branch moved' for planning and test paths only."""
     first, module = admitted_project(project)
     accept_plain_wave(project, "1", "01-01")
-    accept_plain_wave(project, "2", "01-02")
+    candidate = accept_plain_wave(project, "2", "01-02")
     accepted = git_in(project, "rev-parse", "HEAD")
     implement = ("advance", "--to", "implemented")
     moved = "dedup: phase branch moved after reviewed integration"
@@ -4764,14 +4764,15 @@ def test_owner_override_waives_planning_only_branch_movement(project):
     code, env = phase(project, *implement, "--override", "DEC-001")
     assert code == 0, env
     assert env["data"]["override"] == "DEC-001"
-    assert env["data"]["moved_override"]["paths"] == sorted([
-        ".planning/DECISIONS.md", ".planning/ROADMAP.md", ".planning/phases/01-scan/01-TESTLOCK.json",
-        "tests/acceptance/p01_scan/test_extra.py"]), env
+    # The appended DEC row is admitted on its own; the waiver lists only the unadmitted paths.
+    assert env["data"]["moved_override"]["paths"] == [
+        ".planning/ROADMAP.md", ".planning/phases/01-scan/01-TESTLOCK.json",
+        "tests/acceptance/p01_scan/test_extra.py"], env
     assert any(moved in w for w in env["data"]["warnings"]), env
     text = (project / ".planning/STATE.md").read_text()
     recorded = json.loads(next(l for l in text.splitlines() if l.startswith("dedup_moved_overrides:"))
                           .split(":", 1)[1])
-    assert recorded["01"][0]["dec"] == "DEC-001" and recorded["01"][0]["from"] == accepted, recorded
+    assert recorded["01"][0]["dec"] == "DEC-001" and recorded["01"][0]["from"] == candidate, recorded
     git_in(project, "reset", "--hard", accepted)
 
     planning_edit()
@@ -5342,8 +5343,17 @@ def test_supervisor_relock_of_another_phase_after_accepted_waves(project, case):
     commit(project)
     code, env = phase(project, *implement)
     if case in ("candidate", "supervisor"):
-        assert code == 0, env
+        # Admitted on its own: no branch-movement waiver was needed (#134).
+        assert code == 0 and env["data"]["moved_override"] is None, env
+    elif case == "product":
+        assert code == 1 and any("phase branch moved after reviewed integration" in p
+                                 for p in env["data"]["hard"]), (case, env)
     else:
+        # The boundary refuses the unsafe re-lock; since #134 only an owner DEC waives it, and it is recorded.
+        assert code == 0 and env["data"]["moved_override"]["paths"], (case, env)
+        git_in(project, "reset", "--hard", "HEAD")
+        state(project, phase_status="plan_approved")
+        code, env = phase(project, "advance", "--to", "implemented")
         assert code == 1 and any("phase branch moved after reviewed integration" in p
                                  for p in env["data"]["hard"]), (case, env)
 

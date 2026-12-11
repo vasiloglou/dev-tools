@@ -3337,13 +3337,58 @@ def wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval
     return allowed
 
 
+def wave_admitted_plans(pl, nn, old, current, evidence, inventory):
+    """Plans of the approved inventory at old whose wave has admission evidence at current.
+
+    A plan in an admitted or accepted wave stays immutable (#134). The wave keys are
+    recomputed from the plan bytes at old, as wave_layout and wave_home derive them. A
+    legacy contract counts every plan as admitted."""
+    marker, _ = dedup_locations(pl, nn)
+    contract = dedup_source(pl.root, current, marker.relative_to(pl.root).as_posix())
+    if not contract or json.loads(contract[1]).get("legacy"):
+        return set(inventory)
+    plans, waves = {}, {}
+    for name, digest in inventory.items():
+        source = dedup_source(pl.root, old, (marker.parent / name).relative_to(pl.root).as_posix())
+        wave = parse_plan(source[1].decode()).get("wave") if source else None
+        if not wave:
+            return set(inventory)
+        plan = name.removesuffix("-PLAN.md")
+        plans[plan] = dict(sha=digest)
+        waves.setdefault(wave, []).append(plan)
+    admitted = set()
+    for wave, members in waves.items():
+        folder = wave_home(evidence / "waves", plans, waves, wave).relative_to(pl.root).as_posix()
+        listing = git(pl.root, "ls-tree", "-r", "--name-only", current, "--", folder) or ""
+        if any(Path(line).name == "admitted.json" for line in listing.splitlines()):
+            admitted.update(member + "-PLAN.md" for member in members)
+    return admitted
+
+
+PLANNING_APPENDS = ("CONTEXT", "TESTS", "INVENTORY", "DISCUSSION-LOG")
+
+
+def wave_planning_appends(pl, nn, old, current, changed):
+    """Admit append-only edits to the phase's own planning notes between waves (#134)."""
+    allowed = set()
+    for suffix in PLANNING_APPENDS:
+        path = rel(pl.root, pl.phase_dir(nn) / f"{nn}-{suffix}.md")
+        if path in changed:
+            before = wave_evidence_blob(pl.root, old, path)
+            after = wave_evidence_blob(pl.root, current, path)
+            if after is not None and after.startswith(before or b""):
+                allowed.add(path)
+    return allowed
+
+
 def wave_approved_plan_additions(pl, nn, old, current, changed):
     """Recognize committed additions between accepted waves by their plan-set manifests."""
     state_path = (pl.dir / "STATE.md").relative_to(pl.root).as_posix()
     if state_path not in changed:
         return set()
     before, after = (git(pl.root, "show", rev + ":" + state_path) for rev in (old, current))
-    if not wave_registration_only(before, after, extra_fields=("dedup_plan_sets:", "last_activity:")):
+    if not wave_registration_only(before, after, extra_fields=(
+            "dedup_plan_sets:", "last_activity:", "dedup_moved_overrides:")):
         return set()
     old_sets, new_sets = (json.loads(parse_frontmatter(text).get("dedup_plan_sets", "{}"))
                           for text in (before, after))
@@ -3365,16 +3410,21 @@ def wave_approved_plan_additions(pl, nn, old, current, changed):
             return set()
         inventories.append(files)
     previous, updated = inventories
-    if not previous.items() < updated.items():
+    if not previous.keys() <= updated.keys() or previous == updated:
         return set()
     allowed = set()
     additions = {name: updated[name] for name in updated.keys() - previous.keys()}
-    for name, digest in additions.items():
+    amendments = {name: updated[name] for name in previous.keys() & updated.keys() if previous[name] != updated[name]}
+    if amendments and wave_admitted_plans(pl, nn, old, current, evidence, previous) & amendments.keys():
+        return set()
+    for name, digest in {**additions, **amendments}.items():
         if not re.fullmatch(re.escape(nn) + r"-\d+-PLAN\.md", name):
             return set()
         path = (marker.parent / name).relative_to(pl.root).as_posix()
         source = dedup_source(pl.root, current, path)
-        if path not in changed or dedup_entry(pl.root, old, path) or (
+        prior = dedup_source(pl.root, old, path)
+        if path not in changed or (bool(prior) != (name in amendments)) or (
+                prior and dedup_digest(prior[1]) != previous[name]) or (
                 not source or dedup_digest(source[1]) != digest):
             return set()
         allowed.add(path)
@@ -3385,29 +3435,34 @@ def wave_approved_plan_additions(pl, nn, old, current, changed):
             after = wave_evidence_blob(pl.root, current, path)
             if after is not None and (suffix == "VERIFICATION" or after.startswith(before or b"")):
                 allowed.add(path)
-    allowed.update(wave_gap_receipts(pl, nn, old, current, changed, evidence, additions))
+    allowed.update(wave_gap_receipts(pl, nn, old, current, changed, evidence, {**additions, **amendments}))
     return allowed | {state_path}
 
 
-def wave_unchanged(pl, nn, old, current, permitted=(), *, allow_approved_additions=False):
+def wave_unadmitted(pl, nn, old, current, permitted=(), *, allow_approved_additions=False):
+    """The paths changed from old to current that no between-wave rule admits; None when unreadable."""
     if old == current:
-        return True
+        return []
     if git(pl.root,"merge-base","--is-ancestor",old,current) is None:
-        return False
+        return None
     changed = git(pl.root,"diff","--name-only","--no-renames","-z",old,current,"--")
     folder = pl.phase_dir(nn)
     if changed is None:
-        return False
+        return None
     paths = set(filter(None,changed.split("\0")))
     supervisor = wave_supervisor_paths(pl,nn,old,current,paths)
     if allow_approved_additions:
         supervisor.update(wave_approved_plan_additions(pl, nn, old, current, paths))
-    return all(f in supervisor or (pl.root / f).is_relative_to(folder / (nn+"-EVIDENCE")) or
+        supervisor.update(wave_planning_appends(pl, nn, old, current, paths))
+    return sorted(f for f in paths if not (f in supervisor or (pl.root / f).is_relative_to(folder / (nn+"-EVIDENCE")) or
         (pl.root / f).parent == folder and re.fullmatch(re.escape(nn)+r"-\d+-SUMMARY\.md",Path(f).name)
         or f == rel(pl.root,pl.dir/"STATE.md") and wave_registration_only(
             git(pl.root,"show",old+":"+f),git(pl.root,"show",current+":"+f))
-        or (not (pl.root/f).is_relative_to(pl.dir) and inside(f,permitted))
-        for f in paths)
+        or (not (pl.root/f).is_relative_to(pl.dir) and inside(f,permitted))))
+
+
+def wave_unchanged(pl, nn, old, current, permitted=(), *, allow_approved_additions=False):
+    return wave_unadmitted(pl, nn, old, current, permitted, allow_approved_additions=allow_approved_additions) == []
 
 
 def wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later):
@@ -3440,6 +3495,38 @@ def wave_replay(pl, nn, w, names, accepted, folder):
                        legacy="planning_policy" not in accepted and saved is None)
 
 
+class WaveMoved(ValueError):
+    """The phase branch moved after the last accepted integration; carries both commits."""
+
+    MESSAGE = "phase branch moved after reviewed integration"
+
+    def __init__(self, last, head):
+        super().__init__(self.MESSAGE)
+        self.last, self.head = last, head
+
+
+def wave_moved_waivable(pl, nn, last, head):
+    """The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134).
+
+    Only planning files, phase test locks and acceptance-test packages qualify; any other
+    moved path returns None, so product movement stays a hard refusal."""
+    listing = git(pl.root, "diff", "--name-only", "--no-renames", "-z", last, head, "--")
+    if listing is None or git(pl.root, "merge-base", "--is-ancestor", last, head) is None:
+        return None
+    directory = Path(SETTINGS["acceptance_dir"])
+    def eligible(f):
+        parts = Path(f).parts[len(directory.parts):]
+        return ((pl.root / f).is_relative_to(pl.dir) or Path(f).name.endswith("-TESTLOCK.json")
+                or Path(f).is_relative_to(directory) and len(parts) > 1
+                and re.match(r"^p\d+(?:_\d+)*_(?![0-9]+_)", parts[0]))
+    if not all(eligible(f) for f in filter(None, listing.split("\0"))):
+        return None
+    try:
+        return wave_unadmitted(pl, nn, last, head, allow_approved_additions=True)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return [f"(unreadable boundary: {exc})"]
+
+
 def wave_previous(pl, nn, plans, waves, home, until, head):
     ids = []
     last, previous_wave = None, 0
@@ -3456,8 +3543,8 @@ def wave_previous(pl, nn, plans, waves, home, until, head):
         dedup_require(accepted.get("override") == override, "accepted override evidence changed")
         last, previous_wave = accepted["candidate"], w
         ids.append(dedup_digest(json.dumps(accepted,sort_keys=True).encode()))
-    if last is not None:
-        dedup_require(wave_boundary(pl,nn,plans,waves,home,last,head,previous_wave,until), "phase branch moved after reviewed integration")
+    if last is not None and not wave_boundary(pl,nn,plans,waves,home,last,head,previous_wave,until):
+        raise WaveMoved(last, head)
     return ids
 
 
@@ -3860,7 +3947,7 @@ def evidence_problems(pl: Planning, nn: str) -> list:
     return []
 
 
-def gate_problems(pl: Planning, nn: str, target: str, accepted=None) -> list:
+def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=None) -> list:
     """Blocking prerequisites of a transition (empty list = the gate is satisfied)."""
     problems = []
     pdir = pl.phase_dir(nn)
@@ -3904,6 +3991,11 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None) -> list:
                         accepted.append(adoption)
                 else:
                     wave_previous(pl, nn, plans, waves, home, None, head)
+        except WaveMoved as exc:
+            problems.append("dedup: " + str(exc))
+            paths = wave_moved_waivable(pl, nn, exc.last, exc.head)
+            if paths is not None and waivable is not None:
+                waivable.append(dict(problem="dedup: " + str(exc), last=exc.last, head=exc.head, paths=paths))
         except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
             problems.append("dedup: " + str(exc))
     if target == "implemented" and SETTINGS["paid_entry_points"]:
@@ -3966,10 +4058,12 @@ def advance_locked(pl: Planning, args) -> dict:
     if current == "not_started":
         require_ontology_start(pl, "phase", nn)
     require_phase_branches(pl, nn, state)
-    accepted = []
-    problems = gate_problems(pl, nn, target, accepted)
-    # Only missing artifacts can be waived by a DEC; a dirty test lock or unsupported evidence never can.
-    hard = [p for p in problems if not p.startswith("missing artifact: ")]
+    accepted, waivable = [], []
+    problems = gate_problems(pl, nn, target, accepted, waivable)
+    # Only missing artifacts, and branch movement limited to planning and acceptance-test paths
+    # (#134), can be waived by a DEC; a dirty test lock or unsupported evidence never can.
+    moved = waivable[0] if waivable and args.override else None
+    hard = [p for p in problems if not p.startswith("missing artifact: ") and not (moved and p == moved["problem"])]
     override = None
     if problems and args.override and not hard:
         override = require_dec(pl, args.override)
@@ -4021,6 +4115,12 @@ def advance_locked(pl: Planning, args) -> dict:
                 approved_state["dedup_plan_sets"] = json.dumps(pointers,sort_keys=True)
     except (ValueError, OSError, KeyError) as exc:
         raise ToolError("GATE_BLOCKED", f"dedup: {exc}", exit_code=1) from exc
+    moved_override = None
+    if override and moved and moved["problem"] in problems:
+        moved_override = dict(dec=override, to=target, paths=moved["paths"], date=today(), **{"from": moved["last"], "head": moved["head"]})
+        records = json.loads(state.get("dedup_moved_overrides", "{}"))
+        records.setdefault(nn, []).append(moved_override)
+        approved_state["dedup_moved_overrides"] = json.dumps(records, sort_keys=True)
     update_frontmatter(pl.dir / "STATE.md", {**approved_state,
         "current_phase": nn, "phase_status": target, "active_step": NEXT_STEP[target], "last_activity": today()})
     artifact_status = current if (current, target) == ("plan_approved", "gaps_found") else target
@@ -4032,7 +4132,8 @@ def advance_locked(pl: Planning, args) -> dict:
     if not set_roadmap_status(pl, nn, target):
         warnings.append("ROADMAP.md has no Status line for phase %s" % nn)
     return {"phase": nn, "from": current, "to": target, "active_step": NEXT_STEP[target],
-            "warnings": warnings, "override": override, "readiness": readiness, "hook_exception": exception}
+            "warnings": warnings, "override": override, "moved_override": moved_override,
+            "readiness": readiness, "hook_exception": exception}
 
 
 BRANCH_NAME = re.compile("^" + re.escape(SETTINGS["branch_prefix"]) + r"(\d{2,}(?:\.\d+){0,3})-[a-z0-9-]+$")
