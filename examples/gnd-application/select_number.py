@@ -69,20 +69,27 @@ def select_number(number: int, *, providers=None, model_path: Path = MODEL):
         "steps": [{"op": operation["id"], "bindings": arguments}],
     }
     report = api.transition(model, pre, steps)
-    if report["outcome"] == "accepted":
+    if report["outcome"] in ("accepted", "violated"):
         walk = report["transition"]
         step, = walk["steps"]
-        expected_facts = {name: [row], "selected": [{"number": number}]}
+        expected_facts = {**population["facts"], "selected": [{"number": number}]}
+        failures = [finding for finding in step["verdicts"] if finding["verdict"] == "fail"]
+        if report["outcome"] == "violated":
+            if (len(failures) != 1 or failures[0]["kind"] != "precondition"
+                    or failures[0]["obligation"] != precondition["id"]
+                    or failures[0]["fact_type"] != name):
+                raise ValueError("violated with inconsistent transition evidence")
         # Compare JSON types as well as values. Python equates True, 1 and 1.0.
         actual = [step["bindings"], walk["computed_post"]["facts"]]
         expected = [arguments, expected_facts]
-        if (not observed or walk["evaluated"] is not True or report["error"] is not None
+        if (observed != (report["outcome"] == "accepted")
+                or walk["evaluated"] is not True or report["error"] is not None
                 or report["model_digest"] != steps["model_digest"]
                 or walk["model_digest"] != steps["model_digest"]
                 or walk["operations_digest"] != steps["operations_digest"]
                 or step["operation"] != operation["id"]
                 or json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True)):
-            raise ValueError("accepted selection has inconsistent transition evidence for selected")
+            raise ValueError(f"{report['outcome']} with inconsistent transition evidence for selected")
     return {"report": report, "evaluations": [{"fact_type": name, "bindings": row, "result": observed}]}
 
 

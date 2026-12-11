@@ -356,21 +356,23 @@ def test_verdict_must_agree_with_failed_checks(run_app, number):
     assert_error(proc, 2, "inconsistent transition evidence")
 
 
+@pytest.mark.parametrize("number", [15, 17])
 @pytest.mark.parametrize("case", [
     "binding", "operation", "model", "operations", "unevaluated", "error", "post", "extra",
 ])
-def test_accepted_report_must_match_request(run_app, case):
-    proc = run_app(case, code="""
+def test_report_must_match_request(run_app, case, number):
+    proc = run_app(case, str(number), code="""
         import sys
         from unittest.mock import patch
         import select_number as app
-        report = app.select_number(17)["report"]
+        number = int(sys.argv[2])
+        report = app.select_number(number)["report"]
         walk = report["transition"]
         step, = walk["steps"]
         facts = walk["computed_post"]["facts"]
         case = sys.argv[1]
         if case == "binding":
-            step["bindings"]["number"] = 15
+            step["bindings"]["number"] = 32 - number
         elif case == "operation":
             step["operation"] = "other"
         elif case == "model":
@@ -382,11 +384,25 @@ def test_accepted_report_must_match_request(run_app, case):
         elif case == "error":
             report["error"] = "failed"
         elif case == "post":
-            facts["is_prime"] = []
+            facts["is_prime"] = [{"number": 99}]
         elif case == "extra":
             facts["unrelated"] = [{"number": 17}]
         with patch("gnd.api.transition", return_value=report):
-            raise SystemExit(app.main(["17"]))
+            raise SystemExit(app.main([str(number)]))
+    """)
+    assert_error(proc, 2, "inconsistent transition evidence")
+
+
+@pytest.mark.parametrize("field", ["kind", "obligation", "fact_type"])
+def test_denial_must_identify_the_failed_precondition(run_app, field):
+    proc = run_app(field, code="""
+        import sys
+        from unittest.mock import patch
+        import select_number as app
+        report = app.select_number(15)["report"]
+        report["transition"]["steps"][0]["verdicts"][0][sys.argv[1]] = "other"
+        with patch("gnd.api.transition", return_value=report):
+            raise SystemExit(app.main(["15"]))
     """)
     assert_error(proc, 2, "inconsistent transition evidence")
 

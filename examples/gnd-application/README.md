@@ -1,6 +1,6 @@
 # Select a prime number with GND
 
-Run this command from the directory containing this README. Replace `17` with the integer to check.
+Run this command from the directory containing this README. Replace `17` with the integer to check. The command uses Python’s decimal `int()` syntax, so `+17` and `1_7` also select 17.
 
 ```sh
 uv run --no-project --python 3.11 --with 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' python select_number.py 17

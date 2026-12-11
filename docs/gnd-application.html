@@ -65,7 +65,7 @@ Show me how to replay each case.</pre>
     <tbody>
       <tr><td>Enter <code>17</code></td><td>The predicate returns true. The application supplies the fact that 17 is prime.</td><td>GND accepts the selection. The command prints <code>17</code> and exits 0.</td></tr>
       <tr><td>Enter <code>15</code></td><td>The predicate returns false. The application supplies no prime fact for 15.</td><td>GND reports the failed precondition. The command explains the denial on stderr and exits 1.</td></tr>
-      <tr><td>Remove the registered function</td><td>The application cannot check the number.</td><td>The command names the missing provider on stderr and exits 2.</td></tr>
+      <tr><td>Call <code>main(["17"], providers={})</code> with an empty registry</td><td>The application cannot check the number.</td><td>The command names the missing provider on stderr and exits 2.</td></tr>
     </tbody>
   </table></div>
   <p>Only the accepted case writes to stdout. A checker report may show what a denied operation would have produced. The application must withhold that result.</p>
