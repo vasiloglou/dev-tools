@@ -1,0 +1,14 @@
+{
+  "cwd": "app",
+  "argv": [
+    "python",
+    "-c",
+    "import os, sys\nfrom service.badge import main\ndef factory(path):\n    print(\"opening roster\", file=sys.stderr)\n    raise RuntimeError('roster offline')\nsys.exit(main(provider_factory=factory))",
+    "--native",
+    "fixtures/native.json",
+    "--person",
+    "Ada"
+  ],
+  "exit": 2,
+  "expected": 2
+}

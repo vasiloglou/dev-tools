@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "run_sha256": "27746d95c95007be7079f4ed44ca0e80a9aa9f8a5ce2c1894e23bfa122338f0d",
+  "summary": "Four of six reviewers returned valid responses, above the required three. Codex and Gemini approved. Qwen and GLM requested clearer cross-harness evidence for plan section 5. GLM also requested explicit identification of the site guidance. No reviewer with a valid response reported a blocking finding. The coordinator subsequently exercised both actual Claude Code slash commands against a local-only prompt-expansion fixture and checked the documentation link and content.",
+  "agreed_concerns": [
+    {
+      "group_id": "group-1",
+      "severity": "medium",
+      "title": "Show the Claude Code side of compatibility",
+      "summary": "Both reviewers found that the close packet documented the Codex badge trial but did not explicitly demonstrate how Claude Code loads the same installed instructions.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-sweep-omits-plan-section-5-cross-tool-confirmation"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-close-xtool-instruction-usability-unverified"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "glm",
+      "concern_id": "glm-close-site-guidance-deliverable-unevidenced"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-1",
+      "rank": 1,
+      "title": "Show the Claude Code side of compatibility",
+      "action": "Verify the Claude Code command registrations and expansion of the canonical instruction body from both installed distributions; state the scope of this check beside the real Codex consumer trial.",
+      "concerns": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-sweep-omits-plan-section-5-cross-tool-confirmation"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-close-xtool-instruction-usability-unverified"
+        }
+      ],
+      "supporting_reviewers": [
+        "qwen",
+        "glm"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "qwen",
+          "concern_id": "close-sweep-omits-plan-section-5-cross-tool-confirmation",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-close-xtool-instruction-usability-unverified",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

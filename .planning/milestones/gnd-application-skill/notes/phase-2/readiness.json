@@ -1,0 +1,1 @@
+{"hook": {"state": "managed", "detail": "active", "fix": ""}, "checks": {"index": {"configured": true, "installed": true}, "project_rules": {"configured": false, "installed": true}}, "reachability": {"state": "enabled", "source": "11efc328170f0e27810aa8da9ad9e56aa326ef58", "detail": "reachability: enabled in 11efc328170f0e27810aa8da9ad9e56aa326ef58"}}

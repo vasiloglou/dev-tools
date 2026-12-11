@@ -1,0 +1,15 @@
+# Phase 2 panel findings
+
+The panel reviewed 87b3a39e. Codex, Qwen, Gemini, Kimi and GLM returned valid responses. Claude returned nonzero. Quorum was five of six against a minimum of three. The coordinator examined every finding against the pinned tree. GND classified two agreed groups and seven divergent concerns. No vote was treated as proof of a defect.
+
+| ID | Reviewer concern | Class and disposition | Evidence |
+|---|---|---|---|
+| F1 | Codex/provider-setup-outside-handler and Kimi/provider-factory-error-exits-denied | Hardening, fixed at 82da231d | A factory exception escaped before the checker. The later measured repair covers throwing and exiting factories without publishing an entry. |
+| F2 | Qwen/p2.3-test-plugins-decorator-indentation | Reported blocking, rejected | Compiling tests/test_plugins.py directly from git show 87b3a39e exited 0. Both packaged-copy tests ran in the 191-case gate. A context marker in a unified diff precedes the decorator; that space is outside the source. |
+| F3 | Gemini/missing-trial-fixtures | Reported blocking, rejected | git ls-tree at 87b3a39e lists native, unenrolled, on and off fixtures and evidence/control/extension.md. The reviewer received a selected packet. Extracting the whole trial with git archive at that commit and replaying it from another directory exited 0. |
+| F4 | Gemini/missing-issue-113-citation | Completeness, resolved in the phase record | Issue 113 prompted the wording. The project-specific citation belongs in the development record under the standing rule that shared skills stay general. |
+| F5 | Kimi/u1-control-dependent-and-hardcoded | Blocking, fixed at 571c60a9 | Copying the original control alone caused ModuleNotFoundError for service.roster. The new standalone trial compares declared role bindings and outputs with the service capabilities outside the supported badge application. A supported counterfactual exercises the opposite result. |
+| F6 | Kimi/phase-gates-and-reviews-unevidenced and GLM/glm-p2-record-obligations-absent | Completeness, resolved in the phase record | Record 003 identifies the selected tests, reachability, staged and range gates, size, spec provenance, panel ruling and refactoring review. The owner substituted the GND panel for Claude. |
+| F7 | Kimi/skill-codegen-out-dir-mismatch | Hardening, rejected | The output name in the general example is arbitrary. With the badge model in an empty directory, the printed validate/codegen/conformance commands using app/ exited 0. All four conformance assertions ran with zero findings. The independent trial chose service/. |
+| F8 | GLM/glm-p2-exit-band-conflation | Hardening, fixed at 571c60a9 | The previous argument parser could exit 2 with a usage banner but no structured diagnostic. The revised replay covers malformed invocation with a structured usage result. |
+| F9 | GLM/glm-p2-roster-validation-untested | Hardening, fixed at 571c60a9 | Added a present but malformed roster case to exercise provider validation, independently of the unreadable-source case. |

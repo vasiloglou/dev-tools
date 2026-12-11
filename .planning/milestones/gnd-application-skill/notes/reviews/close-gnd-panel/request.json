@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": "spec.md",
+    "sha256": "cb04d26dfce5f15815dcfda6077cdedba5670e319b2f99095026777e1d0c38aa",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": "results.md",
+    "sha256": "66a4590a4110de229b7bf28bf48af1c298d0bd21af091ae588d0abc4ee86fded",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": "delta.md",
+    "sha256": "d87a3682ca770d5c0f12d2e562d8652d3d271ffb3ca8f3992f6a051771da6bf2",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "GND application close review at 9cba5177",
+    "criteria": [
+      "Independently assess whether the named milestone meets its approved exit criteria. Inspect the phase records, runtime results, review findings, question sweep and boundaries. Identify each actual remaining blocking obligation with a precise location and a way to verify it.",
+      "Distinguish local closure from publication, merge-triggered matrix and external engine capabilities. Assess the scope and disposition of the unsupported extension.",
+      "Classify each concern as blocking, hardening or completeness. A blocking concern must prevent a claimed outcome. Report concrete concerns in descending importance. Emit the requested JSON lines, including a final response after reading the files."
+    ]
+  }
+}

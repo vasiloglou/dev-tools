@@ -1,0 +1,2 @@
+dvtm CLI exit 0 canonical body matched True body SHA-256 0bbc5ad40145ba9f0be3b77dc9c44a093b83670b22cb0eb0c304bdd91783aeab
+dvtp CLI exit 0 canonical body matched True body SHA-256 0bbc5ad40145ba9f0be3b77dc9c44a093b83670b22cb0eb0c304bdd91783aeab

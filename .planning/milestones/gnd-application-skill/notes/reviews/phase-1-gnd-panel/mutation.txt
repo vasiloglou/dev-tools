@@ -1,0 +1,8 @@
+'if verdict == ("violated", 1):' -> 'if verdict[0] == "violated":'
+' or report["acceptance_ready"] is not True' -> ''
+' or type(rows[0]["number"]) is not int' -> ''
+violated-zero: exit 1, stdout=b'', stderr=b"GND violated\n$.steps[1].preconditions[id=prime_only] step 1 (select) requires is_prime to hold for {'number': 1}, and it does not\n"
+unready: exit 0, stdout=b'1\n', stderr=b''
+truthy-ready: exit 0, stdout=b'1\n', stderr=b''
+bool-row: exit 0, stdout=b'True\n', stderr=b''
+accepted-one: exit 2, stdout=b'', stderr=b'GND accepted (exit 1)\n'

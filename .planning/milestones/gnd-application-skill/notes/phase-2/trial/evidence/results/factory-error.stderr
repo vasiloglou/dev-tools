@@ -1,0 +1,1 @@
+{"lookups": [], "transition_report": null, "status": "unavailable", "diagnostic": "factory_exception", "detail": "RuntimeError: roster offline", "diagnostics": "opening roster\n"}

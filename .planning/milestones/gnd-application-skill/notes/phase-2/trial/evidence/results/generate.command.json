@@ -1,0 +1,12 @@
+{
+  "cwd": "generation",
+  "argv": [
+    "gnd",
+    "codegen",
+    "model.orm.yaml",
+    "--out",
+    "service"
+  ],
+  "exit": 0,
+  "expected": 0
+}

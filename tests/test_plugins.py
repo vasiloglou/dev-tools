@@ -59,6 +59,14 @@ def test_the_marketplace_lists_each_plugin_folder():
 
 
 @pytest.mark.parametrize("plugin", PLUGINS)
+def test_installed_gnd_application_contains_shared_instructions(installed, plugin):
+    copy, _ = installed(plugin)
+    skill = Path("skills/gnd-application/SKILL.md")
+    assert (copy / skill).is_file()
+    assert (copy / skill).read_text().replace(build_plugins.note(plugin), "", 1) == (ROOT / skill).read_text()
+
+
+@pytest.mark.parametrize("plugin", PLUGINS)
 def test_each_skill_is_named_after_its_folder(plugin):
     skills = sorted((ROOT / "plugins" / plugin / "skills").glob("*/SKILL.md"))
     assert skills

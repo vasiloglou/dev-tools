@@ -1,0 +1,7 @@
+usage: badge.py [-h] [--person PERSON] --native NATIVE [--roster ROSTER]
+
+options:
+  -h, --help       show this help message and exit
+  --person PERSON
+  --native NATIVE
+  --roster ROSTER

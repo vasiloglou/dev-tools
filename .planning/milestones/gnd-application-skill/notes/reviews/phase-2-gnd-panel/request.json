@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "spec-results-delta",
+  "spec": {
+    "path": "spec.md",
+    "sha256": "26aa7cfa457df08a29cd9b5a68e9e530bc23de5725b50d01927229a91630ec40",
+    "media_type": "text/markdown"
+  },
+  "results": {
+    "path": "results.md",
+    "sha256": "655437b6d51cce594a0840735bd37d0706795fac2cf9a3585a1a62aa280e1862",
+    "media_type": "text/markdown"
+  },
+  "delta": {
+    "path": "delta.md",
+    "sha256": "2887945d3b8d28da0006d000cac34309f31a5e5661638947faf7c4ecfdb6d1f6",
+    "media_type": "text/markdown"
+  },
+  "rubric": {
+    "name": "GND application phase-2 review at 87b3a39e",
+    "criteria": [
+      "Assess the installed skill and second application against P2.1\u2013P2.3 and the B1\u2013B5/U1 plan. Read all three supplied artifacts and cite defect locations and a reproducible input for blocking concerns.",
+      "Check that positive and negative lookups, native enrollment, unavailable verification, output publication, requirement traceability and the unsupported control are evidenced. Verify model-first reasoning and both distribution paths.",
+      "Classify each concern as blocking, hardening or completeness. A blocking concern must prevent a claimed outcome. Report concrete concerns in descending importance. Emit the requested JSON lines, including a final response after reading the files."
+    ]
+  }
+}

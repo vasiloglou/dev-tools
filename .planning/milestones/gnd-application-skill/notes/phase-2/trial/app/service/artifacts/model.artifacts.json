@@ -1,0 +1,28 @@
+{
+  "artifacts": {
+    "model.applicable.json": {
+      "sha256": "ef57af2fb0e9d5819b2fd4d55cbed0a70b84b572fbfb6b4e6bd9414ce9708ed7"
+    },
+    "model.projection.schema.json": {
+      "sha256": "a6094b5b924d7ded6568c094a8ffe9a7fc66e3bdb6cde426c5246e970b3523eb"
+    },
+    "model.verbalization.txt": {
+      "sha256": "ee3898a8b7b066a09a1a71fefcdb905bfdcd0fccf1433999078190827ad0105d"
+    }
+  },
+  "gnd_version": "0.7.1",
+  "header_template": {
+    "covers": [
+      "enrolled",
+      "entry",
+      "rostered"
+    ],
+    "model": "model.orm.yaml",
+    "model_id": "urn:badge:entry",
+    "source": "agent-output"
+  },
+  "model": {
+    "path": "model.orm.yaml",
+    "sha256": "1ff3649bc46306b3d8f44f46c361561c5b59afa338c01c61b5ba358070ca8eeb"
+  }
+}

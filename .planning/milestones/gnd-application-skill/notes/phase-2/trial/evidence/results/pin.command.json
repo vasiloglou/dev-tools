@@ -1,0 +1,10 @@
+{
+  "cwd": "app",
+  "argv": [
+    "python",
+    "-c",
+    "from importlib.metadata import distribution; print(distribution('get-nick-done').read_text('direct_url.json'))"
+  ],
+  "exit": 0,
+  "expected": 0
+}
