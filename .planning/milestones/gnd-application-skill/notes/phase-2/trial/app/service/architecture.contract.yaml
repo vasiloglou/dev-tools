@@ -1,0 +1,25 @@
+# Created once by gnd codegen. This file is yours: regeneration never rewrites it.
+# Add modules, required_by links, entry points and smoke rows as the project grows.
+contract_version: 1
+modules:
+  - path: badge.py
+    symbols: [{name: main, parameters: [argv, provider_factory]}]
+  - path: roster.py
+    symbols: [{name: fixture_provider, parameters: [path]}]
+artifacts:
+  - path: artifacts/model.applicable.json
+    required_by: []
+  - path: artifacts/model.artifacts.json
+    required_by: []
+  - path: artifacts/model.projection.schema.json
+    required_by: []
+  - path: artifacts/model.verbalization.txt
+    required_by: []
+entry_points:
+  - module: badge
+    subcommands: []
+    flags: [--person, --native, --roster]
+    consumes: [enrolled, rostered]
+    produces: [entry]
+    exits: [{code: 0, meaning: accepted}, {code: 1, meaning: denied}, {code: 2, meaning: unavailable}]
+smoke: []

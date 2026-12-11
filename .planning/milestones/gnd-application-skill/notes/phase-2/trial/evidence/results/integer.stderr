@@ -1,0 +1,1 @@
+{"lookups": [{"fact_type": "rostered", "bindings": {"person": "Ada"}, "role_types": {"person": "person"}, "result_type": "int", "invalid_result_repr": "1"}], "transition_report": null, "status": "unavailable", "diagnostic": "non_boolean", "detail": "non_boolean"}

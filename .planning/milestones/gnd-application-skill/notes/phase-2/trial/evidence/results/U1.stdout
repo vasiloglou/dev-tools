@@ -1,0 +1,22 @@
+{
+  "request": {
+    "id": "U1",
+    "service": "roster",
+    "bindings": {},
+    "output": "all String person"
+  },
+  "capability": {
+    "inputs": {
+      "person": "String"
+    },
+    "output": "Boolean"
+  },
+  "issues": [
+    "unbound required input: String person",
+    "requested all String person, service returns Boolean"
+  ],
+  "unresolved": [
+    "U1"
+  ],
+  "verdict": "incomplete"
+}

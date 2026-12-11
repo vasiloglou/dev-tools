@@ -1,0 +1,56 @@
+{
+  "base": "75051be1",
+  "base_commit": "75051be1cf19ef7bec8640294419403b9a7707d3",
+  "claims": [
+    "A hypothetical post state is published only after acceptance."
+  ],
+  "created": "2026-12-11T14:36:37.029949+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "746fdb47f3458d34d179adcbc74b935fb76304a60cc0bb98e4b5de4c2eaaa907"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/auto-intake.md",
+      "sha256": "ac7bc8bfca6a723ac07df3a7c5abcc5612f352dd412976cf3719c985e12aabfd"
+    },
+    {
+      "path": "examples/gnd-application/README.md",
+      "sha256": "12b322e51337d13bddd3aa9f92e430a6d0a694613818987d3bb1ad80f7fea189"
+    },
+    {
+      "path": "examples/gnd-application/model.orm.yaml",
+      "sha256": "e01df701c35ebe022974389ad1e78ddf75ef5da1c9bf9d1c0a0156bdb03dddb3"
+    },
+    {
+      "path": "examples/gnd-application/select_number.py",
+      "sha256": "3bf8166e81481eb9c135d6032729a28a790730b3828904cc6a0e544e3983d663"
+    },
+    {
+      "path": "tests/test_gnd_application.py",
+      "sha256": "ecc13a4c98476941359ba739754f3253c777b9848f9e74c656fbe0da8dbf2325"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/phase-1-spec.md",
+      "sha256": "bc53568388a38ec187889542418ff3ae6ab123bd5814cac40381f9cf33b62191"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/phase-1-spec-amendment.md",
+      "sha256": "8b2b52c0d2e4cbf409c691d01e1242a7ce45a422ab637b6616e3196233fb429b"
+    }
+  ],
+  "head": "75051be1cf19ef7bec8640294419403b9a7707d3",
+  "left_out": [],
+  "notes": [
+    "new: examples/gnd-application/README.md (not tracked yet, so not in the diff: read it whole)",
+    "new: examples/gnd-application/model.orm.yaml (not tracked yet, so not in the diff: read it whole)",
+    "new: examples/gnd-application/select_number.py (not tracked yet, so not in the diff: read it whole)",
+    "new: tests/test_gnd_application.py (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Does this example implement the approved phase 1 contract on GND 391db8de, and do the tests establish the application outcomes in both interpreter layouts?",
+  "subject": "phase",
+  "version": 1
+}

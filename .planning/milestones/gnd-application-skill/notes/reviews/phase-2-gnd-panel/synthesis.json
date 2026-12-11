@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "run_sha256": "5f855afe26a8886cfded9d837aa6cff64afde1ba3ca501cc365d101e9b289769",
+  "summary": "Five of six reviewers returned valid responses. Two independently identified unguarded provider construction and two called for the remaining phase-record evidence. The standalone U1 dependency reproduced. The alleged packaging syntax error and missing committed trial inputs did not reproduce on the pinned commit. The local findings ledger documents the reproduction and disposition for each concern.",
+  "agreed_concerns": [
+    {
+      "group_id": "group-1",
+      "severity": "medium",
+      "title": "A factory exception can escape the verification boundary",
+      "summary": "Creating a provider outside the protected call can produce the ordinary denial exit or terminate without a structured audit.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "provider-setup-outside-handler"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "provider-factory-error-exits-denied"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "kimi"
+      ]
+    },
+    {
+      "group_id": "group-2",
+      "severity": "medium",
+      "title": "Record the remaining verification commands and phase obligations",
+      "summary": "Both reviewers want the staged, reachability or commit-range checks documented in the finished phase record. This overlaps with requests for review provenance, size and rationale.",
+      "concerns": [
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "phase-gates-and-reviews-unevidenced"
+        },
+        {
+          "reviewer_id": "glm",
+          "concern_id": "glm-p2-record-obligations-absent"
+        }
+      ],
+      "supporting_reviewers": [
+        "kimi",
+        "glm"
+      ]
+    }
+  ],
+  "divergent_concerns": [
+    {
+      "reviewer_id": "qwen",
+      "concern_id": "p2.3-test-plugins-decorator-indentation"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "missing-trial-fixtures"
+    },
+    {
+      "reviewer_id": "gemini",
+      "concern_id": "missing-issue-113-citation"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "u1-control-dependent-and-hardcoded"
+    },
+    {
+      "reviewer_id": "kimi",
+      "concern_id": "skill-codegen-out-dir-mismatch"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "glm-p2-exit-band-conflation"
+    },
+    {
+      "reviewer_id": "glm",
+      "concern_id": "glm-p2-roster-validation-untested"
+    }
+  ],
+  "prioritized_fixes": [
+    {
+      "fix_id": "fix-1",
+      "rank": 1,
+      "title": "A factory exception can escape the verification boundary",
+      "action": "Construct the provider inside the guarded boundary and cover a throwing factory and process exit.",
+      "concerns": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "provider-setup-outside-handler"
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "provider-factory-error-exits-denied"
+        }
+      ],
+      "supporting_reviewers": [
+        "codex",
+        "kimi"
+      ],
+      "evidence": [
+        {
+          "reviewer_id": "codex",
+          "concern_id": "provider-setup-outside-handler",
+          "evidence_index": 0
+        },
+        {
+          "reviewer_id": "kimi",
+          "concern_id": "provider-factory-error-exits-denied",
+          "evidence_index": 0
+        }
+      ]
+    }
+  ]
+}

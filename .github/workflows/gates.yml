@@ -70,6 +70,8 @@ jobs:
         run: python3 devtools/build_plugins.py --check
       - name: Check the component index
         run: python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
+      - name: Verify the proposed revision admits a milestone
+        run: python3 plugins/dvtm/skills/components/scripts/ontology_admission.py start --kind milestone --target ci-ownership-check
       - name: Judge every pull-request commit against its parent
         run: |
           merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")

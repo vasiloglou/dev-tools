@@ -1,0 +1,41 @@
+version: 2
+model_id: urn:badge:entry
+source: {kind: text-conversation, confidence: standard, mode: one-shot}
+object_types:
+  - {id: person, name: Person, kind: value, primitive: String}
+fact_types:
+  - id: enrolled
+    reading: "{Person} is enrolled"
+    roles: [{role_name: person, object_type: person}]
+    constraints: []
+  - id: rostered
+    reading: "{Person} is on the current shift roster"
+    roles: [{role_name: person, object_type: person}]
+    constraints: []
+  - id: entry
+    reading: "{Person} has a recorded entry"
+    roles: [{role_name: person, object_type: person}]
+    constraints: []
+operations:
+  - id: record_entry
+    reading: "Record an entry for {Person}"
+    parameters: [{name: person, object_type: person}]
+    preconditions:
+      - id: requires_enrollment
+        require: [{fact_type: enrolled, bind: {person: "$person"}}]
+        modality: alethic
+        source: explicit
+        status: confirmed
+        provenance: {csdp_step: 7, user_quote: "only when the model says that person is enrolled"}
+      - id: requires_current_membership
+        require: [{fact_type: rostered, bind: {person: "$person"}}]
+        modality: alethic
+        source: explicit
+        status: confirmed
+        provenance: {csdp_step: 7, user_quote: "the authoritative shift roster confirms current membership"}
+    effects:
+      - assert: {fact_type: entry, bind: {person: "$person"}}
+    frame: {modality: alethic}
+    source: explicit
+    status: confirmed
+    provenance: {csdp_step: 7, user_quote: "Record an entry for a named person"}

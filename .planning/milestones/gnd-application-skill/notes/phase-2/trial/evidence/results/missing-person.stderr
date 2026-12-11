@@ -1,0 +1,1 @@
+{"lookups": [{"fact_type": "rostered", "bindings": {}, "role_types": {"person": "person"}}], "transition_report": null, "status": "unavailable", "diagnostic": "missing_or_invalid_role_binding", "detail": "missing_or_invalid_role_binding"}
