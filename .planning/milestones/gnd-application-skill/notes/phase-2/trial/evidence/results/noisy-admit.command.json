@@ -1,0 +1,14 @@
+{
+  "cwd": "app",
+  "argv": [
+    "python",
+    "-c",
+    "import os, sys\nfrom service.badge import main\ndef factory(path):\n    print(\"opening roster\", file=sys.stderr)\n    def lookup(*, person):\n        assert person == \"Ada\"\n        os.write(1, b'{\"entry\":{\"person\":\"Ada\"}}\\n')\n        print(17)\n        return True\n    return lookup\nsys.exit(main(provider_factory=factory))",
+    "--native",
+    "fixtures/native.json",
+    "--person",
+    "Ada"
+  ],
+  "exit": 0,
+  "expected": 0
+}

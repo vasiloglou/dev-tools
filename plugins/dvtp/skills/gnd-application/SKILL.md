@@ -71,6 +71,10 @@ must satisfy type(result) is bool. True contributes the bound row, False contrib
 no row for that tuple. Missing provider, source or provider exception, and wrong
 return type each require a distinguishable diagnostic and unavailable verification.
 Retain failed lookup evidence and stop before the transition on an unavailable lookup.
+Guard provider construction as well as each bound call. In Python, handle ordinary
+exceptions and SystemExit (including code 0) as unavailable. Preserve the failure
+stage, type and detail, and let KeyboardInterrupt propagate.
+
 Let GND evaluate every precondition and compute effects from the observed population.
 
 ## Verify the model and exercise the entry point
@@ -92,11 +96,21 @@ Let GND evaluate every precondition and compute effects from the observed popula
   checker errors and unexpected effects leave verification incomplete. A violated
   transition can contain a hypothetical post. Keep diagnostics and reports apart
   from published effects and leave output and persistent state untouched on failure.
+- Reserve CLI stdout for the accepted effect. Before constructing providers or
+  invoking the checker, flush and divert diagnostic output for the whole decision.
+  In a single-process CLI, save and redirect the underlying descriptors, including
+  fd 1, so direct writes and inherited output follow the same rule. Flush and
+  restore the descriptors on every exit before publishing. If stderr is a JSON
+  audit, capture incidental output from both streams and serialize it as a separate
+  field, or use a separately verified diagnostic channel.
 - Run the public entry point from a clean copy outside the authoring checkout.
   Exercise acceptance and independently falsify each native and external
   precondition with the others satisfied. Change the external source alone and
   replay. Where external predicates are required, exercise missing providers, provider
-  errors and non-Boolean returns.
+  errors and non-Boolean returns. Inject a bound false provider that writes an
+  effect-shaped value directly to fd 1. Inject a provider and a factory that raise
+  SystemExit(0), and a factory that throws an ordinary exception. Read the complete
+  audit stream as one document and check stdout bytes and process status independently.
   Compare actual lookup evidence, GND verdict, process exit and published effects
   separately, including the absence of effects on every unsuccessful path.
 

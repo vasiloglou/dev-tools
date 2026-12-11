@@ -31,6 +31,67 @@ def snapshot(path):
             for p in path.rglob('*') if p.is_file()}
 
 
+def guard_cases(app):
+    # Run each injection in its own CLI process with the same real transition.
+    cases = [
+        ('noisy-denial', 'return False', 1),
+        ('noisy-admit', 'return True', 0),
+        ('provider-exit', 'raise SystemExit(0)', 2),
+        ('factory-exit', 'raise SystemExit(0)', 2),
+        ('factory-error', "raise RuntimeError('roster offline')", 2),
+        ('provider-interrupt', 'raise KeyboardInterrupt', None),
+    ]
+    for name, action, expected in cases:
+        factory_failure = name.startswith('factory-')
+        body = """import os, sys
+from service.badge import main
+def factory(path):
+    print("opening roster", file=sys.stderr)
+"""
+        if factory_failure:
+            body += f"    {action}\n"
+        else:
+            body += f'''    def lookup(*, person):
+        assert person == "Ada"
+        os.write(1, b'{{"entry":{{"person":"Ada"}}}}\\n')
+        print(17)
+        {action}
+    return lookup
+'''
+        if expected is None:
+            # Confirm the interrupt reaches the caller after the descriptors are restored.
+            body += 'try:\n    main(provider_factory=factory)\nexcept KeyboardInterrupt:\n    print("interrupted", file=sys.stderr)\n    sys.exit(130)'
+        else:
+            body += 'sys.exit(main(provider_factory=factory))'
+        before = snapshot(app)
+        r = record(name, ['python', '-c', body, '--native', 'fixtures/native.json',
+                          '--person', 'Ada'], app, 130 if expected is None else expected)
+        assert before == snapshot(app)
+        if expected is None:
+            assert r.stdout == '' and r.stderr == 'interrupted\n'
+            continue
+        assert r.stdout == ('{"entry": {"person": "Ada"}}\n' if expected == 0 else '')
+        audit = json.loads(r.stderr)
+        assert audit['diagnostics'] == ('opening roster\n' if factory_failure else
+                                        'opening roster\n{"entry":{"person":"Ada"}}\n17\n')
+        calls = audit['lookups']
+        assert len(calls) == (0 if factory_failure else 1)
+        if calls:
+            assert calls[0]['bindings'] == {'person': 'Ada'}
+        if expected == 2:
+            assert audit['status'] == 'unavailable' and audit['transition_report'] is None
+            assert audit['diagnostic'] == ('factory_exception' if factory_failure else 'provider_exception')
+            detail = audit['detail'] if factory_failure else f"{calls[0]['error_type']}: {calls[0]['error']}"
+            assert detail == ('RuntimeError: roster offline' if name == 'factory-error' else 'SystemExit: 0')
+        else:
+            assert calls[0]['result'] is (expected == 0)
+            report = audit['transition_report']
+            assert report['outcome'] == ('accepted' if expected == 0 else 'violated')
+            assert report['exit_code'] == expected and report['acceptance_ready'] is (expected == 0)
+            if expected == 1:
+                assert [v['obligation'] for v in audit['failed_preconditions']] == ['requires_current_membership']
+
+
 def run(work):
     app = work / "app"
     shutil.copytree(ROOT / 'app', app)
@@ -73,6 +134,8 @@ def run(work):
         report=audit['transition_report']
         if expected == 2:
             assert audit['status']=='unavailable' and audit['diagnostic']==diagnostic and report is None and r.stdout==''
+            if name == 'unreadable':
+                assert 'fixtures/nonexistent.json' in call['error']
             if provider=='integer':
                 assert call['invalid_result_repr']=='1' and call['result_type']=='int'
             return
@@ -98,6 +161,7 @@ def run(work):
     case('missing-source',expected=2,roster=None,diagnostic='missing_source')
     case('unreadable',expected=2,roster='nonexistent',diagnostic='provider_exception')
     case('integer',expected=2,provider='integer',diagnostic='non_boolean')
+    guard_cases(app)
     d=json.loads(record('U1',['python','../control/evaluate.py'],app,0).stdout)
     assert d['status']=='unresolved' and d['plan']=='incomplete'
 

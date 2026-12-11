@@ -30,3 +30,7 @@ The replay exited 0. It checked the dependency revision, validated the model, re
 | Independent U1 request for unbound enumeration | Control command exited 0 and reported the extended plan incomplete |
 
 The runtime used the membership-only interface and an authoritative file fixture. This trial establishes one new consumer application on GND 391db8de. It does not exercise a published plugin installation or a live production roster service. No release was tagged or published.
+
+## Synchronous CLI robustness checks
+
+At 87b3a39e the fixture cases above worked, but an additional injected provider could write an entry-shaped line on denial, and SystemExit(0) could exit without an audit. The later phase 2 driver reproduced these cases, documented the guard in the shared skill, and extended the retained badge trial. This was a repair after the independent generation trial. Its capture checks exited 0 at entry and completion with 26 observations. A clean-copy replay then ran 22 commands. It verified one structured stderr audit, no selection stdout on a noisy denial, exactly the accepted entry on a noisy admission, exit 2 for provider and factory failures and exit 130 for an interrupt. The combined example, plugin and sync tests exited 0 with 226 cases under the pinned Python 3.11 configuration. The isolated earlier run that selected system Python 3.9 failed two sync hook cases. Both generated plugins and the strict index exited 0. The release bump selected 0.1.91 above the then-tagged 0.1.90. This is a local release candidate.

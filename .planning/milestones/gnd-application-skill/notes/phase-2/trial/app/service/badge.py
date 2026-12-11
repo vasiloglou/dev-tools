@@ -1,7 +1,10 @@
 """Publish one verified entry on stdout. Retain observations and reports on stderr."""
+from contextlib import contextmanager, ExitStack
 import argparse
 import json
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 from gnd import api
@@ -50,8 +53,8 @@ def observe(op, bindings, population, providers, audit):
                 result = providers[name](**row)
             except MissingSource as exc:
                 raise Unavailable("missing_source") from exc
-            except Exception as exc:
-                call["error"] = str(exc)
+            except (Exception, SystemExit) as exc:
+                call.update(error_type=type(exc).__name__, error=str(exc))
                 raise Unavailable("provider_exception") from exc
             call["result_type"] = type(result).__name__
             if type(result) is not bool:
@@ -101,6 +104,25 @@ def decide(native, bindings, providers, audit):
     return 0, {"entry": next(row for row in actual["entry"] if row == effect)}
 
 
+@contextmanager
+def cli_diagnostics(audit):
+    """Capture both CLI descriptors until the decision is ready to publish."""
+    with tempfile.TemporaryFile() as output:
+        with ExitStack() as restore:
+            for stream, fd in ((sys.stdout, 1), (sys.stderr, 2)):
+                stream.flush()
+                saved = restore.enter_context(os.fdopen(os.dup(fd), "wb"))
+                inheritable = os.get_inheritable(fd)
+                os.dup2(output.fileno(), fd, inheritable=inheritable)
+                restore.callback(os.dup2, saved.fileno(), fd, inheritable=inheritable)
+                restore.callback(stream.flush)
+            yield
+        output.seek(0)
+        data = output.read()
+        if data:
+            audit["diagnostics"] = data.decode("utf-8", errors="backslashreplace")
+
+
 def main(argv=None, provider_factory=fixture_provider):
     parser = argparse.ArgumentParser()
     parser.add_argument("--person")
@@ -108,13 +130,20 @@ def main(argv=None, provider_factory=fixture_provider):
     parser.add_argument("--roster", type=Path)
     opts = parser.parse_args(argv)
     audit = {"lookups": [], "transition_report": None}
-    providers = {"rostered": provider_factory(opts.roster)} if provider_factory else {}
-    try:
-        code, effect = decide(opts.native, {"person": opts.person}, providers, audit)
-    except Exception as exc:
-        audit.update(status="unavailable", diagnostic=str(exc) if isinstance(exc, Unavailable) else "checker_or_input_error",
-                     detail=str(exc))
-        code, effect = 2, None
+    with cli_diagnostics(audit):
+        try:
+            providers = {"rostered": provider_factory(opts.roster)} if provider_factory is not None else {}
+        except (Exception, SystemExit) as exc:
+            audit.update(status="unavailable", diagnostic="factory_exception",
+                         detail=f"{type(exc).__name__}: {exc}")
+            code, effect = 2, None
+        else:
+            try:
+                code, effect = decide(opts.native, {"person": opts.person}, providers, audit)
+            except (Exception, SystemExit) as exc:
+                audit.update(status="unavailable", diagnostic=str(exc) if isinstance(exc, Unavailable) else "checker_or_input_error",
+                             detail=str(exc))
+                code, effect = 2, None
     print(json.dumps(audit), file=sys.stderr)
     if effect is not None:
         print(json.dumps(effect))

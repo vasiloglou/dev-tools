@@ -28,3 +28,9 @@ Call `select_number(number, providers=..., model_path=...)` to inspect the raw G
 roles and Boolean result. A binding failure raises `BindingError`. GND can compute
 a hypothetical post even for a violation. The command publishes the selected row
 only after an accepted transition.
+
+The independent badge trial applied the skill to enrollment and shift membership.
+Its initial run verified B1–B5 and reported U1 unresolved. Later CLI controls
+exercise descriptor writes, provider and factory failures, and interrupt
+propagation. The trial retains both sets of results and a pinned replay command.
+[Badge trial evidence](../../.planning/milestones/gnd-application-skill/notes/phase-2/trial/evidence/README.md)
