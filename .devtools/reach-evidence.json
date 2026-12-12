@@ -20200,6 +20200,23 @@
         "stdout": ""
       }
     },
+    "c72cbc866aa737dc2e4e27ddb814e37a21821d0f56b90b71c27bb5439958e03c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Check the generated distributions on main 9abb1f87 and 0.1.106, including both copies of the HTML comment and empty gate repairs.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c74edd048fe2bfca0b26d6fe7f9ad21b127156e6bffc5f13dbc16bf9ef61876a": {
       "base": {
         "argv": [

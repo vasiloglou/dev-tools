@@ -1,0 +1,49 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Developers can use ordinary prompts without invoking a separate routing skill.",
+    "Setup and upgrades install workflow guidance for plugin, sync and mixed delivery.",
+    "Native prompt hooks supply worktree context, and write guards protect pending approvals on supported tools.",
+    "This branch also retains the reviewed ownership mappings from main and disables ownership approvals for dev-tools itself.",
+    "It includes generated plugin version 0.1.105."
+  ],
+  "created": "2026-12-12T04:31:03.191276+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-135-r17/diff.patch",
+      "sha256": "4b3635c72f316ed51994cb0c058c9f45693f12fa9caa05ab633263a046de9ea4"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-1-spec.md",
+      "sha256": "00be6ef27d22cdc05f6ca9e9068d98fa769614bf42d724e687c1bd316cfe7429"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-2-spec.md",
+      "sha256": "0352662cc96427fd1dfe4ba6cc8a1cd9578f91ff13acd25ad99284c9f512b568"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-3-spec.md",
+      "sha256": "288a51b2b5f7571d4f9cbc16c1d903857a7c24ab7c80bde1e632c709a6ca9855"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-4-spec.md",
+      "sha256": "2412f823562be339ee0fb5b0035c3acb657983e91b83f28b2cc59a3a36e30eb6"
+    }
+  ],
+  "head": "9713033740f2d0f9897a4eb812aa046100abf46d",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "9abb1f8724794e861e7a9cf00fa1cd10fa52fb08",
+    "head": "9713033740f2d0f9897a4eb812aa046100abf46d",
+    "number": 135,
+    "title": "Route development requests through the installed dev-tools workflow",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/135"
+  },
+  "question": "Bounded verification on PR 135. Assess the two original findings and seven follow-up cases from round 16 against test_pr135_branch_comments, test_pr135_quoted_frontmatter, test_b5_milestone_revision_and_scope, test_pr135_empty_list_preserves_routing_example and test_pr135_markdown_boundaries. Check gate comments, escaped quoted branch, malformed registration comments, empty/malformed/bracketed gate lists, list termination at HTML comments, parenthesized imports and titled links, escaped reference titles, and short HTML comment ends. Compare to Claude Code 2.1.322 native behavior on the exact inputs. The local loopback probe loaded standalone imports, whitespace-only and backslash-newline labels and the import after the short comment, but skipped escaped reference titles, parenthesized tokens, and the four-space example after an unordered item then a 100. line and blank. These observations supersede contrary generic Markdown predictions. Identify any remaining failure of those cases or material regression in the repairs. Distinguish unrelated extensions from the verdict. Review the diff outside .planning and four specs. Give exact lines and reproduction inputs for unresolved issues.",
+  "subject": "pr",
+  "version": 1
+}
