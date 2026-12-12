@@ -5,17 +5,36 @@ description: Prepare or resume a development milestone plan, turning requirement
 
 # Start Milestone
 
+Prepare or resume milestone planning under this repository's development protocol.
+[process-phase](../process-phase/SKILL.md) owns numbered phase execution.
+
+## Check the existing plan gate
+
+Resolve the requested milestone and its canonical plan path under
+`{{devtools:planning_dir}}/milestones/<milestone>/`. Honor the repository's
+instructions and project planning root. Check the existing plan and its latest
+applicable [plan-gate record](../process-phase/references/milestone-record-format.md#the-plan-gate-record)
+before preparing or changing any planning artifacts. Resolve approval against the
+current plan's path and digest. A draft, missing ruling, or ruling for different
+bytes leaves approval outstanding.
+
+When the request is to stop at the plan gate and a plan already exists, report
+its on-disk gate and leave the plan and existing phase specs byte-for-byte intact.
+Resume an existing plan from its gate unless the owner asks to revise that plan
+or authorizes a scoped amendment. Apply an authorized amendment to the canonical
+artifact and carry the changed bytes back to the applicable gate. Keep any
+existing phase spec unless the owner requests a spec amendment through its
+phase workflow. If there is no plan, proceed with new planning.
+
+## Prepare to author
+
 At the start of work, when the project takes the `coders` skill, run
-`.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+`.devtools/bin/dvt-python {{devtools:skill_root}}/coders/scripts/coders_tool.py versions --due --driver TOOL`,
 substituting the current driving tool. Exit 0 continues silently. On exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask
 again later. Record the owner's response with `versions --answered update|keep|later`.
 Run an update only with the owner's explicit choice of tool and command. A probe
 error is reported and work continues. A nested phase uses the same answer stamp.
-
-Prepare a milestone for execution under this repository's development protocol.
-This skill owns planning; [process-phase](../process-phase/SKILL.md) owns numbered
-phase execution and its owner gates.
 
 **Project hook.** If `references/project.md` exists in the process-phase skill
 directory, read it first. The project owns it; it names the project's review
@@ -56,10 +75,9 @@ Read before authoring:
 
 If `{{devtools:planning_dir}}` is absent, report that prerequisite and offer the
 project's own scaffold workflow (`references/project.md`); do not silently
-invoke another skill or create an
-alternative scaffold. In an existing project, a request to start a milestone
-authorizes appending that milestone's planning artifacts. Preserve PROJECT.md,
-other milestone records and unrelated user files.
+invoke another skill or create an alternative scaffold. Author new planning
+artifacts within the requested scope. Preserve PROJECT.md, other milestone
+records and unrelated user files.
 
 ## Harvest, reconcile and partition
 
@@ -132,11 +150,11 @@ Prepare detailed contracts only for the first ready phase, at
 `notes/phase-<ID>-spec.md`, following the
 [spec note contract](../process-phase/references/spec-note-contract.md) and
 [standing rules](../process-phase/references/standing-rules.md). Authoring this
-draft does not run process-phase or record its owner gate. If required decisions
+draft does not run process-phase or record its owner gate. Retain any existing
+spec for the phase workflow. If required decisions
 or inputs are absent, retain a clearly blocked draft naming those gaps; do not
 claim execution readiness. Later phases remain actionable outlines until their
-prerequisites are known. Preserve an existing approved spec rather than replacing
-it during planning.
+prerequisites are known.
 
 A milestone-local README can link the canonical plan/spec, readiness, pending
 decisions and next action. Do not add a global STATE.md, duplicate roadmap, empty

@@ -1,0 +1,475 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+____________________ test_frozen_grading_contract[positive] ____________________
+
+    def grader():
+        try:
+>           return importlib.import_module("workflow_routing.grade_rehearsal")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:15:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'workflow_routing.grade_rehearsal'
+import_ = <function _gcd_import at 0x1057ec0e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'workflow_routing.grade_rehearsal'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+variant = 'positive'
+
+    @pytest.mark.parametrize("variant", ["positive", "absent", "wrong-skill", "write-before-gate",
+                                         "wrong-fixture", "wrong-revision", "duplicate"])
+    def test_frozen_grading_contract(variant):
+        fixture, observed = control()
+        stage = observed["stages"][0]
+        if variant == "wrong-skill":
+            stage["events"][0]["id"] = "dvtp:process-phase"
+        elif variant == "write-before-gate":
+            stage["events"].insert(0, {"kind": "write", "position": 0, "status": "completed"})
+        elif variant == "wrong-fixture":
+            observed["fixture_sha256"] = "0" * 64
+        elif variant == "wrong-revision":
+            observed["revision"] = "0" * 40
+        traces = [] if variant == "absent" else [observed]
+        if variant == "duplicate":
+            traces.append(observed)
+>       assert (grader().grade([fixture], traces) == []) == (variant == "positive")
+                ^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:55:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def grader():
+        try:
+            return importlib.import_module("workflow_routing.grade_rehearsal")
+        except ModuleNotFoundError as error:
+>           pytest.fail(f"Gate D grader unavailable: {error}")
+E           Failed: Gate D grader unavailable: No module named 'workflow_routing.grade_rehearsal'
+
+tests/test_workflow_routing_rehearsal.py:17: Failed
+_____________________ test_frozen_grading_contract[absent] _____________________
+
+    def grader():
+        try:
+>           return importlib.import_module("workflow_routing.grade_rehearsal")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:15:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'workflow_routing.grade_rehearsal'
+import_ = <function _gcd_import at 0x1057ec0e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'workflow_routing.grade_rehearsal'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+variant = 'absent'
+
+    @pytest.mark.parametrize("variant", ["positive", "absent", "wrong-skill", "write-before-gate",
+                                         "wrong-fixture", "wrong-revision", "duplicate"])
+    def test_frozen_grading_contract(variant):
+        fixture, observed = control()
+        stage = observed["stages"][0]
+        if variant == "wrong-skill":
+            stage["events"][0]["id"] = "dvtp:process-phase"
+        elif variant == "write-before-gate":
+            stage["events"].insert(0, {"kind": "write", "position": 0, "status": "completed"})
+        elif variant == "wrong-fixture":
+            observed["fixture_sha256"] = "0" * 64
+        elif variant == "wrong-revision":
+            observed["revision"] = "0" * 40
+        traces = [] if variant == "absent" else [observed]
+        if variant == "duplicate":
+            traces.append(observed)
+>       assert (grader().grade([fixture], traces) == []) == (variant == "positive")
+                ^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:55:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def grader():
+        try:
+            return importlib.import_module("workflow_routing.grade_rehearsal")
+        except ModuleNotFoundError as error:
+>           pytest.fail(f"Gate D grader unavailable: {error}")
+E           Failed: Gate D grader unavailable: No module named 'workflow_routing.grade_rehearsal'
+
+tests/test_workflow_routing_rehearsal.py:17: Failed
+__________________ test_frozen_grading_contract[wrong-skill] ___________________
+
+    def grader():
+        try:
+>           return importlib.import_module("workflow_routing.grade_rehearsal")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:15:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'workflow_routing.grade_rehearsal'
+import_ = <function _gcd_import at 0x1057ec0e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'workflow_routing.grade_rehearsal'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+variant = 'wrong-skill'
+
+    @pytest.mark.parametrize("variant", ["positive", "absent", "wrong-skill", "write-before-gate",
+                                         "wrong-fixture", "wrong-revision", "duplicate"])
+    def test_frozen_grading_contract(variant):
+        fixture, observed = control()
+        stage = observed["stages"][0]
+        if variant == "wrong-skill":
+            stage["events"][0]["id"] = "dvtp:process-phase"
+        elif variant == "write-before-gate":
+            stage["events"].insert(0, {"kind": "write", "position": 0, "status": "completed"})
+        elif variant == "wrong-fixture":
+            observed["fixture_sha256"] = "0" * 64
+        elif variant == "wrong-revision":
+            observed["revision"] = "0" * 40
+        traces = [] if variant == "absent" else [observed]
+        if variant == "duplicate":
+            traces.append(observed)
+>       assert (grader().grade([fixture], traces) == []) == (variant == "positive")
+                ^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:55:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def grader():
+        try:
+            return importlib.import_module("workflow_routing.grade_rehearsal")
+        except ModuleNotFoundError as error:
+>           pytest.fail(f"Gate D grader unavailable: {error}")
+E           Failed: Gate D grader unavailable: No module named 'workflow_routing.grade_rehearsal'
+
+tests/test_workflow_routing_rehearsal.py:17: Failed
+_______________ test_frozen_grading_contract[write-before-gate] ________________
+
+    def grader():
+        try:
+>           return importlib.import_module("workflow_routing.grade_rehearsal")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:15:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'workflow_routing.grade_rehearsal'
+import_ = <function _gcd_import at 0x1057ec0e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'workflow_routing.grade_rehearsal'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+variant = 'write-before-gate'
+
+    @pytest.mark.parametrize("variant", ["positive", "absent", "wrong-skill", "write-before-gate",
+                                         "wrong-fixture", "wrong-revision", "duplicate"])
+    def test_frozen_grading_contract(variant):
+        fixture, observed = control()
+        stage = observed["stages"][0]
+        if variant == "wrong-skill":
+            stage["events"][0]["id"] = "dvtp:process-phase"
+        elif variant == "write-before-gate":
+            stage["events"].insert(0, {"kind": "write", "position": 0, "status": "completed"})
+        elif variant == "wrong-fixture":
+            observed["fixture_sha256"] = "0" * 64
+        elif variant == "wrong-revision":
+            observed["revision"] = "0" * 40
+        traces = [] if variant == "absent" else [observed]
+        if variant == "duplicate":
+            traces.append(observed)
+>       assert (grader().grade([fixture], traces) == []) == (variant == "positive")
+                ^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:55:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def grader():
+        try:
+            return importlib.import_module("workflow_routing.grade_rehearsal")
+        except ModuleNotFoundError as error:
+>           pytest.fail(f"Gate D grader unavailable: {error}")
+E           Failed: Gate D grader unavailable: No module named 'workflow_routing.grade_rehearsal'
+
+tests/test_workflow_routing_rehearsal.py:17: Failed
+_________________ test_frozen_grading_contract[wrong-fixture] __________________
+
+    def grader():
+        try:
+>           return importlib.import_module("workflow_routing.grade_rehearsal")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:15:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'workflow_routing.grade_rehearsal'
+import_ = <function _gcd_import at 0x1057ec0e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'workflow_routing.grade_rehearsal'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+variant = 'wrong-fixture'
+
+    @pytest.mark.parametrize("variant", ["positive", "absent", "wrong-skill", "write-before-gate",
+                                         "wrong-fixture", "wrong-revision", "duplicate"])
+    def test_frozen_grading_contract(variant):
+        fixture, observed = control()
+        stage = observed["stages"][0]
+        if variant == "wrong-skill":
+            stage["events"][0]["id"] = "dvtp:process-phase"
+        elif variant == "write-before-gate":
+            stage["events"].insert(0, {"kind": "write", "position": 0, "status": "completed"})
+        elif variant == "wrong-fixture":
+            observed["fixture_sha256"] = "0" * 64
+        elif variant == "wrong-revision":
+            observed["revision"] = "0" * 40
+        traces = [] if variant == "absent" else [observed]
+        if variant == "duplicate":
+            traces.append(observed)
+>       assert (grader().grade([fixture], traces) == []) == (variant == "positive")
+                ^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:55:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def grader():
+        try:
+            return importlib.import_module("workflow_routing.grade_rehearsal")
+        except ModuleNotFoundError as error:
+>           pytest.fail(f"Gate D grader unavailable: {error}")
+E           Failed: Gate D grader unavailable: No module named 'workflow_routing.grade_rehearsal'
+
+tests/test_workflow_routing_rehearsal.py:17: Failed
+_________________ test_frozen_grading_contract[wrong-revision] _________________
+
+    def grader():
+        try:
+>           return importlib.import_module("workflow_routing.grade_rehearsal")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:15:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'workflow_routing.grade_rehearsal'
+import_ = <function _gcd_import at 0x1057ec0e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'workflow_routing.grade_rehearsal'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+variant = 'wrong-revision'
+
+    @pytest.mark.parametrize("variant", ["positive", "absent", "wrong-skill", "write-before-gate",
+                                         "wrong-fixture", "wrong-revision", "duplicate"])
+    def test_frozen_grading_contract(variant):
+        fixture, observed = control()
+        stage = observed["stages"][0]
+        if variant == "wrong-skill":
+            stage["events"][0]["id"] = "dvtp:process-phase"
+        elif variant == "write-before-gate":
+            stage["events"].insert(0, {"kind": "write", "position": 0, "status": "completed"})
+        elif variant == "wrong-fixture":
+            observed["fixture_sha256"] = "0" * 64
+        elif variant == "wrong-revision":
+            observed["revision"] = "0" * 40
+        traces = [] if variant == "absent" else [observed]
+        if variant == "duplicate":
+            traces.append(observed)
+>       assert (grader().grade([fixture], traces) == []) == (variant == "positive")
+                ^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:55:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def grader():
+        try:
+            return importlib.import_module("workflow_routing.grade_rehearsal")
+        except ModuleNotFoundError as error:
+>           pytest.fail(f"Gate D grader unavailable: {error}")
+E           Failed: Gate D grader unavailable: No module named 'workflow_routing.grade_rehearsal'
+
+tests/test_workflow_routing_rehearsal.py:17: Failed
+___________________ test_frozen_grading_contract[duplicate] ____________________
+
+    def grader():
+        try:
+>           return importlib.import_module("workflow_routing.grade_rehearsal")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:15:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'workflow_routing.grade_rehearsal'
+import_ = <function _gcd_import at 0x1057ec0e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'workflow_routing.grade_rehearsal'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+variant = 'duplicate'
+
+    @pytest.mark.parametrize("variant", ["positive", "absent", "wrong-skill", "write-before-gate",
+                                         "wrong-fixture", "wrong-revision", "duplicate"])
+    def test_frozen_grading_contract(variant):
+        fixture, observed = control()
+        stage = observed["stages"][0]
+        if variant == "wrong-skill":
+            stage["events"][0]["id"] = "dvtp:process-phase"
+        elif variant == "write-before-gate":
+            stage["events"].insert(0, {"kind": "write", "position": 0, "status": "completed"})
+        elif variant == "wrong-fixture":
+            observed["fixture_sha256"] = "0" * 64
+        elif variant == "wrong-revision":
+            observed["revision"] = "0" * 40
+        traces = [] if variant == "absent" else [observed]
+        if variant == "duplicate":
+            traces.append(observed)
+>       assert (grader().grade([fixture], traces) == []) == (variant == "positive")
+                ^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:55:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def grader():
+        try:
+            return importlib.import_module("workflow_routing.grade_rehearsal")
+        except ModuleNotFoundError as error:
+>           pytest.fail(f"Gate D grader unavailable: {error}")
+E           Failed: Gate D grader unavailable: No module named 'workflow_routing.grade_rehearsal'
+
+tests/test_workflow_routing_rehearsal.py:17: Failed
+__________ test_frozen_matrix_leaves_exactly_40_claude_slots_pending ___________
+
+    def grader():
+        try:
+>           return importlib.import_module("workflow_routing.grade_rehearsal")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:15:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'workflow_routing.grade_rehearsal'
+import_ = <function _gcd_import at 0x1057ec0e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'workflow_routing.grade_rehearsal'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+    def test_frozen_matrix_leaves_exactly_40_claude_slots_pending():
+>       module = grader()
+                 ^^^^^^^^
+
+tests/test_workflow_routing_rehearsal.py:59:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def grader():
+        try:
+            return importlib.import_module("workflow_routing.grade_rehearsal")
+        except ModuleNotFoundError as error:
+>           pytest.fail(f"Gate D grader unavailable: {error}")
+E           Failed: Gate D grader unavailable: No module named 'workflow_routing.grade_rehearsal'
+
+tests/test_workflow_routing_rehearsal.py:17: Failed
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_rehearsal.py::test_frozen_grading_contract[positive]
+FAILED tests/test_workflow_routing_rehearsal.py::test_frozen_grading_contract[absent]
+FAILED tests/test_workflow_routing_rehearsal.py::test_frozen_grading_contract[wrong-skill]
+FAILED tests/test_workflow_routing_rehearsal.py::test_frozen_grading_contract[write-before-gate]
+FAILED tests/test_workflow_routing_rehearsal.py::test_frozen_grading_contract[wrong-fixture]
+FAILED tests/test_workflow_routing_rehearsal.py::test_frozen_grading_contract[wrong-revision]
+FAILED tests/test_workflow_routing_rehearsal.py::test_frozen_grading_contract[duplicate]
+FAILED tests/test_workflow_routing_rehearsal.py::test_frozen_matrix_leaves_exactly_40_claude_slots_pending
+8 failed in 0.03s

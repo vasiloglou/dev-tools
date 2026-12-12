@@ -1,0 +1,7 @@
+{
+  "gate": "A0",
+  "harnesses": ["codex", "claude"],
+  "runs_per_case": 1,
+  "cases": ["implicit-positive", "explicit-only-negative"],
+  "expected_file": "expected.json"
+}

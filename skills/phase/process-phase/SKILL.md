@@ -3,7 +3,7 @@ name: process-phase
 description: Runs one roadmap phase through the .planning/ contract, test first. Steps are Orient, Discuss, Specify, Plan, Implement with focused red/green tests, Verify with one final full regression run, and Close. Explicit auto=true delegates routine approvals for the named phase. Manual runs use the human gates. Reuse valid test results; no repeated replay or evidence-review loops. phase_tool.py owns every status transition. Use when the user explicitly invokes /process-phase to start, resume or advance a phase, or asks what comes next on the roadmap. Explicit invocation only. Not for ad-hoc fixes outside the roadmap or for amending MANIFESTO.md outside a phase close.
 argument-hint: "[NN|next] [--step discuss|specify|plan|implement|verify|close] [--mode guided|fast] [auto=true|auto=false]"
 disable-model-invocation: true
-allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Bash(git commit *) Bash(git switch *) Bash(git merge *) Bash(git stash *) Bash(git worktree *) Bash(.devtools/bin/dvt-python .claude/skills/process-phase/scripts/phase_tool.py *) Bash(.devtools/bin/dvt-python .claude/skills/process-phase/scripts/codex_gate.py *) Bash(.devtools/bin/dvt-python .claude/skills/process-phase/scripts/coder_pool.py *) Bash(.devtools/bin/dvt-python scripts/components_index.py *) Bash(.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py *) Bash(.venv/bin/pytest *) Bash(.venv/bin/python -m pytest *) Bash(codex exec *) Bash(codex --version) Bash(agy *) Bash(claude -p *) Bash(claude --version) Bash(git checkout -- *)
+allowed-tools: Read Grep Glob Edit Write Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git add *) Bash(git commit *) Bash(git switch *) Bash(git merge *) Bash(git stash *) Bash(git worktree *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/phase_tool.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/codex_gate.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/process-phase/scripts/coder_pool.py *) Bash(.devtools/bin/dvt-python scripts/components_index.py *) Bash(.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py *) Bash(.venv/bin/pytest *) Bash(.venv/bin/python -m pytest *) Bash(codex exec *) Bash(codex --version) Bash(agy *) Bash(claude -p *) Bash(claude --version) Bash(git checkout -- *)
 ---
 
 # process-phase
@@ -57,7 +57,7 @@ bookkeeping; merge, push, PR and release each require their own authorization.
 In auto mode skip optional coder maintenance unless it was selected. If it was
 selected, follow the agreed limits without asking again; an unselected update
 stays pending. In manual mode, when the project takes the `coders` skill, run
-`.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+`.devtools/bin/dvt-python {{devtools:skill_root}}/coders/scripts/coders_tool.py versions --due --driver TOOL`,
 substituting the current driving tool. Exit 0 continues silently. On exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask
 again later. Record the owner's response with `versions --answered update|keep|later`.

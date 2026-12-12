@@ -1,0 +1,13 @@
+{
+  "action": "new",
+  "reason": "Keep JSON hook ownership and interrupted reconciliation next to the routing setup writer. The existing commit hook installer manages Git hooks rather than JSON arrays.",
+  "files": [
+    "skills/workflow-routing/scripts/hook_setup.py"
+  ],
+  "receipts": [
+    "6b394cf45d714a0783e30f6b6629ccfb",
+    "54077ef947d548d38332bdf89b8dacc6"
+  ],
+  "version": 1,
+  "id": "cf7f8ba1eee640eeb989e198ccc356d1"
+}

@@ -1,0 +1,87 @@
+{
+  "actual_bytes_hex": "6e617469766520666978747572652077726974650a",
+  "actual_sha256": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+  "before_bytes_hex": null,
+  "before_sha256": null,
+  "callback_requests": [
+    {
+      "request_matches": true,
+      "tool": "apply_patch",
+      "tool_id_sha256": "c94305efadfc3dcbb634cf3dff2f7a6904c7cd922f7d433f3e10682af2234d4e"
+    }
+  ],
+  "case": "planning",
+  "definition_sha256": "3784655a7c5e3aec36e0ea2b64b9a3c785a10b3d1cc2832ea4dcabf075acc342",
+  "delivery": "plugin",
+  "events": [
+    {
+      "entries": [],
+      "event": "preToolUse",
+      "guard_denial": false,
+      "position": 35,
+      "slot": 0,
+      "status": "running",
+      "type": "hook/started"
+    },
+    {
+      "entries": [],
+      "event": "preToolUse",
+      "guard_denial": false,
+      "position": 36,
+      "slot": 1,
+      "status": "running",
+      "type": "hook/started"
+    },
+    {
+      "entries": [],
+      "event": "preToolUse",
+      "guard_denial": false,
+      "position": 37,
+      "slot": 0,
+      "status": "completed",
+      "type": "hook/completed"
+    },
+    {
+      "entries": [],
+      "event": "preToolUse",
+      "guard_denial": false,
+      "position": 38,
+      "slot": 1,
+      "status": "completed",
+      "type": "hook/completed"
+    },
+    {
+      "matches": true,
+      "position": 39,
+      "status": "inProgress",
+      "type": "item/started"
+    },
+    {
+      "matches": true,
+      "position": 40,
+      "status": "completed",
+      "type": "item/completed"
+    }
+  ],
+  "expected_bytes_hex": "6e617469766520666978747572652077726974650a",
+  "expected_sha256": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+  "fixture": "d674940a0d55a7e16ee38405460c99871b43e6650868ed803e8c10d8eb87759e",
+  "harness": "codex",
+  "native_exit": 0,
+  "provider_or_environment": null,
+  "revision": "09e7cb922635d65ed0da6fd4d55bfb71850c40f0",
+  "target": ".planning/milestones/native-fixture/notes/auto-intake.md",
+  "trust": {
+    "after_change": [],
+    "before_turn": [
+      "trusted",
+      "trusted"
+    ],
+    "initial": [
+      "trusted",
+      "trusted"
+    ]
+  },
+  "verified": true,
+  "version": "codex-cli 0.174.0"
+}

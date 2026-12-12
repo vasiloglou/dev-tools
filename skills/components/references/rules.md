@@ -20,7 +20,7 @@ no rule.
 |---|---|---|
 | `docs/components/layers.toml` | A rank for each area and the forbidden pairs of areas | By hand |
 | `docs/components/rules.json` | The rules. `init` writes four starter rules | By hand |
-| `.claude/skills/components/scripts/rules_check.settings.json` | `gnd_command` (how to run GND), `index_script` (where the index script is) and `phase_script` (where the phase tool is, for [rules about plans](#rules-about-plans)) | In `.devtools.toml` A file the script cannot use (an unknown key, not a JSON object) stops it with exit 2 |
+| `{{devtools:skill_root}}/components/scripts/rules_check.settings.json` | `gnd_command` (how to run GND), `index_script` (where the index script is) and `phase_script` (where the phase tool is, for [rules about plans](#rules-about-plans)) | In `.devtools.toml` A file the script cannot use (an unknown key, not a JSON object) stops it with exit 2 |
 
 Both files live beside the catalog, in the index script's `docs_dir`; a project that
 moved the catalog finds them there.
@@ -48,7 +48,7 @@ moved the catalog finds them there.
 2. Write the starter files (neither is overwritten if it exists):
 
    ```bash
-   .devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py init
+   .devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py init
    ```
 
 3. Say in `layers.toml` which areas may use which. An area is the first part of a
@@ -72,7 +72,7 @@ moved the catalog finds them there.
 4. Run the check on the whole project once and read what it prints:
 
    ```bash
-   .devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check
+   .devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check
    ```
 
    An existing project will not be clean. That is expected: from here on the check runs
@@ -81,7 +81,7 @@ moved the catalog finds them there.
 ## Before a PR
 
 ```bash
-.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --base <base branch>
+.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --base <base branch>
 ```
 
 - `fail: <rule id>: <the components> (<one import behind them>)`, then `remedy:` with
@@ -247,7 +247,7 @@ Each of `fails` and `passes` is one set of facts, `{fact type: [rows]}`, or a li
 A fact type the set leaves out has no rows. Then:
 
 ```bash
-.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py test
+.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py test
 ```
 
 judges each rule alone on each set. `wrong:` a failing set that does not break the rule, a
@@ -292,7 +292,7 @@ meant: the examples do that.
 ## Suggest rules from the code
 
 ```bash
-.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py suggest
+.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py suggest
 ```
 
 It reads the code, not the rules: GND's `guarded-join` discovery (`gnd discover`, GND
@@ -323,7 +323,7 @@ of task an area needs. They are judged while the plans can still be edited, befo
 plan gate:
 
 ```bash
-.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --phase NN
+.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --phase NN
 ```
 
 - It judges the rules marked `"about": "plans"` and no others. There is no `--base`: a plan

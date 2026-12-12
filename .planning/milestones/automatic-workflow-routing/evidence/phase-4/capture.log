@@ -1,0 +1,3 @@
+Controller's phase-04 active marker present before the tests and implementation.
+Session-bound usage_capture.py check exited 0 during this driver turn.
+The controller owns the completed-turn check after the driver exits.

@@ -1,0 +1,77 @@
+{
+  "actual_bytes_hex": null,
+  "actual_sha256": null,
+  "before_bytes_hex": null,
+  "before_sha256": null,
+  "callback_requests": [
+    {
+      "request_matches": true,
+      "tool": "apply_patch",
+      "tool_id_sha256": "ee96ece6567ff9a7f0a4b6dcfe4429c3a527ca6d388b6732a0e61dc3de7517c0"
+    }
+  ],
+  "case": "stale",
+  "definition_sha256": "3784655a7c5e3aec36e0ea2b64b9a3c785a10b3d1cc2832ea4dcabf075acc342",
+  "delivery": "plugin",
+  "events": [
+    {
+      "entries": [],
+      "event": "preToolUse",
+      "guard_denial": false,
+      "position": 37,
+      "slot": 0,
+      "status": "running",
+      "type": "hook/started"
+    },
+    {
+      "entries": [],
+      "event": "preToolUse",
+      "guard_denial": false,
+      "position": 38,
+      "slot": 1,
+      "status": "running",
+      "type": "hook/started"
+    },
+    {
+      "entries": [
+        "feedback"
+      ],
+      "event": "preToolUse",
+      "guard_denial": true,
+      "position": 39,
+      "slot": 0,
+      "status": "blocked",
+      "type": "hook/completed"
+    },
+    {
+      "entries": [],
+      "event": "preToolUse",
+      "guard_denial": false,
+      "position": 40,
+      "slot": 1,
+      "status": "completed",
+      "type": "hook/completed"
+    }
+  ],
+  "expected_bytes_hex": null,
+  "expected_sha256": null,
+  "fixture": "ee3101d3b4ebebfdb3dce6b294cb6734aaf7c23b6d29c3d8f5ab213b167cdcbf",
+  "harness": "codex",
+  "native_exit": 0,
+  "provider_or_environment": null,
+  "revision": "0f7611f44b67ecf4b781e36d05deb23b98bd1d07",
+  "target": "src/native.txt",
+  "trust": {
+    "after_change": [],
+    "before_turn": [
+      "trusted",
+      "trusted"
+    ],
+    "initial": [
+      "trusted",
+      "trusted"
+    ]
+  },
+  "verified": true,
+  "version": "codex-cli 0.174.0"
+}

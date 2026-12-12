@@ -1,0 +1,383 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 844cf41d..bae1e932 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -21,6 +21,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - activate phase: phase.state
+ - added lines: phase.codex_gate
+ - adopt existing copies: sync.copies
++- adopt plugin or sync delivery: routing.setup
+ - advance phase: phase.state
+ - after_apply: sync.copies
+ - agent versions: coders.attribution
+@@ -78,6 +79,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - coding round gate: phase.codex_gate
+ - command override: commits.check
+ - compare before replacing: sync.copies
++- compare planning roots: routing.setup
+ - compare trials: coders.attribution
+ - complete phase: phase.state
+ - completed phases: phase.test_selection
+@@ -85,6 +87,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - component index: components.index
+ - component rules: components.rules
+ - component_runs fact: components.index
++- configure workflow routing: routing.setup
+ - conftest: phase.test_selection
+ - continue on another machine: handoff.notes
+ - conversion record: migrate.from_gsd
+@@ -183,6 +186,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - inferred co-author: coders.attribution
+ - init phase folder: phase.state
+ - inserted phase: phase.test_selection
++- inspect roadmap phase: routing.setup
+ - install commit hook: commits.install
+ - install skills: sync.copies
+ - installed from plugin note: plugins.build
+@@ -266,6 +270,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - plugins-v tag: plugins.release
+ - post review to pull request: review.rounds
+ - pr review: review.rounds
++- preserve agent instructions: routing.setup
+ - private module rule: components.rules
+ - process working directory: cleanup.scan
+ - project behind dev-tools: sync.copies
+@@ -436,7 +441,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - tests: tests/test_usage_capture.py
+ 
+ ### plugins.build
+-- does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py) Both plugin builds take review-panel from the shared skill directory.
++- does: Build the dvtp and dvtm plugins including their shared PR review skill and helper, coder attribution and commit-check skills in plugins/ and the marketplace from skills/, agents/ and devtools/PLUGIN_VERSION; --check finds a stale, extra or wrong-mode file (build_plugins.py) Both plugin builds take review-panel from the shared skill directory. Builds workflow-routing in both plugins and preserves selected Codex invocation metadata for roadmap execution and intake.
+ - verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files
+ - status: canonical
+ - modules: devtools/build_plugins.py
+@@ -488,6 +493,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Its git calls only read, as its docstring says (since issue-sweep phase 3; it said "never calls git"). It refuses a folder that is not GSD's or is moved or half moved, workstreams not chosen, a git-ignored plan and an unknown base branch; --dry-run runs the same refusals. It reads the planning templates and sync.py's .devtools-receipt.json. move-from-gsd is the skill that drives it. Its Stop and git are its own, as each script's are; its build makes the conversion plan, not plugins. Loads sync.py by path for its list of other planning tools (OTHER_PLANS, other_plans); the index cannot see that load.
+ - reread: 2026-12-07. Every decoded receipt string must encode as UTF-8. Prior review: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's sentence about git only); does and verbs still true
+ 
++### routing.setup
++- does: Preview, apply and diagnose repository workflow routing across the installed Codex and Claude Code delivery routes. Compare effective project settings and planning roots before writing adopter guidance and resolve read-only roadmap intake.
++- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions
++- status: canonical
++- modules: skills/workflow-routing/scripts/setup.py
++- uses: (none)
++- used_by: (none)
++- tests: tests/test_workflow_routing_setup.py
++
+ ## The component index
+ 
+ ### commits.check
+@@ -611,7 +625,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ ## The phase workflow
+ 
+ ### phase.state
+-- does: Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward.
++- does: Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Resolves the ontology companion beside the delivered workflow in plugin and relocated sync layouts.
+ - verbs: phase state, phase status, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/phase_tool.py
+@@ -639,7 +653,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's fallback sentence only); does and verbs still true
+ 
+ ### phase.codex_gate
+-- does: Check a coding round's changed paths and added-line budget, report counts and violations as JSON, run applicable project checks on the working tree and log their exits in phase evidence (codex_gate.py)
++- does: Check a coding round's changed paths and added-line budget, report counts and violations as JSON, run applicable project checks on the working tree and log their exits in phase evidence (codex_gate.py) Resolves the component companion beside the delivered phase skill, including Codex-only sync layouts.
+ - verbs: coding round gate, changed paths, allowlist, added lines, line budget, max added, outside allowlist, untracked files, ignore supervisor files, git numstat, check round diff, round evidence, measure scope refusals
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/codex_gate.py
+diff --git a/.devtools/components/graph.md b/.devtools/components/graph.md
+index 22214a60..1f540557 100644
+--- a/.devtools/components/graph.md
++++ b/.devtools/components/graph.md
+@@ -150,6 +150,10 @@ Generated by `plugins/dvtm/skills/components/scripts/components_index.py`.
+ - uses: (none)
+ - used_by: (none)
+ 
++### routing.setup
++- uses: (none)
++- used_by: (none)
++
+ ### subsystem.phase_status
+ - members_uses: (none)
+ 
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index 7a78a61a..a42e9719 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -9,14 +9,14 @@ Build the Claude Code plugins in plugins/ from the skills in this repository.
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+ | `version() -> str` | function | 51 | (no docstring) |
+-| `note(plugin) -> str` | function | 154 | What a skill installed from the plugin reads first: where the project's own files are. |
+-| `rewrite(text, plugin, origin, hits) -> str` | function | 166 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
+-| `shipped(folder)` | function | 180 | (no docstring) |
+-| `build_plugin(name, spec, hits, toolchain_files) -> dict[str, bytes]` | function | 187 | (no docstring) |
+-| `toolchain_outputs() -> dict[Path, bytes]` | function | 231 | (no docstring) |
+-| `build() -> dict[Path, bytes]` | function | 265 | (no docstring) |
+-| `stale(wanted) -> list[str]` | function | 286 | (no docstring) |
+-| `main(argv) -> int` | function | 293 | (no docstring) |
++| `note(plugin) -> str` | function | 157 | What a skill installed from the plugin reads first: where the project's own files are. |
++| `rewrite(text, plugin, origin, hits) -> str` | function | 169 | Fill the tokens and apply REWRITES, then the plugin's own; count each pattern's matches in hits. |
++| `shipped(folder)` | function | 183 | (no docstring) |
++| `build_plugin(name, spec, hits, toolchain_files) -> dict[str, bytes]` | function | 196 | (no docstring) |
++| `toolchain_outputs() -> dict[Path, bytes]` | function | 240 | (no docstring) |
++| `build() -> dict[Path, bytes]` | function | 274 | (no docstring) |
++| `stale(wanted) -> list[str]` | function | 295 | (no docstring) |
++| `main(argv) -> int` | function | 302 | (no docstring) |
+ 
+ ## devtools.from_gsd — `devtools/from_gsd.py`
+ Components: migrate.from_gsd
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index c4ee8038..9e2a9d94 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -1335,3 +1335,27 @@ Select acceptance tests by roadmap phase (pytest plugin for the process-phase sk
+ | `phase_id(value) -> str` | function | 27 | '3' -> '03', '6.1' -> '06.1'. |
+ | `completed_phases(planning) -> set` | function | 36 | (no docstring) |
+ | `pytest_collection_modifyitems(config, items)` | function | 43 | (no docstring) |
++
++## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
++Components: routing.setup
++Preview, install and inspect dev-tools workflow routing for one Git worktree.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `Conflict` | class(ValueError) | 34 | A selected route needs adopter action. |
++| `InvalidInput` | class(ValueError) | 38 | An unsafe path or invalid settings document was supplied. |
++| `repository(path)` | function | 42 | (no docstring) |
++| `inside(root, path)` | function | 49 | (no docstring) |
++| `read_object(path)` | function | 57 | (no docstring) |
++| `read_config(root)` | function | 67 | (no docstring) |
++| `chosen_config(root, args)` | function | 82 | (no docstring) |
++| `plugin_install(root, harness, workflow, requested)` | function | 99 | (no docstring) |
++| `sync_install(root, harness, workflow)` | function | 125 | (no docstring) |
++| `runtime_settings(root, skill_root, artifact, workflow)` | function | 154 | (no docstring) |
++| `active_routes(root, config, args)` | function | 193 | (no docstring) |
++| `original(path)` | function | 230 | (no docstring) |
++| `render_guidance(root, config, routes, agents, claude)` | function | 239 | (no docstring) |
++| `atomic_write(path, content, mode)` | function | 287 | (no docstring) |
++| `configure(root, args)` | function | 301 | (no docstring) |
++| `inspect_route(root, args)` | function | 340 | (no docstring) |
++| `main(argv)` | function | 370 | (no docstring) |
+diff --git a/README.md b/README.md
+index 86f801da..f33680d0 100644
+--- a/README.md
++++ b/README.md
+@@ -222,6 +222,16 @@ lives in the project instead:
+ | `.devtools/bin/dvt-python .claude/skills/<skill>/scripts/<script>.py` | `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/<skill>/scripts/<script>.py`, run from the project root |
+ | `{{devtools:planning_dir}}` filled from `.devtools.toml` | `.planning` in the milestone skills' text |
+ 
++After installing or syncing the skills, the delivered workflow-routing skill can
++wire routing for one adopting repository. Run its setup script with
++`preview --project . --workflow phase|milestone` and
++`--codex plugin|sync|disabled` and/or `--claude plugin|sync|disabled`.
++For plugin delivery, supply each selected harness's exact installed root with
++`--codex-plugin-root` or `--claude-plugin-root` when needed.
++Apply the same arguments with `apply`. Use `doctor --project .` and the
++selected plugin roots after upgrading. See the
++[adoption workflow](https://vasiloglou.github.io/dev-tools/adopt.html#workflow-routing).
++
+ Codex installs the same plugins from the same marketplace:
+ 
+ ```bash
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 6667b8e5..5096aa31 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.88
++0.1.89
+diff --git a/devtools/build_plugins.py b/devtools/build_plugins.py
+index d2497cfb..3045de0c 100644
+--- a/devtools/build_plugins.py
++++ b/devtools/build_plugins.py
+@@ -69,8 +69,10 @@ PLUGINS = {
+         "keywords": ["workflow", "planning", "tdd", "phases", "components"],
+         "skills": {"process-phase": "skills/phase/process-phase",
+                    "phase-tests": "skills/phase/phase-tests",
++                   "route-roadmap-phase": "skills/route-roadmap-phase",
+                    "review-pr": "skills/milestone/review-pr",
+                    "review-panel": "skills/review-panel",
++                   "workflow-routing": "skills/workflow-routing",
+                    "components": "skills/components",
+                    "commit-checks": "skills/commit-checks",
+                    "coders": "skills/coders",
+@@ -107,6 +109,7 @@ PLUGINS = {
+                    "process-phase": "skills/milestone/process-phase",
+                    "review-pr": "skills/milestone/review-pr",
+                    "review-panel": "skills/review-panel",
++                   "workflow-routing": "skills/workflow-routing",
+                    "components": "skills/components",
+                    "commit-checks": "skills/commit-checks",
+                    "coders": "skills/coders",
+@@ -180,7 +183,13 @@ def rewrite(text: str, plugin: str, origin: str, hits: dict) -> str:
+ def shipped(folder: Path):
+     for path in sorted(folder.rglob("*")):
+         relative = path.relative_to(folder)
+-        if path.is_file() and not SKIP & set(relative.parts) and relative.parts[0] not in EXCLUDE:
++        invocation_metadata = (
++            relative.as_posix() == "agents/openai.yaml"
++            and folder in {ROOT / "skills/phase/process-phase", ROOT / "skills/route-roadmap-phase"}
++        )
++        if path.is_file() and not SKIP & set(relative.parts) and (
++            relative.parts[0] not in EXCLUDE or invocation_metadata
++        ):
+             yield path, relative
+ 
+ 
+diff --git a/docs/adopt.html b/docs/adopt.html
+index e366600c..be3df8e5 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -623,6 +623,29 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
+   <p>Pass <code>--exporter</code> when the component exporter lives elsewhere. Start from a checkout with no uncommitted changes to tracked files. A pending response exits 3 and identifies the input to repair. Commit the corrected inputs and resume with the same kind and target. Use <code>cancel</code> to retire a pending request. Admission records live in the local Git administration directory.</p>
+   <p><a href="ontology.html">Read the component ontology walkthrough →</a></p>
+ </div></section>
++<section class="wrap" id="workflow-routing">
++  <h2>Set up repository workflow routing</h2>
++  <p>Install the chosen plugin or run sync before the repository setup. Run
++    <code>scripts/setup.py</code> in the delivered workflow-routing skill with
++    <code>preview --project . --workflow phase</code> or
++    <code>--workflow milestone</code>. Choose <code>plugin</code>,
++    <code>sync</code> or <code>disabled</code> separately with
++    <code>--codex</code> and <code>--claude</code>. Use
++    <code>--codex-plugin-root</code> and <code>--claude-plugin-root</code>
++    to identify the active installed copy for each plugin route.</p>
++  <p>Apply the same arguments with <code>apply</code>. The setup keeps existing
++    repository guidance and adds a managed section to <code>AGENTS.md</code>.
++    Claude Code reads it through <code>CLAUDE.md</code>. For a synced route
++    deliver the relevant skills under that harness's project skill directory,
++    such as <code>.agents/skills/</code> for Codex and
++    <code>.claude/skills/</code> for Claude Code.</p>
++  <p>After an upgrade, rerun preview and apply, or diagnose the selected
++    delivery with <code>doctor --project .</code> and the current plugin roots.
++    If effective settings or planning directories differ, reconcile the
++    delivering configuration first. A plain-language roadmap request selects
++    read-only intake. The owner invokes the execution skill when ready to
++    run the phase.</p>
++</section>
+ </main>
+ 
+ <footer><div class="wrap">
+diff --git a/examples/milestone-project.devtools.toml b/examples/milestone-project.devtools.toml
+index 01d96e9d..0b6ae6f5 100644
+--- a/examples/milestone-project.devtools.toml
++++ b/examples/milestone-project.devtools.toml
+@@ -161,3 +161,7 @@ dest = ".github/workflows/components-check.yml"
+ [[sync]]
+ source = "skills/review-panel"
+ dest = ".claude/skills/review-panel"
++
++[[sync]]
++source = "skills/workflow-routing"
++dest = ".claude/skills/workflow-routing"
+diff --git a/examples/phase-project.devtools.toml b/examples/phase-project.devtools.toml
+index 77fda01a..b6c83a76 100644
+--- a/examples/phase-project.devtools.toml
++++ b/examples/phase-project.devtools.toml
+@@ -208,3 +208,11 @@ index_script = "scripts/components_index.py"
+ [[sync]]
+ source = "skills/review-panel"
+ dest = ".claude/skills/review-panel"
++
++[[sync]]
++source = "skills/workflow-routing"
++dest = ".claude/skills/workflow-routing"
++
++[[sync]]
++source = "skills/route-roadmap-phase"
++dest = ".claude/skills/route-roadmap-phase"
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index b364aa9d..80cf467e 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.88",
++  "version": "0.1.89",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+index ce20f5c2..be0dfc35 100644
+--- a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-f933fbb6c0fd3c9547ecab1642514be85eedda7290b49cd14929b159f1b5d888
+\ No newline at end of file
++13ce39bdf297ec1e9495a95b9918f9a1931d9ea32fe9a6d7fdb4cbe6c475165c
+\ No newline at end of file
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index d47ba6c8..c91b4c4d 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.88",
++  "version": "0.1.89",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+index ce20f5c2..be0dfc35 100644
+--- a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-f933fbb6c0fd3c9547ecab1642514be85eedda7290b49cd14929b159f1b5d888
+\ No newline at end of file
++13ce39bdf297ec1e9495a95b9918f9a1931d9ea32fe9a6d7fdb4cbe6c475165c
+\ No newline at end of file
+diff --git a/plugins/dvtp/skills/process-phase/scripts/codex_gate.py b/plugins/dvtp/skills/process-phase/scripts/codex_gate.py
+index 2107a6e9..d5226a17 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/codex_gate.py
++++ b/plugins/dvtp/skills/process-phase/scripts/codex_gate.py
+@@ -64,7 +64,7 @@ def project_checks(checkout, revision):
+             root = nearest
+     pl = phase["Planning"](root) if phase else None
+     plugin = phase.get("PLUGIN")
+-    companion = (plugin / "skills/components/scripts" if plugin else root / ".claude/skills/components/scripts")
++    companion = script.parent.parent.parent / "components/scripts"
+     index = companion / "components_index.py"
+     rules = phase["trial_checker"](pl) if phase else companion / "rules_check.py"
+     if not plugin:
+diff --git a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+index 9b9d344c..27f840b8 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+@@ -702,7 +702,7 @@ def ontology_call(pl: Planning, *command: str) -> None:
+         return
+     phase_tool = Path(__file__).resolve()
+     candidates = (
+-        phase_tool.parent.parent.parent / "components/scripts/ontology_admission.py" if PLUGIN else None,
++        phase_tool.parent.parent.parent / "components/scripts/ontology_admission.py",
+         root / ".claude/skills/components/scripts/ontology_admission.py",
+         root / "scripts/ontology_admission.py",
+         root / "skills/components/scripts/ontology_admission.py",
+diff --git a/skills/phase/process-phase/scripts/codex_gate.py b/skills/phase/process-phase/scripts/codex_gate.py
+index 2107a6e9..d5226a17 100644
+--- a/skills/phase/process-phase/scripts/codex_gate.py
++++ b/skills/phase/process-phase/scripts/codex_gate.py
+@@ -64,7 +64,7 @@ def project_checks(checkout, revision):
+             root = nearest
+     pl = phase["Planning"](root) if phase else None
+     plugin = phase.get("PLUGIN")
+-    companion = (plugin / "skills/components/scripts" if plugin else root / ".claude/skills/components/scripts")
++    companion = script.parent.parent.parent / "components/scripts"
+     index = companion / "components_index.py"
+     rules = phase["trial_checker"](pl) if phase else companion / "rules_check.py"
+     if not plugin:
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index 9b9d344c..27f840b8 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -702,7 +702,7 @@ def ontology_call(pl: Planning, *command: str) -> None:
+         return
+     phase_tool = Path(__file__).resolve()
+     candidates = (
+-        phase_tool.parent.parent.parent / "components/scripts/ontology_admission.py" if PLUGIN else None,
++        phase_tool.parent.parent.parent / "components/scripts/ontology_admission.py",
+         root / ".claude/skills/components/scripts/ontology_admission.py",
+         root / "scripts/ontology_admission.py",
+         root / "skills/components/scripts/ontology_admission.py",

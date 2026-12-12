@@ -1,0 +1,44 @@
+checking staged tree
+component index: /private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python -I /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/commit-checks-tcoto8xi/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/commit-checks-tcoto8xi/checkout changed --base 7ba6026f5e2ba1bb62cb5554223c387569109d0a --strict --index-only
+changed against 7ba6026f5e2ba1bb62cb5554223c387569109d0a (7ba6026): 34 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: /private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python -I /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/commit-checks-tcoto8xi/checkout/plugins/dvtm/skills/components/scripts/components_index.py --root /private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/commit-checks-tcoto8xi/checkout changed --staged
+lead: skills/workflow-routing/scripts/hook_setup.py adds plan; see sync.copies
+lead: skills/workflow-routing/scripts/hook_setup.py adds read_receipt; see sync.copies
+lead: skills/workflow-routing/scripts/hook_setup.py adds unique_object; see routing.prompt
+lead: skills/workflow-routing/scripts/prompt.py adds git; see coders.attribution
+lead: skills/workflow-routing/scripts/prompt.py adds main; see coders.attribution
+lead: skills/workflow-routing/scripts/prompt.py adds git; see coders.usage
+lead: skills/workflow-routing/scripts/prompt.py adds main; see coders.usage
+lead: skills/workflow-routing/scripts/prompt.py adds main; see coders.capture
+lead: skills/workflow-routing/scripts/prompt.py adds main; see plugins.build
+lead: skills/workflow-routing/scripts/prompt.py adds git; see plugins.release
+lead: skills/workflow-routing/scripts/prompt.py adds main; see plugins.release
+lead: skills/workflow-routing/scripts/prompt.py adds main; see sync.copies
+lead: skills/workflow-routing/scripts/prompt.py adds frontmatter; see migrate.from_gsd
+lead: skills/workflow-routing/scripts/prompt.py adds git; see migrate.from_gsd
+lead: skills/workflow-routing/scripts/prompt.py adds main; see migrate.from_gsd
+lead: skills/workflow-routing/scripts/prompt.py adds main; see routing.setup
+lead: skills/workflow-routing/scripts/prompt.py adds unique_object; see routing.setup
+lead: skills/workflow-routing/scripts/prompt.py adds git; see commits.check
+lead: skills/workflow-routing/scripts/prompt.py adds main; see commits.check
+lead: skills/workflow-routing/scripts/prompt.py adds git; see commits.install
+lead: skills/workflow-routing/scripts/prompt.py adds main; see commits.install
+lead: skills/workflow-routing/scripts/prompt.py adds git; see components.index
+lead: skills/workflow-routing/scripts/prompt.py adds main; see components.index
+lead: skills/workflow-routing/scripts/prompt.py adds git; see components.ontology
+lead: skills/workflow-routing/scripts/prompt.py adds main; see components.ontology
+lead: skills/workflow-routing/scripts/prompt.py adds main; see components.rules
+lead: skills/workflow-routing/scripts/prompt.py adds main; see handoff.notes
+lead: skills/workflow-routing/scripts/prompt.py adds git; see cleanup.scan
+lead: skills/workflow-routing/scripts/prompt.py adds main; see cleanup.scan
+lead: skills/workflow-routing/scripts/prompt.py adds git; see review.rounds
+lead: skills/workflow-routing/scripts/prompt.py adds main; see review.rounds
+lead: skills/workflow-routing/scripts/prompt.py adds git; see phase.state
+lead: skills/workflow-routing/scripts/prompt.py adds main; see phase.state
+lead: skills/workflow-routing/scripts/prompt.py adds main; see phase.coder_pool
+lead: skills/workflow-routing/scripts/prompt.py adds git; see phase.codex_gate
+lead: skills/workflow-routing/scripts/prompt.py adds main; see phase.codex_gate
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed

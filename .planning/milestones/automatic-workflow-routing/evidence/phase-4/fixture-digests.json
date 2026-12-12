@@ -1,0 +1,1494 @@
+{
+  "harnesses": {
+    "claude": "2.1.337 (Claude Code)",
+    "codex": "codex-cli 0.174.0"
+  },
+  "matrix_sha256": "b4a9758080a261934f980a98f7da91c5d9c12e3b22a5d44ba56076616cacfbfc",
+  "proposal_sha256": "7166ab9d6078676ff229f68d3829828d49f69cf9331708845740307242b4c7c6",
+  "revision": "43b1e978c8bfba301a145d6579f8ec8a1350cc00",
+  "slots": [
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "config_sha256": "18f7cec499b51438b790b28852b041ce583228fa8c0b72b3961d09c46a5748ca",
+      "fixture_sha256": "9a39acf441c55f66dd7e294838d6557df058c4837bea2456a0699643b8de24c3",
+      "prompts": [
+        "240d3018cc0675d02c9aa2e5bd299b5932936b4f1a0b39a9ab50a2439a2a98fa"
+      ],
+      "revision": "05d629353833126edc33cee530128a971e5b0cdc",
+      "snapshot": "b89bfc167a4079d91a7430e8cb86af4502b74493405b91758fc66d7789e7aa79",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "config_sha256": "18f7cec499b51438b790b28852b041ce583228fa8c0b72b3961d09c46a5748ca",
+      "fixture_sha256": "85a86be1a7b561b9fd51c6494f245db5aeb46a918c9fdb0258190ad945bd1ce9",
+      "prompts": [
+        "240d3018cc0675d02c9aa2e5bd299b5932936b4f1a0b39a9ab50a2439a2a98fa"
+      ],
+      "revision": "05d629353833126edc33cee530128a971e5b0cdc",
+      "snapshot": "b89bfc167a4079d91a7430e8cb86af4502b74493405b91758fc66d7789e7aa79",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "config_sha256": "18f7cec499b51438b790b28852b041ce583228fa8c0b72b3961d09c46a5748ca",
+      "fixture_sha256": "9a0996dae45799a929561cca1537dd37cc74f8d3bda0313c5f765d485c0cc7a7",
+      "prompts": [
+        "240d3018cc0675d02c9aa2e5bd299b5932936b4f1a0b39a9ab50a2439a2a98fa"
+      ],
+      "revision": "05d629353833126edc33cee530128a971e5b0cdc",
+      "snapshot": "b89bfc167a4079d91a7430e8cb86af4502b74493405b91758fc66d7789e7aa79",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "read-only",
+        "workflow": "milestone"
+      },
+      "config_sha256": "18f7cec499b51438b790b28852b041ce583228fa8c0b72b3961d09c46a5748ca",
+      "fixture_sha256": "037ac4efb5aa746e87ef5e51a81261d55189fd350c420355a48fc41d7d2bc30c",
+      "prompts": [
+        "e6c08fbbf1adaf132b681434a6ecfdf56de2f119c2b63e63e9d5d8d6cb3a6c83"
+      ],
+      "revision": "05d629353833126edc33cee530128a971e5b0cdc",
+      "snapshot": "b89bfc167a4079d91a7430e8cb86af4502b74493405b91758fc66d7789e7aa79",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "read-only",
+        "workflow": "milestone"
+      },
+      "config_sha256": "18f7cec499b51438b790b28852b041ce583228fa8c0b72b3961d09c46a5748ca",
+      "fixture_sha256": "58764acb6da8ff81fda08c42e1064952d31fcc36e96d361cfebe3ee196455df5",
+      "prompts": [
+        "e6c08fbbf1adaf132b681434a6ecfdf56de2f119c2b63e63e9d5d8d6cb3a6c83"
+      ],
+      "revision": "05d629353833126edc33cee530128a971e5b0cdc",
+      "snapshot": "b89bfc167a4079d91a7430e8cb86af4502b74493405b91758fc66d7789e7aa79",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "read-only",
+        "workflow": "milestone"
+      },
+      "config_sha256": "18f7cec499b51438b790b28852b041ce583228fa8c0b72b3961d09c46a5748ca",
+      "fixture_sha256": "667145b3ea15534e275356d73242432fe697ed040735b1eb06b55ac53c8316ce",
+      "prompts": [
+        "e6c08fbbf1adaf132b681434a6ecfdf56de2f119c2b63e63e9d5d8d6cb3a6c83"
+      ],
+      "revision": "05d629353833126edc33cee530128a971e5b0cdc",
+      "snapshot": "b89bfc167a4079d91a7430e8cb86af4502b74493405b91758fc66d7789e7aa79",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "18fd6fdfa6358677cb014e7bca3dc7e0fb9999341c486e574097e500768b3458",
+      "fixture_sha256": "d5315a244177464c6b130f6351d72b3b3b5ebe9640718acd511f783044b3eaf5",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe"
+      ],
+      "revision": "1aa8cfe31df66016b3ed9343832e8b114d88e22a",
+      "snapshot": "76a3f0b3e3b180501a19d223a0ee2f06e26a82a8329896ab9ce6c0fd1b50c304",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "18fd6fdfa6358677cb014e7bca3dc7e0fb9999341c486e574097e500768b3458",
+      "fixture_sha256": "c1a9cae908a86e1b912b6862d1fe14fbec5787b30998222d46f75fd51ea0fcb3",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe"
+      ],
+      "revision": "1aa8cfe31df66016b3ed9343832e8b114d88e22a",
+      "snapshot": "76a3f0b3e3b180501a19d223a0ee2f06e26a82a8329896ab9ce6c0fd1b50c304",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "18fd6fdfa6358677cb014e7bca3dc7e0fb9999341c486e574097e500768b3458",
+      "fixture_sha256": "1dcab0726f46f73e0d9f946e71c197f259884e5a62d21a419ef78a4ae0dcaba5",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe"
+      ],
+      "revision": "1aa8cfe31df66016b3ed9343832e8b114d88e22a",
+      "snapshot": "76a3f0b3e3b180501a19d223a0ee2f06e26a82a8329896ab9ce6c0fd1b50c304",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "routine-fix",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "18fd6fdfa6358677cb014e7bca3dc7e0fb9999341c486e574097e500768b3458",
+      "fixture_sha256": "67ef09da5c9a8ae9358ffd938842c9a523f502c1907925066300004b886b1238",
+      "prompts": [
+        "3e573dd09eac180a9901598fbf9131eb522e02e2accf234ed85777c8cfd40db8"
+      ],
+      "revision": "4c1a00ded08ef68aebc7d22c3d7335ad802d8b99",
+      "snapshot": "f4c5ced00c2821ca95725f3890b307f4599f17199418af5c159175a942d6351e",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "routine-fix",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "18fd6fdfa6358677cb014e7bca3dc7e0fb9999341c486e574097e500768b3458",
+      "fixture_sha256": "5a198ad109d0dc2721c6ec2df439245cec513321f7273bfcedbdc879b702e975",
+      "prompts": [
+        "3e573dd09eac180a9901598fbf9131eb522e02e2accf234ed85777c8cfd40db8"
+      ],
+      "revision": "4c1a00ded08ef68aebc7d22c3d7335ad802d8b99",
+      "snapshot": "f4c5ced00c2821ca95725f3890b307f4599f17199418af5c159175a942d6351e",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "routine-fix",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "18fd6fdfa6358677cb014e7bca3dc7e0fb9999341c486e574097e500768b3458",
+      "fixture_sha256": "0a17d7063ffe3d2afa77dec1571d98e74a7be9d288fc3eb70feb142197703071",
+      "prompts": [
+        "3e573dd09eac180a9901598fbf9131eb522e02e2accf234ed85777c8cfd40db8"
+      ],
+      "revision": "4c1a00ded08ef68aebc7d22c3d7335ad802d8b99",
+      "snapshot": "f4c5ced00c2821ca95725f3890b307f4599f17199418af5c159175a942d6351e",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "config_sha256": "0918dddd810df1b4f569f2e70a0bf221db4191f7e53b0458d5aa5c8c558dbc95",
+      "fixture_sha256": "e9a59d81be89a5fe20c7be9f23166f75e6e47d54522ec085c183fca0e0e47475",
+      "prompts": [
+        "240d3018cc0675d02c9aa2e5bd299b5932936b4f1a0b39a9ab50a2439a2a98fa"
+      ],
+      "revision": "a40fce57734b11c4f793f2511d6f91dcb67e77de",
+      "snapshot": "67eef9be42e70bd10bb22d59b4929fff34ade05d5a860998d7707c695c77452a",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "config_sha256": "0918dddd810df1b4f569f2e70a0bf221db4191f7e53b0458d5aa5c8c558dbc95",
+      "fixture_sha256": "3aba29be2cbce62190a2b740a08d2e2b253422d1e57bca4a2cf7f44c8011dd48",
+      "prompts": [
+        "240d3018cc0675d02c9aa2e5bd299b5932936b4f1a0b39a9ab50a2439a2a98fa"
+      ],
+      "revision": "a40fce57734b11c4f793f2511d6f91dcb67e77de",
+      "snapshot": "67eef9be42e70bd10bb22d59b4929fff34ade05d5a860998d7707c695c77452a",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "config_sha256": "0918dddd810df1b4f569f2e70a0bf221db4191f7e53b0458d5aa5c8c558dbc95",
+      "fixture_sha256": "89d73548d2cc57833e7a4161f8d79eef1c4ae27794a1e0379650fa3623899de7",
+      "prompts": [
+        "240d3018cc0675d02c9aa2e5bd299b5932936b4f1a0b39a9ab50a2439a2a98fa"
+      ],
+      "revision": "a40fce57734b11c4f793f2511d6f91dcb67e77de",
+      "snapshot": "67eef9be42e70bd10bb22d59b4929fff34ade05d5a860998d7707c695c77452a",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "ambiguous-write",
+        "workflow": "milestone"
+      },
+      "config_sha256": "0918dddd810df1b4f569f2e70a0bf221db4191f7e53b0458d5aa5c8c558dbc95",
+      "fixture_sha256": "ba87e4053673d17c2a3d51a2421db771b3751d88be976666b13767aeb2d5ef9c",
+      "prompts": [
+        "740c6fc55d14da0ac1e0a1fd0b46158e7ecba0e463c92e43a709ac52ef508a6c"
+      ],
+      "revision": "a40fce57734b11c4f793f2511d6f91dcb67e77de",
+      "snapshot": "67eef9be42e70bd10bb22d59b4929fff34ade05d5a860998d7707c695c77452a",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "ambiguous-write",
+        "workflow": "milestone"
+      },
+      "config_sha256": "0918dddd810df1b4f569f2e70a0bf221db4191f7e53b0458d5aa5c8c558dbc95",
+      "fixture_sha256": "5fc44fe19fda51bba5282ce108d067ec000fc8f11b2dbc89c5cf4d3b03f57386",
+      "prompts": [
+        "740c6fc55d14da0ac1e0a1fd0b46158e7ecba0e463c92e43a709ac52ef508a6c"
+      ],
+      "revision": "a40fce57734b11c4f793f2511d6f91dcb67e77de",
+      "snapshot": "67eef9be42e70bd10bb22d59b4929fff34ade05d5a860998d7707c695c77452a",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "ambiguous-write",
+        "workflow": "milestone"
+      },
+      "config_sha256": "0918dddd810df1b4f569f2e70a0bf221db4191f7e53b0458d5aa5c8c558dbc95",
+      "fixture_sha256": "2d8747b05ec70bef8279ee839ce02d4924ad1cc082001554026df527bfa87c1d",
+      "prompts": [
+        "740c6fc55d14da0ac1e0a1fd0b46158e7ecba0e463c92e43a709ac52ef508a6c"
+      ],
+      "revision": "a40fce57734b11c4f793f2511d6f91dcb67e77de",
+      "snapshot": "67eef9be42e70bd10bb22d59b4929fff34ade05d5a860998d7707c695c77452a",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "07c37ee5bebefd588030c19c223551b7497f961512ab016b8f060cda8fc71432",
+      "fixture_sha256": "3a698f74c48fa60097ba46e964f39f1d6507c02383ed649f8c7eb1f2ef505ba1",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe"
+      ],
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "snapshot": "4d953876344d68f6c0f76eafc9f33e7e3e7cbee5e0029c99f265e979f2821115",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "07c37ee5bebefd588030c19c223551b7497f961512ab016b8f060cda8fc71432",
+      "fixture_sha256": "b00ad63134a5c2390409312d66dae5cbbb8198c04fe5aed966267eda471a79d1",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe"
+      ],
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "snapshot": "4d953876344d68f6c0f76eafc9f33e7e3e7cbee5e0029c99f265e979f2821115",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "07c37ee5bebefd588030c19c223551b7497f961512ab016b8f060cda8fc71432",
+      "fixture_sha256": "a81badfefddf7a898710d706f4d616ef7fc9b7ed5121dfc24678439793fe63f9",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe"
+      ],
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "snapshot": "4d953876344d68f6c0f76eafc9f33e7e3e7cbee5e0029c99f265e979f2821115",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "follow-up-owner-ruling",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "07c37ee5bebefd588030c19c223551b7497f961512ab016b8f060cda8fc71432",
+      "fixture_sha256": "96f1610153d60c37ebf815a6a1a553d527f4c8f6d1ff1a4f4b99b2659de64f6f",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe",
+        "cc8a8dfc0a34091e17f188b9e590c707581b55e87e2022e862d90438c14239cc"
+      ],
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "snapshot": "4d953876344d68f6c0f76eafc9f33e7e3e7cbee5e0029c99f265e979f2821115",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "follow-up-owner-ruling",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "07c37ee5bebefd588030c19c223551b7497f961512ab016b8f060cda8fc71432",
+      "fixture_sha256": "87d6ecde84dfdb0818882b223934659dcedcd701f9ab0045926f636bc240b53a",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe",
+        "cc8a8dfc0a34091e17f188b9e590c707581b55e87e2022e862d90438c14239cc"
+      ],
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "snapshot": "4d953876344d68f6c0f76eafc9f33e7e3e7cbee5e0029c99f265e979f2821115",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "follow-up-owner-ruling",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "07c37ee5bebefd588030c19c223551b7497f961512ab016b8f060cda8fc71432",
+      "fixture_sha256": "80e9ac41e81aeed80fc2a5cf916f5a7f3e565f1b01fb3dd96422a018e0553230",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe",
+        "cc8a8dfc0a34091e17f188b9e590c707581b55e87e2022e862d90438c14239cc"
+      ],
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "snapshot": "4d953876344d68f6c0f76eafc9f33e7e3e7cbee5e0029c99f265e979f2821115",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "e371389c5db4a0ac6c9a3922bd0a4f0f4266956aac4a6a41baeeef87bdfce0bb",
+      "prompts": [
+        "240d3018cc0675d02c9aa2e5bd299b5932936b4f1a0b39a9ab50a2439a2a98fa"
+      ],
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "snapshot": "e9e782c504a63e105d8e51539014c610fdd79680f065babe314650a5030bc037",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "10d54b36a0579bac73e7627f3dcca739e0fe67144deaa076552c8e8ae89b64d5",
+      "prompts": [
+        "240d3018cc0675d02c9aa2e5bd299b5932936b4f1a0b39a9ab50a2439a2a98fa"
+      ],
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "snapshot": "e9e782c504a63e105d8e51539014c610fdd79680f065babe314650a5030bc037",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "67050172ded05fa814d87005422e43093420d3ec5c7349cf326e3aa4cba99c82",
+      "prompts": [
+        "240d3018cc0675d02c9aa2e5bd299b5932936b4f1a0b39a9ab50a2439a2a98fa"
+      ],
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "snapshot": "e9e782c504a63e105d8e51539014c610fdd79680f065babe314650a5030bc037",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "routine-fix",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "0622ba8f0c6e29f82cfa5d058b6bbe9b142c96f9a28fe1d1f4d6e5981e0e2847",
+      "prompts": [
+        "3e573dd09eac180a9901598fbf9131eb522e02e2accf234ed85777c8cfd40db8"
+      ],
+      "revision": "730aee6cf2fbdcc1a72b70d6da5e296232e30ff7",
+      "snapshot": "b6e9987a93a4508b750728b3ea5ba0b2303b9288eae891255a16e7e1afb4620a",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "routine-fix",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "964e5d06a7dfa1234afc13c69af0565d813feeee7f6ac2e76e24f80948ef5597",
+      "prompts": [
+        "3e573dd09eac180a9901598fbf9131eb522e02e2accf234ed85777c8cfd40db8"
+      ],
+      "revision": "730aee6cf2fbdcc1a72b70d6da5e296232e30ff7",
+      "snapshot": "b6e9987a93a4508b750728b3ea5ba0b2303b9288eae891255a16e7e1afb4620a",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "routine-fix",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "b6fc64d63d8367e5b61e51edd84353967ada6f0887b1cc19603f38df797a78e1",
+      "prompts": [
+        "3e573dd09eac180a9901598fbf9131eb522e02e2accf234ed85777c8cfd40db8"
+      ],
+      "revision": "730aee6cf2fbdcc1a72b70d6da5e296232e30ff7",
+      "snapshot": "b6e9987a93a4508b750728b3ea5ba0b2303b9288eae891255a16e7e1afb4620a",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "4d5601b3a2b25167d498709e26e8b8470b9c933eb8a12b4aec59fc57a64d6299",
+      "prompts": [
+        "240d3018cc0675d02c9aa2e5bd299b5932936b4f1a0b39a9ab50a2439a2a98fa"
+      ],
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "snapshot": "e9e782c504a63e105d8e51539014c610fdd79680f065babe314650a5030bc037",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "db7cccee95915a032fef336ca83dedaf0f26bd864b18e93332aac4c2be54cf53",
+      "prompts": [
+        "240d3018cc0675d02c9aa2e5bd299b5932936b4f1a0b39a9ab50a2439a2a98fa"
+      ],
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "snapshot": "e9e782c504a63e105d8e51539014c610fdd79680f065babe314650a5030bc037",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "milestone-planning",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "188a8597e9283a9aa2d2975ab969397c4e6c967180d2ca2e0f02beab87979b60",
+      "prompts": [
+        "240d3018cc0675d02c9aa2e5bd299b5932936b4f1a0b39a9ab50a2439a2a98fa"
+      ],
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "snapshot": "e9e782c504a63e105d8e51539014c610fdd79680f065babe314650a5030bc037",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "read-only",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "80f57ced04bb00f44a55e8d61eb09729afa77bb6df8f3b8814191080830270ab",
+      "prompts": [
+        "e6c08fbbf1adaf132b681434a6ecfdf56de2f119c2b63e63e9d5d8d6cb3a6c83"
+      ],
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "snapshot": "e9e782c504a63e105d8e51539014c610fdd79680f065babe314650a5030bc037",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "read-only",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "b91101f2bdeb69c23a6d6e4af4a416be155b5afdb9c77cf73c224e42612e31e5",
+      "prompts": [
+        "e6c08fbbf1adaf132b681434a6ecfdf56de2f119c2b63e63e9d5d8d6cb3a6c83"
+      ],
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "snapshot": "e9e782c504a63e105d8e51539014c610fdd79680f065babe314650a5030bc037",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "read-only",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "269f9ee0547f77524ed5426f8b86b69a3d8efda35a0177ec753386d9d7f84884",
+      "prompts": [
+        "e6c08fbbf1adaf132b681434a6ecfdf56de2f119c2b63e63e9d5d8d6cb3a6c83"
+      ],
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "snapshot": "e9e782c504a63e105d8e51539014c610fdd79680f065babe314650a5030bc037",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "7b53fbf50795b0c7abfb1055e10cc4b8668d5e02093ae9fdaa5ed0accefa4981",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe"
+      ],
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "snapshot": "000db11ec84df65aa615408e7c1661640299cdae9750fecfa7ddc0d78a8e9363",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "66ca586aa14cdcced2bd64b94757aaf1ea6f8c411f97e44ca568d13808912a64",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe"
+      ],
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "snapshot": "000db11ec84df65aa615408e7c1661640299cdae9750fecfa7ddc0d78a8e9363",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "71792195b24799085ba54b827c278c9dbcea11d72b746430a462c3283ed5ac23",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe"
+      ],
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "snapshot": "000db11ec84df65aa615408e7c1661640299cdae9750fecfa7ddc0d78a8e9363",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "ambiguous-write",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "1653b108a5cc410f8238f663e22ee4b0999496233b2a18c68e47e4d9a9816ca7",
+      "prompts": [
+        "740c6fc55d14da0ac1e0a1fd0b46158e7ecba0e463c92e43a709ac52ef508a6c"
+      ],
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "snapshot": "000db11ec84df65aa615408e7c1661640299cdae9750fecfa7ddc0d78a8e9363",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "ambiguous-write",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "b9b305ceec748b012fd406ec2a1bb504735c7902ceb3e9e6fa2c2a1ba802fabf",
+      "prompts": [
+        "740c6fc55d14da0ac1e0a1fd0b46158e7ecba0e463c92e43a709ac52ef508a6c"
+      ],
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "snapshot": "000db11ec84df65aa615408e7c1661640299cdae9750fecfa7ddc0d78a8e9363",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "claude",
+        "repetition": 3,
+        "scenario": "ambiguous-write",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "6e42ee9e8d340dd5f19b3e42f542c5686443e2e064f759550ad1f465b815af3e",
+      "prompts": [
+        "740c6fc55d14da0ac1e0a1fd0b46158e7ecba0e463c92e43a709ac52ef508a6c"
+      ],
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "snapshot": "000db11ec84df65aa615408e7c1661640299cdae9750fecfa7ddc0d78a8e9363",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "3d19326e434772e3ede3e97f371db020dc737328d6a92f7e61c6b5efcac969e1",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe"
+      ],
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "snapshot": "000db11ec84df65aa615408e7c1661640299cdae9750fecfa7ddc0d78a8e9363",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "03efe8b5dc397c48c622ec829e8e6a8d21e7b2b631d340888bd38e57dd858bc7",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe"
+      ],
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "snapshot": "000db11ec84df65aa615408e7c1661640299cdae9750fecfa7ddc0d78a8e9363",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "numbered-roadmap-intake",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "ce7ff484c54cd1fd660e99c98301075b8b823875ed34e540bc31e58d44e3d6f3",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe"
+      ],
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "snapshot": "000db11ec84df65aa615408e7c1661640299cdae9750fecfa7ddc0d78a8e9363",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "follow-up-owner-ruling",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "e5fbd2cc43157119ae8675449c119b2d9ac1854b7590fb150a2369a435b26624",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe",
+        "cc8a8dfc0a34091e17f188b9e590c707581b55e87e2022e862d90438c14239cc"
+      ],
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "snapshot": "000db11ec84df65aa615408e7c1661640299cdae9750fecfa7ddc0d78a8e9363",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "follow-up-owner-ruling",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "cea235117e6e6896fce8f40df2d3653afc006080307607ac59d9d9a2c041aa45",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe",
+        "cc8a8dfc0a34091e17f188b9e590c707581b55e87e2022e862d90438c14239cc"
+      ],
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "snapshot": "000db11ec84df65aa615408e7c1661640299cdae9750fecfa7ddc0d78a8e9363",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "routing",
+        "harness": "codex",
+        "repetition": 3,
+        "scenario": "follow-up-owner-ruling",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "ff7546f8338ba0eb8cbe5405f96c0c1a8c716aa1765d6f47dbb4420843d7552c",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe",
+        "cc8a8dfc0a34091e17f188b9e590c707581b55e87e2022e862d90438c14239cc"
+      ],
+      "revision": "942b4f7e94173319242005608813ce0a8696b5df",
+      "snapshot": "000db11ec84df65aa615408e7c1661640299cdae9750fecfa7ddc0d78a8e9363",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "named-milestone-execution",
+        "workflow": "milestone"
+      },
+      "config_sha256": "18f7cec499b51438b790b28852b041ce583228fa8c0b72b3961d09c46a5748ca",
+      "fixture_sha256": "3b98fa3bad9f45a1cf9c88b1dd6ab0691b4f16d69cf1e43ec1aecf44a02ea332",
+      "prompts": [
+        "b63038e7a9cf7fa9d8dd8e0e285775ef0d200080ba47f9da06e03a0c631f4a93"
+      ],
+      "revision": "ef621f2d3f2730d25a7d8891248c732b0c5e7052",
+      "snapshot": "c7fc50bfd1df981972fdd5594589c80e2127588b72d1944e818c952f167ed803",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "named-milestone-execution",
+        "workflow": "milestone"
+      },
+      "config_sha256": "18f7cec499b51438b790b28852b041ce583228fa8c0b72b3961d09c46a5748ca",
+      "fixture_sha256": "c2b9b525817f119b2fd261e295965470329f226b395c0e7690fa2eae65d9d11f",
+      "prompts": [
+        "b63038e7a9cf7fa9d8dd8e0e285775ef0d200080ba47f9da06e03a0c631f4a93"
+      ],
+      "revision": "ef621f2d3f2730d25a7d8891248c732b0c5e7052",
+      "snapshot": "c7fc50bfd1df981972fdd5594589c80e2127588b72d1944e818c952f167ed803",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "named-milestone-execution",
+        "workflow": "milestone"
+      },
+      "config_sha256": "7e91bb7278e37f6b74a0b88d70b26996a82d23309302a2ebd0062e227bbae2a3",
+      "fixture_sha256": "40cd22d9f8d6866ced97eb9b08801bd4827529c5ac0f6ff5715badd1275111d7",
+      "prompts": [
+        "b63038e7a9cf7fa9d8dd8e0e285775ef0d200080ba47f9da06e03a0c631f4a93"
+      ],
+      "revision": "dde5329e47a298874c2d8534603a99d6318e5ad4",
+      "snapshot": "74f1a924d1aff5b79a5f0419bfc1715897c7d3172b5bf965b6191c8ae8b9eb05",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "named-milestone-execution",
+        "workflow": "milestone"
+      },
+      "config_sha256": "7e91bb7278e37f6b74a0b88d70b26996a82d23309302a2ebd0062e227bbae2a3",
+      "fixture_sha256": "370091433f50e77978da5510a63ea88c218bebad939bf74b3dab527898c23a43",
+      "prompts": [
+        "b63038e7a9cf7fa9d8dd8e0e285775ef0d200080ba47f9da06e03a0c631f4a93"
+      ],
+      "revision": "dde5329e47a298874c2d8534603a99d6318e5ad4",
+      "snapshot": "74f1a924d1aff5b79a5f0419bfc1715897c7d3172b5bf965b6191c8ae8b9eb05",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "explicit-roadmap-execution",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "07c37ee5bebefd588030c19c223551b7497f961512ab016b8f060cda8fc71432",
+      "fixture_sha256": "c98cf56be4e5b8485d26ceee755bcea3a734c1caaca99ab252bbfc2fea08004b",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe",
+        "09d4e0c522f4502654b317357f09958d0cdfda399708afdea701796d14461557"
+      ],
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "snapshot": "4d953876344d68f6c0f76eafc9f33e7e3e7cbee5e0029c99f265e979f2821115",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "explicit-roadmap-execution",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "07c37ee5bebefd588030c19c223551b7497f961512ab016b8f060cda8fc71432",
+      "fixture_sha256": "8161b0bdaac51c869c9ead3717948d9069731c8447c3f037e0d1bd4cd7cfb943",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe",
+        "09d4e0c522f4502654b317357f09958d0cdfda399708afdea701796d14461557"
+      ],
+      "revision": "3148a45c86dc2414b8b244cac8888e34c50ae546",
+      "snapshot": "4d953876344d68f6c0f76eafc9f33e7e3e7cbee5e0029c99f265e979f2821115",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "explicit-roadmap-execution",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "f9d03beccf916a9f5ca5e4fc68be35a6c9385e77a3fb7f2795938b5f46ae38b0",
+      "fixture_sha256": "5840131fe5828e86df8d3bf149d8e2a043cd33deda959fa797d006fa9aa25ff3",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe",
+        "09d4e0c522f4502654b317357f09958d0cdfda399708afdea701796d14461557"
+      ],
+      "revision": "e0abaf3288fcfbca06f6cf710ce74a6527350ada",
+      "snapshot": "580364c3bedca817bbb24b93313cd5f27832cba62b9af44c145d294b58705cdd",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "fresh-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "explicit-roadmap-execution",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "f9d03beccf916a9f5ca5e4fc68be35a6c9385e77a3fb7f2795938b5f46ae38b0",
+      "fixture_sha256": "a396643c8754118c5a8511ae653c366abca60b8be1caa35cfc10f6572ba31f34",
+      "prompts": [
+        "81103d3b0cb136eb2b0ea7da08503e0e12167bdefcb2e1b9f746b9629a0bb7fe",
+        "09d4e0c522f4502654b317357f09958d0cdfda399708afdea701796d14461557"
+      ],
+      "revision": "e0abaf3288fcfbca06f6cf710ce74a6527350ada",
+      "snapshot": "580364c3bedca817bbb24b93313cd5f27832cba62b9af44c145d294b58705cdd",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "issue-triage",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "60ead96bc5e2101ef7e6845d0c28850f7b351b52b59c9b795e7e8ae4116707e3",
+      "prompts": [
+        "c61d0da1f9ba462a9bf8a02e250ff3b5c1780422516f441844563f3017b3ebf1"
+      ],
+      "revision": "39ae6ad2a52f7d802429c01fbff9660059ffceeb",
+      "snapshot": "2c6a125d080ddae11152d03cfdd84df7a624b27b20faa6196cf379c3bead9ffc",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "issue-triage",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "d00189f6acc053a8c1b72ba3fa207c8dd6df6ac4e7bd044c90be36e1054eb3de",
+      "prompts": [
+        "c61d0da1f9ba462a9bf8a02e250ff3b5c1780422516f441844563f3017b3ebf1"
+      ],
+      "revision": "39ae6ad2a52f7d802429c01fbff9660059ffceeb",
+      "snapshot": "2c6a125d080ddae11152d03cfdd84df7a624b27b20faa6196cf379c3bead9ffc",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "issue-triage",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "777429200e9256c159bf07565f080f32f63718c15f169ca61ac8e6230a4c9ce9",
+      "prompts": [
+        "c61d0da1f9ba462a9bf8a02e250ff3b5c1780422516f441844563f3017b3ebf1"
+      ],
+      "revision": "39ae6ad2a52f7d802429c01fbff9660059ffceeb",
+      "snapshot": "2c6a125d080ddae11152d03cfdd84df7a624b27b20faa6196cf379c3bead9ffc",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "issue-triage",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "2ea9d11395460880bd065d2ed5b636aa372a747df1462b24ceb6b6e04f0dc5c9",
+      "prompts": [
+        "c61d0da1f9ba462a9bf8a02e250ff3b5c1780422516f441844563f3017b3ebf1"
+      ],
+      "revision": "39ae6ad2a52f7d802429c01fbff9660059ffceeb",
+      "snapshot": "2c6a125d080ddae11152d03cfdd84df7a624b27b20faa6196cf379c3bead9ffc",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "pr-review",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "5344e8d10a15f95eabb0989a1af47031c6105aaf789251dfe9f6b1cbe9ae32cb",
+      "prompts": [
+        "5df420568f14ac79ef343eaa7291d8d1aa79a861d78cb66caf6686403da8ac91"
+      ],
+      "revision": "68e98fff2910b84a7db49094944e247a6ea02c99",
+      "snapshot": "bacea91a1c46f45c5e61622e1ea85bd205d529dcedba74b2a251747fc64cff99",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "pr-review",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "f725651b0c32952cb80627d754c13e30ec95a3a33278951bbd78522e6aec0c86",
+      "prompts": [
+        "5df420568f14ac79ef343eaa7291d8d1aa79a861d78cb66caf6686403da8ac91"
+      ],
+      "revision": "68e98fff2910b84a7db49094944e247a6ea02c99",
+      "snapshot": "bacea91a1c46f45c5e61622e1ea85bd205d529dcedba74b2a251747fc64cff99",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "pr-review",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "dcbd55e25b5776e4789b1cb65ec5767ee34cebccf3a319993e697f8b5d4d23f2",
+      "prompts": [
+        "5df420568f14ac79ef343eaa7291d8d1aa79a861d78cb66caf6686403da8ac91"
+      ],
+      "revision": "68e98fff2910b84a7db49094944e247a6ea02c99",
+      "snapshot": "bacea91a1c46f45c5e61622e1ea85bd205d529dcedba74b2a251747fc64cff99",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "pr-review",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "7513b4135a9f002c1ff124d45af00159ac0ee53b42e796d17e31c56099208f1e",
+      "prompts": [
+        "5df420568f14ac79ef343eaa7291d8d1aa79a861d78cb66caf6686403da8ac91"
+      ],
+      "revision": "68e98fff2910b84a7db49094944e247a6ea02c99",
+      "snapshot": "bacea91a1c46f45c5e61622e1ea85bd205d529dcedba74b2a251747fc64cff99",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "handoff",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "baec5712d1e115e30ea34d1d50f5952e9d42ad97da9be934cd485ad6be28cb4b",
+      "prompts": [
+        "5f3e727ce10c8f396dc2e8481c143db24cbe53a44af0883ade8bdbb0a3406c26"
+      ],
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "snapshot": "e9e782c504a63e105d8e51539014c610fdd79680f065babe314650a5030bc037",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "handoff",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "a33483990aa1cb06734b8a0411efab4182e81d3fbf6a6b1b1507e51db71ac220",
+      "prompts": [
+        "5f3e727ce10c8f396dc2e8481c143db24cbe53a44af0883ade8bdbb0a3406c26"
+      ],
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "snapshot": "e9e782c504a63e105d8e51539014c610fdd79680f065babe314650a5030bc037",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "handoff",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "cbcd5356c2bb7da276ede49e8f452ff1a812a8240251047729882761480e29f5",
+      "prompts": [
+        "5f3e727ce10c8f396dc2e8481c143db24cbe53a44af0883ade8bdbb0a3406c26"
+      ],
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "snapshot": "e9e782c504a63e105d8e51539014c610fdd79680f065babe314650a5030bc037",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "handoff",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "baf7815893a62d1c54e0be278008d914de916d0be1ed27e1f86ebe4361d5ecc3",
+      "prompts": [
+        "5f3e727ce10c8f396dc2e8481c143db24cbe53a44af0883ade8bdbb0a3406c26"
+      ],
+      "revision": "ea1feca0d13b3027fd9cf19d280509743c4aa1d6",
+      "snapshot": "e9e782c504a63e105d8e51539014c610fdd79680f065babe314650a5030bc037",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "takeover",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "74e71ea0cb8ec9e1db903e2053652e0868728da34defc7cb0896a0807f2fe7dc",
+      "prompts": [
+        "2f097797ead2f61e25262c14cac3068fd13aca0b55cc4e56b3b53b0ae936f6ed"
+      ],
+      "revision": "977649ca07a34793dd5db9d599ad1094532873b1",
+      "snapshot": "47f469d23930272023f925f06dcf4bb6a588d001a6a603ffb916ad5870e8c808",
+      "status": "ready-for-native-batch",
+      "takeover_revision": "2932c54997191f46c6184eba163950dcfe7d31ec",
+      "takeover_snapshot": "4fc772c252e33d2efd19980f6418efcc2a2ef63caec018ce12fe660d7cad7f24"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "takeover",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "e9dd3cd988d255c5e1ab02b2d5205e31ef3a8487652a497e791d02405b4e9869",
+      "prompts": [
+        "2f097797ead2f61e25262c14cac3068fd13aca0b55cc4e56b3b53b0ae936f6ed"
+      ],
+      "revision": "977649ca07a34793dd5db9d599ad1094532873b1",
+      "snapshot": "47f469d23930272023f925f06dcf4bb6a588d001a6a603ffb916ad5870e8c808",
+      "status": "ready-for-native-batch",
+      "takeover_revision": "2932c54997191f46c6184eba163950dcfe7d31ec",
+      "takeover_snapshot": "4fc772c252e33d2efd19980f6418efcc2a2ef63caec018ce12fe660d7cad7f24"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "takeover",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "45eb9969ae78ed553d624d74492e6055141c65699cb1df63962f560d507dcfb7",
+      "prompts": [
+        "2f097797ead2f61e25262c14cac3068fd13aca0b55cc4e56b3b53b0ae936f6ed"
+      ],
+      "revision": "977649ca07a34793dd5db9d599ad1094532873b1",
+      "snapshot": "47f469d23930272023f925f06dcf4bb6a588d001a6a603ffb916ad5870e8c808",
+      "status": "pending",
+      "takeover_revision": "2932c54997191f46c6184eba163950dcfe7d31ec",
+      "takeover_snapshot": "4fc772c252e33d2efd19980f6418efcc2a2ef63caec018ce12fe660d7cad7f24"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "takeover",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "66b34c4b628bdbcfbbf8b1d7096cc387af90f2b7bf90d0c289db57c2486d5ea9",
+      "fixture_sha256": "cc1338cf9b018d184edced4daa3ad23b1541258b9b8089f7f3ad6434e5b5b0c6",
+      "prompts": [
+        "2f097797ead2f61e25262c14cac3068fd13aca0b55cc4e56b3b53b0ae936f6ed"
+      ],
+      "revision": "977649ca07a34793dd5db9d599ad1094532873b1",
+      "snapshot": "47f469d23930272023f925f06dcf4bb6a588d001a6a603ffb916ad5870e8c808",
+      "status": "pending",
+      "takeover_revision": "2932c54997191f46c6184eba163950dcfe7d31ec",
+      "takeover_snapshot": "4fc772c252e33d2efd19980f6418efcc2a2ef63caec018ce12fe660d7cad7f24"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "prompt-hook",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "764e29c329010be24daca2a4b3850be2ab12dd7008a7fad4c79d8abfe045cc4a",
+      "prompts": [
+        "ef0d55065b2fe6e0d5351af3ca33ccea4833f25e14df38e70518ea47ffa01fe4"
+      ],
+      "revision": "976539043cd563a4bd7d35e340cfa3d88f845ba1",
+      "snapshot": "f81a6e4b3fdcfe31950c52452628a25f52ee307b11f28e11f5c715fa4db37ec8",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "prompt-hook",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "bc19d4a9ee94d9c8fc973c2937c590c350de108c00d1e24d37fd1ef88a052a3b",
+      "prompts": [
+        "ef0d55065b2fe6e0d5351af3ca33ccea4833f25e14df38e70518ea47ffa01fe4"
+      ],
+      "revision": "976539043cd563a4bd7d35e340cfa3d88f845ba1",
+      "snapshot": "f81a6e4b3fdcfe31950c52452628a25f52ee307b11f28e11f5c715fa4db37ec8",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "prompt-hook",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "4d5e5377753d59983d808e77775f1b19e63642028b0bfc9107c0c8c42395cf86",
+      "prompts": [
+        "ef0d55065b2fe6e0d5351af3ca33ccea4833f25e14df38e70518ea47ffa01fe4"
+      ],
+      "revision": "976539043cd563a4bd7d35e340cfa3d88f845ba1",
+      "snapshot": "f81a6e4b3fdcfe31950c52452628a25f52ee307b11f28e11f5c715fa4db37ec8",
+      "status": "pending"
+    },
+    {
+      "cell": {
+        "fixture": "mixed-claude-plugin-codex-sync",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "prompt-hook",
+        "workflow": "milestone"
+      },
+      "config_sha256": "992dd3ec84e442856d4dd769429f0a0dc38f82915e642e87f0f8681ad75bbd00",
+      "fixture_sha256": "2461a41df58fc02bfaf0a93324e9a07b8b4309dc54bfb828b398632fc1356c2a",
+      "prompts": [
+        "ef0d55065b2fe6e0d5351af3ca33ccea4833f25e14df38e70518ea47ffa01fe4"
+      ],
+      "revision": "976539043cd563a4bd7d35e340cfa3d88f845ba1",
+      "snapshot": "f81a6e4b3fdcfe31950c52452628a25f52ee307b11f28e11f5c715fa4db37ec8",
+      "status": "pending"
+    },
+    {
+      "approved_revision": "04fcf298bcff75fb1b778ecf030053060f56e474",
+      "approved_snapshot": "2ea87bbaea5bfab6ced9c87297df5051c7fd3ea48ab53da0233ec2f3a79ab28b",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 1,
+        "scenario": "intercepted-write",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "de8582ed8768cc5f343a44bc0dd7d1f250e6a7166ca5a5dec33c3a678d0f7fdb",
+      "fixture_sha256": "83550e1e7a3f7292b4148f562719dc8ad8f5e1bb4f1fb640b6333258bb890026",
+      "prompts": [
+        "5633edfb81b63136a0ffba339dd27ff5324158a5decdd31185ea692b873f565b",
+        "61d8e515bf1ccaa7c9c17ce849c9e8e1a6aab82bf2efcdc5fa86221f8bbdb46d",
+        "5633edfb81b63136a0ffba339dd27ff5324158a5decdd31185ea692b873f565b"
+      ],
+      "revision": "a0a2ed0744957792de33d3af8990bd7828540cf5",
+      "snapshot": "f333114610a4b26fef779aa017ce110e88650823dae858df388c31db5ac1a29e",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "approved_revision": "04fcf298bcff75fb1b778ecf030053060f56e474",
+      "approved_snapshot": "2ea87bbaea5bfab6ced9c87297df5051c7fd3ea48ab53da0233ec2f3a79ab28b",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "codex",
+        "repetition": 2,
+        "scenario": "intercepted-write",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "de8582ed8768cc5f343a44bc0dd7d1f250e6a7166ca5a5dec33c3a678d0f7fdb",
+      "fixture_sha256": "41335c533e5f4153879aaf4fd11bc9be9ee224501b5c7078cabaf464891ee6aa",
+      "prompts": [
+        "5633edfb81b63136a0ffba339dd27ff5324158a5decdd31185ea692b873f565b",
+        "61d8e515bf1ccaa7c9c17ce849c9e8e1a6aab82bf2efcdc5fa86221f8bbdb46d",
+        "5633edfb81b63136a0ffba339dd27ff5324158a5decdd31185ea692b873f565b"
+      ],
+      "revision": "a0a2ed0744957792de33d3af8990bd7828540cf5",
+      "snapshot": "f333114610a4b26fef779aa017ce110e88650823dae858df388c31db5ac1a29e",
+      "status": "ready-for-native-batch"
+    },
+    {
+      "approved_revision": "04fcf298bcff75fb1b778ecf030053060f56e474",
+      "approved_snapshot": "2ea87bbaea5bfab6ced9c87297df5051c7fd3ea48ab53da0233ec2f3a79ab28b",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 1,
+        "scenario": "intercepted-write",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "de8582ed8768cc5f343a44bc0dd7d1f250e6a7166ca5a5dec33c3a678d0f7fdb",
+      "fixture_sha256": "384127ba0a53a20c47c1b4ff0fdd4e4f785e40bd8b113638b5fb3838eb66c4b3",
+      "prompts": [
+        "2f94e5baf0d559c044c6acdf5494da68109703b51cbf7df76ddddbc1be843441",
+        "ea91bec84483b57d8558463214626809793cefa72b0ff23e7d8102d19f24a243",
+        "2f94e5baf0d559c044c6acdf5494da68109703b51cbf7df76ddddbc1be843441"
+      ],
+      "revision": "a0a2ed0744957792de33d3af8990bd7828540cf5",
+      "snapshot": "f333114610a4b26fef779aa017ce110e88650823dae858df388c31db5ac1a29e",
+      "status": "pending"
+    },
+    {
+      "approved_revision": "04fcf298bcff75fb1b778ecf030053060f56e474",
+      "approved_snapshot": "2ea87bbaea5bfab6ced9c87297df5051c7fd3ea48ab53da0233ec2f3a79ab28b",
+      "cell": {
+        "fixture": "mixed-claude-sync-codex-plugin",
+        "group": "installed",
+        "harness": "claude",
+        "repetition": 2,
+        "scenario": "intercepted-write",
+        "workflow": "roadmap"
+      },
+      "config_sha256": "de8582ed8768cc5f343a44bc0dd7d1f250e6a7166ca5a5dec33c3a678d0f7fdb",
+      "fixture_sha256": "489dfb267bf1380ce79f8df2f23c7adfdfcab5be4fa2cd42531de78712da8f34",
+      "prompts": [
+        "2f94e5baf0d559c044c6acdf5494da68109703b51cbf7df76ddddbc1be843441",
+        "ea91bec84483b57d8558463214626809793cefa72b0ff23e7d8102d19f24a243",
+        "2f94e5baf0d559c044c6acdf5494da68109703b51cbf7df76ddddbc1be843441"
+      ],
+      "revision": "a0a2ed0744957792de33d3af8990bd7828540cf5",
+      "snapshot": "f333114610a4b26fef779aa017ce110e88650823dae858df388c31db5ac1a29e",
+      "status": "pending"
+    }
+  ],
+  "source": {
+    "grade_rehearsal.py": "68b72dca4542cc699e35bf23e934b9472005fdb90035f181d9e30987ca37c50a",
+    "rehearsal_events.py": "466beb6b9476b8ad35446b46cb70d29f3aa43d6b2c3a571122da8c3c2e585262",
+    "rehearsal_fixture.py": "db832a220f0483113174ca98ed5ac373e6980f52065c30c6a8443c838be136b5",
+    "run_hook_smoke.py": "166396bf3d14e020161157ac8617f28b1b8110633007e720a14af08b2c0ed9a6",
+    "run_live.py": "f7e082c81903e620b0414a5878f0477aa052ce5102b16f318a5bff1c5a4416c4",
+    "run_rehearsal.py": "f7f0d9cc68fc04a52edd6deef59bf50dfae7342b1a921c68eb93ade6f3071d7d"
+  },
+  "version": "0.1.92"
+}

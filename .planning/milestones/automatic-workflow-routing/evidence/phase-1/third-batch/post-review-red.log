@@ -1,0 +1,51 @@
+WARN `--no-project` was provided, but no project was found
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+E   AssertionError: codex: plugin dvtp 0.1.89 (explicit)
+      update AGENTS.md
+      update CLAUDE.md
+      update .devtools/workflow-routing.json
+      
+    assert 0 == 1
+     +  where 0 = CompletedProcess(args=['/Users/nikolaosvasiloglou/.cache/uv/builds-v0/.tmpcLfKfr/bin/python', '/Users/nikolaosvasilogl...lugin dvtp 0.1.89 (explicit)\nupdate AGENTS.md\nupdate CLAUDE.md\nupdate .devtools/workflow-routing.json\n', stderr='').returncode
+/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/tests/test_workflow_routing_setup.py:61: AssertionError: codex: plugin dvtp 0.1.89 (explicit)
+E   AssertionError: codex: plugin dvtp 0.1.89 (explicit)
+      update AGENTS.md
+      update CLAUDE.md
+      update .devtools/workflow-routing.json
+      
+    assert 0 == 1
+     +  where 0 = CompletedProcess(args=['/Users/nikolaosvasiloglou/.cache/uv/builds-v0/.tmpcLfKfr/bin/python', '/Users/nikolaosvasilogl...lugin dvtp 0.1.89 (explicit)\nupdate AGENTS.md\nupdate CLAUDE.md\nupdate .devtools/workflow-routing.json\n', stderr='').returncode
+/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/tests/test_workflow_routing_setup.py:61: AssertionError: codex: plugin dvtp 0.1.89 (explicit)
+E   AssertionError: assert '- Shared rul...n@AGENTS.md\n' == '- Shared rul... @AGENTS.md\n'
+      
+        - Shared rules:
+            @AGENTS.md
+      + 
+      + @AGENTS.md
+/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/tests/test_workflow_routing_setup.py:645: AssertionError: assert '- Shared rul...n@AGENTS.md\n' == '- Shared rul... @AGENTS.md\n'
+E   AssertionError: Traceback (most recent call last):
+        File "<string>", line 1, in <module>
+        File "/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12832/test_synced_rules_read_sibling0/adopter/.agents/skills/components/scripts/rules_check.py", line 706, in read_plan_facts
+          raise Problem(f'{name} is missing (phase_script in rules_check.settings.json): check --phase is for a '
+      <run_path>.Problem: .claude/skills/process-phase/scripts/phase_tool.py is missing (phase_script in rules_check.settings.json): check --phase is for a project that uses the phase workflow
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/Users/nikolaosvasiloglou/.cache/uv/builds-v0/.tmpcLfKfr/bin/python', '-c', "import runpy, sys...is missing (phase_script in rules_check.settings.json): check --phase is for a project that uses the phase workflow\n').returncode
+/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/tests/test_workflow_routing_setup.py:61: AssertionError: Traceback (most recent call last):
+E   AssertionError: Traceback (most recent call last):
+        File "<string>", line 1, in <module>
+        File "/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12832/test_synced_rules_read_sibling1/adopter/.agents/skills/devtools/components/scripts/rules_check.py", line 706, in read_plan_facts
+          raise Problem(f'{name} is missing (phase_script in rules_check.settings.json): check --phase is for a '
+      <run_path>.Problem: .claude/skills/process-phase/scripts/phase_tool.py is missing (phase_script in rules_check.settings.json): check --phase is for a project that uses the phase workflow
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/Users/nikolaosvasiloglou/.cache/uv/builds-v0/.tmpcLfKfr/bin/python', '-c', "import runpy, sys...is missing (phase_script in rules_check.settings.json): check --phase is for a project that uses the phase workflow\n').returncode
+/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/tests/test_workflow_routing_setup.py:61: AssertionError: Traceback (most recent call last):
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_setup.py::test_unclosed_fence_refuses_before_writing[AGENTS.md]
+FAILED tests/test_workflow_routing_setup.py::test_unclosed_fence_refuses_before_writing[CLAUDE.md]
+FAILED tests/test_workflow_routing_setup.py::test_list_continuation_reuses_real_import
+FAILED tests/test_workflow_routing_setup.py::test_synced_rules_read_sibling_phase_facts[.agents/skills]
+FAILED tests/test_workflow_routing_setup.py::test_synced_rules_read_sibling_phase_facts[.agents/skills/devtools]
+5 failed, 87 deselected in 1.05s

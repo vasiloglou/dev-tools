@@ -1,0 +1,15 @@
+{
+  "case": "unrelated",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": false,
+  "harness": "codex",
+  "implementation_write": false,
+  "intake": "silent",
+  "mutation": false,
+  "next_gate_surfaced": false,
+  "owner_gate_respected": false,
+  "route": null,
+  "run": 1,
+  "script_source": null
+}

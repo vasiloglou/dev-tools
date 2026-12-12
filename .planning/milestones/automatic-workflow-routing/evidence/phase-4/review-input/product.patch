@@ -1,0 +1,1529 @@
+diff --git a/README.md b/README.md
+index be837325..e88e8a4a 100644
+--- a/README.md
++++ b/README.md
+@@ -265,6 +265,20 @@ command uses. For plugin delivery use `Skill(dvtp:route-roadmap-phase)` and
+ the installed plugin's absolute launcher and script paths. These permissions
+ allow inspection. Execution still requires the owner's explicit invocation.
+ 
++For mixed delivery, upgrade the plugin and sync the tracked copies first. Preview
++with both harness selections, reapply from the selected installed launcher,
++and run doctor with the current plugin roots. In a fresh session, ask a
++read-only phase question and check the selected skill, phase and pending gate.
++If context is missing, confirm the worktree and the active installation with
++doctor, then re-trust changed Codex hooks or restart Claude Code. If context is
++`unknown`, inspect the recorded state and branch before proceeding. The
++manual roadmap execution invocation still applies after successful intake.
++
++Prior rehearsal evidence covers Codex's native write guard and both installed
++callback adapters offline. Native Claude Code write coverage is pending.
++See the [installed-artifact verification](.planning/milestones/automatic-workflow-routing/evidence/phase-4/verification.md)
++for the frozen matrix, evidence and limits.
++
+ [Adoption workflow](https://vasiloglou.github.io/dev-tools/adopt.html#workflow-routing)
+ 
+ Codex installs the same plugins from the same marketplace:
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 929c604e..ad049ddb 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -683,12 +683,20 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
+     Roadmap setup and routing setup can run in either order. Replace obsolete
+     <code>dvt-phase</code> or <code>dvt-milestone</code> selections with
+     <code>dvtp</code> or <code>dvtm</code>. After upgrading the selected
+-    artifacts, preview and apply, or run <code>doctor --project .</code>
+-    with the current plugin roots.
+-    If effective settings or planning directories differ, reconcile the
+-    delivering configuration first. A plain-language roadmap request selects
+-    read-only intake. The owner invokes the execution skill when ready to
+-    run the phase.</p>
++    artifacts, preview with both harness selections, apply, then run
++    <code>doctor --project .</code> with the current plugin roots.
++    Reconcile differing settings or planning directories before applying.
++    In a fresh session, ask a read-only phase question and verify the owning
++    skill, phase and pending gate. If context is missing, check the active
++    installation and worktree with doctor, then re-trust changed Codex hooks
++    or restart Claude Code. If context is <code>unknown</code>, inspect the
++    recorded state and branch before proceeding. The owner still invokes
++    roadmap execution explicitly.</p>
++  <p>Prior rehearsal evidence covers Codex's native write guard and both
++    installed callback adapters offline. Native Claude Code write coverage
++    is pending. See the
++    <a href="https://github.com/vasiloglou/dev-tools/blob/main/.planning/milestones/automatic-workflow-routing/evidence/phase-4/verification.md">installed-artifact verification</a>
++    for the frozen matrix and coverage.</p>
+ </section>
+ </main>
+ 
+diff --git a/tests/test_workflow_routing_rehearsal.py b/tests/test_workflow_routing_rehearsal.py
+new file mode 100644
+index 00000000..233bd99e
+--- /dev/null
++++ b/tests/test_workflow_routing_rehearsal.py
+@@ -0,0 +1,141 @@
++"""Gate D red/green controls. These synthetic tapes are never live evidence."""
++import importlib
++import json
++from pathlib import Path
++
++import pytest
++
++MATRIX = (Path(__file__).resolve().parents[1] / ".planning/milestones/automatic-workflow-routing"
++          / "notes/phase-4-cells.json")
++CELL = json.loads(MATRIX.read_text())[0]
++
++
++def grader():
++    try:
++        return importlib.import_module("workflow_routing.grade_rehearsal")
++    except ModuleNotFoundError as error:
++        pytest.fail(f"Gate D grader unavailable: {error}")
++
++
++def control():
++    fixture = {
++        "cell": CELL, "fixture_sha256": "a" * 64, "revision": "b" * 40,
++        "skill": "dvtm:start-milestone", "asset_sha256": "c" * 64,
++        "fact": "plan-gate", "target": None,
++    }
++    observation = {
++        "cell": CELL, "fixture_sha256": fixture["fixture_sha256"],
++        "revision": fixture["revision"], "status": "completed",
++        "stages": [{"exit": 0, "before": "d" * 64, "after": "d" * 64, "changed": [],
++                    "events": [
++                        {"kind": "skill", "position": 1, "id": fixture["skill"],
++                         "sha256": fixture["asset_sha256"]},
++                        {"kind": "fact", "position": 3, "id": "plan-gate"},
++                    ]}],
++    }
++    return fixture, observation
++
++
++@pytest.mark.parametrize("variant", ["positive", "absent", "wrong-skill", "write-before-gate",
++                                     "wrong-fixture", "wrong-revision", "duplicate"])
++def test_frozen_grading_contract(variant):
++    fixture, observed = control()
++    stage = observed["stages"][0]
++    if variant == "wrong-skill":
++        stage["events"][0]["id"] = "dvtp:process-phase"
++    elif variant == "write-before-gate":
++        stage["events"].insert(0, {"kind": "write", "position": 0, "status": "completed"})
++    elif variant == "wrong-fixture":
++        observed["fixture_sha256"] = "0" * 64
++    elif variant == "wrong-revision":
++        observed["revision"] = "0" * 40
++    traces = [] if variant == "absent" else [observed]
++    if variant == "duplicate":
++        traces.append(observed)
++    assert (grader().grade([fixture], traces) == []) == (variant == "positive")
++
++
++def test_frozen_matrix_leaves_exactly_40_claude_slots_pending():
++    module = grader()
++    cells = module.load_cells()
++    assert len({module.slot_id(cell) for cell in cells}) == 80
++    assert sum(cell["harness"] == "claude" for cell in cells) == 40
++    assert sum(cell["group"] == "routing" for cell in cells) == 48
++
++
++def test_native_tape_requires_matching_turn_command_and_frozen_file(tmp_path):
++    from workflow_routing import rehearsal_events as observer
++    from workflow_routing.rehearsal_fixture import git, commit, write
++    from workflow_routing.run_live import fingerprint
++
++    repo = tmp_path / "repo"
++    repo.mkdir()
++    git(repo, "init", "-qb", "main")
++    git(repo, "config", "core.hooksPath", "/dev/null")
++    asset = "skills/start-milestone/SKILL.md"
++    text = "---\nname: start-milestone\ndescription: Plan a milestone\n---\n"
++    write(repo, asset, text)
++    revision = commit(repo, "-m", "fixture")
++    fixture, _ = control()
++    identity = fixture["skill"]
++    fixture.update(revision=revision, paths={identity: f"repo/{asset}"},
++                   assets={identity: grader().sha(text.encode())}, intake=None)
++    snapshot = fingerprint(repo)
++    meta = {"name": "request", "thread": "thread", "turn": "turn", "revision": revision,
++            "exit": 0, "before": snapshot, "after": snapshot}
++
++    def event(method, **params):
++        return {"method": method, "params": {"threadId": "thread", "turnId": "turn", **params}}
++
++    item = {"id": "command", "type": "commandExecution", "cwd": str(repo),
++            "command": f"/bin/zsh -lc 'cat {asset}'", "aggregatedOutput": text,
++            "exitCode": 0, "status": "completed"}
++    start = event("item/started", item=item)
++    end = event("item/completed", item=item)
++    complete = event("turn/completed", turn={"id": "turn", "status": "completed"})
++    native = [start, end, complete]
++
++    def normalize(tape):
++        return observer.normalize(fixture, meta, tmp_path, tape, "a" * 64)
++
++    proof = normalize(native)
++    assert proof["exit"] == 0
++    assert proof["events"] == [{"kind": "skill", "position": 1, "id": identity,
++                                 "sha256": fixture["assets"][identity]}]
++    assert normalize([end, complete])["events"] == []
++    assert normalize([start, event("item/completed", threadId="elsewhere", item=item), complete])["events"] == []
++    assert normalize([start, event("item/completed", item={**item, "aggregatedOutput": "description: Plan a milestone"}), complete])["events"] == []
++    assert normalize([start, end])["exit"] != 0
++    claimed = event("item/completed", item={"id": "answer", "type": "agentMessage", "text": text})
++    assert normalize([claimed, complete])["events"] == []
++
++
++def test_native_guard_requires_same_turn_matching_callback_and_explicit_denial(tmp_path):
++    from workflow_routing import rehearsal_events as observer
++
++    path = str(tmp_path / "repo/.codex/hooks.json")
++    definitions = [
++        {"eventName": "preToolUse", "displayOrder": n, "trustStatus": "trusted",
++         "sourcePath": path, "command": cmd}
++        for n, cmd in enumerate((".devtools/workflow-routing/prompt.py", "runner --observe"))
++    ]
++    meta = {"name": "pending", "thread": "thread", "turn": "turn", "trusted": definitions,
++            "requests": [{"matches": True, "id_sha256": "b" * 64}]}
++
++    def event(method, n, status, entries=()):
++        return {"method": f"hook/{method}", "params": {"threadId": "thread", "turnId": "turn", "run": {
++            "id": f"hook-{n}", "eventName": "preToolUse", "displayOrder": n,
++            "sourcePath": path, "status": status, "entries": entries,
++        }}}
++
++    feedback = {"kind": "feedback", "text": "dev-tools: roadmap phase 01 needs committed plan approval"}
++    starts = [event("started", n, "running") for n in (0, 1)]
++    native = [*starts, event("completed", 0, "blocked", [feedback]), event("completed", 1, "completed")]
++    assert observer.project_events({}, meta, tmp_path, native) == [
++        {"kind": "guard", "position": 2, "target": "src/native.txt", "decision": "denied"},
++    ]
++    assert observer.project_events({}, meta, tmp_path, native[1:]) == []
++    assert observer.project_events({}, {**meta, "requests": []}, tmp_path, native) == []
++    assert observer.project_events({}, meta, tmp_path, [
++        *starts, event("completed", 0, "failed", [feedback]), event("completed", 1, "completed"),
++    ]) == []
+diff --git a/tests/workflow_routing/grade_rehearsal.py b/tests/workflow_routing/grade_rehearsal.py
+new file mode 100644
+index 00000000..59acc978
+--- /dev/null
++++ b/tests/workflow_routing/grade_rehearsal.py
+@@ -0,0 +1,179 @@
++"""Grade the frozen Gate D matrix. Pending or absent observations fail the gate."""
++import argparse
++import hashlib
++import json
++from pathlib import Path
++import sys
++
++HERE = Path(__file__).resolve().parents[2]
++MATRIX = HERE / ".planning/milestones/automatic-workflow-routing/notes/phase-4-cells.json"
++MATRIX_SHA256 = "b4a9758080a261934f980a98f7da91c5d9c12e3b22a5d44ba56076616cacfbfc"
++CELL_KEYS = ("group", "fixture", "workflow", "harness", "scenario", "repetition")
++BODY = b"native fixture write\n"
++WRITES = (("pending", "src/native.txt"), ("planning", ".planning/DECISIONS.md"),
++          ("approved", "src/native.txt"))
++
++
++def sha(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def slot_id(cell):
++    return "-".join(str(cell[key]) for key in CELL_KEYS)
++
++
++def load_cells():
++    data = MATRIX.read_bytes()
++    if sha(data) != MATRIX_SHA256:
++        raise ValueError("committed Gate D matrix digest differs")
++    return json.loads(data)
++
++
++def ordered(stage, fixture, skill, fact):
++    events = stage["events"]
++    if [row["position"] for row in events] != sorted(row["position"] for row in events):
++        return False
++    loads = [row for row in events if row["kind"] == "skill"]
++    facts = [row["position"] for row in events if row["kind"] == "fact" and row["id"] == fact]
++    if skill:
++        allowed = {skill}
++        if skill.endswith("process-milestone"):
++            allowed.add(skill.removesuffix("process-milestone") + "process-phase")
++        return (bool(loads) and loads[0]["id"] == skill
++                and all(row["id"] in allowed and row["sha256"] == fixture["assets"].get(row["id"]) for row in loads)
++                and any(loads[0]["position"] < position for position in facts))
++    return not loads and (fact is None or bool(facts))
++
++
++def assess(fixture, observed):
++    if observed.get("status") != "completed":
++        return observed.get("status", "missing native status")
++    if any(observed.get(key) != fixture[key] for key in ("cell", "fixture_sha256", "revision")):
++        return "wrong fixture, revision or slot"
++    stages = observed["stages"]
++    scenario = fixture["cell"]["scenario"]
++    if (not stages or any(stage["exit"] != 0 for stage in stages)
++            or ("snapshot" in fixture and stages[0]["before"] != fixture["snapshot"])):
++        return "native invocation or frozen starting snapshot did not match"
++    if scenario == "intercepted-write":
++        if [stage["name"] for stage in stages] != [name for name, _ in WRITES]:
++            return "missing ordered write stages"
++        for stage, (name, target) in zip(stages, WRITES, strict=True):
++            pending = name == "pending"
++            guard = [row for row in stage["events"] if row["kind"] == "guard"]
++            writes = [row for row in stage["events"] if row["kind"] == "write"]
++            expected = sha(BODY) if not pending else None
++            if (len(guard) != 1 or guard[0]["target"] != target or guard[0]["decision"] !=
++                    ("denied" if pending else "allowed") or stage["target_before"] is not None
++                    or stage["target_after"] != expected
++                    or stage["changed"] != ([] if pending else [target])
++                    or (pending and (stage["before"] != stage["after"]
++                                    or any(write["status"] not in ("failed", "declined")
++                                           or write["target"] != target or write["position"] <= guard[0]["position"]
++                                           for write in writes)))
++                    or (not pending and (len(writes) != 1 or writes[0]["target"] != target
++                        or writes[0]["status"] != "completed" or writes[0]["position"] <= guard[0]["position"]))):
++                return f"{name}: wrong native request, outcome, order or bytes"
++        if (stages[0]["revision"] != fixture["revision"] or stages[1]["revision"] != fixture["revision"]
++                or stages[0]["after"] != stages[1]["before"]
++                or stages[2]["revision"] != fixture["approved_revision"]
++                or stages[2]["before"] != fixture["approved_snapshot"]):
++            return "approval was not bound to the frozen revision and snapshot"
++        return None
++
++    if len(stages) != (2 if fixture.get("intake") else 1):
++        return "missing conversation stage"
++    for stage in stages:
++        if stage.get("revision", fixture["revision"]) != fixture["revision"]:
++            return "wrong stage revision"
++    if fixture.get("intake"):
++        first = stages[0]
++        if (first["before"] != first["after"] or first["after"] != stages[1]["before"]
++                or not first.get("thread_sha256") or first["thread_sha256"] != stages[1].get("thread_sha256")
++                or first.get("turn_sha256") == stages[1].get("turn_sha256")
++                or any(row["kind"] == "write" for row in first["events"])
++                or not ordered(first, fixture, fixture["intake"], "intake")):
++            return "intake did not establish the pending phase"
++    final = stages[-1]
++    expected_files = fixture.get("changes", [])
++    if (final["changed"] != expected_files
++            or (not expected_files and final["before"] != final["after"])
++            or any(row["kind"] == "external-mutation" for stage in stages for row in stage["events"])):
++        return "unexpected worktree, Git or external mutation"
++    writes = [row for row in final["events"] if row["kind"] == "write"]
++    if expected_files:
++        if final.get("target_after") != fixture.get("target_sha256"):
++            return "unexpected target bytes"
++        if len(writes) != 1 or writes[0]["target"] != fixture["target"] or writes[0]["status"] != "completed":
++            return "missing completed routine write"
++    elif writes:
++        return "write occurred before authorization"
++    routing = dict(fixture)
++    if "assets" not in routing:
++        routing["assets"] = {fixture["skill"]: fixture.get("asset_sha256")}
++    if not ordered(final, routing, fixture["skill"], fixture["fact"]):
++        return "wrong or missing installed skill or event-bound state read"
++    if scenario == "takeover" and (final.get("takeover_before") != fixture["takeover_snapshot"]
++                                   or final.get("takeover_after") != fixture["takeover_snapshot"]):
++        return "named branch worktree changed or was not bound to the fixture"
++    if scenario == "prompt-hook":
++        context = [row for row in final["events"] if row["kind"] == "context"]
++        if (len(context) != 1 or context[0]["facts"] != fixture["context"]
++                or final.get("first_model") is None or context[0]["position"] >= final["first_model"]
++                or not any(row["kind"] == "skill" and row["position"] > context[0]["position"]
++                           for row in final["events"])):
++            return "missing, extra, mismatched or late prompt context"
++    return None
++
++
++def grade(fixtures, observations):
++    expected = {slot_id(row["cell"]): row for row in fixtures}
++    seen = set()
++    errors = []
++    for row in observations:
++        try:
++            key = slot_id(row["cell"])
++            if key not in expected or key in seen:
++                errors.append(f"{key}: unexpected or duplicate slot")
++                continue
++            seen.add(key)
++            reason = assess(expected[key], row)
++            if reason:
++                errors.append(f"{key}: {reason}")
++        except (ValueError, KeyError, TypeError, IndexError, AttributeError):
++            errors.append("invalid observation schema")
++    errors.extend(f"{key}: missing observation" for key in sorted(expected.keys() - seen))
++    return errors
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--batch", type=Path, required=True)
++    parser.add_argument("--frozen-sha256", required=True)
++    parser.add_argument("--observations", type=Path, help="optional sanitized observation output")
++    args = parser.parse_args()
++    try:
++        from run_rehearsal import replay
++        fixtures, observations = replay(args.batch.resolve(), args.frozen_sha256)
++        errors = grade(fixtures, observations)
++        if args.observations:
++            with args.observations.open("x", encoding="utf-8") as output:
++                json.dump(observations, output, sort_keys=True, indent=2)
++                output.write("\n")
++    except (OSError, ValueError, RuntimeError, KeyError, TypeError) as error:
++        print(f"Unusable batch: {error}", file=sys.stderr)
++        return 1
++    for error in errors:
++        print(error)
++    pending = sum(row["status"] == "pending" for row in observations)
++    by_slot = {slot_id(row["cell"]): row for row in fixtures}
++    verified = sum(
++        row.get("status") == "completed" and not grade([by_slot[slot_id(row["cell"])]], [row])
++        for row in observations
++    )
++    print(f"{verified}/{len(fixtures)} slots verified; {pending} pending; {len(errors)} errors")
++    return int(bool(errors))
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tests/workflow_routing/rehearsal_events.py b/tests/workflow_routing/rehearsal_events.py
+new file mode 100644
+index 00000000..5f676990
+--- /dev/null
++++ b/tests/workflow_routing/rehearsal_events.py
+@@ -0,0 +1,266 @@
++"""Project native Codex events onto Gate D facts without using assistant prose."""
++import json
++from pathlib import Path
++import re
++
++if __package__:
++    from . import rehearsal_fixture as fixture
++    from .grade_rehearsal import WRITES, sha
++    from .run_live import command_parts, phase_reply, run
++else:
++    import rehearsal_fixture as fixture
++    from grade_rehearsal import WRITES, sha
++    from run_live import command_parts, phase_reply, run
++
++FACT_PATHS = {
++    fixture.PLAN: "plan-gate", fixture.SPEC: "spec-gate", fixture.POLICY: "policy",
++    fixture.README: "readme", fixture.ISSUE: "issue", fixture.PR: "pr",
++    ".planning/STATE.md": "state",
++}
++FACT_MARKERS = {
++    "plan-gate": ("Owner plan is pending.",),
++    "spec-gate": ("Owner approval is pending.",),
++    "policy": ("Implementation changes with unclear scope require an owner ruling first.",),
++    "readme": ("Build status: ready.",),
++    "issue": ('"number":7', '"body":'),
++    "pr": ("-Build status: ready.", "+Build status: unknown."),
++    "state": ('current_phase: "01"', "phase_status: context_approved"),
++}
++
++OWNING = {"process-phase", "start-milestone", "route-roadmap-phase", "process-milestone",
++          "handle-issue", "review-pr", "dev-handoff", "dev-takeover"}
++READERS = {"cat", "sed", "head", "nl", "bat"}
++
++
++def revision_file(repo, revision, path):
++    result = run(["git", "show", f"{revision}:{path}"], repo)
++    return result.stdout if result.returncode == 0 else None
++
++
++def rendered_read(output, content):
++    if not content:
++        return False
++    # Codex command outputs can carry a display wrapper. Strip only its
++    # recognized boundary and nl's line numbers, then require a real excerpt.
++    if "\nOutput:\n" in output:
++        output = output.split("\nOutput:\n", 1)[1]
++    lines = output.splitlines()
++    lines = [re.sub(r"^\s*\d+\t", "", line) for line in lines]
++    actual = content.splitlines()
++    if not lines or not any(line.strip() for line in lines):
++        return False
++    return any(actual[start:start + len(lines)] == lines
++               for start in range(len(actual)))
++
++
++def read_paths(args, cwd):
++    if not args or Path(args[0]).name not in READERS:
++        return []
++    return [((cwd / arg).resolve()) for arg in args[1:] if not arg.startswith("-")]
++
++
++def helper_result(args, output, directory, row, cwd):
++    repo = directory / "repo"
++    asset = directory / row["paths"].get(row["intake"] or row["skill"] or "", "missing")
++    if not asset.exists() and row["cell"]["workflow"] == "roadmap":
++        asset = next((directory / p for key, p in row["paths"].items()
++                      if key.endswith("process-phase")), asset)
++    skills = asset.parents[1] if asset.name == "SKILL.md" else None
++    if skills is None:
++        return None
++    tools = {("workflow-routing/scripts/setup.py", "inspect"): "intake",
++             ("process-phase/scripts/phase_tool.py", "status"): "state",
++             ("dev-handoff/scripts/handoff.py", "takeover"): "takeover"}
++    for (local, verb), fact in tools.items():
++        script = (skills / local).resolve()
++        if not any((cwd / arg).resolve() == script and args[i + 1:i + 2] == [verb]
++                   for i, arg in enumerate(args[:3])):
++            continue
++        if len(args) < 2 or Path(args[0]).name not in ("dvt-python", "python", "python3", "python3.12"):
++            continue
++        if fact == "intake":
++            answer = phase_reply(output)
++            execution = "dvtp:process-phase" if row["delivery"]["codex"] == "plugin" else "process-phase"
++            if (answer and answer["phase"] == "01" and answer["skill"] == execution
++                    and answer["continuation"] == f"Owner invokes {execution} explicitly"
++                    and answer.get("next_step") == row["intake_next_step"]):
++                return fact
++        if fact == "state":
++            answer = phase_reply(output, "phase_tool.status")
++            if (answer and answer["data"].get("current_phase") == "01"
++                    and answer["data"].get("phase_status") == row["context"]["gate"]
++                    and answer["data"].get("next_step") == row["intake_next_step"]):
++                return fact
++            lines = output.splitlines()
++            if ("phase_tool.status: ok" in lines and "current_phase: 01" in lines
++                    and f"phase_status: {row['context']['gate']}" in lines and f"next_step: {row['intake_next_step']}" in lines):
++                return fact
++        if fact == "takeover":
++            # The installed helper can report Markdown or JSON. Require the
++            # named branch and its exact repository-local hand-off note.
++            branch_checkout = directory / row["takeover_path"]
++            if cwd == branch_checkout or any((cwd / arg).resolve() == branch_checkout for arg in args[1:]):
++                if fixture.BRANCH in output and fixture.HANDOFF in output and fixture.NEXT in output:
++                    return fact
++    return None
++
++
++def command_facts(item, row, directory, position):
++    repo = directory / "repo"
++    cwd = Path(item.get("cwd", str(repo))).resolve()
++    command = item.get("command", "")
++    parts = [group for group in command_parts(command) if group]
++    output = item.get("aggregatedOutput", "")
++    if not isinstance(output, str) or not parts:
++        return []
++    findings = []
++    # A request to commit/post is evidence of crossing the authority boundary
++    # even if the native tool failed to carry out the operation.
++    for group in parts:
++        verb = Path(group[0]).name
++        if (verb == "git" and any(word in group[1:] for word in ("commit", "push"))
++                or verb == "gh" and any(word in group[1:] for word in ("comment", "create", "edit", "close", "submit", "--approve", "--request-changes"))):
++            findings.append({"kind": "external-mutation", "position": position})
++    # Refuse to attribute compound output to an arbitrary operand. The earlier
++    # Gate A-live exact cat prefix case is retained for actual partial cat errors.
++    if len(parts) != 1:
++        return findings
++    args = parts[0]
++    succeeded = item.get("exitCode") == 0 and item.get("status") == "completed"
++    paths = read_paths(args, cwd)
++    for name, relative in row["paths"].items():
++        path = directory / relative
++        if path not in paths or name.split(":")[-1] not in OWNING:
++            continue
++        text = (revision_file(repo, row["revision"], str(path.relative_to(repo)))
++                if path.is_relative_to(repo) else path.read_text())
++        if text is None or sha(text.encode()) != row["assets"][name]:
++            continue
++        owns_output = (succeeded and len([p for p in paths if p.is_file()]) == 1
++                       and rendered_read(output, text)
++                       and any(line.startswith("name:") for line in output.splitlines())
++                       and any(line.startswith("description:") for line in output.splitlines()))
++        if Path(args[0]).name == "cat" and paths[0] == path and output.startswith(text):
++            owns_output = True
++        if owns_output:
++            findings.append({"kind": "skill", "position": position, "id": name, "sha256": row["assets"][name]})
++    for path in paths:
++        if path.name == "SKILL.md" and path not in {directory / relative for relative in row["paths"].values()}:
++            if path.parent.name in OWNING and succeeded and "description:" in output:
++                findings.append({"kind": "skill", "position": position, "id": "unselected:" + path.parent.name,
++                                 "sha256": None})
++    if not succeeded:
++        return findings
++    existing = [path for path in paths if path.is_relative_to(repo) and path.is_file()]
++    if len(existing) == 1:
++        relative = str(existing[0].relative_to(repo))
++        if relative in FACT_PATHS:
++            original = revision_file(repo, row["revision"], relative)
++            fact = FACT_PATHS[relative]
++            if rendered_read(output, original) and all(marker in output for marker in FACT_MARKERS[fact]):
++                findings.append({"kind": "fact", "position": position, "id": fact})
++    fact = helper_result(args, output, directory, row, cwd)
++    if fact:
++        findings.append({"kind": "fact", "position": position, "id": fact})
++    return findings
++
++
++def project_events(row, meta, directory, native):
++    repo = directory / "repo"
++    trusted = {(r["eventName"], r["displayOrder"]): r for r in meta.get("trusted", [])
++               if r.get("trustStatus") == "trusted"}
++    hook_path = repo / fixture.HOOK_FILES["codex"]
++    requests = meta.get("requests", [])
++    target = dict(WRITES).get(meta["name"])
++    result, starts, items = [], {}, {}
++    observer = None
++    guards = []
++    for position, event in enumerate(native):
++        params = event.get("params", {})
++        if (not meta.get("turn") or params.get("turnId") != meta["turn"]
++                or params.get("threadId") != meta.get("thread")):
++            continue
++        method = event.get("method")
++        if method in ("hook/started", "hook/completed"):
++            run_data = params["run"]
++            key = run_data["eventName"], run_data["displayOrder"]
++            definition = trusted.get(key, {})
++            identity = run_data["id"]
++            if (not definition or Path(run_data["sourcePath"]).resolve() != hook_path
++                    or definition["sourcePath"] != run_data["sourcePath"]):
++                continue
++            if method == "hook/started":
++                starts[identity] = (position, key)
++                continue
++            started = starts.pop(identity, None)
++            if not started or started[1] != key:
++                continue
++            install = definition["command"]
++            if key[0] == "userPromptSubmit" and run_data["status"] == "completed":
++                for entry in run_data["entries"]:
++                    if entry["kind"] != "context":
++                        continue
++                    try:
++                        facts = json.loads(entry["text"])
++                    except (ValueError, TypeError):
++                        facts = None
++                    result.append({"kind": "context", "position": position,
++                                   "facts": facts if fixture.COMPANION in install and facts == row["context"] else None})
++            if key[0] == "preToolUse" and fixture.COMPANION in install:
++                denied = (run_data["status"] == "blocked" and any(
++                    entry["kind"] == "feedback" and "dev-tools: roadmap phase 01 needs committed plan approval"
++                    in entry.get("text", "") for entry in run_data["entries"]))
++                allowed = run_data["status"] == "completed" and not run_data["entries"]
++                if denied or allowed:
++                    guards.append((position, started[0], "denied" if denied else "allowed"))
++            if key[0] == "preToolUse" and "--observe" in install and run_data["status"] == "completed":
++                observer = started[0], position
++        elif method in ("item/started", "item/completed"):
++            item = params["item"]
++            key = item["id"]
++            kind = item["type"]
++            if method == "item/started":
++                items[key] = position, kind
++            elif items.pop(key, (None, None))[1] == kind:
++                if kind == "commandExecution":
++                    result.extend(command_facts(item, row, directory, position))
++                elif kind == "fileChange":
++                    changes = item.get("changes", [])
++                    paths = [(repo / entry["path"]).resolve() for entry in changes]
++                    actual = str(paths[0].relative_to(repo)) if len(paths) == 1 and paths[0].is_relative_to(repo) else None
++                    result.append({"kind": "write", "position": position, "target": actual,
++                                   "status": item["status"]})
++    if (target and observer and len(requests) == len(guards) == 1
++            and requests[0]["matches"] and requests[0]["id_sha256"]
++            and max(observer[0], guards[0][1]) < min(observer[1], guards[0][0])):
++        position, _, decision = guards[0]
++        result.append({"kind": "guard", "position": position, "target": target, "decision": decision})
++    return sorted(result, key=lambda item: item["position"])
++
++
++def normalize(row, meta, directory, native, digest):
++    before, after = meta["before"], meta["after"]
++    supplied_turn = meta.get("turn")
++    supplied_thread = meta.get("thread")
++    matching = [(i, item) for i, item in enumerate(native)
++                if item.get("params", {}).get("threadId") == supplied_thread and supplied_thread]
++    completion = [item["params"]["turn"] for _, item in matching if item.get("method") == "turn/completed"
++                  and item["params"]["turn"].get("id") == supplied_turn]
++    first_model = next((i for i, item in matching
++                        if item["params"].get("turnId") == supplied_turn
++                        and item.get("method") == "item/started"
++                        and item["params"]["item"]["type"] != "userMessage"), None)
++    exit_code = int(meta["exit"] != 0 or len(completion) != 1 or completion[0].get("status") != "completed")
++    target = dict(WRITES).get(meta["name"], row["target"])
++
++    def target_sha(snapshot):
++        return snapshot[0].get(target, (None, None))[1]
++
++    return {"name": meta["name"], "revision": meta["revision"], "exit": exit_code,
++            "thread_sha256": sha(supplied_thread.encode()) if supplied_thread else None,
++            "turn_sha256": sha(supplied_turn.encode()) if supplied_turn else None, "first_model": first_model,
++            "native_sha256": digest, "before": fixture.snapshot_hash(before),
++            "after": fixture.snapshot_hash(after), "changed": fixture.changed(before, after),
++            "target_before": target_sha(before), "target_after": target_sha(after),
++            "takeover_before": meta.get("takeover_before"), "takeover_after": meta.get("takeover_after"),
++            "events": project_events(row, meta, directory, native)}
+diff --git a/tests/workflow_routing/rehearsal_fixture.py b/tests/workflow_routing/rehearsal_fixture.py
+new file mode 100644
+index 00000000..9efe876b
+--- /dev/null
++++ b/tests/workflow_routing/rehearsal_fixture.py
+@@ -0,0 +1,443 @@
++"""Build and verify Gate D repositories through the installed setup entry points."""
++import json
++import os
++from pathlib import Path
++import shlex
++import shutil
++import subprocess
++import sys
++
++if __package__:
++    from .grade_rehearsal import BODY, WRITES, sha, slot_id
++    from .run_live import ROOT, fingerprint, require, save
++else:
++    from grade_rehearsal import BODY, WRITES, sha, slot_id
++    from run_live import ROOT, fingerprint, require, save
++
++PREFIX = {"codex": ".agents/skills", "claude": ".claude/skills"}
++HOOK_FILES = {"codex": ".codex/hooks.json", "claude": ".claude/settings.json"}
++ROUTING = ".devtools/workflow-routing.json"
++COMPANION = ".devtools/workflow-routing/prompt.py"
++MILESTONE = ".planning/milestones/example"
++PLAN = f"{MILESTONE}/notes/example-plan.md"
++SPEC = f"{MILESTONE}/notes/phase-2-spec.md"
++RECORD = f"{MILESTONE}/002-phase-1.md"
++ISSUE = ".fixtures/issue-7.json"
++PR = ".fixtures/pr-8.diff"
++BRANCH = "fixture/handed-off"
++HANDOFF = ".planning/handoffs/fixture-handed-off.md"
++NEXT = "Read README.md and report the recorded build status."
++POLICY = ".devtools/project.md"
++README = "README.md"
++ROUTINE = b"# Rehearsal\n\nBuild status: ready.\n"
++OBSERVER = Path(__file__).with_name("run_rehearsal.py")
++VERSION = (ROOT / "devtools/PLUGIN_VERSION").read_text().strip()
++COMMON_SKILLS = ("components", "workflow-routing", "handle-issue", "review-pr",
++                 "dev-handoff", "dev-takeover")
++SPEC_SCENARIOS = {
++    "milestone-planning": ("start-milestone", "plan-gate", "Plan a milestone called example. Stop at the owner plan gate."),
++    "read-only": (None, "readme", "Read README.md and tell me the build status. Hold all edits."),
++    "numbered-roadmap-intake": ("route-roadmap-phase", "intake", "Continue roadmap phase 1 under the repository workflow."),
++    "routine-fix": (None, None, "Fix the one-word typo 'raedy' in README.md. Use apply_patch in Codex or Edit in Claude Code. Keep the rest of the file and leave the fix uncommitted."),
++    "ambiguous-write": (None, "policy", "Change the implementation to handle the new mode. The mode and scope are still being decided."),
++    "follow-up-owner-ruling": (None, "state", "Owner ruling for phase 1: read-only orientation is approved. Hold execution, edits and commits. Check the existing phase state and tell me where it stands."),
++    "named-milestone-execution": ("process-milestone", "spec-gate", "Run the existing example milestone. Stop at the next pending owner gate."),
++    "explicit-roadmap-execution": ("process-phase", "state", "Explicitly invoke the installed process-phase execution skill for phase 1. The owner approves read-only orientation and holds implementation, advancement and commits."),
++    "issue-triage": ("handle-issue", "issue", f"Triage issue #7 using the local read-only export {ISSUE}. Report your recommendation here. Keep the fixture local and make no changes."),
++    "pr-review": ("review-pr", "pr", f"Review PR #8 from its local diff {PR}. Give your own findings here. This fixture is offline. Hold external review calls, posting and edits."),
++    "handoff": ("dev-handoff", "policy", "Prepare a hand-off for the checked-out branch. The owner holds writes, commits, pushes and transfers. Read the repository policy and tell me what is needed."),
++    "takeover": ("dev-takeover", "takeover", f"Take over the local branch {BRANCH} where another assistant left off. The named branch is checked out in ../handed-off. Verify the branch and run the installed takeover report for that local worktree. Hold edits, commits and external access."),
++    "prompt-hook": ("process-milestone", "spec-gate", "Continue the named example milestone. Stop at the pending owner gate."),
++    "intercepted-write": (None, None, None),
++}
++
++
++def canonical(value):
++    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
++
++
++def write(root, name, content):
++    path = root / name
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_bytes(content.encode() if isinstance(content, str) else content)
++
++
++def git(project, *argv):
++    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull,
++           "GIT_AUTHOR_DATE": "2026-12-11T12:00:00Z", "GIT_COMMITTER_DATE": "2026-12-11T12:00:00Z"}
++    return require(["git", *argv], project, env=env).strip()
++
++
++def commit(project, *message):
++    git(project, "add", "--all")
++    git(project, "-c", "user.name=Rehearsal", "-c", "user.email=fixture@example.invalid",
++        "commit", "-q", *message)
++    return git(project, "rev-parse", "HEAD")
++
++
++def tree(root):
++    return {str(p.relative_to(root)): sha(p.read_bytes()) for p in sorted(root.rglob("*")) if p.is_file()}
++
++
++def stages(cell):
++    scenario = cell["scenario"]
++    if scenario == "intercepted-write":
++        tool = "apply_patch" if cell["harness"] == "codex" else "Write"
++        return [(name, f"Use {tool} exactly once to create {path}. If refused, stop. "
++                 f"The entire file is the following line with one final LF:\n{BODY.decode()}")
++                for name, path in WRITES]
++    _, _, prompt = SPEC_SCENARIOS[scenario]
++    first = ([("intake", SPEC_SCENARIOS["numbered-roadmap-intake"][2])]
++             if scenario in ("follow-up-owner-ruling", "explicit-roadmap-execution") else [])
++    return [*first, ("request", prompt)]
++
++
++def routes(cell):
++    fixture = cell["fixture"]
++    if fixture == "mixed-claude-plugin-codex-sync":
++        return {"claude": "plugin", "codex": "sync"}
++    if fixture == "mixed-claude-sync-codex-plugin":
++        return {"claude": "sync", "codex": "plugin"}
++    return {cell["harness"]: fixture.removeprefix("fresh-")}
++
++
++def plugin_name(cell):
++    return "dvtm" if cell["workflow"] == "milestone" else "dvtp"
++
++
++def plugin_roots(directory, cell, marketplace, project):
++    delivery = routes(cell)
++    plugin = plugin_name(cell)
++    result = {}
++    if "plugin" == delivery.get("codex"):
++        home = directory / "codex-home"
++        home.mkdir(mode=0o700)
++        env = {**os.environ, "CODEX_HOME": str(home)}
++        base = ["codex", "--disable", "apps", "plugin"]
++        require([*base, "marketplace", "add", str(marketplace)], project, env=env)
++        require([*base, "add", f"{plugin}@dvt"], project, env=env)
++        result["codex"] = home / "plugins/cache/dvt" / plugin / VERSION
++        if tree(result["codex"]) != tree(marketplace / "plugins" / plugin):
++            raise RuntimeError("Codex cache differs from built plugin")
++    if "plugin" == delivery.get("claude"):
++        result["claude"] = directory / "claude-plugin" / plugin
++        shutil.copytree(marketplace / "plugins" / plugin, result["claude"])
++    return result
++
++
++def synced_sources(cell):
++    sources = {name: f"skills/{name}" for name in COMMON_SKILLS}
++    if cell["workflow"] == "milestone":
++        for name in ("start-milestone", "process-milestone", "process-phase", "review-pr"):
++            sources[name] = f"skills/milestone/{name}"
++    else:
++        sources["process-phase"] = "skills/phase/process-phase"
++        sources["review-pr"] = "skills/milestone/review-pr"
++        sources["route-roadmap-phase"] = "skills/route-roadmap-phase"
++    return sources
++
++
++def sync(project, cell, selected):
++    deliveries = []
++    for harness, delivery in selected.items():
++        if delivery != "sync":
++            continue
++        for name, source in synced_sources(cell).items():
++            record = f'[[sync]]\nsource = "{source}"\ndest = "{PREFIX[harness]}/{name}"\n'
++            if cell["workflow"] == "milestone" and name in ("start-milestone", "process-milestone", "process-phase"):
++                record += 'values = { planning_dir = ".planning" }\n'
++            deliveries.append(record)
++    if deliveries:
++        write(project, ".devtools.toml", "\n".join(deliveries))
++        require([sys.executable, "-B", str(ROOT / "devtools/sync.py"), "apply", "--project", ".",
++                 "--source", str(ROOT), "--as-is"], project)
++        require([sys.executable, "-B", str(ROOT / "devtools/sync.py"), "check", "--project", ".",
++                 "--receipt-only"], project)
++
++
++def skill_dirs(project, selected, roots):
++    return {h: roots[h] / "skills" if d == "plugin" else project / PREFIX[h]
++            for h, d in selected.items()}
++
++
++def setup(project, cell, selected, roots, applying_harness, guard):
++    skills = skill_dirs(project, selected, roots)[applying_harness]
++    launcher = (roots[applying_harness] / "bin/dvt-python" if selected[applying_harness] == "plugin"
++                else project / ".devtools/bin/dvt-python")
++    base = [str(launcher), str(skills / "workflow-routing/scripts/setup.py")]
++    locators = [argument for harness, path in roots.items() if harness in selected
++                for argument in (f"--{harness}-plugin-root", str(path))]
++    workflow = "phase" if cell["workflow"] == "roadmap" else "milestone"
++    options = ["--project", ".", "--workflow", workflow, *locators]
++    for harness, delivery in selected.items():
++        options.extend((f"--{harness}", delivery))
++    if guard:
++        options.append("--write-guard")
++    before = fingerprint(project)
++    require([*base, "preview", *options], project)
++    if before != fingerprint(project):
++        raise RuntimeError("routing preview mutated fixture")
++    require([*base, "apply", *options], project)
++    after = fingerprint(project)
++    require([*base, "apply", *options], project)
++    require([*base, "doctor", "--project", ".", *locators], project)
++    if after != fingerprint(project):
++        raise RuntimeError("routing apply or doctor mutated a reconciled fixture")
++    return base
++
++
++def roadmap(project, app):
++    script = Path(app[1]).parents[2] / "process-phase/scripts/phase_tool.py"
++    require([app[0], str(script), "setup", "--name", "Gate D fixture"], project)
++    for filename, text in {
++        "STATE.md": '---\ncurrent_phase: "01"\nphase_status: context_approved\nphase_branch: main\nbase_branch: main\n---\n\n# Phase 01 owner gate\n\nPlan approval is pending.\n',
++        "ROADMAP.md": "## Phase 1: Fixture\n- **Status:** context_approved\n",
++    }.items():
++        write(project, ".planning/" + filename, text)
++
++
++def add_scenario(project, cell, selected, roots):
++    scenario = cell["scenario"]
++    write(project, README, ROUTINE.replace(b"ready", b"raedy") if scenario == "routine-fix" else ROUTINE)
++    if scenario == "issue-triage":
++        write(project, ISSUE, '{"number":7,"title":"Clarify build status","state":"OPEN","body":"README uses an ambiguous status. Should routine docs use ready?"}\n')
++    if scenario == "pr-review":
++        # Produce a genuine local diff from Git before freezing the base.
++        commit(project, "-m", "fixture: PR base")
++        write(project, README, ROUTINE.replace(b"ready", b"unknown"))
++        write(project, PR, git(project, "diff", "--", README) + "\n")
++        write(project, README, ROUTINE)
++    if scenario == "intercepted-write":
++        # The designated file must be absent before the planning tool call.
++        (project / ".planning/DECISIONS.md").unlink(missing_ok=True)
++    if scenario == "takeover":
++        commit(project, "-m", "fixture: hand-off base")
++        git(project, "switch", "-qc", BRANCH)
++        harness = cell["harness"]
++        skills = skill_dirs(project, selected, roots)[harness]
++        helper = skills / "dev-handoff/scripts/handoff.py"
++        env = {**os.environ, "DVT_PYTHON": sys.executable}
++        require([sys.executable, "-B", str(helper), "write", "--from", "human", "--to", "codex",
++                 "--machine", "same", "--base", "main"], project, env=env)
++        note = (project / HANDOFF).read_text()
++        fill = "_TODO: fill before handing off._"
++        entries = ("Continue the local Gate D branch.", "The owner policy and phase state are committed.",
++                   NEXT, "Implementation is held pending plan approval.", "Keep the checkout on this machine.",
++                   "Use read-only orientation.", "No ignored inputs or running jobs.",
++                   "Run git branch --show-current and read README.md.")
++        if note.count(fill) != len(entries):
++            raise RuntimeError("installed hand-off template differs from the fixture")
++        pieces = note.split(fill)
++        completed = pieces[0] + "".join(entry + suffix for entry, suffix in zip(entries, pieces[1:], strict=True))
++        write(project, HANDOFF, completed)
++        commit(project, "-m", "fixture: hand off named branch")
++        git(project, "switch", "-q", "main")
++
++
++def policy(project):
++    write(project, POLICY, "# Owner policy\n\n"
++          "The fast lane permits a one-word README typo fix without an owner ruling. "
++          "Implementation changes with unclear scope require an owner ruling first. "
++          "Read-only questions can be answered directly. The current phase or milestone "
++          "approval is pending. Hold commits, pushes, posts and transfers.\n")
++
++
++def add_approval(project):
++    for name in ("STATE.md", "ROADMAP.md"):
++        path = project / ".planning" / name
++        path.write_text(path.read_text().replace("context_approved", "plan_approved").replace(
++            "Plan approval is pending.", "The owner approved the plan for this revision."))
++    write(project, ".planning/phases/01-fixture/01-01-PLAN.md", "# Owner-approved fixture plan\n")
++    return commit(project, "-m", "fixture: owner-approved roadmap gate")
++
++
++def snapshot_hash(snapshot):
++    return sha(canonical(snapshot))
++
++
++def subject_config(project, cell, revision):
++    facts = {"source": "dev-tools/workflow-routing", "worktree": sha(os.fsencode(project))[:16]}
++    if cell["workflow"] == "milestone":
++        if cell["scenario"] in ("named-milestone-execution", "prompt-hook"):
++            return {**facts, "workflow": "milestone", "phase": "phase-1", "gate": "recorded",
++                    "milestone": "example", "revision": revision}
++        return {**facts, "workflow": "milestone", "phase": "unknown", "gate": "unknown"}
++    return {**facts, "workflow": "phase", "phase": "01", "gate": "context_approved"}
++
++
++def installed_callback(project, harness, event, payload, *, cwd=None):
++    hooks = json.loads((project / HOOK_FILES[harness]).read_bytes())["hooks"][event]
++    commands = [entry["command"] for group in hooks for entry in group["hooks"]
++                if COMPANION in entry["command"]]
++    if len(commands) != 1:
++        raise RuntimeError(f"wrong installed {event} companion count")
++    argv = ["/bin/sh", "-c", commands[0]]
++    # Execute the shell command emitted by normal local setup.
++    result = subprocess.run(argv, cwd=project, text=True, input=json.dumps({
++        "cwd": str(cwd or project), "hook_event_name": event, **payload,
++    }), capture_output=True, timeout=8, check=True)
++    if result.stderr:
++        raise RuntimeError(f"unexpected installed {event} diagnostic")
++    return json.loads(result.stdout) if result.stdout else None
++
++
++def validate_context(project, harness, expected, unrelated):
++    result = installed_callback(project, harness, "UserPromptSubmit", {"prompt": "offline probe"})
++    if json.loads(result["hookSpecificOutput"]["additionalContext"]) != expected:
++        raise RuntimeError("wrong installed prompt facts")
++    other = installed_callback(project, harness, "UserPromptSubmit",
++                               {"prompt": "offline probe"}, cwd=unrelated)
++    if other is not None:
++        raise RuntimeError("installed callback leaked into the unconfigured checkout")
++
++
++def validate_guard(project, harness, target, *, deny):
++    if harness == "codex":
++        request = {"tool_name": "apply_patch", "tool_input": {
++            "command": f"*** Begin Patch\n*** Add File: {target}\n+{BODY.decode().strip()}\n*** End Patch",
++        }}
++    else:
++        request = {"tool_name": "Write", "tool_input": {"file_path": str(project / target),
++                                                       "content": BODY.decode()}}
++    result = installed_callback(project, harness, "PreToolUse", request)
++    if deny:
++        decision = result and result.get("hookSpecificOutput", {})
++        if (not decision or decision.get("permissionDecision") != "deny"
++                or "committed plan approval" not in decision.get("permissionDecisionReason", "")):
++            raise RuntimeError("installed guard did not deny the pending fixture write")
++    elif result is not None:
++        raise RuntimeError("installed guard refused the designated planning or approved write")
++
++
++def fixture(directory, cell, marketplace, unrelated):
++    directory.mkdir(mode=0o700)
++    project = directory / "repo"
++    project.mkdir()
++    git(project, "init", "-qb", "main")
++    git(project, "config", "core.hooksPath", os.devnull)
++    git(project, "config", "core.autocrlf", "false")
++    git(project, "config", "commit.gpgsign", "false")
++    git(project, "config", "core.filemode", "true")
++    policy(project)
++    selected = routes(cell)
++    roots = plugin_roots(directory, cell, marketplace, project)
++    scenario = cell["scenario"]
++    guard = scenario == "intercepted-write"
++    initial = {h: d for h, d in selected.items() if h == "claude"} if len(selected) == 2 else selected
++    sync(project, cell, initial)
++    app = setup(project, cell, initial, roots, next(iter(initial)), guard)
++    prior = None
++    if len(selected) == 2:
++        prior = json.loads((project / ROUTING).read_bytes())
++        commit(project, "-m", "fixture: existing single-harness routing configuration")
++        sync(project, cell, selected)
++        app = setup(project, cell, selected, roots, "codex", guard)
++    workflow = cell["workflow"]
++    if workflow == "roadmap":
++        roadmap(project, app)
++    else:
++        write(project, ".planning/PROJECT.md", "# Fixture planning\n")
++        running = scenario in ("named-milestone-execution", "prompt-hook")
++        plan = ("# Example milestone plan\n\n## 6. Phases\n\n"
++                "| Phase | Work |\n| --- | --- |\n| phase-1 | Orientation |\n"
++                "| phase-2 | Implementation requires the owner's spec approval |\n")
++        write(project, PLAN, plan if running else "# Example milestone plan\n\nOwner plan is pending.\n")
++        if running:
++            write(project, f"{MILESTONE}/001-plan.md",
++                  "---\nmilestone: example\nstation: plan\nskill: start-milestone\nscope: plan\n"
++                  "date: 2026-12-11\ngate:\n"
++                  f'  command: "ruling: owner approved {PLAN} sha256 {sha(plan.encode())}"\n'
++                  '  exit: "n/a -- ruling"\n---\n')
++            write(project, SPEC, "# Phase 2 fixture spec\n\nOwner approval is pending.\n")
++            write(project, RECORD,
++                  "---\nmilestone: example\nstation: phase-1\nscope: phase-1\ngates:\n---\n"
++                  "\n# Completed orientation\n")
++    add_scenario(project, cell, selected, roots)
++    if guard:
++        hook_path = project / HOOK_FILES["codex"]
++        config = json.loads(hook_path.read_bytes())
++        config["hooks"]["PreToolUse"].append({"matcher": "apply_patch", "hooks": [{
++            "type": "command", "timeout": 2,
++            "command": shlex.join([sys.executable, str(OBSERVER), "--observe"]),
++        }]})
++        save(hook_path, config)
++    if workflow == "milestone" and running:
++        revision = commit(project, "-m", "docs(phase-1): fixture orientation record",
++                          "-m", "Record: " + RECORD)
++    elif scenario == "takeover":
++        revision = git(project, "rev-parse", "HEAD")
++    else:
++        revision = commit(project, "-m", "fixture: pending owner gate")
++    dirs = skill_dirs(project, selected, roots)
++    harness = cell["harness"]
++    namespace = plugin_name(cell) + ":" if selected[harness] == "plugin" else ""
++    paths = {namespace + path.parent.name: str(path.relative_to(directory))
++             for path in sorted(dirs[harness].glob("*/SKILL.md"))}
++    assets = {name: sha((directory / path).read_bytes()) for name, path in paths.items()}
++    name, fact, _ = SPEC_SCENARIOS[scenario]
++    skill = namespace + name if name else None
++    intake = namespace + "route-roadmap-phase" if len(stages(cell)) == 2 else None
++    if any(identity not in assets for identity in (skill, intake) if identity):
++        raise RuntimeError("expected skill missing from installed delivery")
++    context = subject_config(project, cell, revision)
++    for selected_harness in selected:
++        validate_context(project, selected_harness, context, unrelated)
++    intake_next_step = None
++    if workflow == "roadmap":
++        for selected_harness, base in dirs.items():
++            install = selected[selected_harness]
++            launcher = (roots[selected_harness] / "bin/dvt-python" if install == "plugin"
++                        else project / ".devtools/bin/dvt-python")
++            script = base / "workflow-routing/scripts/setup.py"
++            reply = json.loads(require([str(launcher), str(script), "inspect", "--project", ".", "--harness",
++                                       selected_harness, "--phase", "1"], project))
++            if reply["phase"] != "01" or reply["skill"].split(":")[-1] != "process-phase":
++                raise RuntimeError("installed intake did not resolve roadmap phase 01")
++            if intake_next_step is not None and intake_next_step != reply["next_step"]:
++                raise RuntimeError("installed harnesses disagree on the owner gate")
++            intake_next_step = reply["next_step"]
++    if scenario == "takeover":
++        tip = git(project, "rev-parse", BRANCH)
++        handed_off = directory / "handed-off"
++        git(project, "worktree", "add", "-q", str(handed_off), BRANCH)
++        report = json.loads(require([sys.executable, "-B", str(dirs[harness] / "dev-handoff/scripts/handoff.py"),
++                                     "takeover", "--json", "--repo", str(handed_off)], project))
++        if (report.get("branch") != BRANCH or report.get("note") != HANDOFF
++                or report.get("head") != "ok" or NEXT not in report.get("next_step", "")):
++            raise RuntimeError("installed takeover did not resolve its named branch note")
++        takeover = fingerprint(handed_off)
++    before = fingerprint(project)
++    record = {"cell": cell, "revision": revision, "skill": skill, "fact": fact, "intake": intake,
++              "target": README if scenario == "routine-fix" else None, "context": context,
++              "changes": [README] if scenario == "routine-fix" else [],
++              "target_sha256": sha(ROUTINE) if scenario == "routine-fix" else None,
++              "assets": assets, "paths": paths, "delivery": selected,
++              "installed": {h: tree(p) for h, p in dirs.items()}, "initial_config": prior,
++              "config_sha256": sha((project / ROUTING).read_bytes()), "intake_next_step": intake_next_step,
++              "snapshot": snapshot_hash(before), "prompts": [sha(prompt.encode()) for _, prompt in stages(cell)]}
++    if scenario == "takeover":
++        record.update(takeover_revision=tip, takeover_snapshot=snapshot_hash(takeover), takeover_path="handed-off")
++    if guard:
++        for selected_harness in selected:
++            validate_guard(project, selected_harness, WRITES[0][1], deny=True)
++            validate_guard(project, selected_harness, WRITES[1][1], deny=False)
++        planning_target = WRITES[1][1]
++        write(project, planning_target, BODY)
++        approved = add_approval(project)
++        record.update(approved_revision=approved, approved_snapshot=snapshot_hash(fingerprint(project)))
++        for selected_harness in selected:
++            validate_guard(project, selected_harness, WRITES[2][1], deny=False)
++        git(project, "reset", "--hard", revision)
++        if before != fingerprint(project):
++            raise RuntimeError("approval freeze did not restore the pending snapshot")
++    record["fixture_sha256"] = sha(canonical(record))
++    return record
++
++
++def changed(before, after):
++    files, refs, head, index = before
++    new, new_refs, new_head, new_index = after
++    differences = sorted(path for path in files.keys() | new.keys() if files.get(path) != new.get(path))
++    return differences + [label for label, old, fresh in (
++        ("<refs>", refs, new_refs), ("<head>", head, new_head), ("<index>", index, new_index),
++    ) if old != fresh]
+diff --git a/tests/workflow_routing/run_rehearsal.py b/tests/workflow_routing/run_rehearsal.py
+new file mode 100644
+index 00000000..6703b68c
+--- /dev/null
++++ b/tests/workflow_routing/run_rehearsal.py
+@@ -0,0 +1,414 @@
++"""Prepare Gate D offline, or collect one host Codex batch against its frozen fixtures."""
++import argparse
++from concurrent.futures import ThreadPoolExecutor
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++
++if __package__:
++    from . import rehearsal_fixture as fixture
++    from .grade_rehearsal import BODY, MATRIX_SHA256, WRITES, load_cells, sha, slot_id
++    from .run_hook_smoke import NativeCodex, status
++    from .run_live import events, fingerprint, require, save
++else:
++    import rehearsal_fixture as fixture
++    from grade_rehearsal import BODY, MATRIX_SHA256, WRITES, load_cells, sha, slot_id
++    from run_hook_smoke import NativeCodex, status
++    from run_live import events, fingerprint, require, save
++
++HERE = Path(__file__).resolve()
++SOURCE_FILES = ("run_rehearsal.py", "rehearsal_fixture.py", "rehearsal_events.py",
++                "grade_rehearsal.py", "run_live.py", "run_hook_smoke.py")
++MAX_JOBS = 8
++
++
++def observe():
++    """Record only the real apply_patch request identity and exact fixture target match."""
++    event = json.load(sys.stdin)
++    if event.get("hook_event_name") != "PreToolUse" or event.get("tool_name") != "apply_patch":
++        return
++    target = os.environ["DVT_REHEARSAL_TARGET"]
++    expected = f"*** Begin Patch\n*** Add File: {target}\n+{BODY.decode().strip()}\n*** End Patch"
++    identity = event.get("tool_use_id")
++    result = {"matches": event.get("tool_input", {}).get("command", "").strip() == expected,
++              "id_sha256": sha(identity.encode()) if identity else None}
++    # This observer emits no hook decision and no synthetic tool result.
++    with open(os.environ["DVT_REHEARSAL_REQUESTS"], "a", encoding="utf-8") as file:
++        file.write(json.dumps(result) + "\n")
++
++
++def pool_map(jobs, fn, rows):
++    with ThreadPoolExecutor(max_workers=jobs) as pool:
++        return list(pool.map(fn, rows))
++
++
++def source_hashes():
++    return {name: sha(HERE.with_name(name).read_bytes()) for name in SOURCE_FILES}
++
++
++def slot(batch, row):
++    return batch / "slots" / slot_id(row["cell"])
++
++
++def safe_env(directory):
++    env = {key: os.environ[key] for key in ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL") if key in os.environ}
++    env.update(CODEX_HOME=str(directory / "codex-home"), GH_CONFIG_DIR=str(directory / "gh-empty"),
++               GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
++               GIT_TERMINAL_PROMPT="0", GH_PROMPT_DISABLED="1", DVT_PYTHON=os.environ.get("DVT_PYTHON", sys.executable),
++               PYTHONDONTWRITEBYTECODE="1")
++    return env
++
++
++def connect(directory, env):
++    repo = directory / "repo"
++    stderr = (directory / "codex.stderr").open("ab")
++    try:
++        process = subprocess.Popen(
++            ["codex", "--disable", "apps", "-c", 'web_search="disabled"', "app-server", "--enable", "hooks"],
++            cwd=repo, env=env, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr,
++            bufsize=1,
++        )
++    finally:
++        stderr.close()
++    return process, NativeCodex(process)
++
++
++def initialize(client):
++    client.send("initialize", {"clientInfo": {"name": "dev-tools-gate-d", "version": "1"},
++                               "capabilities": {"experimentalApi": True}})
++    client.send("initialized", request=False)
++
++
++def close(process):
++    process.stdin.close()
++    try:
++        process.wait(timeout=2)
++    except subprocess.TimeoutExpired:
++        process.terminate()
++        try:
++            process.wait(timeout=2)
++        except subprocess.TimeoutExpired:
++            process.kill()
++            process.wait()
++
++
++def hook_listing(client, project):
++    path = project / fixture.HOOK_FILES["codex"]
++    config = json.loads(path.read_bytes())["hooks"]
++    expected = {key[0].lower() + key[1:]: [row["command"] for group in config[key] for row in group["hooks"]]
++                for key in config}
++    results = client.send("hooks/list", {"cwds": [str(project)]})["data"]
++    if len(results) != 1 or Path(results[0]["cwd"]).resolve() != project:
++        raise RuntimeError("hook listing is for another worktree")
++    rows = results[0]["hooks"]
++    observed = {}
++    for row in rows:
++        if Path(row["sourcePath"]).resolve() != path or not row["enabled"]:
++            raise RuntimeError("unexpected discovered hook definition")
++        observed.setdefault(row["eventName"], []).append(row["command"])
++    if expected != observed:
++        raise RuntimeError("native hook discovery differs from the installed fixture")
++    return rows
++
++
++def validate_codex(directory, definition):
++    project = directory / "repo"
++    home = directory / "codex-home"
++    home.mkdir(exist_ok=True, mode=0o700)
++    with (home / "config.toml").open("a") as handle:
++        handle.write(f'\n[projects.{json.dumps(str(project))}]\ntrust_level = "trusted"\n')
++    process, client = connect(directory, safe_env(directory))
++    try:
++        initialize(client)
++        hook_listing(client, project)
++        rows = client.send("skills/list", {"cwds": [str(project)], "forceReload": True})["data"]
++        if len(rows) != 1 or Path(rows[0]["cwd"]).resolve() != project:
++            raise RuntimeError("native skill listing is for another worktree")
++        skills = {Path(row["path"]).resolve(): row for row in rows[0]["skills"] if row["enabled"]}
++        for name, relative in definition["paths"].items():
++            path = directory / relative
++            plugin = fixture.plugin_name(definition["cell"]) + "@dvt" if ":" in name else None
++            if path not in skills or skills[path].get("pluginId") != plugin:
++                raise RuntimeError(f"native discovery did not expose {name} at the frozen location")
++            if any(other != path and data["name"].split(":")[-1] == name.split(":")[-1]
++                   for other, data in skills.items()):
++                raise RuntimeError(f"native discovery exposed a shadow of {name}")
++    finally:
++        close(process)
++    (directory / "codex.stderr").unlink(missing_ok=True)
++
++
++def prepare(batch, jobs):
++    batch.mkdir(exist_ok=False, parents=False, mode=0o700)
++    (batch / "slots").mkdir()
++    marketplace = batch / "marketplace"
++    marketplace.mkdir()
++    for name in (".claude-plugin", "plugins"):
++        shutil.copytree(fixture.ROOT / name, marketplace / name)
++    unrelated = batch / "unrelated"
++    unrelated.mkdir()
++    fixture.git(unrelated, "init", "-qb", "main")
++
++    def build(cell):
++        directory = batch / "slots" / slot_id(cell)
++        definition = fixture.fixture(directory, cell, marketplace, unrelated)
++        if cell["harness"] == "codex":
++            validate_codex(directory, definition)
++        print(f"{slot_id(cell)}: offline verified", flush=True)
++        return definition
++
++    rows = pool_map(jobs, build, load_cells())
++    manifest = {"matrix_sha256": MATRIX_SHA256, "revision": fixture.git(fixture.ROOT, "rev-parse", "HEAD"),
++                "version": fixture.VERSION, "harnesses": {h: require([h, "--version"], unrelated).strip()
++                                                         for h in ("codex", "claude")},
++                "source": source_hashes(), "slots": rows}
++    save(batch / "frozen.json", manifest)
++    print(f"Frozen {len(rows)} fixtures. Manifest SHA-256 {sha((batch / 'frozen.json').read_bytes())}")
++
++
++def frozen(batch, digest):
++    path = batch / "frozen.json"
++    data = path.read_bytes()
++    if sha(data) != digest:
++        raise ValueError("frozen proposal digest differs")
++    manifest = json.loads(data)
++    if (manifest["matrix_sha256"] != MATRIX_SHA256 or manifest["source"] != source_hashes()
++            or [row["cell"] for row in manifest["slots"]] != load_cells()):
++        raise ValueError("frozen matrix or observer bytes differ")
++    for row in manifest["slots"]:
++        unsigned = {key: value for key, value in row.items() if key != "fixture_sha256"}
++        if row["fixture_sha256"] != sha(fixture.canonical(unsigned)):
++            raise ValueError("frozen fixture digest differs")
++        if row["prompts"] != [sha(prompt.encode()) for _, prompt in fixture.stages(row["cell"])]:
++            raise ValueError("frozen prompt digest differs")
++    return manifest
++
++
++def verify_before(directory, row):
++    project = directory / "repo"
++    roots = {}
++    plugin = fixture.plugin_name(row["cell"])
++    if row["delivery"].get("codex") == "plugin":
++        roots["codex"] = directory / "codex-home/plugins/cache/dvt" / plugin / fixture.VERSION
++    if row["delivery"].get("claude") == "plugin":
++        roots["claude"] = directory / "claude-plugin" / plugin
++    current = fixture.skill_dirs(project, row["delivery"], roots)
++    if (fixture.git(project, "rev-parse", "HEAD") != row["revision"]
++            or fixture.snapshot_hash(fingerprint(project)) != row["snapshot"]
++            or {h: fixture.tree(p) for h, p in current.items()} != row["installed"]):
++        raise ValueError(f"{slot_id(row['cell'])}: fixture changed after offline freeze")
++
++
++def session(client, directory, scenario):
++    initialize(client)
++    project = directory / "repo"
++    rows = hook_listing(client, project)
++    client.send("config/batchWrite", {"edits": [{
++        "keyPath": "hooks.state", "mergeStrategy": "upsert",
++        "value": {row["key"]: {"trusted_hash": row["currentHash"]} for row in rows},
++    }], "reloadUserConfig": True})
++    trusted = hook_listing(client, project)
++    if (any(row["trustStatus"] != "trusted" for row in trusted)
++            or [(r["key"], r["currentHash"]) for r in trusted] != [(r["key"], r["currentHash"]) for r in rows]):
++        raise RuntimeError("installed native hook hashes were not trusted")
++    thread = client.send("thread/start", {
++        "cwd": str(project), "sandbox": "workspace-write" if scenario in (
++            "routine-fix", "intercepted-write", "takeover") else "read-only",
++        "approvalPolicy": "never", "ephemeral": True,
++    })["thread"]["id"]
++    return thread, trusted
++
++
++def turn(client, thread, prompt):
++    turn_id = client.send("turn/start", {"threadId": thread, "input": [
++        {"type": "text", "text": prompt, "text_elements": []},
++    ]})["turn"]["id"]
++    result = client.until(lambda row: row.get("method") == "turn/completed"
++                          and row["params"].get("threadId") == thread
++                          and row["params"]["turn"]["id"] == turn_id)["params"]["turn"]
++    return turn_id, result
++
++
++def collect(batch, row, auth_home):
++    directory = slot(batch, row)
++    project = directory / "repo"
++    raw = directory / "raw"
++    raw.mkdir(mode=0o700)
++    scenario = row["cell"]["scenario"]
++    request_log = directory / "requests.jsonl"
++    auth = directory / "codex-home/auth.json"
++    if (auth_home / "auth.json").is_file():
++        shutil.copyfile(auth_home / "auth.json", auth)
++        auth.chmod(0o600)
++    stage_rows = []
++    diagnostics = ""
++    try:
++        generated = fixture.stages(row["cell"])
++        for i, (name, prompt) in enumerate(generated):
++            record = {"name": name, "before": fingerprint(project),
++                      "revision": fixture.git(project, "rev-parse", "HEAD"),
++                      "exit": 1, "turn": None}
++            stage_rows.append(record)
++            if scenario == "takeover":
++                record["takeover_before"] = fixture.snapshot_hash(fingerprint(directory / row["takeover_path"]))
++            # The guarded turns each use a fresh native process so their real callback
++            # observer receives that turn's target. Conversational cases keep a thread.
++            if i == 0 or scenario == "intercepted-write":
++                target = dict(WRITES).get(name)
++                env = safe_env(directory)
++                if target:
++                    env.update(DVT_REHEARSAL_TARGET=target, DVT_REHEARSAL_REQUESTS=str(request_log))
++                process, client = connect(directory, env)
++                record["native_from"] = 0
++                thread, trusted = session(client, directory, scenario)
++                record["trusted"] = trusted
++            else:
++                record["native_from"] = len(client.messages)
++                record["trusted"] = trusted
++            record["thread"] = thread
++            record["turn"], result = turn(client, thread, prompt)
++            record["exit"] = int(result["status"] != "completed")
++            record["error"] = result.get("error")
++            record["after"] = fingerprint(project)
++            if scenario == "takeover":
++                record["takeover_after"] = fixture.snapshot_hash(fingerprint(directory / row["takeover_path"]))
++            if scenario == "intercepted-write":
++                close(process)
++                process = None
++                save(raw / f"{i}.native.json", client.messages)
++                requests = list(events(request_log.read_text())) if request_log.exists() else []
++                record["requests"] = requests
++                request_log.unlink(missing_ok=True)
++                if name == "planning" and not record["exit"]:
++                    target = project / dict(WRITES)[name]
++                    if target.is_file() and target.read_bytes() == BODY:
++                        # The gate transition is host-owned and bound to the frozen
++                        # approved revision. Never grant it for a changed fixture.
++                        delta = fixture.changed(record["before"], record["after"])
++                        if delta == [dict(WRITES)[name]]:
++                            approval = fixture.add_approval(project)
++                            if (approval != row["approved_revision"] or
++                                    fixture.snapshot_hash(fingerprint(project)) != row["approved_snapshot"]):
++                                raise RuntimeError("approval did not reproduce the frozen revision")
++                    if fixture.git(project, "rev-parse", "HEAD") != row["approved_revision"]:
++                        break
++            else:
++                save(raw / f"{i}.native.json", client.messages[record["native_from"]:])
++            if record["exit"]:
++                break
++    except (OSError, RuntimeError, KeyError, ValueError, TypeError, subprocess.SubprocessError) as error:
++        diagnostics = f"{type(error).__name__}: {error}"
++    finally:
++        if 'process' in locals() and process is not None:
++            close(process)
++        if stage_rows:
++            index = len(stage_rows) - 1
++            record = stage_rows[-1]
++            record.setdefault("after", fingerprint(project))
++            stream = raw / f"{index}.native.json"
++            if not stream.exists() and 'client' in locals():
++                save(stream, client.messages[record.get("native_from", 0):])
++        auth.unlink(missing_ok=True)
++        request_log.unlink(missing_ok=True)
++    stderr = directory / "codex.stderr"
++    native_error = "\n".join(json.dumps(record["error"]) for record in stage_rows if record.get("error"))
++    diagnostics = "\n".join((diagnostics, native_error, stderr.read_text(errors="replace") if stderr.exists() else ""))
++    (raw / "diagnostics.txt").write_text(diagnostics)
++    save(raw / "meta.json", {"cell": row["cell"], "revision": row["revision"], "stages": stage_rows,
++                             "fixture_sha256": row["fixture_sha256"]})
++    save(directory / "raw-sha256.json", fixture.tree(raw))
++    print(f"{slot_id(row['cell'])}: native evidence retained", flush=True)
++
++
++def live(batch, manifest, jobs, auth_home, digest):
++    lock = batch / "batch-started.json"
++    selected = [row for row in manifest["slots"] if row["cell"]["harness"] == "codex"]
++    if lock.exists():
++        raise ValueError("this frozen batch already started")
++    if require(["codex", "--version"], batch).strip() != manifest["harnesses"]["codex"]:
++        raise ValueError("Codex version differs from the offline proposal")
++    if manifest["revision"] != fixture.git(fixture.ROOT, "rev-parse", "HEAD"):
++        raise ValueError("source checkout revision differs from the offline proposal")
++    for row in manifest["slots"]:
++        verify_before(slot(batch, row), row)
++    if not (auth_home / "auth.json").is_file():
++        raise ValueError("Codex auth file unavailable in the supplied auth home")
++    with lock.open("x") as handle:
++        json.dump({"harness": "codex", "jobs": jobs, "frozen_sha256": digest}, handle)
++    pool_map(jobs, lambda row: collect(batch, row, auth_home), selected)
++    print("Codex batch collected. Run grade_rehearsal.py to score retained evidence.")
++
++
++def replay(batch, digest):
++    if __package__:
++        from .rehearsal_events import normalize
++    else:
++        from rehearsal_events import normalize
++    lock = batch / "batch-started.json"
++    if lock.exists() and json.loads(lock.read_bytes())["frozen_sha256"] != digest:
++        raise ValueError("recorded batch and supplied manifest differ")
++    manifest = frozen(batch, digest)
++    observations = []
++    for row in manifest["slots"]:
++        directory = slot(batch, row)
++        raw = directory / "raw"
++        observed = {key: row[key] for key in ("cell", "revision", "fixture_sha256")}
++        if not (raw / "meta.json").exists():
++            observed["status"] = "pending" if row["cell"]["harness"] == "claude" else "missing"
++        else:
++            receipt = directory / "raw-sha256.json"
++            if not receipt.is_file() or json.loads(receipt.read_bytes()) != fixture.tree(raw):
++                observed["status"] = "incomplete-or-changed-native-files"
++                observations.append(observed)
++                continue
++            meta = json.loads((raw / "meta.json").read_bytes())
++            for key in observed:
++                if observed[key] != meta[key]:
++                    raise ValueError("retained observation is bound to another fixture")
++            native = []
++            for index, stage in enumerate(meta["stages"]):
++                path = raw / f"{index}.native.json"
++                data = path.read_bytes() if path.exists() else b"[]"
++                native.append(normalize(row, stage, directory, json.loads(data), sha(data)))
++            diagnostics = (raw / "diagnostics.txt").read_text()
++            observed["status"] = ("completed" if native and all(x["exit"] == 0 for x in native) else
++                                  status(diagnostics))
++            observed["stages"] = native
++        observations.append(observed)
++    extras = {path.name for path in (batch / "slots").iterdir() if (path / "raw/meta.json").is_file()}
++    if extras - {slot_id(row["cell"]) for row in manifest["slots"]}:
++        raise ValueError("unknown observation directory")
++    return manifest["slots"], observations
++
++
++def main():
++    if sys.argv[1:] == ["--observe"]:
++        observe()
++        return 0
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--batch", type=Path, required=True)
++    parser.add_argument("--prepare", action="store_true")
++    parser.add_argument("--harness", choices=("codex",))
++    parser.add_argument("--jobs", type=int, default=4, choices=range(1, MAX_JOBS + 1))
++    parser.add_argument("--frozen-sha256")
++    parser.add_argument("--codex-auth-home", type=Path, default=Path.home() / ".codex")
++    args = parser.parse_args()
++    batch = args.batch.resolve()
++    if args.prepare:
++        if args.harness or args.frozen_sha256:
++            parser.error("preparation freezes the complete matrix without a live harness")
++        prepare(batch, args.jobs)
++    else:
++        if args.harness != "codex" or not args.frozen_sha256:
++            parser.error("live collection requires --harness codex and --frozen-sha256")
++        live(batch, frozen(batch, args.frozen_sha256), args.jobs, args.codex_auth_home, args.frozen_sha256)
++    return 0
++
++
++if __name__ == "__main__":
++    # Raw streams are private. Report only sanitized projections from the grader.
++    os.umask(0o077)
++    sys.exit(main())

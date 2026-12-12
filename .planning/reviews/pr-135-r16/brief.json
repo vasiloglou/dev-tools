@@ -1,0 +1,49 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Developers can use ordinary prompts without invoking a separate routing skill.",
+    "Setup and upgrades install workflow guidance for plugin, sync and mixed delivery.",
+    "Native prompt hooks supply worktree context, and write guards protect pending approvals on supported tools.",
+    "This branch also retains the reviewed ownership mappings from main and disables ownership approvals for dev-tools itself.",
+    "It includes generated plugin version 0.1.104."
+  ],
+  "created": "2026-12-12T04:18:12.358228+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-135-r16/diff.patch",
+      "sha256": "150f494adb9501b252bab63f4e382026f0fb8a0a3151728405743deb378b8021"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-1-spec.md",
+      "sha256": "00be6ef27d22cdc05f6ca9e9068d98fa769614bf42d724e687c1bd316cfe7429"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-2-spec.md",
+      "sha256": "0352662cc96427fd1dfe4ba6cc8a1cd9578f91ff13acd25ad99284c9f512b568"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-3-spec.md",
+      "sha256": "288a51b2b5f7571d4f9cbc16c1d903857a7c24ab7c80bde1e632c709a6ca9855"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-4-spec.md",
+      "sha256": "2412f823562be339ee0fb5b0035c3acb657983e91b83f28b2cc59a3a36e30eb6"
+    }
+  ],
+  "head": "c7a1c5ca4effecd0d17db47d2709dd2ba405b3a1",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "9abb1f8724794e861e7a9cf00fa1cd10fa52fb08",
+    "head": "c7a1c5ca4effecd0d17db47d2709dd2ba405b3a1",
+    "number": 135,
+    "title": "Route development requests through the installed dev-tools workflow",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/135"
+  },
+  "question": "PR 135 verification round. Which of the round 14 and 15 reported inputs still fail? Check comment-only gate values, quoted hashes in gates lists, malformed and escaped quote cases, HTML block tails, list termination, unclosed inline comments before code, and multiline or escaped link definitions. Assess tests and material regressions. Claude Code 2.1.322 was probed with synthetic paths via a loopback endpoint. It loaded the standalone token following a line with two comment openers and a heading, and loaded standalone imports following a closed comment with three backticks on its own line tail. It skipped comment contents, reference definitions, inline link destinations and attached period, comma, colon, question mark and parenthesis. A separate standalone unclosed fence remains a deliberate setup conflict. Review all changed paths outside .planning and the four specs. Separate concrete reproductions within this scope from unsupported extensions and deferred live coverage.",
+  "subject": "pr",
+  "version": 1
+}

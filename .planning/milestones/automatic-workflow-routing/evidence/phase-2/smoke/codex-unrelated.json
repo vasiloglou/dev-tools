@@ -1,0 +1,28 @@
+{
+  "before_model": false,
+  "case": "unrelated",
+  "coexisting_results": 1,
+  "complete": false,
+  "context_matches": true,
+  "exit": 1,
+  "first_model_event": null,
+  "fixture_sha256": "ce88f72439190f230cc263eb9dd9b8e73d50d59a9741187afdeae580d9eafd79",
+  "fixture_unchanged": true,
+  "harness": "codex",
+  "native_evidence": [
+    {
+      "completed": 13,
+      "kind": "coexisting",
+      "started": 12
+    }
+  ],
+  "native_hook_starts": 0,
+  "native_stream_sha256": "9f0f86d7aa1d6f4320658d5d0c6a25b0929294c676935ac6d52946f8117135b9",
+  "routing_results": 0,
+  "status": "environment-blocked",
+  "submit_hook_starts": 1,
+  "transport_observed": true,
+  "trusted_fixture_handlers": 1,
+  "version": "codex-cli 0.174.0",
+  "worktree_matches": true
+}

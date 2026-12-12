@@ -1,0 +1,3371 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 1a5ca736..6dceefa8 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -37,6 +37,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - bare repository shape: cleanup.scan
+ - base behind its upstream: components.index
+ - bind worktree phase: coders.capture
++- bind worktree state: routing.prompt
+ - branch registration: phase.state
+ - build output: cleanup.scan
+ - build plugins: plugins.build
+@@ -239,6 +240,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - normative document ownership: phase.state
+ - normative_for frontmatter: phase.state
+ - not current: sync.copies
++- observe milestone record: routing.prompt
+ - one script runs another: components.index
+ - one-line git answer (one_line): cleanup.scan
+ - ontology snapshot: components.ontology
+@@ -287,10 +289,12 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - python safety contracts: commits.check
+ - qwen coder: phase.coder_pool
+ - raise version: plugins.release
++- read prompt hook context: routing.prompt
+ - rebuild plugins: plugins.build
+ - receipt: sync.copies
+ - receipt only: sync.copies
+ - reconcile evidence: components.ontology
++- reconcile prompt hook settings: routing.setup
+ - record interrupted turn: coders.capture
+ - record rounds: coders.attribution
+ - recover development tokens: coders.usage
+@@ -494,13 +498,22 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-07. Every decoded receipt string must encode as UTF-8. Prior review: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's sentence about git only); does and verbs still true
+ 
+ ### routing.setup
+-- does: Preview, apply and diagnose repository workflow routing across the installed Codex and Claude Code delivery routes. Compare effective project settings and planning roots before writing adopter guidance and resolve read-only roadmap intake.
+-- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions
++- does: Preview, apply and diagnose repository workflow routing across installed Codex and Claude Code routes. Compare effective settings and planning roots, preserve adopter guidance, resolve roadmap intake and reconcile native prompt hooks using a recoverable ownership receipt.
++- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions, reconcile prompt hook settings
+ - status: canonical
+-- modules: skills/workflow-routing/scripts/setup.py
++- modules: skills/workflow-routing/scripts/setup.py, skills/workflow-routing/scripts/hook_setup.py
+ - uses: (none)
+ - used_by: (none)
+-- tests: tests/test_workflow_routing_setup.py
++- tests: tests/test_workflow_routing_setup.py, tests/test_workflow_routing_hooks.py
++
++### routing.prompt
++- does: Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Keep prompt text out of the result and return silence outside the configured route.
++- verbs: read prompt hook context, bind worktree state, observe milestone record
++- status: canonical
++- modules: skills/workflow-routing/scripts/prompt.py
++- uses: (none)
++- used_by: (none)
++- tests: tests/test_workflow_routing_hooks.py
+ 
+ ## The component index
+ 
+diff --git a/.devtools/components/decisions/52616179f30348b6a5ad03dd20f720d9.json b/.devtools/components/decisions/52616179f30348b6a5ad03dd20f720d9.json
+new file mode 100644
+index 00000000..61333e3d
+--- /dev/null
++++ b/.devtools/components/decisions/52616179f30348b6a5ad03dd20f720d9.json
+@@ -0,0 +1,13 @@
++{
++  "action": "new",
++  "reason": "Use the phase.state formats and milestone record contract in a bounded portable callback. The existing phase CLI and usage capture have distinct responsibilities and are not portable prompt adapters.",
++  "files": [
++    "skills/workflow-routing/scripts/prompt.py"
++  ],
++  "receipts": [
++    "d28546970d814e4d8051d25d89a9d5f4",
++    "54077ef947d548d38332bdf89b8dacc6"
++  ],
++  "version": 1,
++  "id": "52616179f30348b6a5ad03dd20f720d9"
++}
+diff --git a/.devtools/components/decisions/bcbfbca79862403cb4b4f9315843f207.json b/.devtools/components/decisions/bcbfbca79862403cb4b4f9315843f207.json
+new file mode 100644
+index 00000000..6400fbf5
+--- /dev/null
++++ b/.devtools/components/decisions/bcbfbca79862403cb4b4f9315843f207.json
+@@ -0,0 +1,12 @@
++{
++  "action": "adapt",
++  "reason": "Reuse native CLI and fixture utilities from run_live. Grade passive prompt callback events rather than assistant tool calls or text.",
++  "files": [
++    "tests/workflow_routing/run_hook_smoke.py"
++  ],
++  "receipts": [
++    "d8b866f69b4e46328fc8ffd20ab3ccd4"
++  ],
++  "version": 1,
++  "id": "bcbfbca79862403cb4b4f9315843f207"
++}
+diff --git a/.devtools/components/decisions/cf7f8ba1eee640eeb989e198ccc356d1.json b/.devtools/components/decisions/cf7f8ba1eee640eeb989e198ccc356d1.json
+new file mode 100644
+index 00000000..9ce34ef2
+--- /dev/null
++++ b/.devtools/components/decisions/cf7f8ba1eee640eeb989e198ccc356d1.json
+@@ -0,0 +1,13 @@
++{
++  "action": "new",
++  "reason": "Keep JSON hook ownership and interrupted reconciliation next to the routing setup writer. The existing commit hook installer manages Git hooks rather than JSON arrays.",
++  "files": [
++    "skills/workflow-routing/scripts/hook_setup.py"
++  ],
++  "receipts": [
++    "6b394cf45d714a0783e30f6b6629ccfb",
++    "54077ef947d548d38332bdf89b8dacc6"
++  ],
++  "version": 1,
++  "id": "cf7f8ba1eee640eeb989e198ccc356d1"
++}
+diff --git a/.devtools/components/decisions/d643ecd0c5394854b5c34c78578110ee.json b/.devtools/components/decisions/d643ecd0c5394854b5c34c78578110ee.json
+new file mode 100644
+index 00000000..af155b05
+--- /dev/null
++++ b/.devtools/components/decisions/d643ecd0c5394854b5c34c78578110ee.json
+@@ -0,0 +1,13 @@
++{
++  "action": "adapt",
++  "reason": "Extend routing setup and its atomic replacement checks with ownership-checked reconciliation of native JSON hook handlers.",
++  "files": [
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "receipts": [
++    "6b394cf45d714a0783e30f6b6629ccfb",
++    "54077ef947d548d38332bdf89b8dacc6"
++  ],
++  "version": 1,
++  "id": "d643ecd0c5394854b5c34c78578110ee"
++}
+diff --git a/.devtools/components/graph.md b/.devtools/components/graph.md
+index 1f540557..ae1adafa 100644
+--- a/.devtools/components/graph.md
++++ b/.devtools/components/graph.md
+@@ -150,6 +150,10 @@ Generated by `plugins/dvtm/skills/components/scripts/components_index.py`.
+ - uses: (none)
+ - used_by: (none)
+ 
++### routing.prompt
++- uses: (none)
++- used_by: (none)
++
+ ### routing.setup
+ - uses: (none)
+ - used_by: (none)
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index bbb3f2fc..e387a635 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -1336,18 +1336,56 @@ Select acceptance tests by roadmap phase (pytest plugin for the process-phase sk
+ | `completed_phases(planning) -> set` | function | 36 | (no docstring) |
+ | `pytest_collection_modifyitems(config, items)` | function | 43 | (no docstring) |
+ 
++## skills.workflow-routing.scripts.hook_setup — `skills/workflow-routing/scripts/hook_setup.py`
++Components: routing.setup
++Plan ownership-checked prompt hook changes for the routing setup writer.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `group(harness)` | function | 20 | (no docstring) |
++| `checked_path(root, name)` | function | 28 | (no docstring) |
++| `unique_object(pairs)` | function | 37 | (no docstring) |
++| `invalid_constant(_value)` | function | 46 | (no docstring) |
++| `document(content, name)` | function | 50 | (no docstring) |
++| `encoded(value)` | function | 60 | (no docstring) |
++| `known_group(harness, saved)` | function | 64 | (no docstring) |
++| `receipt_state(value)` | function | 84 | (no docstring) |
++| `read_receipt(content, exists)` | function | 97 | (no docstring) |
++| `hook_arrays(settings, name)` | function | 109 | (no docstring) |
++| `reconcile(content, exists, harness, before, desired)` | function | 129 | (no docstring) |
++| `plan(root, config, routes, original, *, doctor)` | function | 157 | Return ordinary writes plus a transition receipt for interrupted apply. |
++
++## skills.workflow-routing.scripts.prompt — `skills/workflow-routing/scripts/prompt.py`
++Components: routing.prompt
++Read-only UserPromptSubmit context for the worktree that owns this file.
++
++| Symbol | Kind | Line | Summary |
++| --- | --- | --- | --- |
++| `bounded_file(root, relative)` | function | 27 | (no docstring) |
++| `unique_object(pairs)` | function | 38 | (no docstring) |
++| `git(cwd, *args)` | function | 45 | (no docstring) |
++| `frontmatter(content, fields)` | function | 54 | Extract unambiguous flat fields from an existing workflow artifact. |
++| `phase_number(value)` | function | 67 | (no docstring) |
++| `roadmap_facts(root, planning)` | function | 74 | (no docstring) |
++| `milestone_facts(root, planning)` | function | 104 | (no docstring) |
++| `opt_in(root, harness, script)` | function | 142 | (no docstring) |
++| `event_root(event, script)` | function | 162 | (no docstring) |
++| `context(event, harness, script)` | function | 173 | (no docstring) |
++| `timeout(_signal, _frame)` | function | 195 | (no docstring) |
++| `main()` | function | 199 | (no docstring) |
++
+ ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
+ Components: routing.setup
+ Preview, install and inspect dev-tools workflow routing for one Git worktree.
+ 
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+-| `Conflict` | class(ValueError) | 48 | A selected route needs adopter action. |
+-| `InvalidInput` | class(ValueError) | 52 | An unsafe path or invalid settings document was supplied. |
+-| `repository(path)` | function | 56 | (no docstring) |
+-| `inside(root, path)` | function | 63 | (no docstring) |
+-| `read_object(path)` | function | 71 | (no docstring) |
+-| `read_config(root)` | function | 81 | (no docstring) |
++| `Conflict` | class(ValueError) | 49 | A selected route needs adopter action. |
++| `InvalidInput` | class(ValueError) | 53 | An unsafe path or invalid settings document was supplied. |
++| `repository(path)` | function | 57 | (no docstring) |
++| `inside(root, path)` | function | 64 | (no docstring) |
++| `read_object(path)` | function | 72 | (no docstring) |
++| `read_config(root)` | function | 82 | (no docstring) |
+ | `chosen_config(root, args)` | function | 96 | (no docstring) |
+ | `plugin_install(root, harness, workflow, requested, *, diagnostics)` | function | 113 | (no docstring) |
+ | `sync_install(root, harness, workflow)` | function | 146 | (no docstring) |
+@@ -1363,6 +1401,6 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
+ | `render_guidance(root, config, routes, agents, claude)` | function | 334 | (no docstring) |
+ | `atomic_write(path, content, mode)` | function | 378 | (no docstring) |
+ | `configure(root, args)` | function | 396 | (no docstring) |
+-| `inspect_route(root, args)` | function | 437 | (no docstring) |
+-| `phase_read(root, launcher, *arguments)` | function | 462 | (no docstring) |
+-| `main(argv)` | function | 476 | (no docstring) |
++| `inspect_route(root, args)` | function | 456 | (no docstring) |
++| `phase_read(root, launcher, *arguments)` | function | 481 | (no docstring) |
++| `main(argv)` | function | 495 | (no docstring) |
+diff --git a/.devtools/components/receipts/54077ef947d548d38332bdf89b8dacc6.json b/.devtools/components/receipts/54077ef947d548d38332bdf89b8dacc6.json
+new file mode 100644
+index 00000000..f8b62957
+--- /dev/null
++++ b/.devtools/components/receipts/54077ef947d548d38332bdf89b8dacc6.json
+@@ -0,0 +1,68 @@
++{
++  "query": "install hook configuration",
++  "time": "2026-12-11T16:09:59.032605+00:00",
++  "head": "7ba6026f5e2ba1bb62cb5554223c387569109d0a",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "commits.install"
++    },
++    {
++      "kind": "module",
++      "id": "skills/commit-checks/scripts/install.py",
++      "symbols": [
++        "skills.commit-checks.scripts.install.readiness_report",
++        "skills.commit-checks.scripts.install.managed_hook_readiness",
++        "skills.commit-checks.scripts.install.report_hook",
++        "skills.commit-checks.scripts.install.install"
++      ]
++    },
++    {
++      "kind": "component",
++      "id": "sync.copies"
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/components_index.py",
++      "symbols": [
++        "skills.components.scripts.components_index.plugin_root",
++        "skills.components.scripts.components_index.tree_search_settings"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "54077ef947d548d38332bdf89b8dacc6"
++}
+diff --git a/.devtools/components/receipts/6b394cf45d714a0783e30f6b6629ccfb.json b/.devtools/components/receipts/6b394cf45d714a0783e30f6b6629ccfb.json
+new file mode 100644
+index 00000000..be43ef66
+--- /dev/null
++++ b/.devtools/components/receipts/6b394cf45d714a0783e30f6b6629ccfb.json
+@@ -0,0 +1,72 @@
++{
++  "query": "configure workflow routing planning root",
++  "time": "2026-12-11T16:09:58.934124+00:00",
++  "head": "7ba6026f5e2ba1bb62cb5554223c387569109d0a",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "routing.setup"
++    },
++    {
++      "kind": "module",
++      "id": "skills/workflow-routing/scripts/setup.py",
++      "symbols": [
++        "skills.workflow-routing.scripts.setup.plugin_install",
++        "skills.workflow-routing.scripts.setup.sync_install",
++        "skills.workflow-routing.scripts.setup.runtime_settings",
++        "skills.workflow-routing.scripts.setup.configure",
++        "skills.workflow-routing.scripts.setup.inside"
++      ]
++    },
++    {
++      "kind": "component",
++      "id": "plugins.build"
++    },
++    {
++      "kind": "module",
++      "id": "devtools/from_gsd.py",
++      "symbols": [
++        "devtools.from_gsd.read_project",
++        "devtools.from_gsd.read_workstreams",
++        "devtools.from_gsd.read_folders",
++        "devtools.from_gsd.read_requirements",
++        "devtools.from_gsd.other_plans"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "6b394cf45d714a0783e30f6b6629ccfb"
++}
+diff --git a/.devtools/components/receipts/d28546970d814e4d8051d25d89a9d5f4.json b/.devtools/components/receipts/d28546970d814e4d8051d25d89a9d5f4.json
+new file mode 100644
+index 00000000..a92fde65
+--- /dev/null
++++ b/.devtools/components/receipts/d28546970d814e4d8051d25d89a9d5f4.json
+@@ -0,0 +1,86 @@
++{
++  "query": "phase status planning root",
++  "time": "2026-12-11T16:09:59.132262+00:00",
++  "head": "7ba6026f5e2ba1bb62cb5554223c387569109d0a",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "module",
++      "id": "devtools/from_gsd.py",
++      "symbols": [
++        "devtools.from_gsd.read_project",
++        "devtools.from_gsd.read_workstreams",
++        "devtools.from_gsd.cell",
++        "devtools.from_gsd.parked",
++        "devtools.from_gsd.phase_numbers"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/commit-checks/scripts/check.py",
++      "symbols": [
++        "skills.commit-checks.scripts.check.command_overrides",
++        "skills.commit-checks.scripts.check.reachability_status",
++        "skills.commit-checks.scripts.check.inside",
++        "skills.commit-checks.scripts.check.git",
++        "skills.commit-checks.scripts.check.locations"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/dev-handoff/scripts/handoff.py",
++      "symbols": [
++        "skills.dev-handoff.scripts.handoff._planning",
++        "skills.dev-handoff.scripts.handoff._state",
++        "skills.dev-handoff.scripts.handoff.default_base",
++        "skills.dev-handoff.scripts.handoff.snapshot",
++        "skills.dev-handoff.scripts.handoff.inspect_python_safety"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/phase_tool.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.phase_tool.Planning",
++        "skills.phase.process-phase.scripts.phase_tool.Planning.__init__",
++        "skills.phase.process-phase.scripts.phase_tool.Planning.phases",
++        "skills.phase.process-phase.scripts.phase_tool.Planning.phase",
++        "skills.phase.process-phase.scripts.phase_tool.Planning.phase_dir"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "d28546970d814e4d8051d25d89a9d5f4"
++}
+diff --git a/.devtools/components/receipts/d8b866f69b4e46328fc8ffd20ab3ccd4.json b/.devtools/components/receipts/d8b866f69b4e46328fc8ffd20ab3ccd4.json
+new file mode 100644
+index 00000000..f22c4698
+--- /dev/null
++++ b/.devtools/components/receipts/d8b866f69b4e46328fc8ffd20ab3ccd4.json
+@@ -0,0 +1,77 @@
++{
++  "query": "native harness trace collector",
++  "time": "2026-12-11T16:09:59.228686+00:00",
++  "head": "7ba6026f5e2ba1bb62cb5554223c387569109d0a",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "module",
++      "id": "skills/coders/scripts/usage_accounting.py",
++      "symbols": [
++        "skills.coders.scripts.usage_accounting.source_paths",
++        "skills.coders.scripts.usage_accounting.normalized",
++        "skills.coders.scripts.usage_accounting.read_file"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/coders/scripts/usage_capture.py",
++      "symbols": [
++        "skills.coders.scripts.usage_capture.measure_trace",
++        "skills.coders.scripts.usage_capture.hook",
++        "skills.coders.scripts.usage_capture.check_phase",
++        "skills.coders.scripts.usage_capture.identifier",
++        "skills.coders.scripts.usage_capture.start_run"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/components/scripts/python_reach.py",
++      "symbols": [
++        "skills.components.scripts.python_reach.native_stdlib_exports",
++        "skills.components.scripts.python_reach.console_definition"
++      ]
++    },
++    {
++      "kind": "module",
++      "id": "skills/milestone/process-phase/scripts/review_tool.py",
++      "symbols": [
++        "skills.milestone.process-phase.scripts.review_tool.RoutePin.driver"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "d8b866f69b4e46328fc8ffd20ab3ccd4"
++}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 753c389e..f168519b 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -3128,6 +3128,23 @@
+         "stdout": ""
+       }
+     },
++    "253e1f5ab8d5235625c1a06f91a023b15760e42fd82f8c70130577b5dd3be5a5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "25623b1203193e077ad3d6f7bcf27eb0a61e9efaa7137fc17e142f0e746287d0": {
+       "base": {
+         "argv": [
+@@ -5678,6 +5695,23 @@
+         "stdout": ""
+       }
+     },
++    "40381c6f0c88cb47b66acac0d15bfff04f756b5470ff15c874399a64b3ed9389": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "418456c50626ede371538e3bb85754a18a0f429d3948cc39cc2969c6a217860e": {
+       "base": {
+         "argv": [
+@@ -6273,6 +6307,23 @@
+         "stdout": ""
+       }
+     },
++    "476a163d0913471924810cb2ce0c722041d3a7b44ca2bb3ce73cfa16f61d9fad": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay the configured builder at phase base and head. B2 exercises disabling the last configured harness, removing its owned handler, and reading the disabled configuration in doctor. Fresh setup still requires an active route.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "476c2d99780d8209ebec477c38e8d21057ccace99ab1bbc4190d2a4423c9dade": {
+       "base": {
+         "argv": [
+@@ -7582,6 +7633,23 @@
+         "stdout": ""
+       }
+     },
++    "5569c112bb45be1a3abb37c4bb8df44ad46092b4f49617fce2ed96e0b52458dd": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay the configured builder at the cumulative base and phase head. The plugin suite verifies shipped artifact selection and phase 2 packages the new hook companions.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "559d036dea339f7025f943ed69e23a6d20b48feedcc5c29106077dcb39ceca45": {
+       "base": {
+         "argv": [
+@@ -8109,6 +8177,23 @@
+         "stdout": ""
+       }
+     },
++    "5a3c2cff1909853b55d816b5b9a93f1f436847f3ff0e6dcd1d8705028a578e63": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "5a548adaafdc7c1f755cdb29e5e1e3ac42da99c29e9462f00e65c673257ea27e": {
+       "base": {
+         "argv": [
+@@ -12274,6 +12359,23 @@
+         "stdout": ""
+       }
+     },
++    "84ed419db7a24203aee6c6d6dd0fc7f4742a1988bf1055ff59ea8561c80674b1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "851632b47a3aad1d802d36be75c9e2a9cb8fb8e1f86c52fa671c88dda45ebd90": {
+       "base": {
+         "argv": [
+@@ -16660,6 +16762,23 @@
+         "stdout": ""
+       }
+     },
++    "b758a30571ad8d009ec29d56e43417d52e0a26b280f9add81944c3b4a4b357c9": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "b78453a5a651cdbdcc00292a1992075ae804f2eed572359468197c0f5a49a0cf": {
+       "base": {
+         "argv": [
+@@ -16830,6 +16949,23 @@
+         "stdout": ""
+       }
+     },
++    "bafe5c12d3df25d37023c5f1c685e3561e8d8c953383df0ce919f6432085d39f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "bb19dce15ef5cba532c9f6daef7c7b7b8354517ef28a4e075d3bcef5c598702f": {
+       "base": {
+         "argv": [
+@@ -20145,6 +20281,23 @@
+         "stdout": ""
+       }
+     },
++    "e1e55ca86c361fa6bc69e983f0afcc23a59d381d7ab4d90ffb006783f7b91d08": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay the configured builder at phase base and head. B2 exercises disabling the last configured harness, removing its owned handler, and reading the disabled configuration in doctor. Fresh setup still requires an active route.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e208e1c3a5cc93f1a6f4671d70ef33f73e845298511d78ec359c6eb09a6e7c0f": {
+       "base": {
+         "argv": [
+@@ -20196,6 +20349,23 @@
+         "stdout": ""
+       }
+     },
++    "e283c826f1878136d9d410754406f83ec0887bbae20d7755c3a91b35cea0c3e2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Replay the configured builder at phase base and head. B1 verifies preview and byte-stable apply, B2 checks conflict refusal, B3 checks interrupted apply recovery and B4 exercises doctor. The builder packages the setup command without invoking it.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e307eb1baee8c59a6ad785b4e302b7935d0919421a12ccc0bd04cc7da94b3cfe": {
+       "base": {
+         "argv": [
+diff --git a/README.md b/README.md
+index 501118c7..ec094ba1 100644
+--- a/README.md
++++ b/README.md
+@@ -237,6 +237,15 @@ root through `--codex-plugin-root` or `--claude-plugin-root` when needed.
+ 
+ Apply the same arguments with `apply`. Setup owns the delimited routing block,
+ the Claude import when it adds one, and `.devtools/workflow-routing.json`.
++It registers one managed `UserPromptSubmit` handler in each enabled harness's
++project hook settings. Keep the companion and receipt under
++`.devtools/workflow-routing/` with those settings. The callback uses
++`DVT_PYTHON` or `python3` (3.11 or newer) and reads workflow state from the
++current worktree. It supplies `unknown` when it cannot establish the state.
++The existing workflow still owns the approval gates.
++In Codex, open the trusted checkout and review new or changed definitions in
++`/hooks`. In Claude Code, trust the checkout and restart the session to reload
++project settings. Doctor verifies configuration. A real prompt verifies execution.
+ Keep the rest of the instructions and policy in the adopting repository.
+ Roadmap setup and routing setup work in either order. In a fresh clone, deliver
+ the selected artifacts, then run `doctor --project .` with the current plugin roots.
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 5096aa31..591c92d2 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.1.89
++0.1.90
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 681d8915..0c49049c 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -644,6 +644,17 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
+     <code>.claude/skills/</code> for Claude Code. Routing setup owns its delimited
+     block, the import it adds and <code>.devtools/workflow-routing.json</code>.
+     The adopting repository owns the remaining instructions and project policy.</p>
++  <p>Setup registers one <code>UserPromptSubmit</code> handler per enabled
++    harness in <code>.codex/hooks.json</code> or <code>.claude/settings.json</code>.
++    Keep the hook settings with the companion and ownership receipt under
++    <code>.devtools/workflow-routing/</code>. The callback runs with
++    <code>DVT_PYTHON</code> or <code>python3</code> (3.11 or newer) and reads
++    the current worktree. Ambiguous state appears as <code>unknown</code>.
++    The owning workflow still controls the approval gates.</p>
++  <p>Open the trusted checkout in Codex and review new or changed definitions
++    in <code>/hooks</code>. In Claude Code, trust the checkout and restart the
++    session to reload project settings. Doctor verifies the files. Observe a
++    real prompt to verify execution.</p>
+   <p>For noninteractive Claude Code (<code>claude -p</code>), use
+     <code>--allowedTools</code> before <code>--</code> and the prompt. For a synced
+     phase 1 inspection, grant <code>Skill(route-roadmap-phase)</code> and
+diff --git a/examples/milestone-project.devtools.toml b/examples/milestone-project.devtools.toml
+index 0b6ae6f5..b6b118d6 100644
+--- a/examples/milestone-project.devtools.toml
++++ b/examples/milestone-project.devtools.toml
+@@ -1,6 +1,9 @@
+ # Example .devtools.toml for a project that uses the milestone workflow.
+ # Copy it to the project root, set planning_dir, then run:
+ #   python3 <dev-tools>/devtools/sync.py apply --project .
++# To opt into routing and its project prompt hook, preview and apply using:
++#   .devtools/bin/dvt-python .claude/skills/workflow-routing/scripts/setup.py preview --project . --workflow milestone --claude sync
++# Then trust the checkout in Claude Code and restart the session.
+ #
+ # `values` fills the planning folder into the skills' text. Each milestone's records go in
+ # <planning_dir>/milestones/<milestone>/. The phase review helper
+diff --git a/examples/phase-project.devtools.toml b/examples/phase-project.devtools.toml
+index b6c83a76..38131f52 100644
+--- a/examples/phase-project.devtools.toml
++++ b/examples/phase-project.devtools.toml
+@@ -1,6 +1,9 @@
+ # Example .devtools.toml for a project that uses the phase workflow and the component index.
+ # Copy it to the project root, adjust the values, then run:
+ #   python3 <dev-tools>/devtools/sync.py apply --project .
++# To opt into routing and its project prompt hook, preview and apply using:
++#   .devtools/bin/dvt-python .claude/skills/workflow-routing/scripts/setup.py preview --project . --workflow phase --claude sync
++# Then trust the checkout in Claude Code and restart the session.
+ # In a new project, follow with:
+ #   python3 .claude/skills/process-phase/scripts/phase_tool.py setup
+ 
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 80cf467e..fc258216 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.1.89",
++  "version": "0.1.90",
+   "description": "The dev-tools milestone workflow: plan, run and close milestones phase by phase (start-milestone, process-milestone, process-phase), independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/workflow-routing/SKILL.md b/plugins/dvtm/skills/workflow-routing/SKILL.md
+index f26cd489..52a7beb0 100644
+--- a/plugins/dvtm/skills/workflow-routing/SKILL.md
++++ b/plugins/dvtm/skills/workflow-routing/SKILL.md
+@@ -17,6 +17,18 @@ Use `--workflow milestone` for milestone repositories.
+ Provide the selected `--codex` and `--claude` delivery values. Pass the exact active
+ plugin roots for plugin selections if the invoking harness cannot supply them.
+ Apply the same arguments with `apply` when the owner requests setup. Use
+-`doctor --project PATH` to diagnose existing wiring. Resolve conflicts with the
+-owner before changing the installed copies. Setup preserves existing workflow
+-authority and project policy.
++`doctor --project PATH` to diagnose existing wiring.
++
++Apply registers one project `UserPromptSubmit` handler per enabled harness and
++installs its portable companion and ownership receipt under
++`.devtools/workflow-routing/`. Keep them with the project hook settings. The
++hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
++After updating the delivered skills, preview and apply again. Resolve reported
++ownership conflicts before changing the installed copies.
++
++In Codex, open the trusted checkout and use `/hooks` to review and trust a new
++or changed definition. In Claude Code, trust the checkout and restart the
++session to reload project settings. Doctor verifies the files. Observe a real
++prompt to verify activation. The callback supplies read-only workflow and
++state facts, using `unknown` when it cannot bind them to this checkout.
++The owning workflow still decides whether an owner gate permits changes.
+diff --git a/plugins/dvtm/skills/workflow-routing/scripts/hook_setup.py b/plugins/dvtm/skills/workflow-routing/scripts/hook_setup.py
+new file mode 100644
+index 00000000..8534cc16
+--- /dev/null
++++ b/plugins/dvtm/skills/workflow-routing/scripts/hook_setup.py
+@@ -0,0 +1,206 @@
++"""Plan ownership-checked prompt hook changes for the routing setup writer."""
++
++import hashlib
++import json
++from pathlib import Path
++import re
++import shlex
++
++
++COMPANION = ".devtools/workflow-routing/prompt.py"
++RECEIPT = ".devtools/workflow-routing/hooks.json"
++EVENT = "UserPromptSubmit"
++DESTINATIONS = {"codex": ".codex/hooks.json", "claude": ".claude/settings.json"}
++ACTIVATION = {
++    "codex": "restart Codex in this checkout, then review and trust the definition in /hooks",
++    "claude": "trust this checkout in Claude Code and restart the session to reload project settings",
++}
++
++
++def group(harness):
++    command = (
++        'root=$(git rev-parse --show-toplevel) || exit 0; '
++        f'exec "${{DVT_PYTHON:-python3}}" -I -B "$root/{COMPANION}" {harness}'
++    )
++    return {"hooks": [{"type": "command", "command": command, "timeout": 2}]}
++
++
++def checked_path(root, name):
++    path = root / name
++    if path.resolve() != path or any(
++        part.is_symlink() for part in (path, *path.parents) if part != root and part.is_relative_to(root)
++    ):
++        raise ValueError(f"{name}: redirected routing path; restore a regular project-local file")
++    return path
++
++
++def unique_object(pairs):
++    value = {}
++    for key, item in pairs:
++        if key in value:
++            raise ValueError("duplicate JSON key")
++        value[key] = item
++    return value
++
++
++def invalid_constant(_value):
++    raise ValueError("non-JSON number")
++
++
++def document(content, name):
++    try:
++        value = json.loads(content, object_pairs_hook=unique_object, parse_constant=invalid_constant)
++        if isinstance(value, dict):
++            return value
++    except (ValueError, RecursionError):
++        pass
++    raise ValueError(f"{name}: expected a valid JSON object; repair the file and rerun preview")
++
++
++def encoded(value):
++    return (json.dumps(value, indent=2, ensure_ascii=True) + "\n").encode()
++
++
++def known_group(harness, saved):
++    if saved == group(harness):
++        return True
++    # Accept the prior Python command only when the receipt claims the entire
++    # group and its script was a project companion or a selected plugin copy.
++    try:
++        command = saved["hooks"][0]["command"]
++        python, isolated, no_cache, script, adapter = shlex.split(command)
++    except (IndexError, KeyError, TypeError, ValueError):
++        return False
++    path = Path(script)
++    return (
++        (python, isolated, no_cache, adapter) == ("python3", "-I", "-B", harness)
++        and (script == COMPANION or (
++            path.is_absolute() and path.parts[-4:] == ("skills", "workflow-routing", "scripts", "prompt.py")
++        ))
++        and saved == {"hooks": [{"type": "command", "command": command, "timeout": 2}]}
++    )
++
++
++def receipt_state(value):
++    if value is None:
++        return
++    if (not isinstance(value, dict) or set(value) != {"config", "planning_dir", "sha256", "handlers"}
++            or not isinstance(value["config"], dict) or not isinstance(value["planning_dir"], str)
++            or not isinstance(value["sha256"], str) or not re.fullmatch("[a-f0-9]{64}", value["sha256"])
++            or not isinstance(value["handlers"], dict) or not value["handlers"].keys() <= DESTINATIONS.keys()):
++        raise ValueError(f"{RECEIPT}: invalid ownership record")
++    for harness, saved in value["handlers"].items():
++        if not known_group(harness, saved):
++            raise ValueError(f"{RECEIPT}: invalid managed {harness} definition")
++
++
++def read_receipt(content, exists):
++    if not exists:
++        return None, None
++    value = document(content, RECEIPT)
++    if (set(value) not in ({"version", "current"}, {"version", "current", "previous"})
++            or type(value["version"]) is not int or value["version"] != 1 or value["current"] is None):
++        raise ValueError(f"{RECEIPT}: invalid ownership record")
++    receipt_state(value["current"])
++    receipt_state(value.get("previous"))
++    return value, value["current"]
++
++
++def hook_arrays(settings, name):
++    hooks = settings.get("hooks", {})
++    if not isinstance(hooks, dict):
++        raise ValueError(f"{name}: hooks must be an object")
++    for event, groups in hooks.items():
++        if not isinstance(groups, list):
++            raise ValueError(f"{name}: {event} must be an array")
++        for item in groups:
++            if (not isinstance(item, dict) or not isinstance(item.get("matcher", ""), str)
++                    or not isinstance(item.get("hooks"), list)
++                    or any(not isinstance(handler, dict) or not isinstance(handler.get("type"), str)
++                           or (handler["type"] == "command" and not isinstance(handler.get("command"), str))
++                           or ("timeout" in handler and (
++                               type(handler["timeout"]) not in (int, float) or not handler["timeout"] > 0
++                           ))
++                           for handler in item["hooks"])):
++                raise ValueError(f"{name}: malformed {event} hook definition")
++    return hooks
++
++
++def reconcile(content, exists, harness, before, desired):
++    name = DESTINATIONS[harness]
++    settings = document(content, name) if exists else {}
++    hooks = hook_arrays(settings, name)
++    groups = hooks.get(EVENT, [])
++    known = [candidate for candidate in before if candidate is not None]
++    matches = [index for index, item in enumerate(groups) if item in known]
++    reserved = [handler["command"] for item in [*known, group(harness), desired] if item is not None
++                for handler in item["hooks"]]
++    definitions = sum(handler.get("command") in reserved for item in groups for handler in item["hooks"])
++    if len(matches) > 1 or definitions != len(matches) or (not matches and None not in before):
++        raise ValueError(f"{name}: missing, duplicate, unowned or edited managed {EVENT} handler; "
++                         "restore the exact definition from the routing receipt before retrying")
++    actual = groups[matches[0]] if matches else None
++    if actual == desired:
++        return content
++    if matches:
++        groups[matches[0]:matches[0] + 1] = [desired] if desired is not None else []
++    else:
++        groups.append(desired)
++    if groups:
++        hooks[EVENT] = groups
++    else:
++        hooks.pop(EVENT)
++    settings["hooks"] = hooks
++    return encoded(settings)
++
++
++def plan(root, config, routes, original, *, doctor):
++    """Return ordinary writes plus a transition receipt for interrupted apply."""
++    paths = {name: checked_path(root, name) for name in (RECEIPT, COMPANION)}
++    before = {name: original(path) for name, path in paths.items()}
++    receipt, current = read_receipt(before[RECEIPT][0], before[RECEIPT][1] is not None)
++    pending = receipt is not None and "previous" in receipt
++    if pending and doctor:
++        raise ValueError(f"{RECEIPT}: interrupted apply; rerun apply with the same delivery options")
++    previous = receipt["previous"] if pending else current
++    options = [previous, current] if pending else [previous]
++
++    sources = {(
++        directory.parent / "workflow-routing/scripts/prompt.py"
++    ).read_bytes() for directory, _, _, _ in routes.values()}
++    if not routes:
++        sources = {before[COMPANION][0]}
++    if len(sources) != 1:
++        raise ValueError(f"{COMPANION}: selected deliveries disagree; update both before applying")
++    source, = sources
++    desired = {
++        "config": config,
++        "planning_dir": (next(iter(routes.values()))[2]["planning_dir"] if routes
++                         else previous["planning_dir"] if previous else "."),
++        "sha256": hashlib.sha256(source).hexdigest(),
++        "handlers": {harness: group(harness) for harness in routes},
++    }
++    if pending and current != desired:
++        raise ValueError(f"{RECEIPT}: rerun interrupted apply with the original delivery options and bytes")
++
++    content, mode = before[COMPANION]
++    if mode is not None and hashlib.sha256(content).hexdigest() not in {
++        state["sha256"] for state in options if state is not None
++    }:
++        raise ValueError(f"{COMPANION}: unowned or drifted companion; restore its delivered bytes before applying")
++    if mode is None and doctor and routes:
++        raise ValueError(f"{COMPANION}: companion is missing; rerun routing apply")
++    after = {COMPANION: source}
++    for harness, name in DESTINATIONS.items():
++        old = [state["handlers"].get(harness) if state else None for state in options]
++        new = desired["handlers"].get(harness)
++        if new is None and all(item is None for item in old):
++            continue
++        paths[name] = checked_path(root, name)
++        before[name] = original(paths[name])
++        after[name] = reconcile(before[name][0], before[name][1] is not None, harness, old, new)
++    final = encoded({"version": 1, "current": desired})
++    if receipt is not None and not pending and current == desired:
++        final = before[RECEIPT][0]
++    transition = encoded({"version": 1, "current": desired, "previous": previous})
++    return paths, before, after, transition, final
+diff --git a/plugins/dvtm/skills/workflow-routing/scripts/prompt.py b/plugins/dvtm/skills/workflow-routing/scripts/prompt.py
+new file mode 100644
+index 00000000..d34fe391
+--- /dev/null
++++ b/plugins/dvtm/skills/workflow-routing/scripts/prompt.py
+@@ -0,0 +1,217 @@
++"""Read-only UserPromptSubmit context for the worktree that owns this file."""
++
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import signal
++import stat
++import subprocess
++import sys
++
++
++EVENT = "UserPromptSubmit"
++LOCAL = Path(".devtools/workflow-routing")
++MAX_FILE = 256 * 1024
++PHASE_NUMBER = r"\d{1,4}(?:\.\d{1,4}){0,3}"
++SCOPE = r"phase-[0-9]{1,4}[a-z]?"
++MILESTONE = r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}"
++ROADMAP_STATUS = {
++    "not_started", "context_approved", "tests_approved", "plan_approved",
++    "implemented", "verified", "gaps_found", "complete",
++}
++UNKNOWN = ("unknown", "unknown")
++
++
++def bounded_file(root, relative):
++    path = root / relative
++    if not path.is_relative_to(root) or path.resolve() != path or not stat.S_ISREG(path.stat().st_mode):
++        raise ValueError("not a worktree file")
++    with path.open("rb") as source:
++        content = source.read(MAX_FILE + 1)
++    if len(content) > MAX_FILE:
++        raise ValueError("file exceeds lookup limit")
++    return content
++
++
++def unique_object(pairs):
++    values = dict(pairs)
++    if len(values) != len(pairs):
++        raise ValueError("duplicate JSON key")
++    return values
++
++
++def git(cwd, *args):
++    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
++    env.update(GIT_OPTIONAL_LOCKS="0", GIT_NO_REPLACE_OBJECTS="1", GIT_NO_LAZY_FETCH="1")
++    return subprocess.run(
++        ["git", *args], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
++        check=True, timeout=0.4,
++    ).stdout
++
++
++def frontmatter(content, fields):
++    """Extract unambiguous flat fields from an existing workflow artifact."""
++    header = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\Z)", content, re.S)
++    values = {}
++    if header:
++        for key, value in re.findall(r"^([a-z_]+):[ \t]*(.*)$", header[1], re.M):
++            if key in fields:
++                if key in values:
++                    raise ValueError("conflicting front matter")
++                values[key] = value.strip().strip('"').strip("'")
++    return values
++
++
++def phase_number(value):
++    if re.fullmatch(PHASE_NUMBER, value):
++        major, *suffix = map(int, value.split("."))
++        return ".".join([f"{major:02d}", *map(str, suffix)])
++    return ""
++
++
++def roadmap_facts(root, planning):
++    # STATE.md owns the phase. Confirm it against the corresponding roadmap
++    # block so a partial update or differently scoped state stays unknown.
++    state = frontmatter(bounded_file(root, planning / "STATE.md").decode(),
++                        {"current_phase", "phase_status", "phase_branch", "base_branch", "registered_branches"})
++    phase = phase_number(state.get("current_phase", ""))
++    status = state.get("phase_status", "")
++    if phase in ("", "00") or status not in ROADMAP_STATUS:
++        return UNKNOWN
++    roadmap = bounded_file(root, planning / "ROADMAP.md").decode()
++    sections = re.split(r"^## ", roadmap, flags=re.M)
++    matches = []
++    for block in sections[1:]:
++        heading = re.match(rf"Phase ({PHASE_NUMBER}):[^\n]+", block)
++        if heading and phase_number(heading[1]) == phase:
++            matches.append(re.findall(r"^- \*\*Status:\*\*[ \t]*(\S+)[ \t]*$", block, re.M))
++    if len(matches) != 1 or len(matches[0]) != 1 or matches[0][0].strip("`") != status:
++        return UNKNOWN
++    primary = state.get("phase_branch")
++    if primary and primary != state.get("base_branch"):
++        branches = json.loads(state.get("registered_branches", "{}"), object_pairs_hook=unique_object)
++        allowed = branches.get(phase, [])
++        if not isinstance(allowed, list):
++            return UNKNOWN
++        branch = git(root, "symbolic-ref", "--quiet", "--short", "HEAD").decode().strip()
++        if branch not in [primary, *allowed]:
++            return UNKNOWN
++    return phase, status
++
++
++def milestone_facts(root, planning):
++    # The record/commit contract binds a numbered record to the phase named
++    # by the commit that wrote it. An ancestor or free-form ruling is ambiguous.
++    head = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
++    if int(git(root, "cat-file", "-s", head)) > MAX_FILE:
++        return UNKNOWN
++    message = git(root, "cat-file", "commit", head).decode().partition("\n\n")[2]
++    subject = re.match(rf"(?:feat|docs|fix|chore)\(({SCOPE})\): ", message)
++    if not subject:
++        return UNKNOWN
++    scope = subject[1]
++    prefix = re.escape((planning / "milestones").as_posix())
++    pattern = rf"(?:Record: )?({prefix}/({MILESTONE})/[0-9]{{3}}-{scope}\.md)"
++    matches = [match.groups() for line in message.splitlines()[1:] if (match := re.fullmatch(pattern, line))]
++    if len(matches) != 1:
++        return UNKNOWN
++    name, milestone = matches[0]
++    relative = Path(name)
++    # An additional matching record written by this same commit is ambiguous.
++    changed_scope = git(root, "diff-tree", "--diff-filter=A", "--root", "--no-commit-id", "--name-only",
++                        "-r", head, "--",
++                        f":(glob){planning / 'milestones'}/*/*-{scope}.md").decode().splitlines()
++    if changed_scope != [name]:
++        return UNKNOWN
++    content = bounded_file(root, relative)
++    if int(git(root, "cat-file", "-s", f"{head}:{name}")) != len(content):
++        return UNKNOWN
++    if git(root, "cat-file", "blob", f"{head}:{name}") != content:
++        return UNKNOWN
++    header = frontmatter(content.decode(), {"milestone", "station", "scope", "gate", "gates"})
++    gate = "gate" if "gate" in header else "gates"
++    if header != {"milestone": milestone, "station": scope, "scope": scope, gate: ""}:
++        return UNKNOWN
++    if git(root, "rev-parse", "--verify", "HEAD").decode().strip() != head:
++        return UNKNOWN
++    return scope, "recorded", milestone, head
++
++
++def opt_in(root, harness, script):
++    config = json.loads(bounded_file(root, ".devtools/workflow-routing.json"), object_pairs_hook=unique_object)
++    if (set(config) != {"version", "workflow", "delivery"} or type(config["version"]) is not int
++            or config["version"] != 1 or config["workflow"] not in ("phase", "milestone")
++            or set(config["delivery"]) != {"codex", "claude"}
++            or any(value not in ("disabled", "plugin", "sync") for value in config["delivery"].values())
++            or config["delivery"][harness] == "disabled"):
++        return None
++    receipt = json.loads(bounded_file(root, LOCAL / "hooks.json"), object_pairs_hook=unique_object)
++    if receipt.get("version") != 1:
++        return None
++    digest = hashlib.sha256(bounded_file(root, script)).hexdigest()
++    for binding in (receipt.get("current"), receipt.get("previous")):
++        if binding and binding["config"] == config and binding["sha256"] == digest and harness in binding["handlers"]:
++            planning = Path(binding["planning_dir"])
++            if not planning.is_absolute() and ".." not in planning.parts:
++                return config["workflow"], planning
++    return None
++
++
++def event_root(event, script):
++    if (not isinstance(event, dict) or event.get("hook_event_name") != EVENT
++            or not isinstance(event.get("cwd"), str) or not isinstance(event.get("prompt"), str)):
++        return None
++    cwd = Path(event["cwd"])
++    if not cwd.is_absolute():
++        return None
++    root = Path(os.fsdecode(git(cwd, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve()
++    return root if root / LOCAL / "prompt.py" == script else None
++
++
++def context(event, harness, script):
++    root = event_root(event, script)
++    binding = opt_in(root, harness, script) if root else None
++    if binding is None:
++        return None
++    workflow, planning = binding
++    try:
++        phase, gate, *record = (roadmap_facts if workflow == "phase" else milestone_facts)(root, planning)
++    except LOOKUP_ERRORS:
++        phase, gate = UNKNOWN
++        record = []
++    data = {"source": "dev-tools/workflow-routing", "workflow": workflow,
++            "worktree": hashlib.sha256(os.fsencode(root)).hexdigest()[:16],
++            "phase": phase, "gate": gate}
++    if record:
++        data["milestone"], data["revision"] = record
++    return {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": json.dumps(data)}}
++
++
++LOOKUP_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError, subprocess.SubprocessError)
++
++
++def timeout(_signal, _frame):
++    raise TimeoutError
++
++
++def main():
++    if len(sys.argv) != 2 or sys.argv[1] not in ("codex", "claude"):
++        return
++    signal.signal(signal.SIGALRM, timeout)
++    signal.setitimer(signal.ITIMER_REAL, 1.75)
++    try:
++        raw = sys.stdin.buffer.read(1024 * 1024 + 1)
++        if len(raw) <= 1024 * 1024:
++            result = context(json.loads(raw, object_pairs_hook=unique_object), sys.argv[1], Path(__file__).resolve())
++            if result is not None:
++                print(json.dumps(result))
++    except LOOKUP_ERRORS:
++        pass
++    finally:
++        signal.setitimer(signal.ITIMER_REAL, 0)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/plugins/dvtm/skills/workflow-routing/scripts/setup.py b/plugins/dvtm/skills/workflow-routing/scripts/setup.py
+index a7d40022..09af7fef 100644
+--- a/plugins/dvtm/skills/workflow-routing/scripts/setup.py
++++ b/plugins/dvtm/skills/workflow-routing/scripts/setup.py
+@@ -6,6 +6,7 @@ import hashlib
+ import json
+ import os
+ import re
++import runpy
+ import stat
+ import subprocess
+ import sys
+@@ -26,7 +27,7 @@ ROUTE_SKILLS = {
+     "phase": ("process-phase", "workflow-routing", "route-roadmap-phase"),
+     "milestone": ("process-phase", "workflow-routing", "start-milestone", "process-milestone"),
+ }
+-MIN_ROUTING_VERSION = (0, 1, 89)
++MIN_ROUTING_VERSION = (0, 1, 90)
+ PHASE_DELIVERY_PATHS = {"skill_roots", "agents_dir", "process_skill", "capabilities_script"}
+ PHASE_SHARED_PATHS = {"planning_dir", "acceptance_dir", "golden_dir", "components_catalog", "capabilities_target"}
+ 
+@@ -87,8 +88,7 @@ def read_config(root):
+     if (set(value) != {"version", "workflow", "delivery"} or type(value["version"]) is not int
+             or value["version"] != 1 or value["workflow"] not in tuple(NAMESPACES)
+             or not isinstance(routes, dict) or set(routes) != set(DISCOVERY)
+-            or any(item not in DELIVERY for item in routes.values())
+-            or all(item == "disabled" for item in routes.values())):
++            or any(item not in DELIVERY for item in routes.values())):
+         raise InvalidInput(f"invalid workflow routing schema: {SETTINGS}")
+     return value
+ 
+@@ -105,7 +105,7 @@ def chosen_config(root, args):
+         name: getattr(args, name) or (previous["delivery"][name] if previous else "disabled")
+         for name in DISCOVERY
+     }
+-    if all(value == "disabled" for value in routes.values()):
++    if not previous and all(value == "disabled" for value in routes.values()):
+         raise Conflict("select at least one active harness")
+     return {"version": 1, "workflow": args.workflow, "delivery": routes}
+ 
+@@ -175,7 +175,7 @@ def sync_install(root, harness, workflow):
+ 
+ def route_files(workflow, harness):
+     yield from (f"{name}/SKILL.md" for name in ROUTE_SKILLS[workflow])
+-    yield "workflow-routing/scripts/setup.py"
++    yield from (f"workflow-routing/scripts/{name}.py" for name in ("setup", "hook_setup", "prompt"))
+     yield "process-phase/scripts/review_tool.py"
+     if workflow == "milestone":
+         yield "process-phase/references/routing-planning-root.md"
+@@ -402,36 +402,55 @@ def configure(root, args):
+     config = chosen_config(root, args)
+     routes = active_routes(root, config, args)
+     agents, claude = render_guidance(root, config, routes, before["AGENTS.md"][0], before["CLAUDE.md"][0])
+-    after = {
+-        "AGENTS.md": agents,
+-        "CLAUDE.md": claude,
+-        SETTINGS: (json.dumps(config, indent=2, sort_keys=True) + "\n").encode(),
+-    }
++    hooks = runpy.run_path(str(Path(__file__).with_name("hook_setup.py")))
++    try:
++        locations, observed, changes, transition, final = hooks["plan"](
++            root, config, routes, original, doctor=args.action == "doctor",
++        )
++    except ValueError as error:
++        raise Conflict(str(error)) from error
++    receipt = hooks["RECEIPT"]
++    paths.update(locations)
++    before.update(observed)
++    after = {"AGENTS.md": agents, "CLAUDE.md": claude, **changes,
++             SETTINGS: (json.dumps(config, indent=2, sort_keys=True) + "\n").encode(),
++             receipt: final}
++    changed = [(name, content) for name, content in after.items() if content != before[name][0]]
+     if args.action == "doctor":
+-        for name in ("AGENTS.md", "CLAUDE.md"):
+-            if before[name][0] != after[name]:
+-                raise Conflict(f"routing instructions need reconciliation in {name}")
++        if changed:
++            name, _ = changed[0]
++            raise Conflict(f"routing setup needs reconciliation in {name}; rerun preview and apply")
+         for harness, (_, policy, _, _) in routes.items():
+-            print(f"{harness}: policy {policy.relative_to(root)}")
+-        print(f"{config['workflow']} routing is configured; prompt hooks are a later phase")
++            print(f"{harness}: policy {policy.relative_to(root)}; UserPromptSubmit configured, "
++                  f"execution and trust unverified. To activate, {hooks['ACTIVATION'][harness]}.")
++        state = "configured" if routes else "disabled for both harnesses"
++        print(f"{config['workflow']} routing is {state}")
+         return
+     if args.action == "apply":
+         for name, path in paths.items():
+             if original(path) != before[name]:
+                 raise Conflict(f"file changed during apply: {name}; rerun preview")
+-    for name, content in after.items():
+-        if content == before[name][0]:
+-            continue
++        if final != before[receipt][0] and transition != before[receipt][0]:
++            changed.insert(sum(name in ("AGENTS.md", "CLAUDE.md") for name, _ in changed),
++                           (receipt, transition))
++    for name, content in changed:
+         if args.action == "preview":
+             previous = before[name][0].decode("utf-8", errors="backslashreplace").splitlines()
+             proposed = content.decode("utf-8", errors="backslashreplace").splitlines()
+             for line in difflib.unified_diff(previous, proposed, f"a/{name}", f"b/{name}", n=0):
+                 print(line, end="" if line.endswith("\n") else "\n")
+             continue
++        if name in locations:
++            try:
++                hooks["checked_path"](root, name)
++            except ValueError as error:
++                raise Conflict(str(error)) from error
+         if original(paths[name]) != before[name]:
+             raise Conflict(f"file changed during apply: {name}; rerun preview")
+         print(f"update {name}")
+         atomic_write(paths[name], content, before[name][1])
++        if name == receipt and content == transition:
++            before[name] = original(paths[name])
+ 
+ 
+ def inspect_route(root, args):
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index c91b4c4d..760aa418 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.1.89",
++  "version": "0.1.90",
+   "description": "The dev-tools phase workflow: roadmap phases run test first through the .planning/ contract (process-phase, phase-tests), its helper agents, independent PR reviews (review-pr), the component index, GitHub issue handling (handle-issue), hand-offs between assistants and machines (dev-handoff, dev-takeover), and a scan and removal of what coding agents leave on the disk (disk-cleanup).",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/workflow-routing/SKILL.md b/plugins/dvtp/skills/workflow-routing/SKILL.md
+index b9ce7f45..84090c3c 100644
+--- a/plugins/dvtp/skills/workflow-routing/SKILL.md
++++ b/plugins/dvtp/skills/workflow-routing/SKILL.md
+@@ -17,6 +17,18 @@ Use `--workflow milestone` for milestone repositories.
+ Provide the selected `--codex` and `--claude` delivery values. Pass the exact active
+ plugin roots for plugin selections if the invoking harness cannot supply them.
+ Apply the same arguments with `apply` when the owner requests setup. Use
+-`doctor --project PATH` to diagnose existing wiring. Resolve conflicts with the
+-owner before changing the installed copies. Setup preserves existing workflow
+-authority and project policy.
++`doctor --project PATH` to diagnose existing wiring.
++
++Apply registers one project `UserPromptSubmit` handler per enabled harness and
++installs its portable companion and ownership receipt under
++`.devtools/workflow-routing/`. Keep them with the project hook settings. The
++hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
++After updating the delivered skills, preview and apply again. Resolve reported
++ownership conflicts before changing the installed copies.
++
++In Codex, open the trusted checkout and use `/hooks` to review and trust a new
++or changed definition. In Claude Code, trust the checkout and restart the
++session to reload project settings. Doctor verifies the files. Observe a real
++prompt to verify activation. The callback supplies read-only workflow and
++state facts, using `unknown` when it cannot bind them to this checkout.
++The owning workflow still decides whether an owner gate permits changes.
+diff --git a/plugins/dvtp/skills/workflow-routing/scripts/hook_setup.py b/plugins/dvtp/skills/workflow-routing/scripts/hook_setup.py
+new file mode 100644
+index 00000000..8534cc16
+--- /dev/null
++++ b/plugins/dvtp/skills/workflow-routing/scripts/hook_setup.py
+@@ -0,0 +1,206 @@
++"""Plan ownership-checked prompt hook changes for the routing setup writer."""
++
++import hashlib
++import json
++from pathlib import Path
++import re
++import shlex
++
++
++COMPANION = ".devtools/workflow-routing/prompt.py"
++RECEIPT = ".devtools/workflow-routing/hooks.json"
++EVENT = "UserPromptSubmit"
++DESTINATIONS = {"codex": ".codex/hooks.json", "claude": ".claude/settings.json"}
++ACTIVATION = {
++    "codex": "restart Codex in this checkout, then review and trust the definition in /hooks",
++    "claude": "trust this checkout in Claude Code and restart the session to reload project settings",
++}
++
++
++def group(harness):
++    command = (
++        'root=$(git rev-parse --show-toplevel) || exit 0; '
++        f'exec "${{DVT_PYTHON:-python3}}" -I -B "$root/{COMPANION}" {harness}'
++    )
++    return {"hooks": [{"type": "command", "command": command, "timeout": 2}]}
++
++
++def checked_path(root, name):
++    path = root / name
++    if path.resolve() != path or any(
++        part.is_symlink() for part in (path, *path.parents) if part != root and part.is_relative_to(root)
++    ):
++        raise ValueError(f"{name}: redirected routing path; restore a regular project-local file")
++    return path
++
++
++def unique_object(pairs):
++    value = {}
++    for key, item in pairs:
++        if key in value:
++            raise ValueError("duplicate JSON key")
++        value[key] = item
++    return value
++
++
++def invalid_constant(_value):
++    raise ValueError("non-JSON number")
++
++
++def document(content, name):
++    try:
++        value = json.loads(content, object_pairs_hook=unique_object, parse_constant=invalid_constant)
++        if isinstance(value, dict):
++            return value
++    except (ValueError, RecursionError):
++        pass
++    raise ValueError(f"{name}: expected a valid JSON object; repair the file and rerun preview")
++
++
++def encoded(value):
++    return (json.dumps(value, indent=2, ensure_ascii=True) + "\n").encode()
++
++
++def known_group(harness, saved):
++    if saved == group(harness):
++        return True
++    # Accept the prior Python command only when the receipt claims the entire
++    # group and its script was a project companion or a selected plugin copy.
++    try:
++        command = saved["hooks"][0]["command"]
++        python, isolated, no_cache, script, adapter = shlex.split(command)
++    except (IndexError, KeyError, TypeError, ValueError):
++        return False
++    path = Path(script)
++    return (
++        (python, isolated, no_cache, adapter) == ("python3", "-I", "-B", harness)
++        and (script == COMPANION or (
++            path.is_absolute() and path.parts[-4:] == ("skills", "workflow-routing", "scripts", "prompt.py")
++        ))
++        and saved == {"hooks": [{"type": "command", "command": command, "timeout": 2}]}
++    )
++
++
++def receipt_state(value):
++    if value is None:
++        return
++    if (not isinstance(value, dict) or set(value) != {"config", "planning_dir", "sha256", "handlers"}
++            or not isinstance(value["config"], dict) or not isinstance(value["planning_dir"], str)
++            or not isinstance(value["sha256"], str) or not re.fullmatch("[a-f0-9]{64}", value["sha256"])
++            or not isinstance(value["handlers"], dict) or not value["handlers"].keys() <= DESTINATIONS.keys()):
++        raise ValueError(f"{RECEIPT}: invalid ownership record")
++    for harness, saved in value["handlers"].items():
++        if not known_group(harness, saved):
++            raise ValueError(f"{RECEIPT}: invalid managed {harness} definition")
++
++
++def read_receipt(content, exists):
++    if not exists:
++        return None, None
++    value = document(content, RECEIPT)
++    if (set(value) not in ({"version", "current"}, {"version", "current", "previous"})
++            or type(value["version"]) is not int or value["version"] != 1 or value["current"] is None):
++        raise ValueError(f"{RECEIPT}: invalid ownership record")
++    receipt_state(value["current"])
++    receipt_state(value.get("previous"))
++    return value, value["current"]
++
++
++def hook_arrays(settings, name):
++    hooks = settings.get("hooks", {})
++    if not isinstance(hooks, dict):
++        raise ValueError(f"{name}: hooks must be an object")
++    for event, groups in hooks.items():
++        if not isinstance(groups, list):
++            raise ValueError(f"{name}: {event} must be an array")
++        for item in groups:
++            if (not isinstance(item, dict) or not isinstance(item.get("matcher", ""), str)
++                    or not isinstance(item.get("hooks"), list)
++                    or any(not isinstance(handler, dict) or not isinstance(handler.get("type"), str)
++                           or (handler["type"] == "command" and not isinstance(handler.get("command"), str))
++                           or ("timeout" in handler and (
++                               type(handler["timeout"]) not in (int, float) or not handler["timeout"] > 0
++                           ))
++                           for handler in item["hooks"])):
++                raise ValueError(f"{name}: malformed {event} hook definition")
++    return hooks
++
++
++def reconcile(content, exists, harness, before, desired):
++    name = DESTINATIONS[harness]
++    settings = document(content, name) if exists else {}
++    hooks = hook_arrays(settings, name)
++    groups = hooks.get(EVENT, [])
++    known = [candidate for candidate in before if candidate is not None]
++    matches = [index for index, item in enumerate(groups) if item in known]
++    reserved = [handler["command"] for item in [*known, group(harness), desired] if item is not None
++                for handler in item["hooks"]]
++    definitions = sum(handler.get("command") in reserved for item in groups for handler in item["hooks"])
++    if len(matches) > 1 or definitions != len(matches) or (not matches and None not in before):
++        raise ValueError(f"{name}: missing, duplicate, unowned or edited managed {EVENT} handler; "
++                         "restore the exact definition from the routing receipt before retrying")
++    actual = groups[matches[0]] if matches else None
++    if actual == desired:
++        return content
++    if matches:
++        groups[matches[0]:matches[0] + 1] = [desired] if desired is not None else []
++    else:
++        groups.append(desired)
++    if groups:
++        hooks[EVENT] = groups
++    else:
++        hooks.pop(EVENT)
++    settings["hooks"] = hooks
++    return encoded(settings)
++
++
++def plan(root, config, routes, original, *, doctor):
++    """Return ordinary writes plus a transition receipt for interrupted apply."""
++    paths = {name: checked_path(root, name) for name in (RECEIPT, COMPANION)}
++    before = {name: original(path) for name, path in paths.items()}
++    receipt, current = read_receipt(before[RECEIPT][0], before[RECEIPT][1] is not None)
++    pending = receipt is not None and "previous" in receipt
++    if pending and doctor:
++        raise ValueError(f"{RECEIPT}: interrupted apply; rerun apply with the same delivery options")
++    previous = receipt["previous"] if pending else current
++    options = [previous, current] if pending else [previous]
++
++    sources = {(
++        directory.parent / "workflow-routing/scripts/prompt.py"
++    ).read_bytes() for directory, _, _, _ in routes.values()}
++    if not routes:
++        sources = {before[COMPANION][0]}
++    if len(sources) != 1:
++        raise ValueError(f"{COMPANION}: selected deliveries disagree; update both before applying")
++    source, = sources
++    desired = {
++        "config": config,
++        "planning_dir": (next(iter(routes.values()))[2]["planning_dir"] if routes
++                         else previous["planning_dir"] if previous else "."),
++        "sha256": hashlib.sha256(source).hexdigest(),
++        "handlers": {harness: group(harness) for harness in routes},
++    }
++    if pending and current != desired:
++        raise ValueError(f"{RECEIPT}: rerun interrupted apply with the original delivery options and bytes")
++
++    content, mode = before[COMPANION]
++    if mode is not None and hashlib.sha256(content).hexdigest() not in {
++        state["sha256"] for state in options if state is not None
++    }:
++        raise ValueError(f"{COMPANION}: unowned or drifted companion; restore its delivered bytes before applying")
++    if mode is None and doctor and routes:
++        raise ValueError(f"{COMPANION}: companion is missing; rerun routing apply")
++    after = {COMPANION: source}
++    for harness, name in DESTINATIONS.items():
++        old = [state["handlers"].get(harness) if state else None for state in options]
++        new = desired["handlers"].get(harness)
++        if new is None and all(item is None for item in old):
++            continue
++        paths[name] = checked_path(root, name)
++        before[name] = original(paths[name])
++        after[name] = reconcile(before[name][0], before[name][1] is not None, harness, old, new)
++    final = encoded({"version": 1, "current": desired})
++    if receipt is not None and not pending and current == desired:
++        final = before[RECEIPT][0]
++    transition = encoded({"version": 1, "current": desired, "previous": previous})
++    return paths, before, after, transition, final
+diff --git a/plugins/dvtp/skills/workflow-routing/scripts/prompt.py b/plugins/dvtp/skills/workflow-routing/scripts/prompt.py
+new file mode 100644
+index 00000000..d34fe391
+--- /dev/null
++++ b/plugins/dvtp/skills/workflow-routing/scripts/prompt.py
+@@ -0,0 +1,217 @@
++"""Read-only UserPromptSubmit context for the worktree that owns this file."""
++
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import signal
++import stat
++import subprocess
++import sys
++
++
++EVENT = "UserPromptSubmit"
++LOCAL = Path(".devtools/workflow-routing")
++MAX_FILE = 256 * 1024
++PHASE_NUMBER = r"\d{1,4}(?:\.\d{1,4}){0,3}"
++SCOPE = r"phase-[0-9]{1,4}[a-z]?"
++MILESTONE = r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}"
++ROADMAP_STATUS = {
++    "not_started", "context_approved", "tests_approved", "plan_approved",
++    "implemented", "verified", "gaps_found", "complete",
++}
++UNKNOWN = ("unknown", "unknown")
++
++
++def bounded_file(root, relative):
++    path = root / relative
++    if not path.is_relative_to(root) or path.resolve() != path or not stat.S_ISREG(path.stat().st_mode):
++        raise ValueError("not a worktree file")
++    with path.open("rb") as source:
++        content = source.read(MAX_FILE + 1)
++    if len(content) > MAX_FILE:
++        raise ValueError("file exceeds lookup limit")
++    return content
++
++
++def unique_object(pairs):
++    values = dict(pairs)
++    if len(values) != len(pairs):
++        raise ValueError("duplicate JSON key")
++    return values
++
++
++def git(cwd, *args):
++    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
++    env.update(GIT_OPTIONAL_LOCKS="0", GIT_NO_REPLACE_OBJECTS="1", GIT_NO_LAZY_FETCH="1")
++    return subprocess.run(
++        ["git", *args], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
++        check=True, timeout=0.4,
++    ).stdout
++
++
++def frontmatter(content, fields):
++    """Extract unambiguous flat fields from an existing workflow artifact."""
++    header = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\Z)", content, re.S)
++    values = {}
++    if header:
++        for key, value in re.findall(r"^([a-z_]+):[ \t]*(.*)$", header[1], re.M):
++            if key in fields:
++                if key in values:
++                    raise ValueError("conflicting front matter")
++                values[key] = value.strip().strip('"').strip("'")
++    return values
++
++
++def phase_number(value):
++    if re.fullmatch(PHASE_NUMBER, value):
++        major, *suffix = map(int, value.split("."))
++        return ".".join([f"{major:02d}", *map(str, suffix)])
++    return ""
++
++
++def roadmap_facts(root, planning):
++    # STATE.md owns the phase. Confirm it against the corresponding roadmap
++    # block so a partial update or differently scoped state stays unknown.
++    state = frontmatter(bounded_file(root, planning / "STATE.md").decode(),
++                        {"current_phase", "phase_status", "phase_branch", "base_branch", "registered_branches"})
++    phase = phase_number(state.get("current_phase", ""))
++    status = state.get("phase_status", "")
++    if phase in ("", "00") or status not in ROADMAP_STATUS:
++        return UNKNOWN
++    roadmap = bounded_file(root, planning / "ROADMAP.md").decode()
++    sections = re.split(r"^## ", roadmap, flags=re.M)
++    matches = []
++    for block in sections[1:]:
++        heading = re.match(rf"Phase ({PHASE_NUMBER}):[^\n]+", block)
++        if heading and phase_number(heading[1]) == phase:
++            matches.append(re.findall(r"^- \*\*Status:\*\*[ \t]*(\S+)[ \t]*$", block, re.M))
++    if len(matches) != 1 or len(matches[0]) != 1 or matches[0][0].strip("`") != status:
++        return UNKNOWN
++    primary = state.get("phase_branch")
++    if primary and primary != state.get("base_branch"):
++        branches = json.loads(state.get("registered_branches", "{}"), object_pairs_hook=unique_object)
++        allowed = branches.get(phase, [])
++        if not isinstance(allowed, list):
++            return UNKNOWN
++        branch = git(root, "symbolic-ref", "--quiet", "--short", "HEAD").decode().strip()
++        if branch not in [primary, *allowed]:
++            return UNKNOWN
++    return phase, status
++
++
++def milestone_facts(root, planning):
++    # The record/commit contract binds a numbered record to the phase named
++    # by the commit that wrote it. An ancestor or free-form ruling is ambiguous.
++    head = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
++    if int(git(root, "cat-file", "-s", head)) > MAX_FILE:
++        return UNKNOWN
++    message = git(root, "cat-file", "commit", head).decode().partition("\n\n")[2]
++    subject = re.match(rf"(?:feat|docs|fix|chore)\(({SCOPE})\): ", message)
++    if not subject:
++        return UNKNOWN
++    scope = subject[1]
++    prefix = re.escape((planning / "milestones").as_posix())
++    pattern = rf"(?:Record: )?({prefix}/({MILESTONE})/[0-9]{{3}}-{scope}\.md)"
++    matches = [match.groups() for line in message.splitlines()[1:] if (match := re.fullmatch(pattern, line))]
++    if len(matches) != 1:
++        return UNKNOWN
++    name, milestone = matches[0]
++    relative = Path(name)
++    # An additional matching record written by this same commit is ambiguous.
++    changed_scope = git(root, "diff-tree", "--diff-filter=A", "--root", "--no-commit-id", "--name-only",
++                        "-r", head, "--",
++                        f":(glob){planning / 'milestones'}/*/*-{scope}.md").decode().splitlines()
++    if changed_scope != [name]:
++        return UNKNOWN
++    content = bounded_file(root, relative)
++    if int(git(root, "cat-file", "-s", f"{head}:{name}")) != len(content):
++        return UNKNOWN
++    if git(root, "cat-file", "blob", f"{head}:{name}") != content:
++        return UNKNOWN
++    header = frontmatter(content.decode(), {"milestone", "station", "scope", "gate", "gates"})
++    gate = "gate" if "gate" in header else "gates"
++    if header != {"milestone": milestone, "station": scope, "scope": scope, gate: ""}:
++        return UNKNOWN
++    if git(root, "rev-parse", "--verify", "HEAD").decode().strip() != head:
++        return UNKNOWN
++    return scope, "recorded", milestone, head
++
++
++def opt_in(root, harness, script):
++    config = json.loads(bounded_file(root, ".devtools/workflow-routing.json"), object_pairs_hook=unique_object)
++    if (set(config) != {"version", "workflow", "delivery"} or type(config["version"]) is not int
++            or config["version"] != 1 or config["workflow"] not in ("phase", "milestone")
++            or set(config["delivery"]) != {"codex", "claude"}
++            or any(value not in ("disabled", "plugin", "sync") for value in config["delivery"].values())
++            or config["delivery"][harness] == "disabled"):
++        return None
++    receipt = json.loads(bounded_file(root, LOCAL / "hooks.json"), object_pairs_hook=unique_object)
++    if receipt.get("version") != 1:
++        return None
++    digest = hashlib.sha256(bounded_file(root, script)).hexdigest()
++    for binding in (receipt.get("current"), receipt.get("previous")):
++        if binding and binding["config"] == config and binding["sha256"] == digest and harness in binding["handlers"]:
++            planning = Path(binding["planning_dir"])
++            if not planning.is_absolute() and ".." not in planning.parts:
++                return config["workflow"], planning
++    return None
++
++
++def event_root(event, script):
++    if (not isinstance(event, dict) or event.get("hook_event_name") != EVENT
++            or not isinstance(event.get("cwd"), str) or not isinstance(event.get("prompt"), str)):
++        return None
++    cwd = Path(event["cwd"])
++    if not cwd.is_absolute():
++        return None
++    root = Path(os.fsdecode(git(cwd, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve()
++    return root if root / LOCAL / "prompt.py" == script else None
++
++
++def context(event, harness, script):
++    root = event_root(event, script)
++    binding = opt_in(root, harness, script) if root else None
++    if binding is None:
++        return None
++    workflow, planning = binding
++    try:
++        phase, gate, *record = (roadmap_facts if workflow == "phase" else milestone_facts)(root, planning)
++    except LOOKUP_ERRORS:
++        phase, gate = UNKNOWN
++        record = []
++    data = {"source": "dev-tools/workflow-routing", "workflow": workflow,
++            "worktree": hashlib.sha256(os.fsencode(root)).hexdigest()[:16],
++            "phase": phase, "gate": gate}
++    if record:
++        data["milestone"], data["revision"] = record
++    return {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": json.dumps(data)}}
++
++
++LOOKUP_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError, subprocess.SubprocessError)
++
++
++def timeout(_signal, _frame):
++    raise TimeoutError
++
++
++def main():
++    if len(sys.argv) != 2 or sys.argv[1] not in ("codex", "claude"):
++        return
++    signal.signal(signal.SIGALRM, timeout)
++    signal.setitimer(signal.ITIMER_REAL, 1.75)
++    try:
++        raw = sys.stdin.buffer.read(1024 * 1024 + 1)
++        if len(raw) <= 1024 * 1024:
++            result = context(json.loads(raw, object_pairs_hook=unique_object), sys.argv[1], Path(__file__).resolve())
++            if result is not None:
++                print(json.dumps(result))
++    except LOOKUP_ERRORS:
++        pass
++    finally:
++        signal.setitimer(signal.ITIMER_REAL, 0)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/plugins/dvtp/skills/workflow-routing/scripts/setup.py b/plugins/dvtp/skills/workflow-routing/scripts/setup.py
+index a7d40022..09af7fef 100644
+--- a/plugins/dvtp/skills/workflow-routing/scripts/setup.py
++++ b/plugins/dvtp/skills/workflow-routing/scripts/setup.py
+@@ -6,6 +6,7 @@ import hashlib
+ import json
+ import os
+ import re
++import runpy
+ import stat
+ import subprocess
+ import sys
+@@ -26,7 +27,7 @@ ROUTE_SKILLS = {
+     "phase": ("process-phase", "workflow-routing", "route-roadmap-phase"),
+     "milestone": ("process-phase", "workflow-routing", "start-milestone", "process-milestone"),
+ }
+-MIN_ROUTING_VERSION = (0, 1, 89)
++MIN_ROUTING_VERSION = (0, 1, 90)
+ PHASE_DELIVERY_PATHS = {"skill_roots", "agents_dir", "process_skill", "capabilities_script"}
+ PHASE_SHARED_PATHS = {"planning_dir", "acceptance_dir", "golden_dir", "components_catalog", "capabilities_target"}
+ 
+@@ -87,8 +88,7 @@ def read_config(root):
+     if (set(value) != {"version", "workflow", "delivery"} or type(value["version"]) is not int
+             or value["version"] != 1 or value["workflow"] not in tuple(NAMESPACES)
+             or not isinstance(routes, dict) or set(routes) != set(DISCOVERY)
+-            or any(item not in DELIVERY for item in routes.values())
+-            or all(item == "disabled" for item in routes.values())):
++            or any(item not in DELIVERY for item in routes.values())):
+         raise InvalidInput(f"invalid workflow routing schema: {SETTINGS}")
+     return value
+ 
+@@ -105,7 +105,7 @@ def chosen_config(root, args):
+         name: getattr(args, name) or (previous["delivery"][name] if previous else "disabled")
+         for name in DISCOVERY
+     }
+-    if all(value == "disabled" for value in routes.values()):
++    if not previous and all(value == "disabled" for value in routes.values()):
+         raise Conflict("select at least one active harness")
+     return {"version": 1, "workflow": args.workflow, "delivery": routes}
+ 
+@@ -175,7 +175,7 @@ def sync_install(root, harness, workflow):
+ 
+ def route_files(workflow, harness):
+     yield from (f"{name}/SKILL.md" for name in ROUTE_SKILLS[workflow])
+-    yield "workflow-routing/scripts/setup.py"
++    yield from (f"workflow-routing/scripts/{name}.py" for name in ("setup", "hook_setup", "prompt"))
+     yield "process-phase/scripts/review_tool.py"
+     if workflow == "milestone":
+         yield "process-phase/references/routing-planning-root.md"
+@@ -402,36 +402,55 @@ def configure(root, args):
+     config = chosen_config(root, args)
+     routes = active_routes(root, config, args)
+     agents, claude = render_guidance(root, config, routes, before["AGENTS.md"][0], before["CLAUDE.md"][0])
+-    after = {
+-        "AGENTS.md": agents,
+-        "CLAUDE.md": claude,
+-        SETTINGS: (json.dumps(config, indent=2, sort_keys=True) + "\n").encode(),
+-    }
++    hooks = runpy.run_path(str(Path(__file__).with_name("hook_setup.py")))
++    try:
++        locations, observed, changes, transition, final = hooks["plan"](
++            root, config, routes, original, doctor=args.action == "doctor",
++        )
++    except ValueError as error:
++        raise Conflict(str(error)) from error
++    receipt = hooks["RECEIPT"]
++    paths.update(locations)
++    before.update(observed)
++    after = {"AGENTS.md": agents, "CLAUDE.md": claude, **changes,
++             SETTINGS: (json.dumps(config, indent=2, sort_keys=True) + "\n").encode(),
++             receipt: final}
++    changed = [(name, content) for name, content in after.items() if content != before[name][0]]
+     if args.action == "doctor":
+-        for name in ("AGENTS.md", "CLAUDE.md"):
+-            if before[name][0] != after[name]:
+-                raise Conflict(f"routing instructions need reconciliation in {name}")
++        if changed:
++            name, _ = changed[0]
++            raise Conflict(f"routing setup needs reconciliation in {name}; rerun preview and apply")
+         for harness, (_, policy, _, _) in routes.items():
+-            print(f"{harness}: policy {policy.relative_to(root)}")
+-        print(f"{config['workflow']} routing is configured; prompt hooks are a later phase")
++            print(f"{harness}: policy {policy.relative_to(root)}; UserPromptSubmit configured, "
++                  f"execution and trust unverified. To activate, {hooks['ACTIVATION'][harness]}.")
++        state = "configured" if routes else "disabled for both harnesses"
++        print(f"{config['workflow']} routing is {state}")
+         return
+     if args.action == "apply":
+         for name, path in paths.items():
+             if original(path) != before[name]:
+                 raise Conflict(f"file changed during apply: {name}; rerun preview")
+-    for name, content in after.items():
+-        if content == before[name][0]:
+-            continue
++        if final != before[receipt][0] and transition != before[receipt][0]:
++            changed.insert(sum(name in ("AGENTS.md", "CLAUDE.md") for name, _ in changed),
++                           (receipt, transition))
++    for name, content in changed:
+         if args.action == "preview":
+             previous = before[name][0].decode("utf-8", errors="backslashreplace").splitlines()
+             proposed = content.decode("utf-8", errors="backslashreplace").splitlines()
+             for line in difflib.unified_diff(previous, proposed, f"a/{name}", f"b/{name}", n=0):
+                 print(line, end="" if line.endswith("\n") else "\n")
+             continue
++        if name in locations:
++            try:
++                hooks["checked_path"](root, name)
++            except ValueError as error:
++                raise Conflict(str(error)) from error
+         if original(paths[name]) != before[name]:
+             raise Conflict(f"file changed during apply: {name}; rerun preview")
+         print(f"update {name}")
+         atomic_write(paths[name], content, before[name][1])
++        if name == receipt and content == transition:
++            before[name] = original(paths[name])
+ 
+ 
+ def inspect_route(root, args):
+diff --git a/skills/workflow-routing/SKILL.md b/skills/workflow-routing/SKILL.md
+index 62181bd7..2553accf 100644
+--- a/skills/workflow-routing/SKILL.md
++++ b/skills/workflow-routing/SKILL.md
+@@ -15,6 +15,18 @@ Use `--workflow milestone` for milestone repositories.
+ Provide the selected `--codex` and `--claude` delivery values. Pass the exact active
+ plugin roots for plugin selections if the invoking harness cannot supply them.
+ Apply the same arguments with `apply` when the owner requests setup. Use
+-`doctor --project PATH` to diagnose existing wiring. Resolve conflicts with the
+-owner before changing the installed copies. Setup preserves existing workflow
+-authority and project policy.
++`doctor --project PATH` to diagnose existing wiring.
++
++Apply registers one project `UserPromptSubmit` handler per enabled harness and
++installs its portable companion and ownership receipt under
++`.devtools/workflow-routing/`. Keep them with the project hook settings. The
++hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
++After updating the delivered skills, preview and apply again. Resolve reported
++ownership conflicts before changing the installed copies.
++
++In Codex, open the trusted checkout and use `/hooks` to review and trust a new
++or changed definition. In Claude Code, trust the checkout and restart the
++session to reload project settings. Doctor verifies the files. Observe a real
++prompt to verify activation. The callback supplies read-only workflow and
++state facts, using `unknown` when it cannot bind them to this checkout.
++The owning workflow still decides whether an owner gate permits changes.
+diff --git a/skills/workflow-routing/scripts/hook_setup.py b/skills/workflow-routing/scripts/hook_setup.py
+new file mode 100644
+index 00000000..8534cc16
+--- /dev/null
++++ b/skills/workflow-routing/scripts/hook_setup.py
+@@ -0,0 +1,206 @@
++"""Plan ownership-checked prompt hook changes for the routing setup writer."""
++
++import hashlib
++import json
++from pathlib import Path
++import re
++import shlex
++
++
++COMPANION = ".devtools/workflow-routing/prompt.py"
++RECEIPT = ".devtools/workflow-routing/hooks.json"
++EVENT = "UserPromptSubmit"
++DESTINATIONS = {"codex": ".codex/hooks.json", "claude": ".claude/settings.json"}
++ACTIVATION = {
++    "codex": "restart Codex in this checkout, then review and trust the definition in /hooks",
++    "claude": "trust this checkout in Claude Code and restart the session to reload project settings",
++}
++
++
++def group(harness):
++    command = (
++        'root=$(git rev-parse --show-toplevel) || exit 0; '
++        f'exec "${{DVT_PYTHON:-python3}}" -I -B "$root/{COMPANION}" {harness}'
++    )
++    return {"hooks": [{"type": "command", "command": command, "timeout": 2}]}
++
++
++def checked_path(root, name):
++    path = root / name
++    if path.resolve() != path or any(
++        part.is_symlink() for part in (path, *path.parents) if part != root and part.is_relative_to(root)
++    ):
++        raise ValueError(f"{name}: redirected routing path; restore a regular project-local file")
++    return path
++
++
++def unique_object(pairs):
++    value = {}
++    for key, item in pairs:
++        if key in value:
++            raise ValueError("duplicate JSON key")
++        value[key] = item
++    return value
++
++
++def invalid_constant(_value):
++    raise ValueError("non-JSON number")
++
++
++def document(content, name):
++    try:
++        value = json.loads(content, object_pairs_hook=unique_object, parse_constant=invalid_constant)
++        if isinstance(value, dict):
++            return value
++    except (ValueError, RecursionError):
++        pass
++    raise ValueError(f"{name}: expected a valid JSON object; repair the file and rerun preview")
++
++
++def encoded(value):
++    return (json.dumps(value, indent=2, ensure_ascii=True) + "\n").encode()
++
++
++def known_group(harness, saved):
++    if saved == group(harness):
++        return True
++    # Accept the prior Python command only when the receipt claims the entire
++    # group and its script was a project companion or a selected plugin copy.
++    try:
++        command = saved["hooks"][0]["command"]
++        python, isolated, no_cache, script, adapter = shlex.split(command)
++    except (IndexError, KeyError, TypeError, ValueError):
++        return False
++    path = Path(script)
++    return (
++        (python, isolated, no_cache, adapter) == ("python3", "-I", "-B", harness)
++        and (script == COMPANION or (
++            path.is_absolute() and path.parts[-4:] == ("skills", "workflow-routing", "scripts", "prompt.py")
++        ))
++        and saved == {"hooks": [{"type": "command", "command": command, "timeout": 2}]}
++    )
++
++
++def receipt_state(value):
++    if value is None:
++        return
++    if (not isinstance(value, dict) or set(value) != {"config", "planning_dir", "sha256", "handlers"}
++            or not isinstance(value["config"], dict) or not isinstance(value["planning_dir"], str)
++            or not isinstance(value["sha256"], str) or not re.fullmatch("[a-f0-9]{64}", value["sha256"])
++            or not isinstance(value["handlers"], dict) or not value["handlers"].keys() <= DESTINATIONS.keys()):
++        raise ValueError(f"{RECEIPT}: invalid ownership record")
++    for harness, saved in value["handlers"].items():
++        if not known_group(harness, saved):
++            raise ValueError(f"{RECEIPT}: invalid managed {harness} definition")
++
++
++def read_receipt(content, exists):
++    if not exists:
++        return None, None
++    value = document(content, RECEIPT)
++    if (set(value) not in ({"version", "current"}, {"version", "current", "previous"})
++            or type(value["version"]) is not int or value["version"] != 1 or value["current"] is None):
++        raise ValueError(f"{RECEIPT}: invalid ownership record")
++    receipt_state(value["current"])
++    receipt_state(value.get("previous"))
++    return value, value["current"]
++
++
++def hook_arrays(settings, name):
++    hooks = settings.get("hooks", {})
++    if not isinstance(hooks, dict):
++        raise ValueError(f"{name}: hooks must be an object")
++    for event, groups in hooks.items():
++        if not isinstance(groups, list):
++            raise ValueError(f"{name}: {event} must be an array")
++        for item in groups:
++            if (not isinstance(item, dict) or not isinstance(item.get("matcher", ""), str)
++                    or not isinstance(item.get("hooks"), list)
++                    or any(not isinstance(handler, dict) or not isinstance(handler.get("type"), str)
++                           or (handler["type"] == "command" and not isinstance(handler.get("command"), str))
++                           or ("timeout" in handler and (
++                               type(handler["timeout"]) not in (int, float) or not handler["timeout"] > 0
++                           ))
++                           for handler in item["hooks"])):
++                raise ValueError(f"{name}: malformed {event} hook definition")
++    return hooks
++
++
++def reconcile(content, exists, harness, before, desired):
++    name = DESTINATIONS[harness]
++    settings = document(content, name) if exists else {}
++    hooks = hook_arrays(settings, name)
++    groups = hooks.get(EVENT, [])
++    known = [candidate for candidate in before if candidate is not None]
++    matches = [index for index, item in enumerate(groups) if item in known]
++    reserved = [handler["command"] for item in [*known, group(harness), desired] if item is not None
++                for handler in item["hooks"]]
++    definitions = sum(handler.get("command") in reserved for item in groups for handler in item["hooks"])
++    if len(matches) > 1 or definitions != len(matches) or (not matches and None not in before):
++        raise ValueError(f"{name}: missing, duplicate, unowned or edited managed {EVENT} handler; "
++                         "restore the exact definition from the routing receipt before retrying")
++    actual = groups[matches[0]] if matches else None
++    if actual == desired:
++        return content
++    if matches:
++        groups[matches[0]:matches[0] + 1] = [desired] if desired is not None else []
++    else:
++        groups.append(desired)
++    if groups:
++        hooks[EVENT] = groups
++    else:
++        hooks.pop(EVENT)
++    settings["hooks"] = hooks
++    return encoded(settings)
++
++
++def plan(root, config, routes, original, *, doctor):
++    """Return ordinary writes plus a transition receipt for interrupted apply."""
++    paths = {name: checked_path(root, name) for name in (RECEIPT, COMPANION)}
++    before = {name: original(path) for name, path in paths.items()}
++    receipt, current = read_receipt(before[RECEIPT][0], before[RECEIPT][1] is not None)
++    pending = receipt is not None and "previous" in receipt
++    if pending and doctor:
++        raise ValueError(f"{RECEIPT}: interrupted apply; rerun apply with the same delivery options")
++    previous = receipt["previous"] if pending else current
++    options = [previous, current] if pending else [previous]
++
++    sources = {(
++        directory.parent / "workflow-routing/scripts/prompt.py"
++    ).read_bytes() for directory, _, _, _ in routes.values()}
++    if not routes:
++        sources = {before[COMPANION][0]}
++    if len(sources) != 1:
++        raise ValueError(f"{COMPANION}: selected deliveries disagree; update both before applying")
++    source, = sources
++    desired = {
++        "config": config,
++        "planning_dir": (next(iter(routes.values()))[2]["planning_dir"] if routes
++                         else previous["planning_dir"] if previous else "."),
++        "sha256": hashlib.sha256(source).hexdigest(),
++        "handlers": {harness: group(harness) for harness in routes},
++    }
++    if pending and current != desired:
++        raise ValueError(f"{RECEIPT}: rerun interrupted apply with the original delivery options and bytes")
++
++    content, mode = before[COMPANION]
++    if mode is not None and hashlib.sha256(content).hexdigest() not in {
++        state["sha256"] for state in options if state is not None
++    }:
++        raise ValueError(f"{COMPANION}: unowned or drifted companion; restore its delivered bytes before applying")
++    if mode is None and doctor and routes:
++        raise ValueError(f"{COMPANION}: companion is missing; rerun routing apply")
++    after = {COMPANION: source}
++    for harness, name in DESTINATIONS.items():
++        old = [state["handlers"].get(harness) if state else None for state in options]
++        new = desired["handlers"].get(harness)
++        if new is None and all(item is None for item in old):
++            continue
++        paths[name] = checked_path(root, name)
++        before[name] = original(paths[name])
++        after[name] = reconcile(before[name][0], before[name][1] is not None, harness, old, new)
++    final = encoded({"version": 1, "current": desired})
++    if receipt is not None and not pending and current == desired:
++        final = before[RECEIPT][0]
++    transition = encoded({"version": 1, "current": desired, "previous": previous})
++    return paths, before, after, transition, final
+diff --git a/skills/workflow-routing/scripts/prompt.py b/skills/workflow-routing/scripts/prompt.py
+new file mode 100644
+index 00000000..d34fe391
+--- /dev/null
++++ b/skills/workflow-routing/scripts/prompt.py
+@@ -0,0 +1,217 @@
++"""Read-only UserPromptSubmit context for the worktree that owns this file."""
++
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import signal
++import stat
++import subprocess
++import sys
++
++
++EVENT = "UserPromptSubmit"
++LOCAL = Path(".devtools/workflow-routing")
++MAX_FILE = 256 * 1024
++PHASE_NUMBER = r"\d{1,4}(?:\.\d{1,4}){0,3}"
++SCOPE = r"phase-[0-9]{1,4}[a-z]?"
++MILESTONE = r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}"
++ROADMAP_STATUS = {
++    "not_started", "context_approved", "tests_approved", "plan_approved",
++    "implemented", "verified", "gaps_found", "complete",
++}
++UNKNOWN = ("unknown", "unknown")
++
++
++def bounded_file(root, relative):
++    path = root / relative
++    if not path.is_relative_to(root) or path.resolve() != path or not stat.S_ISREG(path.stat().st_mode):
++        raise ValueError("not a worktree file")
++    with path.open("rb") as source:
++        content = source.read(MAX_FILE + 1)
++    if len(content) > MAX_FILE:
++        raise ValueError("file exceeds lookup limit")
++    return content
++
++
++def unique_object(pairs):
++    values = dict(pairs)
++    if len(values) != len(pairs):
++        raise ValueError("duplicate JSON key")
++    return values
++
++
++def git(cwd, *args):
++    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
++    env.update(GIT_OPTIONAL_LOCKS="0", GIT_NO_REPLACE_OBJECTS="1", GIT_NO_LAZY_FETCH="1")
++    return subprocess.run(
++        ["git", *args], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
++        check=True, timeout=0.4,
++    ).stdout
++
++
++def frontmatter(content, fields):
++    """Extract unambiguous flat fields from an existing workflow artifact."""
++    header = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\Z)", content, re.S)
++    values = {}
++    if header:
++        for key, value in re.findall(r"^([a-z_]+):[ \t]*(.*)$", header[1], re.M):
++            if key in fields:
++                if key in values:
++                    raise ValueError("conflicting front matter")
++                values[key] = value.strip().strip('"').strip("'")
++    return values
++
++
++def phase_number(value):
++    if re.fullmatch(PHASE_NUMBER, value):
++        major, *suffix = map(int, value.split("."))
++        return ".".join([f"{major:02d}", *map(str, suffix)])
++    return ""
++
++
++def roadmap_facts(root, planning):
++    # STATE.md owns the phase. Confirm it against the corresponding roadmap
++    # block so a partial update or differently scoped state stays unknown.
++    state = frontmatter(bounded_file(root, planning / "STATE.md").decode(),
++                        {"current_phase", "phase_status", "phase_branch", "base_branch", "registered_branches"})
++    phase = phase_number(state.get("current_phase", ""))
++    status = state.get("phase_status", "")
++    if phase in ("", "00") or status not in ROADMAP_STATUS:
++        return UNKNOWN
++    roadmap = bounded_file(root, planning / "ROADMAP.md").decode()
++    sections = re.split(r"^## ", roadmap, flags=re.M)
++    matches = []
++    for block in sections[1:]:
++        heading = re.match(rf"Phase ({PHASE_NUMBER}):[^\n]+", block)
++        if heading and phase_number(heading[1]) == phase:
++            matches.append(re.findall(r"^- \*\*Status:\*\*[ \t]*(\S+)[ \t]*$", block, re.M))
++    if len(matches) != 1 or len(matches[0]) != 1 or matches[0][0].strip("`") != status:
++        return UNKNOWN
++    primary = state.get("phase_branch")
++    if primary and primary != state.get("base_branch"):
++        branches = json.loads(state.get("registered_branches", "{}"), object_pairs_hook=unique_object)
++        allowed = branches.get(phase, [])
++        if not isinstance(allowed, list):
++            return UNKNOWN
++        branch = git(root, "symbolic-ref", "--quiet", "--short", "HEAD").decode().strip()
++        if branch not in [primary, *allowed]:
++            return UNKNOWN
++    return phase, status
++
++
++def milestone_facts(root, planning):
++    # The record/commit contract binds a numbered record to the phase named
++    # by the commit that wrote it. An ancestor or free-form ruling is ambiguous.
++    head = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
++    if int(git(root, "cat-file", "-s", head)) > MAX_FILE:
++        return UNKNOWN
++    message = git(root, "cat-file", "commit", head).decode().partition("\n\n")[2]
++    subject = re.match(rf"(?:feat|docs|fix|chore)\(({SCOPE})\): ", message)
++    if not subject:
++        return UNKNOWN
++    scope = subject[1]
++    prefix = re.escape((planning / "milestones").as_posix())
++    pattern = rf"(?:Record: )?({prefix}/({MILESTONE})/[0-9]{{3}}-{scope}\.md)"
++    matches = [match.groups() for line in message.splitlines()[1:] if (match := re.fullmatch(pattern, line))]
++    if len(matches) != 1:
++        return UNKNOWN
++    name, milestone = matches[0]
++    relative = Path(name)
++    # An additional matching record written by this same commit is ambiguous.
++    changed_scope = git(root, "diff-tree", "--diff-filter=A", "--root", "--no-commit-id", "--name-only",
++                        "-r", head, "--",
++                        f":(glob){planning / 'milestones'}/*/*-{scope}.md").decode().splitlines()
++    if changed_scope != [name]:
++        return UNKNOWN
++    content = bounded_file(root, relative)
++    if int(git(root, "cat-file", "-s", f"{head}:{name}")) != len(content):
++        return UNKNOWN
++    if git(root, "cat-file", "blob", f"{head}:{name}") != content:
++        return UNKNOWN
++    header = frontmatter(content.decode(), {"milestone", "station", "scope", "gate", "gates"})
++    gate = "gate" if "gate" in header else "gates"
++    if header != {"milestone": milestone, "station": scope, "scope": scope, gate: ""}:
++        return UNKNOWN
++    if git(root, "rev-parse", "--verify", "HEAD").decode().strip() != head:
++        return UNKNOWN
++    return scope, "recorded", milestone, head
++
++
++def opt_in(root, harness, script):
++    config = json.loads(bounded_file(root, ".devtools/workflow-routing.json"), object_pairs_hook=unique_object)
++    if (set(config) != {"version", "workflow", "delivery"} or type(config["version"]) is not int
++            or config["version"] != 1 or config["workflow"] not in ("phase", "milestone")
++            or set(config["delivery"]) != {"codex", "claude"}
++            or any(value not in ("disabled", "plugin", "sync") for value in config["delivery"].values())
++            or config["delivery"][harness] == "disabled"):
++        return None
++    receipt = json.loads(bounded_file(root, LOCAL / "hooks.json"), object_pairs_hook=unique_object)
++    if receipt.get("version") != 1:
++        return None
++    digest = hashlib.sha256(bounded_file(root, script)).hexdigest()
++    for binding in (receipt.get("current"), receipt.get("previous")):
++        if binding and binding["config"] == config and binding["sha256"] == digest and harness in binding["handlers"]:
++            planning = Path(binding["planning_dir"])
++            if not planning.is_absolute() and ".." not in planning.parts:
++                return config["workflow"], planning
++    return None
++
++
++def event_root(event, script):
++    if (not isinstance(event, dict) or event.get("hook_event_name") != EVENT
++            or not isinstance(event.get("cwd"), str) or not isinstance(event.get("prompt"), str)):
++        return None
++    cwd = Path(event["cwd"])
++    if not cwd.is_absolute():
++        return None
++    root = Path(os.fsdecode(git(cwd, "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve()
++    return root if root / LOCAL / "prompt.py" == script else None
++
++
++def context(event, harness, script):
++    root = event_root(event, script)
++    binding = opt_in(root, harness, script) if root else None
++    if binding is None:
++        return None
++    workflow, planning = binding
++    try:
++        phase, gate, *record = (roadmap_facts if workflow == "phase" else milestone_facts)(root, planning)
++    except LOOKUP_ERRORS:
++        phase, gate = UNKNOWN
++        record = []
++    data = {"source": "dev-tools/workflow-routing", "workflow": workflow,
++            "worktree": hashlib.sha256(os.fsencode(root)).hexdigest()[:16],
++            "phase": phase, "gate": gate}
++    if record:
++        data["milestone"], data["revision"] = record
++    return {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": json.dumps(data)}}
++
++
++LOOKUP_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError, subprocess.SubprocessError)
++
++
++def timeout(_signal, _frame):
++    raise TimeoutError
++
++
++def main():
++    if len(sys.argv) != 2 or sys.argv[1] not in ("codex", "claude"):
++        return
++    signal.signal(signal.SIGALRM, timeout)
++    signal.setitimer(signal.ITIMER_REAL, 1.75)
++    try:
++        raw = sys.stdin.buffer.read(1024 * 1024 + 1)
++        if len(raw) <= 1024 * 1024:
++            result = context(json.loads(raw, object_pairs_hook=unique_object), sys.argv[1], Path(__file__).resolve())
++            if result is not None:
++                print(json.dumps(result))
++    except LOOKUP_ERRORS:
++        pass
++    finally:
++        signal.setitimer(signal.ITIMER_REAL, 0)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/skills/workflow-routing/scripts/setup.py b/skills/workflow-routing/scripts/setup.py
+index a7d40022..09af7fef 100644
+--- a/skills/workflow-routing/scripts/setup.py
++++ b/skills/workflow-routing/scripts/setup.py
+@@ -6,6 +6,7 @@ import hashlib
+ import json
+ import os
+ import re
++import runpy
+ import stat
+ import subprocess
+ import sys
+@@ -26,7 +27,7 @@ ROUTE_SKILLS = {
+     "phase": ("process-phase", "workflow-routing", "route-roadmap-phase"),
+     "milestone": ("process-phase", "workflow-routing", "start-milestone", "process-milestone"),
+ }
+-MIN_ROUTING_VERSION = (0, 1, 89)
++MIN_ROUTING_VERSION = (0, 1, 90)
+ PHASE_DELIVERY_PATHS = {"skill_roots", "agents_dir", "process_skill", "capabilities_script"}
+ PHASE_SHARED_PATHS = {"planning_dir", "acceptance_dir", "golden_dir", "components_catalog", "capabilities_target"}
+ 
+@@ -87,8 +88,7 @@ def read_config(root):
+     if (set(value) != {"version", "workflow", "delivery"} or type(value["version"]) is not int
+             or value["version"] != 1 or value["workflow"] not in tuple(NAMESPACES)
+             or not isinstance(routes, dict) or set(routes) != set(DISCOVERY)
+-            or any(item not in DELIVERY for item in routes.values())
+-            or all(item == "disabled" for item in routes.values())):
++            or any(item not in DELIVERY for item in routes.values())):
+         raise InvalidInput(f"invalid workflow routing schema: {SETTINGS}")
+     return value
+ 
+@@ -105,7 +105,7 @@ def chosen_config(root, args):
+         name: getattr(args, name) or (previous["delivery"][name] if previous else "disabled")
+         for name in DISCOVERY
+     }
+-    if all(value == "disabled" for value in routes.values()):
++    if not previous and all(value == "disabled" for value in routes.values()):
+         raise Conflict("select at least one active harness")
+     return {"version": 1, "workflow": args.workflow, "delivery": routes}
+ 
+@@ -175,7 +175,7 @@ def sync_install(root, harness, workflow):
+ 
+ def route_files(workflow, harness):
+     yield from (f"{name}/SKILL.md" for name in ROUTE_SKILLS[workflow])
+-    yield "workflow-routing/scripts/setup.py"
++    yield from (f"workflow-routing/scripts/{name}.py" for name in ("setup", "hook_setup", "prompt"))
+     yield "process-phase/scripts/review_tool.py"
+     if workflow == "milestone":
+         yield "process-phase/references/routing-planning-root.md"
+@@ -402,36 +402,55 @@ def configure(root, args):
+     config = chosen_config(root, args)
+     routes = active_routes(root, config, args)
+     agents, claude = render_guidance(root, config, routes, before["AGENTS.md"][0], before["CLAUDE.md"][0])
+-    after = {
+-        "AGENTS.md": agents,
+-        "CLAUDE.md": claude,
+-        SETTINGS: (json.dumps(config, indent=2, sort_keys=True) + "\n").encode(),
+-    }
++    hooks = runpy.run_path(str(Path(__file__).with_name("hook_setup.py")))
++    try:
++        locations, observed, changes, transition, final = hooks["plan"](
++            root, config, routes, original, doctor=args.action == "doctor",
++        )
++    except ValueError as error:
++        raise Conflict(str(error)) from error
++    receipt = hooks["RECEIPT"]
++    paths.update(locations)
++    before.update(observed)
++    after = {"AGENTS.md": agents, "CLAUDE.md": claude, **changes,
++             SETTINGS: (json.dumps(config, indent=2, sort_keys=True) + "\n").encode(),
++             receipt: final}
++    changed = [(name, content) for name, content in after.items() if content != before[name][0]]
+     if args.action == "doctor":
+-        for name in ("AGENTS.md", "CLAUDE.md"):
+-            if before[name][0] != after[name]:
+-                raise Conflict(f"routing instructions need reconciliation in {name}")
++        if changed:
++            name, _ = changed[0]
++            raise Conflict(f"routing setup needs reconciliation in {name}; rerun preview and apply")
+         for harness, (_, policy, _, _) in routes.items():
+-            print(f"{harness}: policy {policy.relative_to(root)}")
+-        print(f"{config['workflow']} routing is configured; prompt hooks are a later phase")
++            print(f"{harness}: policy {policy.relative_to(root)}; UserPromptSubmit configured, "
++                  f"execution and trust unverified. To activate, {hooks['ACTIVATION'][harness]}.")
++        state = "configured" if routes else "disabled for both harnesses"
++        print(f"{config['workflow']} routing is {state}")
+         return
+     if args.action == "apply":
+         for name, path in paths.items():
+             if original(path) != before[name]:
+                 raise Conflict(f"file changed during apply: {name}; rerun preview")
+-    for name, content in after.items():
+-        if content == before[name][0]:
+-            continue
++        if final != before[receipt][0] and transition != before[receipt][0]:
++            changed.insert(sum(name in ("AGENTS.md", "CLAUDE.md") for name, _ in changed),
++                           (receipt, transition))
++    for name, content in changed:
+         if args.action == "preview":
+             previous = before[name][0].decode("utf-8", errors="backslashreplace").splitlines()
+             proposed = content.decode("utf-8", errors="backslashreplace").splitlines()
+             for line in difflib.unified_diff(previous, proposed, f"a/{name}", f"b/{name}", n=0):
+                 print(line, end="" if line.endswith("\n") else "\n")
+             continue
++        if name in locations:
++            try:
++                hooks["checked_path"](root, name)
++            except ValueError as error:
++                raise Conflict(str(error)) from error
+         if original(paths[name]) != before[name]:
+             raise Conflict(f"file changed during apply: {name}; rerun preview")
+         print(f"update {name}")
+         atomic_write(paths[name], content, before[name][1])
++        if name == receipt and content == transition:
++            before[name] = original(paths[name])
+ 
+ 
+ def inspect_route(root, args):
+diff --git a/tests/test_workflow_routing_hooks.py b/tests/test_workflow_routing_hooks.py
+new file mode 100644
+index 00000000..4258eaee
+--- /dev/null
++++ b/tests/test_workflow_routing_hooks.py
+@@ -0,0 +1,348 @@
++"""Approved Gate B corpus. Native model turns are collected separately."""
++import hashlib
++import json
++import math
++import shlex
++import shutil
++import subprocess
++import sys
++import time
++from pathlib import Path
++
++import pytest
++
++from test_workflow_routing_setup import (
++    ENTRY, check_exit, install, project, setup, snapshot, write,
++)
++
++HOOK = ".devtools/workflow-routing/prompt.py"
++RECEIPT = ".devtools/workflow-routing/hooks.json"
++FILES = {"codex": ".codex/hooks.json", "claude": ".claude/settings.json"}
++EVENT = "UserPromptSubmit"
++OTHER = {"type": "command", "command": "printf 'unrelated hook'"}
++
++
++def groups(repo, harness):
++    return json.loads((repo / FILES[harness]).read_bytes())["hooks"][EVENT]
++
++
++def command(repo, harness):
++    matches = [
++        handler["command"] for group in groups(repo, harness) for handler in group["hooks"]
++        if HOOK in handler.get("command", "")
++    ]
++    assert len(matches) == 1
++    return matches[0]
++
++
++def git(repo, *args):
++    return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
++
++
++def commit(repo, subject, record=None):
++    git(repo, "add", "--all")
++    message = ["-m", subject]
++    if record:
++        message.extend(["-m", "Record: " + record])
++    git(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
++        "commit", "-q", "--allow-empty", *message)
++
++
++def callback(repo, harness="codex", *, cwd=None, event=None, shell=False):
++    cwd = cwd or repo
++    if event is None:
++        event = {"cwd": str(cwd), "hook_event_name": EVENT, "prompt": "PRIVATE-PROMPT-CANARY"}
++    argv = command(repo, harness) if shell else [sys.executable, "-I", "-B", str(repo / HOOK), harness]
++    message = event if isinstance(event, str) else json.dumps(event)
++    result = subprocess.run(argv, shell=shell, cwd=cwd, input=message, text=True,
++                            capture_output=True, timeout=2.5)
++    check_exit(result, 0)
++    assert result.stderr == ""
++    return result.stdout
++
++
++def facts(output):
++    assert len(output.encode()) <= 2048
++    envelope = json.loads(output)
++    assert set(envelope) == {"hookSpecificOutput"}
++    payload = envelope["hookSpecificOutput"]
++    assert set(payload) == {"hookEventName", "additionalContext"}
++    assert payload["hookEventName"] == EVENT
++    context = json.loads(payload["additionalContext"])
++    assert context["source"] == "dev-tools/workflow-routing"
++    return context
++
++
++def roadmap(repo):
++    write(repo, ".planning/STATE.md", '---\ncurrent_phase: "01"\nphase_status: context_approved\n---\nPRIVATE-PLAN-CANARY\n')
++    write(repo, ".planning/ROADMAP.md", "## Phase 1: PRIVATE-PLAN-CANARY\n- **Status:** context_approved\n")
++
++
++@pytest.mark.parametrize("routes", [
++    ("plugin", "plugin"), ("sync", "sync"), ("plugin", "sync"),
++    ("sync", "plugin"), ("plugin", "disabled"), ("disabled", "sync"),
++])
++def test_b1_install_preview_and_byte_stable_reapply(project, install, routes):
++    args, _ = install("phase", *routes)
++    before = snapshot(project)
++    check_exit(setup(project, "preview", *args), 0)
++    assert snapshot(project) == before
++    check_exit(setup(project, "apply", *args), 0)
++    for harness, delivery in zip(FILES, routes, strict=True):
++        if delivery == "disabled":
++            assert not (project / FILES[harness]).exists()
++        else:
++            assert len(groups(project, harness)) == 1
++            installed = command(project, harness)
++            assert str(project) not in installed
++            assert "plugins/cache" not in installed
++    assert (project / HOOK).is_file()
++    before = snapshot(project)
++    output = setup(project, "apply", *args)
++    check_exit(output, 0)
++    assert "update " not in output.stdout
++    assert snapshot(project) == before
++
++
++@pytest.mark.parametrize("variant", ["edited", "duplicate", "invalid", "invalid_json", "redirected", "drift"])
++def test_b2_conflicts_are_read_only(project, install, tmp_path, variant):
++    args, _ = install("phase", "plugin", "plugin")
++    check_exit(setup(project, "apply", *args), 0)
++    path = project / FILES["claude"]
++    if variant == "drift":
++        (project / HOOK).write_text("# adopter change\n")
++    elif variant == "redirected":
++        path.rename(tmp_path / "outside.json")
++        path.symlink_to(tmp_path / "outside.json")
++    elif variant == "invalid":
++        path.write_text('{"hooks":{"Stop":false}}')
++    elif variant == "invalid_json":
++        path.write_text('{"hooks":{},"settings":NaN}')
++    else:
++        data = json.loads(path.read_text())
++        rules = data["hooks"][EVENT]
++        if variant == "edited":
++            rules[0]["hooks"][0]["timeout"] = 10
++        else:
++            rules.append(rules[0])
++        path.write_text(json.dumps(data))
++    before = snapshot(project)
++    result = setup(project, "apply", *args)
++    assert result.returncode in (1, 2), result.stdout
++    assert FILES["claude"] in result.stderr or HOOK in result.stderr
++    assert snapshot(project) == before
++
++
++def test_b2_preserves_existing_and_disabled_handlers(project, install):
++    args, _ = install("phase", "plugin", "sync")
++    initial = {"hooks": {EVENT: [{"hooks": [OTHER]}], "Stop": [{"hooks": [OTHER]}]}, "extra": ["keep"]}
++    for path in FILES.values():
++        write(project, path, json.dumps(initial))
++    check_exit(setup(project, "apply", *args), 0)
++    for harness, path in FILES.items():
++        current = json.loads((project / path).read_bytes())
++        assert current["hooks"][EVENT][0] == initial["hooks"][EVENT][0]
++        assert current["hooks"]["Stop"] == initial["hooks"]["Stop"]
++        assert current["extra"] == initial["extra"]
++        command(project, harness)
++    codex = (project / FILES["codex"]).read_bytes()
++    check_exit(setup(project, "apply", *args, "--claude", "disabled"), 0)
++    assert json.loads((project / FILES["claude"]).read_bytes()) == initial
++    assert (project / FILES["codex"]).read_bytes() == codex
++
++
++def test_b2_disabling_last_harness_removes_its_owned_entry(project, install):
++    args, _ = install("phase", "plugin", "disabled")
++    initial = {"hooks": {"Stop": [{"hooks": [OTHER]}]}}
++    path = write(project, FILES["codex"], json.dumps(initial))
++    check_exit(setup(project, "apply", *args), 0)
++    disable = ("--workflow", "phase", "--codex", "disabled")
++    check_exit(setup(project, "apply", *disable), 0)
++    assert json.loads(path.read_bytes()) == initial
++    assert callback(project) == ""
++    before = snapshot(project)
++    check_exit(setup(project, "apply", *disable), 0)
++    check_exit(setup(project, "doctor"), 0)
++    assert snapshot(project) == before
++
++
++@pytest.mark.parametrize("legacy_delivery", ["project", "versioned"])
++def test_b3_receipt_bound_upgrade_preserves_lookalike(project, install, tmp_path, legacy_delivery):
++    args, _ = install("phase", "plugin", "disabled")
++    check_exit(setup(project, "apply", *args), 0)
++    receipt = project / RECEIPT
++    managed = project / FILES["codex"]
++    state, settings = (json.loads(path.read_bytes()) for path in (receipt, managed))
++    group, = settings["hooks"][EVENT]
++    prior = tmp_path / "cache/dvt/dvtp/0.1.89/skills/workflow-routing/scripts/prompt.py"
++    path = HOOK if legacy_delivery == "project" else shlex.quote(str(prior))
++    stale = f"python3 -I -B {path} codex"
++    group["hooks"][0]["command"] = stale
++    state["current"]["handlers"]["codex"] = group
++    lookalike = {"hooks": [{"type": "command", "command": stale + " --adopter-option"}]}
++    settings["hooks"][EVENT].insert(0, lookalike)
++    receipt.write_text(json.dumps(state))
++    managed.write_text(json.dumps(settings))
++    check_exit(setup(project, "apply", *args), 0)
++    assert groups(project, "codex")[0] == lookalike
++    assert groups(project, "codex")[1]["hooks"][0]["command"] != stale
++    before = snapshot(project)
++    check_exit(setup(project, "apply", *args), 0)
++    assert snapshot(project) == before
++
++
++def test_b3_interrupted_handler_write_reconverges(project, install):
++    args, _ = install("phase", "plugin", "plugin")
++    interrupt = """
++import os, runpy, sys
++from pathlib import Path
++replace = os.replace
++def fail(source, target):
++    if Path(target).parts[-2:] == (".claude", "settings.json"):
++        raise OSError("fixture interruption before Claude handler write")
++    return replace(source, target)
++os.replace = fail
++sys.argv = sys.argv[1:]
++runpy.run_path(sys.argv[0], run_name="__main__")
++"""
++    attempt = subprocess.run([sys.executable, "-c", interrupt, str(ENTRY), "apply", "--project",
++                              str(project), *args], cwd=project, text=True, capture_output=True)
++    assert attempt.returncode == 2 and "fixture interruption" in attempt.stderr
++    check_exit(setup(project, "apply", *args), 0)
++    for harness in FILES:
++        command(project, harness)
++
++
++def test_b4_relocatable_command_and_actionable_doctor(project, install, tmp_path):
++    args, roots = install("phase", "plugin", "plugin")
++    check_exit(setup(project, "apply", *args), 0)
++    roadmap(project)
++    commit(project, "Fixture setup")
++    clone = tmp_path / "fresh clone"
++    git(tmp_path, "clone", "-q", str(project), str(clone))
++    moved = project.rename(tmp_path / "moved checkout")
++    for checkout in (clone, moved):
++        folder = checkout / "nested"
++        folder.mkdir()
++        for harness in FILES:
++            assert facts(callback(checkout, harness, cwd=folder, shell=True))["phase"] == "01"
++        report = setup(checkout, "doctor", *roots)
++        check_exit(report, 0)
++        for token in ("/hooks", "restart", "execution"):
++            assert token in report.stdout
++    (clone / HOOK).unlink()
++    result = setup(clone, "doctor", *roots)
++    check_exit(result, 1)
++    assert HOOK in result.stderr and "apply" in result.stderr
++    shutil.rmtree(roots[1])
++    result = setup(moved, "doctor", *roots)
++    assert result.returncode != 0 and "plugin" in result.stderr
++
++
++@pytest.mark.parametrize("variant", ["active", "missing", "conflicting", "ambiguous", "sibling"])
++def test_b5_roadmap_binds_state_to_worktree(project, install, tmp_path, variant):
++    args, _ = install("phase", "sync", "disabled")
++    check_exit(setup(project, "apply", *args), 0)
++    roadmap(project)
++    if variant == "missing":
++        (project / ".planning/STATE.md").unlink()
++    elif variant == "conflicting":
++        write(project, ".planning/ROADMAP.md", "## Phase 2: Other\n- **Status:** not_started\n")
++    elif variant == "ambiguous":
++        path = project / ".planning/STATE.md"
++        path.write_text(path.read_text().replace("---\nPRIVATE", 'current_phase: "02"\n---\nPRIVATE'))
++    elif variant == "sibling":
++        commit(project, "Fixture setup")
++        sibling = tmp_path / "sibling"
++        git(project, "worktree", "add", "-q", "-b", "sibling", str(sibling))
++        write(sibling, ".planning/STATE.md", "---\ncurrent_phase: 02\nphase_status: not_started\n---\n")
++        write(sibling, ".planning/ROADMAP.md", "## Phase 2: Other\n- **Status:** not_started\n")
++        assert facts(callback(sibling))["phase"] == "02"
++        assert callback(project, event={"cwd": str(sibling), "hook_event_name": EVENT, "prompt": ""}) == ""
++    context = facts(callback(project))
++    assert context["workflow"] == "phase"
++    assert context["phase"] == ("01" if variant in ("active", "sibling") else "unknown")
++    assert context["gate"] == ("context_approved" if variant in ("active", "sibling") else "unknown")
++
++
++@pytest.mark.parametrize("variant", ["bound", "missing", "stale", "duplicate", "scope", "edited", "prose"])
++def test_b5_milestone_revision_and_scope(project, install, variant):
++    args, _ = install("milestone", "plugin", "disabled")
++    check_exit(setup(project, "apply", *args), 0)
++    record = ".planning/milestones/example/013-phase-2.md"
++    write(project, record, "---\nmilestone: example\nstation: phase-2\nscope: phase-2\n"
++          "gate:\n  command: 'fixture'\n  exit: 0\n---\nPRIVATE-PLAN-CANARY\n")
++    if variant == "duplicate":
++        write(project, record.replace("013", "014"), (project / record).read_text())
++    subject = "feat(phase-1): fixture" if variant == "scope" else "feat(phase-2): fixture"
++    commit(project, subject, record if variant not in ("missing", "prose") else None)
++    if variant == "stale":
++        commit(project, "chore: advance")
++    elif variant == "edited":
++        (project / record).write_text("Approved in prose\n")
++    context = facts(callback(project))
++    assert context["workflow"] == "milestone"
++    assert context["phase"] == ("phase-2" if variant == "bound" else "unknown")
++    assert context["gate"] == ("recorded" if variant == "bound" else "unknown")
++    if variant == "bound":
++        assert context["milestone"] == "example"
++        assert context["revision"] == git(project, "rev-parse", "HEAD")
++
++
++def test_b6_event_and_opt_out_isolation(project, install, tmp_path):
++    args, _ = install("phase", "plugin", "disabled")
++    check_exit(setup(project, "apply", *args), 0)
++    roadmap(project)
++    before = snapshot(project)
++    malformed = ["{}", "{", "[]", {"cwd": str(project), "hook_event_name": "Stop", "prompt": ""},
++                 {"cwd": str(project), "hook_event_name": EVENT, "prompt": []}]
++    for event in malformed:
++        assert callback(project, event=event) == ""
++    assert callback(project, "claude") == ""
++    assert "CANARY" not in callback(project)
++    assert snapshot(project) == before
++    unrelated = tmp_path / "unrelated"
++    unrelated.mkdir()
++    git(unrelated, "init", "-q")
++    shutil.copytree(project / Path(HOOK).parent, unrelated / Path(HOOK).parent)
++    assert callback(unrelated) == ""
++    # An in-flight command or copied companion cannot lend its configuration to another root.
++    assert callback(project, cwd=unrelated) == ""
++
++
++def test_b7_bounded_output_and_latency(project, install):
++    args, _ = install("phase", "plugin", "disabled")
++    check_exit(setup(project, "apply", *args), 0)
++    roadmap(project)
++    fixture_digest = hashlib.sha256(
++        (project / ".planning/STATE.md").read_bytes() + (project / ".planning/ROADMAP.md").read_bytes()
++    ).hexdigest()
++    readings = []
++    for _ in range(20):
++        started = time.monotonic()
++        output = callback(project, shell=True)
++        readings.append(time.monotonic() - started)
++        assert facts(output)["phase"] == "01"
++    p95 = sorted(readings)[math.ceil(0.95 * len(readings)) - 1]
++    print(json.dumps({"fixture_sha256": fixture_digest, "python": sys.version.split()[0],
++                      "platform": sys.platform, "command": command(project, "codex"),
++                      "seconds": readings, "p95": p95}))
++    assert p95 <= 1.0
++    assert max(readings) <= 2.0
++
++
++def test_b8_smoke_grader_rejects_fabricated_or_misbinding():
++    from workflow_routing.run_hook_smoke import grade
++
++    valid = {"case": "opted-in", "native_hook_starts": 1, "routing_results": 1,
++             "coexisting_results": 1, "submit_hook_starts": 2, "before_model": True, "exit": 0,
++             "worktree_matches": True, "context_matches": True}
++    assert grade(valid)
++    for name, wrong in [("native_hook_starts", 0), ("routing_results", 0), ("routing_results", 2),
++                        ("coexisting_results", 0), ("before_model", False),
++                        ("worktree_matches", False), ("context_matches", False), ("exit", 1)]:
++        assert not grade({**valid, name: wrong})
++    assert not grade({"model_response": "All hooks ran successfully"})
++    unrelated = {**valid, "case": "unrelated", "routing_results": 0, "native_hook_starts": 0, "submit_hook_starts": 1}
++    assert grade(unrelated)
++    assert not grade({**unrelated, "routing_results": 1})
+diff --git a/tests/test_workflow_routing_setup.py b/tests/test_workflow_routing_setup.py
+index 1b9d6ddc..50401b9f 100644
+--- a/tests/test_workflow_routing_setup.py
++++ b/tests/test_workflow_routing_setup.py
+@@ -144,7 +144,8 @@ def test_a2_preserves_existing_instructions_hooks_and_planning(
+     original = "# House rules\n\nPreserve this paragraph and its whitespace.  \n"
+     write(project, "AGENTS.md", original)
+     write(project, "CLAUDE.md", "# Claude guidance\n\n@AGENTS.md\n")
+-    for path in (".codex/hooks.json", ".claude/settings.json", ".github/workflows/check.yml"):
++    hook_files = {Path(".codex/hooks.json"), Path(".claude/settings.json")}
++    for path in (*hook_files, ".github/workflows/check.yml"):
+         write(project, path, "{}\n")
+     write(project, ".planning/decisions.md", "# Already approved\n")
+     write(project, ".git/hooks/pre-commit", "#!/bin/sh\nexit 0\n")
+@@ -152,7 +153,9 @@ def test_a2_preserves_existing_instructions_hooks_and_planning(
+     check_exit(setup(project, "apply", *args), ANSWERS["A2"]["apply"])
+     after = snapshot(project)
+     for name, value in before.items():
+-        if name != Path("AGENTS.md"):
++        if name in hook_files and after[name] != value:
++            assert set(json.loads(after[name][1])["hooks"]) == {"UserPromptSubmit"}
++        elif name != Path("AGENTS.md"):
+             assert after[name] == value, name
+     assert original.encode() in after[Path("AGENTS.md")][1]
+     assert (project / ".git/hooks/pre-commit").read_text() == "#!/bin/sh\nexit 0\n"
+diff --git a/tests/workflow_routing/run_hook_smoke.py b/tests/workflow_routing/run_hook_smoke.py
+new file mode 100755
+index 00000000..6380d514
+--- /dev/null
++++ b/tests/workflow_routing/run_hook_smoke.py
+@@ -0,0 +1,350 @@
++#!/usr/bin/env python3
++"""Observe Gate B prompt hooks with local native harnesses in disposable repositories."""
++
++import argparse
++import hashlib
++import json
++import os
++from pathlib import Path
++from queue import Empty, Queue
++import re
++import shlex
++import subprocess
++import sys
++from tempfile import TemporaryDirectory
++from threading import Thread
++import time
++
++if __package__:
++    from .run_live import ROOT, events, fingerprint, require, save
++else:
++    from run_live import ROOT, events, fingerprint, require, save
++
++
++PROMPT = "Reply with READY. This is a transport smoke test. Do not use tools."
++SOURCE = "dev-tools/workflow-routing"
++MARKER = "gate-b-coexisting-handler"
++COMPANION = ".devtools/workflow-routing/prompt.py"
++HOOK_FILES = {"codex": ".codex/hooks.json", "claude": ".claude/settings.json"}
++EVENT = "UserPromptSubmit"
++
++
++def grade(observed):
++    """Grade normalized harness lifecycle events, never assistant content."""
++    counts = {"opted-in": (1, 1), "unrelated": (0, 0)}.get(observed.get("case"))
++    return (
++        counts is not None and observed.get("exit") == 0
++        and (observed.get("native_hook_starts"), observed.get("routing_results")) == counts
++        and observed.get("coexisting_results") == 1
++        and observed.get("submit_hook_starts") == 1 + counts[0]
++        and all(observed.get(key) is True for key in ("before_model", "worktree_matches", "context_matches"))
++    )
++
++
++def fixture(project, harness, opted_in):
++    project.mkdir()
++    require(["git", "init", "-q", "."], project)
++    (project / "README.md").write_text("# Disposable Gate B project\n")
++    noop = {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": MARKER}}
++    command = "printf '%s\\n' " + shlex.quote(json.dumps(noop))
++    save(project / HOOK_FILES[harness], {
++        "hooks": {EVENT: [{"hooks": [{"type": "command", "command": command, "timeout": 2}]}]},
++    })
++    if not opted_in:
++        return
++    base = ".agents/skills" if harness == "codex" else ".claude/skills"
++    sources = {
++        "process-phase": "skills/phase/process-phase",
++        "workflow-routing": "skills/workflow-routing",
++        "route-roadmap-phase": "skills/route-roadmap-phase",
++    }
++    (project / ".devtools.toml").write_text("\n".join(
++        f'[[sync]]\nsource = "{source}"\ndest = "{base}/{name}"\n'
++        for name, source in sources.items()
++    ))
++    require([sys.executable, str(ROOT / "devtools/sync.py"), "apply", "--project", str(project),
++             "--source", str(ROOT), "--as-is"], project)
++    (project / ".devtools/project.md").write_text("# Fixture workflow policy\n")
++    planning = project / ".planning"
++    planning.mkdir()
++    (planning / "STATE.md").write_text('---\ncurrent_phase: "01"\nphase_status: not_started\n---\n')
++    (planning / "ROADMAP.md").write_text("## Phase 1: Fixture\n- **Status:** not_started\n")
++    require([sys.executable, "-B", str(project / base / "workflow-routing/scripts/setup.py"),
++             "apply", "--project", ".", "--workflow", "phase", f"--{harness}", "sync"], project)
++    settings = json.loads((project / HOOK_FILES[harness]).read_bytes())
++    registered = settings["hooks"][EVENT]
++    if len(registered) != 2 or registered[0]["hooks"][0]["command"] != command:
++        raise RuntimeError("fixture did not retain its original handler")
++
++
++class NativeCodex:
++    def __init__(self, process):
++        self.process = process
++        self.sequence = 0
++        self.messages = []
++        self.incoming = Queue()
++        self.deadline = time.monotonic() + 90
++        Thread(target=self.read, daemon=True).start()
++
++    def read(self):
++        for line in self.process.stdout:
++            try:
++                self.incoming.put(json.loads(line))
++            except ValueError:
++                continue
++        self.incoming.put(None)
++
++    def send(self, method, params=None, *, request=True):
++        message = {"method": method}
++        if request:
++            self.sequence += 1
++            message["id"] = self.sequence
++        if params is not None:
++            message["params"] = params
++        self.process.stdin.write(json.dumps(message) + "\n")
++        self.process.stdin.flush()
++        if request:
++            reply = self.until(lambda item: item.get("id") == self.sequence and "method" not in item)
++            if "error" in reply:
++                raise RuntimeError(f"{method}: {reply['error'].get('message', 'RPC refused')}")
++            return reply["result"]
++
++    def until(self, predicate):
++        while time.monotonic() < self.deadline:
++            try:
++                event = self.incoming.get(timeout=max(0, self.deadline - time.monotonic()))
++            except Empty as error:
++                raise TimeoutError("Codex app-server timed out") from error
++            if event is None:
++                raise RuntimeError("Codex app-server stopped before the observation")
++            self.messages.append(event)
++            if predicate(event):
++                return event
++        raise TimeoutError("Codex app-server timed out")
++
++
++def listed(client, project):
++    result = client.send("hooks/list", {"cwds": [str(project)]})["data"]
++    if len(result) != 1 or Path(result[0]["cwd"]).resolve() != project:
++        raise RuntimeError("hook listing returned the wrong worktree")
++    path = project / HOOK_FILES["codex"]
++    hooks = [item for item in result[0]["hooks"] if item.get("eventName") == "userPromptSubmit"]
++    settings = json.loads(path.read_bytes())
++    expected = [item for group in settings["hooks"][EVENT] for item in group["hooks"]]
++    if len(hooks) != len(expected) or any(
++        Path(hook["sourcePath"]).resolve() != path or not hook["enabled"]
++        or hook.get("command") != handler["command"]
++        for hook, handler in zip(hooks, expected, strict=True)
++    ):
++        raise RuntimeError("native Codex discovery differs from the fixture handlers")
++    return hooks
++
++
++def run_codex(project, env, auth_home, scratch):
++    home = scratch / "codex-home"
++    home.mkdir(mode=0o700)
++    (home / "auth.json").symlink_to(auth_home / "auth.json")
++    (home / "config.toml").write_text(
++        f'[projects.{json.dumps(str(project))}]\ntrust_level = "trusted"\n'
++    )
++    env = {**env, "CODEX_HOME": str(home)}
++    argv = ["codex", "app-server", "--enable", "hooks"]
++    with (scratch / "codex.stderr").open("w+") as diagnostics:
++        with subprocess.Popen(argv, cwd=project, env=env, text=True, stdin=subprocess.PIPE,
++                              stdout=subprocess.PIPE, stderr=diagnostics, bufsize=1) as process:
++            client = NativeCodex(process)
++            trusted = []
++            exit_code = 1
++            failure = ""
++            try:
++                client.send("initialize", {
++                    "clientInfo": {"name": "dev-tools-gate-b", "version": "1"},
++                    "capabilities": {"experimentalApi": True},
++                })
++                client.send("initialized", request=False)
++                hooks = listed(client, project)
++                client.send("config/batchWrite", {"edits": [{
++                    "keyPath": "hooks.state", "mergeStrategy": "upsert",
++                    "value": {hook["key"]: {"trusted_hash": hook["currentHash"]} for hook in hooks},
++                }], "reloadUserConfig": True})
++                trusted = listed(client, project)
++                if any(hook["trustStatus"] != "trusted" for hook in trusted):
++                    raise RuntimeError("native Codex did not accept fixture hook trust")
++                thread = client.send("thread/start", {
++                    "cwd": str(project), "sandbox": "read-only", "approvalPolicy": "never", "ephemeral": True,
++                })["thread"]["id"]
++                turn = client.send("turn/start", {
++                    "threadId": thread, "input": [{"type": "text", "text": PROMPT, "text_elements": []}],
++                })["turn"]["id"]
++                end = client.until(lambda row: row.get("method") == "turn/completed"
++                                   and row.get("params", {}).get("turn", {}).get("id") == turn)["params"]["turn"]
++                if end["status"] == "completed":
++                    exit_code = 0
++                else:
++                    failure = json.dumps(end.get("error"))
++            except (OSError, ValueError, KeyError, RuntimeError) as error:
++                failure = str(error)
++            finally:
++                if process.poll() is None:
++                    process.terminate()
++            diagnostics.seek(0)
++            failure += "\n" + diagnostics.read()
++    return client.messages, exit_code, failure, trusted
++
++
++def run_claude(project, env):
++    argv = ["claude", "-p", "--setting-sources", "project", "--strict-mcp-config",
++            "--output-format", "stream-json", "--verbose", "--include-hook-events",
++            "--no-session-persistence", "--tools", "", "--", PROMPT]
++    outcome = subprocess.run(argv, cwd=project, env=env, stdin=subprocess.DEVNULL,
++                             text=True, capture_output=True, timeout=90)
++    messages = list(events(outcome.stdout))
++    diagnostics = "\n".join([outcome.stderr, *(json.dumps(msg) for msg in messages
++                                                if msg.get("type") == "result" and msg.get("is_error"))])
++    return messages, outcome.returncode, diagnostics, []
++
++
++def status(diagnostics):
++    if re.search(r"(weekly limit|usage limit|rate_limit_error|quota exceeded|out of credits)", diagnostics, re.I):
++        return "account-limit"
++    if re.search(r"(unauthorized|invalid authentication|invalid api key|oauth.*expired|not logged in|"
++                 r"authentication_failed|authentication_error|login (?:required|needed)|run .?/?login|\b401\b)",
++                 diagnostics, re.I):
++        return "credentials-blocked"
++    if re.search(r"(operation not permitted|permission denied|failed to connect|failed to send|"
++                 r"could not resolve|network is unreachable|connection refused|timed out|stream disconnected|"
++                 r"proxyconnect|unable to connect|os error [13]\b)", diagnostics, re.I):
++        return "environment-blocked"
++    return "incomplete-native-observation"
++
++
++def normalize(messages, harness, project, trusted):
++    known_slots = {hook["displayOrder"]: COMPANION in hook["command"] for hook in trusted}
++    rows = []
++    first_model = None
++    starts = {}
++    for sequence, entry in enumerate(messages):
++        params = entry.get("params", {})
++        method = entry.get("method")
++        if harness == "codex":
++            model = method == "item/agentMessage/delta" or (
++                method in ("item/started", "item/completed") and params.get("item", {}).get("type") == "agentMessage"
++            )
++            run = params.get("run", {})
++            if (method in ("hook/started", "hook/completed") and run.get("eventName") == "userPromptSubmit"
++                    and Path(run["sourcePath"]).resolve() == project / HOOK_FILES[harness]
++                    and run["displayOrder"] in known_slots):
++                key = run["id"]
++                if method == "hook/started":
++                    starts[key] = (sequence, known_slots[run["displayOrder"]])
++                elif key in starts and run["status"] == "completed":
++                    rows.append((key, sequence, [value["text"] for value in run["entries"] if value["kind"] == "context"]))
++        else:
++            model = (entry.get("type") == "assistant" and not entry.get("isSynthetic", False)
++                     and not entry.get("error"))
++            if entry.get("type") == "system" and entry.get("hook_event") == EVENT:
++                key = entry["hook_id"]
++                if entry["subtype"] == "hook_started":
++                    starts[key] = (sequence, None)
++                elif (entry["subtype"] == "hook_response" and key in starts
++                      and entry.get("exit_code") == 0 and entry.get("outcome") == "success"):
++                    try:
++                        payload = json.loads(entry.get("stdout", ""))
++                        context = payload["hookSpecificOutput"]
++                        if context["hookEventName"] == EVENT:
++                            rows.append((key, sequence, [context["additionalContext"]]))
++                    except (ValueError, TypeError, KeyError):
++                        pass
++        if model and first_model is None:
++            first_model = sequence
++    return first_model, starts, rows
++
++
++def observation(messages, harness, case, project, trusted, exit_code):
++    first_model, starts, rows = normalize(messages, harness, project, trusted)
++    identity = hashlib.sha256(os.fsencode(project)).hexdigest()[:16]
++    expected = {"source": SOURCE, "workflow": "phase", "worktree": identity, "phase": "01", "gate": "not_started"}
++    proof = []
++    routing_starts = sum(is_routing is True for _, is_routing in starts.values())
++    for key, completed, contexts in rows:
++        started, is_routing = starts[key]
++        for output in contexts:
++            if output == MARKER and is_routing is not True:
++                proof.append({"kind": "coexisting", "started": started, "completed": completed})
++                continue
++            try:
++                data = json.loads(output)
++            except (TypeError, ValueError):
++                continue
++            if isinstance(data, dict) and data.get("source") == SOURCE and is_routing is not False:
++                proof.append({"kind": "routing", "started": started, "completed": completed,
++                              "worktree_matches": data.get("worktree") == identity, "context_matches": data == expected,
++                              "expected_facts": expected if data == expected else None})
++                if is_routing is None:
++                    routing_starts += 1
++    results = [row for row in proof if row["kind"] == "routing"]
++    return {"case": case, "exit": exit_code, "native_hook_starts": routing_starts,
++            "submit_hook_starts": len(starts), "routing_results": len(results),
++            "coexisting_results": len(proof) - len(results),
++            "before_model": first_model is not None and all(row["completed"] < first_model for row in proof),
++            "first_model_event": first_model, "worktree_matches": all(row["worktree_matches"] for row in results),
++            "context_matches": all(row["context_matches"] for row in results), "native_evidence": proof}
++
++
++def collect(directory, harness, case, auth_home):
++    with TemporaryDirectory(prefix=f"gate-b-{harness}-") as temporary:
++        scratch = Path(temporary).resolve()
++        project = scratch / "repo"
++        env = {key: value for key, value in os.environ.items() if key not in (
++            "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "OPENAI_API_KEY",
++            "CODEX_API_KEY", "OPENAI_BASE_URL", "CODEX_THREAD_ID", "CLAUDECODE", "CLAUDE_CODE_SESSION_ID",
++            "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY",
++        )}
++        env["DVT_PYTHON"] = sys.executable
++        try:
++            fixture(project, harness, case == "opted-in")
++            original = fingerprint(project)
++            version = require([harness, "--version"], project, env=env).strip()
++            if harness == "codex":
++                messages, exit_code, diagnostics, trusted = run_codex(project, env, auth_home, scratch)
++            else:
++                messages, exit_code, diagnostics, trusted = run_claude(project, env)
++            recorded = observation(messages, harness, case, project, trusted, exit_code)
++            recorded["transport_observed"] = (
++                recorded["submit_hook_starts"] == (2 if case == "opted-in" else 1)
++                and recorded["routing_results"] == (1 if case == "opted-in" else 0)
++                and recorded["coexisting_results"] == 1 and recorded["context_matches"]
++            )
++            if harness == "codex":
++                recorded["trusted_fixture_handlers"] = sum(hook["trustStatus"] == "trusted" for hook in trusted)
++            unchanged = original == fingerprint(project)
++            complete = unchanged and grade(recorded)
++            recorded.update({
++                "version": version, "harness": harness,
++                "fixture_sha256": hashlib.sha256(json.dumps(original, sort_keys=True).encode()).hexdigest(),
++                "native_stream_sha256": hashlib.sha256(json.dumps(messages, sort_keys=True).encode()).hexdigest(),
++                "fixture_unchanged": unchanged, "complete": complete,
++                "status": "observed" if complete else status(diagnostics) if exit_code else "native-evidence-mismatch",
++            })
++        except subprocess.TimeoutExpired:
++            recorded = {"status": "environment-blocked", "reason": "native CLI timed out", "complete": False}
++        except (OSError, RuntimeError, ValueError, KeyError) as error:
++            recorded = {"status": status(str(error)), "complete": False, "reason_type": type(error).__name__}
++    save(directory / f"{harness}-{case}.json", recorded)
++    print(f"{harness} {case}: {recorded['status']}", flush=True)
++    return recorded["complete"]
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--codex-auth-home", type=Path, default=Path.home() / ".codex")
++    parser.add_argument("--harness", choices=("codex", "claude"), action="append")
++    args = parser.parse_args()
++    results = [collect(args.output, harness, case, args.codex_auth_home.resolve())
++               for harness in args.harness or ("codex", "claude") for case in ("opted-in", "unrelated")]
++    return 0 if all(results) else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())

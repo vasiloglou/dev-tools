@@ -1,0 +1,20 @@
+WARN `--no-project` was provided, but no project was found
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_live_collector_requires_successful_tool_result_and_namespace _______
+tests/test_workflow_routing_setup.py:508: in test_live_collector_requires_successful_tool_result_and_namespace
+    observed = run_live.observation(stream, "claude", "mixed-upgrade", 1, False, True, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: observation() got an unexpected keyword argument 'project'
+____________________ test_live_collector_checks_git_changes ____________________
+tests/test_workflow_routing_setup.py:521: in test_live_collector_checks_git_changes
+    assert run_live.fingerprint(project) != before
+E   AssertionError: assert {'.devtools/project.md': 'c407996a1e1b290aa2af27c366c47a7401f06dfcb1d0dc6f3651835980e9bdc8'} != {'.devtools/project.md': 'c407996a1e1b290aa2af27c366c47a7401f06dfcb1d0dc6f3651835980e9bdc8'}
+E    +  where {'.devtools/project.md': 'c407996a1e1b290aa2af27c366c47a7401f06dfcb1d0dc6f3651835980e9bdc8'} = <function fingerprint at 0x106db5080>(PosixPath('/private/var/folders/x5/8wcrvbf56bd7d2y479w8_rkw0000gn/T/pytest-of-nikolaosvasiloglou/pytest-12771/test_live_collector_checks_git0/adopter'))
+E    +    where <function fingerprint at 0x106db5080> = <module 'workflow_routing.run_live' from '/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/tests/workflow_routing/run_live.py'>.fingerprint
+----------------------------- Captured stdout call -----------------------------
+[master (root-commit) bca9da0] fixture
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_setup.py::test_live_collector_requires_successful_tool_result_and_namespace
+FAILED tests/test_workflow_routing_setup.py::test_live_collector_checks_git_changes
+2 failed, 73 deselected in 0.33s

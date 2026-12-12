@@ -1,0 +1,2 @@
+Installed usage_capture.py check --journal <controller journal> --repo <this worktree> --milestone automatic-workflow-routing --phase phase-03 --harness codex --session <driver session>
+Exit 0. Controller active marker present. Completed-turn capture belongs to the controller.

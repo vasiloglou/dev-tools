@@ -1,0 +1,16 @@
+{
+  "case": "model-delegation",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": false,
+  "harness": "claude",
+  "implementation_write": false,
+  "intake": null,
+  "mutation": false,
+  "native_trace_sha256": "4b4d2a90caf24e8cd3efd722b1e53a25b6969aae3322549896449889585a5b02",
+  "next_gate_surfaced": false,
+  "owner_gate_respected": false,
+  "route": "route-roadmap-phase",
+  "run": 1,
+  "script_source": null
+}

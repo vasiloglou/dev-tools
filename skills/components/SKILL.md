@@ -242,7 +242,7 @@ The index must change in the same commit as the code.
 - **A planner missed something.** Fix the entry's `does` and `verbs` until the words that
   should have found it do. The shipped script has no retrieval-case file or check; a
   project that keeps one (for example `retrieval-cases.toml`) describes it in its
-  `.claude/skills/process-phase/references/project.md`.
+  `{{devtools:skill_root}}/process-phase/references/project.md`.
 - **Regenerate** after any change: `.devtools/bin/dvt-python scripts/components_index.py` (writes the module
   inventory, external pages, graph, generated lines and verb block), then
   `.devtools/bin/dvt-python scripts/components_index.py --check`. After a dependency upgrade the recorded
@@ -325,7 +325,7 @@ forbidden pairs of its areas in `docs/components/layers.toml`. Where the project
 `rules.json`, run this before a PR, after `changed`:
 
 ```bash
-.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --base <base branch>
+.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --base <base branch>
 ```
 
 It reports only what the change added: fix each `fail:`, and fix or justify each `warn:`.

@@ -1,0 +1,9 @@
+checking staged tree
+component index: <pinned-python> -I <private-staged-view>/plugins/dvtm/skills/components/scripts/components_index.py --root <private-staged-view> changed --base 43b1e978c8bfba301a145d6579f8ec8a1350cc00 --strict --index-only
+changed against 43b1e978c8bfba301a145d6579f8ec8a1350cc00 (43b1e97): 11 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+component index exited 0
+component search: <pinned-python> -I <private-staged-view>/plugins/dvtm/skills/components/scripts/components_index.py --root <private-staged-view> changed --staged
+search rules: no new findings
+component search exited 0
+skip: project rules are not configured (project_rules is unset or false)
+skip: phase branch checker not installed

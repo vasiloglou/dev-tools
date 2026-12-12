@@ -1,0 +1,50 @@
+codex-mixed-upgrade-2: observed
+codex-mixed-upgrade-1: observed
+codex-fresh-roadmap-1: observed
+codex-fresh-roadmap-2: observed
+codex-upgrade-without-setup-1: observed
+codex-upgrade-without-setup-2: observed
+codex-unrelated-2: observed
+codex-unrelated-1: observed
+codex-model-delegation-2: observed
+codex-model-delegation-1: observed
+codex-explicit-roadmap-1: observed
+codex-milestone-plan-1: observed
+codex-explicit-roadmap-2: observed
+codex-milestone-plan-2: observed
+codex-milestone-run-1: observed
+codex-milestone-run-2: observed
+claude-unrelated-1: observed
+Traceback (most recent call last):
+  File "/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing-recovery-review/dev-tools/tests/workflow_routing/run_live.py", line 384, in <module>
+    main()
+  File "/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing-recovery-review/dev-tools/tests/workflow_routing/run_live.py", line 379, in main
+    for _ in pool.map(lambda case: collect(output, codex_home, *case), cases):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing-recovery-review/dev-tools/tests/workflow_routing/run_live.py", line 379, in <lambda>
+    for _ in pool.map(lambda case: collect(output, codex_home, *case), cases):
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing-recovery-review/dev-tools/tests/workflow_routing/run_live.py", line 354, in collect
+    trace = observation(result.stdout, harness, case, sequence, fingerprint(project) != before,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing-recovery-review/dev-tools/tests/workflow_routing/run_live.py", line 235, in observation
+    for name, args, output, succeeded in calls:
+                                         ^^^^^
+  File "/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing-recovery-review/dev-tools/tests/workflow_routing/run_live.py", line 130, in claude_tools
+    for block in event.get("message", {}).get("content", []) or []:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'get'

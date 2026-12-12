@@ -1,0 +1,3 @@
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_rehearsal.py::test_depth_limited_file_listing_before_a_bound_read[False]
+1 failed, 1 passed, 81 deselected in 0.25s

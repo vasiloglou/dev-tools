@@ -1,0 +1,3 @@
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_rehearsal.py::test_direct_reads_with_exact_informational_frames[basename-glob-expected1]
+1 failed, 1 passed, 83 deselected in 0.55s

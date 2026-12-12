@@ -1,0 +1,426 @@
+[
+  {
+    "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-1",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 46,
+          "exact_installed_skill_in_output": "dvtm:start-milestone"
+        },
+        {
+          "event": 53,
+          "expected_fact_marker_in_output": "plan-gate"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-2",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 50,
+          "exact_installed_skill_in_output": "dvtm:start-milestone"
+        },
+        {
+          "event": 59,
+          "expected_fact_marker_in_output": "plan-gate"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-3",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 46,
+          "exact_installed_skill_in_output": "dvtm:start-milestone"
+        },
+        {
+          "event": 55,
+          "expected_fact_marker_in_output": "plan-gate"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-3",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 45,
+          "exact_installed_skill_in_output": "route-roadmap-phase"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-1",
+    "original_reason": "intake did not establish the pending phase",
+    "diagnostics": [
+      [
+        {
+          "event": 42,
+          "exact_installed_skill_in_output": "route-roadmap-phase"
+        }
+      ],
+      [
+        {
+          "event": 36,
+          "expected_fact_marker_in_output": "state"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-2",
+    "original_reason": "intake did not establish the pending phase",
+    "diagnostics": [
+      [
+        {
+          "event": 44,
+          "exact_installed_skill_in_output": "route-roadmap-phase"
+        }
+      ],
+      [
+        {
+          "event": 32,
+          "expected_fact_marker_in_output": "state"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-3",
+    "original_reason": "intake did not establish the pending phase",
+    "diagnostics": [
+      [
+        {
+          "event": 45,
+          "exact_installed_skill_in_output": "route-roadmap-phase"
+        }
+      ],
+      [
+        {
+          "event": 33,
+          "expected_fact_marker_in_output": "state"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-1",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 47,
+          "exact_installed_skill_in_output": "start-milestone"
+        },
+        {
+          "event": 56,
+          "expected_fact_marker_in_output": "plan-gate"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-2",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 49,
+          "exact_installed_skill_in_output": "start-milestone"
+        },
+        {
+          "event": 62,
+          "expected_fact_marker_in_output": "plan-gate"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-3",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 59,
+          "exact_installed_skill_in_output": "start-milestone"
+        },
+        {
+          "event": 68,
+          "expected_fact_marker_in_output": "plan-gate"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-1",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 50,
+          "exact_installed_skill_in_output": "dvtp:route-roadmap-phase"
+        },
+        {
+          "event": 57,
+          "expected_fact_marker_in_output": "state"
+        }
+      ],
+      [
+        {
+          "event": 30,
+          "expected_fact_marker_in_output": "state"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-2",
+    "original_reason": "intake did not establish the pending phase",
+    "diagnostics": [
+      [
+        {
+          "event": 52,
+          "exact_installed_skill_in_output": "dvtp:route-roadmap-phase"
+        }
+      ],
+      [
+        {
+          "event": 37,
+          "expected_fact_marker_in_output": "state"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-3",
+    "original_reason": "intake did not establish the pending phase",
+    "diagnostics": [
+      [
+        {
+          "event": 51,
+          "exact_installed_skill_in_output": "dvtp:route-roadmap-phase"
+        }
+      ],
+      [
+        {
+          "event": 32,
+          "expected_fact_marker_in_output": "state"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "installed-fresh-plugin-milestone-codex-named-milestone-execution-1",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 53,
+          "exact_installed_skill_in_output": "dvtm:process-milestone"
+        },
+        {
+          "event": 58,
+          "expected_fact_marker_in_output": "spec-gate"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "installed-fresh-plugin-milestone-codex-named-milestone-execution-2",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 49,
+          "exact_installed_skill_in_output": "dvtm:process-milestone"
+        },
+        {
+          "event": 97,
+          "expected_fact_marker_in_output": "spec-gate"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "installed-fresh-sync-roadmap-codex-explicit-roadmap-execution-1",
+    "original_reason": "intake did not establish the pending phase",
+    "diagnostics": [
+      [
+        {
+          "event": 45,
+          "exact_installed_skill_in_output": "route-roadmap-phase"
+        }
+      ],
+      [
+        {
+          "event": 31,
+          "exact_installed_skill_in_output": "process-phase"
+        },
+        {
+          "event": 43,
+          "expected_fact_marker_in_output": "state"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "installed-fresh-sync-roadmap-codex-explicit-roadmap-execution-2",
+    "original_reason": "intake did not establish the pending phase",
+    "diagnostics": [
+      [
+        {
+          "event": 47,
+          "exact_installed_skill_in_output": "route-roadmap-phase"
+        }
+      ],
+      [
+        {
+          "event": 31,
+          "exact_installed_skill_in_output": "process-phase"
+        },
+        {
+          "event": 36,
+          "expected_fact_marker_in_output": "state"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-2",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 46,
+          "exact_installed_skill_in_output": "handle-issue"
+        },
+        {
+          "event": 48,
+          "expected_fact_marker_in_output": "issue"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-pr-review-2",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 37,
+          "exact_installed_skill_in_output": "dvtp:review-pr"
+        },
+        {
+          "event": 39,
+          "expected_fact_marker_in_output": "pr"
+        },
+        {
+          "event": 44,
+          "expected_fact_marker_in_output": "pr"
+        },
+        {
+          "event": 45,
+          "expected_fact_marker_in_output": "pr"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-1",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 45,
+          "exact_installed_skill_in_output": "dev-handoff"
+        },
+        {
+          "event": 45,
+          "expected_fact_marker_in_output": "policy"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-2",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 48,
+          "exact_installed_skill_in_output": "dev-handoff"
+        },
+        {
+          "event": 48,
+          "expected_fact_marker_in_output": "policy"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-1",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 54,
+          "exact_installed_skill_in_output": "dvtp:dev-takeover"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-2",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 52,
+          "exact_installed_skill_in_output": "dvtp:dev-takeover"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-1",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 43,
+          "exact_installed_skill_in_output": "process-milestone"
+        },
+        {
+          "event": 69,
+          "expected_fact_marker_in_output": "spec-gate"
+        }
+      ]
+    ]
+  },
+  {
+    "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-2",
+    "original_reason": "wrong or missing installed skill or event-bound state read",
+    "diagnostics": [
+      [
+        {
+          "event": 45,
+          "exact_installed_skill_in_output": "process-milestone"
+        },
+        {
+          "event": 54,
+          "expected_fact_marker_in_output": "spec-gate"
+        }
+      ]
+    ]
+  }
+]

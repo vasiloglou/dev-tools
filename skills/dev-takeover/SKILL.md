@@ -10,9 +10,15 @@ The receiving side of a hand-off. The leaving side wrote a note for the branch
 with `dev-handoff`; this skill finds it, checks it against the code and this
 machine, and continues from its next step.
 
-The script is `.claude/skills/dev-handoff/scripts/handoff.py`, run with `python3`
-from the project root; below, `<tool>` is that script. It needs only Python and
-git, so it runs on a machine that is not set up yet. Levels, the kinds of ignored
+Find [handoff.py](../dev-handoff/scripts/handoff.py) in the installed sibling
+`dev-handoff` skill. Below, `<tool>` is that script and `<launcher>` is the
+delivered Python launcher.
+Use `bin/dvt-python` under the installed plugin root for a plugin or under
+`.devtools` in a synced project. If the launcher is unavailable, use Python 3.11
+or newer.
+Use absolute paths to the installed launcher and script when running the tool
+from another checkout. It needs only Python and git, so it runs on a machine
+that is not set up yet. Levels, the kinds of ignored
 files, a phase or milestone in progress, a new machine and the project's settings
 are in the [hand-off reference](../dev-handoff/references/handoff.md).
 
@@ -27,12 +33,12 @@ Both can be said in plain words ("take over the cache work from the build machin
 
 ## Procedure
 
-1. **Get the code.** New machine: clone, then the project's setup command.
-   Otherwise `git fetch origin`.
+1. **Get the code.** Use an existing local checkout of the named branch when
+   available. Fetch from origin or clone only when needed and authorized.
 2. **Choose the branch.** If the user named one, use it. If not:
 
    ```bash
-   .devtools/bin/dvt-python <tool> list
+   <launcher> <tool> list
    ```
 
    Show the user every hand-off it prints (branch, date, from and to, goal, next
@@ -40,18 +46,22 @@ Both can be said in plain words ("take over the cache work from the build machin
    answer; do not pick one yourself, even when there is only one or the current
    branch has a note. With none listed, say so and ask whether to continue from
    the code alone.
-3. **Switch to the chosen branch**, only with a clean tree; never discard
-   changes. A second checkout on the same machine can be a git worktree, which
-   sees local branches without a push.
+3. **Locate the chosen branch.** If it is already checked out in a local
+   worktree, verify the branch there and use that worktree for the report.
+   When a switch is needed and authorized, require a clean tree. A second
+   checkout on the same machine can be a git worktree, which sees local branches
+   without a push.
 4. **Run the takeover report.**
 
    ```bash
-   .devtools/bin/dvt-python <tool> takeover
+   <launcher> <tool> takeover --repo PATH
    ```
 
-   In one pass it reports the note and its level, whether this checkout contains
-   the commit the note was written at, ignored paths the note lists that are
-   absent here, a paused phase, and what the machine lacks. With no note for the
+   Use this report in its own tool call and wait for the result. Pass the
+   verified worktree path as `PATH`. It reports the note and its level, whether
+   this checkout contains the commit the note was written at, ignored paths
+   the note lists that are absent here, a paused phase, and what the machine
+   lacks. With no note for the
    branch it lists the notes that exist: switch to the right branch, or tell the
    user that no hand-off was written and continue from the code and the
    project's own files.
@@ -67,8 +77,8 @@ Both can be said in plain words ("take over the cache work from the build machin
    - Ignored paths are missing and the next step needs them:
 
      ```bash
-     .devtools/bin/dvt-python <tool> pull --from-checkout <path or host:path>
-     .devtools/bin/dvt-python <tool> pull --from-checkout <path or host:path> --yes
+     <launcher> <tool> pull --from-checkout <path or host:path>
+     <launcher> <tool> pull --from-checkout <path or host:path> --yes
      ```
 
      The first prints the plan, the second copies. For another machine it needs
@@ -82,7 +92,7 @@ Both can be said in plain words ("take over the cache work from the build machin
 6. **Read the whole note.**
 
    ```bash
-   .devtools/bin/dvt-python <tool> show
+   <launcher> <tool> show
    ```
 
    Then read the project's instruction files it names, and the planning state

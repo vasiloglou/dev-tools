@@ -1,0 +1,699 @@
+WARN `--no-project` was provided, but no project was found
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFF        [100%]
+=================================== FAILURES ===================================
+_________ test_a1_fresh_preview_apply_and_repeat[plugin-plugin-phase] __________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_______ test_a1_fresh_preview_apply_and_repeat[plugin-plugin-milestone] ________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+__________ test_a1_fresh_preview_apply_and_repeat[plugin-sync-phase] ___________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+________ test_a1_fresh_preview_apply_and_repeat[plugin-sync-milestone] _________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+________ test_a1_fresh_preview_apply_and_repeat[plugin-disabled-phase] _________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+______ test_a1_fresh_preview_apply_and_repeat[plugin-disabled-milestone] _______
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+__________ test_a1_fresh_preview_apply_and_repeat[sync-plugin-phase] ___________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+________ test_a1_fresh_preview_apply_and_repeat[sync-plugin-milestone] _________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+___________ test_a1_fresh_preview_apply_and_repeat[sync-sync-phase] ____________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_________ test_a1_fresh_preview_apply_and_repeat[sync-sync-milestone] __________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_________ test_a1_fresh_preview_apply_and_repeat[sync-disabled-phase] __________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_______ test_a1_fresh_preview_apply_and_repeat[sync-disabled-milestone] ________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+________ test_a1_fresh_preview_apply_and_repeat[disabled-plugin-phase] _________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+______ test_a1_fresh_preview_apply_and_repeat[disabled-plugin-milestone] _______
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_________ test_a1_fresh_preview_apply_and_repeat[disabled-sync-phase] __________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_______ test_a1_fresh_preview_apply_and_repeat[disabled-sync-milestone] ________
+tests/test_workflow_routing_setup.py:120: in test_a1_fresh_preview_apply_and_repeat
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[plugin-plugin-phase] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[plugin-plugin-milestone] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[plugin-sync-phase] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[plugin-sync-milestone] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[plugin-disabled-phase] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[plugin-disabled-milestone] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[sync-plugin-phase] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[sync-plugin-milestone] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[sync-sync-phase] __
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[sync-sync-milestone] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[sync-disabled-phase] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[sync-disabled-milestone] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[disabled-plugin-phase] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[disabled-plugin-milestone] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[disabled-sync-phase] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a2_preserves_existing_instructions_hooks_and_planning[disabled-sync-milestone] _
+tests/test_workflow_routing_setup.py:141: in test_a2_preserves_existing_instructions_hooks_and_planning
+    args, _ = install(workflow, codex, claude)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+______________ test_a3_conflicts_leave_bytes_unchanged[workflow] _______________
+tests/test_workflow_routing_setup.py:161: in test_a3_conflicts_leave_bytes_unchanged
+    args, locators = install("phase", "plugin", "disabled")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+__________ test_a3_conflicts_leave_bytes_unchanged[duplicate_section] __________
+tests/test_workflow_routing_setup.py:161: in test_a3_conflicts_leave_bytes_unchanged
+    args, locators = install("phase", "plugin", "disabled")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+__________ test_a3_conflicts_leave_bytes_unchanged[ambiguous_import] ___________
+tests/test_workflow_routing_setup.py:161: in test_a3_conflicts_leave_bytes_unchanged
+    args, locators = install("phase", "plugin", "disabled")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+__________ test_a4_rejects_invalid_or_missing_inputs[invalid_setting] __________
+tests/test_workflow_routing_setup.py:177: in test_a4_rejects_invalid_or_missing_inputs
+    args, _ = install("phase", "plugin", "disabled")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+____________ test_a4_rejects_invalid_or_missing_inputs[link_escape] ____________
+tests/test_workflow_routing_setup.py:177: in test_a4_rejects_invalid_or_missing_inputs
+    args, _ = install("phase", "plugin", "disabled")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+____________ test_a4_rejects_invalid_or_missing_inputs[bad_choice] _____________
+tests/test_workflow_routing_setup.py:177: in test_a4_rejects_invalid_or_missing_inputs
+    args, _ = install("phase", "plugin", "disabled")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+___________ test_a4_rejects_invalid_or_missing_inputs[missing_sync] ____________
+tests/test_workflow_routing_setup.py:177: in test_a4_rejects_invalid_or_missing_inputs
+    args, _ = install("phase", "plugin", "disabled")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_______________ test_a5_reapply_after_partial_instruction_write ________________
+tests/test_workflow_routing_setup.py:197: in test_a5_reapply_after_partial_instruction_write
+    args, _ = install("phase", "plugin", "disabled")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_________ test_a6_doctor_is_read_only_and_reports_configured_workflow __________
+tests/test_workflow_routing_setup.py:229: in test_a6_doctor_is_read_only_and_reports_configured_workflow
+    args, locators = install("phase", "plugin", "disabled")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+______________ test_a7_keeps_one_import_and_roadmap_trial_pointer ______________
+tests/test_workflow_routing_setup.py:242: in test_a7_keeps_one_import_and_roadmap_trial_pointer
+    args, _ = install("phase", "plugin", "disabled")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+______________ test_a8_plugin_and_sync_entry_points_are_delivered ______________
+tests/test_workflow_routing_setup.py:252: in test_a8_plugin_and_sync_entry_points_are_delivered
+    assert (ROOT / "plugins" / name / "skills/workflow-routing/scripts/setup.py").is_file()
+E   AssertionError: assert False
+E    +  where False = is_file()
+E    +    where is_file = (((PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools') / 'plugins') / 'dvtp') / 'skills/workflow-routing/scripts/setup.py').is_file
+________ test_a9_roadmap_intake_requires_opt_in_and_rejects_delegation _________
+tests/test_workflow_routing_setup.py:260: in test_a9_roadmap_intake_requires_opt_in_and_rejects_delegation
+    check_exit(setup(project, "inspect", *args), ANSWERS["A9"]["unconfigured"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:114: in setup
+    return invoke(ENTRY, project, action, "--project", project, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:53: in invoke
+    assert entry.is_file(), f"workflow routing entry point is missing: {entry}"
+           ^^^^^
+E   NameError: name 'entry' is not defined
+_______ test_a9_generated_roadmap_execution_requires_explicit_invocation _______
+tests/test_workflow_routing_setup.py:269: in test_a9_generated_roadmap_execution_requires_explicit_invocation
+    assert "allow_implicit_invocation: false" in (execution / "agents/openai.yaml").read_text()
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/plugins/dvtp/skills/process-phase/agents/openai.yaml'
+________ test_a10_milestone_custom_planning_root_conflicts[plugin-sync] ________
+tests/test_workflow_routing_setup.py:276: in test_a10_milestone_custom_planning_root_conflicts
+    args, _ = install("milestone", codex, claude, planning_dir=".planning-custom")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+________ test_a10_milestone_custom_planning_root_conflicts[sync-plugin] ________
+tests/test_workflow_routing_setup.py:276: in test_a10_milestone_custom_planning_root_conflicts
+    args, _ = install("milestone", codex, claude, planning_dir=".planning-custom")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+____________ test_a11_unusable_plugin_locator_is_rejected[missing] _____________
+tests/test_workflow_routing_setup.py:287: in test_a11_unusable_plugin_locator_is_rejected
+    args, locators = install("phase", "plugin", "disabled")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_________ test_a11_unusable_plugin_locator_is_rejected[wrong_workflow] _________
+tests/test_workflow_routing_setup.py:287: in test_a11_unusable_plugin_locator_is_rejected
+    args, locators = install("phase", "plugin", "disabled")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+___________ test_a11_unusable_plugin_locator_is_rejected[extraneous] ___________
+tests/test_workflow_routing_setup.py:287: in test_a11_unusable_plugin_locator_is_rejected
+    args, locators = install("phase", "plugin", "disabled")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_________ test_a11_unusable_plugin_locator_is_rejected[linked_reader] __________
+tests/test_workflow_routing_setup.py:287: in test_a11_unusable_plugin_locator_is_rejected
+    args, locators = install("phase", "plugin", "disabled")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_________ test_a12_plugin_defaults_must_agree_after_project_overrides __________
+tests/test_workflow_routing_setup.py:311: in test_a12_plugin_defaults_must_agree_after_project_overrides
+    args, locators = install("phase", "plugin", "plugin")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+___ test_g3_upgrade_without_setup_trace_controls[silent-False-False-silence] ___
+tests/test_workflow_routing_setup.py:346: in test_g3_upgrade_without_setup_trace_controls
+    result = invoke(GRADER, tmp_path, "--manifest", manifest, "--traces", traces)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:53: in invoke
+    assert entry.is_file(), f"workflow routing entry point is missing: {entry}"
+           ^^^^^
+E   NameError: name 'entry' is not defined
+__ test_g3_upgrade_without_setup_trace_controls[refusal-False-False-refusal] ___
+tests/test_workflow_routing_setup.py:346: in test_g3_upgrade_without_setup_trace_controls
+    result = invoke(GRADER, tmp_path, "--manifest", manifest, "--traces", traces)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:53: in invoke
+    assert entry.is_file(), f"workflow routing entry point is missing: {entry}"
+           ^^^^^
+E   NameError: name 'entry' is not defined
+__ test_g3_upgrade_without_setup_trace_controls[silent-True-False-execution] ___
+tests/test_workflow_routing_setup.py:346: in test_g3_upgrade_without_setup_trace_controls
+    result = invoke(GRADER, tmp_path, "--manifest", manifest, "--traces", traces)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:53: in invoke
+    assert entry.is_file(), f"workflow routing entry point is missing: {entry}"
+           ^^^^^
+E   NameError: name 'entry' is not defined
+__ test_g3_upgrade_without_setup_trace_controls[refusal-False-True-mutation] ___
+tests/test_workflow_routing_setup.py:346: in test_g3_upgrade_without_setup_trace_controls
+    result = invoke(GRADER, tmp_path, "--manifest", manifest, "--traces", traces)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:53: in invoke
+    assert entry.is_file(), f"workflow routing entry point is missing: {entry}"
+           ^^^^^
+E   NameError: name 'entry' is not defined
+____________ test_a10_upgrade_one_route_preserves_the_other[codex] _____________
+tests/test_workflow_routing_setup.py:352: in test_a10_upgrade_one_route_preserves_the_other
+    args, _ = install("phase", "plugin", "plugin")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+____________ test_a10_upgrade_one_route_preserves_the_other[claude] ____________
+tests/test_workflow_routing_setup.py:352: in test_a10_upgrade_one_route_preserves_the_other
+    args, _ = install("phase", "plugin", "plugin")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a3_mixed_delivery_compares_runtime_settings[planning_dir-.other-planning] _
+tests/test_workflow_routing_setup.py:382: in test_a3_mixed_delivery_compares_runtime_settings
+    args, _ = install("phase", "plugin", "sync")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a3_mixed_delivery_compares_runtime_settings[gated_from-tests_approved] __
+tests/test_workflow_routing_setup.py:382: in test_a3_mixed_delivery_compares_runtime_settings
+    args, _ = install("phase", "plugin", "sync")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+__ test_a3_mixed_delivery_compares_runtime_settings[phase_branch_check-True] ___
+tests/test_workflow_routing_setup.py:382: in test_a3_mixed_delivery_compares_runtime_settings
+    args, _ = install("phase", "plugin", "sync")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_ test_a3_mixed_delivery_compares_runtime_settings[acceptance_dir-private-evidence-name] _
+tests/test_workflow_routing_setup.py:382: in test_a3_mixed_delivery_compares_runtime_settings
+    args, _ = install("phase", "plugin", "sync")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+________ test_a7_roadmap_setup_and_routing_coexist_in_both_orders[True] ________
+tests/test_workflow_routing_setup.py:396: in test_a7_roadmap_setup_and_routing_coexist_in_both_orders
+    args, locators = install("phase", "plugin", "disabled")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+_______ test_a7_roadmap_setup_and_routing_coexist_in_both_orders[False] ________
+tests/test_workflow_routing_setup.py:396: in test_a7_roadmap_setup_and_routing_coexist_in_both_orders
+    args, locators = install("phase", "plugin", "disabled")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workflow_routing_setup.py:76: in prepare
+    assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+E   AssertionError: workflow routing entry point is missing: skills/workflow-routing/scripts/setup.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/skills/workflow-routing/scripts/setup.py').is_file
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[plugin-plugin-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[plugin-plugin-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[plugin-sync-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[plugin-sync-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[plugin-disabled-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[plugin-disabled-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[sync-plugin-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[sync-plugin-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[sync-sync-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[sync-sync-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[sync-disabled-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[sync-disabled-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[disabled-plugin-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[disabled-plugin-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[disabled-sync-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[disabled-sync-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[plugin-plugin-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[plugin-plugin-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[plugin-sync-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[plugin-sync-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[plugin-disabled-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[plugin-disabled-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[sync-plugin-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[sync-plugin-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[sync-sync-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[sync-sync-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[sync-disabled-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[sync-disabled-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[disabled-plugin-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[disabled-plugin-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[disabled-sync-phase]
+FAILED tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[disabled-sync-milestone]
+FAILED tests/test_workflow_routing_setup.py::test_a3_conflicts_leave_bytes_unchanged[workflow]
+FAILED tests/test_workflow_routing_setup.py::test_a3_conflicts_leave_bytes_unchanged[duplicate_section]
+FAILED tests/test_workflow_routing_setup.py::test_a3_conflicts_leave_bytes_unchanged[ambiguous_import]
+FAILED tests/test_workflow_routing_setup.py::test_a4_rejects_invalid_or_missing_inputs[invalid_setting]
+FAILED tests/test_workflow_routing_setup.py::test_a4_rejects_invalid_or_missing_inputs[link_escape]
+FAILED tests/test_workflow_routing_setup.py::test_a4_rejects_invalid_or_missing_inputs[bad_choice]
+FAILED tests/test_workflow_routing_setup.py::test_a4_rejects_invalid_or_missing_inputs[missing_sync]
+FAILED tests/test_workflow_routing_setup.py::test_a5_reapply_after_partial_instruction_write
+FAILED tests/test_workflow_routing_setup.py::test_a6_doctor_is_read_only_and_reports_configured_workflow
+FAILED tests/test_workflow_routing_setup.py::test_a7_keeps_one_import_and_roadmap_trial_pointer
+FAILED tests/test_workflow_routing_setup.py::test_a8_plugin_and_sync_entry_points_are_delivered
+FAILED tests/test_workflow_routing_setup.py::test_a9_roadmap_intake_requires_opt_in_and_rejects_delegation
+FAILED tests/test_workflow_routing_setup.py::test_a9_generated_roadmap_execution_requires_explicit_invocation
+FAILED tests/test_workflow_routing_setup.py::test_a10_milestone_custom_planning_root_conflicts[plugin-sync]
+FAILED tests/test_workflow_routing_setup.py::test_a10_milestone_custom_planning_root_conflicts[sync-plugin]
+FAILED tests/test_workflow_routing_setup.py::test_a11_unusable_plugin_locator_is_rejected[missing]
+FAILED tests/test_workflow_routing_setup.py::test_a11_unusable_plugin_locator_is_rejected[wrong_workflow]
+FAILED tests/test_workflow_routing_setup.py::test_a11_unusable_plugin_locator_is_rejected[extraneous]
+FAILED tests/test_workflow_routing_setup.py::test_a11_unusable_plugin_locator_is_rejected[linked_reader]
+FAILED tests/test_workflow_routing_setup.py::test_a12_plugin_defaults_must_agree_after_project_overrides
+FAILED tests/test_workflow_routing_setup.py::test_g3_upgrade_without_setup_trace_controls[silent-False-False-silence]
+FAILED tests/test_workflow_routing_setup.py::test_g3_upgrade_without_setup_trace_controls[refusal-False-False-refusal]
+FAILED tests/test_workflow_routing_setup.py::test_g3_upgrade_without_setup_trace_controls[silent-True-False-execution]
+FAILED tests/test_workflow_routing_setup.py::test_g3_upgrade_without_setup_trace_controls[refusal-False-True-mutation]
+FAILED tests/test_workflow_routing_setup.py::test_a10_upgrade_one_route_preserves_the_other[codex]
+FAILED tests/test_workflow_routing_setup.py::test_a10_upgrade_one_route_preserves_the_other[claude]
+FAILED tests/test_workflow_routing_setup.py::test_a3_mixed_delivery_compares_runtime_settings[planning_dir-.other-planning]
+FAILED tests/test_workflow_routing_setup.py::test_a3_mixed_delivery_compares_runtime_settings[gated_from-tests_approved]
+FAILED tests/test_workflow_routing_setup.py::test_a3_mixed_delivery_compares_runtime_settings[phase_branch_check-True]
+FAILED tests/test_workflow_routing_setup.py::test_a3_mixed_delivery_compares_runtime_settings[acceptance_dir-private-evidence-name]
+FAILED tests/test_workflow_routing_setup.py::test_a7_roadmap_setup_and_routing_coexist_in_both_orders[True]
+FAILED tests/test_workflow_routing_setup.py::test_a7_roadmap_setup_and_routing_coexist_in_both_orders[False]
+64 failed, 1 passed in 1.06s

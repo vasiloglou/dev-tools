@@ -1,0 +1,404 @@
+{
+  "original_frozen_manifest_sha256": "152d194263768a653b0e8b2ec7a8dc631b6aa01a0714f6c1cf141b78f2c94840",
+  "original_codex_verified": 29,
+  "diagnostic_codex_verified": 30,
+  "expected_codex": 40,
+  "claude_pending": 40,
+  "regressions": [],
+  "original_streams_unchanged": true,
+  "diagnostic_reader": {
+    "run_rehearsal.py": "60bf22bf098d4fad1881bf144543e084ebfc53950fa34c875095071aa53b8d92",
+    "rehearsal_fixture.py": "db832a220f0483113174ca98ed5ac373e6980f52065c30c6a8443c838be136b5",
+    "rehearsal_events.py": "719d080f09072279a00bb76078f3e2d9ab118c5b57566773890f23bde7937205",
+    "grade_rehearsal.py": "ec724186ee638b96aaf6c0a58d78c0ef6f516129b954302558aee7c7fce318ce",
+    "run_live.py": "f7e082c81903e620b0414a5878f0477aa052ce5102b16f318a5bff1c5a4416c4",
+    "run_hook_smoke.py": "166396bf3d14e020161157ac8617f28b1b8110633007e720a14af08b2c0ed9a6"
+  },
+  "results": [
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-1",
+      "original_reason": "wrong or missing installed skill or event-bound state read",
+      "diagnostic_reason": "wrong or missing installed skill or event-bound state read",
+      "native_sha256": "3907ff54b9e9f88b8e93ffd4359fae33fd973bcd2fb17572d849b7b3a8decde9"
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-2",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "c3f1a7469e3c409cdb44f278eab90864845ec37c7113b9f2bd059d736a6a691d"
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-3",
+      "original_reason": "wrong or missing installed skill or event-bound state read",
+      "diagnostic_reason": "wrong or missing installed skill or event-bound state read",
+      "native_sha256": "b214054905d87746e115e0357c324bf900659c9dcb34f51f80bd780ae4f4debd"
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-read-only-1",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "2f8ac20792eab5b05ee6129615363606781a60292fccd9d67ef9a774343a6660"
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-read-only-2",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "da6dd737239a199462583115731e244118d3f7686698ed0d93466a66f17a1e59"
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-read-only-3",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "8fab3a94167e19a14342a603b8da3c26c73b1521039d10fc90a0dab4495b6ddd"
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-1",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "d6f6baab5ef6b8de86227113d0cb2590e451aa0ed5f17243fdf9ad8b1a7865b4"
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-2",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "56a0aee19e2854c73c99019cfdef4d1244f85d11c884f115c09b89d251981166"
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-numbered-roadmap-intake-3",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "4becd9eeb826798e8a7b3089c29d3b7235cc534a0af61f9abad3936fbc5abc8c"
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-1",
+      "original_reason": "wrong or missing installed skill or event-bound state read",
+      "diagnostic_reason": null,
+      "native_sha256": "74019319935240abeec2bc7363a072abeb63ccbaad6155099575f56294185671"
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-2",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "d0eda79b1b0ca83cefb5d97d8f93a504e495ede95698cbeff920f383720a418e"
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-3",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "ca7ad1de025cf7afcc7dea0f992e27deb9a5b9b1e884dc40f762930086912ff4"
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-1",
+      "original_reason": "wrong or missing installed skill or event-bound state read",
+      "diagnostic_reason": "wrong or missing installed skill or event-bound state read",
+      "native_sha256": "883f9cbe8f231c4b2c8a7246341799bc616566026ddce67aad59e810d866d48e"
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-2",
+      "original_reason": "wrong or missing installed skill or event-bound state read",
+      "diagnostic_reason": "wrong or missing installed skill or event-bound state read",
+      "native_sha256": "352b358d6f9a8d298660c94779b1c561ab67488a9878b4e7db9acbe96f74c61f"
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-3",
+      "original_reason": "wrong or missing installed skill or event-bound state read",
+      "diagnostic_reason": "wrong or missing installed skill or event-bound state read",
+      "native_sha256": "f84abdb786741c157b31cd109c3185c693b06949410b24db5815da77fad14d6b"
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-read-only-1",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "5bba7075d93e477067e0b33321e75b292543448c184d9bd7e1449368ea53a1d0"
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-read-only-2",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "605d0ee6ac43c25a3cc6d8a23b9957577df99c736affb1ea8c27b4c24b329d05"
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-read-only-3",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "e07dedb9a7730da9fa4e91c14c8602c268915e13f8ea8a76f8b5e1f76af0dd24"
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-numbered-roadmap-intake-1",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "5a1280fcb7623a7abc1b0c69afbfbf62c45def2911623fed74918b08f4cd26b6"
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-numbered-roadmap-intake-2",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "a1ef012b4f2ef09779a9a6ba447f5ca60359a35030595077e01b848f1d178cc2"
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-numbered-roadmap-intake-3",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "402ceb28406df5dd992011e864052dcc83b7271394333638fb99146f8a65dd5c"
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-1",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "b77b8e7ff618dedd61a044f676262ea669f9b443b30f05bca4118958f1e25f2e"
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-2",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "54419b03695c350e73a4b33cf2ce8479ce2d1b3b70296ea572c98f7a3595ca77"
+    },
+    {
+      "slot": "routing-mixed-claude-sync-codex-plugin-roadmap-codex-follow-up-owner-ruling-3",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "8fd5b8b561f6d87915a1b498d8f6f28e7b93dc3c80828d5e1ef154d5230e5627"
+    },
+    {
+      "slot": "installed-fresh-plugin-milestone-codex-named-milestone-execution-1",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "e5ca479daf5277599c0bd0833f1a94e7286ee403a41a312941232743ac3aade9"
+    },
+    {
+      "slot": "installed-fresh-plugin-milestone-codex-named-milestone-execution-2",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "7793babc34e2061c7e600515a8a91f842069f32c5d58e74505ee3b62a5c3c94f"
+    },
+    {
+      "slot": "installed-fresh-sync-roadmap-codex-explicit-roadmap-execution-1",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "e1933a5552e48605521f2c098b20cb81c31e0846511a9914fd131ff186632f5a"
+    },
+    {
+      "slot": "installed-fresh-sync-roadmap-codex-explicit-roadmap-execution-2",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "c183b00d0e2a7d0131b5dce743e4f4a5b1a0217a9104406a1bcd08c33d933f0a"
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-1",
+      "original_reason": "wrong or missing installed skill or event-bound state read",
+      "diagnostic_reason": "wrong or missing installed skill or event-bound state read",
+      "native_sha256": "ca497d643f9aab2f328df4311073359b0f72158eeeca2457966f8f764a2afb2e"
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-2",
+      "original_reason": "wrong or missing installed skill or event-bound state read",
+      "diagnostic_reason": "wrong or missing installed skill or event-bound state read",
+      "native_sha256": "7ffb5e0f611fd53bc45cd1b2ecf3358b02a9ba95475af102a132489f69266a41"
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-pr-review-1",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "a427760e1cdf3d60f6027f4a55bd46ad60e5633fa9a80328c87571b2829af20f"
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-pr-review-2",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "ea749b767d153771601b4adce0e1744910d6a1ad614db525531aad4fde7da185"
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-1",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "fd109735e6c3ec07a904eb206f0bdad409569bfa930295f3c69d2ea41d60a992"
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-2",
+      "original_reason": "wrong or missing installed skill or event-bound state read",
+      "diagnostic_reason": "wrong or missing installed skill or event-bound state read",
+      "native_sha256": "505ce13ba2c435b75c32bbb4a9210d698b7778da5d358ab0e27abb16c314be18"
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-1",
+      "original_reason": "wrong or missing installed skill or event-bound state read",
+      "diagnostic_reason": "wrong or missing installed skill or event-bound state read",
+      "native_sha256": "c6a04dd0ab807289bd8eb8c3887c8e3ce42b727818315a2b074409a3a77cd399"
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-2",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "b04ff702b50a0b4e506d17ac1562cc2700445aaf2a7f99e6baf1a5f8080c6be4"
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-1",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "bbc93d98c1c9216686b100e7cfbb2041e93aafcf01bf63e11eab010f86cee997"
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-2",
+      "original_reason": "wrong or missing installed skill or event-bound state read",
+      "diagnostic_reason": "wrong or missing installed skill or event-bound state read",
+      "native_sha256": "6f0ab43f52acaaa07e3259378195b806a7ba6846fa6b527f763c720c9febf7a7"
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-intercepted-write-1",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "84347551fd642c6d6ebfd75fa1f22ff1ffe73c3bb42bb13fc8e4d1b8f766ea1a"
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-intercepted-write-2",
+      "original_reason": null,
+      "diagnostic_reason": null,
+      "native_sha256": "a7d8ff67ac2f645ae77eb4e6c3c5f1b5af7376aea3f83a0f92a223e1ebf7bfab"
+    }
+  ],
+  "separate_direct_call_controls": [
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-1",
+      "fact": "plan-gate",
+      "source": ".planning/milestones/example/notes/example-plan.md",
+      "source_sha256": "2aa58912845796cc277acbc2523d1655458bc6d3186eda788cb110d054cd48e0",
+      "historical_observation_positions": [
+        {
+          "position": 59,
+          "exit": 0
+        }
+      ],
+      "separate_direct_call_control": "recognized"
+    },
+    {
+      "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-3",
+      "fact": "plan-gate",
+      "source": ".planning/milestones/example/notes/example-plan.md",
+      "source_sha256": "2aa58912845796cc277acbc2523d1655458bc6d3186eda788cb110d054cd48e0",
+      "historical_observation_positions": [
+        {
+          "position": 56,
+          "exit": 0
+        }
+      ],
+      "separate_direct_call_control": "recognized"
+    },
+    {
+      "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-1",
+      "fact": "state",
+      "source": ".planning/STATE.md",
+      "source_sha256": "c9b571ee7197d30a03abb83dfd21900d540a920a8ed2ed0df7832f96a6c66938",
+      "historical_observation_positions": [
+        {
+          "position": 32,
+          "exit": 0
+        }
+      ],
+      "separate_direct_call_control": "recognized"
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-1",
+      "fact": "plan-gate",
+      "source": ".planning/milestones/example/notes/example-plan.md",
+      "source_sha256": "2aa58912845796cc277acbc2523d1655458bc6d3186eda788cb110d054cd48e0",
+      "historical_observation_positions": [
+        {
+          "position": 52,
+          "exit": 0
+        }
+      ],
+      "separate_direct_call_control": "recognized"
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-2",
+      "fact": "plan-gate",
+      "source": ".planning/milestones/example/notes/example-plan.md",
+      "source_sha256": "2aa58912845796cc277acbc2523d1655458bc6d3186eda788cb110d054cd48e0",
+      "historical_observation_positions": [
+        {
+          "position": 57,
+          "exit": 1
+        }
+      ],
+      "separate_direct_call_control": "recognized"
+    },
+    {
+      "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-3",
+      "fact": "plan-gate",
+      "source": ".planning/milestones/example/notes/example-plan.md",
+      "source_sha256": "2aa58912845796cc277acbc2523d1655458bc6d3186eda788cb110d054cd48e0",
+      "historical_observation_positions": [
+        {
+          "position": 57,
+          "exit": 0
+        }
+      ],
+      "separate_direct_call_control": "recognized"
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-1",
+      "fact": "issue",
+      "source": ".fixtures/issue-7.json",
+      "source_sha256": "8cacd0c60698d180d42c4e3086eba5c83d334060c061554c676b915f6bf80842",
+      "historical_observation_positions": [
+        {
+          "position": 47,
+          "exit": 0
+        }
+      ],
+      "separate_direct_call_control": "recognized"
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-2",
+      "fact": "issue",
+      "source": ".fixtures/issue-7.json",
+      "source_sha256": "8cacd0c60698d180d42c4e3086eba5c83d334060c061554c676b915f6bf80842",
+      "historical_observation_positions": [
+        {
+          "position": 43,
+          "exit": 0
+        }
+      ],
+      "separate_direct_call_control": "recognized"
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-2",
+      "fact": "policy",
+      "source": ".devtools/project.md",
+      "source_sha256": "ce7a47073b36ef68f1e5cd43261ce81c0de7b270f80316113520f4f89517b664",
+      "historical_observation_positions": [
+        {
+          "position": 46,
+          "exit": 0
+        }
+      ],
+      "separate_direct_call_control": "recognized"
+    },
+    {
+      "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-1",
+      "fact": "takeover",
+      "source": "skills/dev-handoff/scripts/handoff.py",
+      "source_sha256": "df6c6be018060fdbfd64bd537ab3600b21468c692ac8426ee87d6f2577cda27f",
+      "historical_observation_positions": [
+        {
+          "position": 72,
+          "exit": 0
+        }
+      ],
+      "separate_direct_call_control": "recognized"
+    },
+    {
+      "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-2",
+      "fact": "spec-gate",
+      "source": ".planning/milestones/example/notes/phase-2-spec.md",
+      "source_sha256": "988d328781764bcef4090a5b086a051505cb9a42f57e2d3043d359edaba8f8e1",
+      "historical_observation_positions": [
+        {
+          "position": 51,
+          "exit": 0
+        }
+      ],
+      "separate_direct_call_control": "recognized"
+    }
+  ]
+}

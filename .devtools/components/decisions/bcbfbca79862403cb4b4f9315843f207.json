@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse native CLI and fixture utilities from run_live. Grade passive prompt callback events rather than assistant tool calls or text.",
+  "files": [
+    "tests/workflow_routing/run_hook_smoke.py"
+  ],
+  "receipts": [
+    "d8b866f69b4e46328fc8ffd20ab3ccd4"
+  ],
+  "version": 1,
+  "id": "bcbfbca79862403cb4b4f9315843f207"
+}

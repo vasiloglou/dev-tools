@@ -1,0 +1,29 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Mixed delivery is feasible through explicit discovery destinations, rendered script paths, receipt-managed migration and a documented adoption sequence.",
+    "Read-only implicit roadmap intake and explicit execution maintain an owner authority boundary in both harnesses, with separate offline and live verification.",
+    "The phase 1 and final live evaluations have falsifiable limits and a clear owner decision when evidence is missing or a gate fails."
+  ],
+  "created": "2026-12-11T04:05:26.182842+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/automatic-workflow-routing-plan.md",
+      "sha256": "7230be16448f5c4ff4b937c091bcb2dcf9b0ef4b75fcc896ae9ba5d6cccae887"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-1-spec.md",
+      "sha256": "101cb5b1f2e00aa890aa4b9ba392fea98b2bf6d43a53649327b0578a356f268d"
+    }
+  ],
+  "head": "314499028d906e3ef41633959ef3b7af95fc7f5d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "What should the owner decide at the plan gate for this revision? Check all seven round 2 findings against the amended plan, using the phase 1 spec as context, and identify remaining issues with concrete consequences.",
+  "subject": "plan",
+  "version": 1
+}

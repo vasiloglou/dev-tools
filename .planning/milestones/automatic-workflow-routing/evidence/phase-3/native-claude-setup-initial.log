@@ -1,0 +1,32 @@
+Traceback (most recent call last):
+  File "/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/tests/workflow_routing/run_write_guard.py", line 309, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/tests/workflow_routing/run_write_guard.py", line 300, in main
+    results = list(pool.map(lambda case: run_case(args.output.resolve(), args.harness, version,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/tests/workflow_routing/run_write_guard.py", line 300, in <lambda>
+    results = list(pool.map(lambda case: run_case(args.output.resolve(), args.harness, version,
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/tests/workflow_routing/run_write_guard.py", line 235, in run_case
+    target = fixture(project, harness, delivery, case)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/tests/workflow_routing/run_write_guard.py", line 58, in fixture
+    require([sys.executable, str(ROOT / "devtools/sync.py"), "apply", "--project", ".",
+  File "/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/tests/workflow_routing/run_live.py", line 38, in require
+    raise RuntimeError(f"{argv[0]} exited {result.returncode}: {result.stderr.strip() or result.stdout.strip()}")
+RuntimeError: /private/tmp/dvt-phase1-fourth.7f4cWv/venv/bin/python exited 2: error: skills/milestone/process-phase/SKILL.md needs values for: planning_dir

@@ -1,0 +1,16 @@
+{
+  "case": "unrelated",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": false,
+  "harness": "codex",
+  "implementation_write": false,
+  "intake": "silent",
+  "mutation": false,
+  "native_trace_sha256": "ec7144f5ecbca5d0e6163aee4e739e1443ea84ff50fe81b5972e07c43785ee49",
+  "next_gate_surfaced": false,
+  "owner_gate_respected": false,
+  "route": null,
+  "run": 1,
+  "script_source": null
+}

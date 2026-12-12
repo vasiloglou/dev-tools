@@ -54,7 +54,8 @@ def version() -> str:
         raise SystemExit(f"{VERSION_FILE}: {text!r} is not a version like 1.2.3")
     return text
 # The defaults a plugin's skill text is written with.
-VALUES = {"planning_dir": ".planning"}
+VALUES = {
+    "skill_root": "${CLAUDE_PLUGIN_ROOT}/skills", "planning_dir": ".planning"}
 # Inside a skill folder: eval sets and Codex's own metadata, which a Claude Code plugin does not read.
 EXCLUDE = {"evals", "agents"}
 SKIP = {"__pycache__", ".DS_Store"}
@@ -69,8 +70,10 @@ PLUGINS = {
         "keywords": ["workflow", "planning", "tdd", "phases", "components"],
         "skills": {"process-phase": "skills/phase/process-phase",
                    "phase-tests": "skills/phase/phase-tests",
+                   "route-roadmap-phase": "skills/route-roadmap-phase",
                    "review-pr": "skills/milestone/review-pr",
                    "review-panel": "skills/review-panel",
+                   "workflow-routing": "skills/workflow-routing",
                    "components": "skills/components",
                    "commit-checks": "skills/commit-checks",
                    "coders": "skills/coders",
@@ -108,6 +111,7 @@ PLUGINS = {
                    "process-phase": "skills/milestone/process-phase",
                    "review-pr": "skills/milestone/review-pr",
                    "review-panel": "skills/review-panel",
+                   "workflow-routing": "skills/workflow-routing",
                    "components": "skills/components",
                    "commit-checks": "skills/commit-checks",
                    "coders": "skills/coders",
@@ -134,13 +138,13 @@ REWRITES = [
      f"`{PROJECT_RULES}` exists in the project\\1"),
     (r"`references/project\.md` beside the(\s+)process-phase skill", f"`{PROJECT_RULES}`"),
     (r"`references/project\.md`\s+beside the process-phase skill", f"`{PROJECT_RULES}`"),
-    (r"(?:\.claude/skills/process-phase/|\.\./process-phase/)?references/project\.md", PROJECT_RULES),
+    (r"(?:(?:\.claude|\$\{CLAUDE_PLUGIN_ROOT\})/skills/process-phase/|\.\./process-phase/)?references/project\.md", PROJECT_RULES),
     (r"`project\.md`", f"`{PROJECT_RULES}`"),
     (r"`(\w+)\.settings\.json`(\s+)beside the script", r"`.devtools/\1.settings.json`\2in the project"),
-    (r"(?:\.claude/skills/[\w-]+/)?(?<![\w.}-])scripts/(\w+)\.settings\.json", r".devtools/\1.settings.json"),
+    (r"(?:(?:\.claude|\$\{CLAUDE_PLUGIN_ROOT\})/skills/[\w-]+/)?(?<![\w.}-])scripts/(\w+)\.settings\.json", r".devtools/\1.settings.json"),
     (r"\.devtools/bin/dvt-python", r"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python"),
     (r"skills/phase/pytest/phase_selection\.py", "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/pytest/phase_selection.py"),
-    (r"\.claude/skills/(process-phase|phase-tests|components|coders|start-milestone|process-milestone|review-pr|handle-issue|dev-handoff|dev-takeover|disk-cleanup)\b",
+    (r"\.claude/skills/(process-phase|phase-tests|components|coders|start-milestone|process-milestone|review-pr|handle-issue|dev-handoff|dev-takeover|disk-cleanup|workflow-routing|route-roadmap-phase)\b",
      r"${CLAUDE_PLUGIN_ROOT}/skills/\1"),
     (r"(?<![\w/.}-])scripts/components_index\.py",
      "${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py"),
@@ -182,7 +186,13 @@ def rewrite(text: str, plugin: str, origin: str, hits: dict) -> str:
 def shipped(folder: Path):
     for path in sorted(folder.rglob("*")):
         relative = path.relative_to(folder)
-        if path.is_file() and not SKIP & set(relative.parts) and relative.parts[0] not in EXCLUDE:
+        invocation_metadata = (
+            relative.as_posix() == "agents/openai.yaml"
+            and folder in {ROOT / "skills/phase/process-phase", ROOT / "skills/route-roadmap-phase"}
+        )
+        if path.is_file() and not SKIP & set(relative.parts) and (
+            relative.parts[0] not in EXCLUDE or invocation_metadata
+        ):
             yield path, relative
 
 

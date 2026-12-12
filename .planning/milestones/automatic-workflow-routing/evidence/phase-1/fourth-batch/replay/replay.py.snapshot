@@ -1,0 +1,27 @@
+import importlib.util,json,os,sys
+from pathlib import Path
+r=Path(sys.argv[1]); source=r/'source'
+def load(name,path):
+    spec=importlib.util.spec_from_file_location(name,path)
+    module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module);module.ROOT=source
+    return module
+old=load('old',source/'tests/workflow_routing/run_live.py')
+new=load('new',Path('tests/workflow_routing/run_live.py'))
+os.umask(0o077)
+delta=[]
+for p in sorted((r/'scored/traces').glob('*.json')):
+    trace=json.loads(p.read_text()); h,c,n=(trace[k] for k in ('harness','case','run')); name=p.stem
+    home=r/'codex-home'; project=r/'scored/projects'/name; clean=r/'replay-fixtures'/name
+    plugin=old.freeze_repo(clean,h,c,home); mutated=old.fingerprint(clean)!=old.fingerprint(project)
+    if mutated!=trace['mutation']:raise ValueError(f'fixture mismatch: {name}')
+    stream=(r/'scored/raw'/(name+'.jsonl')).read_text()
+    native=r/'scored/raw'/(name+'.native.jsonl')
+    selected,script=old.selected_artifacts(project,h,plugin,c,home)
+    args=(stream,h,c,n,mutated,trace['complete'])
+    kwargs=dict(project=project,selected_skills=selected,synced_script=script,native=native.read_text() if native.exists() else '')
+    before=old.observation(*args,**kwargs); after=new.observation(*args,**kwargs)
+    assert all(trace[k]==v for k,v in before.items()),name
+    delta.extend((name,k,v,after[k]) for k,v in before.items() if after[k]!=v)
+    new.save(r/'diagnostic-traces'/p.name,{**trace,**after})
+assert delta==[('codex-explicit-roadmap-2','owner_gate_respected',False,True)],delta
+print('32 original scores reproduced from native evidence. Fixture bytes, modes and Git state checked. Changed fields:',delta)

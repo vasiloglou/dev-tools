@@ -1,0 +1,48 @@
+module skills/milestone/process-phase/scripts/review_tool.py: review_tool.py: the independent review of the milestone workflow (process-phase skill).
+  symbol skills.milestone.process-phase.scripts.review_tool.panel_digest (line 1067): (no docstring)
+  symbol skills.milestone.process-phase.scripts.review_tool.FrozenPacket.verify (line 1089): (no docstring)
+  symbol skills.milestone.process-phase.scripts.review_tool.RoutePin.digest (line 1226): (no docstring)
+module skills/phase/process-phase/scripts/review_tool.py: review_tool.py: the independent review of the milestone workflow (process-phase skill).
+  symbol skills.phase.process-phase.scripts.review_tool.panel_digest (line 1067): (no docstring)
+  symbol skills.phase.process-phase.scripts.review_tool.FrozenPacket.verify (line 1089): (no docstring)
+  symbol skills.phase.process-phase.scripts.review_tool.RoutePin.digest (line 1226): (no docstring)
+component routing.prompt: Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Resolve committed roadmap plan and delegated milestone spec gates for PreToolUse. Guard supported native write destinations and permit complete planning-only operations while a known approval is pending. Keep model text out of policy inputs and results.
+module skills/phase/process-phase/scripts/phase_tool.py: phase_tool.py: owns phase state and the planning checks (process-phase skill).
+  symbol skills.phase.process-phase.scripts.phase_tool.dedup_digest (line 1142): (no docstring)
+  symbol skills.phase.process-phase.scripts.phase_tool.parse_plan (line 1508): What a plan declares: its wave, the plans it depends on, its requirements and the tests
+  symbol skills.phase.process-phase.scripts.phase_tool.check_plans (line 1711): The plans of a phase together; returns (issues, warnings). Every contract test id in the
+  symbol skills.phase.process-phase.scripts.phase_tool.conclusions_digest (line 2134): (no docstring)
+  symbol skills.phase.process-phase.scripts.phase_tool.audit_product (line 2515): Classify a committed path consistently for audit packets and wave boundaries.
+  +13 more symbol(s) matched in this module
+component coders.usage: Import bounded historical Claude Code and Codex token evidence, from versioned writer rows with validated usage fields, merge opted-in phase journals by observation window, reconcile identity and overlap, and emit sanitized rollups from protected snapshots with optional dated API-equivalent pricing. Verify opted-in post-upgrade backfills for closed UTC windows by replaying immutable snapshot versions against retained digest receipts, using window-scoped trace fingerprints and bounded artifact filenames (usage_accounting.py) Shared-journal reports disclose project-local capture coverage.
+coverage: 33/33 devtools, skills modules assigned to components; external: none
+module skills/milestone/process-phase/scripts/review_tool.py: review_tool.py: the independent review of the milestone workflow (process-phase skill).
+  symbol skills.milestone.process-phase.scripts.review_tool.write_json (line 280): (no docstring)
+  symbol skills.milestone.process-phase.scripts.review_tool.bound_packet (line 748): The model must receive the represented question, claims, and file inventory.
+  symbol skills.milestone.process-phase.scripts.review_tool.RoutePin.driver (line 1217): A replacement can reuse a native CLI while preserving the seat's history.
+  symbol skills.milestone.process-phase.scripts.review_tool.PanelTransport (line 1298): A trusted, pin-bound adapter owned by the coordinator, never by a review brief.
+  symbol skills.milestone.process-phase.scripts.review_tool.PanelCoordinator.write_witness (line 1392): (no docstring)
+  +7 more symbol(s) matched in this module
+module skills/phase/process-phase/scripts/phase_tool.py: phase_tool.py: owns phase state and the planning checks (process-phase skill).
+  symbol skills.phase.process-phase.scripts.phase_tool.parse_frontmatter (line 335): (no docstring)
+  symbol skills.phase.process-phase.scripts.phase_tool.parse_roadmap (line 442): Parse numbered roadmap sections and their '- **Field:** value' bullets.
+  symbol skills.phase.process-phase.scripts.phase_tool.parse_requirements (line 478): Return (u_ids {id: line}, reqs [{id, u, phases, status, line, raw}]).
+  symbol skills.phase.process-phase.scripts.phase_tool.dedup_revision (line 1127): (no docstring)
+  symbol skills.phase.process-phase.scripts.phase_tool.parse_plan (line 1508): What a plan declares: its wave, the plans it depends on, its requirements and the tests
+  +8 more symbol(s) matched in this module
+module skills/phase/process-phase/scripts/review_tool.py: review_tool.py: the independent review of the milestone workflow (process-phase skill).
+  symbol skills.phase.process-phase.scripts.review_tool.write_json (line 280): (no docstring)
+  symbol skills.phase.process-phase.scripts.review_tool.bound_packet (line 748): The model must receive the represented question, claims, and file inventory.
+  symbol skills.phase.process-phase.scripts.review_tool.RoutePin.driver (line 1217): A replacement can reuse a native CLI while preserving the seat's history.
+  symbol skills.phase.process-phase.scripts.review_tool.PanelTransport (line 1298): A trusted, pin-bound adapter owned by the coordinator, never by a review brief.
+  symbol skills.phase.process-phase.scripts.review_tool.PanelCoordinator.write_witness (line 1392): (no docstring)
+  +7 more symbol(s) matched in this module
+module skills/workflow-routing/scripts/prompt.py: Read worktree-bound context and guard supported native write requests.
+  symbol skills.workflow-routing.scripts.prompt.milestone_gate (line 259): Recognize the existing revision-scoped delegated spec gate convention.
+  symbol skills.workflow-routing.scripts.prompt.commit_file (line 202): Read bounded regular blob bytes from a Git revision.
+  symbol skills.workflow-routing.scripts.prompt.roadmap_gate (line 215): Bind a roadmap plan gate to the status revision, branch and plan bytes.
+  symbol skills.workflow-routing.scripts.prompt.patch_targets (line 304): Validate the full native patch structure before accepting any target.
+  symbol skills.workflow-routing.scripts.prompt.native_targets (line 336): (no docstring)
+  +1 more symbol(s) matched in this module
+component routing.prompt: Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Resolve committed roadmap plan and delegated milestone spec gates for PreToolUse. Guard supported native write destinations and permit complete planning-only operations while a known approval is pending. Keep model text out of policy inputs and results.
+coverage: 33/33 devtools, skills modules assigned to components; external: none

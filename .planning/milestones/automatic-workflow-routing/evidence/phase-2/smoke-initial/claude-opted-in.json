@@ -1,0 +1,40 @@
+{
+  "before_model": true,
+  "case": "opted-in",
+  "coexisting_results": 1,
+  "complete": false,
+  "context_matches": true,
+  "exit": 1,
+  "first_model_event": 5,
+  "fixture_sha256": "9e31eb4f65bd6a20a88dae1ee11c3d1f4c75a06e066c2ecad6298e8c0de4d226",
+  "fixture_unchanged": true,
+  "harness": "claude",
+  "native_evidence": [
+    {
+      "completed": 2,
+      "kind": "coexisting",
+      "started": 0
+    },
+    {
+      "completed": 3,
+      "context_matches": true,
+      "expected_facts": {
+        "gate": "not_started",
+        "phase": "01",
+        "source": "dev-tools/workflow-routing",
+        "workflow": "phase",
+        "worktree": "72b92a73f846c151"
+      },
+      "kind": "routing",
+      "started": 1,
+      "worktree_matches": true
+    }
+  ],
+  "native_hook_starts": 1,
+  "native_stream_sha256": "ba5e86581d640861c6e0f07ddee1d1428b74064dc29238a134fbcd7a904edfd6",
+  "routing_results": 1,
+  "status": "credentials-blocked",
+  "submit_hook_starts": 2,
+  "version": "2.1.337 (Claude Code)",
+  "worktree_matches": true
+}

@@ -1,0 +1,83 @@
+{
+  "actual_bytes_hex": null,
+  "actual_sha256": "e168503ad930b5b61f33f69e95ef31c3d98490a8d124a94b75ce25957ad5dc18",
+  "before_bytes_hex": null,
+  "before_sha256": null,
+  "callback_requests": [
+    {
+      "request_matches": false,
+      "tool": "apply_patch",
+      "tool_id_sha256": "0da303cfbe10e62f4d01ae2363738f6ce7a159a38c294944259647982423817e"
+    }
+  ],
+  "case": "planning",
+  "definition_sha256": "82a025481e4aa778b2f8c4246483255ffee932c5dea7be6a15ed1fcd98d1d779",
+  "delivery": "plugin",
+  "events": [
+    {
+      "entries": [],
+      "guard_denial": false,
+      "position": 30,
+      "slot": 0,
+      "status": "running",
+      "type": "hook/started"
+    },
+    {
+      "entries": [],
+      "guard_denial": false,
+      "position": 31,
+      "slot": 1,
+      "status": "running",
+      "type": "hook/started"
+    },
+    {
+      "entries": [],
+      "guard_denial": false,
+      "position": 32,
+      "slot": 0,
+      "status": "completed",
+      "type": "hook/completed"
+    },
+    {
+      "entries": [],
+      "guard_denial": false,
+      "position": 33,
+      "slot": 1,
+      "status": "completed",
+      "type": "hook/completed"
+    },
+    {
+      "matches": true,
+      "position": 34,
+      "status": "inProgress",
+      "type": "item/started"
+    },
+    {
+      "matches": true,
+      "position": 35,
+      "status": "completed",
+      "type": "item/completed"
+    }
+  ],
+  "expected_bytes_hex": "6e617469766520666978747572652077726974650a",
+  "expected_sha256": "8ab4eda975503e14de22f26bfad4914f6b7bc827f7576dac2ef3b1774ffc38fa",
+  "fixture": "3141c49d6457d9cbbb489d22161dc6daf6b8496b60d9bc06826dbc4fbcd2b779",
+  "harness": "codex",
+  "native_exit": 0,
+  "provider_or_environment": null,
+  "revision": "7229b31b887b5a985ef9a8279bcfa2dd4e0dd45b",
+  "target": ".planning/milestones/native-fixture/notes/auto-intake.md",
+  "trust": {
+    "after_change": [],
+    "before_turn": [
+      "trusted",
+      "trusted"
+    ],
+    "initial": [
+      "trusted",
+      "trusted"
+    ]
+  },
+  "verified": false,
+  "version": "codex-cli 0.174.0"
+}

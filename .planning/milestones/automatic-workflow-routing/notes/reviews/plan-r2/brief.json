@@ -1,0 +1,29 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Per-harness delivery covers plugin, sync, mixed and single-harness adoption and upgrades without corrupting adopter configuration.",
+    "The roadmap entry change, early observability check, hook upgrade and failure cases, and final executable grader have phase ownership and falsifiable gates.",
+    "The proposed setup and enforcement preserve the applicable workflow admission and owner approval semantics."
+  ],
+  "created": "2026-12-11T03:56:23.566111+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/automatic-workflow-routing-plan.md",
+      "sha256": "6276927c737c14ead4a0eb36b31e954793b94e2a1c4aa17d940cc5f53b57954a"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-1-spec.md",
+      "sha256": "fe7707288ce55abfb079ea490fd14cc5e7beaeea95e3089007dcfc08d47e1912"
+    }
+  ],
+  "head": "314499028d906e3ef41633959ef3b7af95fc7f5d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the amended milestone plan have a feasible, testable path to its promised outcome? Check the prior findings against the amended plan, using the draft phase 1 spec as context, and identify any remaining issues the owner should resolve before the plan gate.",
+  "subject": "plan",
+  "version": 1
+}

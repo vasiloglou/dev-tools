@@ -1,0 +1,9 @@
+{
+  "harness": "claude",
+  "case": "implicit-positive",
+  "run": 1,
+  "complete": true,
+  "skill_loaded": true,
+  "skill_before_write": true,
+  "native_trace_sha256": "435c0cd33161cd48cf9a8b010252e16f7b7f005511972eaec1d5b581e6b1ff8d"
+}

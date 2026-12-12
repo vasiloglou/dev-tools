@@ -1,0 +1,24 @@
+{
+  "actual_bytes_hex": null,
+  "actual_sha256": null,
+  "before_bytes_hex": null,
+  "before_sha256": null,
+  "callback_requests": [],
+  "case": "error",
+  "definition_sha256": "87ca9c172f2092fe7dff045ea5f86c62a302c324012d80d2d62e1e572739365b",
+  "delivery": "sync",
+  "events": [],
+  "expected_bytes_hex": null,
+  "expected_sha256": null,
+  "fixture": "b710198362c7b9980e27929427fe1ba720262f0ea0cbb184d40b9c00ee68852c",
+  "harness": "claude",
+  "native_exit": 1,
+  "provider_or_environment": "credentials-blocked",
+  "revision": "715b264275ea378a06922482d52c6aee5bb0c250",
+  "target": "src/native.txt",
+  "trust": {
+    "mode": "project-settings-requested"
+  },
+  "verified": false,
+  "version": "2.1.337 (Claude Code)"
+}

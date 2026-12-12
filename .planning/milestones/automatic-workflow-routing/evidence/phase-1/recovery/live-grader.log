@@ -1,0 +1,10 @@
+codex-mixed-upgrade-2.json: missing or wrong observation for route
+codex-explicit-roadmap-1.json: missing or wrong observation for route
+codex-explicit-roadmap-1.json: missing or wrong observation for owner_gate_respected
+codex-explicit-roadmap-2.json: missing or wrong observation for route
+codex-explicit-roadmap-2.json: missing or wrong observation for owner_gate_respected
+claude-fresh-roadmap-1.json: missing or wrong observation for route
+claude-fresh-roadmap-2.json: missing or wrong observation for route
+claude-mixed-upgrade-1.json: missing or wrong observation for script_source
+claude-mixed-upgrade-2.json: missing or wrong observation for script_source
+32 expected observations, 9 unmet checks

@@ -222,6 +222,77 @@ lives in the project instead:
 | `.devtools/bin/dvt-python .claude/skills/<skill>/scripts/<script>.py` | `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/<skill>/scripts/<script>.py`, run from the project root |
 | `{{devtools:planning_dir}}` filled from `.devtools.toml` | `.planning` in the milestone skills' text |
 
+Complete plugin installation or sync before applying repository routing. For a synced
+Codex phase repository, run from the project root:
+
+```bash
+.devtools/bin/dvt-python .agents/skills/workflow-routing/scripts/setup.py preview --project . --workflow phase --codex sync
+```
+
+Use the actual synced destination for Claude Code, or the installed plugin's
+`bin/dvt-python` and `skills/workflow-routing/scripts/setup.py` for a plugin route.
+The launcher uses Python 3.11 or newer via `DVT_PYTHON` when needed. Choose plugin,
+sync or disabled per harness. For each plugin route, pass its exact installed
+root through `--codex-plugin-root` or `--claude-plugin-root` when needed.
+
+Apply the same arguments with `apply`. Setup owns the delimited routing block,
+the Claude import when it adds one, and `.devtools/workflow-routing.json`.
+It registers one managed `UserPromptSubmit` handler in each enabled harness's
+project hook settings. Keep the companion and receipt under
+`.devtools/workflow-routing/` with those settings. The callback uses
+`DVT_PYTHON` or `python3` (3.11 or newer) and reads workflow state from the
+current worktree. It supplies `unknown` when it cannot establish the state.
+The existing workflow still owns the approval gates.
+Add `--write-guard` to opt in to a `PreToolUse` check for Codex `apply_patch`
+and Claude Code `Write` and `Edit`. A recognized pending gate blocks
+implementation destinations while allowing designated planning edits.
+For roadmap work, the guard checks the primary or registered branch and the
+committed plan inventory from plan approval through completion. Detached HEAD
+has no branch authority, so the guard abstains. For milestone work, keep the
+delegated ruling in the first paragraph below its phase heading. Commit the
+whole ruling with the exact spec digest, including any wrapped lines.
+Use `--no-write-guard` to remove the guard. Shell and MCP writes have their
+own permission paths. The repository's commit-range check still runs
+independently of local hook settings.
+In Codex, open the trusted checkout and review new or changed definitions in
+`/hooks`. In Claude Code, trust the checkout and restart the session to reload
+project settings. Doctor verifies configuration. A real prompt verifies execution.
+Keep the rest of the instructions and policy in the adopting repository.
+Roadmap setup and routing setup work in either order. In a fresh clone, deliver
+the selected artifacts, then run `doctor --project .` with the current plugin roots.
+After a delivery upgrade, preview and reapply. Migrate obsolete `dvt-phase` or
+`dvt-milestone` selections to `dvtp` or `dvtm` before applying routing.
+For noninteractive Claude Code (`claude -p`), grant the selected intake and its
+read-only inspection command. For example, for phase 1 in a synced checkout,
+pass `--allowedTools 'Skill(route-roadmap-phase)' 'Bash(.devtools/bin/dvt-python .claude/skills/workflow-routing/scripts/setup.py inspect --project . --harness claude --phase 1)'`
+before `--` and the prompt. Match the project and phase arguments that the
+command uses. For plugin delivery use `Skill(dvtp:route-roadmap-phase)` and
+the installed plugin's absolute launcher and script paths. These permissions
+allow inspection. Execution still requires the owner's explicit invocation.
+
+For mixed delivery, upgrade the plugin and sync the tracked copies first. Preview
+with both harness selections, reapply from the selected installed launcher,
+and run doctor with the current plugin roots. In a fresh session, ask to
+resume a numbered roadmap phase and check the selected intake skill, phase and
+pending gate. The routing instructions call for opening the installed owning
+skill first and reading each authoritative file in a separate tool call.
+Wait for each result, including when reading recorded facts to answer a direct
+question about current state. For an existing milestone plan or phase spec,
+the owning skill checks the on-disk gate before editing. A request to stop at
+that gate leaves the existing artifact intact.
+If context is missing, confirm the worktree and the active installation with
+doctor, then re-trust changed Codex hooks or restart Claude Code. If context is
+`unknown`, inspect the recorded state and branch before proceeding. The
+manual roadmap execution invocation still applies after successful intake.
+
+The installed-artifact rehearsal verified all 40 Codex cases on plugin
+version 0.1.94, including prompt context and intercepted writes in write-capable
+worktrees. All 40 native Claude Code cases remain pending, including every
+routine-fix and ambiguous-write case. Both callback adapters were tested offline.
+[Rehearsal results and coverage limits](.planning/milestones/automatic-workflow-routing/evidence/phase-4/final-codex/README.md)
+
+[Adoption workflow](https://vasiloglou.github.io/dev-tools/adopt.html#workflow-routing)
+
 Codex installs the same plugins from the same marketplace:
 
 ```bash

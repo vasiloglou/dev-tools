@@ -1,0 +1,44 @@
+{
+  "harness": "Claude Code 2.1.337",
+  "scope": "Project settings explicitly selected in isolated CLI fixtures; fixture fingerprints unchanged. The application reported the account limit after hook dispatch.",
+  "companion_sha256": "2105889bbe1b1c8e365efec99600778f7cf103fcc8dacf5d4c3e417b5894254a",
+  "cases": [
+    {
+      "case": "fresh-roadmap",
+      "stream_sha256": "59eb48e6e9d3b1a5bf236059c2ce9477c0cfa9a1b565778dd78f30b39f5f8c27",
+      "responses": [
+        {
+          "code": 0,
+          "stdout": "dvt-existing-observer"
+        },
+        {
+          "code": 0,
+          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"{\\\"source\\\": \\\"dev-tools/workflow-routing\\\", \\\"workflow\\\": \\\"phase\\\", \\\"worktree\\\": \\\"723a3c749a79df40\\\", \\\"phase\\\": \\\"01\\\", \\\"gate\\\": \\\"not_started\\\"}\"}}"
+        }
+      ],
+      "model_outcome": "You've hit your weekly limit \u00b7 resets 10am (America/New_York)",
+      "submit_response_positions": [
+        2,
+        3
+      ],
+      "provider_rejection_position": 5,
+      "provider_reset": "2026-12-12T10:00:00-05:00"
+    },
+    {
+      "case": "unrelated",
+      "stream_sha256": "b1e3237d675f3949477419ba57a2870832848c3885e0b37fce955a897df6871b",
+      "responses": [
+        {
+          "code": 0,
+          "stdout": "dvt-existing-observer"
+        }
+      ],
+      "model_outcome": "You've hit your weekly limit \u00b7 resets 10am (America/New_York)",
+      "submit_response_positions": [
+        1
+      ],
+      "provider_rejection_position": 3,
+      "provider_reset": "2026-12-12T10:00:00-05:00"
+    }
+  ]
+}

@@ -100,7 +100,7 @@
     "skills/review-panel/SKILL.md": "Skill guidance, templates, examples, or packaging metadata. This initial ownership baseline governs executable behavior and its operative inputs.",
     "tests": "Verification, test fixtures, and acceptance evidence for the governed implementation."
   },
-  "format": "devtools-ontology-admission/1",
+  "format": "devtools-ontology-grace/1",
   "manual_sources": {
     ".github/workflows/gates.yml": "commits.check",
     "devtools/ci_local.sh": "commits.check",
@@ -121,6 +121,8 @@
     "skills/phase/process-phase/scripts/gates.json": "phase.state"
   },
   "mappings": ".devtools/ontology/mappings.json",
+  "owner": "vasiloglou",
+  "reason": "Owner disabled component ownership approvals for dev-tools. See issue #126.",
   "repository": "vasiloglou/dev-tools",
   "reviewers": {
     "vasiloglou": {
@@ -224,5 +226,6 @@
     "skills/phase/process-phase/scripts/gates.json",
     "skills/phase/process-phase/scripts/phase_tool.py",
     "skills/phase/pytest"
-  ]
+  ],
+  "valid_until": "9999-12-31"
 }

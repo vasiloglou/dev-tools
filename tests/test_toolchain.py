@@ -93,6 +93,13 @@ def test_shipped_entry_inventory_smoke(tmp_path):
             result = run(sys.executable, entry, input=json.dumps({"root": str(tmp_path)}))
             assert result.returncode == 2, (entry, result.stderr)
             assert json.loads(result.stdout)["status"] == "incomplete"
+        elif entry.parts[-3:] == ("workflow-routing", "scripts", "prompt.py"):
+            # The hook reads an event on stdin and stays silent outside an opted-in worktree.
+            event = {"hook_event_name": "UserPromptSubmit", "cwd": str(tmp_path), "prompt": "status"}
+            for harness in ("codex", "claude"):
+                result = run(sys.executable, entry, harness, input=json.dumps(event), cwd=tmp_path)
+                assert result.returncode == 0, (entry, harness, result.stderr)
+                assert result.stdout == "", (entry, harness, result.stdout)
         elif entry.name == "reach_probe.py":
             request = {"dirs": [], "entry": {"name": "", "path": "missing.py"}}
             result = run(sys.executable, entry, "--retired", input=json.dumps(request), cwd=tmp_path)

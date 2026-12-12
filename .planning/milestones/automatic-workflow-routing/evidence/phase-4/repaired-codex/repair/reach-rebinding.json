@@ -1,0 +1,48 @@
+{
+  "binding": {
+    "logical_root": "build",
+    "relationship": "subject",
+    "source_span": [
+      184,
+      184
+    ],
+    "subject": {
+      "added": 0,
+      "anchors": [],
+      "kind": "removed_arm",
+      "name": "shipped",
+      "new_blob": "e50991c71acc161aae0cb24bcac58ca6ee844208",
+      "old_blob": "d2497cfb5ea1e244284ec7e5ef889654450c4cf7",
+      "path": "devtools/build_plugins.py",
+      "removed": 0,
+      "side": "base",
+      "span": [
+        184,
+        184
+      ]
+    },
+    "target": "build_plugins:shipped"
+  },
+  "current_id": "f8eefce913ec8ad0b26515bb7424139b3fd95ac50872059ecf1d5326cccab598",
+  "current_scope_sha256": "899f6f4e309d76fb459be5cb24a3587b3a9e302b7a6fc80358ae5c0ac947dfd7",
+  "merge_base": "11efc328170f0e27810aa8da9ad9e56aa326ef58",
+  "previous_id": "3db5ab58cdb5f46611f56b91ef4088f26c5f85ea4d65bed578205d8f0c9a356e",
+  "previous_scope_sha256": "0145f2cd54c74a8260612a5f8667486c6d7ff4c35d5cd8531fb9df13f39b1788",
+  "scenario": {
+    "base": {
+      "argv": [
+        "--check"
+      ],
+      "expect": 0,
+      "stdout": ""
+    },
+    "disposition": "Replay the configured builder against the comparison base and the candidate. The 0.1.94 routing guidance and version change the build runtime bytes for the same removed shipped arm. The separate installed-route controls exercise the authoritative reads and mixed upgrade.",
+    "head": {
+      "argv": [
+        "--check"
+      ],
+      "expect": 0,
+      "stdout": ""
+    }
+  }
+}

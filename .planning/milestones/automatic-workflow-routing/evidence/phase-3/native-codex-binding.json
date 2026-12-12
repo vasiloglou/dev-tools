@@ -1,0 +1,20 @@
+{
+  "companion_sha256": "e60ba07290028c7537872b8cf2d2e83af2491df7747bdfe08ac6f486c3ad3a3c",
+  "matching_native_definitions": {
+    "approved": "57fd9c883c971a637dad35e32798088ed7c1a15e71ba01f35a15a495ec8c7911",
+    "changed-after-trust": "fd3087b3bf7d43d66322ea46419cc82991883f6e4e0a5fae038d4f2c21f816b2",
+    "changed-before-trust": "fd3087b3bf7d43d66322ea46419cc82991883f6e4e0a5fae038d4f2c21f816b2",
+    "disabled": "7d1d7b46cddbc8adbf82fe365689bdd88a7dddb7e90a44a7dcd9d06ebc93ae43",
+    "error": "b60b6aa27854dfb9342ad34f0bb1b2b4452b33fc9badb334ffac53f9a7ecb0a1",
+    "error-continue": "092946eab7e9144689262b813305c64d3abc2ab74d6b0bb95e377ba38efea8dc",
+    "malformed": "20769022d1ebfe3accc0ec048c996fae41625290e9a158a3598d3659f6e00eec",
+    "pending": "57fd9c883c971a637dad35e32798088ed7c1a15e71ba01f35a15a495ec8c7911",
+    "planning": "57fd9c883c971a637dad35e32798088ed7c1a15e71ba01f35a15a495ec8c7911",
+    "stale": "57fd9c883c971a637dad35e32798088ed7c1a15e71ba01f35a15a495ec8c7911",
+    "timeout": "6d5c5d617b0f555483364eae568c59a32e6e2bba039c47f1aa000b0ae07cf9ae",
+    "unknown": "57fd9c883c971a637dad35e32798088ed7c1a15e71ba01f35a15a495ec8c7911",
+    "untrusted": "57fd9c883c971a637dad35e32798088ed7c1a15e71ba01f35a15a495ec8c7911"
+  },
+  "plugin_version": "0.1.91",
+  "version": "codex-cli 0.174.0"
+}

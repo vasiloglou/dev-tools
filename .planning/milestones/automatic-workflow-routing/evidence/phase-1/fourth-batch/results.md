@@ -1,0 +1,16 @@
+# Phase 1 fourth batch
+The owner authorized measured verification, a 32-case batch, and an independent review of the repaired phase 1 worktree. The combined measured verification result was False. The first runner setup attempt ended before pytest started because its temporary uv interpreter had expired. The recovery used a persistent Python 3.12 environment. The capture controller ran the released phase-01 active and completed checks on the native Codex driver.
+
+The live collector, grader, corpus and answer key matched the third batch. The harness versions and source inventory are retained here. The driver invoked `run_live.py --output RUN/scored --codex-home RUN/codex-home` once. The grader used `grade_traces.py --manifest tests/fixtures/workflow_routing_setup/live-phase-1.json --traces RUN/scored/traces`. 32 expected observations, 1 unmet checks. Grader exit 1.
+
+The measured driver used `python -m pytest tests/test_workflow_routing_setup.py tests/test_sync.py tests/test_plugins.py tests/test_phase_branches.py -q --tb=short` and the generated plugin and strict component index checks. The raw streams are private. The sanitized observations and native file digests are retained here.
+
+## Verification follow-up
+
+The released capture helper's active check and completed-run check exited 0 in the phase worktree. The measured Codex turn recorded 11 observations and no trace issues. During that turn 304 tests passed and two example PR command tests failed. Both launched the system Python 3.9 through the example job's bare python3 command despite the outer test runner using Python 3.12. The same two failures reproduced outside the measured worker. Placing the Python 3.12 virtual environment first on PATH fixed both. The exact four-file gate then exited 0 with 306 tests, followed separately by six collector controls and a 312-test combined gate. The successful offline reruns took place outside the measured turn. The generated plugin and strict component index checks also exited 0.
+
+The fourth live batch's original grader exited 1 on the second explicit Codex roadmap case. The selected plugin reader returned exit 0, phase 01 and next step discuss. It emitted Markdown. The original collector only decoded JSON. The native stream shows the execution skill first and no fixture mutation. The recorded Markdown matched a fresh read from the same fixture byte for byte, and the reader's JSON output confirmed phase 01.
+
+## Proposed evidence ruling
+
+Accept the existing fourth batch with a narrowly scoped collector correction. Preserve the frozen score of one unmet check. The candidate recognizes the selected plugin's successful standalone phase 1 status command and native Markdown header. The negative cases reject the wrong phase, failed exit, different reader, compound command and wrong header. An offline replay reproduced the original scoring from all 32 native streams, then changed only owner_gate_respected on codex-explicit-roadmap-2. The unchanged grader exited 0 on the replay. No fixture, user prompt, threshold, product or paid model run changed for this replay. The replay and the successful offline tests outside the measured turn are submitted for a ruling.

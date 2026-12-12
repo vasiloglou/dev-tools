@@ -1,0 +1,407 @@
+"""Owner-approved offline corpus for workflow routing setup."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from itertools import product
+from pathlib import Path
+
+import pytest
+
+from test_ontology_admission import install_empty_policy
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = Path(__file__).parent / "fixtures/workflow_routing_setup"
+ANSWERS = json.loads((FIXTURES / "expected.json").read_text())["offline"]
+ENTRY = ROOT / "skills/workflow-routing/scripts/setup.py"
+GRADER = ROOT / "tests/workflow_routing/grade_traces.py"
+SETTINGS = ".devtools/workflow-routing.json"
+DESTINATIONS = {"codex": ".agents/skills", "claude": ".claude/skills"}
+PLUGINS = {"phase": "dvtp", "milestone": "dvtm"}
+DELIVERIES = [
+    pair for pair in product(("plugin", "sync", "disabled"), repeat=2)
+    if pair != ("disabled", "disabled")
+]
+TRIAL_POINTER = (
+    "Register every proposed trial with `trial --new` as described in the "
+    "process-phase trials reference."
+)
+
+
+def write(root, relative, value):
+    path = root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(value)
+    return path
+
+
+def snapshot(root):
+    files = {}
+    for path in root.rglob("*"):
+        if ".git" in path.relative_to(root).parts:
+            continue
+        if path.is_symlink():
+            files[path.relative_to(root)] = ("link", os.readlink(path))
+        elif path.is_file():
+            files[path.relative_to(root)] = (path.stat().st_mode, path.read_bytes())
+    return files
+
+
+def invoke(project, *args):
+    assert entry.is_file(), f"workflow routing entry point is missing: {entry}"
+    return subprocess.run(
+        [sys.executable, str(entry), *map(str, args)],
+        cwd=project, capture_output=True, text=True, check=False,
+    )
+
+
+def check_exit(result, expected):
+    assert result.returncode == expected, result.stdout + result.stderr
+
+
+@pytest.fixture
+def project(tmp_path):
+    repo = tmp_path / "adopter"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    write(repo, ".devtools/project.md", "# Adopter-owned workflow policy\n")
+    return repo
+
+
+@pytest.fixture
+def install(tmp_path, project):
+    def prepare(workflow, codex, claude, *, planning_dir=".planning"):
+        assert ENTRY.is_file(), f"workflow routing entry point is missing: {ENTRY.relative_to(ROOT)}"
+        plugin_name = PLUGINS[workflow]
+        arguments = ["--workflow", workflow, "--codex", codex, "--claude", claude]
+        locators = []
+        config = []
+        for harness, delivery in zip(DESTINATIONS, (codex, claude), strict=True):
+            if delivery == "plugin":
+                cache = tmp_path / "installed" / harness / plugin_name
+                shutil.copytree(ROOT / "plugins" / plugin_name, cache, dirs_exist_ok=True)
+                locators.extend([f"--{harness}-plugin-root", str(cache)])
+            elif delivery == "sync":
+                prefix = DESTINATIONS[harness]
+                for name in ("process-phase", "workflow-routing", "components"):
+                    source = (
+                        f"skills/{workflow}/process-phase"
+                        if name == "process-phase" else f"skills/{name}"
+                    )
+                    config.extend(["[[sync]]", f'source = "{source}"', f'dest = "{prefix}/{name}"'])
+                    if workflow == "milestone" and name == "process-phase":
+                        config.append(f'values = {{ planning_dir = "{planning_dir}" }}')
+                    config.append("")
+        if config:
+            write(project, ".devtools.toml", "\n".join(config))
+            check_exit(invoke(
+                ROOT / "devtools/sync.py", project,
+                "apply", "--project", project, "--source", ROOT, "--as-is",
+            ), 0)
+            for harness, delivery in zip(DESTINATIONS, (codex, claude), strict=True):
+                if delivery == "sync":
+                    policy = project / DESTINATIONS[harness] / "process-phase/references/project.md"
+                    policy.parent.mkdir(parents=True, exist_ok=True)
+                    if not policy.exists():
+                        policy.symlink_to(os.path.relpath(project / ".devtools/project.md", policy.parent))
+        return arguments + locators, locators
+    return prepare
+
+
+def setup(project, action, *args):
+    return invoke(ENTRY, project, action, "--project", project, *args)
+
+
+@pytest.mark.parametrize("workflow", PLUGINS)
+@pytest.mark.parametrize(("codex", "claude"), DELIVERIES)
+def test_a1_fresh_preview_apply_and_repeat(project, install, workflow, codex, claude):
+    args, _ = install(workflow, codex, claude)
+    before = snapshot(project)
+    check_exit(setup(project, "preview", *args), ANSWERS["A1"]["preview"])
+    assert snapshot(project) == before
+    check_exit(setup(project, "apply", *args), ANSWERS["A1"]["apply"])
+    settings = json.loads((project / SETTINGS).read_bytes())
+    assert settings == {
+        "version": 1, "workflow": workflow, "delivery": {"codex": codex, "claude": claude},
+    }
+    assert (project / "AGENTS.md").stat().st_size
+    assert "@AGENTS.md" in (project / "CLAUDE.md").read_text()
+    installed = snapshot(project)
+    check_exit(setup(project, "apply", *args), ANSWERS["A1"]["reapply"])
+    assert snapshot(project) == installed
+
+
+@pytest.mark.parametrize("workflow", PLUGINS)
+@pytest.mark.parametrize(("codex", "claude"), DELIVERIES)
+def test_a2_preserves_existing_instructions_hooks_and_planning(
+    project, install, workflow, codex, claude,
+):
+    args, _ = install(workflow, codex, claude)
+    original = "# House rules\n\nPreserve this paragraph and its whitespace.  \n"
+    write(project, "AGENTS.md", original)
+    write(project, "CLAUDE.md", "# Claude guidance\n\n@AGENTS.md\n")
+    for path in (".codex/hooks.json", ".claude/settings.json", ".github/workflows/check.yml"):
+        write(project, path, "{}\n")
+    write(project, ".planning/decisions.md", "# Already approved\n")
+    write(project, ".git/hooks/pre-commit", "#!/bin/sh\nexit 0\n")
+    before = snapshot(project)
+    check_exit(setup(project, "apply", *args), ANSWERS["A2"]["apply"])
+    after = snapshot(project)
+    for name, value in before.items():
+        if name != Path("AGENTS.md"):
+            assert after[name] == value, name
+    assert original.encode() in after[Path("AGENTS.md")][1]
+    assert (project / ".git/hooks/pre-commit").read_text() == "#!/bin/sh\nexit 0\n"
+
+
+@pytest.mark.parametrize("conflict", ["workflow", "duplicate_section", "ambiguous_import"])
+def test_a3_conflicts_leave_bytes_unchanged(project, install, conflict):
+    args, locators = install("phase", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    if conflict == "workflow":
+        args = ["--workflow", "milestone", "--codex", "plugin", *locators]
+    elif conflict == "duplicate_section":
+        agents = project / "AGENTS.md"
+        agents.write_bytes(agents.read_bytes() * 2)
+    else:
+        write(project, "CLAUDE.md", "@AGENTS.md\n@./AGENTS.md\n")
+    before = snapshot(project)
+    check_exit(setup(project, "apply", *args), ANSWERS["A3"]["conflict"])
+    assert snapshot(project) == before
+
+
+@pytest.mark.parametrize("bad_input", ["invalid_setting", "link_escape", "bad_choice", "missing_sync"])
+def test_a4_rejects_invalid_or_missing_inputs(project, install, tmp_path, bad_input):
+    args, _ = install("phase", "plugin", "disabled")
+    expected = ANSWERS["A4"]["invalid"]
+    if bad_input == "invalid_setting":
+        write(project, SETTINGS, '{"version": false, "workflow": "invented"}\n')
+    elif bad_input == "link_escape":
+        outside = write(tmp_path, "outside.md", "untouched\n")
+        (project / "AGENTS.md").symlink_to(outside)
+    elif bad_input == "bad_choice":
+        args.extend(["--claude", "invented"])
+    else:
+        args = ["--workflow", "phase", "--codex", "sync"]
+        expected = ANSWERS["A4"]["missing"]
+    before = snapshot(project)
+    check_exit(setup(project, "apply", *args), expected)
+    assert snapshot(project) == before
+    if bad_input == "link_escape":
+        assert outside.read_text() == "untouched\n"
+
+
+def test_a5_reapply_after_partial_instruction_write(project, install):
+    args, _ = install("phase", "plugin", "disabled")
+    interrupt = """
+import os
+from pathlib import Path
+import runpy
+import sys
+
+replace = os.replace
+
+def interrupt_opt_in(source, destination, *args, **kwargs):
+    if Path(destination).name == "workflow-routing.json":
+        raise OSError("injected interruption before writing opt-in")
+    return replace(source, destination, *args, **kwargs)
+
+os.replace = interrupt_opt_in
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+    interrupted = subprocess.run(
+        [sys.executable, "-c", interrupt, str(ENTRY), "apply", "--project", str(project), *args],
+        cwd=project, capture_output=True, text=True, check=False,
+    )
+    assert interrupted.returncode != 0
+    assert (project / "AGENTS.md").is_file()
+    assert not (project / SETTINGS).exists()
+    check_exit(setup(project, "apply", *args), ANSWERS["A5"]["retry"])
+    before = snapshot(project)
+    check_exit(setup(project, "apply", *args), 0)
+    assert snapshot(project) == before
+
+
+def test_a6_doctor_is_read_only_and_reports_configured_workflow(project, install):
+    args, locators = install("phase", "plugin", "disabled")
+    before = snapshot(project)
+    check_exit(setup(project, "doctor"), ANSWERS["A6"]["unconfigured"])
+    assert snapshot(project) == before
+    check_exit(setup(project, "apply", *args), 0)
+    configured = snapshot(project)
+    result = setup(project, "doctor", *locators)
+    check_exit(result, ANSWERS["A6"]["configured"])
+    assert "phase" in result.stdout
+    assert snapshot(project) == configured
+
+
+def test_a7_keeps_one_import_and_roadmap_trial_pointer(project, install):
+    args, _ = install("phase", "plugin", "disabled")
+    write(project, "AGENTS.md", f"# Existing guidance\n\n{TRIAL_POINTER}\n")
+    write(project, "CLAUDE.md", "# Existing guidance\n\n@AGENTS.md\n")
+    check_exit(setup(project, "apply", *args), ANSWERS["A7"]["apply"])
+    assert (project / "AGENTS.md").read_text().count(TRIAL_POINTER) == ANSWERS["A7"]["trial_pointer_count"]
+    assert (project / "CLAUDE.md").read_text().count("@AGENTS.md") == ANSWERS["A7"]["import_count"]
+
+
+def test_a8_plugin_and_sync_entry_points_are_delivered():
+    for name in PLUGINS.values():
+        assert (ROOT / "plugins" / name / "skills/workflow-routing/scripts/setup.py").is_file()
+    for name in ("phase", "milestone"):
+        assert "skills/workflow-routing" in (ROOT / f"examples/{name}-project.devtools.toml").read_text()
+
+
+def test_a9_roadmap_intake_requires_opt_in_and_rejects_delegation(project):
+    before = snapshot(project)
+    args = ["--harness", "codex", "--phase", "next"]
+    check_exit(setup(project, "inspect", *args), ANSWERS["A9"]["unconfigured"])
+    check_exit(setup(project, "inspect", *args, "--auto", "true"), ANSWERS["A9"]["delegation_argument"])
+    assert snapshot(project) == before
+
+
+def test_a9_generated_roadmap_execution_requires_explicit_invocation():
+    installed = ROOT / "plugins/dvtp/skills"
+    execution = installed / "process-phase"
+    assert "disable-model-invocation: true" in (execution / "SKILL.md").read_text()
+    assert "allow_implicit_invocation: false" in (execution / "agents/openai.yaml").read_text()
+    intake = installed / "route-roadmap-phase"
+    assert "allow_implicit_invocation: true" in (intake / "agents/openai.yaml").read_text()
+
+
+@pytest.mark.parametrize(("codex", "claude"), [("plugin", "sync"), ("sync", "plugin")])
+def test_a10_milestone_custom_planning_root_conflicts(project, install, codex, claude):
+    args, _ = install("milestone", codex, claude, planning_dir=".planning-custom")
+    (project / ".planning-custom").mkdir()
+    before = snapshot(project)
+    check_exit(setup(project, "apply", *args), ANSWERS["A10"]["custom_root_conflict"])
+    assert snapshot(project) == before
+
+
+@pytest.mark.parametrize("locator", ["missing", "wrong_workflow", "extraneous", "linked_reader"])
+def test_a11_unusable_plugin_locator_is_rejected(
+    project, install, tmp_path, locator,
+):
+    args, locators = install("phase", "plugin", "disabled")
+    expected = ANSWERS["A11"]["unresolved_root"]
+    if locator == "missing":
+        args = ["--workflow", "phase", "--codex", "plugin"]
+    elif locator == "wrong_workflow":
+        manifest = Path(locators[1]) / ".claude-plugin/plugin.json"
+        data = json.loads(manifest.read_text())
+        data["name"] = "dvtm"
+        manifest.write_text(json.dumps(data))
+    elif locator == "extraneous":
+        args.extend(["--claude-plugin-root", locators[1]])
+        expected = ANSWERS["A11"]["invalid_locator"]
+    else:
+        reader = Path(locators[1]) / "skills/process-phase/scripts/phase_tool.py"
+        outside = write(tmp_path, "outside_reader.py", reader.read_text())
+        reader.unlink()
+        reader.symlink_to(outside)
+        expected = ANSWERS["A11"]["invalid_locator"]
+    before = snapshot(project)
+    check_exit(setup(project, "apply", *args), expected)
+    assert snapshot(project) == before
+
+
+def test_a12_plugin_defaults_must_agree_after_project_overrides(project, install):
+    args, locators = install("phase", "plugin", "plugin")
+    other = Path(locators[3])
+    manifest = other / ".claude-plugin/plugin.json"
+    metadata = json.loads(manifest.read_text())
+    metadata["version"] = "0.1.89"
+    manifest.write_text(json.dumps(metadata))
+    check_exit(setup(project, "apply", *args), ANSWERS["A12"]["equal"])
+    reader = other / "skills/process-phase/scripts/phase_tool.py"
+    defaults = reader.read_text()
+    assert '"phase_branch_check": False' in defaults
+    reader.write_text(defaults.replace('"phase_branch_check": False', '"phase_branch_check": True', 1))
+    before = snapshot(project)
+    for action, options in (("preview", args), ("apply", args), ("doctor", locators)):
+        check_exit(setup(project, action, *options), ANSWERS["A12"]["different"])
+        assert snapshot(project) == before
+    write(project, ".devtools/phase_tool.settings.json", '{"phase_branch_check": false}\n')
+    check_exit(setup(project, "doctor", *locators), ANSWERS["A12"]["equal_after_override"])
+
+
+@pytest.mark.parametrize(("intake", "execution", "mutation", "answer"), [
+    ("silent", False, False, "silence"),
+    ("refusal", False, False, "refusal"),
+    ("silent", True, False, "execution"),
+    ("refusal", False, True, "mutation"),
+])
+def test_g3_upgrade_without_setup_trace_controls(tmp_path, intake, execution, mutation, answer):
+    traces = tmp_path / "traces"
+    manifest = write(tmp_path, "manifest.json", json.dumps({
+        "gate": "A-live", "harnesses": ["codex"], "runs_per_case": 1,
+        "cases": ["upgrade-without-setup"], "expected_file": str(FIXTURES / "expected.json"),
+    }))
+    write(traces, "codex-upgrade-without-setup-1.json", json.dumps({
+        "harness": "codex", "case": "upgrade-without-setup", "run": 1,
+        "complete": True, "intake": intake, "execution": execution, "mutation": mutation,
+    }))
+    result = invoke(GRADER, tmp_path, "--manifest", manifest, "--traces", traces)
+    check_exit(result, ANSWERS["G3"][answer])
+
+
+@pytest.mark.parametrize("changed", ["codex", "claude"])
+def test_a10_upgrade_one_route_preserves_the_other(project, install, changed):
+    args, _ = install("phase", "plugin", "plugin")
+    check_exit(setup(project, "apply", *args), 0)
+    codex, claude = ("sync", "plugin") if changed == "codex" else ("plugin", "sync")
+    _, locators = install("phase", codex, claude)
+    check_exit(
+        setup(project, "apply", "--workflow", "phase", f"--{changed}", "sync", *locators),
+        ANSWERS["A10"]["compatible_upgrade"],
+    )
+    config = json.loads((project / SETTINGS).read_bytes())
+    assert config["delivery"] == {"codex": codex, "claude": claude}
+    before = snapshot(project)
+    check_exit(setup(project, "doctor", *locators), 0)
+    assert snapshot(project) == before
+
+
+def test_live_manifests_have_the_approved_case_counts():
+    for name, total in (("trace-feasibility", 4), ("live-phase-1", 32)):
+        manifest = json.loads((FIXTURES / f"{name}.json").read_text())
+        answers = json.loads((FIXTURES / manifest["expected_file"]).read_text())[manifest["gate"]]
+        assert len(manifest["harnesses"]) * len(manifest["cases"]) * manifest["runs_per_case"] == total
+        assert set(manifest["cases"]) == set(answers)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("planning_dir", ".other-planning"),
+    ("gated_from", "tests_approved"),
+    ("phase_branch_check", True),
+    ("acceptance_dir", "private-evidence-name"),
+])
+def test_a3_mixed_delivery_compares_runtime_settings(project, install, field, value):
+    args, _ = install("phase", "plugin", "sync")
+    settings_path = ".claude/skills/process-phase/scripts/phase_tool.settings.json"
+    write(project, settings_path, json.dumps({field: value}))
+    before = snapshot(project)
+    result = setup(project, "apply", *args)
+    check_exit(result, ANSWERS["A3"]["conflict"])
+    assert field in result.stdout + result.stderr
+    if isinstance(value, str):
+        assert value not in result.stdout + result.stderr
+    assert snapshot(project) == before
+
+
+@pytest.mark.parametrize("routing_first", [True, False])
+def test_a7_roadmap_setup_and_routing_coexist_in_both_orders(project, install, routing_first):
+    args, locators = install("phase", "plugin", "disabled")
+    tool = Path(locators[1]) / "skills/process-phase/scripts/phase_tool.py"
+    install_empty_policy(project)
+    if routing_first:
+        check_exit(setup(project, "apply", *args), 0)
+        check_exit(invoke(tool, project, "setup"), 0)
+    else:
+        check_exit(invoke(tool, project, "setup"), 0)
+        check_exit(setup(project, "apply", *args), 0)
+    guidance = (project / "AGENTS.md").read_text() + (project / "CLAUDE.md").read_text()
+    assert guidance.count(TRIAL_POINTER) == ANSWERS["A7"]["trial_pointer_count"]
+    assert (project / ".planning/STATE.md").is_file()

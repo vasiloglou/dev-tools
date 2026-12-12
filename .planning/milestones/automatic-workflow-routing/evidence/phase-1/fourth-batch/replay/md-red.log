@@ -1,0 +1,7 @@
+F.....                                                                   [100%]
+=================================== FAILURES ===================================
+E   assert False is True
+/Users/nikolaosvasiloglou/.codex/worktrees/automatic-workflow-routing/dev-tools/tests/test_workflow_routing_setup.py:773: assert False is True
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_setup.py::test_explicit_phase_markdown_status[native-True]
+1 failed, 5 passed, 99 deselected in 1.90s

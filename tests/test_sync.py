@@ -696,11 +696,12 @@ def test_both_examples_deliver_the_handoff_skills_with_the_script_they_share(tmp
     spec.loader.exec_module(phase_tool)
     for name in ("dev-handoff", "dev-takeover"):
         assert phase_tool.check_skill(project, skills / name) == []
-        text = (skills / name / "SKILL.md").read_text()
-        assert ".claude/skills/dev-handoff/scripts/handoff.py" in text
-    cited = set(re.findall(r"\.\./dev-handoff/[\w./-]+[\w]", (skills / "dev-takeover/SKILL.md").read_text()))
-    assert cited == {"../dev-handoff/references/handoff.md"}
-    assert (skills / "dev-takeover" / "../dev-handoff/references/handoff.md").is_file()
+    handoff = (skills / "dev-handoff/SKILL.md").read_text()
+    takeover = (skills / "dev-takeover/SKILL.md").read_text()
+    assert ".claude/skills/dev-handoff/scripts/handoff.py" in handoff
+    cited = set(re.findall(r"\.\./dev-handoff/[\w./-]+[\w]", takeover))
+    assert cited == {"../dev-handoff/references/handoff.md", "../dev-handoff/scripts/handoff.py"}
+    assert all((skills / "dev-takeover" / path).is_file() for path in cited)
     script = skills / "dev-handoff/scripts/handoff.py"
     assert json.loads(script.with_suffix(".settings.json").read_text())["planning_dir"] == ".planning"
     import subprocess
@@ -1907,3 +1908,29 @@ def test_receipt_parser_limits_are_controlled(project, raw):
     assert str(receipt) in result.stderr
     assert "invalid" in result.stderr
     assert receipt.read_bytes() == raw
+
+
+@pytest.mark.parametrize("source_path,destination", [
+    ("skills/phase", ".agents/skills"),
+    ("skills/phase/process-phase/scripts", ".agents/skills/process-phase/scripts"),
+    ("skills/phase/process-phase/scripts/gates.json", ".agents/skills/process-phase/scripts/gates.json"),
+    ("skills", ".agents/skills"),
+    ("skills/dev-handoff", ".agents/skills/dev-handoff"),
+])
+def test_pr135_sync_roots(tmp_path, source_path, destination):
+    root = Path(__file__).resolve().parents[1]
+    entry = {"source": source_path, "dest": destination}
+    if source_path == "skills":
+        entry["values"] = {"planning_dir": ".planning"}
+    result = sync.desired_files(root, {"sync": [entry]}, tmp_path)
+    if source_path.endswith("handoff"):
+        assert b".agents/skills/dev-handoff/scripts/handoff.py" in result[destination + "/SKILL.md"]["data"]
+    else:
+        gates = next(v["data"] for k, v in result.items() if k.endswith("/process-phase/scripts/gates.json"))
+        prefix = ".agents/skills/phase" if source_path == "skills" else ".agents/skills"
+        target = f"{prefix}/process-phase/scripts/phase_tool.py"
+        assert target.encode() in gates
+        if source_path == "skills":
+            assert target in result
+            manual = result[".agents/skills/milestone/process-phase/references/review-tool.md"]["data"]
+            assert b"`.agents/skills/milestone/process-phase`" in manual

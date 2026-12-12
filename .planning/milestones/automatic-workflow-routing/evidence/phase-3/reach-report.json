@@ -1,0 +1,2384 @@
+{
+  "cumulative": {
+    "diagnostic": null,
+    "errors": [],
+    "missing": [],
+    "obligations": [
+      {
+        "base": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [
+              181,
+              182,
+              183,
+              184
+            ]
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "base_span_observed": true,
+        "comparison": [
+          "11efc328170f0e27810aa8da9ad9e56aa326ef58",
+          "b12baeb9287ba533b3c446d12a23e743f56d026a"
+        ],
+        "head": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [
+              185,
+              186,
+              187,
+              188,
+              189,
+              191,
+              192,
+              194
+            ]
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "id": "a805cbc6a3b2f823cbe99a0906ed312aa9a129a04a7d824efbe2b4b7bc3a89bb",
+        "logical_root": "build",
+        "relationship": "subject",
+        "scope": "3cd6c48105ebb7c8dc0ed17884f555166b322ec7db2a4f3db4bfd8e1f7f19289",
+        "source_span": [
+          184,
+          184
+        ],
+        "static": {
+          "code": "unproved",
+          "gaps": [
+            {
+              "gap_count": 319,
+              "reason": "target-linked gap",
+              "root": "script:devtools/build_plugins.py",
+              "target": "build_plugins:shipped",
+              "target_gaps": [
+                {
+                  "owner": "build_plugins:build_plugin",
+                  "reason": "decorated or deferred callable",
+                  "site": "devtools/build_plugins.py:206:30-206:52"
+                }
+              ]
+            }
+          ],
+          "proofs": [
+            {
+              "certificates": [],
+              "population": "f5d74dae2bdd600aa92942e8a2c316cf1d5436d151b9fa95a52ef916931056bd",
+              "targets": []
+            }
+          ],
+          "rows": []
+        },
+        "subject": {
+          "added": 0,
+          "anchors": [],
+          "kind": "removed_arm",
+          "name": "shipped",
+          "new_blob": "e50991c71acc161aae0cb24bcac58ca6ee844208",
+          "old_blob": "d2497cfb5ea1e244284ec7e5ef889654450c4cf7",
+          "path": "devtools/build_plugins.py",
+          "removed": 0,
+          "side": "base",
+          "span": [
+            184,
+            184
+          ]
+        },
+        "target": "build_plugins:shipped"
+      }
+    ],
+    "ok": true,
+    "policy_proofs": [
+      {
+        "binding": {
+          "candidate_digest": "sha256:86ffaf32c6bf15eb30641b5588d81a1724173ec0956355b71c8a017a66808cf0",
+          "model_digest": "sha256:3c8e1abecbde07a1efa42e82a8e11d6e5c25f21ee2209b49fdba4f7c187ad26f",
+          "references": []
+        },
+        "kind": "derivation-witness",
+        "nodes": [
+          {
+            "fact_type": "obligation",
+            "id": 0,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "a805cbc6a3b2f823cbe99a0906ed312aa9a129a04a7d824efbe2b4b7bc3a89bb"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "a805cbc6a3b2f823cbe99a0906ed312aa9a129a04a7d824efbe2b4b7bc3a89bb"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 0,
+            "fact_type": "required",
+            "id": 1,
+            "kind": "rule",
+            "premises": [
+              0
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "a805cbc6a3b2f823cbe99a0906ed312aa9a129a04a7d824efbe2b4b7bc3a89bb"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "disposition",
+            "id": 2,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "a805cbc6a3b2f823cbe99a0906ed312aa9a129a04a7d824efbe2b4b7bc3a89bb"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "fallback",
+            "id": 3,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "a805cbc6a3b2f823cbe99a0906ed312aa9a129a04a7d824efbe2b4b7bc3a89bb"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "observed",
+            "id": 4,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "a805cbc6a3b2f823cbe99a0906ed312aa9a129a04a7d824efbe2b4b7bc3a89bb"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "covered",
+            "id": 5,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "a805cbc6a3b2f823cbe99a0906ed312aa9a129a04a7d824efbe2b4b7bc3a89bb"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "a805cbc6a3b2f823cbe99a0906ed312aa9a129a04a7d824efbe2b4b7bc3a89bb"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 1,
+            "fact_type": "satisfied",
+            "id": 6,
+            "kind": "rule",
+            "premises": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "a805cbc6a3b2f823cbe99a0906ed312aa9a129a04a7d824efbe2b4b7bc3a89bb"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          }
+        ],
+        "results": [
+          {
+            "reason": null,
+            "request_index": 0,
+            "root": 6,
+            "status": "proved",
+            "target": {
+              "fact_type": "satisfied",
+              "tuple": [
+                {
+                  "primitive": "String",
+                  "value": "a805cbc6a3b2f823cbe99a0906ed312aa9a129a04a7d824efbe2b4b7bc3a89bb"
+                },
+                {
+                  "primitive": "String",
+                  "value": "build"
+                }
+              ]
+            }
+          }
+        ],
+        "version": 1
+      }
+    ],
+    "version": 1
+  },
+  "evidence_ok": true,
+  "head": "b12baeb9287ba533b3c446d12a23e743f56d026a",
+  "head_tree": "3e0771a83da61e582e070d433fa4ee4b74e88f80",
+  "local": {
+    "diagnostic": null,
+    "errors": [],
+    "missing": [],
+    "obligations": [
+      {
+        "base": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/hook_setup.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "base_span_observed": false,
+        "comparison": [
+          "f961db0c96d9643484f58a26094c04288413da24",
+          "b12baeb9287ba533b3c446d12a23e743f56d026a"
+        ],
+        "head": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/hook_setup.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "id": "f63de74c4cdcdb18c2ae8493b38b3168a88a201703a5b1195ab2662e4346238a",
+        "logical_root": "build",
+        "relationship": "subject",
+        "scope": "a19a75e951eae67b1804346c3074957f9ee99855928541bd805488654201378f",
+        "source_span": [
+          198,
+          198
+        ],
+        "static": {
+          "code": "unproved",
+          "gaps": [
+            {
+              "gap_count": 319,
+              "reason": "only general gaps",
+              "root": "script:devtools/build_plugins.py",
+              "target": "workflow-routing.scripts.hook_setup:plan",
+              "target_gaps": []
+            }
+          ],
+          "proofs": [
+            {
+              "certificates": [],
+              "population": "da3730be8a62e8c7d67fe1e920a5db4d9e02e1b795c1dea1e733992f433ca9c7",
+              "targets": []
+            }
+          ],
+          "rows": []
+        },
+        "subject": {
+          "added": 0,
+          "anchors": [],
+          "kind": "removed_arm",
+          "name": "plan",
+          "new_blob": "caf7df1aadd6aa9bdd8543d3d620fbcd4bff1d45",
+          "old_blob": "8534cc161550e74022c772918c595bf0009d4dca",
+          "path": "skills/workflow-routing/scripts/hook_setup.py",
+          "removed": 0,
+          "side": "base",
+          "span": [
+            198,
+            198
+          ]
+        },
+        "target": "workflow-routing.scripts.hook_setup:plan"
+      },
+      {
+        "base": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/hook_setup.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "base_span_observed": false,
+        "comparison": [
+          "f961db0c96d9643484f58a26094c04288413da24",
+          "b12baeb9287ba533b3c446d12a23e743f56d026a"
+        ],
+        "head": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/hook_setup.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "id": "6a80d270fe54b5c12ea35c995aa3a7b9ccefe69b5d06de7ae22885b3ac18aff2",
+        "logical_root": "build",
+        "relationship": "subject",
+        "scope": "a19a75e951eae67b1804346c3074957f9ee99855928541bd805488654201378f",
+        "source_span": [
+          91,
+          91
+        ],
+        "static": {
+          "code": "unproved",
+          "gaps": [
+            {
+              "gap_count": 319,
+              "reason": "only general gaps",
+              "root": "script:devtools/build_plugins.py",
+              "target": "workflow-routing.scripts.hook_setup:receipt_state",
+              "target_gaps": []
+            }
+          ],
+          "proofs": [
+            {
+              "certificates": [],
+              "population": "da3730be8a62e8c7d67fe1e920a5db4d9e02e1b795c1dea1e733992f433ca9c7",
+              "targets": []
+            }
+          ],
+          "rows": []
+        },
+        "subject": {
+          "added": 0,
+          "anchors": [],
+          "kind": "removed_arm",
+          "name": "receipt_state",
+          "new_blob": "caf7df1aadd6aa9bdd8543d3d620fbcd4bff1d45",
+          "old_blob": "8534cc161550e74022c772918c595bf0009d4dca",
+          "path": "skills/workflow-routing/scripts/hook_setup.py",
+          "removed": 0,
+          "side": "base",
+          "span": [
+            91,
+            91
+          ]
+        },
+        "target": "workflow-routing.scripts.hook_setup:receipt_state"
+      },
+      {
+        "base": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/prompt.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "base_span_observed": false,
+        "comparison": [
+          "f961db0c96d9643484f58a26094c04288413da24",
+          "b12baeb9287ba533b3c446d12a23e743f56d026a"
+        ],
+        "head": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/prompt.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "id": "f9cfdcc9af9e163a29dac07ec914ebed5a24891e2dbb5810234b982e918eae2a",
+        "logical_root": "build",
+        "relationship": "subject",
+        "scope": "a19a75e951eae67b1804346c3074957f9ee99855928541bd805488654201378f",
+        "source_span": [
+          165,
+          165
+        ],
+        "static": {
+          "code": "unproved",
+          "gaps": [
+            {
+              "gap_count": 319,
+              "reason": "only general gaps",
+              "root": "script:devtools/build_plugins.py",
+              "target": "workflow-routing.scripts.prompt:event_root",
+              "target_gaps": []
+            }
+          ],
+          "proofs": [
+            {
+              "certificates": [],
+              "population": "da3730be8a62e8c7d67fe1e920a5db4d9e02e1b795c1dea1e733992f433ca9c7",
+              "targets": []
+            }
+          ],
+          "rows": []
+        },
+        "subject": {
+          "added": 0,
+          "anchors": [],
+          "kind": "removed_arm",
+          "name": "event_root",
+          "new_blob": "da3a38280299f1db51e2bf76ee098140d4bd96d3",
+          "old_blob": "d34fe3918578fe29fa6b72a8015bf5831ce84a42",
+          "path": "skills/workflow-routing/scripts/prompt.py",
+          "removed": 0,
+          "side": "base",
+          "span": [
+            165,
+            165
+          ]
+        },
+        "target": "workflow-routing.scripts.prompt:event_root"
+      },
+      {
+        "base": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [
+              304,
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              312,
+              314
+            ],
+            "skills/workflow-routing/scripts/prompt.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "base_span_observed": false,
+        "comparison": [
+          "f961db0c96d9643484f58a26094c04288413da24",
+          "b12baeb9287ba533b3c446d12a23e743f56d026a"
+        ],
+        "head": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [
+              304,
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              312,
+              314
+            ],
+            "skills/workflow-routing/scripts/prompt.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "id": "9823e685da44c83c60c4ef852043137dcedbda1768631da24a12fee755c42a79",
+        "logical_root": "build",
+        "relationship": "subject",
+        "scope": "a19a75e951eae67b1804346c3074957f9ee99855928541bd805488654201378f",
+        "source_span": [
+          201,
+          201
+        ],
+        "static": {
+          "code": "unproved",
+          "gaps": [
+            {
+              "gap_count": 319,
+              "reason": "only general gaps",
+              "root": "script:devtools/build_plugins.py",
+              "target": "workflow-routing.scripts.prompt:main",
+              "target_gaps": []
+            }
+          ],
+          "proofs": [
+            {
+              "certificates": [],
+              "population": "da3730be8a62e8c7d67fe1e920a5db4d9e02e1b795c1dea1e733992f433ca9c7",
+              "targets": []
+            }
+          ],
+          "rows": []
+        },
+        "subject": {
+          "added": 0,
+          "anchors": [],
+          "kind": "removed_arm",
+          "name": "main",
+          "new_blob": "da3a38280299f1db51e2bf76ee098140d4bd96d3",
+          "old_blob": "d34fe3918578fe29fa6b72a8015bf5831ce84a42",
+          "path": "skills/workflow-routing/scripts/prompt.py",
+          "removed": 0,
+          "side": "base",
+          "span": [
+            201,
+            201
+          ]
+        },
+        "target": "workflow-routing.scripts.prompt:main"
+      },
+      {
+        "base": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/prompt.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "base_span_observed": false,
+        "comparison": [
+          "f961db0c96d9643484f58a26094c04288413da24",
+          "b12baeb9287ba533b3c446d12a23e743f56d026a"
+        ],
+        "head": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/prompt.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "id": "419044551b58750b1d5e23c4fc2732c956d8744cf146636021da2f778fd1c1dc",
+        "logical_root": "build",
+        "relationship": "subject",
+        "scope": "a19a75e951eae67b1804346c3074957f9ee99855928541bd805488654201378f",
+        "source_span": [
+          149,
+          149
+        ],
+        "static": {
+          "code": "unproved",
+          "gaps": [
+            {
+              "gap_count": 319,
+              "reason": "only general gaps",
+              "root": "script:devtools/build_plugins.py",
+              "target": "workflow-routing.scripts.prompt:opt_in",
+              "target_gaps": []
+            }
+          ],
+          "proofs": [
+            {
+              "certificates": [],
+              "population": "da3730be8a62e8c7d67fe1e920a5db4d9e02e1b795c1dea1e733992f433ca9c7",
+              "targets": []
+            }
+          ],
+          "rows": []
+        },
+        "subject": {
+          "added": 0,
+          "anchors": [],
+          "kind": "removed_arm",
+          "name": "opt_in",
+          "new_blob": "da3a38280299f1db51e2bf76ee098140d4bd96d3",
+          "old_blob": "d34fe3918578fe29fa6b72a8015bf5831ce84a42",
+          "path": "skills/workflow-routing/scripts/prompt.py",
+          "removed": 0,
+          "side": "base",
+          "span": [
+            149,
+            149
+          ]
+        },
+        "target": "workflow-routing.scripts.prompt:opt_in"
+      },
+      {
+        "base": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/prompt.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "base_span_observed": false,
+        "comparison": [
+          "f961db0c96d9643484f58a26094c04288413da24",
+          "b12baeb9287ba533b3c446d12a23e743f56d026a"
+        ],
+        "head": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/prompt.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "id": "bc112d9cb2e530f15901e750feff342075a3618b761876d69dc048774d5f22b6",
+        "logical_root": "build",
+        "relationship": "subject",
+        "scope": "a19a75e951eae67b1804346c3074957f9ee99855928541bd805488654201378f",
+        "source_span": [
+          156,
+          158
+        ],
+        "static": {
+          "code": "unproved",
+          "gaps": [
+            {
+              "gap_count": 319,
+              "reason": "only general gaps",
+              "root": "script:devtools/build_plugins.py",
+              "target": "workflow-routing.scripts.prompt:opt_in",
+              "target_gaps": []
+            }
+          ],
+          "proofs": [
+            {
+              "certificates": [],
+              "population": "da3730be8a62e8c7d67fe1e920a5db4d9e02e1b795c1dea1e733992f433ca9c7",
+              "targets": []
+            }
+          ],
+          "rows": []
+        },
+        "subject": {
+          "added": 0,
+          "anchors": [],
+          "kind": "removed_arm",
+          "name": "opt_in",
+          "new_blob": "da3a38280299f1db51e2bf76ee098140d4bd96d3",
+          "old_blob": "d34fe3918578fe29fa6b72a8015bf5831ce84a42",
+          "path": "skills/workflow-routing/scripts/prompt.py",
+          "removed": 0,
+          "side": "base",
+          "span": [
+            156,
+            158
+          ]
+        },
+        "target": "workflow-routing.scripts.prompt:opt_in"
+      },
+      {
+        "base": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/prompt.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "base_span_observed": false,
+        "comparison": [
+          "f961db0c96d9643484f58a26094c04288413da24",
+          "b12baeb9287ba533b3c446d12a23e743f56d026a"
+        ],
+        "head": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/prompt.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "id": "dfc7b8c50f4a971a391fe95e8c6c23b54f8feac36468cbe0979bfe83f8dd3586",
+        "logical_root": "build",
+        "relationship": "subject",
+        "scope": "a19a75e951eae67b1804346c3074957f9ee99855928541bd805488654201378f",
+        "source_span": [
+          158,
+          158
+        ],
+        "static": {
+          "code": "unproved",
+          "gaps": [
+            {
+              "gap_count": 319,
+              "reason": "only general gaps",
+              "root": "script:devtools/build_plugins.py",
+              "target": "workflow-routing.scripts.prompt:opt_in",
+              "target_gaps": []
+            }
+          ],
+          "proofs": [
+            {
+              "certificates": [],
+              "population": "da3730be8a62e8c7d67fe1e920a5db4d9e02e1b795c1dea1e733992f433ca9c7",
+              "targets": []
+            }
+          ],
+          "rows": []
+        },
+        "subject": {
+          "added": 0,
+          "anchors": [],
+          "kind": "removed_arm",
+          "name": "opt_in",
+          "new_blob": "da3a38280299f1db51e2bf76ee098140d4bd96d3",
+          "old_blob": "d34fe3918578fe29fa6b72a8015bf5831ce84a42",
+          "path": "skills/workflow-routing/scripts/prompt.py",
+          "removed": 0,
+          "side": "base",
+          "span": [
+            158,
+            158
+          ]
+        },
+        "target": "workflow-routing.scripts.prompt:opt_in"
+      },
+      {
+        "base": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/setup.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "base_span_observed": false,
+        "comparison": [
+          "f961db0c96d9643484f58a26094c04288413da24",
+          "b12baeb9287ba533b3c446d12a23e743f56d026a"
+        ],
+        "head": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/workflow-routing/scripts/setup.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "id": "341066239befc2a02d835df6a16aeef13efd111b63c322e7edbc0ac15410f884",
+        "logical_root": "build",
+        "relationship": "subject",
+        "scope": "a19a75e951eae67b1804346c3074957f9ee99855928541bd805488654201378f",
+        "source_span": [
+          92,
+          92
+        ],
+        "static": {
+          "code": "unproved",
+          "gaps": [
+            {
+              "gap_count": 319,
+              "reason": "only general gaps",
+              "root": "script:devtools/build_plugins.py",
+              "target": "workflow-routing.scripts.setup:read_config",
+              "target_gaps": []
+            }
+          ],
+          "proofs": [
+            {
+              "certificates": [],
+              "population": "da3730be8a62e8c7d67fe1e920a5db4d9e02e1b795c1dea1e733992f433ca9c7",
+              "targets": []
+            }
+          ],
+          "rows": []
+        },
+        "subject": {
+          "added": 0,
+          "anchors": [],
+          "kind": "removed_arm",
+          "name": "read_config",
+          "new_blob": "902e22947f90acee277e557d9eeb86ec2b5f7f37",
+          "old_blob": "09af7fefcfbf0293644682fde544751cf8da2335",
+          "path": "skills/workflow-routing/scripts/setup.py",
+          "removed": 0,
+          "side": "base",
+          "span": [
+            92,
+            92
+          ]
+        },
+        "target": "workflow-routing.scripts.setup:read_config"
+      }
+    ],
+    "ok": true,
+    "policy_proofs": [
+      {
+        "binding": {
+          "candidate_digest": "sha256:728630b25fdcebab6629a11dbe732194e4753407bce86764e970f7e91ce2a555",
+          "model_digest": "sha256:3c8e1abecbde07a1efa42e82a8e11d6e5c25f21ee2209b49fdba4f7c187ad26f",
+          "references": []
+        },
+        "kind": "derivation-witness",
+        "nodes": [
+          {
+            "fact_type": "obligation",
+            "id": 0,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f63de74c4cdcdb18c2ae8493b38b3168a88a201703a5b1195ab2662e4346238a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "f63de74c4cdcdb18c2ae8493b38b3168a88a201703a5b1195ab2662e4346238a"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 0,
+            "fact_type": "required",
+            "id": 1,
+            "kind": "rule",
+            "premises": [
+              0
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f63de74c4cdcdb18c2ae8493b38b3168a88a201703a5b1195ab2662e4346238a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "obligation",
+            "id": 2,
+            "kind": "base",
+            "origin": {
+              "fact_index": 1,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "6a80d270fe54b5c12ea35c995aa3a7b9ccefe69b5d06de7ae22885b3ac18aff2"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "6a80d270fe54b5c12ea35c995aa3a7b9ccefe69b5d06de7ae22885b3ac18aff2"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 0,
+            "fact_type": "required",
+            "id": 3,
+            "kind": "rule",
+            "premises": [
+              2
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "6a80d270fe54b5c12ea35c995aa3a7b9ccefe69b5d06de7ae22885b3ac18aff2"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "obligation",
+            "id": 4,
+            "kind": "base",
+            "origin": {
+              "fact_index": 2,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f9cfdcc9af9e163a29dac07ec914ebed5a24891e2dbb5810234b982e918eae2a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "f9cfdcc9af9e163a29dac07ec914ebed5a24891e2dbb5810234b982e918eae2a"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 0,
+            "fact_type": "required",
+            "id": 5,
+            "kind": "rule",
+            "premises": [
+              4
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f9cfdcc9af9e163a29dac07ec914ebed5a24891e2dbb5810234b982e918eae2a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "obligation",
+            "id": 6,
+            "kind": "base",
+            "origin": {
+              "fact_index": 3,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "9823e685da44c83c60c4ef852043137dcedbda1768631da24a12fee755c42a79"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "9823e685da44c83c60c4ef852043137dcedbda1768631da24a12fee755c42a79"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 0,
+            "fact_type": "required",
+            "id": 7,
+            "kind": "rule",
+            "premises": [
+              6
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "9823e685da44c83c60c4ef852043137dcedbda1768631da24a12fee755c42a79"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "obligation",
+            "id": 8,
+            "kind": "base",
+            "origin": {
+              "fact_index": 4,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "419044551b58750b1d5e23c4fc2732c956d8744cf146636021da2f778fd1c1dc"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "419044551b58750b1d5e23c4fc2732c956d8744cf146636021da2f778fd1c1dc"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 0,
+            "fact_type": "required",
+            "id": 9,
+            "kind": "rule",
+            "premises": [
+              8
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "419044551b58750b1d5e23c4fc2732c956d8744cf146636021da2f778fd1c1dc"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "obligation",
+            "id": 10,
+            "kind": "base",
+            "origin": {
+              "fact_index": 5,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "bc112d9cb2e530f15901e750feff342075a3618b761876d69dc048774d5f22b6"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "bc112d9cb2e530f15901e750feff342075a3618b761876d69dc048774d5f22b6"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 0,
+            "fact_type": "required",
+            "id": 11,
+            "kind": "rule",
+            "premises": [
+              10
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "bc112d9cb2e530f15901e750feff342075a3618b761876d69dc048774d5f22b6"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "obligation",
+            "id": 12,
+            "kind": "base",
+            "origin": {
+              "fact_index": 6,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "dfc7b8c50f4a971a391fe95e8c6c23b54f8feac36468cbe0979bfe83f8dd3586"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "dfc7b8c50f4a971a391fe95e8c6c23b54f8feac36468cbe0979bfe83f8dd3586"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 0,
+            "fact_type": "required",
+            "id": 13,
+            "kind": "rule",
+            "premises": [
+              12
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "dfc7b8c50f4a971a391fe95e8c6c23b54f8feac36468cbe0979bfe83f8dd3586"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "obligation",
+            "id": 14,
+            "kind": "base",
+            "origin": {
+              "fact_index": 7,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "341066239befc2a02d835df6a16aeef13efd111b63c322e7edbc0ac15410f884"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "341066239befc2a02d835df6a16aeef13efd111b63c322e7edbc0ac15410f884"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 0,
+            "fact_type": "required",
+            "id": 15,
+            "kind": "rule",
+            "premises": [
+              14
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "341066239befc2a02d835df6a16aeef13efd111b63c322e7edbc0ac15410f884"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "disposition",
+            "id": 16,
+            "kind": "base",
+            "origin": {
+              "fact_index": 7,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "341066239befc2a02d835df6a16aeef13efd111b63c322e7edbc0ac15410f884"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "fallback",
+            "id": 17,
+            "kind": "base",
+            "origin": {
+              "fact_index": 7,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "341066239befc2a02d835df6a16aeef13efd111b63c322e7edbc0ac15410f884"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "observed",
+            "id": 18,
+            "kind": "base",
+            "origin": {
+              "fact_index": 7,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "341066239befc2a02d835df6a16aeef13efd111b63c322e7edbc0ac15410f884"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "covered",
+            "id": 19,
+            "kind": "base",
+            "origin": {
+              "fact_index": 7,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "341066239befc2a02d835df6a16aeef13efd111b63c322e7edbc0ac15410f884"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "341066239befc2a02d835df6a16aeef13efd111b63c322e7edbc0ac15410f884"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 1,
+            "fact_type": "satisfied",
+            "id": 20,
+            "kind": "rule",
+            "premises": [
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "341066239befc2a02d835df6a16aeef13efd111b63c322e7edbc0ac15410f884"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "disposition",
+            "id": 21,
+            "kind": "base",
+            "origin": {
+              "fact_index": 4,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "419044551b58750b1d5e23c4fc2732c956d8744cf146636021da2f778fd1c1dc"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "fallback",
+            "id": 22,
+            "kind": "base",
+            "origin": {
+              "fact_index": 4,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "419044551b58750b1d5e23c4fc2732c956d8744cf146636021da2f778fd1c1dc"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "observed",
+            "id": 23,
+            "kind": "base",
+            "origin": {
+              "fact_index": 4,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "419044551b58750b1d5e23c4fc2732c956d8744cf146636021da2f778fd1c1dc"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "covered",
+            "id": 24,
+            "kind": "base",
+            "origin": {
+              "fact_index": 4,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "419044551b58750b1d5e23c4fc2732c956d8744cf146636021da2f778fd1c1dc"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "419044551b58750b1d5e23c4fc2732c956d8744cf146636021da2f778fd1c1dc"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 1,
+            "fact_type": "satisfied",
+            "id": 25,
+            "kind": "rule",
+            "premises": [
+              9,
+              21,
+              22,
+              23,
+              24
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "419044551b58750b1d5e23c4fc2732c956d8744cf146636021da2f778fd1c1dc"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "disposition",
+            "id": 26,
+            "kind": "base",
+            "origin": {
+              "fact_index": 1,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "6a80d270fe54b5c12ea35c995aa3a7b9ccefe69b5d06de7ae22885b3ac18aff2"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "fallback",
+            "id": 27,
+            "kind": "base",
+            "origin": {
+              "fact_index": 1,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "6a80d270fe54b5c12ea35c995aa3a7b9ccefe69b5d06de7ae22885b3ac18aff2"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "observed",
+            "id": 28,
+            "kind": "base",
+            "origin": {
+              "fact_index": 1,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "6a80d270fe54b5c12ea35c995aa3a7b9ccefe69b5d06de7ae22885b3ac18aff2"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "covered",
+            "id": 29,
+            "kind": "base",
+            "origin": {
+              "fact_index": 1,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "6a80d270fe54b5c12ea35c995aa3a7b9ccefe69b5d06de7ae22885b3ac18aff2"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "6a80d270fe54b5c12ea35c995aa3a7b9ccefe69b5d06de7ae22885b3ac18aff2"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 1,
+            "fact_type": "satisfied",
+            "id": 30,
+            "kind": "rule",
+            "premises": [
+              3,
+              26,
+              27,
+              28,
+              29
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "6a80d270fe54b5c12ea35c995aa3a7b9ccefe69b5d06de7ae22885b3ac18aff2"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "disposition",
+            "id": 31,
+            "kind": "base",
+            "origin": {
+              "fact_index": 3,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "9823e685da44c83c60c4ef852043137dcedbda1768631da24a12fee755c42a79"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "fallback",
+            "id": 32,
+            "kind": "base",
+            "origin": {
+              "fact_index": 3,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "9823e685da44c83c60c4ef852043137dcedbda1768631da24a12fee755c42a79"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "observed",
+            "id": 33,
+            "kind": "base",
+            "origin": {
+              "fact_index": 3,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "9823e685da44c83c60c4ef852043137dcedbda1768631da24a12fee755c42a79"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "covered",
+            "id": 34,
+            "kind": "base",
+            "origin": {
+              "fact_index": 3,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "9823e685da44c83c60c4ef852043137dcedbda1768631da24a12fee755c42a79"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "9823e685da44c83c60c4ef852043137dcedbda1768631da24a12fee755c42a79"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 1,
+            "fact_type": "satisfied",
+            "id": 35,
+            "kind": "rule",
+            "premises": [
+              7,
+              31,
+              32,
+              33,
+              34
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "9823e685da44c83c60c4ef852043137dcedbda1768631da24a12fee755c42a79"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "disposition",
+            "id": 36,
+            "kind": "base",
+            "origin": {
+              "fact_index": 5,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "bc112d9cb2e530f15901e750feff342075a3618b761876d69dc048774d5f22b6"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "fallback",
+            "id": 37,
+            "kind": "base",
+            "origin": {
+              "fact_index": 5,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "bc112d9cb2e530f15901e750feff342075a3618b761876d69dc048774d5f22b6"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "observed",
+            "id": 38,
+            "kind": "base",
+            "origin": {
+              "fact_index": 5,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "bc112d9cb2e530f15901e750feff342075a3618b761876d69dc048774d5f22b6"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "covered",
+            "id": 39,
+            "kind": "base",
+            "origin": {
+              "fact_index": 5,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "bc112d9cb2e530f15901e750feff342075a3618b761876d69dc048774d5f22b6"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "bc112d9cb2e530f15901e750feff342075a3618b761876d69dc048774d5f22b6"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 1,
+            "fact_type": "satisfied",
+            "id": 40,
+            "kind": "rule",
+            "premises": [
+              11,
+              36,
+              37,
+              38,
+              39
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "bc112d9cb2e530f15901e750feff342075a3618b761876d69dc048774d5f22b6"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "disposition",
+            "id": 41,
+            "kind": "base",
+            "origin": {
+              "fact_index": 6,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "dfc7b8c50f4a971a391fe95e8c6c23b54f8feac36468cbe0979bfe83f8dd3586"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "fallback",
+            "id": 42,
+            "kind": "base",
+            "origin": {
+              "fact_index": 6,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "dfc7b8c50f4a971a391fe95e8c6c23b54f8feac36468cbe0979bfe83f8dd3586"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "observed",
+            "id": 43,
+            "kind": "base",
+            "origin": {
+              "fact_index": 6,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "dfc7b8c50f4a971a391fe95e8c6c23b54f8feac36468cbe0979bfe83f8dd3586"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "covered",
+            "id": 44,
+            "kind": "base",
+            "origin": {
+              "fact_index": 6,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "dfc7b8c50f4a971a391fe95e8c6c23b54f8feac36468cbe0979bfe83f8dd3586"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "dfc7b8c50f4a971a391fe95e8c6c23b54f8feac36468cbe0979bfe83f8dd3586"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 1,
+            "fact_type": "satisfied",
+            "id": 45,
+            "kind": "rule",
+            "premises": [
+              13,
+              41,
+              42,
+              43,
+              44
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "dfc7b8c50f4a971a391fe95e8c6c23b54f8feac36468cbe0979bfe83f8dd3586"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "disposition",
+            "id": 46,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f63de74c4cdcdb18c2ae8493b38b3168a88a201703a5b1195ab2662e4346238a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "fallback",
+            "id": 47,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f63de74c4cdcdb18c2ae8493b38b3168a88a201703a5b1195ab2662e4346238a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "observed",
+            "id": 48,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f63de74c4cdcdb18c2ae8493b38b3168a88a201703a5b1195ab2662e4346238a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "covered",
+            "id": 49,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f63de74c4cdcdb18c2ae8493b38b3168a88a201703a5b1195ab2662e4346238a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "f63de74c4cdcdb18c2ae8493b38b3168a88a201703a5b1195ab2662e4346238a"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 1,
+            "fact_type": "satisfied",
+            "id": 50,
+            "kind": "rule",
+            "premises": [
+              1,
+              46,
+              47,
+              48,
+              49
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f63de74c4cdcdb18c2ae8493b38b3168a88a201703a5b1195ab2662e4346238a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "disposition",
+            "id": 51,
+            "kind": "base",
+            "origin": {
+              "fact_index": 2,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f9cfdcc9af9e163a29dac07ec914ebed5a24891e2dbb5810234b982e918eae2a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "fallback",
+            "id": 52,
+            "kind": "base",
+            "origin": {
+              "fact_index": 2,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f9cfdcc9af9e163a29dac07ec914ebed5a24891e2dbb5810234b982e918eae2a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "observed",
+            "id": 53,
+            "kind": "base",
+            "origin": {
+              "fact_index": 2,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f9cfdcc9af9e163a29dac07ec914ebed5a24891e2dbb5810234b982e918eae2a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "covered",
+            "id": 54,
+            "kind": "base",
+            "origin": {
+              "fact_index": 2,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f9cfdcc9af9e163a29dac07ec914ebed5a24891e2dbb5810234b982e918eae2a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "f9cfdcc9af9e163a29dac07ec914ebed5a24891e2dbb5810234b982e918eae2a"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 1,
+            "fact_type": "satisfied",
+            "id": 55,
+            "kind": "rule",
+            "premises": [
+              5,
+              51,
+              52,
+              53,
+              54
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "f9cfdcc9af9e163a29dac07ec914ebed5a24891e2dbb5810234b982e918eae2a"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          }
+        ],
+        "results": [
+          {
+            "reason": null,
+            "request_index": 0,
+            "root": 20,
+            "status": "proved",
+            "target": {
+              "fact_type": "satisfied",
+              "tuple": [
+                {
+                  "primitive": "String",
+                  "value": "341066239befc2a02d835df6a16aeef13efd111b63c322e7edbc0ac15410f884"
+                },
+                {
+                  "primitive": "String",
+                  "value": "build"
+                }
+              ]
+            }
+          },
+          {
+            "reason": null,
+            "request_index": 1,
+            "root": 25,
+            "status": "proved",
+            "target": {
+              "fact_type": "satisfied",
+              "tuple": [
+                {
+                  "primitive": "String",
+                  "value": "419044551b58750b1d5e23c4fc2732c956d8744cf146636021da2f778fd1c1dc"
+                },
+                {
+                  "primitive": "String",
+                  "value": "build"
+                }
+              ]
+            }
+          },
+          {
+            "reason": null,
+            "request_index": 2,
+            "root": 30,
+            "status": "proved",
+            "target": {
+              "fact_type": "satisfied",
+              "tuple": [
+                {
+                  "primitive": "String",
+                  "value": "6a80d270fe54b5c12ea35c995aa3a7b9ccefe69b5d06de7ae22885b3ac18aff2"
+                },
+                {
+                  "primitive": "String",
+                  "value": "build"
+                }
+              ]
+            }
+          },
+          {
+            "reason": null,
+            "request_index": 3,
+            "root": 35,
+            "status": "proved",
+            "target": {
+              "fact_type": "satisfied",
+              "tuple": [
+                {
+                  "primitive": "String",
+                  "value": "9823e685da44c83c60c4ef852043137dcedbda1768631da24a12fee755c42a79"
+                },
+                {
+                  "primitive": "String",
+                  "value": "build"
+                }
+              ]
+            }
+          },
+          {
+            "reason": null,
+            "request_index": 4,
+            "root": 40,
+            "status": "proved",
+            "target": {
+              "fact_type": "satisfied",
+              "tuple": [
+                {
+                  "primitive": "String",
+                  "value": "bc112d9cb2e530f15901e750feff342075a3618b761876d69dc048774d5f22b6"
+                },
+                {
+                  "primitive": "String",
+                  "value": "build"
+                }
+              ]
+            }
+          },
+          {
+            "reason": null,
+            "request_index": 5,
+            "root": 45,
+            "status": "proved",
+            "target": {
+              "fact_type": "satisfied",
+              "tuple": [
+                {
+                  "primitive": "String",
+                  "value": "dfc7b8c50f4a971a391fe95e8c6c23b54f8feac36468cbe0979bfe83f8dd3586"
+                },
+                {
+                  "primitive": "String",
+                  "value": "build"
+                }
+              ]
+            }
+          },
+          {
+            "reason": null,
+            "request_index": 6,
+            "root": 50,
+            "status": "proved",
+            "target": {
+              "fact_type": "satisfied",
+              "tuple": [
+                {
+                  "primitive": "String",
+                  "value": "f63de74c4cdcdb18c2ae8493b38b3168a88a201703a5b1195ab2662e4346238a"
+                },
+                {
+                  "primitive": "String",
+                  "value": "build"
+                }
+              ]
+            }
+          },
+          {
+            "reason": null,
+            "request_index": 7,
+            "root": 55,
+            "status": "proved",
+            "target": {
+              "fact_type": "satisfied",
+              "tuple": [
+                {
+                  "primitive": "String",
+                  "value": "f9cfdcc9af9e163a29dac07ec914ebed5a24891e2dbb5810234b982e918eae2a"
+                },
+                {
+                  "primitive": "String",
+                  "value": "build"
+                }
+              ]
+            }
+          }
+        ],
+        "version": 1
+      }
+    ],
+    "version": 1
+  },
+  "local_base": "f961db0c96d9643484f58a26094c04288413da24",
+  "merge_base": "11efc328170f0e27810aa8da9ad9e56aa326ef58",
+  "ok": true,
+  "phase_start": "f961db0c96d9643484f58a26094c04288413da24",
+  "policy_change": false,
+  "status": "enforced",
+  "target": "11efc328170f0e27810aa8da9ad9e56aa326ef58"
+}

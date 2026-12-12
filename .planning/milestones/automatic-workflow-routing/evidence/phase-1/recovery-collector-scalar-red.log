@@ -1,0 +1,14 @@
+WARN `--no-project` was provided, but no project was found
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_claude_collector_skips_non_tool_system_messages _____________
+tests/test_workflow_routing_setup.py:562: in test_claude_collector_skips_non_tool_system_messages
+    assert list(run_live.claude_tools(json.dumps(event))) == []
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/workflow_routing/run_live.py:130: in claude_tools
+    for block in event.get("message", {}).get("content", []) or []:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'get'
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_setup.py::test_claude_collector_skips_non_tool_system_messages
+1 failed, 79 deselected in 0.04s

@@ -7,6 +7,18 @@ description: Executes one phase of a milestone plan under that milestone's own p
 
 # Process Phase
 
+## Check the existing spec gate
+
+Resolve the named phase in its canonical milestone plan and check the plan gate.
+If the plan gate is outstanding, report it and stop at that gate.
+Before intake writes, drafting or implementation, read the existing spec and
+its owner or delegated ruling evidence for the current bytes.
+Preserve existing spec bytes while its owner gate is pending. On a request to stop at that gate,
+report it with the current spec intact. A request to complete a draft or amend
+the spec authorizes that scoped edit after inspection. Review and gate the
+revised bytes under this protocol. If a spec is absent, prepare it under step 1
+when the request authorizes drafting.
+
 Resolve auto intake before optional coder maintenance. In auto mode, skip the version
 probe unless maintenance was selected. Nested phases reuse the milestone's choice
 and probe result. In manual mode, or for selected maintenance when due, run
@@ -198,8 +210,8 @@ Expand the phase's plan section into a scannable spec at
 rule list, and the test list with expected exits. Full contract in
 [`references/spec-note-contract.md`](references/spec-note-contract.md).
 A draft that `start-milestone` already wrote at that path for the first phase
-is the starting point: complete it under the contract, step 0's obligations
-table included, and do not start a second file.
+is the starting point. When the scoped request authorizes completing it, use
+the contract and step 0's obligations table in that same file.
 In a project with a component index, the Design section opens with the reuse
 table the contract describes: for every capability the phase builds, the
 searches run under the `components` skill's Consult steps and the decision.

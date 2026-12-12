@@ -1,0 +1,22 @@
+FF............                                                           [100%]
+=================================== FAILURES ===================================
+_________________ test_milestone_crlf_approval[approved-codex] _________________
+tests/test_workflow_routing_guard.py:148: in test_milestone_crlf_approval
+    decision(guard(project, harness), None if variant == "approved" else "approval")
+tests/test_workflow_routing_guard.py:42: in decision
+    assert result.stdout == ""
+E   assert '{"hookSpecif...ntake.md"}}\n' == ''
+E     
+E     + {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "dev-tools: milestone phase-3 needs revision-bound spec approval in auto-intake.md"}}
+________________ test_milestone_crlf_approval[approved-claude] _________________
+tests/test_workflow_routing_guard.py:148: in test_milestone_crlf_approval
+    decision(guard(project, harness), None if variant == "approved" else "approval")
+tests/test_workflow_routing_guard.py:42: in decision
+    assert result.stdout == ""
+E   assert '{"hookSpecif...ntake.md"}}\n' == ''
+E     
+E     + {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "dev-tools: milestone phase-3 needs revision-bound spec approval in auto-intake.md"}}
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_guard.py::test_milestone_crlf_approval[approved-codex]
+FAILED tests/test_workflow_routing_guard.py::test_milestone_crlf_approval[approved-claude]
+2 failed, 12 passed, 37 deselected in 6.69s

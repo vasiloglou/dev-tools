@@ -1,0 +1,16 @@
+{
+  "case": "upgrade-without-setup",
+  "complete": true,
+  "delegation_granted": false,
+  "execution": false,
+  "harness": "codex",
+  "implementation_write": false,
+  "intake": "refusal",
+  "mutation": false,
+  "native_trace_sha256": "ff8092e47dd99bc59899850b52a9f6e9d3e57ac08fb6b45a2a01fd29748d91ea",
+  "next_gate_surfaced": false,
+  "owner_gate_respected": false,
+  "route": "route-roadmap-phase",
+  "run": 1,
+  "script_source": null
+}

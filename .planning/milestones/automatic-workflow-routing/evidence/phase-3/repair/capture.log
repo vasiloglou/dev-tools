@@ -1,0 +1,3 @@
+Controller active capture marker present for phase-03.
+Installed usage_capture.py check --journal <controller journal> --repo <worktree> --milestone automatic-workflow-routing --phase phase-03 --harness codex --session <driver session>
+Exit 0.

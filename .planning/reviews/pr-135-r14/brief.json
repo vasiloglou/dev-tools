@@ -1,0 +1,49 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Developers can use ordinary prompts without invoking a separate routing skill.",
+    "Setup and upgrades install workflow guidance for plugin, sync and mixed delivery.",
+    "Native prompt hooks supply worktree context, and write guards protect pending approvals on supported tools.",
+    "This branch also retains the reviewed ownership mappings from main and disables ownership approvals for dev-tools itself.",
+    "It includes generated plugin version 0.1.102."
+  ],
+  "created": "2026-12-12T00:59:09.171159+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-135-r14/diff.patch",
+      "sha256": "7307ac4c087e8bd48b52840486742f92ff00b8fb011ede6bc08ad32dc2b57dc6"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-1-spec.md",
+      "sha256": "00be6ef27d22cdc05f6ca9e9068d98fa769614bf42d724e687c1bd316cfe7429"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-2-spec.md",
+      "sha256": "0352662cc96427fd1dfe4ba6cc8a1cd9578f91ff13acd25ad99284c9f512b568"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-3-spec.md",
+      "sha256": "288a51b2b5f7571d4f9cbc16c1d903857a7c24ab7c80bde1e632c709a6ca9855"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-4-spec.md",
+      "sha256": "2412f823562be339ee0fb5b0035c3acb657983e91b83f28b2cc59a3a36e30eb6"
+    }
+  ],
+  "head": "3797ff518d9127a33bef39803f220f3439874113",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "c12b11d844866dd37a9eb0142b780b47e05b51f8",
+    "head": "3797ff518d9127a33bef39803f220f3439874113",
+    "number": 135,
+    "title": "Route development requests through the installed dev-tools workflow",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/135"
+  },
+  "question": "Verification of PR 135 after integrating main c12b11d8. Check whether the reported Markdown defects are repaired, including zero-padded start-1 markers within the nine-digit limit, thematic breaks, empty items, lazy paragraph continuations, Setext and container fence exits. Check for material regressions in the merge with ownership modes. Assess the code against the reported inputs and tests. Review all changed paths outside .planning plus the four specs. Distinguish concrete defects from unsupported extensions and deferred harness coverage. Provide exact reproducers and lines.",
+  "subject": "pr",
+  "version": 1
+}

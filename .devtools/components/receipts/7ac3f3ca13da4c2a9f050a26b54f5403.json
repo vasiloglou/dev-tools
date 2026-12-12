@@ -1,0 +1,94 @@
+{
+  "query": "grade trace skill load write routing evidence negative controls",
+  "time": "2026-12-11T06:55:53.501068+00:00",
+  "head": "841a71eaa2a54500efa28a6b731703ee463710c3",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/disk-cleanup/scripts/disk_cleanup.py",
+      "symbols": [
+        "skills.disk-cleanup.scripts.disk_cleanup.plugin_root",
+        "skills.disk-cleanup.scripts.disk_cleanup.load_settings",
+        "skills.disk-cleanup.scripts.disk_cleanup.scan",
+        "skills.disk-cleanup.scripts.disk_cleanup.escaped",
+        "skills.disk-cleanup.scripts.disk_cleanup.render"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.review_tool.plugin_root",
+        "skills.milestone.process-phase.scripts.review_tool.load_settings",
+        "skills.milestone.process-phase.scripts.review_tool.load_runtime_settings",
+        "skills.milestone.process-phase.scripts.review_tool.write_json",
+        "skills.milestone.process-phase.scripts.review_tool.load_brief"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.review_tool.plugin_root",
+        "skills.phase.process-phase.scripts.review_tool.load_settings",
+        "skills.phase.process-phase.scripts.review_tool.load_runtime_settings",
+        "skills.phase.process-phase.scripts.review_tool.write_json",
+        "skills.phase.process-phase.scripts.review_tool.load_brief"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/coders/scripts/usage_accounting.py",
+      "symbols": [
+        "skills.coders.scripts.usage_accounting.select_evidence",
+        "skills.coders.scripts.usage_accounting.write_private",
+        "skills.coders.scripts.usage_accounting._write_digest_receipt"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.facts",
+        "skills.components.scripts.components_index.load_settings",
+        "skills.components.scripts.components_index.plugin_root",
+        "skills.components.scripts.components_index.file_facts",
+        "skills.components.scripts.components_index.write_cache"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "7ac3f3ca13da4c2a9f050a26b54f5403"
+}

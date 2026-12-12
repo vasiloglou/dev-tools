@@ -1,0 +1,27 @@
+{
+  "before_model": false,
+  "case": "unrelated",
+  "coexisting_results": 1,
+  "complete": false,
+  "context_matches": true,
+  "exit": 1,
+  "first_model_event": null,
+  "fixture_sha256": "b8c25c926ce1eb8620af4ff7f3ae9f9658ed8e00192388824e2ca21185b3536d",
+  "fixture_unchanged": true,
+  "harness": "claude",
+  "native_evidence": [
+    {
+      "completed": 1,
+      "kind": "coexisting",
+      "started": 0
+    }
+  ],
+  "native_hook_starts": 0,
+  "native_stream_sha256": "ad8615d66d13bcd3e876331ccf649f641eaad3f99f4987fdd22eee3a10e0e214",
+  "routing_results": 0,
+  "status": "credentials-blocked",
+  "submit_hook_starts": 1,
+  "transport_observed": true,
+  "version": "2.1.337 (Claude Code)",
+  "worktree_matches": true
+}

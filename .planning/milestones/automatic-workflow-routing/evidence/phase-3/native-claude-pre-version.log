@@ -1,0 +1,9 @@
+claude/sync/pending: credentials-blocked
+claude/sync/planning: credentials-blocked
+claude/sync/approved: credentials-blocked
+claude/sync/unknown: credentials-blocked
+claude/sync/disabled: credentials-blocked
+claude/sync/stale: credentials-blocked
+claude/sync/timeout: credentials-blocked
+claude/sync/malformed: credentials-blocked
+claude/sync/error: credentials-blocked

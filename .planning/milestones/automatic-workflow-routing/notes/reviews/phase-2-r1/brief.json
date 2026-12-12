@@ -1,0 +1,174 @@
+{
+  "base": "7ba6026f",
+  "base_commit": "7ba6026f5e2ba1bb62cb5554223c387569109d0a",
+  "claims": [],
+  "created": "2026-12-11T16:19:48.214870+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/build-check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/claude-native-submit.json",
+      "sha256": "0a81bacfb57af1649a52c8c6f355f5849d5aa12be0a4b716090be2ed9c3da58a"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/claude-transport.md",
+      "sha256": "c3671da37682d1a5cc1d8bfea7bbc8474968999360e2aac26a15a7417f868e8c"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/focused-phase1.log",
+      "sha256": "8e62bb25806a08ac9b72cbb7e158b958654eb8e878dd87b9d8be58082db9e6c8"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/focused.log",
+      "sha256": "837fade7747af93077334661ad047abc5e818f69a4c08f87f1bc29d21657ad44"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/host-smoke/codex-opted-in.json",
+      "sha256": "53d595ea5c371b2e5d9c30a75bad7dbd6346751aeabbe0f473619d5415ab5087"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/host-smoke/codex-unrelated.json",
+      "sha256": "bf83d35e882b36f55aad1ff27f512212627a4124287e0fa77a3e435262a43afc"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/index-changed.log",
+      "sha256": "1b9924cfbfbed6cdb802d439d0b205087724d831561abf89cbf697c99c9eb343"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/index-check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/offline-green.log",
+      "sha256": "f869fbd23b2e39245d9475bd22bf0b3e0f8a14526290c59296180ab84f836005"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/offline-red.log",
+      "sha256": "506a7b8353c306466519711e3de995f572a11590bb1a4d811fdd72598a02323b"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/reach-check.log",
+      "sha256": "993cace4489a831ee833cb42ec01ebea36d274fb7f6083d7a77d4a72c735e958"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/reach-diagnostic.log",
+      "sha256": "964a2124e50fc928da4fd1a581d34fba6ddb59da897f0ef5048cb776b7414470"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/reach-start.json",
+      "sha256": "094bef394675dee0ab0d78cb82b8f3fe022c49062a37d2557adb301727bcbc0f"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/review-input/product.patch",
+      "sha256": "6d9c7edf342c9bbcc822e6b46abae75285d02d198e9b6ffbaaf69f0e85273e13"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke-claude.log",
+      "sha256": "c600dc8c1a6c7e17203993c3c5c5749b624f86f64ca2fc0e2728598e9c915882"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke-codex.log",
+      "sha256": "37dc8c34665847a0b8df6f833ef383a333d94afc2322904e8b3fd412ff49d0cf"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke-initial/claude-opted-in.json",
+      "sha256": "d2deaa8fb01f6a431a26d159a690748c278353671722012437dc922a5dd2251d"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke-initial/claude-unrelated.json",
+      "sha256": "6af6958c1160fc1ea615cdcbbd531cd0628e0d1f96eaaca62dce42b987d1e8b7"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke-initial/codex-opted-in.json",
+      "sha256": "6a34f64445e5911b5ac590804f35973d1499fe2bc92a1b53ebdad83ca0845945"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke-initial/codex-unrelated.json",
+      "sha256": "40544a573c1259bb1fc07b2ba302a427c91df2c12d398fa029be2886b9db753e"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke/claude-opted-in.json",
+      "sha256": "bfedba62505e8f195475e1d9213960c1d219843de95aa9f056a57b921ff907d5"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke/claude-unrelated.json",
+      "sha256": "383f5f10c30e02a2651fe66d3648f3c8ebdb24ff28ea2f0513dd01e062663054"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke/codex-opted-in.json",
+      "sha256": "8b15f06f5b114df82d7d004c93718d109a59468131c5e7e501bb253bae43ab56"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke/codex-unrelated.json",
+      "sha256": "28a59aa4333ee6526c108267c4c8d156eb073c93d6b7a51a62fc6d3aa310de9e"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/staged-check-initial.log",
+      "sha256": "553ea3f0de59d2ecf3ec1d6997d73a913b291a509b49bdeba702a09d85fb2381"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/staged-check.log",
+      "sha256": "dcd1a117c8848737c8d890e905de68ea7daa677e50a2c3ea962f50c2af24c2ba"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/evidence/phase-2/verification.md",
+      "sha256": "21201b4e8fa71029e3710748fa5154473df0214281fb78952bd92ddf25b125af"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/automatic-workflow-routing-plan.md",
+      "sha256": "9b5964795781cb9f9189144e5b366026ede76e5f34a39bf44ea1853f33989488"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/phase-2-spec.md",
+      "sha256": "0352662cc96427fd1dfe4ba6cc8a1cd9578f91ff13acd25ad99284c9f512b568"
+    },
+    {
+      "path": ".planning/milestones/automatic-workflow-routing/notes/auto-intake.md",
+      "sha256": "106812278b935ed6d3d098baedecc41d309def23fc8e87550d97ea82e140a939"
+    }
+  ],
+  "head": "7ba6026f5e2ba1bb62cb5554223c387569109d0a",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/build-check.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/claude-native-submit.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/claude-transport.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/focused-phase1.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/focused.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/host-smoke/codex-opted-in.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/host-smoke/codex-unrelated.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/index-changed.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/index-check.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/offline-green.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/offline-red.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/reach-check.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/reach-diagnostic.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/reach-start.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/review-input/product.patch (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke-claude.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke-codex.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke-initial/claude-opted-in.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke-initial/claude-unrelated.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke-initial/codex-opted-in.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke-initial/codex-unrelated.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke/claude-opted-in.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke/claude-unrelated.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke/codex-opted-in.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/smoke/codex-unrelated.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/staged-check-initial.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/staged-check.log (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/automatic-workflow-routing/evidence/phase-2/verification.md (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Independently review phase 2 implementation in product.patch against the attached spec and plan. Verify setup and upgrade safety, trusted hook activation, bounded prompt handling, fixture isolation, test coverage, and refactoring opportunities. Assess Gate B using host-smoke Codex native events and claude-native-submit ordered hook responses before provider rejection. Distinguish pre-model routing evidence from successful inference. Return verdict and reproducible, prioritized findings.",
+  "subject": "phase",
+  "version": 1
+}

@@ -5,11 +5,23 @@ description: Executes one phase of a milestone plan under that milestone's own p
 
 # Process Phase
 
+## Check the existing spec gate
+
+Resolve the named phase in its canonical milestone plan and check the plan gate.
+If the plan gate is outstanding, report it and stop at that gate.
+Before intake writes, drafting or implementation, read the existing spec and
+its owner or delegated ruling evidence for the current bytes.
+Preserve existing spec bytes while its owner gate is pending. On a request to stop at that gate,
+report it with the current spec intact. A request to complete a draft or amend
+the spec authorizes that scoped edit after inspection. Review and gate the
+revised bytes under this protocol. If a spec is absent, prepare it under step 1
+when the request authorizes drafting.
+
 Resolve auto intake before optional coder maintenance. In auto mode, skip the version
 probe unless maintenance was selected. Nested phases reuse the milestone's choice
 and probe result. In manual mode, or for selected maintenance when due, run
 the following if the project takes the `coders` skill:
-`.devtools/bin/dvt-python .claude/skills/coders/scripts/coders_tool.py versions --due --driver TOOL`,
+`.devtools/bin/dvt-python {{devtools:skill_root}}/coders/scripts/coders_tool.py versions --due --driver TOOL`,
 substituting the current driving tool. Exit 0 continues silently. In auto mode on exit 3, follow the selected limits,
 otherwise keep the installed version without recording an owner answer. In manual mode, on exit 3 show
 the table and ask the owner whether to update, keep the current agents, or ask
@@ -196,8 +208,8 @@ Expand the phase's plan section into a scannable spec at
 rule list, and the test list with expected exits. Full contract in
 [`references/spec-note-contract.md`](references/spec-note-contract.md).
 A draft that `start-milestone` already wrote at that path for the first phase
-is the starting point: complete it under the contract, step 0's obligations
-table included, and do not start a second file.
+is the starting point. When the scoped request authorizes completing it, use
+the contract and step 0's obligations table in that same file.
 In a project with a component index, the Design section opens with the reuse
 table the contract describes: for every capability the phase builds, the
 searches run under the `components` skill's Consult steps and the decision.
@@ -385,7 +397,7 @@ caller of a retired component), call the replacement, or record the reason in
 the boundary section and, once no component's `reread:` line is left, rerun
 without `--strict`, saying so. In a
 project with rules of its own (`docs/components/rules.json`), also run
-`.devtools/bin/dvt-python .claude/skills/components/scripts/rules_check.py check --base <the phase's base commit>`
+`.devtools/bin/dvt-python {{devtools:skill_root}}/components/scripts/rules_check.py check --base <the phase's base commit>`
 and list it the same way: fix every `fail:`, record the reason for a `warn:`
 that stays, and record a `skip:` (the checker is not installed) or an exit 2
 (the check did not run) as not run, never as passed. Duplicates

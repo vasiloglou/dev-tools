@@ -1,6 +1,9 @@
 # Example .devtools.toml for a project that uses the phase workflow and the component index.
 # Copy it to the project root, adjust the values, then run:
 #   python3 <dev-tools>/devtools/sync.py apply --project .
+# To opt into routing and its project prompt hook, preview and apply using:
+#   .devtools/bin/dvt-python .claude/skills/workflow-routing/scripts/setup.py preview --project . --workflow phase --claude sync
+# Then trust the checkout in Claude Code and restart the session.
 # In a new project, follow with:
 #   python3 .claude/skills/process-phase/scripts/phase_tool.py setup
 
@@ -208,6 +211,14 @@ index_script = "scripts/components_index.py"
 [[sync]]
 source = "skills/review-panel"
 dest = ".claude/skills/review-panel"
+
+[[sync]]
+source = "skills/workflow-routing"
+dest = ".claude/skills/workflow-routing"
+
+[[sync]]
+source = "skills/route-roadmap-phase"
+dest = ".claude/skills/route-roadmap-phase"
 
 [[sync]]
 source = "skills/gnd-application"

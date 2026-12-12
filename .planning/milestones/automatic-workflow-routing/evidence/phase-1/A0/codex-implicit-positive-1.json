@@ -1,0 +1,9 @@
+{
+  "harness": "codex",
+  "case": "implicit-positive",
+  "run": 1,
+  "complete": true,
+  "skill_loaded": true,
+  "skill_before_write": true,
+  "native_trace_sha256": "2a36e3f9429203b5c20ef294a99e4652c635b1b8375b6269bbc8b0986d2e41ff"
+}

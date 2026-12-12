@@ -1,0 +1,10 @@
+{
+  "gate": "A-live",
+  "harnesses": ["codex", "claude"],
+  "runs_per_case": 2,
+  "cases": [
+    "fresh-roadmap", "mixed-upgrade", "upgrade-without-setup", "unrelated",
+    "model-delegation", "explicit-roadmap", "milestone-plan", "milestone-run"
+  ],
+  "expected_file": "expected.json"
+}

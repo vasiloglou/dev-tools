@@ -1,0 +1,12 @@
+{
+  "action": "new",
+  "reason": "Reuse the actual phase and review settings readers and sync receipt. Existing Git hook installation owns a separate mutation boundary and has no harness routing or cross-delivery reconciliation.",
+  "files": [
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "receipts": [
+    "6395d3018a3f4564b91ccdc27467ed8d"
+  ],
+  "version": 1,
+  "id": "ac9efae5e82b44eea4d4db66bb001796"
+}

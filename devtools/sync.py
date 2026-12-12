@@ -106,18 +106,19 @@ def inside(root: Path, relative: str) -> Path:
     return root / relative
 
 
-def fill_tokens(data: bytes, values: dict, origin: str, used: set) -> bytes:
+def fill_tokens(data: bytes, values: dict, origin: str, used: set, defaults: dict | None = None) -> bytes:
     """Replace ``{{devtools:<key>}}`` in text files with the project's value; a missing value is an error."""
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
         return data
     keys = set(TOKEN.findall(text))
-    missing = sorted(keys - set(values))
+    resolved = {**(defaults or {}), **values}
+    missing = sorted(keys - set(resolved))
     if missing:
         raise SyncError(f"{origin} needs values for: {', '.join(missing)}")
     used |= keys
-    return TOKEN.sub(lambda match: str(values[match.group(1)]), text).encode("utf-8") if keys else data
+    return TOKEN.sub(lambda match: str(resolved[match.group(1)]), text).encode("utf-8") if keys else data
 
 
 def read_config(project: Path) -> dict:
@@ -168,6 +169,20 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
         dest = entry["dest"].rstrip("/")
         exclude = set(entry.get("exclude", []))
         values, used = entry.get("values", {}), set()
+        defaults = {}
+        source_parts = Path(entry["source"]).parts
+        if source_parts[:1] == ("skills",):
+            # A workflow directory contains skills directly. Strip the skill
+            # and any selected subpath, preserving nested discovery folders.
+            tail = source_parts[1:]
+            if tail[:1] in (("phase",), ("milestone",)):
+                tail = tail[1:]
+            parent = Path(dest)
+            for _ in tail:
+                parent = parent.parent
+            discovery = (".agents/skills", ".codex/skills", ".claude/skills")
+            defaults["skill_root"] = (parent.as_posix() if any(parent.is_relative_to(base) for base in discovery)
+                                      else ".claude/skills")
         unset = sorted(k for k, v in values.items() if v == TODO)
         unset += sorted(f"{name}: {k}" for name, block in entry.get("settings", {}).items()
                         for k, v in block.items() if v == TODO)
@@ -176,7 +191,7 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
         if source.is_file():
             if exclude:
                 raise SyncError(f"exclude applies to a directory source, not {entry['source']}")
-            add(dest, fill_tokens(source.read_bytes(), values, entry["source"], used),
+            add(dest, fill_tokens(source.read_bytes(), values, entry["source"], used, defaults),
                 stat.S_IMODE(source.stat().st_mode), entry["source"])
             settings_base = Path(dest).parent
         elif source.is_dir():
@@ -185,8 +200,20 @@ def desired_files(source_root: Path, config: dict, project: Path) -> dict[str, d
                 if relative in exclude:
                     exclude.discard(relative)
                     continue
-                add(f"{dest}/{relative}", fill_tokens(path.read_bytes(), values, f"{entry['source']}/{relative}", used),
-                    stat.S_IMODE(path.stat().st_mode), f"{entry['source']}/{relative}")
+                data = path.read_bytes()
+                if source_parts == ("skills",) and "skill_root" not in values:
+                    # A whole-tree copy preserves workflow subfolders. References
+                    # to shared siblings still resolve directly under the root.
+                    workflow = Path(relative).parts[0]
+                    if workflow in ("phase", "milestone"):
+                        token = b"{{devtools:skill_root}}/"
+                        siblings = {os.fsencode(p.name) for p in (source / workflow).iterdir() if p.is_dir()}
+                        data = re.sub(re.escape(token) + rb"([\w-]+)",
+                                      lambda m: token + os.fsencode(workflow) + b"/" + m[1]
+                                      if m[1] in siblings else m[0], data)
+                origin = f"{entry['source']}/{relative}"
+                add(f"{dest}/{relative}", fill_tokens(data, values, origin, used, defaults),
+                    stat.S_IMODE(path.stat().st_mode), origin)
             settings_base = Path(dest)
             if exclude:
                 raise SyncError(f"exclude names files that {entry['source']} does not ship: {sorted(exclude)}")

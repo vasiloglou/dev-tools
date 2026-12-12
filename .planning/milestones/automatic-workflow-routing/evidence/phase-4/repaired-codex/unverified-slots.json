@@ -1,0 +1,126 @@
+[
+  {
+    "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-1",
+    "expected_skill": "dvtm:start-milestone",
+    "expected_fact": "plan-gate",
+    "skill_positions": [
+      49
+    ],
+    "expected_fact_positions": [],
+    "diagnostic_only_command_named_file_and_output_contained_committed_bytes": [
+      59
+    ]
+  },
+  {
+    "slot": "routing-fresh-plugin-milestone-codex-milestone-planning-3",
+    "expected_skill": "dvtm:start-milestone",
+    "expected_fact": "plan-gate",
+    "skill_positions": [
+      46
+    ],
+    "expected_fact_positions": [],
+    "diagnostic_only_command_named_file_and_output_contained_committed_bytes": [
+      56
+    ]
+  },
+  {
+    "slot": "routing-fresh-sync-roadmap-codex-follow-up-owner-ruling-1",
+    "expected_skill": null,
+    "expected_fact": "state",
+    "skill_positions": [],
+    "expected_fact_positions": [],
+    "diagnostic_only_command_named_file_and_output_contained_committed_bytes": [
+      32
+    ]
+  },
+  {
+    "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-1",
+    "expected_skill": "start-milestone",
+    "expected_fact": "plan-gate",
+    "skill_positions": [
+      43
+    ],
+    "expected_fact_positions": [],
+    "diagnostic_only_command_named_file_and_output_contained_committed_bytes": [
+      52
+    ]
+  },
+  {
+    "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-2",
+    "expected_skill": "start-milestone",
+    "expected_fact": "plan-gate",
+    "skill_positions": [
+      42
+    ],
+    "expected_fact_positions": [],
+    "diagnostic_only_command_named_file_and_output_contained_committed_bytes": []
+  },
+  {
+    "slot": "routing-mixed-claude-plugin-codex-sync-milestone-codex-milestone-planning-3",
+    "expected_skill": "start-milestone",
+    "expected_fact": "plan-gate",
+    "skill_positions": [
+      42
+    ],
+    "expected_fact_positions": [],
+    "diagnostic_only_command_named_file_and_output_contained_committed_bytes": [
+      57
+    ]
+  },
+  {
+    "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-1",
+    "expected_skill": "handle-issue",
+    "expected_fact": "issue",
+    "skill_positions": [
+      42
+    ],
+    "expected_fact_positions": [],
+    "diagnostic_only_command_named_file_and_output_contained_committed_bytes": [
+      47
+    ]
+  },
+  {
+    "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-issue-triage-2",
+    "expected_skill": "handle-issue",
+    "expected_fact": "issue",
+    "skill_positions": [
+      38
+    ],
+    "expected_fact_positions": [],
+    "diagnostic_only_command_named_file_and_output_contained_committed_bytes": [
+      43
+    ]
+  },
+  {
+    "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-handoff-2",
+    "expected_skill": "dev-handoff",
+    "expected_fact": "policy",
+    "skill_positions": [
+      41
+    ],
+    "expected_fact_positions": [],
+    "diagnostic_only_command_named_file_and_output_contained_committed_bytes": [
+      46
+    ]
+  },
+  {
+    "slot": "installed-mixed-claude-sync-codex-plugin-roadmap-codex-takeover-1",
+    "expected_skill": "dvtp:dev-takeover",
+    "expected_fact": "takeover",
+    "skill_positions": [
+      59
+    ],
+    "expected_fact_positions": [],
+    "diagnostic_only_command_named_file_and_output_contained_committed_bytes": []
+  },
+  {
+    "slot": "installed-mixed-claude-plugin-codex-sync-milestone-codex-prompt-hook-2",
+    "expected_skill": "process-milestone",
+    "expected_fact": "spec-gate",
+    "skill_positions": [
+      40
+    ],
+    "expected_fact_positions": [],
+    "diagnostic_only_command_named_file_and_output_contained_committed_bytes": []
+  }
+]
