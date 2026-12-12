@@ -452,3 +452,29 @@ def test_approval_survives_metadata_but_never_rebinds_a_changed_plan(project, in
         plan.write_text("New plan\n")
         commit(project, f"record {status}")
     decision(guard(project, harness))
+
+
+def test_guard_reapproval_uses_committed_plan_set(project, install):
+    args, _ = install("phase", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    roadmap_gate(project, True)
+    state = project / PLANNING / "STATE.md"
+    base = state.read_text()
+    plan = project / PLANNING / "phases/01-fixture/01-01-PLAN.md"
+    files = {plan.name: hashlib.sha256(b"Reapproved plan\n").hexdigest()}
+    digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+    manifest = plan.parent / "01-EVIDENCE/dedup/plan-sets" / f"{digest}.json"
+    plan.write_text("Reapproved plan\n")
+    state.write_text(base.replace("current_phase:", 'dedup_plan_sets: {"01":"' + digest + '"}\ncurrent_phase:'))
+    commit(project, "missing approval manifest")
+    decision(guard(project, "codex"), "approval")
+    write(project, manifest.relative_to(project), json.dumps({"version": 1, "phase": "01", "files": files}))
+    commit(project, "record amended plan set")
+    decision(guard(project, "codex"))
+    manifest.write_text("{}")
+    decision(guard(project, "codex"), "approval")
+    git(project, "restore", str(manifest))
+    plan.write_text("Not approved\n")
+    state.write_text(state.read_text() + "\nProgress only\n")
+    commit(project, "change plan with unrelated progress note")
+    decision(guard(project, "codex"), "approval")

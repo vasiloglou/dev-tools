@@ -310,11 +310,15 @@ def roadmap_gate(root, planning, head):
         return message, planning_files, phase
     try:
         state_path, roadmap_path = planning / "STATE.md", planning / "ROADMAP.md"
-        state = frontmatter(committed(root, state_path).decode(), {"phase_branch", "base_branch"})
+        state = frontmatter(committed(root, state_path).decode(), {"phase_branch", "base_branch", "dedup_plan_sets"})
         # roadmap_facts already checked primary and registered branches.
         if not state.get("phase_branch"):
             return message, planning_files, phase
-        approval = plan_approval_revision(root, planning, head, phase)
+        pointers = json.loads(state.get("dedup_plan_sets", "{}"), object_pairs_hook=unique_object)
+        if not isinstance(pointers, dict):
+            return message, planning_files, phase
+        # A relock can reapprove an amended plan within a single commit.
+        approval = head if phase in pointers else plan_approval_revision(root, planning, head, phase)
         if not approval:
             return message, planning_files, phase
         state_revision = git(root, "log", "-1", "--format=%H", head, "--",
@@ -329,10 +333,23 @@ def roadmap_gate(root, planning, head):
                   and path.parent.name.startswith(f"{phase}-") and plan_name.fullmatch(path.name)}
         if (not paths or len({path.parent for path in paths}) != 1 or paths != locked
                 or any(bounded_file(root, path) != committed(root, path) for path in (state_path, roadmap_path))
-                or committed(root, roadmap_path) != commit_file(root, state_revision, roadmap_path)
-                or any(bounded_file(root, path) != committed(root, path)
-                       or committed(root, path) != commit_file(root, approval, path) for path in paths)):
+                or committed(root, roadmap_path) != commit_file(root, state_revision, roadmap_path)):
             return message, planning_files, phase
+        files = {}
+        for path in paths:
+            body = committed(root, path)
+            if bounded_file(root, path) != body or (approval != head and body != commit_file(root, approval, path)):
+                return message, planning_files, phase
+            files[path.name] = hashlib.sha256(body).hexdigest()
+        if phase in pointers:
+            digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+            if pointers[phase] != digest:
+                return message, planning_files, phase
+            manifest = next(iter(paths)).parent / f"{phase}-EVIDENCE" / "dedup" / "plan-sets" / f"{digest}.json"
+            raw = committed(root, manifest)
+            if (bounded_file(root, manifest) != raw or json.loads(raw, object_pairs_hook=unique_object)
+                    != {"version": 1, "phase": phase, "files": files}):
+                return message, planning_files, phase
     except LOOKUP_ERRORS:
         return message, planning_files, phase
     return "", planning_files, phase
