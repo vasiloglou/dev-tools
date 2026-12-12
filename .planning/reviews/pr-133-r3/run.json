@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "codex",
+    "exec",
+    "--ephemeral",
+    "-m",
+    "gpt-6.2-astra",
+    "-c",
+    "model_reasoning_effort=\"high\"",
+    "--sandbox",
+    "read-only",
+    "--color",
+    "never",
+    "--skip-git-repo-check",
+    "--add-dir",
+    "{dir}",
+    "-o",
+    "{dir}/review.md",
+    "Read {dir}/BRIEF.md and follow it."
+  ],
+  "brief_sha256": "9637143cc12c6b0d0acbfb4483ab96f5084cab4d42b7cbeff0c831f14084b8f8",
+  "effort": "high",
+  "exit": 0,
+  "finished": "2026-12-12T04:11:46+00:00",
+  "model": "gpt-6.2-astra",
+  "pid": 45732,
+  "review_sha256": "8cdcf3311842b69da025cded21c1e24735b44974c960374a511c15a4d264ac53",
+  "reviewer": "codex",
+  "started": "2026-12-12T04:07:30+00:00",
+  "state": "done",
+  "stdout": "review.log",
+  "timeout_minutes": 60
+}
