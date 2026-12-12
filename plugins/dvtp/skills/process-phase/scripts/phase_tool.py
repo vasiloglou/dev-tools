@@ -1383,7 +1383,7 @@ def dedup_plan(pl, nn, path, text, index_settings, searches, decision):
     result = dict(version=1, phase=nn, plan=name, plan_sha256=identity, base_commit=base,
                   rows=checked, searches=searches, decision=decision)
     result["evidence_sha256"] = dedup_digest(json.dumps(result, sort_keys=True).encode())
-    dedup_require(not accepted or accepted == result, "conflicting accepted plan evidence")
+    dedup_require(not accepted or accepted == result, CONFLICTING_PLAN_EVIDENCE)
     return result
 
 
@@ -1414,14 +1414,18 @@ def plan_index_settings(root, revision=None):
     return json.loads(raw) if raw is not None else {}
 
 
-def plan_reuse_fields(text: str) -> dict:
+def plan_reuse_fields(text: str, *, legacy: bool = False) -> dict:
     """The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section.
 
     Line endings are normalised and fenced code blocks are skipped, so an example inside a
-    fence never counts as a declaration."""
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    fence never counts as a declaration. legacy reads the section as approvals before PR #133
+    did, fenced lines included; check_plan_reuse uses it only to replay their evidence."""
+    if not legacy:
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
     reuse = re.search(r"^## Reuse[ \t]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
-    body = re.sub(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1[^\n]*$|\Z)", "", reuse[1] if reuse else "", flags=re.M | re.S)
+    body = reuse[1] if reuse else ""
+    if not legacy:
+        body = re.sub(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1[^\n]*$|\Z)", "", body, flags=re.M | re.S)
     fields = {}
     for key, value in re.findall(r"^[ \t]*(?:- )?(searched|external|reuse|new_component):[ \t]*([^\n]+)$",
                                  body, re.M | re.I):
@@ -1430,9 +1434,26 @@ def plan_reuse_fields(text: str) -> dict:
     return fields
 
 
+CONFLICTING_PLAN_EVIDENCE = "conflicting accepted plan evidence"
+
+
 def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> list:
-    """Require component search evidence only for an explicitly checked plan."""
-    fields = plan_reuse_fields(text)
+    """Require component search evidence only for an explicitly checked plan.
+
+    A plan approved before PR #133 recorded fenced searched: lines as declarations. When the
+    current reading conflicts with its accepted evidence, the legacy reading is tried, and it
+    stands only if it reproduces that evidence exactly (PR #133 review r2 F7)."""
+    fields, legacy = plan_reuse_fields(text), plan_reuse_fields(text, legacy=True)
+    current = plan_reuse_messages(root, text, filename, accepted, fields)
+    if CONFLICTING_PLAN_EVIDENCE in current and legacy != fields:
+        replay = plan_reuse_messages(root, text, filename, accepted, legacy)
+        if CONFLICTING_PLAN_EVIDENCE not in replay:
+            current = replay
+    return [issue(filename, 0, "plan", "plan ## Reuse: " + message) for message in current]
+
+
+def plan_reuse_messages(root: Path, text: str, filename: str, accepted, fields: dict) -> list:
+    """The ## Reuse problems of one plan read with the given fields; appends accepted evidence."""
     catalog = root / SETTINGS["components_catalog"]
     ids = set(re.findall(r"^### ([a-z][a-z0-9_]*\.[a-z][a-z0-9_]*)[ \t]*$",
                          catalog.read_text(encoding="utf-8") if catalog.is_file() else "", re.M))
@@ -1473,7 +1494,7 @@ def check_plan_reuse(root: Path, text: str, filename: str, accepted=None) -> lis
                 accepted.append(result)
     except (ValueError, OSError, TypeError, SyntaxError, KeyError, AttributeError) as exc:
         messages.append(str(exc))
-    return [issue(filename, 0, "plan", "plan ## Reuse: " + message) for message in messages]
+    return messages
 
 
 TEST_ID = re.compile(r"`([^`]+\.py::[^`]+)`")
@@ -3722,6 +3743,12 @@ def cmd_wave(pl, args):
             if args.cmd == "wave-start":
                 dedup_require((git(pl.root,"symbolic-ref","-q","HEAD") or "").strip() == ref,
                               "start from the registered phase branch")
+                # The wave key hashes its plans, so an amended plan of a started wave would get a
+                # fresh key; wave 1 has no earlier boundary to refuse it (PR #133 review r2 F2).
+                started = [p for p in (home/str(w)).glob("*")
+                           if p.is_dir() and p != original and any(p.rglob("admitted.json"))]
+                dedup_require(not started, f"wave {w} was already admitted with other plan bytes; "
+                                           "the plans of an admitted wave cannot change")
                 ids = wave_previous(pl,nn,plans,waves,home,w,head)
                 locations = wave_producers(pl,names,plans,head)
                 if args.restart:
