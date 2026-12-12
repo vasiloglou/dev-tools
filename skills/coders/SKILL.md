@@ -61,10 +61,34 @@ The milestone workflow requires phase capture. Arm before the implementation pro
 The scripts below live in this skill's `scripts/` directory in either plugin variant. Run them with Python 3.11 or newer.
 
 - `usage_accounting.py import` recovers observations for the specified Git project and UTC date window from owner-authorized local Claude Code and Codex traces. Put the private snapshot outside the project's worktrees. Add `--journal FILE` to include opted-in capture.
-- `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Use the documented App Server stdio or Claude bidirectional stream integration to supply turn evidence. Native terminal hooks need a local verification turn.
+- `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Native command hooks and supported stream controllers supply turn evidence as described below.
 - `usage_accounting.py report --snapshot FILE --sha256 DIGEST --rollups` replays the private snapshot and exposes project, milestone, phase and unassigned totals. Add `--prices FILE` for a dated API-equivalent USD scenario. Read the unpriced coverage alongside any amount.
 
 Follow the documented stream integration, privacy and replay guidance. [Development token accounting documentation](https://vasiloglou.github.io/dev-tools/coders.html#count-development-tokens)
+
+Ask the owner before changing client settings or launching a stream controller, including in auto mode. Honor matching prior explicit approval for this client, checkout, source, commands and private data scope. Offer **Skip setup** so independent preparation can continue with numbered milestone phase completion pending. The full phase capture decision lives in `process-phase` in the milestone workflow.
+
+### Native phase capture setup
+
+At setup and after plugin upgrades, verify that the absolute Python executable exists and runs Python 3.11 or newer, and that the resolved `skills/coders/scripts/usage_capture.py` exists and its `hook --help` runs with that interpreter. Resolve the paths before writing the settings. Replace each angle-bracket placeholder with its actual value. Write the exact command for the active client's operating system and shell, quoting paths as that shell requires, then JSON-escape the command. Project-local hook commands need literal executable and script paths independent of plugin environment variables.
+
+Merge the two synchronous command handlers into the existing `hooks` object in the active worktree's settings file. Substitute `codex` or `claude` for `<HARNESS>`.
+
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "<PYTHON_EXECUTABLE> <USAGE_CAPTURE_SCRIPT> hook --harness <HARNESS> --journal <PRIVATE_JOURNAL> --trace-root <AUTHORIZED_TRACE_ROOT>"}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": "<PYTHON_EXECUTABLE> <USAGE_CAPTURE_SCRIPT> hook --harness <HARNESS> --journal <PRIVATE_JOURNAL> --trace-root <AUTHORIZED_TRACE_ROOT>"}]}]
+  }
+}
+```
+
+- **Local Codex (`codex`).** Use `.codex/hooks.json` at the trusted worktree root. In a linked worktree Codex can load hooks from the main checkout too. Inspect the effective sources and have the owner review and trust both exact definitions in CLI `/hooks` or desktop **Review hooks** / **Settings > Hooks**. Reopen in the intended worktree if the definitions are missing and review changed hooks again. [Codex hooks](https://learn.chatgpt.com/docs/hooks)
+- **Interactive Claude Code (`claude`).** Use `.claude/settings.local.json` at the worktree root. Have the owner accept workspace trust if prompted. Inspect the loaded local handlers in the read-only `/hooks` browser. Reopen in the intended worktree if the settings did not reload. [Claude Code hooks](https://code.claude.com/docs/en/hooks)
+
+Keep the local settings out of commits. Use a canonical private journal outside the project's Git worktrees and the narrow owner-authorized local directory containing the driver's transcript (for example, the active Codex sessions directory or Claude project trace directory). The client passes lifecycle JSON on stdin. The observer reads the event's transcript under that root for usage and writes the evidence to the journal. Keep raw events, transcripts and the journal private. Use one event producer per session, accounting for inherited hooks as well as any existing Codex App Server stdio or Claude Code bidirectional stream controller.
+
+Verify the active client locally with a fresh test prompt after arming the exact worktree and journal. Require entry `check` exit 0 inside the turn and the matching `check --completed RUN_ID` exit 0 with observed usage after it ends. Repeat after a changed definition or upgrade before relying on the source. A client needs both lifecycle events and a usable local transcript or an existing supported stream controller explicitly authorized for this scope. A completed turn with unavailable usage stays recorded as a gap. Correct the source and re-verify affected work in a fresh measured turn whose completed check exits 0 with observed usage. Repeating `Stop` for the old completed turn cannot recover the missing usage.
 
 ## Agent versions
 
