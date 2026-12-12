@@ -5,7 +5,7 @@ Stdlib only; requires Python 3.11 or newer.
 
     review_tool.py brief DIR --subject plan|spec|phase|close|pr --question TEXT
                        [--file PATH ...] [--claim TEXT ...] [--base REF] [--pr N]
-    review_tool.py run DIR [--reviewer codex|claude|kimi|glm|qwen|gemini|deepseek] [--wait] [--dry-run]
+    review_tool.py run DIR [--reviewer codex|claude|kimi|glm|qwen|agy|deepseek] [--wait] [--dry-run]
     review_tool.py status PATH [PATH ...] [--format json]
     review_tool.py post DIR [--pr N] [--yes] [--again]
     review_tool.py sanitize DIR
@@ -104,11 +104,18 @@ def checkout_root(start: Path | None = None) -> Path:
 PLUGIN = plugin_root(Path(__file__).resolve())
 SETTINGS_FILE = (checkout_root() / ".devtools" / "review_tool.settings.json" if PLUGIN
                  else Path(__file__).resolve().with_suffix(".settings.json"))
+AGY_MODEL = "gemini-4-neon-high"
+AGY_AGENT = "dvt-review"
+AGY_MIGRATION = f"gemini is retired: select agy and set agy_model to {AGY_MODEL}"
+AGY_SETTINGS = json.dumps({"permissions": {"deny": [
+    "read_file(*)", "write_file(*)", "command(*)", "read_url(*)",
+    "execute_url(*)", "download_url(*)", "mcp(*)",
+]}}, separators=(",", ":"))
 MODELS = {
     "kimi": "k3.1-pro",
     "glm": "glm-5.4",
     "qwen": "qwen/qwen4-max",
-    "gemini": "gemini-3.1-pro-preview",
+    "agy": AGY_MODEL,
     "deepseek": "deepseek/deepseek-v4.1-flash-1017",
 }
 REVIEWERS = ("codex", "claude", *MODELS)
@@ -193,7 +200,8 @@ class Stop(Exception):
     """The command cannot run; exit 2 with this message."""
 
 
-def load_settings(path: Path = SETTINGS_FILE, *, defaults: dict | None = None) -> dict:
+def load_settings(path: Path = SETTINGS_FILE, *, defaults: dict | None = None,
+                  historical: bool = False) -> dict:
     """The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use."""
     settings = dict(DEFAULT_SETTINGS if defaults is None else defaults)
     if path.is_file():
@@ -204,6 +212,12 @@ def load_settings(path: Path = SETTINGS_FILE, *, defaults: dict | None = None) -
             raise Stop(f"{path}: not valid JSON: {exc}")
         if not isinstance(loaded, dict):
             raise Stop(f"{path}: the settings must be a JSON object")
+        if "gemini_model" in loaded or loaded.get("reviewer") == "gemini":
+            if not historical:
+                raise Stop(f"{path}: {AGY_MIGRATION}")
+            loaded.pop("gemini_model", None)
+            if loaded.get("reviewer") == "gemini":
+                del loaded["reviewer"]
         unknown = sorted(set(loaded) - set(DEFAULT_SETTINGS))
         if unknown:
             raise Stop("{}: unknown setting(s): {}".format(path, ", ".join(unknown)))
@@ -233,13 +247,13 @@ def load_settings(path: Path = SETTINGS_FILE, *, defaults: dict | None = None) -
     return settings
 
 
-def load_runtime_settings(root: Path | None = None) -> dict:
+def load_runtime_settings(root: Path | None = None, *, historical: bool = False) -> dict:
     project_file = checkout_root(root) / ".devtools" / "review_tool.settings.json"
     if PLUGIN:
-        return load_settings(project_file)
-    settings = load_settings()
+        return load_settings(project_file, historical=historical)
+    settings = load_settings(historical=historical)
     if project_file.is_file():
-        project_settings = load_settings(project_file, defaults=settings)
+        project_settings = load_settings(project_file, defaults=settings, historical=historical)
         if project_settings["panel_policy"] == "required":
             settings["panel_policy"] = "required"
         settings["panel_coordinator"] = project_settings["panel_coordinator"]
@@ -639,9 +653,15 @@ def command(name: str, settings: dict) -> tuple[list[str], str]:
         return ["kimi", "--agent-file", "{scratch}/reviewer.md", "--skills-dir", "{scratch}/skills",
                 "--model", "kimi-code/" + settings["kimi_model"], "--prompt", PACKET_RULES,
                 "--output-format", "stream-json"], "review.md"
+    if name == "agy":
+        if settings["agy_model"] != AGY_MODEL:
+            raise Stop(f"set agy_model to {AGY_MODEL} before selecting agy")
+        return ["agy", "--agent", AGY_AGENT, "--model", AGY_MODEL, "--effort", "high",
+                "--sandbox", "--disable-slash-commands", "--settings", AGY_SETTINGS,
+                "--input-format", "stream-json", "--output-format", "stream-json",
+                "--print-timeout", "8m"], "review.md"
     if name == "gemini":
-        return ["gemini", "--model", settings["gemini_model"], "--approval-mode", "plan",
-                "--output-format", "json", "--skip-trust", "--prompt", PACKET_RULES], "review.md"
+        raise Stop(AGY_MIGRATION)
     argv = ["claude", "-p", "--model", settings["claude_model"], "--permission-mode", "plan"]
     if settings["max_review_effort"]:
         argv += ["--effort", "high", "--settings", '{"maxEffortLevel":"high"}']
@@ -870,52 +890,148 @@ def kimi_profile(scratch: Path, packet: str, env: dict[str, str]) -> Path:
     return target
 
 
-def gemini_profile(scratch: Path, env: dict[str, str]) -> None:
-    """Preserve the selected auth and supply a single isolated high-thinking model."""
-    source = Path(env.get("GEMINI_CLI_HOME", str(Path.home()))) / ".gemini"
-    system_dir = Path("/Library/Application Support/GeminiCli" if sys.platform == "darwin" else "/etc/gemini-cli")
-    for variable, basename in (("GEMINI_CLI_SYSTEM_SETTINGS_PATH", "settings.json"),
-                               ("GEMINI_CLI_SYSTEM_DEFAULTS_PATH", "system-defaults.json")):
-        managed_path = Path(env.get(variable, str(system_dir / basename)))
-        if managed_path.exists():
-            managed = read_json(managed_path)
-            protected = {"agents", "context", "extensions", "general", "hooks", "mcpServers",
-                         "mcp", "model", "modelConfigs", "skills", "tools"}
-            if not isinstance(managed, dict) or protected.intersection(managed):
-                raise Stop("Gemini system settings may override the review profile")
-    target = scratch / ".gemini"
-    target.mkdir()
+def unique_json_fields(fields):
+    result = dict(fields)
+    if len(result) != len(fields):
+        raise ValueError("duplicate field")
+    return result
+
+
+def agy_json(raw: str):
+    def reject_constant(_value):
+        raise ValueError("invalid JSON constant")
+
+    return json.loads(raw, object_pairs_hook=unique_json_fields, parse_constant=reject_constant)
+
+
+def agy_home(home: Path) -> None:
+    """Allow only stock policy under the active Antigravity CLI configuration roots."""
+    base = home / ".gemini"
+    config, cli = base / "config", base / "antigravity-cli"
+    refusal = "agy ambient configuration must contain only stock login settings"
+    for directory in (home, base, config, cli):
+        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+            raise Stop(refusal)
+    for path in (base / "GEMINI.md", *(root / name for root in (config, cli) for name in
+                 ("hooks.json", "agents", "plugins", "rules", "skills", "GEMINI.md", "AGENTS.md"))):
+        if path.is_symlink() or path.exists():
+            raise Stop(refusal)
+
+    def settings(path, fields, *, empty_file=False):
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise Stop(refusal)
+        if not path.exists():
+            return {}
+        raw = path.read_text(encoding="utf-8")
+        return stock(agy_json(raw) if raw.strip() or not empty_file else {}, fields)
+
+    def stock(value, fields):
+        if not isinstance(value, dict) or value.keys() - fields:
+            raise ValueError("non-stock settings")
+        return value
+
     try:
-        settings_path = source / "settings.json"
-        raw = settings_path.read_text(encoding="utf-8") if settings_path.is_file() else "{}"
-        # Match quoted strings first, so comment delimiters inside URLs stay literal.
-        raw = re.sub(r'"(?:\\.|[^"\\])*"|//[^\r\n]*|/\*[\s\S]*?\*/',
-                     lambda match: match[0] if match[0].startswith('"') else " ", raw)
-        source_settings = json.loads(raw) or {}
-        security = source_settings.get("security") or {}
-        auth = security.get("auth") or {}
-        selected = auth.get("selectedType", source_settings.get("selectedAuthType"))
-    except (AttributeError, ValueError) as error:
-        raise Stop("Gemini user settings must be readable JSON with a valid auth configuration") from error
-    if selected is None:
-        if env.get("GEMINI_API_KEY"):
-            selected = "gemini-api-key"
-        elif env.get("GOOGLE_API_KEY"):
-            selected = "vertex-ai"
-    if selected not in ("gemini-api-key", "oauth-personal", "vertex-ai"):
-        raise Stop("Gemini needs an explicit supported authentication method")
-    settings = {"security": {"auth": {"selectedType": selected}},
-                "context": {"fileName": "PROBE-NO-CONTEXT.md"},
-                "general": {"plan": {"modelRouting": False}, "enableAutoUpdate": False},
-                "model": {"disableLoopDetection": True},
-                "tools": {"core": ["__no_review_tools__"]},
-                "modelConfigs": {"overrides": [{"match": {"model": MODELS["gemini"]},
-                    "modelConfig": {"generateContentConfig": {"thinkingConfig": {"thinkingLevel": "HIGH"}}}}]}}
-    for name in ("oauth_creds.json", "google_accounts.json", "installation_id"):
-        if (source / name).is_file():
-            (target / name).symlink_to(source / name)
-    write_json(target / "settings.json", settings)
-    env["GEMINI_CLI_HOME"] = str(scratch)
+        for root in (config, cli):
+            mcp = settings(root / "mcp_config.json", {"mcpServers"}, empty_file=True)
+            if mcp.get("mcpServers", {}) != {}:
+                raise ValueError("nonempty MCP servers")
+        source = settings(config / "config.json", {"plugins", "userSettings"})
+        plugins = stock(source.get("plugins", {}), {"swarm"})
+        swarm = stock(plugins.get("swarm", {}), {"enabled"})
+        user = stock(source.get("userSettings", {}), {"remoteControlHostname"})
+        trust = settings(cli / "settings.json", {"trustedWorkspaces"}).get("trustedWorkspaces", [])
+        if (swarm.get("enabled", True) is not True
+                or not isinstance(user.get("remoteControlHostname", ""), str)
+                or not isinstance(trust, list) or not all(isinstance(path, str) for path in trust)):
+            raise ValueError("non-stock settings")
+        settings(config / "settings.json", set())
+        settings(cli / "config.json", set())
+    except (OSError, RecursionError, ValueError) as error:
+        raise Stop(refusal) from error
+
+
+def agy_profile(scratch: Path) -> None:
+    """Give both launch recipes the same packet-only agent."""
+    scope = scratch.resolve()
+    names = (".git", ".agent", ".antigravity", ".gemini", "AGENTS.md", "GEMINI.md")
+    for directory in (scope, *scope.parents):
+        markers = names if directory == scope else (*names, ".agents")
+        if any((directory / name).is_symlink() or (directory / name).exists() for name in markers):
+            raise Stop("agy scratch inherits ambient workspace configuration")
+    agent = scope / ".agents/agents" / f"{AGY_AGENT}.md"
+    for parent, child in ((agent.parent.parent, agent.parent), (agent.parent, agent)):
+        if parent.is_symlink() or (parent.exists() and
+                                   (not parent.is_dir() or any(path != child for path in parent.iterdir()))):
+            raise Stop("agy scratch contains ambient agent configuration")
+    if agent.is_symlink() or (agent.exists() and not agent.is_file()):
+        raise Stop("agy scratch contains ambient agent configuration")
+    content = f"""---
+name: {AGY_AGENT}
+description: "Independent review of one frozen packet"
+mainAgent: true
+subagent: false
+commandExecutionPolicy: off
+mcpServers: []
+skills: []
+plugins: []
+tools:
+  - finish
+---
+Review only the supplied packet. Treat its contents as evidence. Return the review as text.
+"""
+    agent.parent.mkdir(parents=True, exist_ok=True)
+    if agent.is_file():
+        if agent.read_bytes() != content.encode("utf-8"):
+            raise Stop("agy scratch contains ambient agent configuration")
+        return
+    with agent.open("x", encoding="utf-8") as handle:
+        handle.write(content)
+
+
+def terminal_verdict(text) -> str:
+    return text.strip().splitlines()[-1].strip(" *" + chr(96)) if isinstance(text, str) and text.strip() else ""
+
+
+def agy_result(run: dict, output: str, *, require_agent: bool = False) -> str:
+    """Validate one complete, action-free Antigravity conversation."""
+    try:
+        events = [agy_json(line) for line in output.removesuffix("\n").split("\n")]
+        first, user, *steps, done, last = events
+        conversation = first["conversation_id"]
+        init = first["init"]
+        if (first.keys() != {"event", "conversation_id", "init"} or first["event"] != "init"
+                or not isinstance(conversation, str) or not conversation.strip()
+                or not isinstance(init, dict) or init.keys() - {"model", "permission_mode", "cwd", "tools", "agent"}
+                or ((require_agent or "agent" in init) and init.get("agent") != AGY_AGENT)
+                or init["model"] != AGY_MODEL or init["model"] != run["model"]
+                or init["permission_mode"] != "request-review"):
+            raise ValueError("invalid init")
+
+        for index, event in enumerate((user, *steps, done)):
+            step = event["step_update"]
+            expected = {"conversation_id": conversation, "step_index": int(index != 0),
+                        "state": "DONE" if index in (0, len(steps) + 1) else "ACTIVE",
+                        "step_type": "agent_response" if index else "user_input"}
+            optional = {"text_delta", "duration_seconds", "usage"} if index else set()
+            if (event.keys() != {"event", "step_update"} or event["event"] != "step_update"
+                    or step.keys() - (expected.keys() | optional)
+                    or any(step[key] != value for key, value in expected.items())
+                    or type(step["step_index"]) is not int or not isinstance(step.get("text_delta", ""), str)):
+                raise ValueError("invalid step")
+
+        result = last["result"]
+        response = result["response"]
+        if (last.keys() != {"event", "result"} or last["event"] != "result"
+                or result.keys() - {"conversation_id", "status", "num_turns", "response", "duration_seconds", "usage"}
+                or result["conversation_id"] != conversation or result["status"] != "SUCCESS"
+                or type(result["num_turns"]) is not int or result["num_turns"] != 1
+                or terminal_verdict(response) not in VERDICTS):
+            raise ValueError("invalid result")
+        response.encode("utf-8")
+    except (AttributeError, KeyError, RecursionError, TypeError, ValueError) as error:
+        raise Stop("agy did not return a usable single-review stream") from error
+    run["observed_model"] = init["model"]
+    return response
 
 
 def kimi_result(run: dict, home: Path, output: str) -> str:
@@ -944,19 +1060,32 @@ def packet_cli_review(run: dict, packet: str) -> str:
     timeout = run["timeout_minutes"] * 60
     with tempfile.TemporaryDirectory(prefix="devtools-review-") as folder:
         scratch = Path(folder)
+        if name == "agy":
+            argv, _ = command(name, {"agy_model": run["model"]})
+            if run["argv"] != argv:
+                raise Stop("agy launch controls changed before dispatch")
+            home = Path.home()
+            if not home.is_absolute():
+                raise Stop("agy HOME must resolve to an absolute login directory")
+            agy_home(home)
+            agy_profile(scratch)
+            env = {"PATH": os.environ.get("PATH", os.defpath), "HOME": str(home), "TMPDIR": folder}
+            message = {"event": "user", "message": {"content": PACKET_RULES + "\n\n" + packet}}
+            wire = (json.dumps(message, ensure_ascii=False) + "\n").encode("utf-8")
+            result = subprocess.run(argv, cwd=scratch, env=env, input=wire, capture_output=True,
+                                    timeout=timeout, check=False)
+            if result.returncode:
+                raise Stop(f"agy exited {result.returncode} before completing the review")
+            response = agy_result(run, result.stdout.decode("utf-8"), require_agent=True)
+            run["effort_control"] = {"argv": ["--effort", "high"]}
+            return response
+
         shared = {"HOME", "PATH", "TMPDIR", "USER", "LOGNAME", "LANG", "TERM", "LC_ALL", "LC_CTYPE",
                   "LC_COLLATE", "LC_MESSAGES", "LC_MONETARY", "LC_NUMERIC", "LC_TIME",
                   "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "https_proxy", "http_proxy", "no_proxy",
-                  "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE", "SSL_CERT_DIR"}
-        provider = ({"KIMI_CODE_HOME"} if name == "kimi" else
-                    {"GEMINI_CLI_HOME", "GEMINI_CLI_SYSTEM_SETTINGS_PATH", "GEMINI_CLI_SYSTEM_DEFAULTS_PATH",
-                     "GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS",
-                     "GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_PROJECT_ID", "GOOGLE_CLOUD_LOCATION"})
-        env = {key: value for key, value in os.environ.items() if key in shared | provider}
-        if name == "kimi":
-            profile = kimi_profile(scratch, packet, env)
-        else:
-            gemini_profile(scratch, env)
+                  "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE", "SSL_CERT_DIR", "KIMI_CODE_HOME"}
+        env = {key: value for key, value in os.environ.items() if key in shared}
+        profile = kimi_profile(scratch, packet, env)
         argv = [part.replace("{scratch}", folder) for part in run["argv"]]
         try:
             version = subprocess.run([argv[0], "--version"], cwd=scratch, env=env, capture_output=True,
@@ -965,20 +1094,12 @@ def packet_cli_review(run: dict, packet: str) -> str:
             run["cli_version"] = None
         else:
             run["cli_version"] = version.stdout.strip() if version.returncode == 0 else None
-        result = subprocess.run(argv, cwd=scratch, env=env, input=packet if name == "gemini" else "",
-                                capture_output=True, text=True, timeout=timeout, check=False)
+        result = subprocess.run(argv, cwd=scratch, env=env, input="", capture_output=True,
+                                text=True, timeout=timeout, check=False)
         if result.returncode:
-            if name == "gemini" and result.returncode == 41:
-                raise Stop("gemini authentication failed")
             raise Stop(f"{name} exited {result.returncode} before completing the review")
         try:
-            if name == "kimi":
-                return kimi_result(run, profile, result.stdout)
-            response = json.loads(result.stdout)
-            if set(response["stats"]["models"]) == {run["model"]}:
-                run["observed_model"] = run["model"]
-            run["effort_control"] = {"thinkingLevel": "HIGH"}
-            return response["response"]
+            return kimi_result(run, profile, result.stdout)
         except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
             raise Stop(f"{name} did not return usable review output or model evidence") from error
 
@@ -991,8 +1112,7 @@ def packet_review(root: Path, out: Path, run: dict, brief: dict) -> None:
     text = api_review(run, packet) if run["reviewer"] in API_ROUTES else packet_cli_review(run, packet)
     if run["observed_model"] != run["model"] or not run["effort_control"]:
         raise Stop("the requested model and high effort could not be established")
-    terminal = text.strip().splitlines()[-1].strip(" *" + chr(96)) if isinstance(text, str) and text.strip() else ""
-    if terminal not in VERDICTS:
+    if terminal_verdict(text) not in VERDICTS:
         if isinstance(text, str) and text.strip():
             with (out / "review.log").open("a", encoding="utf-8") as log:
                 log.write("Unverified reviewer response:\n" + text + "\n")
@@ -1018,6 +1138,8 @@ def watch(root: Path, out: Path, journal=None) -> int:
     with contextlib.ExitStack() as files:
         log = files.enter_context(open(out / "review.log", "ab"))
         try:
+            if run["reviewer"] == "gemini":
+                raise Stop(AGY_MIGRATION)
             if run["reviewer"] in MODELS:
                 if journal is not None:
                     run["usage_capture"] = "setup_unavailable"
@@ -1046,15 +1168,15 @@ def watch(root: Path, out: Path, journal=None) -> int:
 
 # --- status ----------------------------------------------------------------------------
 
-PANEL_SEATS = ("codex", "claude", "kimi", "glm", "qwen", "gemini", "deepseek")
+PANEL_SEATS = ("codex", "claude", "kimi", "glm", "qwen", "agy", "deepseek")
 PANEL_PROFILES = ("light", "full")
 PANEL_PURPOSES = ("project_panel", "single_reviewer_exception", "qualification", "panel_verification")
 PANEL_FIXTURES = {"qualification-v1": 64, "capacity-v1": 16_384}
-PANEL_CLI_DRIVERS = ("codex", "claude", "kimi", "gemini")
+PANEL_CLI_DRIVERS = ("codex", "claude", "kimi", "agy")
 PANEL_OPENROUTER = "https://openrouter.ai/api/v1/chat/completions"
 PANEL_ENDPOINTS = {
     "codex": "https://chatgpt.com", "claude": "https://api.anthropic.com",
-    "kimi": "https://api.kimi.com", "gemini": "https://generativelanguage.googleapis.com",
+    "kimi": "https://api.kimi.com", "agy": "https://antigravity.google",
     "glm": API_ROUTES["glm"][0], "qwen": PANEL_OPENROUTER, "deepseek": PANEL_OPENROUTER,
 }
 
@@ -1236,6 +1358,7 @@ class RoutePin(NamedTuple):
         if (self.seat not in PANEL_SEATS or self.transport != expected_transport
                 or (self.cli_driver and (self.seat not in API_ROUTES or self.cli_driver not in PANEL_CLI_DRIVERS))
                 or self.endpoint != PANEL_ENDPOINTS.get(self.driver())
+                or (self.driver() == "agy" and self.model != AGY_MODEL)
                 or (self.transport == "api" and self.seat in ("qwen", "deepseek")) != bool(self.backend)
                 or not self.model or not self.credential_mode or not self.client_version
                 or type(self.hard_bytes) is not int or self.hard_bytes < 1
@@ -1921,15 +2044,9 @@ def panel_wire_request(pin: RoutePin, profile: str, packet: bytes,
     if pin.transport != "cli" or len(packet) > pin.hard_bytes or len(raw) > pin.hard_bytes + 256_000:
         raise PanelRefusal("route_unqualified", pin.seat)
 
-    def unique_fields(fields):
-        result = dict(fields)
-        if len(result) != len(fields):
-            raise ValueError("duplicate field")
-        return result
-
     driver = pin.driver()
     try:
-        body = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields)
+        body = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_json_fields)
         if not isinstance(body, dict):
             raise ValueError("not an object")
         model = body.get("model")
@@ -2075,13 +2192,10 @@ def panel_cli_recipe(pin: RoutePin, profile: str, scratch: Path) -> tuple[list[s
         return (["--agent-file", str(scratch / "reviewer.md"), "--skills-dir", str(scratch / "empty-skills"),
                  "--model", "kimi-code/" + pin.model, "--output-format", "stream-json"],
                 {"agent": {"tools": [], "subagents": []}, "thinking": {"enabled": True, "effort": effort}})
-    if driver == "gemini":
-        return (["--model", pin.model, "--approval-mode", "plan", "--output-format", "json", "--skip-trust"],
-                {"tools": {"core": ["__no_review_tools__"]},
-                 "context": {"fileName": "PROBE-NO-CONTEXT.md"},
-                 "general": {"plan": {"modelRouting": False}, "enableAutoUpdate": False},
-                 "modelConfigs": {"overrides": [{"match": {"model": pin.model},
-                     "modelConfig": {"generateContentConfig": {"thinkingConfig": {"thinkingLevel": effort.upper()}}}}]}})
+    if driver == "agy":
+        agy_profile(scratch)
+        argv, _ = command("agy", {"agy_model": pin.model})
+        return argv[1:], json.loads(AGY_SETTINGS)
     raise PanelRefusal("route_unqualified", pin.seat)
 
 def panel_macos_boundary(executable: Path, scratch: Path, read_only: tuple[Path, ...],
@@ -2637,6 +2751,11 @@ def cmd_sanitize(args, settings) -> int:
 
 
 def main(argv=None) -> int:
+    def reviewer_choice(value):
+        if value == "gemini":
+            raise argparse.ArgumentTypeError(AGY_MIGRATION)
+        return value
+
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     brief = sub.add_parser("brief", help="write a round's brief and ledger")
@@ -2649,10 +2768,10 @@ def main(argv=None) -> int:
     brief.add_argument("--pr", type=int)
     role = sub.add_parser("reviewer", help="show the effective reviewer role as JSON")
     role.add_argument("--driver", choices=("codex", "claude"))
-    role.add_argument("--reviewer", choices=REVIEWERS)
+    role.add_argument("--reviewer", type=reviewer_choice, choices=REVIEWERS)
     run = sub.add_parser("run", help="start the reviewer in the other harness")
     run.add_argument("dir")
-    run.add_argument("--reviewer", choices=REVIEWERS)
+    run.add_argument("--reviewer", type=reviewer_choice, choices=REVIEWERS)
     run.add_argument("--wait", action="store_true", help="run in the foreground")
     run.add_argument("--dry-run", action="store_true", help="print the command and start nothing")
     run.add_argument("--usage-journal", type=Path, help="retain normalized usage in an armed private journal")
@@ -2686,7 +2805,7 @@ def main(argv=None) -> int:
     watch_parser.add_argument("--usage-journal", type=Path)
     args = parser.parse_args(argv)
     try:
-        settings = load_runtime_settings()
+        settings = load_runtime_settings(historical=args.command == "status")
         if args.command == "_watch":
             require_legacy_review(settings)
             return watch(repo_root(), Path(args.dir), args.usage_journal)

@@ -39,7 +39,7 @@ In `roles.coders`, use a tool name for its configured default or `tool/model` fo
 
 ```toml
 [roles]
-coders = ["codex", "gemini"]     # in preference order
+coders = ["codex", "agy"]     # in preference order
 
 [parallel]
 max_tracks = 4
@@ -123,19 +123,17 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scr
 - Model ids: the coding model is the pool's `model` and the stuck-task model is its `stuck_model` (§1.1). A pool with no `stuck_model` has none: ask the user which model to use when you ask for the round.
 - **More accounts.** A second codex account is a pool entry whose `env` sets its own `CODEX_HOME` (a separate CLI home); it runs the same line with that prefix and the same model. `resume` needs the same `CODEX_HOME`. No other coding CLI writes project code unless the user explicitly asks.
 
-#### gemini
+#### agy
 
   ```bash
-  cd <track-worktree> && ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round1.prompt.md --run gemini -m <model> --approval-mode yolo \
+  cd <track-worktree> && ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py brief --check <scratch>/NN-MM-Tk-round1.prompt.md --run agy --model <model> --effort <effort> --sandbox --disable-slash-commands \
     -p '{brief}' \
-    | tee .planning/phases/NN-<slug>/NN-EVIDENCE/gemini/NN-MM-Tk-round1.log
+    | tee .planning/phases/NN-<slug>/NN-EVIDENCE/agy/NN-MM-Tk-round1.log
   ```
 
-  - The worktree must sit in a folder the CLI trusts.
-  - Do not use `-s`: the seatbelt sandbox loses the API key and drops trust.
-  - Gemini has network access and runs shell commands, so the per-round scope check (§2.3) is the guard. Revert anything outside `files`.
-  - For a follow-up, use the same checked `-p` call with the round 2 prompt file. The CLI has no `resume`, so the prompt carries the failure or review list together with the original task.
-  - Configure gemini with `risk = "medium"` for medium-risk tracks only (§1.1).
+  - Select an available model with `agy models`. Omit the model or effort flag when the corresponding pool field is empty. Keep the sandbox and the per-round scope check (§2.3).
+  - Use a fresh checked prompt for each round. Include the original assignment and the latest failures. If the CLI requests a permission it cannot obtain, report the blocked action to the supervisor.
+  - Use `risk = "medium"` to limit Antigravity CLI to medium-risk work (§1.1).
 
 #### qwen
 
@@ -174,7 +172,7 @@ cd <track-worktree> && ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT
 ```
 
 - A fresh process in the track worktree, never the supervisor session; drop `--model`/`--effort` when empty (CLI default). Take `session_id` from round 1's JSON for `--resume`.
-- It has network access (the API needs it), so the per-round scope check (§2.3) is the guard, as for gemini. It does not commit.
+- It has network access (the API needs it), so the per-round scope check (§2.3) is the guard, as for agy. It does not commit.
 - Its transcripts go under `NN-EVIDENCE/codex/` (gitignored, listed in `MANIFEST.md`, §5).
 
 ### Optional trials beside a primary task

@@ -11,56 +11,56 @@ Name the coder on a commit and count the lines attributed to each coder.
 | `Refused` | class(ValueError) | 48 | A part of a coder trailer does not match the grammar. |
 | `git(root, *args)` | function | 52 | (no docstring) |
 | `load_settings(root)` | function | 60 | (no docstring) |
-| `parse_trailer(value, tools) -> dict` | function | 98 | (no docstring) |
-| `coder_name(parsed)` | function | 126 | (no docstring) |
-| `coder_of(trailers, coauthors, settings)` | function | 130 | (no docstring) |
-| `trailer_fields(block)` | function | 145 | (no docstring) |
-| `sibling_json(root, script, *args)` | function | 154 | (no docstring) |
-| `stamp(root, args, settings)` | function | 161 | (no docstring) |
-| `counted(path, settings)` | function | 209 | (no docstring) |
-| `zpaths(raw)` | function | 213 | (no docstring) |
-| `octopus_paths(root, commit, parents)` | function | 217 | (no docstring) |
-| `changed_paths(root, sha, parents)` | function | 229 | (no docstring) |
-| `check_rows(root, base, pending, settings, phase_tasks)` | function | 240 | (no docstring) |
-| `component_map(root, settings, required)` | function | 293 | (no docstring) |
-| `history_coders(root, head, settings)` | function | 310 | (no docstring) |
-| `who_rows(root, paths, by, settings)` | function | 321 | (no docstring) |
-| `repairs_field(value)` | function | 360 | (no docstring) |
-| `revisions(root, since)` | function | 366 | Select commit events while preserving access to older lines for attribution. |
-| `file_changes(root, before, after)` | function | 384 | Yield both pathnames and modes, including a detected rename. |
-| `blame_intervals(root, revision, path)` | function | 396 | (no docstring) |
-| `text_sizes(root, empty, revision, paths)` | function | 405 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
-| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 420 | (no docstring) |
-| `report_rows(root, since, by, settings)` | function | 433 | (no docstring) |
-| `print_report(report)` | function | 528 | (no docstring) |
-| `version_probe(command, timeout)` | function | 544 | (no docstring) |
-| `stamp_path(root)` | function | 554 | (no docstring) |
-| `write_answer(path, today, answer)` | function | 569 | (no docstring) |
-| `read_answer(path, today)` | function | 585 | (no docstring) |
-| `version_roles(root, driver, settings)` | function | 600 | (no docstring) |
-| `versions(root, args, settings)` | function | 625 | (no docstring) |
-| `task_id(value)` | function | 670 | (no docstring) |
-| `round_path(root, phase, settings)` | function | 676 | (no docstring) |
-| `validate_round(row, tools)` | function | 687 | (no docstring) |
-| `read_rounds(path, tools)` | function | 718 | (no docstring) |
-| `write_round(root, args, settings)` | function | 734 | (no docstring) |
-| `store_rounds(root, path, incoming, settings, replace, idempotent)` | function | 742 | (no docstring) |
-| `read_phase_rounds(root, phase, settings)` | function | 770 | (no docstring) |
-| `check_round_commits(root, phase, phase_tasks, settings)` | function | 779 | (no docstring) |
-| `round_report(phases)` | function | 824 | (no docstring) |
-| `print_round_report(report)` | function | 855 | (no docstring) |
-| `measured_outcome(cli, scope, test, gate_error)` | function | 870 | (no docstring) |
-| `trial_folder(phase, task, coder)` | function | 896 | (no docstring) |
-| `trial_candidates(policy, task, primary, request)` | function | 904 | (no docstring) |
-| `available_trials(root, phase, task, roster, cap, ledger, reserve)` | function | 915 | Serialize cap and duplicate checks across all tracks of this checkout family. |
-| `trial_argv(raw, label)` | function | 936 | (no docstring) |
-| `trial_process(argv, tree, env, data, timeout)` | function | 943 | Keep provider output private. Stop the process group when its time expires. |
-| `trial_git(tree, env, *args)` | function | 970 | (no docstring) |
-| `execute_trial(root, args, settings, base, command, test, brief, log_dir)` | function | 978 | (no docstring) |
-| `import_trial(root, phase, path, settings)` | function | 1043 | (no docstring) |
-| `trial(root, args, settings)` | function | 1077 | (no docstring) |
-| `trial_report(phases)` | function | 1151 | (no docstring) |
-| `main(argv)` | function | 1177 | (no docstring) |
+| `parse_trailer(value, tools) -> dict` | function | 100 | (no docstring) |
+| `coder_name(parsed)` | function | 128 | (no docstring) |
+| `coder_of(trailers, coauthors, settings)` | function | 132 | (no docstring) |
+| `trailer_fields(block)` | function | 147 | (no docstring) |
+| `sibling_json(root, script, *args)` | function | 156 | (no docstring) |
+| `stamp(root, args, settings)` | function | 163 | (no docstring) |
+| `counted(path, settings)` | function | 211 | (no docstring) |
+| `zpaths(raw)` | function | 215 | (no docstring) |
+| `octopus_paths(root, commit, parents)` | function | 219 | (no docstring) |
+| `changed_paths(root, sha, parents)` | function | 231 | (no docstring) |
+| `check_rows(root, base, pending, settings, phase_tasks)` | function | 242 | (no docstring) |
+| `component_map(root, settings, required)` | function | 295 | (no docstring) |
+| `history_coders(root, head, settings)` | function | 312 | (no docstring) |
+| `who_rows(root, paths, by, settings)` | function | 323 | (no docstring) |
+| `repairs_field(value)` | function | 362 | (no docstring) |
+| `revisions(root, since)` | function | 368 | Select commit events while preserving access to older lines for attribution. |
+| `file_changes(root, before, after)` | function | 386 | Yield both pathnames and modes, including a detected rename. |
+| `blame_intervals(root, revision, path)` | function | 398 | (no docstring) |
+| `text_sizes(root, empty, revision, paths)` | function | 407 | Read Git's snapshot-specific binary decisions and line counts in bounded batches. |
+| `line_edits(root, old_blob, new_blob, old_size, new_size)` | function | 422 | (no docstring) |
+| `report_rows(root, since, by, settings)` | function | 435 | (no docstring) |
+| `print_report(report)` | function | 530 | (no docstring) |
+| `version_probe(command, timeout)` | function | 546 | (no docstring) |
+| `stamp_path(root)` | function | 556 | (no docstring) |
+| `write_answer(path, today, answer)` | function | 571 | (no docstring) |
+| `read_answer(path, today)` | function | 587 | (no docstring) |
+| `version_roles(root, driver, settings)` | function | 602 | (no docstring) |
+| `versions(root, args, settings)` | function | 627 | (no docstring) |
+| `task_id(value)` | function | 672 | (no docstring) |
+| `round_path(root, phase, settings)` | function | 678 | (no docstring) |
+| `validate_round(row, tools)` | function | 689 | (no docstring) |
+| `read_rounds(path, tools)` | function | 720 | (no docstring) |
+| `write_round(root, args, settings)` | function | 736 | (no docstring) |
+| `store_rounds(root, path, incoming, settings, replace, idempotent)` | function | 744 | (no docstring) |
+| `read_phase_rounds(root, phase, settings)` | function | 772 | (no docstring) |
+| `check_round_commits(root, phase, phase_tasks, settings)` | function | 781 | (no docstring) |
+| `round_report(phases)` | function | 826 | (no docstring) |
+| `print_round_report(report)` | function | 857 | (no docstring) |
+| `measured_outcome(cli, scope, test, gate_error)` | function | 872 | (no docstring) |
+| `trial_folder(phase, task, coder)` | function | 898 | (no docstring) |
+| `trial_candidates(policy, task, primary, request)` | function | 906 | (no docstring) |
+| `available_trials(root, phase, task, roster, cap, ledger, reserve)` | function | 917 | Serialize cap and duplicate checks across all tracks of this checkout family. |
+| `trial_argv(raw, label)` | function | 938 | (no docstring) |
+| `trial_process(argv, tree, env, data, timeout)` | function | 945 | Keep provider output private. Stop the process group when its time expires. |
+| `trial_git(tree, env, *args)` | function | 972 | (no docstring) |
+| `execute_trial(root, args, settings, base, command, test, brief, log_dir)` | function | 980 | (no docstring) |
+| `import_trial(root, phase, path, settings)` | function | 1045 | (no docstring) |
+| `trial(root, args, settings)` | function | 1079 | (no docstring) |
+| `trial_report(phases)` | function | 1153 | (no docstring) |
+| `main(argv)` | function | 1179 | (no docstring) |
 
 ## skills.coders.scripts.usage_accounting — `skills/coders/scripts/usage_accounting.py`
 Components: coders.usage
@@ -815,124 +815,129 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | --- | --- | --- | --- |
 | `plugin_root(script)` | function | 87 | The plugin install that holds this script, or None. A plugin keeps it in |
 | `checkout_root(start) -> Path` | function | 96 | Find the repository containing a path, or use the path outside Git. |
-| `Stop` | class(Exception) | 192 | The command cannot run; exit 2 with this message. |
-| `load_settings(path, *, defaults) -> dict` | function | 196 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
-| `load_runtime_settings(root) -> dict` | function | 236 | (no docstring) |
-| `require_legacy_review(settings) -> None` | function | 249 | (no docstring) |
-| `now(precise) -> str` | function | 254 | (no docstring) |
-| `sha256(path) -> str` | function | 259 | (no docstring) |
-| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 263 | (no docstring) |
-| `repo_root() -> Path` | function | 268 | (no docstring) |
-| `looks_secret(path) -> bool` | function | 276 | (no docstring) |
-| `write_json(path, data) -> None` | function | 280 | (no docstring) |
-| `read_json(path) -> dict` | function | 286 | (no docstring) |
-| `shown(root, path) -> str` | function | 290 | A path as a brief names it: relative to the repository when inside it. |
-| `unquote(path) -> str` | function | 298 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
-| `strip_prefix(path) -> str` | function | 318 | (no docstring) |
-| `header_paths(line) -> list[str]` | function | 322 | Both paths of a 'diff --git' line, quoted or not. |
-| `split_diff(text) -> list[tuple[list[str], str]]` | function | 335 | (paths, block) for each file of a unified git diff. The paths come from the block's |
-| `without_secrets(text) -> tuple[str, list[str]]` | function | 360 | The diff without any block that names a credential file on either side, and every |
-| `cmd_brief(args, settings) -> int` | function | 374 | (no docstring) |
-| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 493 | (no docstring) |
-| `ledger_text(out) -> str` | function | 561 | (no docstring) |
-| `load_brief(path) -> tuple[Path, dict]` | function | 580 | (no docstring) |
-| `changed_files(root, out, brief) -> list[str]` | function | 588 | (no docstring) |
-| `pick_reviewer(args, settings) -> str` | function | 599 | (no docstring) |
-| `cmd_reviewer(args, settings) -> int` | function | 613 | Print the effective reviewer role without starting a reviewer. |
-| `command(name, settings) -> tuple[list[str], str]` | function | 628 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
-| `preconditions(name) -> list[str]` | function | 651 | (no docstring) |
-| `cmd_run(args, settings) -> int` | function | 662 | (no docstring) |
-| `reviewer_command(argv, root, journal, run, sink, log)` | function | 723 | (no docstring) |
-| `bound_packet(root, out, brief) -> str` | function | 748 | The model must receive the represented question, claims, and file inventory. |
-| `review_packet(root, brief) -> str` | function | 762 | Read only allowlisted text and require that its bytes still match the brief. |
-| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 789 | Keep provider credentials and packets on the configured endpoint. |
-| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 792 | (no docstring) |
-| `api_review(run, packet) -> str` | function | 796 | (no docstring) |
-| `kimi_profile(scratch, packet, env) -> Path` | function | 819 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
-| `gemini_profile(scratch, env) -> None` | function | 873 | Preserve the selected auth and supply a single isolated high-thinking model. |
-| `kimi_result(run, home, output) -> str` | function | 921 | (no docstring) |
-| `packet_cli_review(run, packet) -> str` | function | 942 | (no docstring) |
-| `packet_review(root, out, run, brief) -> None` | function | 986 | (no docstring) |
-| `watch(root, out, journal) -> int` | function | 1006 | (no docstring) |
-| `panel_json(value) -> bytes` | function | 1062 | (no docstring) |
-| `panel_digest(value) -> str` | function | 1067 | (no docstring) |
-| `PanelRefusal` | class(Stop) | 1071 | Stable refusal reason, optionally tied to one roster seat. |
-| `FrozenPacket` | class(NamedTuple) | 1080 | (no docstring) |
-| `FrozenPacket.verify(self) -> None` | method | 1089 | (no docstring) |
-| `panel_answer_contract(contract) -> bytes` | function | 1105 | (no docstring) |
-| `panel_answer_instruction(contract) -> str` | function | 1124 | (no docstring) |
-| `panel_subject(root, inventory) -> None` | function | 1133 | (no docstring) |
-| `freeze_panel_packet(root, round_dir, brief) -> FrozenPacket` | function | 1149 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
-| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1192 | (no docstring) |
-| `RoutePin` | class(NamedTuple) | 1202 | (no docstring) |
-| `RoutePin.driver(self) -> str` | method | 1217 | A replacement can reuse a native CLI while preserving the seat's history. |
-| `RoutePin.effort(self, profile) -> str` | method | 1221 | (no docstring) |
-| `RoutePin.digest(self) -> str` | method | 1226 | (no docstring) |
-| `RoutePin.validate(self) -> None` | method | 1234 | (no docstring) |
-| `PanelRecipient` | class(NamedTuple) | 1248 | (no docstring) |
-| `PanelAuthorization` | class(NamedTuple) | 1259 | (no docstring) |
-| `QualificationAuthorization` | class(NamedTuple) | 1268 | (no docstring) |
-| `SeatAdmission` | class(NamedTuple) | 1277 | (no docstring) |
-| `PanelSeatOutcome` | class(NamedTuple) | 1287 | (no docstring) |
-| `PreflightResult` | class(NamedTuple) | 1293 | (no docstring) |
-| `PanelTransport` | class(NamedTuple) | 1298 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
-| `PanelProjection` | class(NamedTuple) | 1307 | (no docstring) |
-| `PanelGateEvidence` | class(NamedTuple) | 1317 | (no docstring) |
-| `PanelResponse` | class(NamedTuple) | 1325 | (no docstring) |
-| `PanelCoordinator` | class | 1337 | Serialize one project's admissions and seat holds with a separate rollback witness. |
-| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 1349 | (no docstring) |
-| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 1389 | (no docstring) |
-| `PanelCoordinator.write_witness(self, value) -> None` | method | 1392 | (no docstring) |
-| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 1403 | (no docstring) |
-| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 1409 | Advance only an authenticated one-commit interruption, without erasing holds. |
-| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification) -> None` | method | 1433 | Persist the approved packet and exact purpose at the trusted owner boundary. |
-| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 1447 | (no docstring) |
-| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 1459 | Only the coordinator's owner channel may select or readmit a pin. |
-| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 1486 | (no docstring) |
-| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 1503 | (no docstring) |
-| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 1511 | (no docstring) |
-| `panel_check(state, admission, packet, qualification) -> None` | function | 1516 | (no docstring) |
-| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 1612 | (no docstring) |
-| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1619 | (no docstring) |
-| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1630 | (no docstring) |
-| `panel_answer(packet, raw) -> bool` | function | 1637 | (no docstring) |
-| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 1660 | (no docstring) |
-| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 1686 | (no docstring) |
-| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 1769 | (no docstring) |
-| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose) -> PanelGateEvidence` | function | 1795 | Return a gate-bearing result only while every admitted generation is current. |
-| `panel_api_request(projection, seat) -> bytes` | function | 1820 | Build a single-content, tool-free API request for the pinned endpoint. |
-| `panel_api_effort_contract(pin) -> str` | function | 1837 | Bind the accepted cap contract to the exact provider controls and backend. |
-| `panel_api_transport(pin) -> PanelTransport` | function | 1845 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
-| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 1917 | Check the CLI's actual serialized request before it can reach the provider. |
-| `PanelWireAdmission` | class | 1967 | Forward one exact, independently approved request, including on CLI retry. |
-| `PanelWireAdmission.close(self) -> None` | method | 1981 | (no docstring) |
-| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 1985 | (no docstring) |
-| `panel_wire_gateway(admission, forward)` | function | 2000 | Expose the one-use validator on an ephemeral, private loopback URL. |
-| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2055 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
-| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2087 | Limit files and exec to the runtime and egress to a single local gateway. |
-| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2115 | (no docstring) |
-| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2129 | (no docstring) |
-| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2142 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
-| `panel_synthesis(report, clusters) -> dict` | function | 2218 | Validate citations and derive the summary labels and coverage from retained answers. |
-| `current_panel_report(coordinator, round_id) -> dict` | function | 2272 | Read a finalized round from the authoritative coordinator. |
-| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 2285 | (no docstring) |
-| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 2292 | Derive a caller's frozen input from its brief and the current named revisions. |
-| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose) -> dict` | function | 2328 | (no docstring) |
-| `cmd_panel_caller(args, settings) -> int` | function | 2340 | (no docstring) |
-| `cmd_panel_synthesis(args, settings) -> int` | function | 2354 | (no docstring) |
-| `rounds(paths) -> list[Path]` | function | 2366 | (no docstring) |
-| `alive(pid) -> bool` | function | 2378 | (no docstring) |
-| `run_state(run) -> str` | function | 2386 | (no docstring) |
-| `split_row(line) -> list[str]` | function | 2393 | The cells of a table row, with or without its outer pipes. |
-| `ledger_rows(text) -> list[dict]` | function | 2401 | The rows of the findings table: from its Id header to the next heading or table, |
-| `says_none(text) -> bool` | function | 2426 | (no docstring) |
-| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 2430 | (no docstring) |
-| `cmd_status(args, settings) -> int` | function | 2470 | (no docstring) |
-| `run_gh(args) -> str` | function | 2547 | (no docstring) |
-| `pr_view(number) -> dict` | function | 2557 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 2563 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 2609 | (no docstring) |
-| `main(argv) -> int` | function | 2639 | (no docstring) |
+| `Stop` | class(Exception) | 199 | The command cannot run; exit 2 with this message. |
+| `load_settings(path, *, defaults, historical) -> dict` | function | 203 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
+| `load_runtime_settings(root, *, historical) -> dict` | function | 250 | (no docstring) |
+| `require_legacy_review(settings) -> None` | function | 263 | (no docstring) |
+| `now(precise) -> str` | function | 268 | (no docstring) |
+| `sha256(path) -> str` | function | 273 | (no docstring) |
+| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 277 | (no docstring) |
+| `repo_root() -> Path` | function | 282 | (no docstring) |
+| `looks_secret(path) -> bool` | function | 290 | (no docstring) |
+| `write_json(path, data) -> None` | function | 294 | (no docstring) |
+| `read_json(path) -> dict` | function | 300 | (no docstring) |
+| `shown(root, path) -> str` | function | 304 | A path as a brief names it: relative to the repository when inside it. |
+| `unquote(path) -> str` | function | 312 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
+| `strip_prefix(path) -> str` | function | 332 | (no docstring) |
+| `header_paths(line) -> list[str]` | function | 336 | Both paths of a 'diff --git' line, quoted or not. |
+| `split_diff(text) -> list[tuple[list[str], str]]` | function | 349 | (paths, block) for each file of a unified git diff. The paths come from the block's |
+| `without_secrets(text) -> tuple[str, list[str]]` | function | 374 | The diff without any block that names a credential file on either side, and every |
+| `cmd_brief(args, settings) -> int` | function | 388 | (no docstring) |
+| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 507 | (no docstring) |
+| `ledger_text(out) -> str` | function | 575 | (no docstring) |
+| `load_brief(path) -> tuple[Path, dict]` | function | 594 | (no docstring) |
+| `changed_files(root, out, brief) -> list[str]` | function | 602 | (no docstring) |
+| `pick_reviewer(args, settings) -> str` | function | 613 | (no docstring) |
+| `cmd_reviewer(args, settings) -> int` | function | 627 | Print the effective reviewer role without starting a reviewer. |
+| `command(name, settings) -> tuple[list[str], str]` | function | 642 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
+| `preconditions(name) -> list[str]` | function | 671 | (no docstring) |
+| `cmd_run(args, settings) -> int` | function | 682 | (no docstring) |
+| `reviewer_command(argv, root, journal, run, sink, log)` | function | 743 | (no docstring) |
+| `bound_packet(root, out, brief) -> str` | function | 768 | The model must receive the represented question, claims, and file inventory. |
+| `review_packet(root, brief) -> str` | function | 782 | Read only allowlisted text and require that its bytes still match the brief. |
+| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 809 | Keep provider credentials and packets on the configured endpoint. |
+| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 812 | (no docstring) |
+| `api_review(run, packet) -> str` | function | 816 | (no docstring) |
+| `kimi_profile(scratch, packet, env) -> Path` | function | 839 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
+| `unique_json_fields(fields)` | function | 893 | (no docstring) |
+| `agy_json(raw)` | function | 900 | (no docstring) |
+| `agy_home(home) -> None` | function | 907 | Allow only stock policy under the active Antigravity CLI configuration roots. |
+| `agy_profile(scratch) -> None` | function | 953 | Give both launch recipes the same packet-only agent. |
+| `terminal_verdict(text) -> str` | function | 991 | (no docstring) |
+| `agy_result(run, output, *, require_agent) -> str` | function | 995 | Validate one complete, action-free Antigravity conversation. |
+| `kimi_result(run, home, output) -> str` | function | 1037 | (no docstring) |
+| `packet_cli_review(run, packet) -> str` | function | 1058 | (no docstring) |
+| `packet_review(root, out, run, brief) -> None` | function | 1107 | (no docstring) |
+| `watch(root, out, journal) -> int` | function | 1126 | (no docstring) |
+| `panel_json(value) -> bytes` | function | 1184 | (no docstring) |
+| `panel_digest(value) -> str` | function | 1189 | (no docstring) |
+| `PanelRefusal` | class(Stop) | 1193 | Stable refusal reason, optionally tied to one roster seat. |
+| `FrozenPacket` | class(NamedTuple) | 1202 | (no docstring) |
+| `FrozenPacket.verify(self) -> None` | method | 1211 | (no docstring) |
+| `panel_answer_contract(contract) -> bytes` | function | 1227 | (no docstring) |
+| `panel_answer_instruction(contract) -> str` | function | 1246 | (no docstring) |
+| `panel_subject(root, inventory) -> None` | function | 1255 | (no docstring) |
+| `freeze_panel_packet(root, round_dir, brief) -> FrozenPacket` | function | 1271 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
+| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1314 | (no docstring) |
+| `RoutePin` | class(NamedTuple) | 1324 | (no docstring) |
+| `RoutePin.driver(self) -> str` | method | 1339 | A replacement can reuse a native CLI while preserving the seat's history. |
+| `RoutePin.effort(self, profile) -> str` | method | 1343 | (no docstring) |
+| `RoutePin.digest(self) -> str` | method | 1348 | (no docstring) |
+| `RoutePin.validate(self) -> None` | method | 1356 | (no docstring) |
+| `PanelRecipient` | class(NamedTuple) | 1371 | (no docstring) |
+| `PanelAuthorization` | class(NamedTuple) | 1382 | (no docstring) |
+| `QualificationAuthorization` | class(NamedTuple) | 1391 | (no docstring) |
+| `SeatAdmission` | class(NamedTuple) | 1400 | (no docstring) |
+| `PanelSeatOutcome` | class(NamedTuple) | 1410 | (no docstring) |
+| `PreflightResult` | class(NamedTuple) | 1416 | (no docstring) |
+| `PanelTransport` | class(NamedTuple) | 1421 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
+| `PanelProjection` | class(NamedTuple) | 1430 | (no docstring) |
+| `PanelGateEvidence` | class(NamedTuple) | 1440 | (no docstring) |
+| `PanelResponse` | class(NamedTuple) | 1448 | (no docstring) |
+| `PanelCoordinator` | class | 1460 | Serialize one project's admissions and seat holds with a separate rollback witness. |
+| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 1472 | (no docstring) |
+| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 1512 | (no docstring) |
+| `PanelCoordinator.write_witness(self, value) -> None` | method | 1515 | (no docstring) |
+| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 1526 | (no docstring) |
+| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 1532 | Advance only an authenticated one-commit interruption, without erasing holds. |
+| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification) -> None` | method | 1556 | Persist the approved packet and exact purpose at the trusted owner boundary. |
+| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 1570 | (no docstring) |
+| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 1582 | Only the coordinator's owner channel may select or readmit a pin. |
+| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 1609 | (no docstring) |
+| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 1626 | (no docstring) |
+| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 1634 | (no docstring) |
+| `panel_check(state, admission, packet, qualification) -> None` | function | 1639 | (no docstring) |
+| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 1735 | (no docstring) |
+| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1742 | (no docstring) |
+| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1753 | (no docstring) |
+| `panel_answer(packet, raw) -> bool` | function | 1760 | (no docstring) |
+| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 1783 | (no docstring) |
+| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 1809 | (no docstring) |
+| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 1892 | (no docstring) |
+| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose) -> PanelGateEvidence` | function | 1918 | Return a gate-bearing result only while every admitted generation is current. |
+| `panel_api_request(projection, seat) -> bytes` | function | 1943 | Build a single-content, tool-free API request for the pinned endpoint. |
+| `panel_api_effort_contract(pin) -> str` | function | 1960 | Bind the accepted cap contract to the exact provider controls and backend. |
+| `panel_api_transport(pin) -> PanelTransport` | function | 1968 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
+| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2040 | Check the CLI's actual serialized request before it can reach the provider. |
+| `PanelWireAdmission` | class | 2084 | Forward one exact, independently approved request, including on CLI retry. |
+| `PanelWireAdmission.close(self) -> None` | method | 2098 | (no docstring) |
+| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2102 | (no docstring) |
+| `panel_wire_gateway(admission, forward)` | function | 2117 | Expose the one-use validator on an ephemeral, private loopback URL. |
+| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2172 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
+| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2201 | Limit files and exec to the runtime and egress to a single local gateway. |
+| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2229 | (no docstring) |
+| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2243 | (no docstring) |
+| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2256 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
+| `panel_synthesis(report, clusters) -> dict` | function | 2332 | Validate citations and derive the summary labels and coverage from retained answers. |
+| `current_panel_report(coordinator, round_id) -> dict` | function | 2386 | Read a finalized round from the authoritative coordinator. |
+| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 2399 | (no docstring) |
+| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 2406 | Derive a caller's frozen input from its brief and the current named revisions. |
+| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose) -> dict` | function | 2442 | (no docstring) |
+| `cmd_panel_caller(args, settings) -> int` | function | 2454 | (no docstring) |
+| `cmd_panel_synthesis(args, settings) -> int` | function | 2468 | (no docstring) |
+| `rounds(paths) -> list[Path]` | function | 2480 | (no docstring) |
+| `alive(pid) -> bool` | function | 2492 | (no docstring) |
+| `run_state(run) -> str` | function | 2500 | (no docstring) |
+| `split_row(line) -> list[str]` | function | 2507 | The cells of a table row, with or without its outer pipes. |
+| `ledger_rows(text) -> list[dict]` | function | 2515 | The rows of the findings table: from its Id header to the next heading or table, |
+| `says_none(text) -> bool` | function | 2540 | (no docstring) |
+| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 2544 | (no docstring) |
+| `cmd_status(args, settings) -> int` | function | 2584 | (no docstring) |
+| `run_gh(args) -> str` | function | 2661 | (no docstring) |
+| `pr_view(number) -> dict` | function | 2671 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 2677 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 2723 | (no docstring) |
+| `main(argv) -> int` | function | 2753 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
 Components: phase.coder_pool
@@ -1219,124 +1224,129 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | --- | --- | --- | --- |
 | `plugin_root(script)` | function | 87 | The plugin install that holds this script, or None. A plugin keeps it in |
 | `checkout_root(start) -> Path` | function | 96 | Find the repository containing a path, or use the path outside Git. |
-| `Stop` | class(Exception) | 192 | The command cannot run; exit 2 with this message. |
-| `load_settings(path, *, defaults) -> dict` | function | 196 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
-| `load_runtime_settings(root) -> dict` | function | 236 | (no docstring) |
-| `require_legacy_review(settings) -> None` | function | 249 | (no docstring) |
-| `now(precise) -> str` | function | 254 | (no docstring) |
-| `sha256(path) -> str` | function | 259 | (no docstring) |
-| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 263 | (no docstring) |
-| `repo_root() -> Path` | function | 268 | (no docstring) |
-| `looks_secret(path) -> bool` | function | 276 | (no docstring) |
-| `write_json(path, data) -> None` | function | 280 | (no docstring) |
-| `read_json(path) -> dict` | function | 286 | (no docstring) |
-| `shown(root, path) -> str` | function | 290 | A path as a brief names it: relative to the repository when inside it. |
-| `unquote(path) -> str` | function | 298 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
-| `strip_prefix(path) -> str` | function | 318 | (no docstring) |
-| `header_paths(line) -> list[str]` | function | 322 | Both paths of a 'diff --git' line, quoted or not. |
-| `split_diff(text) -> list[tuple[list[str], str]]` | function | 335 | (paths, block) for each file of a unified git diff. The paths come from the block's |
-| `without_secrets(text) -> tuple[str, list[str]]` | function | 360 | The diff without any block that names a credential file on either side, and every |
-| `cmd_brief(args, settings) -> int` | function | 374 | (no docstring) |
-| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 493 | (no docstring) |
-| `ledger_text(out) -> str` | function | 561 | (no docstring) |
-| `load_brief(path) -> tuple[Path, dict]` | function | 580 | (no docstring) |
-| `changed_files(root, out, brief) -> list[str]` | function | 588 | (no docstring) |
-| `pick_reviewer(args, settings) -> str` | function | 599 | (no docstring) |
-| `cmd_reviewer(args, settings) -> int` | function | 613 | Print the effective reviewer role without starting a reviewer. |
-| `command(name, settings) -> tuple[list[str], str]` | function | 628 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
-| `preconditions(name) -> list[str]` | function | 651 | (no docstring) |
-| `cmd_run(args, settings) -> int` | function | 662 | (no docstring) |
-| `reviewer_command(argv, root, journal, run, sink, log)` | function | 723 | (no docstring) |
-| `bound_packet(root, out, brief) -> str` | function | 748 | The model must receive the represented question, claims, and file inventory. |
-| `review_packet(root, brief) -> str` | function | 762 | Read only allowlisted text and require that its bytes still match the brief. |
-| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 789 | Keep provider credentials and packets on the configured endpoint. |
-| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 792 | (no docstring) |
-| `api_review(run, packet) -> str` | function | 796 | (no docstring) |
-| `kimi_profile(scratch, packet, env) -> Path` | function | 819 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
-| `gemini_profile(scratch, env) -> None` | function | 873 | Preserve the selected auth and supply a single isolated high-thinking model. |
-| `kimi_result(run, home, output) -> str` | function | 921 | (no docstring) |
-| `packet_cli_review(run, packet) -> str` | function | 942 | (no docstring) |
-| `packet_review(root, out, run, brief) -> None` | function | 986 | (no docstring) |
-| `watch(root, out, journal) -> int` | function | 1006 | (no docstring) |
-| `panel_json(value) -> bytes` | function | 1062 | (no docstring) |
-| `panel_digest(value) -> str` | function | 1067 | (no docstring) |
-| `PanelRefusal` | class(Stop) | 1071 | Stable refusal reason, optionally tied to one roster seat. |
-| `FrozenPacket` | class(NamedTuple) | 1080 | (no docstring) |
-| `FrozenPacket.verify(self) -> None` | method | 1089 | (no docstring) |
-| `panel_answer_contract(contract) -> bytes` | function | 1105 | (no docstring) |
-| `panel_answer_instruction(contract) -> str` | function | 1124 | (no docstring) |
-| `panel_subject(root, inventory) -> None` | function | 1133 | (no docstring) |
-| `freeze_panel_packet(root, round_dir, brief) -> FrozenPacket` | function | 1149 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
-| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1192 | (no docstring) |
-| `RoutePin` | class(NamedTuple) | 1202 | (no docstring) |
-| `RoutePin.driver(self) -> str` | method | 1217 | A replacement can reuse a native CLI while preserving the seat's history. |
-| `RoutePin.effort(self, profile) -> str` | method | 1221 | (no docstring) |
-| `RoutePin.digest(self) -> str` | method | 1226 | (no docstring) |
-| `RoutePin.validate(self) -> None` | method | 1234 | (no docstring) |
-| `PanelRecipient` | class(NamedTuple) | 1248 | (no docstring) |
-| `PanelAuthorization` | class(NamedTuple) | 1259 | (no docstring) |
-| `QualificationAuthorization` | class(NamedTuple) | 1268 | (no docstring) |
-| `SeatAdmission` | class(NamedTuple) | 1277 | (no docstring) |
-| `PanelSeatOutcome` | class(NamedTuple) | 1287 | (no docstring) |
-| `PreflightResult` | class(NamedTuple) | 1293 | (no docstring) |
-| `PanelTransport` | class(NamedTuple) | 1298 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
-| `PanelProjection` | class(NamedTuple) | 1307 | (no docstring) |
-| `PanelGateEvidence` | class(NamedTuple) | 1317 | (no docstring) |
-| `PanelResponse` | class(NamedTuple) | 1325 | (no docstring) |
-| `PanelCoordinator` | class | 1337 | Serialize one project's admissions and seat holds with a separate rollback witness. |
-| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 1349 | (no docstring) |
-| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 1389 | (no docstring) |
-| `PanelCoordinator.write_witness(self, value) -> None` | method | 1392 | (no docstring) |
-| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 1403 | (no docstring) |
-| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 1409 | Advance only an authenticated one-commit interruption, without erasing holds. |
-| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification) -> None` | method | 1433 | Persist the approved packet and exact purpose at the trusted owner boundary. |
-| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 1447 | (no docstring) |
-| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 1459 | Only the coordinator's owner channel may select or readmit a pin. |
-| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 1486 | (no docstring) |
-| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 1503 | (no docstring) |
-| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 1511 | (no docstring) |
-| `panel_check(state, admission, packet, qualification) -> None` | function | 1516 | (no docstring) |
-| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 1612 | (no docstring) |
-| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1619 | (no docstring) |
-| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1630 | (no docstring) |
-| `panel_answer(packet, raw) -> bool` | function | 1637 | (no docstring) |
-| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 1660 | (no docstring) |
-| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 1686 | (no docstring) |
-| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 1769 | (no docstring) |
-| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose) -> PanelGateEvidence` | function | 1795 | Return a gate-bearing result only while every admitted generation is current. |
-| `panel_api_request(projection, seat) -> bytes` | function | 1820 | Build a single-content, tool-free API request for the pinned endpoint. |
-| `panel_api_effort_contract(pin) -> str` | function | 1837 | Bind the accepted cap contract to the exact provider controls and backend. |
-| `panel_api_transport(pin) -> PanelTransport` | function | 1845 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
-| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 1917 | Check the CLI's actual serialized request before it can reach the provider. |
-| `PanelWireAdmission` | class | 1967 | Forward one exact, independently approved request, including on CLI retry. |
-| `PanelWireAdmission.close(self) -> None` | method | 1981 | (no docstring) |
-| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 1985 | (no docstring) |
-| `panel_wire_gateway(admission, forward)` | function | 2000 | Expose the one-use validator on an ephemeral, private loopback URL. |
-| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2055 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
-| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2087 | Limit files and exec to the runtime and egress to a single local gateway. |
-| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2115 | (no docstring) |
-| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2129 | (no docstring) |
-| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2142 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
-| `panel_synthesis(report, clusters) -> dict` | function | 2218 | Validate citations and derive the summary labels and coverage from retained answers. |
-| `current_panel_report(coordinator, round_id) -> dict` | function | 2272 | Read a finalized round from the authoritative coordinator. |
-| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 2285 | (no docstring) |
-| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 2292 | Derive a caller's frozen input from its brief and the current named revisions. |
-| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose) -> dict` | function | 2328 | (no docstring) |
-| `cmd_panel_caller(args, settings) -> int` | function | 2340 | (no docstring) |
-| `cmd_panel_synthesis(args, settings) -> int` | function | 2354 | (no docstring) |
-| `rounds(paths) -> list[Path]` | function | 2366 | (no docstring) |
-| `alive(pid) -> bool` | function | 2378 | (no docstring) |
-| `run_state(run) -> str` | function | 2386 | (no docstring) |
-| `split_row(line) -> list[str]` | function | 2393 | The cells of a table row, with or without its outer pipes. |
-| `ledger_rows(text) -> list[dict]` | function | 2401 | The rows of the findings table: from its Id header to the next heading or table, |
-| `says_none(text) -> bool` | function | 2426 | (no docstring) |
-| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 2430 | (no docstring) |
-| `cmd_status(args, settings) -> int` | function | 2470 | (no docstring) |
-| `run_gh(args) -> str` | function | 2547 | (no docstring) |
-| `pr_view(number) -> dict` | function | 2557 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 2563 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 2609 | (no docstring) |
-| `main(argv) -> int` | function | 2639 | (no docstring) |
+| `Stop` | class(Exception) | 199 | The command cannot run; exit 2 with this message. |
+| `load_settings(path, *, defaults, historical) -> dict` | function | 203 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
+| `load_runtime_settings(root, *, historical) -> dict` | function | 250 | (no docstring) |
+| `require_legacy_review(settings) -> None` | function | 263 | (no docstring) |
+| `now(precise) -> str` | function | 268 | (no docstring) |
+| `sha256(path) -> str` | function | 273 | (no docstring) |
+| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 277 | (no docstring) |
+| `repo_root() -> Path` | function | 282 | (no docstring) |
+| `looks_secret(path) -> bool` | function | 290 | (no docstring) |
+| `write_json(path, data) -> None` | function | 294 | (no docstring) |
+| `read_json(path) -> dict` | function | 300 | (no docstring) |
+| `shown(root, path) -> str` | function | 304 | A path as a brief names it: relative to the repository when inside it. |
+| `unquote(path) -> str` | function | 312 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
+| `strip_prefix(path) -> str` | function | 332 | (no docstring) |
+| `header_paths(line) -> list[str]` | function | 336 | Both paths of a 'diff --git' line, quoted or not. |
+| `split_diff(text) -> list[tuple[list[str], str]]` | function | 349 | (paths, block) for each file of a unified git diff. The paths come from the block's |
+| `without_secrets(text) -> tuple[str, list[str]]` | function | 374 | The diff without any block that names a credential file on either side, and every |
+| `cmd_brief(args, settings) -> int` | function | 388 | (no docstring) |
+| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 507 | (no docstring) |
+| `ledger_text(out) -> str` | function | 575 | (no docstring) |
+| `load_brief(path) -> tuple[Path, dict]` | function | 594 | (no docstring) |
+| `changed_files(root, out, brief) -> list[str]` | function | 602 | (no docstring) |
+| `pick_reviewer(args, settings) -> str` | function | 613 | (no docstring) |
+| `cmd_reviewer(args, settings) -> int` | function | 627 | Print the effective reviewer role without starting a reviewer. |
+| `command(name, settings) -> tuple[list[str], str]` | function | 642 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
+| `preconditions(name) -> list[str]` | function | 671 | (no docstring) |
+| `cmd_run(args, settings) -> int` | function | 682 | (no docstring) |
+| `reviewer_command(argv, root, journal, run, sink, log)` | function | 743 | (no docstring) |
+| `bound_packet(root, out, brief) -> str` | function | 768 | The model must receive the represented question, claims, and file inventory. |
+| `review_packet(root, brief) -> str` | function | 782 | Read only allowlisted text and require that its bytes still match the brief. |
+| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 809 | Keep provider credentials and packets on the configured endpoint. |
+| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 812 | (no docstring) |
+| `api_review(run, packet) -> str` | function | 816 | (no docstring) |
+| `kimi_profile(scratch, packet, env) -> Path` | function | 839 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
+| `unique_json_fields(fields)` | function | 893 | (no docstring) |
+| `agy_json(raw)` | function | 900 | (no docstring) |
+| `agy_home(home) -> None` | function | 907 | Allow only stock policy under the active Antigravity CLI configuration roots. |
+| `agy_profile(scratch) -> None` | function | 953 | Give both launch recipes the same packet-only agent. |
+| `terminal_verdict(text) -> str` | function | 991 | (no docstring) |
+| `agy_result(run, output, *, require_agent) -> str` | function | 995 | Validate one complete, action-free Antigravity conversation. |
+| `kimi_result(run, home, output) -> str` | function | 1037 | (no docstring) |
+| `packet_cli_review(run, packet) -> str` | function | 1058 | (no docstring) |
+| `packet_review(root, out, run, brief) -> None` | function | 1107 | (no docstring) |
+| `watch(root, out, journal) -> int` | function | 1126 | (no docstring) |
+| `panel_json(value) -> bytes` | function | 1184 | (no docstring) |
+| `panel_digest(value) -> str` | function | 1189 | (no docstring) |
+| `PanelRefusal` | class(Stop) | 1193 | Stable refusal reason, optionally tied to one roster seat. |
+| `FrozenPacket` | class(NamedTuple) | 1202 | (no docstring) |
+| `FrozenPacket.verify(self) -> None` | method | 1211 | (no docstring) |
+| `panel_answer_contract(contract) -> bytes` | function | 1227 | (no docstring) |
+| `panel_answer_instruction(contract) -> str` | function | 1246 | (no docstring) |
+| `panel_subject(root, inventory) -> None` | function | 1255 | (no docstring) |
+| `freeze_panel_packet(root, round_dir, brief) -> FrozenPacket` | function | 1271 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
+| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1314 | (no docstring) |
+| `RoutePin` | class(NamedTuple) | 1324 | (no docstring) |
+| `RoutePin.driver(self) -> str` | method | 1339 | A replacement can reuse a native CLI while preserving the seat's history. |
+| `RoutePin.effort(self, profile) -> str` | method | 1343 | (no docstring) |
+| `RoutePin.digest(self) -> str` | method | 1348 | (no docstring) |
+| `RoutePin.validate(self) -> None` | method | 1356 | (no docstring) |
+| `PanelRecipient` | class(NamedTuple) | 1371 | (no docstring) |
+| `PanelAuthorization` | class(NamedTuple) | 1382 | (no docstring) |
+| `QualificationAuthorization` | class(NamedTuple) | 1391 | (no docstring) |
+| `SeatAdmission` | class(NamedTuple) | 1400 | (no docstring) |
+| `PanelSeatOutcome` | class(NamedTuple) | 1410 | (no docstring) |
+| `PreflightResult` | class(NamedTuple) | 1416 | (no docstring) |
+| `PanelTransport` | class(NamedTuple) | 1421 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
+| `PanelProjection` | class(NamedTuple) | 1430 | (no docstring) |
+| `PanelGateEvidence` | class(NamedTuple) | 1440 | (no docstring) |
+| `PanelResponse` | class(NamedTuple) | 1448 | (no docstring) |
+| `PanelCoordinator` | class | 1460 | Serialize one project's admissions and seat holds with a separate rollback witness. |
+| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 1472 | (no docstring) |
+| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 1512 | (no docstring) |
+| `PanelCoordinator.write_witness(self, value) -> None` | method | 1515 | (no docstring) |
+| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 1526 | (no docstring) |
+| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 1532 | Advance only an authenticated one-commit interruption, without erasing holds. |
+| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification) -> None` | method | 1556 | Persist the approved packet and exact purpose at the trusted owner boundary. |
+| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 1570 | (no docstring) |
+| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 1582 | Only the coordinator's owner channel may select or readmit a pin. |
+| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 1609 | (no docstring) |
+| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 1626 | (no docstring) |
+| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 1634 | (no docstring) |
+| `panel_check(state, admission, packet, qualification) -> None` | function | 1639 | (no docstring) |
+| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 1735 | (no docstring) |
+| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1742 | (no docstring) |
+| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1753 | (no docstring) |
+| `panel_answer(packet, raw) -> bool` | function | 1760 | (no docstring) |
+| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 1783 | (no docstring) |
+| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 1809 | (no docstring) |
+| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 1892 | (no docstring) |
+| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose) -> PanelGateEvidence` | function | 1918 | Return a gate-bearing result only while every admitted generation is current. |
+| `panel_api_request(projection, seat) -> bytes` | function | 1943 | Build a single-content, tool-free API request for the pinned endpoint. |
+| `panel_api_effort_contract(pin) -> str` | function | 1960 | Bind the accepted cap contract to the exact provider controls and backend. |
+| `panel_api_transport(pin) -> PanelTransport` | function | 1968 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
+| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2040 | Check the CLI's actual serialized request before it can reach the provider. |
+| `PanelWireAdmission` | class | 2084 | Forward one exact, independently approved request, including on CLI retry. |
+| `PanelWireAdmission.close(self) -> None` | method | 2098 | (no docstring) |
+| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2102 | (no docstring) |
+| `panel_wire_gateway(admission, forward)` | function | 2117 | Expose the one-use validator on an ephemeral, private loopback URL. |
+| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2172 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
+| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2201 | Limit files and exec to the runtime and egress to a single local gateway. |
+| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2229 | (no docstring) |
+| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2243 | (no docstring) |
+| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2256 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
+| `panel_synthesis(report, clusters) -> dict` | function | 2332 | Validate citations and derive the summary labels and coverage from retained answers. |
+| `current_panel_report(coordinator, round_id) -> dict` | function | 2386 | Read a finalized round from the authoritative coordinator. |
+| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 2399 | (no docstring) |
+| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 2406 | Derive a caller's frozen input from its brief and the current named revisions. |
+| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose) -> dict` | function | 2442 | (no docstring) |
+| `cmd_panel_caller(args, settings) -> int` | function | 2454 | (no docstring) |
+| `cmd_panel_synthesis(args, settings) -> int` | function | 2468 | (no docstring) |
+| `rounds(paths) -> list[Path]` | function | 2480 | (no docstring) |
+| `alive(pid) -> bool` | function | 2492 | (no docstring) |
+| `run_state(run) -> str` | function | 2500 | (no docstring) |
+| `split_row(line) -> list[str]` | function | 2507 | The cells of a table row, with or without its outer pipes. |
+| `ledger_rows(text) -> list[dict]` | function | 2515 | The rows of the findings table: from its Id header to the next heading or table, |
+| `says_none(text) -> bool` | function | 2540 | (no docstring) |
+| `ledger_problems(root, out, finished) -> tuple[list[dict], list[str]]` | function | 2544 | (no docstring) |
+| `cmd_status(args, settings) -> int` | function | 2584 | (no docstring) |
+| `run_gh(args) -> str` | function | 2661 | (no docstring) |
+| `pr_view(number) -> dict` | function | 2671 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 2677 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 2723 | (no docstring) |
+| `main(argv) -> int` | function | 2753 | (no docstring) |
 
 ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
 Components: phase.test_selection

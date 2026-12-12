@@ -12,7 +12,7 @@ checkout's. Only coders found on PATH are kept, and with none left the pool is t
 Claude Code coder when ``claude`` is on PATH, and empty otherwise (read the warnings).
 
     [roles]
-    coders = ["codex", "gemini"]     # tool or tool/model, in preference order
+    coders = ["codex", "agy"]     # tool or tool/model, in preference order
 
     [parallel]
     max_tracks = 4
@@ -97,7 +97,7 @@ TEAM_CONFIG = SETTINGS["team_config"]
 LOCAL_CONFIG = SETTINGS["local_config"]
 
 # The coders references/implement.md has a command line for.
-KNOWN_TOOLS = ("claude", "codex", "gemini", "qwen", "kimi")
+KNOWN_TOOLS = ("claude", "codex", "agy", "qwen", "kimi")
 FALLBACK_TOOL = "claude"
 # What a project gets when neither file names a coder or a limit.
 DEFAULT_CODERS = ["codex"]

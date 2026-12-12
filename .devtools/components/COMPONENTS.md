@@ -25,9 +25,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - advance phase: phase.state
 - after_apply: sync.copies
 - agent versions: coders.attribution
+- agy coder: phase.coder_pool
+- agy handoff: handoff.notes
+- agy version and update: coders.attribution
 - allow baseline: components.index
 - allowlist: phase.codex_gate
 - also_runs: components.index
+- antigravity cli coder: phase.coder_pool
 - api equivalent provider token pricing: coders.usage
 - apply sync: sync.copies
 - architecture ontology: components.ontology
@@ -145,7 +149,6 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - free space before and after: cleanup.scan
 - fresh clone: commits.install
 - gate problems: phase.state
-- gemini coder: phase.coder_pool
 - generate index: components.index
 - generate plugins folder: plugins.build
 - git archive: sync.copies
@@ -410,7 +413,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### coders.attribution
 - does: Stamp coder trailers from explicit or model-selected pool entries, check commits for attribution, count lines at HEAD, and report repairs and rewrites by coder or component, ask when agent versions are due for confirmation, record coding rounds, verify their task commits, and run and compare isolated secondary trials (coders_tool.py)
-- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits, select pool model, reserve trial, import trial result, compare trials
+- verbs: stamp coder, check commit attribution, lines by coder, inferred co-author, report repairs, report rewrites, agent versions, version cadence, record rounds, check task commits, select pool model, reserve trial, import trial result, compare trials, agy version and update
 - status: canonical
 - modules: skills/coders/scripts/coders_tool.py
 - uses: (none)
@@ -572,7 +575,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### handoff.notes
 - does: Hand a branch to another assistant, developer or machine: write the note with a snapshot of the checkout, check what would be lost at its hand-off level, list ignored files by kind, carry or pull them, show a note and its findings, list the notes on local and origin branches; on arrival takeover and doctor say whether this checkout is ready (handoff.py) The writer binds a byte-preserving inventory to the note. The receiver checks it and reports optional verified prose and GND findings.. Doctor reports installation of the commit checks in projects that take them, including an observed hook at a custom sync destination Inspect a Python safety checkpoint and report a replay command without running product tests. Normalize relative receipt keys and origins before verifying delivered checker digests, and reject ambiguous keys.
-- verbs: hand off, handoff note, take over, takeover ready, continue on another machine, switch assistant, carry ignored files, pull ignored files, what would be lost, list handoffs, doctor, snapshot of the checkout, key files, ignored inventory, hand-off level, show note, secret in note, slash commands in note, paused phase, rsync over ssh, tracked files never replaced
+- verbs: hand off, handoff note, take over, takeover ready, continue on another machine, switch assistant, carry ignored files, pull ignored files, what would be lost, list handoffs, doctor, snapshot of the checkout, key files, ignored inventory, hand-off level, show note, secret in note, slash commands in note, paused phase, rsync over ssh, tracked files never replaced, agy handoff
 - status: canonical
 - modules: skills/dev-handoff/scripts/handoff.py
 - uses: (none)
@@ -600,7 +603,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 ## The milestone workflow
 
 ### review.rounds
-- does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only, Claude Code in plan mode, or a packet-only review through Kimi, GLM, Qwen, Gemini, or DeepSeek, with configured effort limits and provider identity evidence, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py) Phase 1 also freezes an immutable panel packet, validates one-use admission and evidence, and records seat-wide safety holds with a rollback witness. Bounded panel scheduling and citation-checked advisory synthesis share the same reviewed packets and outcome records. Panel preparation and gate reads bind the caller, current checkout, purpose, and packet identity; required projects disable legacy dispatch and evidence. Project settings select panel mode, and gate reads take a shared lock on the coordinator. Dedup panel answers can identify the reviewed packet by its embedded identifier or file digest.
+- does: Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only, Claude Code in plan mode, or a packet-only review through Kimi, GLM, Qwen, Antigravity CLI (agy), or DeepSeek, with configured effort limits and provider identity evidence, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py) Phase 1 also freezes an immutable panel packet, validates one-use admission and evidence, and records seat-wide safety holds with a rollback witness. Bounded panel scheduling and citation-checked advisory synthesis share the same reviewed packets and outcome records. Panel preparation and gate reads bind the caller, current checkout, purpose, and packet identity; required projects disable legacy dispatch and evidence. Project settings select panel mode, and gate reads take a shared lock on the coordinator. Dedup panel answers can identify the reviewed packet by its embedded identifier or file digest.
 - verbs: independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples
 - status: canonical
 - modules: skills/milestone/process-phase/scripts/review_tool.py, skills/phase/process-phase/scripts/review_tool.py
@@ -630,7 +633,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### phase.coder_pool
 - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
-- verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, gemini coder, qwen coder, kimi coder, claude fallback, trial policy, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib
+- verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, agy coder, qwen coder, kimi coder, claude fallback, trial policy, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib, Antigravity CLI coder
 - status: canonical
 - modules: skills/phase/process-phase/scripts/coder_pool.py
 - uses: (none)
@@ -693,4 +696,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: phase.state -> phase.coder_pool
 - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
-- reread: 2026-12-11. Wave reviews can use either identifier for the exact published packet.
+- reread: 2026-12-11. Antigravity CLI counts toward effective_tracks under the existing per-account limit.
