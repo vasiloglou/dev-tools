@@ -2388,6 +2388,23 @@
         "stdout": ""
       }
     },
+    "178ccec8b7fa79f64bfd462949920e3a954fc11ea8cc295bf2b4ee6dcfa84ce7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Check both generated plugin trees against main 9d289256 and 0.1.110 after the four PR 135 guard and guidance repairs.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1796da72ec7256d53f29770dcce7ef9f6fe9bae00f4b96daba95724173df30e9": {
       "base": {
         "argv": [
