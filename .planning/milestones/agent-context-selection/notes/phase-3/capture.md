@@ -6,3 +6,4 @@ Development uses the private Codex App Server controller and the released usage_
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
 | Offline runner | 0.177.3 gpt-6.2-sol | 0 / 0 / 0 | 106 | 97,826 | 11,019,264 | 0 | 46,369 | 17,106 | none |
 | Client preflight repairs | 0.177.3 gpt-6.2-sol | 0 / 0 / 0 | 17 | 41,907 | 804,224 | 0 | 7,812 | 1,726 | none |
+| Pilot retirement | 0.177.3 gpt-6.2-sol | 0 / 0 / 0 | 12 | 50,937 | 410,624 | 0 | 5,130 | 748 | none |

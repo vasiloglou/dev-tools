@@ -1156,7 +1156,7 @@ def available(root: Path) -> list[dict]:
     return sorted(notes.values(), key=lambda n: (n["updated"], n["branch"]), reverse=True)
 
 
-def read_inventory(path: Path, snapshot: str, *, data: bytes | None = None) -> tuple[list[dict], str, str]:
+def read_inventory(path: Path, snapshot: str) -> tuple[list[dict], str, str]:
     """Return a fully validated inventory, recorded commit, and any reason it is unavailable."""
     records = [line for line in snapshot.split("\n") if line.startswith(META_PREFIX)]
     if len(records) != 1:
@@ -1171,12 +1171,12 @@ def read_inventory(path: Path, snapshot: str, *, data: bytes | None = None) -> t
         companion = path.with_suffix(".inventory.json")
         if not isinstance(meta, dict) or meta.get("name") != companion.name:
             raise ValueError("inventory filename differs")
-        if data is None and (companion.is_symlink() or not companion.is_file()):
+        if companion.is_symlink() or not companion.is_file():
             raise ValueError("inventory companion is missing or not a regular file")
         head = meta.get("head")
         if not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{4,64}", head):
             raise ValueError("invalid inventory commit")
-        data = companion.read_bytes() if data is None else data
+        data = companion.read_bytes()
         if hashlib.sha256(data).hexdigest() != meta.get("sha256"):
             if b"\r\n" in data and hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() == meta.get("sha256"):
                 raise ValueError("CRLF conversion in the inventory; check Git eol attributes")
@@ -1337,11 +1337,6 @@ def takeover(root: Path, *, home: Path | None = None) -> dict:
     step. ``ready`` is true when nothing major stands between this checkout and the work.
     """
     branch = current_branch(root)
-    return _takeover_report(root, branch, home=home)
-
-
-def _takeover_report(root: Path, branch: str, *, home: Path | None = None,
-                     note_bytes: bytes | None = None, inventory_bytes: bytes | None = None) -> dict:
     path = note_path(root, branch)
     rows = doctor(root, home=home, passive=True)
     report: dict = {
@@ -1360,11 +1355,10 @@ def _takeover_report(root: Path, branch: str, *, home: Path | None = None,
         "blocking": [],
         "ready": False,
     }
-    if note_bytes is None:
-        if not path.is_file():
-            report["available"] = available(root)
-            return report
-        note_bytes = path.read_bytes()
+    if not path.is_file():
+        report["available"] = available(root)
+        return report
+    note_bytes = path.read_bytes()
     raw = note_bytes.decode("utf-8")
     text = _redact(raw)
     report["note"] = _relative(path, root)
@@ -1374,7 +1368,7 @@ def _takeover_report(root: Path, branch: str, *, home: Path | None = None,
     # looks like a key is redacted only where the report prints it.
     snap = raw.split(SNAPSHOT_START, 1)[-1]
     snap = (_split_end(snap) or (snap, ""))[0]
-    entries, head, problem = read_inventory(path, snap, data=inventory_bytes)
+    entries, head, problem = read_inventory(path, snap)
     report["inventory_error"] = problem
     if problem:
         cut = None if any(line.startswith(META_PREFIX) for line in snap.split("\n")) else _CUT.search(snap)
@@ -1412,222 +1406,6 @@ def _takeover_report(root: Path, branch: str, *, home: Path | None = None,
         and bool(report["next_step"]) and FILL not in report["next_step"]
     )
     return report
-
-
-class _ContextError(HandoffError):
-    """A context refusal whose message is safe to print."""
-
-
-_CONTEXT_FIELDS = {"version", "branch", "head", "note_sha256", "entries", "current"}
-_CONTEXT_KINDS = frozenset("goal ruling obligation job failure finding revision gate action status".split())
-_CONTEXT_EVENT = {"id", "scope", "kind", "path", "digest", "text"}
-_CONTEXT_DIGEST = re.compile(r"[0-9a-f]{64}")
-
-
-def _context_file(root: Path, path: Path, label: str) -> bytes:
-    """Open each component relative to its checked parent without following links."""
-    import stat
-
-    error = _ContextError(f"{label} must be a regular checkout file")
-    if os.open not in os.supports_dir_fd or not hasattr(os, "O_NOFOLLOW"):
-        raise error
-    try:
-        parts = path.relative_to(root).parts
-        if not parts or ".." in parts:
-            raise error
-        directories = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
-        parent = os.open(root, directories)
-        try:
-            for part in parts[:-1]:
-                child = os.open(part, directories, dir_fd=parent)
-                os.close(parent)
-                parent = child
-            fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
-            try:
-                if not stat.S_ISREG(os.fstat(fd).st_mode):
-                    raise error
-                with open(fd, "rb", closefd=False) as source:
-                    return source.read()
-            finally:
-                os.close(fd)
-        finally:
-            os.close(parent)
-    except (OSError, ValueError):
-        raise error from None
-
-
-def _context_object(pairs: list[tuple[str, object]]) -> dict:
-    obj = dict(pairs)
-    if len(obj) != len(pairs):
-        raise ValueError("duplicate key")
-    return obj
-
-
-def _context_source(root: Path, expected: str) -> tuple[Path, bytes, dict]:
-    branch = current_branch(root)
-    path = note_path(root, branch)
-    raw = _context_file(root, path.with_suffix(".context.json"), "context companion")
-    if hashlib.sha256(raw).hexdigest() != expected:
-        raise _ContextError("context companion digest differs from the trusted SHA-256")
-    try:
-        source = json.loads(raw.decode("utf-8"), object_pairs_hook=_context_object)
-    except (ValueError, RecursionError):
-        raise _ContextError("invalid context companion JSON") from None
-    if (not isinstance(source, dict) or source.keys() != _CONTEXT_FIELDS
-            or type(source["version"]) is not int or source["version"] != 1
-            or not isinstance(source["entries"], list) or not isinstance(source["current"], dict)):
-        raise _ContextError("invalid context companion schema")
-    note = _context_file(root, path, "note")
-    head = _git(root, "rev-parse", "--verify", "HEAD")
-    if (source["branch"] != branch or not head or source["head"] != head
-            or source["note_sha256"] != hashlib.sha256(note).hexdigest()):
-        raise _ContextError("context companion binding differs from the note, branch or HEAD")
-    return path, note, source
-
-
-def _context_label(value: object) -> bool:
-    return (isinstance(value, str) and bool(value.strip())
-            and not re.search(r"[\x00-\x1f\x7f\ud800-\udfff]", value))
-
-
-def _context_events(source: dict) -> tuple[dict, set[str]]:
-    entries, paths, latest, successors, status_roots = {}, set(), {}, {}, {}
-    for entry in source["entries"]:
-        if not isinstance(entry, dict) or not isinstance(kind := entry.get("kind"), str) or kind not in _CONTEXT_KINDS:
-            raise _ContextError("invalid context event kind")
-        required = _CONTEXT_EVENT | {"stream", "informational"} if kind == "status" else _CONTEXT_EVENT
-        if not required <= entry.keys() <= required | {"supersedes"}:
-            raise _ContextError("invalid context event fields")
-        item, scope, path, digest, evidence = (entry[key] for key in ("id", "scope", "path", "digest", "text"))
-        labels = [item, scope]
-        if kind == "status":
-            labels.append(entry["stream"])
-            if type(entry["informational"]) is not bool:
-                raise _ContextError("invalid context event informational flag")
-        if not all(map(_context_label, labels)):
-            raise _ContextError("invalid context event label")
-        if not _context_label(path) or not _inside(path) or path.endswith("/") or any(c in path for c in "\\:"):
-            raise _ContextError("invalid context evidence path")
-        if any(_context_redact(label) != label for label in (*labels, path)):
-            raise _ContextError("sensitive context event label or path")
-        if item in entries or path in paths:
-            raise _ContextError("duplicate context event ID or evidence path")
-        if not isinstance(evidence, str) or "\0" in evidence or re.search(r"[\ud800-\udfff]", evidence):
-            raise _ContextError("invalid context event text")
-        if (not isinstance(digest, str) or not _CONTEXT_DIGEST.fullmatch(digest)
-                or digest != hashlib.sha256(evidence.encode("utf-8")).hexdigest()):
-            raise _ContextError("context event evidence digest differs")
-
-        before = entry.get("supersedes")
-        if "supersedes" in entry:
-            prev = entries.get(before) if _context_label(before) else None
-            if prev is None or any(entry.get(key) != prev.get(key) for key in ("scope", "kind", "stream")):
-                raise _ContextError("invalid context supersedes link")
-        if kind == "revision":
-            if latest.get(scope) != before:
-                raise _ContextError("ambiguous context revision history")
-            latest[scope] = item
-        if kind == "status":
-            status_roots[item] = item if before is None else status_roots[before]
-            if before is not None:
-                successors.setdefault(before, []).append(item)
-        entries[item] = dict(entry, text=_context_redact_text(evidence, prose="context event text"))
-        paths.add(path)
-
-    if latest != source["current"]:
-        raise _ContextError("invalid context current bindings")
-    forked = {status_roots[before] for before, after in successors.items() if len(after) > 1}
-    hidden = {before for before, after in successors.items() if status_roots[before] not in forked
-              and entries[before]["informational"] and entries[after[0]]["informational"]}
-    return entries, hidden
-
-
-def _context_json(value: dict) -> str:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
-
-
-def _context_redact_text(text: str, *, prose: str | None = None) -> str:
-    redacted = _redact(text)
-    if "%" in text:
-        decoded = os.fsdecode(unquote_to_bytes(os.fsencode(text)))
-        decoded_redacted = os.fsdecode(unquote_to_bytes(os.fsencode(redacted)))
-        # Decoding alone can reveal a key or extend a match that ordinary redaction cut short.
-        if _redact(decoded) != decoded_redacted:
-            if prose is not None:
-                raise _ContextError(f"{prose} contains a percent-encoded key")
-            return REMOVED
-    return redacted
-
-
-def _context_redact(value):
-    if isinstance(value, str):
-        return _context_redact_text(value)
-    if isinstance(value, list):
-        return [_context_redact(item) for item in value]
-    if isinstance(value, dict):
-        return {_context_redact(key): _context_redact(item) for key, item in value.items()}
-    return value
-
-
-def _context_view(root: Path, report: dict, expected: str, budget: int | None, lookup: str | None) -> dict:
-    """Recheck the pinned history after readiness and build a full, bounded or lookup view."""
-    if not report["ready"]:
-        raise _ContextError("takeover readiness checks failed")
-    path, raw_note, source = _context_source(root, expected)
-    if report["branch"] != source["branch"]:
-        raise _ContextError("context companion binding differs from the readiness report")
-    note = raw_note.decode("utf-8")
-    raw_inventory = _context_file(root, path.with_suffix(".inventory.json"), "inventory")
-    snapshot = note.split(SNAPSHOT_START, 1)[-1]
-    snapshot = (_split_end(snapshot) or (snapshot, ""))[0]
-    _, _, problem = read_inventory(path, snapshot, data=raw_inventory)
-    if problem:
-        raise _ContextError("takeover readiness checks failed: inventory could not be verified")
-    try:
-        inventory = json.loads(raw_inventory.decode("utf-8"), object_pairs_hook=_context_object)
-        _context_json(inventory).encode("utf-8")
-    except (ValueError, RecursionError):
-        raise _ContextError("invalid context inventory JSON") from None
-    entries, hidden = _context_events(source)
-    if source["branch"] != current_branch(root) or source["head"] != _git(root, "rev-parse", "--verify", "HEAD"):
-        raise _ContextError("context companion binding changed during takeover")
-    note = _context_redact_text(note, prose="context note")
-    refs = {item: {key: entry[key] for key in ("path", "digest")} for item, entry in entries.items()}
-    if lookup is not None:
-        if lookup not in entries:
-            raise _ContextError("unknown context event ID")
-        return {"mode": "lookup", "event": entries[lookup], "reference": refs[lookup]}
-    full = dict(mode="full", note=note, inventory=_context_redact(inventory), current=source["current"],
-                references=refs, ids=list(entries), events={item: entry["text"] for item, entry in entries.items()})
-    if budget is None:
-        return full
-    ids = [item for item in entries if item not in hidden]
-    selected = dict(full, mode="selected", ids=ids, events={item: full["events"][item] for item in ids})
-    if len(_context_json(selected).encode("utf-8")) <= budget:
-        return selected
-    return dict(full, overflow="selected context exceeds the byte budget")
-
-
-def _context_report(root: Path, expected: str) -> dict:
-    """Give the ordinary readiness checks the verified note and its bound inventory."""
-    path, note, source = _context_source(root, expected)
-    inventory = _context_file(root, path.with_suffix(".inventory.json"), "inventory")
-    return _takeover_report(root, source["branch"], note_bytes=note, inventory_bytes=inventory)
-
-
-def _print_context(report: dict, context: dict, json_output: bool) -> None:
-    report = _context_redact(report)
-    if json_output:
-        rendered = _context_json(report | {"context": context})
-    else:
-        rendered = _render_takeover(report)
-        if "python_safety" in report:
-            rendered += _render_safety(report["python_safety"])
-        rendered += "\nContext: " + _context_json(context)
-    if hasattr(sys.stdout, "buffer"):
-        sys.stdout.buffer.write((rendered + "\n").encode("utf-8", "backslashreplace"))
-    else:
-        print(rendered)
 
 
 def _render_findings(findings: list[dict]) -> str:
@@ -1771,18 +1549,8 @@ def inspect_python_safety(root, target, state, checkpoint, python):
         return {"status": "unverified", "reason": "checkpoint inspection could not complete"}
 
 
-def _render_safety(safety: dict) -> str:
-    rendered = "\nPython safety: " + _one_line(safety.get("reason") or safety.get("status", "unverified"))
-    next_step = safety.get("next_command") or safety.get("next_step")
-    return rendered + "\n  " + _one_line(next_step) if next_step else rendered
-
-
 def main(argv: list[str] | None = None) -> int:
-    argv = sys.argv[1:] if argv is None else argv
-    context_flags = {"--context-sha256", "--context-bytes", "--context-id"}
-    supplied = {arg.partition("=")[0] for arg in argv if arg.startswith("--context")}
-    parser = argparse.ArgumentParser(prog="handoff.py", description=__doc__.splitlines()[0],
-                                     allow_abbrev=not supplied, exit_on_error=not supplied)
+    parser = argparse.ArgumentParser(prog="handoff.py", description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=("write", "check", "show", "doctor", "ignored", "carry",
                                             "pull", "takeover", "list"))
     parser.add_argument("--base", default=None, help="base branch (default: the project's, see the settings)")
@@ -1791,9 +1559,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--safety-state", help="takeover: original Python safety phase anchor")
     parser.add_argument("--safety-checkpoint", help="takeover: previous Python safety report")
     parser.add_argument("--safety-python", help="takeover: project test interpreter for the suggested replay")
-    parser.add_argument("--context-sha256", action="append", help="takeover: trusted SHA-256 of the context companion")
-    parser.add_argument("--context-bytes", action="append", help="takeover: byte budget for a checked context view")
-    parser.add_argument("--context-id", action="append", help="takeover: recover one event from checked history")
     parser.add_argument("--repo", default=None, help="repository root (default: this checkout)")
     parser.add_argument("--to", choices=RECEIVERS, default=None, help="write: who continues (default: any)")
     parser.add_argument("--from", dest="sender", default=None, help="write: who is leaving (default: detected)")
@@ -1813,50 +1578,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--all", action="store_true",
                         help="ignored, carry, pull: also files unchanged since the branch left the base")
     parser.add_argument("--yes", action="store_true", help="carry, pull: copy (default is a dry run)")
-    if not supplied <= context_flags:
-        parser.error("invalid context options")
-    if supplied:
-        try:
-            args, extra = parser.parse_known_args(argv)
-        except argparse.ArgumentError:
-            parser.error("invalid context options")
-        if extra:
-            parser.error("invalid context options")
-    else:
-        args = parser.parse_args(argv)
-
-    expected = budget = lookup = None
-    if supplied:
-        if args.command != "takeover":
-            parser.error("context options are allowed only with takeover")
-        if args.context_sha256 is None:
-            parser.error("a context budget or ID requires --context-sha256")
-        if args.context_bytes is not None and args.context_id is not None:
-            parser.error("--context-bytes and --context-id are mutually exclusive")
-        if any(len(values) > 1 for values in (args.context_sha256, args.context_bytes, args.context_id) if values):
-            parser.error("context options may be supplied only once")
-        expected = args.context_sha256[0]
-        if not _CONTEXT_DIGEST.fullmatch(expected):
-            parser.error("--context-sha256 needs a lowercase SHA-256 digest")
-        if args.context_bytes is not None:
-            try:
-                value = args.context_bytes[0]
-                budget = int(value) if re.fullmatch(r"[0-9]+", value) else None
-            except ValueError:
-                budget = None
-            if budget is None:
-                parser.error("--context-bytes needs a nonnegative integer")
-        if args.context_id is not None:
-            lookup = args.context_id[0]
-    try:
-        root = Path(args.repo).expanduser().resolve() if args.repo else checkout_root()
-        in_checkout = bool(_git(root, "rev-parse", "--git-dir"))
-    except (OSError, RuntimeError, ValueError):
-        if not supplied:
-            raise
-        parser.error("context requires a git checkout")
-    if not in_checkout:
-        parser.error("context requires a git checkout" if supplied else f"{root} is not a git checkout")
+    args = parser.parse_args(argv)
+    root = Path(args.repo).expanduser().resolve() if args.repo else checkout_root()
+    if not _git(root, "rev-parse", "--git-dir"):
+        parser.error(f"{root} is not a git checkout")
 
     def out(data, text: str) -> int:
         print(json.dumps(data, indent=2) if args.json else text.encode("utf-8", "backslashreplace").decode("utf-8"))
@@ -1870,27 +1595,18 @@ def main(argv: list[str] | None = None) -> int:
         notes = available(root)
         return out(notes, _render_available(notes))
     if args.command == "takeover":
-        try:
-            report = _context_report(root, expected) if expected is not None else takeover(root)
-            if args.safety_state:
-                report["python_safety"] = inspect_python_safety(
-                    root, args.safety_target or args.base or "main", args.safety_state,
-                    args.safety_checkpoint, args.safety_python)
-            if expected is not None:
-                context = _context_view(root, report, expected, budget, lookup)
-                _print_context(report, context, args.json)
-                return 0
-        except _ContextError as exc:
-            print(f"takeover context: {exc}", file=sys.stderr)
-            return 1
-        except (OSError, ValueError, RecursionError):
-            if expected is None:
-                raise
-            print("takeover context: could not read verified checkout inputs", file=sys.stderr)
-            return 1
+        report = takeover(root)
+        if args.safety_state:
+            report["python_safety"] = inspect_python_safety(
+                root, args.safety_target or args.base or "main", args.safety_state,
+                args.safety_checkpoint, args.safety_python)
         rendered = _render_takeover(report)
         if args.safety_state:
-            rendered += _render_safety(report["python_safety"])
+            safety = report["python_safety"]
+            rendered += "\nPython safety: " + _one_line(safety.get("reason") or safety.get("status", "unverified"))
+            next_step = safety.get("next_command") or safety.get("next_step")
+            if next_step:
+                rendered += "\n  " + _one_line(next_step)
         return out(report, rendered)
     if args.command == "doctor":
         rows = doctor(root)

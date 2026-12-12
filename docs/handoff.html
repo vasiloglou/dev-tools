@@ -189,16 +189,6 @@ Compare the saved result.</pre></div>
   </div>
 </div></section>
 
-<section id="verified-context"><div class="wrap narrow">
-  <h2>Try verified context at takeover</h2>
-  <p>The optional pilot reads an adjacent context companion using a SHA-256 digest supplied independently by the operator. It checks the note, inventory, branch, full checkout commit and inline evidence before returning a view.</p>
-<pre>handoff takeover --context-sha256 HEX
-handoff takeover --context-sha256 HEX --context-bytes N
-handoff takeover --context-sha256 HEX --context-id ID</pre>
-  <p>The first command returns the full verified history. A byte budget can omit superseded informational status in an explicit, unambiguous chain. It counts the compact UTF-8 JSON context including the note, inventory and all event references. If that view exceeds the budget, takeover returns the full verified history with an overflow reason.</p>
-  <p>Use the same trusted digest with an event ID to recover its text and reference. Lookup verifies the source again. Invalid or stale inputs and failed readiness checks stop the pilot. An ordinary takeover works without a context companion.</p>
-</div></section>
-
 <section><div class="wrap narrow">
   <h2>How much to hand over</h2>
   <div class="table-scroll"><table>

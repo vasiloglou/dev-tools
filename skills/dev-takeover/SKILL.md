@@ -102,16 +102,6 @@ Both can be said in plain words ("take over the cache work from the build machin
 10. **When you stop**, update the note with `dev-handoff`. Delete it in the last
     commit before the pull request.
 
-## Optional context pilot
-
-When the operator supplies a trusted companion digest independently of the
-file, add `--context-sha256 HEX` to `takeover` for the full verified history.
-Add `--context-bytes N` to request a bounded view. If it cannot fit, takeover
-returns the complete verified history with an overflow reason. To recover an
-event, rerun with the same pin and `--context-id ID` in place of the byte
-budget. Resolve a readiness or integrity refusal before using the pilot.
-See the [companion contract](../dev-handoff/references/handoff.md#optional-verified-context).
-
 ## Rules
 
 - Never discard changes you did not make, and never edit a locked acceptance

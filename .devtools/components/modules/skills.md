@@ -703,10 +703,10 @@ handoff.py: hand a branch to another coding assistant, developer or machine, and
 | `check_note(root, path, *, base, ignored) -> list[dict]` | function | 907 | What the next machine would not get: findings as dicts, most severe first. |
 | `doctor(root, *, home, passive) -> list[dict]` | function | 1062 | Can this machine continue the work? Rows of {name, ok, detail, fix}. |
 | `available(root) -> list[dict]` | function | 1117 | Hand-off notes that can be taken over, one per branch, newest first. |
-| `read_inventory(path, snapshot, *, data) -> tuple[list[dict], str, str]` | function | 1159 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
+| `read_inventory(path, snapshot) -> tuple[list[dict], str, str]` | function | 1159 | Return a fully validated inventory, recorded commit, and any reason it is unavailable. |
 | `takeover(root, *, home) -> dict` | function | 1332 | Everything the receiving side checks before continuing, in one report. |
-| `inspect_python_safety(root, target, state, checkpoint, python)` | function | 1745 | Read a phase checkpoint as a hint without executing a candidate test. |
-| `main(argv) -> int` | function | 1780 | (no docstring) |
+| `inspect_python_safety(root, target, state, checkpoint, python)` | function | 1523 | Read a phase checkpoint as a hint without executing a candidate test. |
+| `main(argv) -> int` | function | 1552 | (no docstring) |
 
 ## skills.disk-cleanup.scripts.disk_cleanup — `skills/disk-cleanup/scripts/disk_cleanup.py`
 Components: cleanup.scan

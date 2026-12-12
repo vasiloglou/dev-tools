@@ -2,7 +2,7 @@
   "author": "codex",
   "disposition": "accepted",
   "format": "devtools-ontology-review/1",
-  "mapping_sha256": "87e713d77e9cffe711c3683274b7a24bb85293d106a5b7809c2ea3c7e1669a12",
+  "mapping_sha256": "678c1ee0a17e0159c3062de9101a6f6c62c94c711ba50ea65017a965b864960b",
   "reviewer": "vasiloglou",
-  "ruling": "agent-context-selection-handoff.notes-1"
+  "ruling": "bootstrap-handoff.notes-1"
 }

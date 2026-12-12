@@ -1,0 +1,123 @@
+{
+  "base": "bbf6f43a9a87eb276e14041c41d9bc595b44e915",
+  "base_commit": "bbf6f43a9a87eb276e14041c41d9bc595b44e915",
+  "claims": [
+    "All 12 recovery submissions met the frozen checks. Median savings 1.34% miss the 15% bar. No claim of general savings."
+  ],
+  "created": "2026-12-12T00:59:21.434359+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "4c2fe4f60798827f04a42e223661989cb906f64f5d3dc72a7cf8dcbb66d856ea"
+    },
+    {
+      "path": ".devtools/components/decisions/826d2e74d73e47e2b5a9684530764b8e.json",
+      "sha256": "fed2e624d9e9e4c3cc53c957a1d5b98c651001b2629120eab56cc8bfbeaf3a87"
+    },
+    {
+      "path": ".devtools/components/receipts/0d5454bfcea1483b96f21c7d74c8a6ba.json",
+      "sha256": "4dfcc0813139eabea67671a46f3d6c90d8a954cf5091ecdcf46b26fc809c35e0"
+    },
+    {
+      "path": ".devtools/components/receipts/2580c0386b03445299cf734ab4f320cb.json",
+      "sha256": "120649c2b718e87e81410e3b512ac4683fa24cd33875476578fe3d177784db0a"
+    },
+    {
+      "path": ".devtools/components/receipts/44be065fb9b44def9798d03accc64f88.json",
+      "sha256": "7168190d6ebd342b552f0a9fb1da3ec6c162c692db277f3287a292b386b83620"
+    },
+    {
+      "path": ".devtools/components/receipts/e019144f49de4f05a937473dd740a5f5.json",
+      "sha256": "732b8a099142d029d30668451fe0b1bb9f7a5eb0b0bec2589d46bb3f695c23ee"
+    },
+    {
+      "path": ".devtools/components/receipts/f898707e3fb6490bafc4ea179e4ac9a6.json",
+      "sha256": "33c88340252e790b211b07540aadec8f73e1c28b4f3f218f04e3d936546526eb"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/004-plan.md",
+      "sha256": "280893388a2603157a23c67a2e2f20a8c2291983cd60fb6919417024b0a00c15"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/agent-context-selection-plan.md",
+      "sha256": "7377e1ab3a6ee347915c73d85979549f1b378edc5914571532226e40acb8ce4b"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/auto-intake.md",
+      "sha256": "c1cd03db161d8e80b24c50fe2f9fd33e4e87e006b11da3106d13f98e9975210e"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/history/plan-before-neon.md",
+      "sha256": "89ca6f03bda9be0832c5ddc3970eb8441ed53292c702794e45dd34a6c1839e3d"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3-gate.md",
+      "sha256": "3522e386c3a9386ef82d69f7f0716c0c5dcfa25155716ec84caf0edf8c72b9b8"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3-spec.md",
+      "sha256": "37a92e606d5cf8ba953d2aba8000f94fee4046ab27995022fe014f1156b74d0a"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/admission.json",
+      "sha256": "bd8b973673d07f74df08c6e12a6ae2d4f2f03366a814852bf7858043176b37ee"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/amendment.md",
+      "sha256": "304fecda63febbc3018d067c900818e04215a10d80f9f23e5dfbb94935bb52c5"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/capture.md",
+      "sha256": "c95b3037357f1302ded8b4ca4aa2354a721142126828e8b9322c48cdd92b533d"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/pending.json",
+      "sha256": "f3a89f08bf5568dedddc0c2cee0df7f5aaa79e91dfb646d164776dfa3147d6f0"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/preflight.md",
+      "sha256": "64246201447341f650da51052b6dad341dc77b039c4f1087794bc6ab9b8f6cc1"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/reach-start.json",
+      "sha256": "5fc1f26a8869e544035321cb34e9d314a11d705344d284c2a6e0d64432c5417a"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/phase-3/readiness.json",
+      "sha256": "69b2bbcb1a14c62d629a96fff4120c839d9a434d56f784bedfd47a9f3eecc7e2"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/trial/bindings.json",
+      "sha256": "fe6119c2e4e21b47c76c28ebc2ac966061e6ed3a4fdc050fec66abd67da2d710"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/trial/decision.md",
+      "sha256": "d365b060eb75c8b93df735bb220c4ea414f77eac5d42fb118a5bdc470177bb6e"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/trial/freeze.md",
+      "sha256": "d125a6b8afb7e485cc49c27a0e82921f24023b4d012497e3fb63d5ede06a819c"
+    },
+    {
+      "path": ".planning/milestones/agent-context-selection/notes/trial/results.json",
+      "sha256": "4bbf9bb44d0624b8b990a785f75b6643dc092f4bbbc70ad9bbaf02e92a6769ba"
+    },
+    {
+      "path": "tests/agent_context_trial.py",
+      "sha256": "45bea019abc5aeaaaead5c1741b2bbbd5162c25815cbb404251ed96ef5f8f82d"
+    },
+    {
+      "path": "tests/test_agent_context_trial.py",
+      "sha256": "4275eb6fe9c44ebcfeae423f9d32f48c7cca96100bf2804fbf989f06680cce82"
+    }
+  ],
+  "head": "740fdde5d7099a3eded9a1654c54e26238fc717b",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently assess the frozen one-turn comparison, all 12 redacted observations, hand-off recovery checks, arithmetic and the threshold decision against the owner-amended plan. Look for a supported counterexample which could change the decision. Distinguish observed issues from speculation or optional improvements. Include refactoring and inspection limits. Do not assume the pilot is already retired. A later diff covers retirement. APPROVE if no material issue. Keep concise.",
+  "subject": "phase",
+  "version": 1
+}

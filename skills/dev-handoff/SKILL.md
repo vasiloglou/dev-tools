@@ -148,14 +148,6 @@ Do the whole procedure; do not stop at the note.
    other side does not have), it is "read the hand-off note first and follow
    its snapshot", with the note's path: the snapshot says what to do on arrival.
 
-## Optional context pilot
-
-If the operator requests the pilot, keep the ordinary note and inventory.
-After committing the hand-off, prepare the adjacent context companion using
-the [version 1 contract](references/handoff.md#optional-verified-context).
-Give the receiver the companion's SHA-256 through a trusted channel separate
-from the file. Include only evidence the receiver is authorized to read.
-
 ## Rules
 
 - One note per branch, updated in place. It describes work in progress: it is not

@@ -1137,26 +1137,6 @@ def test_t3_an_older_note_with_a_cut_list_is_not_ready(repo, tmp_path):
         assert legacy["unlisted_ignored"] is None and not legacy["ready"]
 
 
-@pytest.mark.parametrize("older", [False, True])
-def test_default_takeover_ignores_context_companions(repo, tmp_path, older):
-    if older:
-        repo, note = _older_note(repo, tmp_path)
-    else:
-        note = handoff.write_note(repo, base="base", sender="claude", to="claude", machine="same")
-        fill(note, handoff.HUMAN_SECTIONS)
-        commit(repo)
-    original = run(repo, "takeover", "--json")
-    assert original.returncode == 0
-    assert json.loads(original.stdout)["ready"] is not older
-    assert "context" not in json.loads(original.stdout)
-    explicit = run(repo, "takeover", "--json", "--context-sha256", "0" * 64)
-    assert explicit.returncode != 0 and not explicit.stdout
-    assert "context companion" in explicit.stderr
-    note.with_suffix(".context.json").write_bytes(b"\xff not JSON")
-    current = run(repo, "takeover", "--json")
-    assert (current.returncode, current.stdout, current.stderr) == (0, original.stdout, original.stderr)
-
-
 def test_t4_a_missing_key_file_after_the_25th_is_reported_and_does_not_block(repo, tmp_path):
     names = OUT[:25] + [".env.local"]
     dest, note = _ignored_note(repo, tmp_path, names)
