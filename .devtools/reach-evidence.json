@@ -9228,6 +9228,23 @@
         "stdout": ""
       }
     },
+    "59f43909da9113f7db19cc6ea25676329682560f2432005ce1d38fd84979e34c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Check both generated plugin trees on main 9abb1f87 and 0.1.107 after preventing container parsing inside HTML comments.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5a0c7a68fcebe3635d5355e9b7a4b0c6ece27570448a884fb2bbfffe612a7d14": {
       "base": {
         "argv": [
