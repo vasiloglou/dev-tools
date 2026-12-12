@@ -19843,6 +19843,23 @@
         "stdout": ""
       }
     },
+    "c35b4cefd5c53d75471c0c4e94d8ee757a6d9845c1943c6e5979daa412ecae59": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Verify the main 9abb1f87 and PR 0.1.105 plugin outputs, including the shipped gate validation and import reader in both workflows.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c369efbdf1ef5e6d0bcd10e097d8dda61d0b6898de36579cba0b3d97d2d32d59": {
       "base": {
         "argv": [
